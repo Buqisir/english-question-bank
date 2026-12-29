@@ -3,8 +3,9 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
+import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { DONE_SHEET_FILE } from './lib-done-sheet.mjs'
-import { expireOlderSheet, followUp, readSubmitList, requireSpeechList, submit } from './publish-queue.mjs'
+import { expireOlderSheet, followUp, readSubmitList, requireSpeechList, submit, submitSheets } from './publish-queue.mjs'
 
 const REV = 'rev-00000000-0000-0000-0000-00000000000'
 const candidate = (id, more = {}) => ({ latestRevisionId: id, latest: { id, reviewKind: 'candidate', state: 'awaiting_review', bundleDigest: `digest-${id}`, rendererBuildId: 'build' }, ...more })
@@ -46,6 +47,26 @@ test('submitting checks each paper by itself; one that cannot go leaves the othe
   assert.deepEqual(posted, [['/api/import-agent-reviews/publish-queue/jobs',
     { batch: 'b1', jobs: [{ paperId: 'paper-a', revisionId: `${REV}1`, bundleDigest: `digest-${REV}1` }] }]])
   assert.deepEqual(noted, ['paper-a'])
+})
+
+test('change sheets go one by one with their attachments; a bad one is stopped here and leaves the others alone', async t => {
+  const work = mkdtempSync(path.join(tmpdir(), 'publish-queue-cli-'))
+  t.after(() => rmSync(work, { recursive: true, force: true }))
+  const picture = `${sha256('<svg/>').slice(7)}.svg`
+  writeFileSync(path.join(work, picture), '<svg/>')
+  const write = (name, paperId, file) => {
+    writeFileSync(path.join(work, name), JSON.stringify({ schemaVersion: 'walk-findings-v1', paperId, revisionId: 'rev-00000000-0000-4000-8000-000000000001',
+      findings: [{ key: 'k', ruleId: 'r', route: 'repair', detail: { redrawn: { file } } }] }))
+    return path.join(work, name)
+  }
+  const posted = [], noted = []
+  const results = await submitSheets('b1', [write('lost.json', 'paper-lost', `${sha256('x').slice(7)}.svg`), write('a.json', 'paper-a', picture)], {
+    request: async (url, options) => { posted.push([url, JSON.parse(options.body)]); return { status: 'queued', changeSheet: { id: 's1', state: 'waiting' } } },
+    requireDependency() {}, speechBefore: async paperId => { noted.push(paperId) } })
+  assert.deepEqual(results.map(({ status, id }) => [status, id]), [['refused', undefined], ['queued', 's1']])
+  assert.deepEqual([posted.length, posted[0][0], noted], [1, '/api/import-agent-reviews/publish-queue/change-sheets', ['paper-a']])
+  assert.deepEqual(posted[0][1], { batch: 'b1', sheet: readFileSync(path.join(work, 'a.json')).toString('base64'),
+    files: [{ name: picture, content: Buffer.from('<svg/>').toString('base64') }] })
 })
 
 test('a done sheet checked again after the publication stays valid', t => {

@@ -54,6 +54,7 @@ const SCANS = {
   'server/paper-canonical/groupOwnership.mjs': [1, '', 'reconcileGroupOwnership: ownership script only'],
   'server/paper-canonical/groupOwnershipReader.mjs': [1, '', 'offlineGroupOwnership: only without a request reader (scripts)'],
   'server/paper-import/pdfUpgradePackChild.mjs': [1, '', 'root is the pack\'s temporary directory, not the library'],
+  'server/import-review/changeSheetBuilder.mjs': [1, '', 'root is the folder of change sheets still to be done, not the library; read once at start'],
   'server/import-review/reviewCompatibilityScheduling.mjs': [3, '', 'root is the compatibility work directory, not the library'],
 }
 

@@ -501,6 +501,7 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `verify-paper-canonical-publication.mjs` | Canonical Foundation A: immutable Publication seal/load, byte-pinned historical v13 reload through the real filesystem store and Consumption loader, whole-family Consumer Contract selection, corruption closure, retry identity, and pre/post-commit recovery | yes |
 | `verify-publication-reuse.mjs` | 一次发布里同样的内容只整套核一遍 (BUB-755)：核过一遍之后某样文件又坏了，却沿用上次结论放行，或报的错和整套核对不一样 | yes |
 | `verify-publish-queue.mjs` | 服务器自己排队发卷 (BUB-755)，配真的发布服务：网站进程在动手前、正在发、发完没记下时被强杀，或部署让路时，漏发、重发或不接着发；连着 3 份发的时候进程都没了还往下发；发布进程自己重算排版程序的版本号（每份多读约 800 MB） | yes |
+| `verify-change-sheet-queue.mjs` | 服务器收改动单、自己备卷、定稿、发布 (BUB-767)，配真的备卷进程、定稿和发布服务：开关没开也收；同一张单做两遍；备到一半、登记到一半或排队前网站进程被杀后漏做、重做或留下半截的一版；备卷和发布同时跑；单子套不上还发 | yes |
 | `verify-paper-canonical-import-admission.mjs` | Ticket 18 public new-import latch: compile-first canonical-only admission, four blocked dispositions with byte-identical store state, in-memory/staged/committed Consumer Contract validation, and exact reload | yes |
 | `verify-paper-canonical-registered-confirmation-admission.mjs` | Rejects unregistered or proof-mutated historical confirmation authorities before publication and proves v41/v42/v37 recovery remains atomic | yes |
 | `verify-paper-canonical-import-recovery.mjs` | Ticket 19 public canonical import recovery: byte-exact pre-commit restoration, committed-target restart recovery, idempotent retry, digest-identity conflict rejection, strict stale/corrupt load failure, and validated whole-Publication rollback without legacy or generated-DOCX fallback | yes |
@@ -907,6 +908,7 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `import-pipeline/timing-report.test.mjs` | 捕获导题耗时报告遇到旧回执或半行日志就报错 |
 | `import-pipeline/publish-queue.test.mjs` | 捕获排队命令放进录音没念的句子还印着的卷，或发后几项没做成、搜法还没写好也勾掉（BUB-755） |
 | `publishQueue.test.mjs` | 捕获发卷队列把没弄清结果的卷重发，连着失败、弄没进程或内存超限后还接着发，或在备份、部署、判义写库时照发（BUB-755） |
+| `changeSheets.test.mjs` | 捕获改动单和卷子不按先后做，同一张重复做，单子的毛病算成服务器的失败，连着做不成还接着做，别人刚定稿的版本被盖掉，附件缺了或被换过还收，备卷进程拿到密钥（BUB-767） |
 | `loose-leaf/loose-leaf.test.mjs` | 捕获整包拆成活页再装回时，改了、丢了或挪错了内容却没拦下（BUB-756） |
 | `loose-leaf/frozen.test.mjs` | 捕获导题或装订代码改了以后，已经存在服务器上的活页读不了，或同一份卷拆出不同的页（BUB-759）。红了别重新冻结样卷 |
 | `loose-leaf/background.test.mjs` | 捕获后台拆活页时，每日清理删掉活页要用的内容，小库丢了还照删；装回对不上却不推手机，或在发卷、部署、备份时照跑（BUB-759） |

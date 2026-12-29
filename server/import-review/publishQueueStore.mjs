@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto'
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import { changeSheetRows, ensureChangeSheetShape } from './changeSheetRows.mjs'
 
 // waiting 等着发；running 正在发；unclear 结果没弄清，只等对账；done 发完；
 // stale 底稿或版本被别人换了，要重备；failed 明确没发成；cancelled 撤下。
@@ -44,6 +45,7 @@ function ensurePublishQueueShape(db) {
       changed_at TEXT NOT NULL,
       failures INTEGER NOT NULL DEFAULT 0
     );`)
+  ensureChangeSheetShape(db)
   // A new queue starts paused: nothing is published until someone turns it on.
   db.prepare("INSERT OR IGNORE INTO publish_queue_state VALUES (1, 1, '还没有打开过', 'system', ?, 0)").run(new Date().toISOString())
 }
@@ -68,7 +70,8 @@ export function createPublishQueueStore({ dbPath, now = () => Date.now() }) {
   const iso = () => new Date(now()).toISOString()
   const get = id => jobOf(db.prepare('SELECT * FROM publish_jobs WHERE id = ?').get(id)) ?? null
 
-  return {
+  const failed = () => { db.exec('UPDATE publish_queue_state SET failures = failures + 1 WHERE id = 1') }
+  const store = {
     get,
     state() {
       const row = db.prepare('SELECT * FROM publish_queue_state WHERE id = 1').get()
@@ -83,17 +86,17 @@ export function createPublishQueueStore({ dbPath, now = () => Date.now() }) {
         .all(batch, state, needsFollowUp ? 1 : 0, limit).map(jobOf)
     },
     /** 同一个对象已有一件没发完的：同一版就回原来那件，不是同一版就报冲突，由提交的人先撤旧的。 */
-    add({ batch, target, revisionId, bundleDigest, actor }) {
+    add({ batch, target, revisionId, bundleDigest, actor, createdAt = iso() }) {
       const open = jobOf(db.prepare(`SELECT * FROM publish_jobs WHERE target_kind = ? AND target_id = ? AND state IN ${OPEN}`)
         .get(target.kind, target.id))
       if (open) return { added: false, conflict: open.revisionId !== revisionId || open.bundleDigest !== bundleDigest, job: open }
       const id = randomUUID()
       db.prepare(`INSERT INTO publish_jobs (id, batch, target_kind, target_id, revision_id, bundle_digest, actor, state, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, 'waiting', ?)`).run(id, batch, target.kind, target.id, revisionId, bundleDigest, actor, iso())
+        VALUES (?, ?, ?, ?, ?, ?, ?, 'waiting', ?)`).run(id, batch, target.kind, target.id, revisionId, bundleDigest, actor, createdAt)
       return { added: true, conflict: false, job: get(id) }
     },
     active: () => jobOf(db.prepare("SELECT * FROM publish_jobs WHERE state IN ('running','unclear')").get()) ?? null,
-    next: () => jobOf(db.prepare("SELECT * FROM publish_jobs WHERE state = 'waiting' AND not_before <= ? ORDER BY seq LIMIT 1").get(now())) ?? null,
+    next: () => jobOf(db.prepare("SELECT * FROM publish_jobs WHERE state = 'waiting' AND not_before <= ? ORDER BY created_at, seq LIMIT 1").get(now())) ?? null,
     start(id) {
       return db.prepare("UPDATE publish_jobs SET state = 'running', started_at = ?, attempts = attempts + 1 WHERE id = ? AND state = 'waiting'")
         .run(iso(), id).changes === 1
@@ -140,4 +143,6 @@ export function createPublishQueueStore({ dbPath, now = () => Date.now() }) {
     },
     close: () => db.close(),
   }
+  store.sheets = changeSheetRows({ db, now, iso, failed, addJob: store.add, jobOf })
+  return store
 }

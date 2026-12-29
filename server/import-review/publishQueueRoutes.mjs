@@ -1,9 +1,13 @@
 // 发布队列的接口（BUB-755 第 2 步）。只收导题账号，和单独软发布同一条门；只发「仅管理可见」。
 import { defineRoute } from '../router/index.mjs'
 import { withServerTiming } from '../serverTiming.mjs'
+import { readSheet } from '../../scripts/change-sheet/sheet.mjs'
+import { sha256 as changeSheetDigest } from '../../shared/paper-canonical/stable.mjs'
 import { agentSoftPublishActor, agentSoftPublishInput } from './agentSoftPublish.mjs'
 
 const MAX_JOBS = 100
+const BATCH = /^[\p{L}\p{N}._-]{1,80}$/u
+const MAX_SHEET_BODY = 12 * 1024 ** 2 // 单子加附件，base64；重画的图一般几百 KB
 const JOB_ID = /^[a-f0-9-]{36}$/u
 const refuse = (code, message, status = 400) => { throw Object.assign(new Error(message), { code, status }) }
 
@@ -29,7 +33,30 @@ export function refusedAtAdmission(store, { paperId, revisionId, bundleDigest },
   return null
 }
 
-export function createPublishQueueRoutes({ getStore, getQueueStore, getQueue, getPdfFollow = () => null }) {
+/** 一张改动单和它的附件：格式不对、少附件、内容和名字对不上，当场退回。 */
+export function readSheetUpload({ sheet, files = [] } = {}) {
+  const bytes = value => typeof value === 'string' ? Buffer.from(value, 'base64') : refuse('CHANGE_SHEET_INPUT_INVALID', '单子和附件要用 base64 传')
+  if (!Array.isArray(files)) refuse('CHANGE_SHEET_INPUT_INVALID', 'files 要是一个列表')
+  const content = bytes(sheet)
+  let read
+  try { read = readSheet(content) } catch (error) {
+    if (error.code !== 'CHANGE_SHEET_REFUSED') throw error
+    refuse(error.code, error.message)
+  }
+  const given = new Map(files.map(file => [file?.name, file]))
+  const attachments = read.files.map(({ name, sha256 }) => {
+    const file = given.get(name)
+    if (!file) refuse('CHANGE_SHEET_FILE_MISSING', `单子里用到的附件没有一起交：${name}`)
+    given.delete(name)
+    const body = bytes(file.content)
+    if (changeSheetDigest(body) !== sha256) refuse('CHANGE_SHEET_FILE_CHANGED', `附件的内容和单子上写的不同：${name}`)
+    return { name, bytes: body }
+  })
+  if (given.size) refuse('CHANGE_SHEET_FILE_UNKNOWN', `单子里没有用到这个附件：${[...given.keys()][0]}`)
+  return { paperId: read.paperId, askedRevisionId: read.revisionId, sheetDigest: changeSheetDigest(content), sheet: content, attachments }
+}
+
+export function createPublishQueueRoutes({ getStore, getQueueStore, getQueue, getSheets = () => null, getPdfFollow = () => null }) {
   const route = (method, pattern, handle, { queue = true } = {}) => defineRoute(method, pattern, input => withServerTiming(input.response, async () => {
     const { response, context } = input
     const actor = agentSoftPublishActor(context)
@@ -51,6 +78,12 @@ export function createPublishQueueRoutes({ getStore, getQueueStore, getQueue, ge
   }, { queue: false })
   const body = ({ request, context }, maxBytes = 1024) => context.readJsonBody(request, { maxBytes })
 
+  const sheetsOpen = () => {
+    const sheets = getSheets()
+    if (!sheets?.on()) refuse('CHANGE_SHEETS_OFF', '服务器现在不收改动单', 503)
+    return sheets
+  }
+
   return [
     followRoute('GET', /^\/api\/import-agent-reviews\/pdf-follow$/, ({ response, context }, follow) => {
       context.sendJson(response, 200, { papers: follow.behind() })
@@ -61,6 +94,31 @@ export function createPublishQueueRoutes({ getStore, getQueueStore, getQueue, ge
       if (!paper) refuse('PDF_FOLLOW_NOT_BEHIND', '这份卷的 PDF 没有落后', 404)
       input.context.sendJson(input.response, 200, { paper })
     }),
+    route('GET', /^\/api\/import-agent-reviews\/publish-queue\/change-sheets$/, ({ request, response, context }) => {
+      const batch = new URL(request.url || '/', 'http://local').searchParams.get('batch')
+      context.sendJson(response, 200, { ...getQueue().status(), changeSheets: getQueueStore().sheets.list({ batch }) })
+    }),
+    route('POST', /^\/api\/import-agent-reviews\/publish-queue\/change-sheets$/, async (input, actor) => {
+      const { files } = sheetsOpen()
+      const { batch, ...upload } = await body(input, MAX_SHEET_BODY) ?? {}
+      if (typeof batch !== 'string' || !BATCH.test(batch)) refuse('CHANGE_SHEET_INPUT_INVALID', 'batch 要是 1 到 80 个字的名字')
+      const { paperId, askedRevisionId, sheetDigest, sheet, attachments } = readSheetUpload(upload)
+      if (getStore().getRevision(askedRevisionId)?.paperId !== paperId) refuse('CHANGE_SHEET_REVISION_NOT_FOUND', '没有这份卷的这一版')
+      const rows = getQueueStore().sheets
+      // 先存盘再进表：表里有的单子，盘上一定有。已经在做的那张不去碰它的文件。
+      const saved = !rows.isOpen(sheetDigest)
+      if (saved) files.save(sheetDigest, sheet, attachments)
+      const { added, sheet: row } = rows.add({ sheetDigest, batch, paperId, askedRevisionId, actor })
+      if (saved && !added) files.remove(sheetDigest)
+      input.context.sendJson(input.response, 200, { status: added ? 'queued' : 'already_there', changeSheet: rows.withJob(row), queue: getQueue().status() })
+    }),
+    route('POST', /^\/api\/import-agent-reviews\/publish-queue\/change-sheets\/([^/]+)\/cancel$/, input => {
+      const rows = getQueueStore().sheets, sheet = JOB_ID.test(input.match[1]) ? rows.get(input.match[1]) : null
+      if (!sheet) refuse('CHANGE_SHEET_NOT_FOUND', '没有这张改动单', 404)
+      if (!rows.cancel(sheet.id)) refuse('CHANGE_SHEET_STATE', `这张改动单现在是 ${sheet.state}，不能撤${sheet.jobId ? `；要撤就撤它排的发布任务 ${sheet.jobId}` : ''}`, 409)
+      getSheets()?.files.remove(sheet.sheetDigest)
+      input.context.sendJson(input.response, 200, { changeSheet: rows.withJob(rows.get(sheet.id)) })
+    }),
     route('GET', /^\/api\/import-agent-reviews\/publish-queue$/, ({ request, response, context }) => {
       const query = new URL(request.url || '/', 'http://local').searchParams
       context.sendJson(response, 200, { ...getQueue().status(), jobs: getQueueStore().list({
@@ -68,7 +126,7 @@ export function createPublishQueueRoutes({ getStore, getQueueStore, getQueue, ge
     }),
     route('POST', /^\/api\/import-agent-reviews\/publish-queue\/jobs$/, async (input, actor) => {
       const { batch, jobs } = await body(input, 64 * 1024) ?? {}
-      if (typeof batch !== 'string' || !/^[\p{L}\p{N}._-]{1,80}$/u.test(batch)) refuse('PUBLISH_QUEUE_INPUT_INVALID', 'batch 要是 1 到 80 个字的名字')
+      if (typeof batch !== 'string' || !BATCH.test(batch)) refuse('PUBLISH_QUEUE_INPUT_INVALID', 'batch 要是 1 到 80 个字的名字')
       if (!Array.isArray(jobs) || !jobs.length || jobs.length > MAX_JOBS) refuse('PUBLISH_QUEUE_INPUT_INVALID', `一次排 1 到 ${MAX_JOBS} 份`)
       const results = jobs.map(job => {
         const { paperId, revisionId, bundleDigest } = job ?? {}

@@ -6,6 +6,9 @@
 //   node scripts/import-pipeline/publish-queue.mjs pause [原因] | resume | cancel <任务号>
 //   node scripts/import-pipeline/publish-queue.mjs follow-up [--batch <名字>]
 //     给发完还没补的卷补相似向量、取搜法、查阅读小卡和连读标注。都做成了才勾掉，没成的留着，再跑一遍就接着补。
+//   node scripts/import-pipeline/publish-queue.mjs submit-sheets --batch <名字> [--files <附件目录>] <改动单.json>…
+//     只交改动单，服务器自己备卷、定稿、发布（BUB-767，服务器上的开关没开就不收）。一份卷一张，同一张重复交只做一遍。
+//   node scripts/import-pipeline/publish-queue.mjs sheets [--batch <名字>] | cancel-sheet <单号>
 // 只软发布。结果没弄清的由服务器对账，这里不重发。
 import { mkdtempSync, readFileSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -18,6 +21,7 @@ import { fillSimilarVectorsAfterPublish, requireSimilarDependency, unfinishedVec
 import { DONE_SHEET_FILE } from './lib-done-sheet.mjs'
 import { expireDoneSheet } from './lib-done-sheet-read.mjs'
 import { unspokenIn } from './repair.mjs'
+import { readSheet } from '../change-sheet/sheet.mjs'
 import { reviewApi, softPublishBody } from './review.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
@@ -50,6 +54,23 @@ export async function submit(batch, papers, { request = reviewApi, unspoken = un
     await speechBefore(paperId)
     const { results: [result] } = await post(request, 'jobs', { batch, jobs: [{ paperId, revisionId, bundleDigest: body.bundleDigest }] })
     results.push(result)
+  }
+  return results
+}
+
+/** 一张一张交；格式不对、少附件的在本机就停，别的照交。 */
+export async function submitSheets(batch, sheetFiles, { filesDirectory = null, request = reviewApi, speechBefore = connectedSpeechBeforePublish, requireDependency = requireSimilarDependency } = {}) {
+  requireDependency()
+  const results = []
+  for (const sheetFile of sheetFiles) {
+    try {
+      const sheet = readFileSync(sheetFile)
+      const { paperId, files } = readSheet(sheet)
+      const attached = files.map(({ name }) => ({ name, content: readFileSync(path.join(filesDirectory ?? path.dirname(sheetFile), name)).toString('base64') }))
+      await speechBefore(paperId)
+      const { status, changeSheet } = await post(request, 'change-sheets', { batch, sheet: sheet.toString('base64'), files: attached })
+      results.push({ sheetFile, paperId, status, id: changeSheet.id, state: changeSheet.state })
+    } catch (error) { results.push({ sheetFile, status: 'refused', reason: error.message }) }
   }
   return results
 }
@@ -99,7 +120,15 @@ async function main(argv) {
     const results = await submit(option('--batch'), readSubmitList(readFileSync(option('--list'), 'utf8')))
     print(results)
     if (results.some(({ status }) => ['refused', 'conflict'].includes(status))) process.exitCode = 1
-  } else if (command === 'status') print(await reviewApi(`${BASE}/publish-queue${option('--batch') ? `?${new URLSearchParams({ batch: option('--batch') })}` : ''}`))
+  } else if (command === 'submit-sheets' && option('--batch')) {
+    requireSpeechList()
+    const values = ['--batch', '--files'].map(name => rest.indexOf(name)).filter(at => at >= 0).flatMap(at => [at, at + 1])
+    const results = await submitSheets(option('--batch'), rest.filter((_value, index) => !values.includes(index)), { filesDirectory: option('--files') })
+    print(results)
+    if (!results.length || results.some(({ status }) => status === 'refused')) process.exitCode = 1
+  } else if (command === 'sheets') print(await reviewApi(`${BASE}/publish-queue/change-sheets${option('--batch') ? `?${new URLSearchParams({ batch: option('--batch') })}` : ''}`))
+  else if (command === 'cancel-sheet' && rest.length === 1) print(await post(reviewApi, `change-sheets/${encodeURIComponent(rest[0])}/cancel`))
+  else if (command === 'status') print(await reviewApi(`${BASE}/publish-queue${option('--batch') ? `?${new URLSearchParams({ batch: option('--batch') })}` : ''}`))
   else if (command === 'pause') print(await post(reviewApi, 'pause', { reason: rest.join(' ') }))
   else if (command === 'resume' && !rest.length) print(await post(reviewApi, 'resume'))
   else if (command === 'cancel' && rest.length === 1) print(await post(reviewApi, `jobs/${encodeURIComponent(rest[0])}/cancel`))
@@ -107,7 +136,7 @@ async function main(argv) {
     requireSpeechList()
     const { left } = await followUp(option('--batch'))
     if (left) process.exitCode = 1
-  } else throw new Error('用法：publish-queue.mjs submit --batch <名字> --list <文件> | status [--batch <名字>] | pause [原因] | resume | cancel <任务号> | follow-up [--batch <名字>]')
+  } else throw new Error('用法：publish-queue.mjs submit --batch <名字> --list <文件> | status [--batch <名字>] | pause [原因] | resume | cancel <任务号> | follow-up [--batch <名字>] | submit-sheets --batch <名字> [--files <附件目录>] <改动单.json>… | sheets [--batch <名字>] | cancel-sheet <单号>')
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {

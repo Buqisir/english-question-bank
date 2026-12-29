@@ -5866,6 +5866,7 @@ const OWN_DATABASE_FILE_MODULES = new Set([
   // The publish queue's own small file (publish-queue.sqlite, BUB-755): what is queued, never what is published.
   // Old code never opens it; without it the list is submitted again.
   'server/import-review/publishQueueStore.mjs',
+  'server/import-review/changeSheetRows.mjs',
   // Paste-a-passage source finder (passage-locate.sqlite, F1): a sidecar rebuilt from published papers.
   'server/search/passageLocateIndex.mjs',
 ])

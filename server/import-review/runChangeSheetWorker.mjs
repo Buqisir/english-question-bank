@@ -1,0 +1,58 @@
+// 带起备卷的子进程（BUB-767），量它一家的内存峰值，超时、超内存或网站停下时整组杀掉。
+import { fork } from 'node:child_process'
+import { mkdirSync } from 'node:fs'
+import path from 'node:path'
+import { killReviewProcessTree, readReviewProcessTree } from './reviewProcessTree.mjs'
+
+// 峰值要等真程序在服务器上量过再收紧。发布一份约 0.75 GB，内存门按 0.8 GB 留的位置。
+export const CHANGE_SHEET_WORKER_LIMITS = Object.freeze({ heapMb: 768, treeRssMb: 1_400, sampleMs: 500, timeoutMs: 10 * 60_000 })
+// 只带这些环境变量进去：备卷不联网、不碰库，密钥和库的位置都不给它。
+const PASSED = ['PATH', 'HOME', 'LANG', 'LC_ALL', 'TZ', 'NODE_ENV', 'PLAYWRIGHT_BROWSERS_PATH', 'QUESTION_BANK_BUILD_ID']
+
+export function changeSheetWorkerEnv(work, env = process.env) {
+  return { ...Object.fromEntries(PASSED.filter(name => env[name] !== undefined).map(name => [name, env[name]])), TMPDIR: path.join(work, 'tmp') }
+}
+
+const failure = (code, message) => Object.assign(new Error(message), { code })
+
+/** `job.work` 是空的工作目录；`ocrReceipt(revisionId)` 从库里取识别确认的回执。还回 { result, unspoken, peakMb }。 */
+export async function runChangeSheetWorker(job, { ocrReceipt, onStep = () => {}, limits = CHANGE_SHEET_WORKER_LIMITS } = {}) {
+  mkdirSync(path.join(job.work, 'tmp'), { recursive: true })
+  const worker = fork(new URL('./changeSheetWorker.mjs', import.meta.url), [], { detached: true, env: changeSheetWorkerEnv(job.work),
+    execArgv: [`--max-old-space-size=${limits.heapMb}`], stdio: ['ignore', 'inherit', 'inherit', 'ipc'] })
+  const exited = new Promise(resolve => { worker.once('exit', resolve); worker.once('error', resolve) })
+  const killOnExit = () => { try { process.kill(-worker.pid, 'SIGKILL') } catch { /* gone already */ } }
+  process.once('exit', killOnExit)
+  let peak = 0
+  let pids = []
+  let timeout, sampler, sampling
+  try {
+    const answer = await new Promise((resolve, reject) => {
+      timeout = setTimeout(() => reject(failure('CHANGE_SHEET_TIMEOUT', '备卷超时')), limits.timeoutMs)
+      const sample = async () => {
+        const tree = await readReviewProcessTree(worker.pid)
+        pids = tree.pids
+        peak = Math.max(peak, tree.rssBytes)
+        if (tree.rssBytes > limits.treeRssMb * 1024 ** 2) reject(failure('CHANGE_SHEET_MEMORY_LIMIT', `备卷用的内存超过 ${limits.treeRssMb} MB`))
+      }
+      // A failed listing only skips one sample; the timeout and the service's own limit still hold.
+      sampler = setInterval(() => { sampling ||= sample().catch(() => {}).finally(() => { sampling = null }) }, limits.sampleMs)
+      worker.on('message', message => {
+        try {
+          if (message.step) onStep(message.step)
+          else if (message.ocrReceiptOf !== undefined) worker.send({ ocrReceipt: ocrReceipt(message.ocrReceiptOf) })
+          else if (message.error) reject(Object.assign(failure(message.error.code ?? 'CHANGE_SHEET_BUILD_FAILED', message.error.message)))
+          else resolve(message)
+        } catch (error) { reject(error) }
+      })
+      worker.once('error', reject)
+      worker.once('close', (code, signal) => reject(failure('CHANGE_SHEET_BUILD_DIED', `备卷进程没了（${signal ?? code}）`)))
+      worker.send(job, error => { if (error) reject(error) })
+    })
+    return { ...answer, peakMb: Math.round(peak / 1024 ** 2) }
+  } finally {
+    clearTimeout(timeout)
+    clearInterval(sampler)
+    try { if (worker.pid) { await killReviewProcessTree(worker, pids); await exited } } finally { process.off('exit', killOnExit) }
+  }
+}

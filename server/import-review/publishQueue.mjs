@@ -8,6 +8,7 @@
 // - 判断发没发成，看发布操作记录，不看报错的字面。重启以后也一样，按「卷号加版本」去查。
 // - 版本被别人换了：标 stale（要重备），跳过。
 // - 明确没发成的只拿掉那一份；连着两份，或者内存超限次数涨了，整个停下并推手机。
+// - 改动单（BUB-767）排在同一条队里：轮到时先备成一版，再照上面发。备和发都在这一个执行者手里，不会同时做。
 import { readFileSync, statfsSync } from 'node:fs'
 import { logError, logEvent, runNamed } from '../observability.mjs'
 import { promotionMemoryGateConfig, promotionMemoryHeadroom } from './promotionMemoryGate.mjs'
@@ -18,6 +19,7 @@ export const PUBLISH_QUEUE = Object.freeze({
   retryMs: 45_000,
   maxStarts: 5,               // 版面核对等「可再试」的拒绝，最多试几次；服务器忙、让路不算在内
   maxInterrupted: 3,          // 同一份发到一半进程没了，满这么多次就不再碰它。部署只等 5 分钟，偶尔打断一次是正常的
+  maxFaults: 2,               // 同一张改动单，备卷程序自己出错满这么多次就不再试
   failuresToPause: 2,         // 方案（Owner 2026-12-28 批）：连着两份失败就停
   minFreeBytes: 8 * 1024 ** 3, // 试卷存储盘低于 8 GB 不再接
   maxPressure: 5,             // 整组内存压力（some avg60，%）；2026-12-17 那次网站卡死，内存并没有到硬上限
@@ -94,11 +96,12 @@ export function publishOutcome(record, error = null, result = null) {
 }
 
 /**
+ * `sheets` 收改动单时才有：{ on(), builder }，没有就只发卷。
  * `store` 任务表；`service` 发布服务；`beginLongJob` 是 deployYield.begin；`busy()` 说出别的重活，没有就是 null；
  * `memory()` 给整组内存 { tight, over, pressure }，tight 是发布自己的内存门现在不放行，over 是超限次数之和；`freeBytes()` 是试卷存储盘剩余。
  */
 export function createPublishQueue({
-  store, service, revision, beginLongJob, yielding = () => false, busy = () => null, memory = () => null,
+  store, service, revision, sheets = null, beginLongJob, yielding = () => false, busy = () => null, memory = () => null,
   freeBytes = () => null, indexing = () => false, lastSenseWriteAt = () => 0, lastSlowAt = () => 0, backupLog = null, offFile = () => false,
   notify = () => {}, limits = PUBLISH_QUEUE, windows = PUBLISH_WINDOWS, now = () => Date.now(), log = logEvent,
 }) {
@@ -182,6 +185,47 @@ export function createPublishQueue({
     if (failures >= limits.failuresToPause) pause(`连着 ${failures} 份没发成，最后一份是 ${job.target.id}（${detail.reasonCode ?? '没有原因'}）`)
   }
 
+  const putSheetBack = (sheet, detail) => store.sheets.putBack(sheet.id, { ...detail, delayMs: limits.retryMs })
+  function sheetEnded(sheet, state, detail = {}) {
+    if (state === 'failed') {
+      store.sheets.failed(sheet.id, detail)
+      const { failures } = store.state()
+      if (detail.interrupted) pause(`${sheet.paperId} 的改动单备了 ${limits.maxInterrupted} 次，每次备到一半进程就没了`)
+      else if (failures >= limits.failuresToPause) pause(`连着 ${failures} 份没做成，最后一份是 ${sheet.paperId} 的改动单（${detail.reasonCode ?? '没有原因'}）`)
+    } else if (state === 'returned') store.sheets.returned(sheet.id, detail)
+    waitingSince = null
+    try { sheets?.builder.clean(sheet) } catch (error) { logError('change-sheet-clean-failed', error, { paperId: sheet.paperId }) }
+  }
+
+  /** 网站进程没了，这张单停在「正在备」：还没有发，从头再备。 */
+  function sheetInterrupted(sheet) {
+    const givenUp = sheet.interrupted + 1 >= limits.maxInterrupted
+    log('change-sheet', { sheet: sheet.id, paperId: sheet.paperId, outcome: givenUp ? 'failed' : 'interrupted', step: sheet.step, attempts: sheet.attempts })
+    if (givenUp) sheetEnded(sheet, 'failed', { interrupted: true, reasonCode: 'CHANGE_SHEET_INTERRUPTED', reason: '每次备到一半进程就没了' })
+    else putSheetBack(sheet, { interrupted: true, reasonCode: 'CHANGE_SHEET_INTERRUPTED', reason: `备到 ${sheet.step} 时进程没了` })
+  }
+
+  async function buildSheet(waiting) {
+    if (!store.sheets.start(waiting.id)) return
+    const sheet = store.sheets.get(waiting.id)
+    const overBefore = memory()?.over ?? null
+    const mayStart = () => store.state().paused ? 'paused' : offFile() ? 'off-file' : !sheets.on() ? 'sheets-off' : quietWindow()
+    const { outcome, error, ...detail } = await sheets.builder.build(sheet, { rows: store.sheets, mayStart })
+    if (error && outcome === 'fault') logError('change-sheet-fault', error, { paperId: sheet.paperId })
+    let ended = outcome
+    if (outcome === 'ready') {
+      if (store.sheets.ready(sheet.id, detail)) sheetEnded(sheet, 'ready')
+      else { ended = 'later'; putSheetBack(sheet, { reasonCode: 'PUBLISH_QUEUE_CONFLICT', reason: '这份卷排着另一版，等它发完再备' }) }
+    } else if (outcome === 'later') putSheetBack(sheet, detail)
+    else if (outcome === 'returned') sheetEnded(sheet, 'returned', detail)
+    else if (sheet.faults + 1 < limits.maxFaults) putSheetBack(sheet, { ...detail, fault: true })
+    else { ended = 'failed'; sheetEnded(sheet, 'failed', detail) }
+    const { state, peakMb } = store.sheets.get(sheet.id)
+    log('change-sheet', { sheet: sheet.id, paperId: sheet.paperId, outcome: ended, state, revisionId: detail.revisionId, reasonCode: detail.reasonCode ?? undefined,
+      attempts: sheet.attempts, buildMs: detail.buildMs, peakMb: detail.peakMb ?? peakMb ?? undefined })
+    if (overBefore !== null && (memory()?.over ?? 0) > overBefore) pause(`备 ${sheet.paperId} 的时候，服务器内存超限次数涨了`)
+  }
+
   /** 正在发或没弄清的那一份：只查记录，不重发。 */
   function reconcile(job) {
     const record = service.softPublicationRecord(job.target.id, job.revisionId, { since: job.startedAt })
@@ -230,25 +274,31 @@ export function createPublishQueue({
   async function turn() {
     const active = store.active()
     if (active) { blocked = 'reconciling'; return reconcile(active) }
+    // Nothing is built while this turn starts, so a sheet still marked "building" lost its process.
+    const lost = store.sheets.building()
+    if (lost) return sheetInterrupted(lost)
     const job = store.next()
-    blocked = job ? blockedBy() : null
-    if (job || store.counts().waiting) noteWait(job ? blocked : 'retry')
+    const sheet = sheets?.on() ? store.sheets.next() : null
+    const work = sheet && !(job?.createdAt <= sheet.createdAt) ? sheet : job
+    const left = store.counts().waiting || (sheets?.on() && store.sheets.counts().waiting)
+    blocked = work ? blockedBy() : null
+    if (work || left) noteWait(work ? blocked ?? (work === sheet ? 'building' : null) : 'retry')
     else waits = { ms: {}, at: null, reason: null }
-    if (!job || blocked === 'paused') {
+    if (!work || blocked === 'paused') {
       // A paper put back is not due for a moment, and still waits.
-      if (job || !store.counts().waiting) waitingSince = null
+      if (work || !left) waitingSince = null
       return
     }
     // Counted since the last paper that ended, so one turned away again and again is noticed too.
     waitingSince = windows.some(({ name }) => name === blocked) ? now() : waitingSince ?? now()
     if (now() - waitingSince > limits.stuckAlertMs) {
-      tell(`stuck:${waitingSince}`, 'EQB 发卷队列一个小时没发出一份', `一直在等：${blocked ?? job.reasonCode ?? '没有原因'}。`)
+      tell(`stuck:${waitingSince}`, 'EQB 发卷队列一个小时没发出一份', `一直在等：${blocked ?? work.reasonCode ?? '没有原因'}。`)
     }
     if (blocked) {
       if (blocked === 'disk') tell('disk', 'EQB 发卷队列在等存储盘', '试卷存储盘剩余低于 8 GB，队列不再接下一份。')
       return
     }
-    await publish(job)
+    await (work === sheet ? buildSheet(sheet) : publish(job))
   }
 
   function tick() {
@@ -265,7 +315,8 @@ export function createPublishQueue({
       timer.unref()
     },
     stop() { stopped = true; clearInterval(timer) },
-    status: () => ({ ...store.state(), waitingFor: blocked, counts: store.counts(), active: store.active() }),
+    status: () => ({ ...store.state(), waitingFor: blocked, counts: store.counts(), active: store.active(),
+      sheets: { on: Boolean(sheets?.on()), counts: store.sheets.counts(), building: store.sheets.building() } }),
     resume(by) { told.clear(); store.resume(by) },
     pause: (by, reason) => store.pause(by, reason),
   }
