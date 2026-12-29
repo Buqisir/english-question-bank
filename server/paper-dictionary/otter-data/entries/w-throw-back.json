@@ -39,6 +39,34 @@
         "throws",
         "back"
       ]
+    ],
+    "contexts": [
+      {
+        "notInside": [
+          "it",
+          "them",
+          "this",
+          "these",
+          "those"
+        ]
+      },
+      {
+        "inside": [
+          "it",
+          "them",
+          "this",
+          "these",
+          "those"
+        ],
+        "notAfter": [
+          "into",
+          "in",
+          "to",
+          "at",
+          "onto",
+          "out"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -57,7 +85,7 @@
     }
   ],
   "version": 2,
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-29",
   "headword": "throw (sb/sth) back",
   "senses": [
     {

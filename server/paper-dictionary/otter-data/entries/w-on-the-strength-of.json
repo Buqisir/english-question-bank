@@ -18,6 +18,23 @@
         "strength",
         "of"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "based",
+          "base",
+          "depend",
+          "depends",
+          "depending",
+          "relies",
+          "rely",
+          "focus",
+          "effect",
+          "impact",
+          "influence"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -36,7 +53,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "on the strength of sth",
   "senses": [
     {

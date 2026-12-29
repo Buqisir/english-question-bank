@@ -1,0 +1,87 @@
+{
+  "entryId": "w:let-sb-in-on-sth",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "let",
+      {
+        "slot": "sb"
+      },
+      "in",
+      "on"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "let",
+        {
+          "slot": "sb"
+        },
+        "in",
+        "on"
+      ],
+      [
+        "lets",
+        {
+          "slot": "sb"
+        },
+        "in",
+        "on"
+      ],
+      [
+        "letting",
+        {
+          "slot": "sb"
+        },
+        "in",
+        "on"
+      ],
+      [
+        "let",
+        "in",
+        "on"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-29",
+  "headword": "let sb in on sth",
+  "senses": [
+    {
+      "senseId": "w:let-sb-in-on-sth#s1",
+      "pos": "短语",
+      "glossZh": "让某人知道（秘密、计划等）；让某人参与",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

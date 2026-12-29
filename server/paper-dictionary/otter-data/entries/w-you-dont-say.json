@@ -16,6 +16,22 @@
         "don't",
         "say"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          ":edge"
+        ],
+        "after": [
+          ":edge"
+        ],
+        "notSentence": [
+          "when",
+          "they",
+          "he",
+          "she"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -29,7 +45,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "you don't say",
   "senses": [
     {

@@ -16,6 +16,48 @@
         "part",
         "of"
       ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          "the"
+        ],
+        "earlier": [
+          "for",
+          "take",
+          "takes",
+          "took",
+          "taken",
+          "taking",
+          "spend",
+          "spends",
+          "spent",
+          "spending",
+          "over",
+          "last",
+          "lasted"
+        ],
+        "near": [
+          "hour",
+          "hours",
+          "day",
+          "days",
+          "week",
+          "weeks",
+          "month",
+          "months",
+          "year",
+          "years",
+          "decade",
+          "decades",
+          "century",
+          "morning",
+          "afternoon",
+          "evening",
+          "night",
+          "season"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -29,7 +71,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "best part of",
   "senses": [
     {

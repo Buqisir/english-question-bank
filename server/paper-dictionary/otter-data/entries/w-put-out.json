@@ -31,6 +31,13 @@
         "puts",
         "out"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "of"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -49,7 +56,7 @@
     }
   ],
   "version": 2,
-  "updatedAt": "2026-12-23",
+  "updatedAt": "2026-12-29",
   "headword": "put (sb/sth) out",
   "senses": [
     {

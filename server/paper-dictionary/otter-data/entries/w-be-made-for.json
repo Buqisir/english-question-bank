@@ -17,6 +17,24 @@
         "made",
         "for"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "exchange",
+          "exchanges",
+          "payment",
+          "payments",
+          "choice",
+          "choices",
+          "decision",
+          "decisions",
+          "plans",
+          "arrangements",
+          "reservation",
+          "reservations"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -43,7 +61,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "be made for",
   "senses": [
     {

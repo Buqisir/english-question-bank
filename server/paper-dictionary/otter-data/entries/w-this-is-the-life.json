@@ -18,6 +18,13 @@
         "the",
         "life"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -31,7 +38,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "this is the life",
   "senses": [
     {

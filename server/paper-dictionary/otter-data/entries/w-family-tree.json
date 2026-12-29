@@ -18,6 +18,20 @@
         "family",
         "trees"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "bean",
+          "maple",
+          "rose",
+          "palm",
+          "oak",
+          "pine",
+          "bamboo",
+          "mulberry"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -36,7 +50,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "family tree",
   "senses": [
     {

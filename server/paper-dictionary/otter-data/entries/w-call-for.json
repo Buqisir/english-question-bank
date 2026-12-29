@@ -32,6 +32,19 @@
     ],
     "plain": [
       "noun"
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "built-in"
+        ],
+        "notNext": [
+          "a few minutes",
+          "an hour",
+          "a minute",
+          "ten minutes"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -50,7 +63,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "call for",
   "senses": [
     {

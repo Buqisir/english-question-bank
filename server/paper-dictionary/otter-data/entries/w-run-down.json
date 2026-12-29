@@ -35,6 +35,15 @@
       {
         "notAfter": [
           ":place"
+        ],
+        "notNext": [
+          "to my",
+          "to the",
+          "to her",
+          "to his",
+          "to a",
+          "to their",
+          "to our"
         ]
       },
       {
@@ -47,6 +56,15 @@
           "chin",
           "forehead",
           "spine"
+        ],
+        "notNext": [
+          "to my",
+          "to the",
+          "to her",
+          "to his",
+          "to a",
+          "to their",
+          "to our"
         ]
       }
     ],
@@ -65,7 +83,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 2,
-  "updatedAt": "2026-12-23",
+  "updatedAt": "2026-12-29",
   "headword": "run (sb/sth) down",
   "senses": [
     {

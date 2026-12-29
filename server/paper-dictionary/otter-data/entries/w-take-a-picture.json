@@ -40,6 +40,19 @@
         "a",
         "picture"
       ]
+    ],
+    "contexts": [
+      {
+        "notNext": [
+          "to space",
+          "to the",
+          "to school",
+          "to my",
+          "to his",
+          "to her",
+          "to your"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -58,7 +71,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "take a picture",
   "senses": [
     {

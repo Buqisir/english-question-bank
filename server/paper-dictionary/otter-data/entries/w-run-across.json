@@ -44,6 +44,15 @@
           "yard",
           "checkerboard",
           "ground"
+        ],
+        "notBefore": [
+          "hairline",
+          "split",
+          "line",
+          "crack",
+          "scar",
+          "lines",
+          "cracks"
         ]
       }
     ]
@@ -59,7 +68,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "run across sb/sth",
   "senses": [
     {

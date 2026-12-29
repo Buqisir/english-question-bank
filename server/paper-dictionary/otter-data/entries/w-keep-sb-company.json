@@ -20,6 +20,10 @@
           "slot": "sb"
         },
         "company"
+      ],
+      [
+        "kept",
+        "company"
       ]
     ],
     "contexts": [
@@ -42,15 +46,37 @@
           "its",
           "this",
           "that",
-          "every"
-        ],
-        "notInside": [
+          "every",
           "his",
-          "its",
-          "my",
-          "your",
-          "our",
-          "their"
+          "small",
+          "big",
+          "old",
+          "new",
+          "own",
+          "tech",
+          "family"
+        ],
+        "inside": [
+          ":object",
+          ":det",
+          "me",
+          "him",
+          "her",
+          "us",
+          "them",
+          "you"
+        ]
+      },
+      {
+        "is": [
+          "kept"
+        ],
+        "before": [
+          ":be"
+        ],
+        "after": [
+          "by",
+          ":edge"
         ]
       }
     ]
@@ -66,7 +92,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-29",
   "headword": "keep sb company",
   "senses": [
     {

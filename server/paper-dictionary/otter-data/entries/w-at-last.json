@@ -14,6 +14,24 @@
         "at",
         "last"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "month's",
+          "year's",
+          "week's",
+          "night's",
+          "summer's",
+          "winter's",
+          "spring's",
+          "time's",
+          "monday's",
+          "friday's",
+          "saturday's",
+          "sunday's"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -27,7 +45,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "at last",
   "senses": [
     {

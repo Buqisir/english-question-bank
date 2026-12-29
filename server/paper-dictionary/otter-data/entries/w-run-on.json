@@ -33,7 +33,28 @@
     "contexts": [
       {
         "notAfter": [
-          ":place"
+          ":place",
+          "rough",
+          "grass",
+          "sand",
+          "ice",
+          "snow"
+        ],
+        "notNear": [
+          "path",
+          "paths",
+          "course",
+          "courses",
+          "track",
+          "tracks",
+          "road",
+          "roads",
+          "machine",
+          "machines",
+          "treadmill",
+          "streets",
+          "bridge",
+          "bridges"
         ]
       }
     ]
@@ -49,7 +70,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "run on",
   "senses": [
     {

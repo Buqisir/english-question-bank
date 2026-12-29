@@ -36,6 +36,22 @@
           "strong",
           "close",
           "family"
+        ],
+        "notNear": [
+          "rock",
+          "waist",
+          "feet",
+          "foot",
+          "tree",
+          "stake",
+          "leg",
+          "legs",
+          "neck",
+          "post",
+          "pigeons",
+          "rope",
+          "balloon",
+          "balloons"
         ]
       }
     ]
@@ -60,7 +76,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-29",
   "headword": "tie sth to sth",
   "senses": [
     {

@@ -30,6 +30,20 @@
         "runs",
         "out"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          ","
+        ],
+        "notAfter": [
+          "into",
+          "onto"
+        ],
+        "notNext": [
+          "to :verb"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -43,7 +57,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 2,
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-29",
   "headword": "run out",
   "senses": [
     {

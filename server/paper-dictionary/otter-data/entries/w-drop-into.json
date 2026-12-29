@@ -26,6 +26,23 @@
         "drops",
         "into"
       ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "mailbox",
+          "inbox",
+          "water",
+          "seat",
+          "box",
+          "hole",
+          "30s",
+          "20s",
+          "sea",
+          "bag",
+          "pocket"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -39,7 +56,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "drop into",
   "senses": [
     {

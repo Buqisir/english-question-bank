@@ -16,6 +16,30 @@
         "in",
         "depth"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "inch",
+          "inches",
+          "foot",
+          "feet",
+          "meter",
+          "meters",
+          "metre",
+          "metres",
+          "centimeters",
+          "centimetres",
+          "cm",
+          "m",
+          "km",
+          "kilometers",
+          "kilometres",
+          "mile",
+          "miles",
+          "mm"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -29,7 +53,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "in depth",
   "senses": [
     {

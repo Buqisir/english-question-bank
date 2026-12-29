@@ -2,9 +2,7 @@
   "entryId": "w:fall-into-place",
   "kind": "phrase",
   "lists": [],
-  "variants": [
-    "into place"
-  ],
+  "variants": [],
   "pattern": {
     "tokens": [
       "fall",
@@ -51,7 +49,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "fall into place",
   "senses": [
     {

@@ -28,6 +28,28 @@
           "slot": "sth"
         }
       ]
+    ],
+    "contexts": [
+      {
+        "inside": [
+          ":object",
+          ":det",
+          "me",
+          "him",
+          "her",
+          "us",
+          "them",
+          "you"
+        ]
+      },
+      {
+        "near": [
+          "success",
+          "failure",
+          "life",
+          "disappointment"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -50,7 +72,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "set sb up for sth",
   "senses": [
     {

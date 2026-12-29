@@ -26,6 +26,22 @@
         "listens",
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge",
+          "on",
+          "to",
+          "and",
+          "while",
+          "as",
+          "from",
+          "when",
+          "for",
+          "with"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -39,7 +55,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "listen in",
   "senses": [
     {

@@ -31,7 +31,23 @@
     "contexts": [
       {
         "notBefore": [
-          ":det"
+          ":det",
+          "first",
+          "next",
+          "small",
+          "big",
+          "major",
+          "key",
+          "important",
+          "final",
+          "last",
+          "crucial",
+          "vital",
+          "essential",
+          "critical",
+          "necessary",
+          "huge",
+          "giant"
         ],
         "notAfter": [
           "the",
@@ -47,7 +63,23 @@
       },
       {
         "notBefore": [
-          ":det"
+          ":det",
+          "first",
+          "next",
+          "small",
+          "big",
+          "major",
+          "key",
+          "important",
+          "final",
+          "last",
+          "crucial",
+          "vital",
+          "essential",
+          "critical",
+          "necessary",
+          "huge",
+          "giant"
         ],
         "next": [
           "the next day",
@@ -412,7 +444,7 @@
   ],
   "droppedSenses": [],
   "version": 1,
-  "updatedAt": "2026-11-24",
+  "updatedAt": "2026-12-29",
   "origin": "mock",
   "folded": false
 }

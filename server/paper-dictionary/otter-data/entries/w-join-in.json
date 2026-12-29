@@ -26,6 +26,13 @@
         "joins",
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "notNext": [
+          "the same league"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -52,7 +59,7 @@
     }
   ],
   "version": 2,
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-29",
   "headword": "join in",
   "senses": [
     {

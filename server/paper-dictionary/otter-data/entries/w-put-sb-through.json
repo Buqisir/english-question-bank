@@ -26,6 +26,16 @@
         "put",
         "through"
       ]
+    ],
+    "contexts": [
+      {
+        "notNext": [
+          "the body",
+          "the hole",
+          "the window",
+          "the door"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -44,7 +54,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "put sb through",
   "senses": [
     {

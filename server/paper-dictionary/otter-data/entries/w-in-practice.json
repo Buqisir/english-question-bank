@@ -14,6 +14,26 @@
         "in",
         "practice"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "problems",
+          "tests",
+          "test",
+          "session",
+          "sessions",
+          "exercises",
+          "games",
+          "game",
+          "matches",
+          "match",
+          "mode",
+          "rooms",
+          "questions",
+          "papers"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -27,7 +47,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "in practice",
   "senses": [
     {

@@ -38,6 +38,22 @@
         "attends",
         "to"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "share",
+          "learn",
+          "show",
+          "speak",
+          "support",
+          "hear",
+          "discuss",
+          "see",
+          "honor",
+          "celebrate"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -60,7 +76,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "attend to sb/sth",
   "senses": [
     {

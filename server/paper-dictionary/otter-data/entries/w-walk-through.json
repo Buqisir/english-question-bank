@@ -40,6 +40,9 @@
       {
         "after": [
           ":edge"
+        ],
+        "notAfter": [
+          ","
         ]
       }
     ]
@@ -55,7 +58,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "walk (sb) through sth",
   "senses": [
     {

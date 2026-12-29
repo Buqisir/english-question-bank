@@ -43,6 +43,20 @@
           "left",
           "right",
           "end"
+        ],
+        "notAfter": [
+          "obey",
+          "protect",
+          "get",
+          "avoid",
+          "save",
+          "hide",
+          "make",
+          "be",
+          "keep",
+          "cover",
+          "impress",
+          "please"
         ]
       }
     ]
@@ -58,7 +72,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "lie to",
   "senses": [
     {

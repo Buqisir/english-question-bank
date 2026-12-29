@@ -39,7 +39,17 @@
           "space",
           "stars",
           "ceiling",
-          "see"
+          "see",
+          "top",
+          "clouds",
+          "roof",
+          "screen",
+          "mountain",
+          "mountains",
+          "stage",
+          "tower",
+          "balcony",
+          "window"
         ]
       }
     ]
@@ -64,7 +74,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "look up to sb",
   "senses": [
     {

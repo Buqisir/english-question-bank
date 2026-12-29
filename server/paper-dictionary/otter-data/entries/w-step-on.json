@@ -28,6 +28,17 @@
         "stepping",
         "on"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          ":det",
+          "first",
+          "next",
+          "last",
+          "second"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -50,7 +61,7 @@
     }
   ],
   "version": 2,
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-29",
   "headword": "step on sb/sth",
   "senses": [
     {

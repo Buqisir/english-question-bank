@@ -16,6 +16,19 @@
         "long",
         "as"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "isn't",
+          "wasn't",
+          "aren't",
+          "twice",
+          "nearly",
+          "almost",
+          "not"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -29,7 +42,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 2,
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-29",
   "headword": "as long as",
   "senses": [
     {

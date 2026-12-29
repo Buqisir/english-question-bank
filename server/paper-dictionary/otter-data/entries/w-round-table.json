@@ -18,6 +18,20 @@
         "round",
         "tables"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "small",
+          "smaller",
+          "large",
+          "larger",
+          "big",
+          "bigger",
+          "wooden",
+          "little"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -36,7 +50,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "round table",
   "senses": [
     {

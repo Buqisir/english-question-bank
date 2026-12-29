@@ -31,6 +31,8 @@ const TRADED = [
   ['w:be-to', 'The clinicians are to shape'],
   ['w:its-nothing', 'Therefore, it’s nothing to worry about'],
   ['w:step-in', 'You’ll step in the celebrated stadium'], ['w:kind-of', '“I am not interested in being some weak sauce'],
+  // breathe in and out 是吸气、呼气，不是「进进出出」（BUB-760）
+  ['w:in-and-out', 'They also checked whether the woodpeckers'],
 ]
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dir = path.join(rootDir, 'server/paper-dictionary/otter-data/occurrences')

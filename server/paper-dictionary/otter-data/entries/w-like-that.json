@@ -25,7 +25,12 @@
           "she'd",
           "we'd",
           "they'd",
-          "really"
+          "really",
+          "i",
+          "we",
+          "they",
+          "he",
+          "she"
         ],
         "notAfter": [
           "seed",
@@ -45,7 +50,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-12-27",
+  "updatedAt": "2026-12-29",
   "headword": "like that",
   "senses": [
     {

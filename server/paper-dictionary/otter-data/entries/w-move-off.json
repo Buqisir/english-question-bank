@@ -28,6 +28,13 @@
         "moving",
         "off"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "campus"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -41,7 +48,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "move off",
   "senses": [
     {

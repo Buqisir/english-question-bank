@@ -39,7 +39,24 @@
         "notNear": [
           "habit",
           "supermarket",
-          "minds"
+          "minds",
+          "trouble",
+          "accident",
+          "exam",
+          "exams",
+          "test",
+          "argument",
+          "fight",
+          "league"
+        ],
+        "notAfter": [
+          "line",
+          "lines",
+          "trouble",
+          "touch",
+          "shape",
+          "position",
+          "contact"
         ]
       }
     ]
@@ -64,7 +81,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "get in",
   "senses": [
     {

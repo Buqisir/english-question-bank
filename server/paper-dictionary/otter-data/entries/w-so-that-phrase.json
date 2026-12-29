@@ -21,7 +21,31 @@
           ":be",
           "way",
           "means",
-          "meant"
+          "meant",
+          "helps",
+          "help",
+          "makes",
+          "gives",
+          "should",
+          "would",
+          "could",
+          "can",
+          "will",
+          "might",
+          "must",
+          "doesn't",
+          "didn't",
+          "don't",
+          "isn't",
+          "wasn't",
+          "won't",
+          "wouldn't",
+          "can't",
+          "couldn't",
+          "explains"
+        ],
+        "notBefore": [
+          "much"
         ]
       }
     ]
@@ -37,7 +61,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "so that",
   "senses": [
     {

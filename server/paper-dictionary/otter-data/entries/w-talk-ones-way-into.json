@@ -1,0 +1,75 @@
+{
+  "entryId": "w:talk-ones-way-into",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "talk",
+      {
+        "slot": "one's"
+      },
+      "way",
+      "into"
+    ],
+    "separable": false,
+    "inflects": true,
+    "alternatives": [
+      [
+        "talk",
+        {
+          "slot": "one's"
+        },
+        "way",
+        "into"
+      ],
+      [
+        "talk",
+        {
+          "slot": "one's"
+        },
+        "way",
+        "in"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-29",
+  "headword": "talk your way in/into sth",
+  "senses": [
+    {
+      "senseId": "w:talk-ones-way-into#s1",
+      "pos": "短语",
+      "glossZh": "靠嘴巴说动别人，得以进入（某处）或得到（机会）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

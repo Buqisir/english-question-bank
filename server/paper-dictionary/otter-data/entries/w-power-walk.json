@@ -1,0 +1,100 @@
+{
+  "entryId": "w:power-walk",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "power walking"
+  ],
+  "pattern": {
+    "tokens": [
+      "power",
+      "walk"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "power",
+        "walk"
+      ],
+      [
+        "power",
+        "walks"
+      ],
+      [
+        "power",
+        "walking"
+      ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          "a",
+          "long",
+          "short",
+          "daily",
+          "quick",
+          "to",
+          "morning",
+          "evening",
+          ":edge",
+          "and",
+          ":num",
+          "i",
+          "we",
+          "brisk",
+          "your",
+          "my",
+          "their",
+          "his",
+          "her"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "power walks",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-29",
+  "headword": "power walk",
+  "senses": [
+    {
+      "senseId": "w:power-walk#s1",
+      "pos": "短语",
+      "glossZh": "快步走；健步走（一种锻炼）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

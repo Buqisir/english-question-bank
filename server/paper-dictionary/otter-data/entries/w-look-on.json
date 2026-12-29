@@ -34,11 +34,21 @@
       {
         "notAfter": [
           ":place"
+        ],
+        "notNear": [
+          "face",
+          "faces",
+          "internet"
         ]
       },
       {
         "near": [
           "as"
+        ],
+        "notNear": [
+          "face",
+          "faces",
+          "internet"
         ]
       }
     ]
@@ -59,7 +69,7 @@
     }
   ],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "look on",
   "senses": [
     {

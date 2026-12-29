@@ -28,6 +28,14 @@
         "watches",
         "out"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "the",
+          "of"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -46,7 +54,7 @@
     }
   ],
   "version": 3,
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-29",
   "headword": "watch out",
   "senses": [
     {

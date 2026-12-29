@@ -32,6 +32,26 @@
         "flown",
         "in"
       ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          ":name",
+          ":det",
+          "complete",
+          "total",
+          "darkness",
+          "business",
+          "first",
+          "economy",
+          "formation",
+          "space",
+          "circles",
+          "air",
+          "bad",
+          "poor"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -45,7 +65,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "fly in",
   "senses": [
     {

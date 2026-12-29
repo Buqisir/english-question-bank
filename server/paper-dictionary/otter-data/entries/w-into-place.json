@@ -1,0 +1,79 @@
+{
+  "entryId": "w:into-place",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "into",
+      "place"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "into",
+        "place"
+      ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "of",
+          "names",
+          "name",
+          "value",
+          "settings",
+          "mats",
+          "cards",
+          "where"
+        ],
+        "notBefore": [
+          "fall",
+          "falls",
+          "fell",
+          "fallen",
+          "falling"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-29",
+  "headword": "into place",
+  "senses": [
+    {
+      "senseId": "w:into-place#s1",
+      "pos": "短语",
+      "glossZh": "到位；安放到合适的位置",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

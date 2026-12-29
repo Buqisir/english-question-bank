@@ -14,6 +14,27 @@
         "believe",
         "me"
       ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "would",
+          "will",
+          "to",
+          "not",
+          "never",
+          "could",
+          "did",
+          "does",
+          "might",
+          "may",
+          "they",
+          "he",
+          "she",
+          "people",
+          "nobody"
+        ]
+      }
     ]
   },
   "ipa": {
@@ -27,7 +48,7 @@
   "pronunciations": [],
   "forms": [],
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-29",
   "headword": "believe me",
   "senses": [
     {

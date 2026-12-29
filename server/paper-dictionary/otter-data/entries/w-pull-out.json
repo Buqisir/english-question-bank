@@ -33,6 +33,16 @@
         },
         "out"
       ]
+    ],
+    "contexts": [
+      {
+        "notNext": [
+          "in the open"
+        ],
+        "notInside": [
+          "and"
+        ]
+      }
     ]
   },
   "ipa": {
