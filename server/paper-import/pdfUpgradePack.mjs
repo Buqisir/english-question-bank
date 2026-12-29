@@ -13,6 +13,7 @@ import { sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs
 import { BLOCK_PDF_EDITIONS, BLOCK_PDF_PRODUCTS } from '../../shared/paperPdfProducts.mjs'
 import { BLOCK_PLANNER_VERSION, planBlockStudentPdf, validateBlockPlan } from '../draft-paper/blockStudentPdf.mjs'
 import { publishedProductReport } from './frozenProducts.mjs'
+import { pdfFollowsEnabled } from './pdfBehind.mjs'
 
 export const UPGRADE_PACK_SCHEMA = 'paper-pdf-upgrade-pack-v1'
 export const UPGRADE_PACK_STATUSES = Object.freeze(['active', 'disabled'])
@@ -39,7 +40,8 @@ export function upgradePackSource(db, paperId) {
   const consumption = { paperId, sourceAssetVersion: rows[0].source_asset_version, publicationDigest: rows[0].publication_digest }
   const { report } = publishedProductReport({ db, consumption })
   if (!report?.pdfProducts?.revisionId) throw packError('当前版本没有已审 PDF 产品，先完成审核发布')
-  return { ...consumption, versionName: rows[0].version_name, revisionId: report.pdfProducts.revisionId }
+  return { ...consumption, versionName: rows[0].version_name, revisionId: report.pdfProducts.revisionId,
+    ...(report.pdfPackFrom ? { packFrom: report.pdfPackFrom } : {}) }
 }
 
 const listeningGroups = html => (html.match(/<section class="question-group"[^>]*data-canonical-group-type="listening"/g) || []).length
@@ -151,11 +153,17 @@ export function validateUpgradePackManifest(manifest) {
 
 // Records the pack for its publication, active. Refuses when the paper's
 // current publication moved on while the pack was being built.
-export function recordUpgradePack(db, { manifest, manifestFile, store }) {
+export function recordUpgradePack(db, { manifest, manifestFile, store, acceptMorePages = false }) {
   if (!hasTable(db)) throw packError('数据库还没有升级包表，请先部署', 503)
   const current = upgradePackSource(db, manifest.paperId)
   if (current.publicationDigest !== manifest.publicationDigest || current.revisionId !== manifest.revisionId) {
     throw packError('制作期间这份卷发布了新版本，请重做')
+  }
+  // BUB-766: a pack that replaces a behind one may not quietly gain a page; the Owner says yes first.
+  const borrowed = !acceptMorePages && borrowedPack(db, manifest.paperId, manifest.publicationDigest, current.packFrom)
+  if (borrowed?.behind) {
+    const more = manifest.files.filter(file => file.pageCount > (borrowed.pageCounts[file.edition] ?? Infinity))
+    if (more.length) throw packError(`比眼前在用的多了页：${more.map(file => `${file.edition} ${borrowed.pageCounts[file.edition]} → ${file.pageCount}`).join('，')}`, 409, 'PDF_UPGRADE_PACK_MORE_PAGES')
   }
   db.prepare(`INSERT INTO paper_pdf_upgrade_packs
       (paper_id, publication_digest, status, manifest_sha256, manifest_byte_length, store, page_counts_json)
@@ -197,6 +205,35 @@ export function readUpgradePackRow(db, paperId, publicationDigest) {
   return { paperId: row.paper_id, publicationDigest: row.publication_digest, status: row.status,
     manifestFile: { sha256: row.manifest_sha256, byteLength: row.manifest_byte_length }, store: row.store,
     pageCounts: parsePageCounts(row.page_counts_json), createdAt: row.created_at, updatedAt: row.updated_at }
+}
+
+// BUB-766: a new publication used to lose the pack until one was made for it. Its report may now name the publication
+// whose pack stays in use: `behind` false when both print the same, true when only passage typos differ.
+function borrowedPack(db, paperId, publicationDigest, from) {
+  if (!from || readUpgradePackRow(db, paperId, publicationDigest)) return null
+  const row = readUpgradePackRow(db, paperId, from.publicationDigest)
+  return row && { ...row, behind: from.behind }
+}
+
+/** The pack to serve: the publication's own, also when it was disabled, then the one its report names. */
+export function readPublicationPack(db, paperId, publicationDigest, report) {
+  return readUpgradePackRow(db, paperId, publicationDigest) ?? borrowedPack(db, paperId, publicationDigest, report?.pdfPackFrom)
+}
+
+// Asked while the earlier publication is still the current one. Null keeps things as they were before BUB-766.
+export function packFromForPublication(db, { paperId, revisionId, compare }) {
+  if (!pdfFollowsEnabled() || !hasTable(db)) return null
+  let current
+  try { current = upgradePackSource(db, paperId) } catch (error) {
+    if (['PUBLICATION_NOT_FOUND', 'PDF_UPGRADE_PACK_INVALID', 'FROZEN_PRODUCTS_INVALID'].includes(error.code)) return null
+    throw error
+  }
+  const own = readUpgradePackRow(db, paperId, current.publicationDigest)
+  const from = own ? { publicationDigest: current.publicationDigest, revisionId: current.revisionId } : current.packFrom
+  if (!from || (own ?? readUpgradePackRow(db, paperId, from.publicationDigest))?.status !== 'active') return null
+  const compared = compare(from.revisionId, revisionId)
+  return compared?.same || compared?.later
+    ? { publicationDigest: from.publicationDigest, revisionId: from.revisionId, behind: compared.later } : null
 }
 
 // Inventory entries for a served pack: [{ edition, label, pageCount }].

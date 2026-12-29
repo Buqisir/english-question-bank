@@ -8,7 +8,7 @@ import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 
 const root = mkdtempSync(path.join(tmpdir(), 'eqb-pdf-behind-'))
-Object.assign(process.env, { EQB_ANALYZED_PACKAGE_FIXTURE_ONLY: '1', EQB_PDF_FOLLOWS: '1', QUESTION_BANK_FILE_STORE: 'local',
+Object.assign(process.env, { EQB_ANALYZED_PACKAGE_FIXTURE_ONLY: '1', EQB_PDF_FOLLOWS: '1', EQB_BLOCK_PDF_PRODUCTS: '1', QUESTION_BANK_FILE_STORE: 'local',
   QUESTION_BANK_BLOB_ROOT: path.join(root, 'blobs'), QUESTION_BANK_IMPORT_OPS_ORIGIN: 'http://127.0.0.1:1' })
 const { makeReviewRoot } = await import('./verify-universal-nck1-publish.mjs')
 const { freezeReviewFixture, reviewFixtureManifest } = await import('./lib/reviewPublicationFixture.mjs')
@@ -21,6 +21,8 @@ const { configuredBlobStore } = await import('../server/paper-import/blobStore.m
 const { PRODUCT_MANIFEST } = await import('../server/paper-import/frozenProducts.mjs')
 const { prepareSpellingReview, SPELLING_REVIEW_FILE } = await import('../server/paper-import/spellingReview.mjs')
 const { createDraftPaperStore } = await import('../server/draft-paper/draftPaperStore.mjs')
+const { packFromForPublication, recordUpgradePack, upgradePackSource, validateUpgradePackManifest } = await import('../server/paper-import/pdfUpgradePack.mjs')
+const { BLOCK_PLANNER_VERSION } = await import('../server/draft-paper/blockStudentPdf.mjs')
 const { sha256 } = await import('../shared/paper-canonical/stable.mjs')
 
 const paperId = 'paper-pdf-behind'
@@ -111,6 +113,21 @@ async function published(revision) {
   assert.equal(result.status, 'published', JSON.stringify(result.failure))
   return currentDigest()
 }
+const withBank = action => { const db = new DatabaseSync(bankPath); try { return action(db) } finally { db.close() } }
+/** A pack as the build route leaves it: made for `source`, recorded only if that is still the current publication. */
+async function makePack(source, { pages = 8, ...options } = {}) {
+  const blobs = configuredBlobStore()
+  const pdf = await blobs.put(Buffer.from(`%PDF-1.7 pack for ${source.revisionId}, ${pages} pages`), 'application/pdf')
+  const plan = { planner: BLOCK_PLANNER_VERSION, edition: 'noListening8', tier: 'strict', fontSizePt: 12, pageCount: pages, verifyRounds: 1,
+    answerBoxHeightsMm: { application: 65, continuation: 57 }, blocks: [{ fromGroupId: 'g1', toGroupId: 'g9', pages, lineHeightPt: 18 }] }
+  const { paperId: id, sourceAssetVersion, publicationDigest, revisionId } = source
+  const manifest = validateUpgradePackManifest({ schemaVersion: 'paper-pdf-upgrade-pack-v1', planner: BLOCK_PLANNER_VERSION, paperId: id,
+    sourceAssetVersion, publicationDigest, revisionId, pageCounts: { noListening8: pages },
+    files: [{ edition: 'noListening8', path: 'products/noListening8.pdf', pageCount: pages, sha256: pdf.sha256, byteLength: pdf.byteLength, inputSha256: pdf.sha256, plan }] })
+  const manifestFile = await blobs.put(Buffer.from(JSON.stringify(manifest)), 'application/json')
+  return withBank(db => recordUpgradePack(db, { manifest, manifestFile, store: blobs.identity, ...options })) && pdf.sha256
+}
+const packSource = () => withBank(db => upgradePackSource(db, paperId))
 async function refused(name, run, code) {
   await assert.rejects(run, error => {
     assert.equal(error.code, code, `${name}: ${error.code} ${error.message}`)
@@ -146,6 +163,7 @@ try {
   const inventory = await reader.getPublishedPaperProductInventory(paperId, originalDigest)
   assert.equal(Object.hasOwn(inventory, 'behind'), false)
   ok('没落后的卷，库存里没有这个字段')
+  const originalPack = await makePack(packSource())
 
   // --- finalize: every spoiled bundle is refused --------------------------------------------------
   const spoiled = (name, change, code, from = follow) => refused(name, () => {
@@ -225,9 +243,16 @@ try {
     sha: sha256((await reader.getPublishedPaperProduct(paperId, edition, digest)).pdfBytes) })
   const frozenSha = dir => readJson(dir, PRODUCT_MANIFEST).files.find(file => file.path === 'products/economy8.pdf').sha256
   let read = await products(firstDigest)
-  assert.deepEqual(read.inventory.behind, { state: 'stopped', editions: ['largeNoListening', 'economy8'] })
+  assert.deepEqual(read.inventory.behind, { state: 'stopped', editions: ['largeNoListening', 'economy8', 'noListening8'] })
+  assert.equal((await products(firstDigest, 'noListening8')).sha, originalPack)
   assert.equal(read.sha, frozenSha(made))
   ok('发布以后：正文是新的，印正文的款都标着落后，纯答案版不标，旧 PDF 照样能下')
+  ok('新三款沿用上一版的包，也标着落后')
+  process.env.EQB_PDF_FOLLOWS = '0'
+  assert.equal(withBank(db => packFromForPublication(db, { paperId, revisionId: first.id, compare: store.compareRevisionPrints })), null)
+  process.env.EQB_PDF_FOLLOWS = '1'
+  ok('开关关着，不沿用旧包，和现在一样')
+  const interrupted = packSource()
 
   // --- a second typo before the PDFs caught up: the record says everything since the PDFs were made -------
   const wrong = repaired(follow, [['/groups/1/blocks/0/content/0/text', 'source', 'sourse']], { base: first })
@@ -247,11 +272,22 @@ try {
   hydrated(next, second)
   const secondDigest = await published(second)
   assert.equal((await products(secondDigest)).sha, frozenSha(made))
+  assert.deepEqual(packSource().packFrom, { publicationDigest: originalDigest, revisionId: original.id, behind: true })
+  await assert.rejects(makePack(interrupted), /发布了新版本/)
+  ok('包做到一半又发了新正文：做出来的不登记，继续用原来那一包')
+  await refused('补做的包多了一页，先等点头', () => makePack(packSource(), { pages: 9 }), 'PDF_UPGRADE_PACK_MORE_PAGES')
+  assert.equal((await products(secondDigest, 'noListening8')).sha, originalPack)
   await refused('底稿已经被别人换了', () => {
     const stale = repaired(follow, [['/groups/2/blocks/0/content/0/text', 'source', 'sourse']], { base: first })
     recordPdfBehind({ beforeDirectory: follow, afterDirectory: stale })
     return finalize(stale, first.id)
   }, 'IMPORT_REVIEW_BASE_REVISION_STALE')
+
+  // A pack made for this text ends the mark on its editions at once; the reviewed files still wait.
+  const secondPack = await makePack(packSource())
+  read = await products(secondDigest, 'noListening8')
+  assert.deepEqual([read.sha, read.inventory.behind.editions], [secondPack, ['largeNoListening', 'economy8']])
+  ok('新三款补好：新文件先能下，这几款的标记同时没了，旧三款继续等')
 
   // --- the PDFs catch up: same text, new files, no record --------------------------------------------
   const caught = folder('caught'); cpSync(next, caught, { recursive: true })
@@ -267,11 +303,25 @@ try {
   read = await products(doneDigest)
   assert.equal(Object.hasOwn(read.inventory, 'behind'), false)
   assert.notEqual(read.sha, frozenSha(made))
+  assert.deepEqual([packSource().packFrom, (await products(doneDigest, 'noListening8')).sha],
+    [{ publicationDigest: secondDigest, revisionId: second.id, behind: false }, secondPack])
+  ok('正文没变的新版本接着用同一包，不标落后')
   const stale = await products(secondDigest)
   assert.equal(stale.inventory.publicationDigest, secondDigest)
   assert.deepEqual([Object.hasOwn(stale.inventory, 'behind'), stale.sha], [false, read.sha])
   ok('补好以后：标记没了，字节是新的；早先打开的页面用旧地址重看，也拿到新的')
   assert.deepEqual([(await products(firstDigest)).sha, Boolean((await products(firstDigest)).inventory.behind)], [frozenSha(made), true])
   ok('正文不同的更早一版，不会配上别版的新 PDF')
+
+  // --- a repair that is more than typos leaves the pack behind it --------------------------------------
+  const stem = folder('stem'); cpSync(caught, stem, { recursive: true })
+  hydrated(stem, done)
+  correct(stem, /^\/groups\/0\/questions\/0\/options\/0\/text$/u)
+  if (removeOwnedReviewReferences(stem)) prebindReviewFixtureReferences(stem)
+  freezeReviewFixture(stem)
+  const stemDigest = await published(await finalize(stem, done.id))
+  assert.equal(packSource().packFrom, undefined)
+  await assert.rejects(reader.getPublishedPaperProduct(paperId, 'noListening8', stemDigest))
+  ok('改到选项的新版本不沿用旧包')
   console.log(`${passed} 过`)
 } finally { if (process.env.KEEP) console.log(root); else rmSync(root, { recursive: true, force: true }) }

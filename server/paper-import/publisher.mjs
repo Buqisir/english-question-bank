@@ -2032,10 +2032,11 @@ function publishUniversalNck1ImportFacts({
   approvedReviewSubject, withPreparedReviewSubject, approvedIdentity, approvedManifest = null,
   canonicalRequest, db, paperAssetsDir, forceDbFailure = false, failurePoint = null,
   onPrepared = null, externalListeningReviewProof = null, sealedPublicationProof = null,
-  sealedPublicationCommitment = null,
+  sealedPublicationCommitment = null, pdfPackFrom = null,
   targetVisibility = 'public',
 }, { packageData, publicValidation, preparedFacts, importProfile, paperId,
   visibleStructureDigest, listeningAudioBytes, playbackUi, sealedReviewPublication }) {
+  if (pdfPackFrom) packageData.pdfPackFrom = pdfPackFrom
   return publishPreparedPaperImport({
     db,
     paperAssetsDir,
@@ -2323,6 +2324,7 @@ function publishPreparedPaperImport({
     ...(packageData.sourceReferenceApproval ? { sourceReferencePublication: packageData.sourceReferenceApproval } : {}),
     ...(answerCorrections ? { answerCorrections } : {}),
     ...(packageData.pdfProductApproval ? { pdfProducts: packageData.pdfProductApproval } : {}),
+    ...(packageData.pdfPackFrom ? { pdfPackFrom: packageData.pdfPackFrom } : {}),
     ...(packageData.fileStorage ? { fileStorage: packageData.fileStorage } : {}),
     searchHref: '/?q=2024%20九省联考',
     generatedAt: new Date().toISOString(),

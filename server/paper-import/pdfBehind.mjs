@@ -200,8 +200,8 @@ export function behindEditions(manifest) {
 }
 
 /** What the inventories say about it; `state` comes from pdfFollowStatus.mjs. */
-export function pdfBehindInventory(manifest, state = 'stopped') {
-  const editions = behindEditions(manifest)
+export function pdfBehindInventory(manifest, { state = 'stopped', packBehind = false, blockEditions = [] } = {}) {
+  const editions = [...behindEditions(manifest), ...(packBehind ? blockEditions.map(entry => entry.edition) : [])]
   return editions.length ? { behind: { state, editions } } : {}
 }
 
