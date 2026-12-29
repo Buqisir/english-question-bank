@@ -60,12 +60,13 @@ test('a clip that begins at the second reading gets the first one back, with sen
 
 test('a text without a clip gets one: the only finding of its round, and no PDF is printed again', async () => {
   const { readings, recognition } = newRecognition(heard.directory, text(7))
-  const { result, changed, after } = await shop.repair(heard, [{ ruleId: 'L5.no-playback', detail: { segmentId: text(7), readings, recognition,
+  const { result, changed, after, frozen } = await shop.repair(heard, [{ ruleId: 'L5.no-playback', detail: { segmentId: text(7), readings, recognition,
     sentencesZh: { 'listening-text-7:1': '苹果更便宜。', 'listening-text-7:2': '农民运来。' } } }], { heard: [text(7)] })
   equal(result.fixed.length, 1, JSON.stringify(result.skipped))
   deepStrictEqual([playback(heard, 7), playback(after, 7).startSeconds < readings[0][0] + 1], [null, true])
   deepStrictEqual(lines(after, 7), [['苹果更便宜。', 2], ['农民运来。', 2]])
   deepStrictEqual(changed, [LECTURE, 'listening-recording-check-v1.json', 'listening-review-evidence/whisper', 'listening-review-v1.json'])
+  deepStrictEqual(frozen.map(([how]) => how), ['--replay-references-from-revision'], 'PDF 不重出，只把清单重写一遍')
 })
 
 test('a clip that cuts off the first word is cut again', async () => {
@@ -81,6 +82,11 @@ test('a clip that cuts off the first word is cut again', async () => {
   ok(edited.changed.includes('listening-review-evidence/rule'), edited.changed.join())
   for (const { path: file, sha256: named } of edited.after.read('listening-review-v1.json').evidence) equal(named, sha256(readFileSync(path.join(edited.after.directory, file))), file)
   deepStrictEqual(playback(edited.after, 5), playback(after, 5))
+
+  // A changed script keeps that evidence as it was finalized, byte for byte.
+  const reworded = await shop.repair(again, [WORD], { heard: [text(4)] })
+  ok(reworded.changed.includes('listening-review-v1.json'), reworded.changed.join())
+  deepStrictEqual(reworded.changed.filter(file => file.startsWith('listening-review-evidence/')), [])
 })
 
 test('a word the recording does not say stops the round', async () => {
