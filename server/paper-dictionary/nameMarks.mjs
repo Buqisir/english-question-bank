@@ -87,8 +87,8 @@ const withoutTail = text => text.replace(/^['’]s?(?![\p{L}\p{N}])/u, '')
 const TURN = /[\r\n]|(?<![\p{L}\p{N}])\p{Lu}[\p{L}.]{0,11} ?\d?[:：]/u
 const sameTurn = { before: text => text.split(new RegExp(TURN, 'gu')).at(-1), after: text => text.split(TURN)[0] }
 /** 听力练习页、题本页点的词（没有卷面坐标）：拿词和前后几十个字，在这个题组的录音稿里找到它，再看那几处标了什么。
- *  词没标专名、也没判过本文义，而它是这里判过的短语里的词时，给那条短语（BUB-765），只给编号。
- *  找到不止一处时，每一处都一样才给；有一处什么都没有、判过本文义或不同就不给。返回 { nameMark, phrase }，没有的是 null。 */
+ *  词没标专名，而它是这里判过的短语里的词时，给那条短语（BUB-765），只给编号；单词自己也判过的，sense 是它的义。
+ *  找到不止一处时，每一处都一样才给；有一处什么都没有或不同就不给。返回 { nameMark, phrase, sense? }，没有的是 null。 */
 export function nameNear(db, paperId, { groupId, word, before = '', after = '' }) {
   const none = { nameMark: null, phrase: null }
   const wanted = plain(word).replace(/'s?$/u, '')
@@ -115,14 +115,17 @@ export function nameNear(db, paperId, { groupId, word, before = '', after = '' }
       const to = from + [...match[0]].length
       const rows = rowsAt.all(paperId, block.block_key, from, to)
       const words = rows.filter(row => row.kind !== 'phrase' && row.sentence_start + row.start_cp === from && row.sentence_start + row.end_cp === to)
-      if (words.some(row => row.sense_id)) return none
+      // 判过本文义的单词：名字不给；在判过的短语里时短语仍领头，单词的义一起给，排第二行（BUB-765）。
+      const judged = words.find(row => row.sense_id)
       const name = blockNames(db, paperId, { groupId, locator: block.locator, block, from, to }).find(item => item.from === from && item.to === to)
+      if (judged && name) return none
       const phrases = name ? [] : rows.filter(row => row.kind === 'phrase' && row.sense_id && phrasePartsOf(row.parts_json, row.start_cp, row.end_cp)
         .some(([start, end]) => row.sentence_start + start <= from && to <= row.sentence_start + end)).map(row => ({ ...row, inText: true }))
       const phrase = phrases[leadPhrase(phrases, { surface: match[0], headword: words[0]?.headword })]
       if (!name && !phrase) return none
       found.add(JSON.stringify(name ? { nameMark: { kind: name.kind, ...(name.text ? { text: name.text } : {}) }, phrase: null }
-        : { nameMark: null, phrase: { entryId: phrase.entry_id, senseId: phrase.sense_id } }))
+        : { nameMark: null, phrase: { entryId: phrase.entry_id, senseId: phrase.sense_id },
+          ...(judged ? { sense: { entryId: judged.entry_id, senseId: judged.sense_id } } : {}) }))
     }
   }
   return found.size === 1 ? JSON.parse([...found][0]) : none

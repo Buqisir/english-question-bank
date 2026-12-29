@@ -16,7 +16,7 @@ import { exampleSourceHref, exampleWordSpan } from './sourceHref'
 import { EntryOccurrences } from './EntryOccurrences'
 import { isNameOnly, nameSurfaceOf } from './nameCard'
 import { showContextSense } from './showContextSense'
-import { NAME_KIND_LABELS } from './otterLabels'
+import { NAME_KIND_LABELS, WORD_HERE_LABEL } from './otterLabels'
 import { FrequencyBadge } from '../../shared-ui/FrequencyBadge'
 import { WordInsights } from './WordInsights'
 import { BreakdownFormula, WordBreakdown } from './WordBreakdown'
@@ -40,6 +40,8 @@ type EntryProps = {
   verdict?: { line: string | null; off?: true } | null
   /** 这一处是人名、地名、缩写……（按处判好的，BUB-564）：先写明，再列平常的意思。有本文义时不给。 */
   nameMark?: OtterNameMark | null
+  /** 点到的词是这条短语的词，短语在这里判过本文义：「本文」给它，单词自己的本文义（senseId）排第二行（BUB-765）。 */
+  leadPhrase?: { headword: string; glossZh: string; href: string; leakNote?: ReactNode; newTab?: boolean } | null
   onClose?: () => void
 } & (
   | {
@@ -54,8 +56,6 @@ type EntryProps = {
     fallback?: ReactNode
     notice?: ReactNode
     phrases?: ReactNode
-    /** 点到的词是这条短语的词，短语在这里判过本文义、单词没判：主行给它，单词的默认义不列（BUB-765）。 */
-    leadPhrase?: { headword: string; glossZh: string; href: string; leakNote?: ReactNode; newTab?: boolean } | null
     /** 现在还不能列的义项（会写出旁边那个空的答案）→ 换成写什么：轮到它当主行时用（BUB-765）。 */
     blankLeaks?: ReadonlyMap<string, ReactNode>
     menu: ReactNode
@@ -87,6 +87,8 @@ export function DictionaryEntry(props: EntryProps) {
   const contextRef = useRef<HTMLLIElement>(null)
   const entry = props.entry ?? loaded
   const isPhrase = entry?.kind === 'phrase'
+  const leadPhrase = props.leadPhrase ?? null
+  const phraseLeads = leadPhrase !== null
   const context = entry?.senses.find(sense => sense.senseId === props.senseId)
   // 本文义在收起的那一组里时，那一组直接展开，好停在这个义上（BUB-552）。
   const otherOpen = otherToggled ?? Boolean(context?.folded)
@@ -151,8 +153,9 @@ export function DictionaryEntry(props: EntryProps) {
   useLayoutEffect(() => {
     if (!full) return
     titleRef.current?.focus({ preventScroll: true })
-    return contextRef.current ? showContextSense(contextRef.current, Boolean(word)) : undefined
-  }, [full, word, entry, context])
+    // 短语领头时，短语和这个词的义都在最上面，不往下滚。
+    return contextRef.current && !phraseLeads ? showContextSense(contextRef.current, Boolean(word)) : undefined
+  }, [full, word, entry, context, phraseLeads])
 
   function pronunciations(items: OtterEntry['pronunciations'], showLabels: boolean) {
     return items.map(item => (
@@ -185,11 +188,10 @@ export function DictionaryEntry(props: EntryProps) {
   // 没判出本文义时：只能是过去式的词形（Sprang up 的 sprang）先给动词义，不给排第一的名词义「春天」。
   // 选中的词形正好是某个义项的 form（experienced →「有经验的」）：先给它，再给第一个动词或名词义（多数分词是动词用法）。
   const formPick = !context && entry && quick?.surface ? formSenseOf(entry, quick.surface, quick.before) : null
-  const leadPhrase = context ? null : quick?.leadPhrase ?? null
   const usual = context ?? lead ?? formPick?.first ?? (entry && quick?.surface && pastTenseOnly(entry, quick.surface)
     ? entry.senses.find(isVerbSense) : undefined) ?? entry?.senses[0]
   // 会把旁边空的答案写出来的义不列，也不换成排后面的（那多半是错的意思），只写一句说明（BUB-765）。
-  const leakNoteOf = (sense: OtterSense | null | undefined) => (sense && !context && quick?.blankLeaks?.get(sense.senseId)) || null
+  const leakNoteOf = (sense: OtterSense | null | undefined) => (sense && (!context || leadPhrase) && quick?.blankLeaks?.get(sense.senseId)) || null
   const leaks = (sense: OtterSense | null | undefined) => leakNoteOf(sense) !== null
   const quickSense = leaks(usual) ? undefined : usual
   // 选项判过的义项排第一时，行数仍和没判过的一样：本来只有一行的（educated）不补第二行。
@@ -201,7 +203,8 @@ export function DictionaryEntry(props: EntryProps) {
   // 没判出本文义、卷子里这个词形多半是原形的变形（found）：先给原形的义项，再给本词条的「创立」。人名 Rose 不是 rise 的过去式，不给。
   const baseSense = quick && !context && !nameMark && !formPick && !leadPhrase && formBase?.first ? formBase.senses[0] : null
   const baseFirst = leaks(baseSense) ? null : baseSense
-  const leakNote = nameOnly || leadPhrase ? null : leakNoteOf(usual) ?? leakNoteOf(baseSense)
+  // 短语领头时第二行只给单词判好的本文义，默认义不列；短语那行已经写了说明，第二行就不再写一遍。
+  const leakNote = nameOnly || (leadPhrase && (!context || leadPhrase.leakNote)) ? null : leakNoteOf(usual) ?? leakNoteOf(baseSense)
   const baseLine = baseFirst && <p className="otter-gloss" data-form-base="">{baseTitle}：<i lang="en">{baseFirst.pos}</i> {baseFirst.glossZh}</p>
   // 音标跟着小卡给的那个意思走；read 分不出是不是过去式，两个读音都给，写明是哪个（BUB-781）。
   const quickPronunciations = entry ? pronunciationsFor(entry, quickSense ? [quickSense.senseId] : [entry.senses[0]?.senseId ?? ''], quick?.surface ? [quick.surface] : []) : []
@@ -229,7 +232,7 @@ export function DictionaryEntry(props: EntryProps) {
   /** 一条义项：词性、释义、例句、配图。 */
   function renderSense(sense: OtterSense, examples: OtterExample[], forms: string[]) {
     const body = <>
-      <p className="otter-gloss"><i lang={isPhrase ? undefined : 'en'}>{sense.pos}</i> {sense.glossZh} {sense === context && <Chip>本文</Chip>}</p>
+      <p className="otter-gloss"><i lang={isPhrase ? undefined : 'en'}>{sense.pos}</i> {sense.glossZh} {sense === context && <Chip>{leadPhrase ? WORD_HERE_LABEL : '本文'}</Chip>}</p>
       {examples.length > 0 && <SourceLineList label="例句">
         {examples.slice(0, expanded[sense.senseId] ? undefined : 1).map(example =>
           <SourceLine key={example.exampleId} text={example.text} span={exampleWordSpan(example, forms)}
@@ -315,11 +318,13 @@ export function DictionaryEntry(props: EntryProps) {
       {entry && !headless && !nameOnly && !(nameWord && nameMark?.kind === 'abbr') && pronunciations(full ? entry.pronunciations : quickPronunciations, full || quickPronunciations.length > 1)}
       {audioError && <Notice kind="error">读音播放失败，请重试</Notice>}
       {nameLine}
+      {!headless && leadPhrase && <p className="otter-gloss" data-lead-phrase=""><Chip>本文</Chip> <ButtonLink size="sm" lang="en" href={leadPhrase.href} {...(leadPhrase.newTab ? { target: '_blank', rel: 'noopener' } : {})}>{leadPhrase.headword}</ButtonLink> {!leadPhrase.leakNote && leadPhrase.glossZh}</p>}
+      {!headless && leadPhrase?.leakNote && <p className="otter-gloss" data-leak-note="">{leadPhrase.leakNote}</p>}
+      {full && !headless && leadPhrase && context && <p className="otter-gloss" data-word-here=""><span className="otter-usual">{WORD_HERE_LABEL}</span> <i lang="en">{context.pos}</i> {context.glossZh}</p>}
       {quick && <>
-        {leadPhrase && <p className="otter-gloss" data-lead-phrase=""><Chip>本文</Chip> <ButtonLink size="sm" lang="en" href={leadPhrase.href} {...(leadPhrase.newTab ? { target: '_blank', rel: 'noopener' } : {})}>{leadPhrase.headword}</ButtonLink> {leadPhrase.leakNote ?? leadPhrase.glossZh}</p>}
         {!lead && baseLine}
-        {quickSense && !nameOnly && !leadPhrase && <p className="otter-gloss">{context && <Chip>本文</Chip>}{nameMark && <span className="otter-usual">平常的意思</span>} <i lang={isPhrase ? undefined : 'en'}>{quickSense.pos}</i> {quickSense.glossZh}</p>}
-        {leakNote && <p className="otter-gloss" data-leak-note="">{leakNote}</p>}
+        {quickSense && !nameOnly && (!leadPhrase || context) && <p className="otter-gloss" data-word-here={leadPhrase ? '' : undefined}>{leadPhrase ? <span className="otter-usual">{WORD_HERE_LABEL}</span> : context && <Chip>本文</Chip>}{nameMark && <span className="otter-usual">平常的意思</span>} <i lang={isPhrase ? undefined : 'en'}>{quickSense.pos}</i> {quickSense.glossZh}</p>}
+        {leakNote && <p className="otter-gloss" data-leak-note="">{leadPhrase && <span className="otter-usual">{WORD_HERE_LABEL}</span>}{leakNote}</p>}
         {formSecond && !nameOnly && !leadPhrase && <p className="otter-gloss" data-form-second=""><i lang="en">{formSecond.pos}</i> {formSecond.glossZh}</p>}
         {lead && baseLine}
         {!nameMark && props.verdict?.line && <p className="otter-verdict">{props.verdict.line}</p>}

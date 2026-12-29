@@ -99,7 +99,7 @@ export type OtterPhraseHit = OtterEntryLink & {
   glossZh: string
   /** false：这一处没判义，或在选项里；打开词条时不标「本文」。 */
   inText?: boolean
-  /** 点到的词是这条短语的词，短语在这里判过、单词没判：小卡主行先给它（BUB-765）。 */
+  /** 点到的词是这条短语的词，短语在这里判过：小卡主行先给它，单词自己的本文义排第二行（BUB-765）。 */
   lead?: boolean
   /** 这条短语的释义会写出句里哪几个空的答案（题号）：那一题的讲评没开，小卡不列释义（BUB-765）。 */
   leak?: string[]
@@ -243,9 +243,9 @@ export async function searchOtterEntry(query: string, signal: AbortSignal): Prom
   return { entryId, alternatives }
 }
 
-/** 听力原文里点的词是不是人名、地名（BUB-564），或在这里判过的短语里（BUB-765，只给编号）：没有卷面坐标，给词和前后文，服务器在这个题组的录音稿里找。 */
+/** 听力原文里点的词是不是人名、地名（BUB-564），或在这里判过的短语里（BUB-765，只给编号，sense 是单词自己判过的义）：没有卷面坐标，给词和前后文，服务器在这个题组的录音稿里找。 */
 export async function fetchNameNear(place: { paperId: string; groupId: string; word: string; before: string; after: string },
-  signal: AbortSignal): Promise<{ nameMark: OtterNameMark | null; phrase: { entryId: string; senseId: string } | null }> {
+  signal: AbortSignal): Promise<{ nameMark: OtterNameMark | null; phrase: { entryId: string; senseId: string } | null; sense?: { entryId: string; senseId: string } }> {
   const params = new URLSearchParams({ paper: place.paperId, group: place.groupId, w: place.word, before: place.before, after: place.after })
   const response = await apiFetch(`/api/paper-dictionary/name-near?${params}`, { signal })
   if (!response.ok) throw await apiErrorFromResponse(response)

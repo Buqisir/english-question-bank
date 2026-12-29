@@ -193,7 +193,7 @@ const TALK = ['M: Hi, Rose.', 'Did you meet Rose Hill in town? [6]', 'W: Yes.', 
     assert.deepEqual(near('Bath', 'the town of ', '.', {}), { kind: 'place' })
     index.writeSenseAnnotations([{ ...rowAt(places[3], 'place'), entryId: 'w:bath', senseId: 'w:bath#s1' }], { source: 'agent' })
     assert.equal(near('Bath', 'the town of ', '.'), null, '判过本文义的以本文义为准')
-    // 判过的短语（BUB-765）：短语自己的词给编号，夹在中间的不给；没判过的不给；单词自己判过的以单词为准。
+    // 判过的短语（BUB-765）：短语自己的词给编号，夹在中间的不给；没判过的不给；单词自己判过的，短语仍领头，单词的义一起给。
     const phraseAt = (word, before, after) => index.nameNear(PAPER, { groupId: G, word, before, after }, { viewer }).phrase
     const fruit = all(index, "SELECT block_key, group_id, ordinal FROM block WHERE text LIKE '%bear a lot%'")[0]
     index.db.prepare("INSERT INTO entry (entry_id, kind, headword, lists_json) VALUES ('w:bear-fruit', 'phrase', 'bear fruit', '[]')").run()
@@ -204,6 +204,10 @@ const TALK = ['M: Hi, Rose.', 'Did you meet Rose Hill in town? [6]', 'W: Yes.', 
     assert.deepEqual(phraseAt('bear', 'They ', ' a lot of fruit.'), { entryId: 'w:bear-fruit', senseId: 'w:bear-fruit#s1' })
     assert.deepEqual(phraseAt('fruit', 'bear a lot of ', '.'), { entryId: 'w:bear-fruit', senseId: 'w:bear-fruit#s1' })
     assert.equal(phraseAt('lot', 'They bear a ', ' of fruit.'), null, '夹在中间的词不给')
+    index.db.prepare(`INSERT INTO occurrence (paper_id, block_key, group_id, group_type, ordinal, sentence, sentence_start, start_cp, end_cp, surface, entry_id, sense_id, role)
+      VALUES (?, ?, ?, 'listening', ?, 1, 0, 5, 9, 'bear', 'w:bear', 'w:bear#s2', 'transcript')`).run(PAPER, fruit.block_key, fruit.group_id, fruit.ordinal)
+    assert.deepEqual(index.nameNear(PAPER, { groupId: G, word: 'bear', before: 'They ', after: ' a lot of fruit.' }, { viewer }),
+      { nameMark: null, phrase: { entryId: 'w:bear-fruit', senseId: 'w:bear-fruit#s1' }, sense: { entryId: 'w:bear', senseId: 'w:bear#s2' } })
     index.db.exec("UPDATE paper_index SET visibility = 'staff'")
     assert.equal(near('Rose', 'M: Hi, ', '. Did you meet', {}), null, '看不到这份卷的读者不给')
     index.close()

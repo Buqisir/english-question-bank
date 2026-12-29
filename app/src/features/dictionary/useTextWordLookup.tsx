@@ -48,7 +48,9 @@ type Lookup = {
   entry: OtterEntry | null
   nameMark: OtterNameMark | null
   /** 这里判过的短语（BUB-765）：主行先给它。 */
-  phrase: { headword: string; glossZh: string; href: string } | null
+  phrase: { headword: string; glossZh: string; href: string; newTab: true } | null
+  /** 短语领头时，单词自己在这里判过的义（BUB-765）：排第二行。 */
+  senseId?: string
   alternatives: OtterEntryLink[]
   verdict: LitWord['verdict'] | null
 }
@@ -97,10 +99,10 @@ export function useTextWordLookup({ hostRef, enabled: wanted = true, source, lit
     const naming = paperId && groupId ? fetchNameNear({ paperId, groupId, word,
       before: around.text.slice(0, around.start - extend.before).slice(-NAME_CONTEXT),
       after: around.text.slice(around.end + extend.after).slice(0, NAME_CONTEXT) }, controller.signal)
-      .then(async ({ nameMark, phrase }) => {
+      .then(async ({ nameMark, phrase, sense: own }) => {
         const found = phrase && await fetchOtterEntry(phrase.entryId, controller.signal)
         const sense = found?.senses.find(item => item.senseId === phrase?.senseId)
-        return { nameMark, phrase: found && sense ? { headword: found.headword, glossZh: sense.glossZh, href: wordHref(found.entryId, sense.senseId) } : null }
+        return { nameMark, own, phrase: found && sense ? { headword: found.headword, glossZh: sense.glossZh, href: wordHref(found.entryId, sense.senseId), newTab: true as const } : null }
       }).catch(() => null) : null
     try {
       // 缩写（10 am、LED）按表给词条，表里没有词条的看拆词卡；不按字母去查（am → be）。
@@ -111,7 +113,8 @@ export function useTextWordLookup({ hostRef, enabled: wanted = true, source, lit
         ? await Promise.race([naming, new Promise<null>(resolve => { window.setTimeout(resolve, NAME_WAIT_MS, null) })]) : null
       if (controller.signal.aborted) return
       setLookup(prev => prev && prev.range === range ? {
-        ...prev, status: entry ? 'ready' : 'not-found', entry, nameMark: near?.nameMark ?? null, phrase: near?.phrase ?? null, alternatives: found?.alternatives ?? [],
+        ...prev, status: entry ? 'ready' : 'not-found', entry, nameMark: near?.nameMark ?? null, phrase: near?.phrase ?? null,
+        senseId: near?.phrase && near.own?.entryId === entry?.entryId ? near.own?.senseId : undefined, alternatives: found?.alternatives ?? [],
       } : prev)
     } catch (error) {
       if (controller.signal.aborted) return
@@ -218,11 +221,12 @@ export function useTextWordLookup({ hostRef, enabled: wanted = true, source, lit
 
   if (!lookup || typeof document === 'undefined') return null
   const { entry, nameMark } = lookup
+  const wordSenseId = lookup.verdict?.senseId ?? lookup.senseId
   const nameOnly = Boolean(nameMark) && isNameOnly(lookup.word, entry?.headword)
   const openText = nameOnly && entry ? <>看 <span lang="en">{entry.headword}</span> 的词条</> : '完整词条'
   const quick = (
     <DictionaryEntry
-      density="quick" entry={entry} verdict={lookup.verdict} senseId={lookup.verdict?.senseId} leadSenseId={lookup.token.abbreviation?.senseId} nameMark={nameMark} leadPhrase={lookup.phrase && { ...lookup.phrase, newTab: true }} onClose={close}
+      density="quick" entry={entry} verdict={lookup.verdict} senseId={wordSenseId} leadSenseId={lookup.token.abbreviation?.senseId} nameMark={nameMark} leadPhrase={lookup.phrase} onClose={close}
       surface={lookup.word}
       before={precedingWordOf(lookup.range)}
       alternatives={lookup.alternatives}
@@ -242,7 +246,7 @@ export function useTextWordLookup({ hostRef, enabled: wanted = true, source, lit
     return createPortal(
       <DockedSheet label="查词" snap={snap} onSnapChange={setSnap} className="otter-sheet"
         hints={{ peek: '', half: '', full: '' }} peek={quick}>
-        {entry ? <DictionaryEntry density="full" headless={!nameOnly} entry={entry} verdict={lookup.verdict} senseId={lookup.verdict?.senseId} leadSenseId={lookup.token.abbreviation?.senseId} nameMark={nameMark} surface={lookup.word} /> : null}
+        {entry ? <DictionaryEntry density="full" headless={!nameOnly} entry={entry} verdict={lookup.verdict} senseId={wordSenseId} leadSenseId={lookup.token.abbreviation?.senseId} nameMark={nameMark} leadPhrase={lookup.phrase} surface={lookup.word} /> : null}
       </DockedSheet>,
       document.body,
     )

@@ -1256,7 +1256,7 @@ evilRuntime.close()
           check(`${name} option: no in-text sense whichever index answers`, git.otterSenseId === null && git.optionClass === 'cloze-option')
         }
         {
-          // 小卡主行（BUB-765）：短语判过、单词没判时先给短语；会写出旁边空的答案的义给编号；选项里两样都没有。
+          // 小卡主行（BUB-765）：短语判过就先给短语，单词自己判过的也一样；会写出旁边空的答案的义给编号；选项里两样都没有。
           sideIndex.replacePaper(paperMeta('paper-side-lead'), sideBlocks(), sideRows)
           sideIndex.writeSenseAnnotations([{ paperId: 'paper-side-lead', blockKey: 'k-p1', sentence: 1, start: 4, end: 14, entryId: 'w:give-up', senseId: 'w:give-up#s1',
             blockHash: hashPhraseBlock(phraseText) }], { source: 'editor' })
@@ -1276,9 +1276,9 @@ evilRuntime.close()
           const between = await ask('paper-side-lead', passage, 'it')
           const judged = await ask(phraseSource.paperId, passage, 'gave')
           const open = await ask('paper-side-lead', passage, 'made')
-          check('quick card: a judged phrase leads for its own words only, and not over a judged word',
+          check('quick card: a judged phrase leads for its own words only, also over a judged word, whose own sense stays in the reply',
             lead.otterSenseId === null && lead.phrases?.[0]?.lead === true && !between.phrases && judged.otterSenseId === 'w:give#s1'
-            && !('lead' in judged.phrases[0]) && open.phrases?.length === 1 && !('lead' in open.phrases[0]), JSON.stringify({ lead, between, judged, open }))
+            && judged.phrases[0].lead === true && !('blankLeaks' in judged) && open.phrases?.length === 1 && !('lead' in open.phrases[0]), JSON.stringify({ lead, between, judged, open }))
           const leak = await ask('paper-side-lead', gap, 'account')
           const written = await ask('paper-side-lead', { ...gap, leaves: [{ ...gap.leaves[0], blanks: undefined }] }, 'account')
           const inOption = await ask('paper-side-lead', { ...gap, optionClass: 'cloze-option' }, 'account')
@@ -1926,7 +1926,9 @@ async function verifyBrowser() {
     const rose = { entryId: 'x:rose', version: 1, headword: 'rose', lists: [], variants: [], forms: [], pronunciations: [], offSyllabus: true,
       counts: { gaokao: 0, mock: 0 }, senses: [{ ...sense, senseId: 'x:rose#s1', pos: 'n.', glossZh: '玫瑰花' }] }
     const marked = { entry: rose, surface: 'Rose', verdict: { line: '超纲词：判定行', off: true }, nameMark: mark === 'person' ? { kind: 'person', text: 'Rose Hill' } : null,
-      ...(mark === 'leak' ? { blankLeaks: new Map([['x:rose#s1', '打开讲评可看这里的意思']]) } : {}) }
+      ...(/leak/i.test(mark) ? { blankLeaks: new Map([['x:rose#s1', '打开讲评可看这里的意思']]) } : {}),
+      // 短语领头（BUB-765）：单词自己也判过。
+      ...(/^phrase/.test(mark) ? { senseId: 'x:rose#s1', leadPhrase: { headword: 'rose garden', glossZh: '玫瑰园', href: '?w=rose-garden', leakNote: mark === 'phraseLeak' ? '打开讲评可看这里的意思' : null } } : {}) }
     createRoot(document.getElementById('root')).render(mark
       ? React.createElement(React.Fragment, null,
         React.createElement(DictionaryEntry, { ...marked, density: 'quick', pending: false, menu: null, actions: null }),
@@ -2033,7 +2035,7 @@ async function verifyBrowser() {
     // 名字不谈超纲（BUB-564）：有专名标记时小卡和完整词条都不出「超纲」标签和判定行；没有标记时照旧。
     const markedText = async mark => {
       await page.goto(`http://127.0.0.1:${port}/entry?mark=${mark}`)
-      await page.locator('.otter-entry--full').getByText('玫瑰花').waitFor({ timeout: 15000 })
+      await page.locator('.otter-entry--full').getByText('玫瑰花').first().waitFor({ timeout: 15000 })
       return { quick: await page.locator('.otter-entry--quick').innerText(), full: await page.locator('.otter-entry--full').innerText() }
     }
     const asName = await markedText('person')
@@ -2045,6 +2047,16 @@ async function verifyBrowser() {
     check('a sense that would give away the blank beside it is replaced by the note in the quick card; the full entry keeps it',
       asLeak.quick.includes('打开讲评可看这里的意思') && !asLeak.quick.includes('玫瑰花') && asLeak.full.includes('玫瑰花')
       && asWord.quick.includes('玫瑰花'), JSON.stringify(asLeak))
+    // 点到的词在判过的短语里（BUB-765）：短语挂「本文」在前，单词自己的义写「这个词在这里」在后，小卡和完整词条一样。
+    const lines = text => text.replace(/\s+/gu, ' ')
+    const asPhrase = await markedText('phrase')
+    check('a judged phrase leads with 本文 and the word\'s own sense follows as 这个词在这里, in the quick card and the full entry',
+      [asPhrase.quick, asPhrase.full].every(text => /本文 rose garden 玫瑰园.*这个词在这里 n\. 玫瑰花/u.test(lines(text)) && text.split('本文').length === 2), JSON.stringify(asPhrase))
+    const asWordLeak = await markedText('phraseWordLeak')
+    const asBothLeak = await markedText('phraseLeak')
+    check('behind a leading phrase a leaking word sense is replaced by the note; when both leak the note is written once',
+      /玫瑰园.*这个词在这里 ?打开讲评可看这里的意思/u.test(lines(asWordLeak.quick)) && !asWordLeak.quick.includes('玫瑰花')
+      && asBothLeak.quick.split('打开讲评').length === 2 && !/玫瑰[园花]|这个词在这里/u.test(asBothLeak.quick), JSON.stringify({ asWordLeak, asBothLeak }))
 
     await page.goto(`http://127.0.0.1:${port}/dict`)
     await page.waitForSelector('#passage', { timeout: 8000 })

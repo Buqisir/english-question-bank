@@ -485,11 +485,14 @@ export function createPaperDictionaryRuntime({
     ])).values()]
     const judgedSenseId = (primary ? (primary.judged === false ? null : primary.sense.senseId) : match?.senseId) ?? null
     const option = slices.length === 1 && isClozeOption(slice.stream)
-    // 没有本文义时小卡主行给什么（BUB-765）：先给这里判过的短语；会把旁边空的答案写出来的义、短语只给编号和记号，前端不列释义。选项卡不动。
-    const plainWord = word && !option && !judgedSenseId
+    // 小卡主行给什么（BUB-765）：点到的词在这里判过的短语里，一律先给短语，单词自己的本文义排第二行；
+    // 会把旁边空的答案写出来的义、短语只给编号和记号，前端不列释义。选项卡不动。
+    const plainWord = word && !option
     const leadAt = plainWord && !side?.name ? leadPhrase(phrases, { surface: word.surface, headword: entry?.headword }) : -1
     const place = option || slices.length > 1 ? null : blankSentence(slice.stream, word ?? slice.segment)
-    const leaks = plainWord ? leakingSenses(place, entry) : []
+    // 单词判过、又没有短语领头：主行就是判好的本文义，不用查（判义时查过）。
+    const leaks = !plainWord || (judgedSenseId && leadAt < 0) ? []
+      : leakingSenses(place, entry).filter(({ senseId }) => !judgedSenseId || senseId === judgedSenseId)
     // 只在旧词典文件可用时回落查它。走到这里时 resolveSelection 已保证至少有一本词典可用，
     // 所以旧文件缺失（线上实况）时，獭獭词典没收录的词按「暂未加入」答，不报 503。
     const legacy = dictionary()

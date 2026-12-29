@@ -54,6 +54,9 @@ export const NAME_KIND_LABELS: Record<OtterNameMark['kind'], string> = {
   other: '专有名词',
 }
 
+/** 「本文」给了短语时，单词自己判好的那个义前面写什么（BUB-765）。 */
+export const WORD_HERE_LABEL = '这个词在这里'
+
 /** 释义会写出旁边那个空的答案时，小卡在释义的位置写哪一句（BUB-765，Owner 12-29 定跟着讲评走）。
  *  shown 这一空的答案已经在讲评里露出来了，照常列释义；closed 这一篇的讲评没打开，点了就打开；
  *  hidden 投屏里答案还藏着，点了打开并停在那一空；
