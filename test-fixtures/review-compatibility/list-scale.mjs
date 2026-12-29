@@ -6,6 +6,7 @@ import { performance } from 'node:perf_hooks'
 import { setTimeout as yieldFor } from 'node:timers/promises'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { createImportReviewStore } from '../../server/import-review/importReviewStore.mjs'
+import { heldBy } from '../../scripts/lib/threadHeld.mjs'
 
 export async function verifyReviewListScale({ dbPath, destination, filesRoot }) {
   copyFileSync(dbPath, destination)
@@ -61,8 +62,7 @@ async function measureRead(read) {
     timer = setTimeout(() => resolve(performance.now()), 2)
   })
   try {
-    const value = read()
-    const elapsedMs = performance.now() - started
+    const { value, heldMs: elapsedMs } = heldBy(read)
     const timerDelayMs = Math.max(0, await sampled - started - 2)
     return { value, elapsedMs, timerDelayMs }
   } finally { clearTimeout(timer) }
@@ -95,10 +95,8 @@ export async function verifyReviewListScaleReads({ dbPath, filesRoot }) {
     const delay = Math.max(listTimerDelayMs, probeTimerDelayMs)
     console.log(JSON.stringify({ check: 'review-list-scale', papers: 100, subjectBytesAtLeast: 365 * 1024,
       warmupMs, elapsedMs, probeMs, listTimerDelayMs, probeTimerDelayMs, maxTimerDelayMs: delay }))
-    assert(elapsedMs < 100, `100-paper list took ${elapsedMs.toFixed(2)}ms`)
-    assert(probeMs < 100, `large-subject probe took ${probeMs.toFixed(2)}ms`)
-    assert(listTimerDelayMs < 50, `list delayed timers ${listTimerDelayMs.toFixed(2)}ms`)
-    assert(probeTimerDelayMs < 50, `probe delayed timers ${probeTimerDelayMs.toFixed(2)}ms`)
+    assert(elapsedMs < 50, `100-paper list held the thread for ${elapsedMs.toFixed(2)}ms`)
+    assert(probeMs < 50, `large-subject probe held the thread for ${probeMs.toFixed(2)}ms`)
     // Every cheap binding cell is independently fail-closed.
     for (const [table, cell, replacement] of [
       ['review_subject', 'subject_digest', 'changed'],

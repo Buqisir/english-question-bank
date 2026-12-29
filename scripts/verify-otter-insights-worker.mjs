@@ -21,15 +21,16 @@ import { createIndexMatcher, indexPaper, readMatchEntries, sentenceTextSha } fro
 import { openOtterDictionary } from '../server/paper-dictionary/otter.mjs'
 import { BAND_CACHE_FILE, PRECOMPUTED_FILE, createInsightsWorkerClient } from '../server/paper-dictionary/otterInsightsClient.mjs'
 import { createOtterInsightRoutes, scheduleInsightsWarm } from '../server/paper-dictionary/otterInsightRoutes.mjs'
+import { heldNow, watchMainThread } from './lib/threadHeld.mjs'
 
 const rootDir = path.resolve(import.meta.dirname, '..')
 const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'eqb-otter-insights-worker-')))
 const PAPERS = Number(process.env.OTTER_WORKER_TEST_PAPERS ?? 300)
 const SEED_PAPERS = 6
 const MAIN_LIMIT_MS = 50
+const threadCpuMs = () => { const { user, system } = process.threadCpuUsage(); return (user + system) / 1000 }
 
 // 主线程阻塞：每个请求处理函数交还控制之前的同步时间（从接口入口算起），加上整段时间里主线程自己用的 CPU。
-const threadCpuMs = () => { const { user, system } = process.threadCpuUsage(); return (user + system) / 1000 }
 
 function makeRoutes(logs) {
   return createOtterInsightRoutes({ logger: { info: line => logs.push(line), warn: line => logs.push(line) } })
@@ -41,9 +42,9 @@ async function call(routes, pathname, context, timings) {
   const response = { destroyed: false, writableEnded: false,
     writeHead(status, headers = {}) { out.status = status; out.headers = headers },
     end(text) { out.body = JSON.parse(text); this.writableEnded = true } }
-  const started = performance.now()
+  const started = heldNow()
   const pending = route.handle({ request: { url: pathname }, response, url: new URL(`http://x${pathname}`), match: route.pattern.exec(pathname), context })
-  timings.push({ pathname, ms: performance.now() - started })
+  timings.push({ pathname, ms: heldNow() - started })
   await pending
   return out
 }
@@ -148,6 +149,7 @@ try {
   let routes = makeRoutes(logs)
   let timings = []
   const cpuBefore = threadCpuMs()
+  const main = watchMainThread()
   const first = await call(routes, '/api/paper-dictionary/group-difficulty', context, timings)
   assert.equal(first.status, 503, 'empty cache: computing')
   const colloc = await call(routes, '/api/paper-dictionary/entries/w:time/collocations', context, timings)
@@ -166,6 +168,7 @@ try {
   assert(scanLine, 'the scan is logged with read bytes, time and heap')
   assert(existsSync(path.join(directory, PRECOMPUTED_FILE)), 'precomputed results written to disk')
   const coldCpu = threadCpuMs() - cpuBefore
+  const coldHeld = main.stop()
   const coldWorst = Math.max(...timings.map(item => item.ms))
   assert(coldWorst < MAIN_LIMIT_MS, `cold start: every handler hands off within ${MAIN_LIMIT_MS} ms (worst ${coldWorst.toFixed(1)} ms)`)
   const computedLine = logs.find(line => line.includes('[otter-bands] worker computed'))
@@ -175,11 +178,11 @@ try {
   assert(!readdirSync(directory).some(name => name.endsWith('.tmp')), 'no temp file left behind')
   assert(!logs.some(line => line.includes('[otter-insights] main thread')), 'no slow main-thread warning')
   const projectionLine = logs.find(line => line.includes('[otter-insights] entry projection'))
-  const projectionSlice = Number(projectionLine?.match(/worst slice (\d+) ms/u)?.[1])
-  assert(projectionSlice < MAIN_LIMIT_MS, `entry metadata projected from the main-thread dictionary, sliced (${projectionLine})`)
+  assert(projectionLine, 'entry metadata projected from the main-thread dictionary')
+  assert(coldHeld < MAIN_LIMIT_MS, `cold start, projection included: no turn of the main thread takes ${MAIN_LIMIT_MS} ms (longest ${coldHeld.toFixed(1)} ms; ${projectionLine})`)
   assert.equal(logs.filter(line => line.includes('[otter-insights] entry projection')).length, 1, 'projected once per dictionary')
   console.log(`ok cold start: ${projectionLine}`)
-  console.log(`ok cold start: ${paperCount} papers computed in the worker (${computedLine}); ${scanLine}; main thread worst ${coldWorst.toFixed(1)} ms, CPU ${coldCpu.toFixed(0)} ms over the run`)
+  console.log(`ok cold start: ${paperCount} papers computed in the worker (${computedLine}); ${scanLine}; main thread worst ${coldWorst.toFixed(1)} ms, longest turn ${coldHeld.toFixed(1)} ms, CPU ${coldCpu.toFixed(0)} ms over the run`)
   const publicCount = Object.keys((await call(routes, '/api/paper-dictionary/group-difficulty', { ...context, session: null }, timings)).body.groups).length
   assert(publicCount > 0 && publicCount < Object.keys(bands.body.groups).length, 'the public map leaves staff papers out')
 
