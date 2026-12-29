@@ -2732,18 +2732,24 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
 
   const cardCountOf = (groupId?: string | null) => readingCards.marks.filter(({ placed }) => placed.groupId === groupId).length
 
-  /** 讲评栏开着时跟随卡片收起来，卡片上的「词汇显色」「小卡」和「投屏」在栏头（BUB-739）。手机上收在卡片的「⋯」里。 */
+  /** 讲评栏开着时跟随卡片收起来，卡片上的几个开关和「投屏」在栏头（BUB-739），次序照卡片。亮着的键点一下都是就地关，不管在哪儿开的。手机上收在卡片的「⋯」里。 */
   function renderLectureTools(groupId: string | null): ReactNode {
     const counts = groupId ? dockVocabCounts(currentVocabReport, groupId) : null
     const longCount = groupId ? paperSelection.longSentenceCount(groupId) : 0
     const cards = cardCountOf(groupId)
-    const colour = <Palette size={16} variant={paperMarks.chosen ? 'fill' : 'line'} aria-hidden="true" />
-    if ((embeddedReview || !projectorToggle) && !counts && longCount === 0 && cards === 0) return null
+    const coloured = paperMarks.chosen !== null
     return (
       <>
         {!embeddedReview && projectorToggle}
-        {counts && <Menu label="词汇显色" triggerSize="sm" triggerClassName="paper-browse-lecture-vocab" triggerIcon={colour}
-          items={vocabMenuItems(counts, paperMarks.chosen, paperMarks.choose)} />}
+        <Button tone="quiet" size="sm" selected aria-pressed label="讲评" title="收起讲评"
+          icon={<Presentation size={16} variant="fill" aria-hidden="true" />} onClick={() => closeLecturePanel(true)} />
+        {counts && <Menu label="词汇显色" items={vocabMenuItems(counts, paperMarks.chosen, paperMarks.choose)}
+          renderTrigger={({ 'aria-haspopup': popup, 'aria-expanded': expanded, onClick, ...trigger }) => (
+            <Button {...trigger} tone="quiet" size="sm" label="词汇显色" title={coloured ? '关掉词汇显色' : '词汇显色'}
+              selected={coloured} aria-pressed={coloured || undefined} aria-haspopup={coloured ? undefined : popup} aria-expanded={coloured ? undefined : expanded}
+              icon={<Palette size={16} variant={coloured ? 'fill' : 'line'} aria-hidden="true" />}
+              onClick={coloured ? () => paperMarks.choose(null) : onClick} />
+          )} />}
         {longCount > 0 && <Button tone="quiet" size="sm" selected={longSentencesOn} aria-pressed={longSentencesOn}
           label={`长难句，${longCount} 句`} title="长难句"
           icon={<SentenceAnalysis size={16} variant={longSentencesOn ? 'fill' : 'line'} aria-hidden="true" />}
