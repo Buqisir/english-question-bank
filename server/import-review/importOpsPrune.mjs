@@ -20,7 +20,7 @@ import {
   closeSync, constants, existsSync, lstatSync, mkdirSync, openSync, readFileSync,
   readdirSync, renameSync, rmSync, statfsSync, unlinkSync, writeSync,
 } from 'node:fs'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { classifyReviewFile } from '../../shared/import-storage/reviewFileRegistry.mjs'
@@ -289,8 +289,28 @@ function prunedIds(db) {
   return new Set(exists ? db.prepare('SELECT revision_id FROM import_review_pruned_revisions').all().map(row => row.revision_id) : [])
 }
 
+// A PDF upgrade pack is one row that names its manifest; the PDFs are named only inside that manifest, itself a blob
+// (BUB-766). Every row counts, also of an earlier publication: a later one may still serve its pack.
+function markPackFiles(marks, db, blobRoot) {
+  if (!tableNames(db).includes('paper_pdf_upgrade_packs')) return 0
+  let missing = 0
+  for (const { manifest_sha256: digest } of db.prepare('SELECT DISTINCT manifest_sha256 FROM paper_pdf_upgrade_packs').all()) {
+    markText(marks, digest)
+    try {
+      const bytes = readFileSync(path.join(blobRoot, 'eqb-blobs', 'v1', 'sha256', digest.slice('sha256:'.length)))
+      if (`sha256:${createHash('sha256').update(bytes).digest('hex')}` !== digest) throw new Error('its bytes are not the ones recorded')
+      markText(marks, bytes.toString('utf8'))
+    } catch (error) {
+      // No manifest, no pack anyone could be served: counted, so that a loss is seen. Anything else unreadable stops the sweep.
+      if (error.code !== 'ENOENT') throw Object.assign(error, { message: `PDF pack manifest ${digest}: ${error.message}` })
+      missing += 1
+    }
+  }
+  return missing
+}
+
 // Roots for the blob sweep. Revisions listed in `deleting` are treated as gone.
-export function collectBlobRoots({ opsDbPath, mainDbPaths = [], filesRoot, deleting = new Set() }) {
+export function collectBlobRoots({ opsDbPath, mainDbPaths = [], filesRoot, blobRoot = null, deleting = new Set() }) {
   const marks = new Set()
   const ops = openReadOnly(opsDbPath)
   if (!ops) throw pruneError('IMPORT_OPS_PRUNE_DB_MISSING', `Review database is missing: ${opsDbPath}`)
@@ -332,6 +352,7 @@ export function collectBlobRoots({ opsDbPath, mainDbPaths = [], filesRoot, delet
     markText(marks, text)
     sealedManifests += 1
   }
+  let missingPackManifests = 0
   for (const dbPath of mainDbPaths) {
     const db = openReadOnly(dbPath)
     if (!db) throw pruneError('IMPORT_OPS_PRUNE_DB_MISSING', `Main database is missing: ${dbPath}`)
@@ -341,9 +362,10 @@ export function collectBlobRoots({ opsDbPath, mainDbPaths = [], filesRoot, delet
           for (const value of Object.values(row)) markText(marks, value)
         })
       }
+      if (blobRoot) missingPackManifests += markPackFiles(marks, db, blobRoot)
     } finally { db.close() }
   }
-  return { marks, keptRevisions: kept.size, sealedManifests }
+  return { marks, keptRevisions: kept.size, sealedManifests, missingPackManifests }
 }
 
 /**
@@ -457,7 +479,7 @@ export function planImportOpsPrune({
   let roots = null
   if (includeBlobs && blobRoot && existsSync(blobRoot)) {
     const deleting = new Set([...revisions.map(item => item.id), ...orphans.map(item => item.id)])
-    roots = collectBlobRoots({ opsDbPath, mainDbPaths, filesRoot, deleting })
+    roots = collectBlobRoots({ opsDbPath, mainDbPaths, filesRoot, blobRoot, deleting })
     for (const file of walkFiles(blobRoot)) {
       const stat = lstatSync(file)
       const name = path.basename(file)
@@ -489,7 +511,8 @@ export function planImportOpsPrune({
     schemaVersion: 'import-ops-prune-plan-v1', at: new Date(now).toISOString(),
     policy: { revisionGraceDays, blobGraceDays, orphanGraceDays, includeOrphans, includeBlobs },
     revisions, orphans, blobs, keptByReason, blobSummary,
-    roots: roots && { distinct: roots.marks.size, keptRevisions: roots.keptRevisions, sealedManifests: roots.sealedManifests },
+    roots: roots && { distinct: roots.marks.size, keptRevisions: roots.keptRevisions, sealedManifests: roots.sealedManifests,
+      missingPackManifests: roots.missingPackManifests },
     estimate, disk, storage: storageReport(storage, disk),
   }
 }
@@ -579,7 +602,7 @@ export function applyImportOpsPrune(plan, {
   }
   if (plan.blobs.length && blobRoot) {
     // Recompute the roots now: anything referenced since the plan stays.
-    const roots = collectBlobRoots({ opsDbPath, mainDbPaths, filesRoot })
+    const roots = collectBlobRoots({ opsDbPath, mainDbPaths, filesRoot, blobRoot })
     for (const blob of plan.blobs) {
       const hex = blob.sha256.slice(7)
       const file = path.join(blobRoot, 'eqb-blobs', 'v1', 'sha256', hex)
