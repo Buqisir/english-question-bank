@@ -150,7 +150,7 @@ const undocumentedScripts = scripts.filter(
 assert(
   'every stable verifier states its named failure in the index',
   undocumentedScripts.length === 0,
-  undocumentedScripts.join('\n'),
+  undocumentedScripts.map((script) => `scripts/README.md 的检查表缺一行：| \`${script.replace(/^scripts\//u, '')}\` | 这里写它防什么错 | yes |`).join('\n'),
 )
 
 function routeFor(...changedFiles) {
@@ -345,7 +345,7 @@ const manualChecks = JSON.parse(read('scripts/lib/manualChecks.json'))
 const unregistered = repositoryUnregisteredChecks(rootDir, registered)
 const unexplained = unregistered.filter((file) => !manualChecks[file]?.trim())
 assert('every check is registered in verify-ci.mjs, run by a workflow, or listed with a reason in scripts/lib/manualChecks.json',
-  unexplained.length === 0, unexplained.join('\n'))
+  unexplained.length === 0, unexplained.map((file) => `scripts/verify-ci.mjs 缺一行：'${file}',（CI 里跑不了就写进 scripts/lib/manualChecks.json，附原因）`).join('\n'))
 const outdatedManual = Object.keys(manualChecks).filter((file) => !unregistered.includes(file))
 assert('scripts/lib/manualChecks.json lists only existing checks that nothing runs',
   outdatedManual.length === 0, outdatedManual.join('\n'))

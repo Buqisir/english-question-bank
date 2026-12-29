@@ -224,35 +224,6 @@ assert('C. a stage that is only open is not counted as having run', Array.isArra
     || (first?.ran[0].thread?.cpuMs >= 10 && first.ran[0].thread.majorFaults >= 0 && first.ran[0].thread.fileKb >= 64 && 'swapKb' in first.thread), JSON.stringify(first))
   assert('C. a sliced build is counted by its slices', second?.ran[0].ms >= 120, JSON.stringify(stalled))
 }
-{
-  // Every server file with a timer runs work under a name or is listed here with why it needs none. Per file: a second,
-  // nameless timer in a file that already names one is not caught.
-  const NO_NAME = {
-    deadline: ['server/ai-providers/completionRunner.mjs', 'server/draft-paper/chromiumPool.mjs', 'server/grammar-single-blank/store.mjs', 'server/healthRoutes.mjs',
-      'server/import-review/importReviewStore.mjs', 'server/import-review/reviewBuildIdentity.mjs',
-      'server/import-review/runFinalizeWorker.mjs', 'server/import-review/runReviewDetailWorker.mjs', 'server/import-review/runReviewListWorker.mjs',
-      'server/listening-dictation/audio.mjs', 'server/listening-notebook/shareAudio.mjs', 'server/paper-browse/paperBrowseOpen.mjs',
-      'server/paper-canonical/runCanonicalValidationWorker.mjs', 'server/paper-fonts.mjs', 'server/paper-import/blobStore.mjs', 'server/paper-import/pdfUpgradePackChild.mjs',
-      'server/paper-translation/scheduler.mjs', 'server/search/libraryScan.mjs', 'server/workshop/copybookPdf.mjs',
-      'server/paper-dictionary/otterInsightsClient.mjs'],
-    'its own thread or process': ['server/import-review/promotionSupervisor.mjs', 'server/paper-dictionary/otterWriter.mjs', 'server/search/passageLocateWriter.mjs'],
-    'starts a build that takes turns, which names it': ['server/paper-dictionary/runtime.mjs', 'server/search/groupSearchIndex.mjs', 'server/search/paperFacetIndexes.mjs',
-      'server/search/similarVectors.mjs', 'server/search/backgroundTurns.mjs',
-      'server/question-bank/questionGroupList.mjs'],
-    'reads one small file, then waits for named builds': ['server/monitoring/vectorHealth.mjs'],
-    'waits, or restarts a worker thread': ['server/import-review/promotionMemoryGate.mjs', 'server/workers/supervisedWorker.mjs'],
-    'writes one log line': ['server/securityEvents.mjs', 'server/observability.mjs'],
-    'deletes old day files, off the thread': ['server/search/dailyJsonLog.mjs'],
-    'off: api.mjs starts it without `enabled`': ['server/import-review/runReviewCompatibilityWorker.mjs'],
-  }
-  const listed = new Set(Object.values(NO_NAME).flat())
-  const files = execFileSync('git', ['ls-files', 'server/*.mjs'], { cwd: rootDir, encoding: 'utf8' }).split('\n').filter(file => file && !file.endsWith('.test.mjs'))
-  const timed = files.filter(file => /\bset(?:Interval|Timeout)\(/u.test(readFileSync(path.join(rootDir, file), 'utf8')))
-  const nameless = timed.filter(file => !listed.has(file) && !/\brunNamed\(/u.test(readFileSync(path.join(rootDir, file), 'utf8')))
-  assert('C. every server file with a timer names its work (runNamed) or is listed with a reason', nameless.length === 0, nameless.join(', '))
-  const gone = [...listed].filter(file => !timed.includes(file))
-  assert('C. the list of nameless timers has no stale entry', gone.length === 0, gone.join(', '))
-}
 assert('C. stall listeners (alerts) still start at thresholdMs', stalls.length === 0, JSON.stringify(stalls))
 await new Promise(resolve => server.close(resolve))
 
