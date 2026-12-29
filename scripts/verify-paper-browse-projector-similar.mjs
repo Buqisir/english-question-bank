@@ -49,6 +49,7 @@ async function scenario(name, target, verify, { width = 1470, similarFailures = 
   const context = await browser.newContext({ viewport: { width, height: 801 }, reducedMotion: 'reduce' })
   const page = await context.newPage()
   page.setDefaultTimeout(15000)
+  page.setDefaultNavigationTimeout(60_000) // 冷启动第一次开页要现编译，机器忙时不止几秒（BUB-764）
   const similar = [], errors = []
   page.on('pageerror', error => errors.push(error.message))
   await page.route('**/api/**', async route => {

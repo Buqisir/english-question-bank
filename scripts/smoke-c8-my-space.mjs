@@ -1079,6 +1079,7 @@ async function main() {
     const deletes = []
     for (const [index, page] of pages.entries()) {
       page.setDefaultTimeout(15_000)
+      page.setDefaultNavigationTimeout(60_000) // 冷启动第一次开页要现编译，机器忙时不止几秒（BUB-764）
       page.on('pageerror', (error) => errors.push(error.message))
       const login = await page.request.post(`${origin}/api/auth/login`, { data: { username: users[index], password } })
       assert.ok(login.ok(), await login.text())

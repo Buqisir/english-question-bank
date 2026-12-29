@@ -75,6 +75,7 @@ async function open(name, viewport, { mine = [], status = 200, reports = [], wri
   const context = await browser.newContext({ viewport, deviceScaleFactor: shots ? 2 : 1, ...options })
   const page = await context.newPage()
   page.setDefaultTimeout(slow ? 60000 : 15000)
+  page.setDefaultNavigationTimeout(60_000) // 冷启动第一次开页要现编译，机器忙时不止几秒（BUB-764）
   if (slow) await (await context.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: slow })
   page.on('pageerror', error => failures.push(`${name} 页面报错 ${error.message}`))
   const keys = new Set(mine)
