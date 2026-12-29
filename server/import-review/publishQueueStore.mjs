@@ -107,17 +107,24 @@ export function createPublishQueueStore({ dbPath, now = () => Date.now() }) {
       db.prepare("UPDATE publish_jobs SET state = 'unclear', operation_id = ?, reason_code = ?, reason = ? WHERE id = ? AND state IN ('running','unclear')")
         .run(operationId ?? null, reasonCode ?? null, reason ?? null, id)
     },
-    finish(id, state, { operationId = null, versionName = null, reasonCode = null, reason = null } = {}) {
+    finish(id, state, { operationId = null, versionName = null, reasonCode = null, reason = null, interrupted = false } = {}) {
       if (!['done', 'stale', 'failed'].includes(state)) throw new Error(`publish queue: cannot finish as ${state}`)
       db.exec('BEGIN IMMEDIATE')
       try {
-        const changed = db.prepare(`UPDATE publish_jobs SET state = ?, operation_id = ?, version_name = ?, reason_code = ?, reason = ?, finished_at = ?
-          WHERE id = ? AND state IN ('running','unclear')`).run(state, operationId, versionName, reasonCode, reason, iso(), id).changes
+        const changed = db.prepare(`UPDATE publish_jobs SET state = ?, operation_id = ?, version_name = ?, reason_code = ?, reason = ?, finished_at = ?, interrupted = interrupted + ?
+          WHERE id = ? AND state IN ('running','unclear')`).run(state, operationId, versionName, reasonCode, reason, iso(), interrupted ? 1 : 0, id).changes
         // A paper somebody else replaced says nothing about the server: it neither counts nor clears the count.
         if (changed && state !== 'stale') db.prepare('UPDATE publish_queue_state SET failures = CASE WHEN ? THEN failures + 1 ELSE 0 END WHERE id = 1').run(state === 'failed' ? 1 : 0)
         db.exec('COMMIT')
       } catch (error) { db.exec('ROLLBACK'); throw error }
       return get(id)
+    },
+    /** 上次打开队列以后，最近连着几份卷发的时候进程没了。中间有一份顺顺当当发完，就从头数。 */
+    interruptedInARow() {
+      const ended = db.prepare(`SELECT interrupted FROM publish_jobs WHERE state IN ('done','stale','failed') AND finished_at >=
+        (SELECT changed_at FROM publish_queue_state WHERE id = 1) ORDER BY finished_at DESC, seq DESC LIMIT 20`).all()
+      const clean = ended.findIndex(row => row.interrupted === 0)
+      return clean < 0 ? ended.length : clean
     },
     cancel(id) {
       return db.prepare("UPDATE publish_jobs SET state = 'cancelled', finished_at = ? WHERE id = ? AND state = 'waiting'").run(iso(), id).changes === 1

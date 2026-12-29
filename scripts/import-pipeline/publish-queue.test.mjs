@@ -75,5 +75,6 @@ test('a paper is ticked off only after every follow-up ran; the rest stays for t
   assert.deepEqual(ticked, ['/api/import-agent-reviews/publish-queue/jobs/job-paper-a/followed-up'])
   assert.match(expired[0][0], /paper-a\/fast$/u)
   assert.deepEqual(await run({ speech: async () => 'failed' }), { done: 0, left: 2 })
+  assert.deepEqual(await run({ phrases: async () => ({ status: 'pending', groups: 2 }) }), { done: 0, left: 2 }, 'phrases still to be written')
   assert.deepEqual(await run({}), { done: 2, left: 0 })
 })

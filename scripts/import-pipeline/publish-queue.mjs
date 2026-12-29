@@ -69,7 +69,10 @@ export async function followUp(batch, { request = reviewApi, fill = fillSimilarV
     const unfinished = []
     expire(path.join(root, 'imports/ocr-proofread', paperId, 'fast'), `软发布了 ${revisionId}，还没重查`, finishedAt)
     if (unfinishedVectorFill(await fill(paperId)).length) unfinished.push('相似向量')
-    if ((await phrases(paperId, mkdtempSync(path.join(tmpdir(), `eqb-publish-queue-${paperId}-`)))).status === 'failed') unfinished.push('搜法')
+    const { status, groups } = await phrases(paperId, mkdtempSync(path.join(tmpdir(), `eqb-publish-queue-${paperId}-`)))
+    if (status === 'failed') unfinished.push('搜法')
+    // 搜法要另派人写：没写好、没传上去之前不勾掉，写好后再跑一次就会勾。
+    if (status === 'pending') unfinished.push(`${groups} 组搜法`)
     // 掉了卡、标注少了是改稿的正常结果：上面几个函数会说清是哪张、并记进待重算名单。这里只管查没查成。
     if (await cards(paperId) === 'failed') unfinished.push('阅读小卡')
     if (await speech(paperId) === 'failed') unfinished.push('连读标注')

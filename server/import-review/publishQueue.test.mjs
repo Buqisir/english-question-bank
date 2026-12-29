@@ -37,7 +37,7 @@ function setup(t, { at = NOON } = {}) {
           if (!end) throw failure('SERVER_YIELDING', { retryable: true })
           try { return await (world.behave ?? world.succeed)(paperId, revisionId) } finally { end() }
         },
-        softPublicationRecord: (paperId, revisionId) => world.records.get(revisionId) ?? { state: 'none' },
+        softPublicationRecord: (paperId, revisionId) => { if (world.gates.unreadable) throw new Error('database is locked'); return world.records.get(revisionId) ?? { state: 'none' } },
       },
       busy: () => world.gates.busy ?? null, yielding: () => Boolean(world.gates.yielding), memory: () => world.gates.memory ?? null,
       freeBytes: () => world.gates.free ?? null, indexing: () => Boolean(world.gates.indexing), offFile: () => Boolean(world.gates.off),
@@ -354,6 +354,49 @@ test('a paper that takes the service down every time is given up after three sta
   world.queue.resume('importer')
   await world.run(1)
   assert.deepEqual([world.calls, world.job(b).state], [['a', 'a', 'a', 'b'], 'done'])
+})
+
+test('three papers in a row with the service down under each: the queue stops, though all got out; a clean one starts the count again', async t => {
+  const world = setup(t)
+  world.queue.resume('importer')
+  const jobs = world.add('a', 'b', 'c', 'd', 'e', 'f')
+  const killed = async () => {
+    world.behave = (...args) => { void world.succeed(...args); return new Promise(() => {}) }
+    void world.queue.tick()
+    await new Promise(resolve => setImmediate(resolve))
+    world.restart()
+    world.at += 60_000
+    await world.queue.tick() // the record says it is out
+    world.at += 60_000
+  }
+  await killed(); await killed()
+  world.behave = null
+  await world.run(1)
+  await killed(); await killed()
+  assert.equal(world.queue.status().paused, false)
+  await killed()
+  assert.deepEqual([world.queue.status().paused, world.notes, world.calls], [true, ['EQB 发卷队列停了'], ['a', 'b', 'c', 'd', 'e', 'f']])
+  assert.deepEqual(jobs.map(job => [world.job(job).state, world.job(job).interrupted]), [1, 1, 0, 1, 1, 1].map(count => ['done', count]))
+  world.at += 1
+  world.queue.resume('importer')
+  assert.equal(world.store.interruptedInARow(), 0, 'opened again after a look: counted anew')
+})
+
+test('a record that cannot be read for a moment is no interruption, and what the call said is kept', async t => {
+  const world = setup(t)
+  world.queue.resume('importer')
+  const [a, b] = world.add('a', 'b')
+  world.behave = async () => { world.gates.unreadable = true; throw failure('IMPORT_REVIEW_PROMOTION_MEMORY_BUSY', { retryable: true }) }
+  await world.queue.tick()
+  assert.equal(world.job(a).state, 'running')
+  world.gates.unreadable = false
+  world.at += 60_000
+  await world.queue.tick()
+  assert.deepEqual([world.job(a).state, world.job(a).interrupted, world.job(a).reasonCode], ['waiting', 0, 'IMPORT_REVIEW_PROMOTION_MEMORY_BUSY'])
+  world.at += 60_000
+  world.behave = null
+  await world.run(3)
+  assert.deepEqual([world.job(a).state, world.job(b).state, world.calls], ['done', 'done', ['a', 'a', 'b']])
 })
 
 test('quiet hours in Pacific time; the backup lets go once its databases are copied today', t => {
