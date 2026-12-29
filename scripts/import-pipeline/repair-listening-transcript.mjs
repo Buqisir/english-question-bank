@@ -6,13 +6,10 @@ import { isDeepStrictEqual, parseArgs } from 'node:util'
 import { NCK1_STAGED_ANALYSIS_FILES } from '../../server/import-review/nck1AnalysisProjection.mjs'
 import { buildNck1ProductRefreshProjection, buildNck1SealedReviewProjection, loadNck1ReviewSource } from '../../server/import-review/revisionProjection.mjs'
 import { LISTENING_STAGED_ANALYSIS_FILE_NAME, mergeListeningSentenceAnalysis } from '../../server/paper-import-ai/analyzeListening.mjs'
-import { LISTENING_REVIEW_FILE, listeningReviewSubject, RETAINED_LISTENING_NAVIGATION } from '../../server/paper-import/listeningReview.mjs'
-import { LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from '../../server/paper-import/sourceReferenceSemantics.mjs'
-import { SOURCE_REFERENCES_FILE } from '../../server/paper-import/sourceReferences.mjs'
+import { LISTENING_REVIEW_FILE } from '../../server/paper-import/listeningReview.mjs'
 import { SPELLING_REVIEW_FILE, verifyListeningEditOccurrences } from '../../server/paper-import/spellingReview.mjs'
-import { importCanonicalCandidate } from '../../shared/paper-canonical/compiler.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
-import { finishRepair, sameContent } from './lib-repair-finish.mjs'
+import { finishRepair, rebindRecords, retainListeningReview, sameContent } from './lib-repair-finish.mjs'
 import { listeningWordsUnderSpeakers, replacedListeningEdits } from './lib-listening-words-under-speakers.mjs'
 import { alignReviewedListeningSentences, clippedWords } from './listening-sentence-align.mjs'
 import { assertNoOldWording } from './lib-listening-old-wording.mjs'
@@ -28,8 +25,6 @@ const editKey = ({ segmentId, start, before, after }) => digestJson({ segmentId,
 const transcriptText = ({ listening, ...source }) => ({
   ...source, listening: { ...listening, transcript: listening.transcript.map(({ text, ...segment }) => segment) },
 })
-const boundSidecars = ['paragraph-summaries-v1.json', 'public-search-metadata-v1.json',
-  'agent-ocr-correction-report-v2.json', 'pagination-plan.json', SOURCE_REFERENCES_FILE]
 
 /**
  * Segments this command leaves alone although `authored` words their lecture differently: only the edited segments
@@ -175,31 +170,9 @@ async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analy
   writeJson(spellingPath, spelling)
   const loaded = loadNck1ReviewSource(bundle)
   deepStrictEqual(transcriptText(loaded.materialization), transcriptText(before.materialization))
-  const { candidate, issues } = withLocalReviewEvidence(bundle, () => importCanonicalCandidate(
-    loaded.sourceInput, undefined, { materializationAuthorityRef: before.consumption.authorityRef },
-  ))
-  if (!candidate || issues.length) throw new Error(issues[0]?.message ?? '无法重建 Candidate')
-  const review = { ...before.reviewedListening.review, subject: listeningReviewSubject(loaded, candidate),
-    method: RETAINED_LISTENING_NAVIGATION }
-  writeJson(path.join(bundle, LISTENING_REVIEW_FILE), review)
-  const binding = { sourceDigest: candidate.source.sha256, candidateDigest: candidate.candidateDigest }
-  for (const file of boundSidecars) {
-    const target = path.join(bundle, file)
-    if (!existsSync(target)) continue
-    const bytes = readFileSync(target)
-    const sidecar = JSON.parse(bytes.toString('utf8'))
-    if (file === SOURCE_REFERENCES_FILE && !Object.hasOwn(sidecar, 'producerVersion')
-      && /^source-references-v[1-5]$/u.test(sidecar.schemaVersion)) {
-      // The sealed projection above has already replayed these exact bytes as v17.
-      const descriptor = base.manifest.files.find(entry => entry.path === file)
-      if (!descriptor || bytes.length !== descriptor.byteLength || sha256(bytes) !== descriptor.sha256) {
-        throw new Error(`封存文件已变化：${file}`)
-      }
-      sidecar.producerVersion = LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION
-    }
-    writeJson(target, { ...sidecar, ...binding, ...(file === SOURCE_REFERENCES_FILE
-      ? { materializationDigest: digestJson(loaded.materialization) } : {}) })
-  }
+  const { identity: { sourceDigest, candidateDigest } } = rebindRecords({ sealed, bundle, retainedListening: true })
+  retainListeningReview(bundle)
+  const review = readJson(path.join(bundle, LISTENING_REVIEW_FILE))
   const aligned = alignReviewedListeningSentences(loaded.materialization, review, file => readJson(path.join(bundle, file)))
   for (const segmentId of speakerSegments) {
     if (!aligned.some(segment => segment.segment === segmentId && !segment.degraded)) {
@@ -239,7 +212,7 @@ async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analy
   // Every segment's times are worked out again, so more than the edited ones can be here.
   const relabelConnectedSpeech = existsSync(listeningIn(bundle)) ? connectedSpeechToRelabel(readJson(listeningIn(sealed)), readJson(listeningIn(bundle))) : []
   writeJson(path.join(work, 'relabel-connected-speech.json'), relabelConnectedSpeech)
-  console.log(JSON.stringify({ paperId: paper, expectedBaseRevisionId: base.id, ...binding,
+  console.log(JSON.stringify({ paperId: paper, expectedBaseRevisionId: base.id, sourceDigest, candidateDigest,
     alignment: aligned.map(({ segment, degraded, reasons, sentences }) => ({ segment, degraded, reasons, sentences: sentences.length })),
     ...(clippedWords(aligned).length ? { clippedWords: clippedWords(aligned) } : {}), untranslated, relabelConnectedSpeech, ...(lectureNotCarried.length ? { lectureNotCarried } : {}), ...(keptWording.length ? { keptWording } : {}), status: 'local_finalized' }, null, 2))
 }
