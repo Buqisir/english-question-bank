@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 獭獭词典第二档（篇章词汇难度、真题高频搭配、完形常同组选项、听真题里怎么读、导题疑似错字）。防住的错误：
+// 獭獭词典第二档（篇章词汇难度、真题高频搭配、完形常同组选项、听录音里怎么读、导题疑似错字）。防住的错误：
 // - 软发布卷的篇章、搭配、听力句子漏给公开用户；
 // - 同一篇文章被多份卷复用时搭配和同组选项次数虚高；
 // - 听力原文改过（摘要对不上）后还拿旧时间去播，或连读标记套到别的词上；
@@ -185,9 +185,10 @@ try {
     ]]]),
   })
   const heard = heardSentences(index, 'w:address', { listeningFor })
-  assert.deepEqual(heard.items.map(item => item.paperId).sort(), ['paper-gaokao-2025-a', 'paper-mock-reuse'],
-    'paper b dropped: transcript digest does not match the timing; staff paper hidden')
-  assert.equal(heard.items[0].paperId, 'paper-gaokao-2025-a', 'gaokao first')
+  assert.deepEqual(heard.items.map(item => item.paperId), ['paper-gaokao-2025-a'],
+    'the mock paper plays the same sentence: listed once, gaokao first; paper b dropped (digest does not match the timing); staff paper hidden')
+  const mockOnly = heardSentences(index, 'w:address', { listeningFor: paperId => paperId === 'paper-gaokao-2025-a' ? null : listeningFor(paperId) })
+  assert.deepEqual(mockOnly.items.map(item => item.paperId), ['paper-mock-reuse'], 'a sentence that cannot be played does not hide the same one elsewhere')
   assert.deepEqual(heard.items[0].target, [17, 24], 'block offsets: sentence start + in-sentence code points')
   assert.deepEqual(heard.items[0].marks.map(mark => mark.type), ['linking'], 'only marks touching the word')
   assert.equal(heard.items[0].start, 12.5)
@@ -208,7 +209,7 @@ try {
   assert.equal(sentenceClipUrl('/paper-assets/p/versions/v3/listening/playback.mp3', 365.82, 368.2),
     '/paper-assets/p/versions/v3/listening/playback.mp3?clip=365.820,368.200')
   for (const [start, end] of [[2, 2], [3, 2], [-1, 2], [NaN, 2]]) assert.equal(sentenceClipUrl('/paper-assets/p/latest/listening/playback.mp3', start, end), null)
-  console.log('ok heard sentences: digest binding, marks near the word, visibility, order')
+  console.log('ok heard sentences: digest binding, marks near the word, visibility, order, one row per sentence')
 
 
   // ---- routes: not ready, bad input, viewer from the real context ----

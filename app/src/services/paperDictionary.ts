@@ -643,7 +643,7 @@ export async function fetchOtterSenseExamples(
   return readJsonResponse<{ pending: boolean; examples: Record<string, OtterExample> }>(response)
 }
 
-// 词典第二档（词条页）：听真题里怎么读、真题里常一起出现、完形常同组选项。索引没启用（503）时返回 null，词条页不显示这几节。
+// 词典第二档（词条页）：听录音里怎么读、真题里常一起出现、完形常同组选项。索引没启用（503）时返回 null，词条页不显示这几节。
 export type OtterHeardMark = { type: string; from: number; to: number; heard?: string }
 export type OtterHeardItem = {
   paperId: string; groupId: string; label: string; tier: string; year: number | null

@@ -1,4 +1,4 @@
-// 獭獭词典第二档：篇章词汇难度、真题高频搭配、完形常同组选项、听真题里怎么读。
+// 獭獭词典第二档：篇章词汇难度、真题高频搭配、完形常同组选项、听录音里怎么读。
 // 方案 https://claude.ai/artifact/DTp31GLMv9yP9pRnr3cy79 。全部是确定性统计，只读第 1 期出现索引
 // （index.db 只读句柄，表见 docs/cuts/otter-index/contract.md），不写库、不调模型。
 // 可见范围沿用索引口径：软发布卷只给 viewer.staff；答案派生数据（选项对错、答案行）一律不用。
@@ -551,7 +551,7 @@ export function clozeCoOptions(index, entryId, { viewer, posOf, minTimes = 3, mi
   return { entryId, version: INSIGHTS_VERSION, questions: seen.size, items }
 }
 
-// ---------- 听真题里怎么读 ----------
+// ---------- 听录音里怎么读 ----------
 
 /**
  * 听力原文里含这个词的句子。时间和连读标记由调用方按卷取（listeningFor(paperId) →
@@ -575,11 +575,15 @@ export function heardSentences(index, entryId, { viewer, listeningFor, limit = 5
   }).sort((a, b) => compareRank(a.rank, b.rank))
   const cache = new Map()
   const perPaperCount = new Map()
+  // 两份卷共用一段录音（新课标Ⅰ、Ⅱ卷）时，同一句只出一次；只比字母和数字，标点、大小写不同也算同一句。
+  const heardTexts = new Set()
   const items = []
   let truncated = false
   let edgesPending = false
   for (const { row } of ranked) {
     if ((perPaperCount.get(row.paper_id) ?? 0) >= perPaper) continue
+    const said = row.text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+    if (heardTexts.has(said)) continue
     if (!cache.has(row.paper_id)) {
       if (cache.size >= maxPapers) { truncated = true; break }
       cache.set(row.paper_id, listeningFor?.(row.paper_id, row.version_name) ?? null)
@@ -592,6 +596,7 @@ export function heardSentences(index, entryId, { viewer, listeningFor, limit = 5
     const [from, to] = utf16Range(row.text, row.sentence_start + row.start_cp, row.sentence_start + row.end_cp)
     const marks = marksNear(listening.marks?.get(row.source_sentence_id), [from, to])
     perPaperCount.set(row.paper_id, (perPaperCount.get(row.paper_id) ?? 0) + 1)
+    heardTexts.add(said)
     items.push({
       paperId: row.paper_id, groupId: row.group_id, label: exampleSourceLabel(row.paper_id, row.title, row.group_id), tier: row.tier, year: row.year,
       sentenceId: row.source_sentence_id, text: row.text, target: [from, to], start: timing.start, end: timing.end,

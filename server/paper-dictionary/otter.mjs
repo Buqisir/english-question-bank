@@ -13,6 +13,7 @@ import { otherSpellings } from '../../shared/paper-dictionary/otherSpellings.mjs
 import { spelledForms, withoutAccents } from '../../shared/paper-dictionary/spelledForms.mjs'
 import { offSyllabusTier } from '../../shared/paper-dictionary/strayWord.mjs'
 import { readFormBases } from './formBases.mjs'
+import { phraseContentWords } from './phraseWords.mjs'
 import { createEntryRedirects } from './entryRedirects.mjs'
 import { wordPartsOf } from './otterEntryProjection.mjs'
 import { createExtraEntryCards, isExtraEntryId } from './extraEntryCards.mjs'
@@ -373,6 +374,21 @@ function* finishOtterDictionarySteps({ dir, entriesDir, files, headwords, aliase
     for (const form of spelledForms(entry)) if (!spelled.has(form.toLowerCase())) spelled.set(form.toLowerCase(), entry.entryId)
   }
   yield
+  const searchById = new Map(searchEntries.map(entry => [entry.entryId, entry]))
+  // 单词 → 主要词里有它的短语（pick → pick oneself up），补在词条自己列的相关短语后面，新短语不用再逐条去单词里登记。
+  const phrasesOfWord = new Map()
+  let scannedPhrases = 0
+  for (const { entryId, headword } of phraseEntries.values()) {
+    if (++scannedPhrases % 256 === 0) yield
+    if (redirectTables.entries.has(entryId)) continue
+    for (const word of phraseContentWords(headword)) {
+      // 词头本身就是这个词的在前（learning curve → learning），没有才归原形（behind the scenes → scene）；几个词共用的词形不猜。
+      const wordId = [headwords.get(word), headwords.get(word.toLowerCase()), aliases.get(word.toLowerCase()), spelled.get(word.toLowerCase())]
+        .find(id => id && searchById.has(id) && !phraseEntries.has(id) && !redirectTables.entries.has(id))
+      if (wordId) phrasesOfWord.get(wordId)?.push(entryId) ?? phrasesOfWord.set(wordId, [entryId])
+    }
+  }
+  yield
   // 同形词头 → 原形（found → find 的过去式，BUB-561）。
   const formBases = new Map(Object.entries(readFormBases(dir)).map(([form, base]) => [base.ownId, { form, ...base }]))
   yield
@@ -402,7 +418,6 @@ function* finishOtterDictionarySteps({ dir, entriesDir, files, headwords, aliase
   // 连字符、空格写法不同的同一个词（e-mail → email、co-worker → coworker、wellbeing → well-being）：
   // 去掉连字符、连字符换空格、不带连字符的词在中间加连字符或空格，各试一次；只认命中单词词条的词头或变体本身，
   // 不认词形（built in 不能落到短语 build in 上）（BUB-518，规划线程 12-16）。
-  const searchById = new Map(searchEntries.map(entry => [entry.entryId, entry]))
   function spellingVariant(surface, db, find) {
     const word = normalizeSearch(surface)
     if (!/^[a-z]+(?:[- ][a-z]+)*$/u.test(word)) return null
@@ -718,7 +733,7 @@ function* finishOtterDictionarySteps({ dir, entriesDir, files, headwords, aliase
     },
     relatedPhrases(entry) {
       // 指到被并的旧短语的，换成保留词条（a big deal → big deal），两条都指时只出一条。
-      return [...new Set((entry.relatedPhrases ?? []).map(keptId))].filter(id => id !== entry.entryId)
+      return [...new Set([...entry.relatedPhrases ?? [], ...phrasesOfWord.get(entry.entryId) ?? []].map(keptId))].filter(id => id !== entry.entryId)
         // 短语词条指回同义的单词词条（artificial intelligence → AI）时，单词也能点过去。
         .map(id => phraseEntries.get(id) ?? (entry.kind === 'phrase' ? searchById.get(id) : null))
         .filter(Boolean)

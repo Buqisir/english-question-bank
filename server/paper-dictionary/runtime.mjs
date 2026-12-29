@@ -666,7 +666,8 @@ export function createPaperDictionaryRuntime({
         frequency = null
       }
     }
-    const built = { ...entry, ...label, senses: dedupeEntryAssets(senses), ...(base && { formBase: formBaseView(base, viewSenses, side && frequency) }), ...(entry.relatedPhrases && { relatedPhraseLinks: otter.relatedPhrases(entry) }),
+    const relatedPhraseLinks = otter.relatedPhrases(entry)
+    const built = { ...entry, ...label, senses: dedupeEntryAssets(senses), ...(base && { formBase: formBaseView(base, viewSenses, side && frequency) }), ...((entry.relatedPhrases || relatedPhraseLinks.length > 0) && { relatedPhraseLinks }),
       ...(frequency && { frequency }), ...(side && { frequencySource: 'index' }), ...(byUse && { sensesByUse: true }) }
     viewed()
     return built

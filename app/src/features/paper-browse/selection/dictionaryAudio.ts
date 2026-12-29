@@ -120,7 +120,7 @@ export async function playDictionaryAudio(url: string, fallbackUrl?: string): Pr
   }
 }
 
-// 词条页「听真题里怎么读」：放已发布听力录音的一句，地址白名单见 allowedClipUrl。和查词发音共用一个播放位，
+// 词条页「听录音里怎么读」：放已发布听力录音的一句，地址白名单见 allowedClipUrl。和查词发音共用一个播放位，
 // 一次只响一个。只向服务器要这一句的字节（sentenceClipUrl）；拿不到时退回跳着放整卷录音。
 export async function playDictionaryClip(url: string, start: number, end: number, key: string): Promise<void> {
   const clipUrl = sentenceClipUrl(url, start, end)

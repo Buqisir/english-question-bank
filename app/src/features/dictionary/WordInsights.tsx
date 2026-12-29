@@ -1,4 +1,4 @@
-// 词典第二档在词条页的三节：听真题里怎么读、真题里常和它一起出现、完形常同组选项。
+// 词典第二档在词条页的三节：听录音里怎么读、真题里常和它一起出现、完形常同组选项。
 // 每节自己取数（接口见 server/paper-dictionary/otterInsightRoutes.mjs），没数据、索引没启用或出错时整节不显示，
 // 不打扰词条页其余部分。只用共享组件（Button、ButtonLink、PronunciationButton、SourceLine）。
 // 原句 + 出处一律走共享出处行 SourceLine（整句摆法），不在这里另写一套。
@@ -50,7 +50,7 @@ function HeardRow({ item }: { item: OtterHeardItem }) {
         span={[codePoints(item.text, item.target[0]), codePoints(item.text, item.target[1])]}
         label={item.label} href={sourceHref(item.paperId, item.groupId)}
         tag={item.audioUrl ? <PronunciationButton label="原声" ipa={null} playback={{
-          label: '听真题录音里的这一句',
+          label: '听录音里的这一句',
           state: audio.key === key ? audio.state : 'idle',
           prepare: () => prepareDictionaryClip(item.audioUrl!, item.start, item.end),
           play: () => {
@@ -73,8 +73,8 @@ function HeardRow({ item }: { item: OtterHeardItem }) {
 function EntryHeard({ entryId }: { entryId: string }) {
   const data = useInsight(entryId, fetchEntryHeard)
   if (!data?.items.length) return null
-  return <section aria-label="听真题里怎么读" className="otter-senses">
-    <h3>听真题里怎么读</h3>
+  return <section aria-label="听录音里怎么读" className="otter-senses">
+    <h3>听录音里怎么读</h3>
     {data.items.map(item => <HeardRow key={`${item.paperId}:${item.sentenceId}`} item={item} />)}
   </section>
 }
