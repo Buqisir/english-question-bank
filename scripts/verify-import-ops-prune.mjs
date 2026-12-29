@@ -17,6 +17,7 @@
 //   8. with a real finalized paper: after its superseded revision is pruned the
 //      Review list, paper detail and latest preview still answer 200, and a
 //      preview of the pruned revision answers 410 (never 500).
+import { ensureCanonicalPublicationDatabaseShape } from '../server/paper-canonical/publicationSchema.mjs'
 import assert from 'node:assert/strict'
 import './lib/reviewTestLockRoot.mjs'
 import { spawnSync } from 'node:child_process'
@@ -314,9 +315,17 @@ try {
   const published = blob(Buffer.from('published product of an older asset version'))
   const young = blob(Buffer.from('just adopted, not yet in any table'), 3)
   const dead = blob(Buffer.alloc(100_000, 3))
+  // An upgrade pack is one database row naming its manifest; only that manifest names the PDFs (BUB-766).
+  // The pack of an earlier publication may still be the one readers get.
+  const packPdfs = ['noListening8', 'listening8'].map(edition => blob(Buffer.from(`%PDF-1.7 ${edition}`)))
+  const packManifest = blob(Buffer.from(JSON.stringify({ files: packPdfs.map(hex => ({ sha256: `sha256:${hex}` })) })))
   const main = new DatabaseSync(mainDbPath)
   main.exec(`CREATE TABLE paper_import_runs (id TEXT, publish_report_json TEXT)`)
   main.prepare(`INSERT INTO paper_import_runs VALUES ('run-1', ?)`).run(JSON.stringify({ fileStorage: { files: { x: { sha256: `sha256:${published}` } } } }))
+  ensureCanonicalPublicationDatabaseShape(main)
+  main.prepare(`INSERT INTO paper_pdf_upgrade_packs (paper_id, publication_digest, manifest_sha256, manifest_byte_length, store, page_counts_json)
+    VALUES ('paper-a', 'sha256:earlier', ?, 1, 'local', '{}'), ('paper-b', 'sha256:gone', ?, 1, 'local', '{}')`)
+    .run(`sha256:${packManifest}`, `sha256:${'0'.repeat(64)}`)
   main.close()
   // An orphan directory without a database row.
   const orphan = rev()
@@ -363,7 +372,7 @@ try {
   assert.ok(!existsSync(path.join(filesRoot, '.pruned-trash')))
   assert.deepEqual(readFileSync(sharedPath), shared, 'the latest revision keeps its hard-linked audio')
   assert.deepEqual(readFileSync(path.join(blobDir, sha(shared))), shared)
-  for (const hex of [sealedOnly, published, young]) assert.ok(existsSync(path.join(blobDir, hex)), `blob ${hex.slice(0, 8)} stays`)
+  for (const hex of [sealedOnly, published, young, packManifest, ...packPdfs]) assert.ok(existsSync(path.join(blobDir, hex)), `blob ${hex.slice(0, 8)} stays`)
   assert.ok(!existsSync(path.join(blobDir, dead)))
   const check = new DatabaseSync(opsDbPath, { readOnly: true })
   assert.ok(check.prepare('SELECT 1 FROM import_review_pruned_revisions WHERE revision_id = ?').get(ids.prunable))
