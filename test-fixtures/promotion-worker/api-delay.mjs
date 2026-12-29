@@ -1,5 +1,5 @@
 import { monitorEventLoopDelay } from 'node:perf_hooks'
-import { existsSync, writeFileSync } from 'node:fs'
+import { existsSync, renameSync, writeFileSync } from 'node:fs'
 import { Server } from 'node:net'
 import path from 'node:path'
 
@@ -21,8 +21,10 @@ if (process.argv[1]?.endsWith('/server/api.mjs')) {
       delay.reset()
       reset = true
     }
-    writeFileSync(process.env.EQB_PROMOTION_API_DELAY, JSON.stringify({
+    // Renamed into place: a reader never sees the file empty or half written.
+    writeFileSync(`${process.env.EQB_PROMOTION_API_DELAY}.next`, JSON.stringify({
       pid: process.pid, reset, maxMs: delay.max / 1e6, p99Ms: delay.percentile(99) / 1e6,
     }))
+    renameSync(`${process.env.EQB_PROMOTION_API_DELAY}.next`, process.env.EQB_PROMOTION_API_DELAY)
   }, 50).unref()
 }

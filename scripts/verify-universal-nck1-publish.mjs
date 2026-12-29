@@ -1553,6 +1553,16 @@ async function assertPlainListeningFonts(page, url, projection) {
     let stage = 'hold'
     let requested = 0
     let release
+    // Opening an analysis starts its own request a moment after the notice of the one before it, so count
+    // only once no new one has come for a second.
+    const requestsSettled = async () => {
+      for (let seen = -1, rounds = 0; seen !== requested; rounds++) {
+        assert(rounds < 20, `${selector} keeps requesting its face (${requested} times)`)
+        seen = requested
+        await page.waitForTimeout(1000)
+      }
+      return requested
+    }
     const hold = new Promise(resolve => { release = resolve })
     await page.route(ownPath, async route => {
       requested++
@@ -1581,7 +1591,7 @@ async function assertPlainListeningFonts(page, url, projection) {
       if (selector === transcript) {
         const rail = page.locator('.paper-browse-lecture-panel')
         await rail.evaluate(element => { window.listeningFixtureRail = element })
-        const beforeSwitch = requested
+        const beforeSwitch = await requestsSettled()
         await page.locator('[data-paper-question-id="question:listening:2"]').click()
         await rail.getByText('解析未发布', { exact: true }).waitFor()
         assert.equal(await rail.locator(transcript).count(), 0)
@@ -1590,7 +1600,7 @@ async function assertPlainListeningFonts(page, url, projection) {
         await rail.locator(transcript).waitFor()
         await notice.waitFor({ state: 'hidden' })
         assert(await rail.evaluate(element => element === window.listeningFixtureRail), 'lecture rail stayed mounted')
-        assert.equal(requested, beforeSwitch, 'healthy question does not fetch the old failed font')
+        assert.equal(await requestsSettled(), beforeSwitch, 'healthy question does not fetch the old failed font')
         await assertPaperFonts(page, transcript, { paperLaneOnly: true })
         console.log('PASS: actual Screen right rail clears stale error after an unpublished listening analysis')
       }

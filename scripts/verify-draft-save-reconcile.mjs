@@ -75,6 +75,7 @@ async function open(viewport, stored = {}) {
   const renumber = (items) => items.map((entry, index) => ({ ...entry, orderIndex: index + 1 }))
   const page = await browser.newPage({ viewport, deviceScaleFactor: shotsDir ? 2 : 1, hasTouch: viewport.width < 700, isMobile: viewport.width < 700 })
   page.setDefaultTimeout(8000)
+  page.setDefaultNavigationTimeout(60_000) // 冷启动第一次开页要现编译，机器忙时不止几秒（BUB-764）
   const s = {
     page, writes: [], candidates: ['candidate'], fate: 'ok', readable: true, delay: 0,
     d: { id: 'A', title: 'Draft A', items: [1, 2, 3, 4].map(item), itemCount: 4, totalQuestions: 4, printForm: 'a4', printHtml: '', studentLabel: null, ...stored },

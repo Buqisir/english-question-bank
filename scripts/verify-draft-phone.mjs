@@ -66,6 +66,7 @@ function check(name, condition, details = '') {
 const context = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1 })
 const page = await context.newPage()
 page.setDefaultTimeout(8000)
+page.setDefaultNavigationTimeout(60_000) // 冷启动第一次开页要现编译，机器忙时不止几秒（BUB-764）
 const errors = []
 page.on('pageerror', e => errors.push(e.message))
 const draft = { id: 'A', title: 'Draft A', items: [1, 2, 3, 4].map(item), itemCount: 4, totalQuestions: 16,

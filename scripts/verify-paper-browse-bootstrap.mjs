@@ -95,6 +95,7 @@ async function scenario(name, arrange, verify, target = { version }) {
   const context = await browser.newContext()
   const page = await context.newPage()
   page.setDefaultTimeout(10000)
+  page.setDefaultNavigationTimeout(60_000) // 冷启动第一次开页要现编译，机器忙时不止几秒（BUB-764）
   const calls = { auth: 0, open: 0, agent: 0 }
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
