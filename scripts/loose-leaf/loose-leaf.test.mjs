@@ -17,7 +17,7 @@ import { mintCatalog, openPage, withPage } from './edit.mjs'
 import { JSON_FILES, MANIFEST_FIELDS, RECIPES, SPLIT_RULES, parseFields } from './ownership-table.mjs'
 import { tidyCatalog, tidyPage } from './forms.mjs'
 import { checkKeptFile, sealKeptFile, unsealKeptFile } from './kept-files.mjs'
-import { checkIds, keptRule, listOwner, makeModel, orderList, ownOrder, seal, tableOf, unseal } from './pages.mjs'
+import { checkGroups, checkIds, keptRule, listOwner, makeModel, orderList, ownOrder, readStyle, seal, tableOf, unseal, writeStyle } from './pages.mjs'
 import { Recompute } from './recompute.mjs'
 import { splitPaper } from './split.mjs'
 import { ObjectStore } from './store.mjs'
@@ -110,6 +110,9 @@ test('question numbers go up inside a 题组 only: a paper may start again at 1 
   throws(() => made([21, 22], [2, 1]), refused(/题号没有递增/u))
   throws(() => made([21, 21]), refused(/题号没有递增/u))
   throws(() => made([21, 22], [22, 23]), refused(/同时在两个题组里/u))
+  // 2020 全国Ⅱ、Ⅲ: the ten corrections have no printed numbers. All of them or none.
+  deepStrictEqual([...made([21, 22], [null, null]).numbers.get('g1')], [null])
+  for (const some of [[1, null], [null, 1], [1, null, 2]]) throws(() => made([21, 22], some), refused(/题号没有递增/u))
 })
 
 test('a picture belongs to the 题组 that shows it, wherever it stands there; one that nobody shows is refused', () => {
@@ -126,6 +129,20 @@ test('a picture belongs to the 题组 that shows it, wherever it stands there; o
   }
   for (const targetId of ['g1', 'block:inner', 'block:stem']) equal(listOwner(model, 'by-visual-target', { visualId: 'v', targetId }), 'group g1')
   throws(() => listOwner(model, 'by-media', { mediaId: 'media:lost' }), refused(/归哪个题组判定不了/u))
+  // Kept as proof only: the answer region cut from the very same place says whose it is.
+  const region = { x: 0.1, y: 0.7, width: 0.8, height: 0.15 }, proof = { mediaId: 'media:proof', usage: 'visual_proof', extraction: { page: 9, region } }
+  const cut = { visualId: 'v', disposition: 'structured_answer_region', page: 9, region: { ...region }, targetId: 'g1' }, beside = visual => ({ ...model, visuals: [visual] })
+  equal(listOwner(beside(cut), 'by-media', proof), 'group g1')
+  for (const [visual, media] of [[{ ...cut, page: 8 }, proof], [{ ...cut, region: { ...region, x: 0.2 } }, proof], [{ ...cut, disposition: 'content_media' }, proof], [{ ...cut, targetId: 'lost' }, proof], [cut, { ...proof, usage: 'content' }]]) {
+    throws(() => listOwner(beside(visual), 'by-media', media), refused(/归哪个题组判定不了/u))
+  }
+  // Both ways round the paper's own list of pictures is asked.
+  const kinds = ['cover', 'source', 'listening', 'layout'], own = { '/groups': [{ groupId: 'g', blocks: [], questions: [] }], '/sourceCoverage/visuals': [cut] }
+  const pages = new Map([['cover', { kind: 'cover', groupOrder: ['g'], fields: {} }], ['group g', { kind: 'group', key: 'g', fields: { [MATERIAL]: own } }], ...kinds.slice(1).map(kind => [kind, { kind, fields: {} }])])
+  deepStrictEqual(new Assembler({ paperId: 'paper-x', fields: {}, counts: {} }, pages).model.visuals, [cut])
+  // Furniture belongs to the scan; anything else has to name what it became.
+  equal(listOwner(model, 'by-visual-target', { visualId: 'v', disposition: 'furniture', targetId: null }), 'source')
+  for (const visual of [{ disposition: 'content_media', targetId: null }, { disposition: 'furniture', targetId: 'lost' }]) throws(() => listOwner(model, 'by-visual-target', { visualId: 'v', ...visual }), refused(/归哪个题组判定不了/u))
   // The pictures of the options may be written after all the others; the cover page then says so, and only then.
   const entries = ['media:option', 'media:stem'].map(mediaId => ({ element: { mediaId }, page: 'group g1' })), first = { element: { mediaId: 'media:block' }, page: 'group g0' }
   const all = [first, ...entries], list = [entries[0], first, entries[1]].map(({ element }) => element), where = 'x.json/media'
@@ -163,6 +180,36 @@ test('an id that names no 题组 belongs to the page that has it; one that names
   hears('paper-x:2', 'paper-x:2')
   throws(() => hears('paper-x:2', 'paper-x:3'), refused(/不属于本页的号/u))
   throws(() => hears('paper-x:21', 'paper-x:21'), refused(/不属于本页的号/u))
+  // Written out in full it is a segment, whatever its number; `:1` after it is a sentence of that segment.
+  for (const value of ['listening:paper-x:1', 'listening:paper-x:1:3']) hears('listening:paper-x:1', value)
+  for (const value of ['listening:paper-x:2', 'listening:paper-x:2:1', 'listening:paper-x:1:a', 'listening:paper-x:1:3:4', 'question:paper-x:1']) throws(() => hears('listening:paper-x:1', value), refused(/不属于本页的号/u), value)
+  throws(() => check(reading, 'listening:paper-x:1'), refused(/不属于本页的号/u))
+  // `q21` is question 21, and `reading-a` the 题组 that calls itself `reading.a`.
+  check(reading, 'source-span:paper-x:q21:A')
+  throws(() => check(error, 'source-span:paper-x:q21:A'), refused(/不属于本页的号/u))
+  throws(() => check(reading, 'source-span:paper-x:q22:A'), refused(/不属于本页的号/u))
+  const dotted = makeModel('paper-x', ['reading.a', 'reading.b'].map((slug, index) => ({ groupId: `group:paper-x:${slug}`, blocks: [], questions: [{ questionId: `question:paper-x:${21 + index}`, canonicalNumber: 21 + index }] })), new Map())
+  const says = (slug, value) => checkIds(dotted, `group group:paper-x:${slug}`, { 'x.json': { '/x': value } })
+  says('reading.a', 'sentence-group:paper-x:reading-a-1')
+  throws(() => says('reading.b', 'sentence-group:paper-x:reading-a-1'), refused(/不属于本页的号/u))
+  // An essay may be called by its kind alone.
+  const writing = makeModel('paper-x', ['application', 'continuation'].map(kind => ({ groupId: `group:paper-x:writing-${kind}`, blocks: [], questions: [] })), new Map())
+  const essay = (kind, value) => checkIds(writing, `group group:paper-x:writing-${kind}`, { 'x.json': { '/x': value } })
+  for (const [kind, other] of [['application', 'continuation'], ['continuation', 'application']]) {
+    essay(kind, `reference:paper-x:${kind}`)
+    throws(() => essay(kind, `reference:paper-x:${other}`), refused(/不属于本页的号/u))
+  }
+  // An essay paragraph belongs to the 题组 whose essay it is part of, whatever it is called.
+  const essays = (groupId, paragraphId) => ({ groupId, essays: { entries: [{ paragraphs: [{ paragraphId }] }] } })
+  const cited = { ...model, essays: undefined, references: [essays(model.order[0], 'reference:paper-x:a-1-item-19'), essays(model.order[1], 'reference:paper-x:a-2-item-04')] }
+  checkIds(cited, reading, { 'x.json': { '/x': 'reference:paper-x:a-1-item-19' } })
+  for (const token of ['a-2-item-04', 'a-1-item-20']) throws(() => checkIds(cited, reading, { 'x.json': { '/x': `reference:paper-x:${token}` } }), refused(/不属于本页的号/u))
+  // The picture that option pictures were cut from is known by the decision on this page, unless a 题组 shows it.
+  const labels = parentMediaId => ({ [MATERIAL]: { '/inImageOptionLabels': [{ parentMediaId }] } })
+  checkIds(model, reading, labels('media:paper-x:ocr-1'))
+  checkIds(model, reading, { [MATERIAL]: { '/inImageOptionLabels': [{}] } })
+  throws(() => check(reading, 'media:paper-x:ocr-1'), refused(/不属于本页的号/u))
+  throws(() => checkIds({ ...model, media: new Map([['media:paper-x:ocr-1', model.order[1]]]) }, reading, labels('media:paper-x:ocr-1')), refused(/不属于本页的号/u))
 })
 
 test('the box text that the prompt settles is there before the Candidate is compiled', () => {
@@ -311,6 +358,77 @@ test('one digest written in several places of the evidence is counted, taking ap
   throws(() => take({ ...value, also: candidateDigest }), refused(/\/also 跟着整卷变，归属表没有登记/u))
 })
 
+test('a digest quoted inside a sentence follows the paper like the field beside it', () => {
+  const file = 'listening-review-evidence/x.json', rule = keptRule(file), at = '/audit/limits/4'
+  const [sourceDigest, candidateDigest, later, older] = ['s', 'c', 'later', 'older'].map(text => sha256(Buffer.from(text)))
+  const now = { sourceDigest, candidateDigest }, bytesOf = value => Buffer.from(JSON.stringify(value, null, 2))
+  const evidence = (source, candidate) => ({ subject: { sourceDigest: source }, audit: { limits: ['a', 'b', 'c', 'd', `绑定：sourceDigest=${source}；candidateDigest=${candidate}；别的`] } })
+  const open = ({ bytes, ...notes }, values = now) => unsealKeptFile({ path: file, ...notes }, rule, bytes, recipe => values[recipe])
+  const taken = sealKeptFile(file, rule, bytesOf(evidence(sourceDigest, candidateDigest)), now)
+  deepStrictEqual(taken.computed, { '/subject/sourceDigest': 'sourceDigest', [`${at}#sourceDigest`]: 'sourceDigest', [`${at}#candidateDigest`]: 'candidateDigest' })
+  ok(open(taken).equals(bytesOf(evidence(sourceDigest, candidateDigest))))
+  ok(open(taken, { sourceDigest: later, candidateDigest }).equals(bytesOf(evidence(later, candidateDigest))))
+  const stays = sealKeptFile(file, rule, bytesOf(evidence(older, older)), now)
+  deepStrictEqual(stays.kept, ['/subject/sourceDigest', `${at}#sourceDigest`, `${at}#candidateDigest`])
+  ok(open(stays).equals(bytesOf(evidence(older, older))))
+  throws(() => open({ ...taken, computed: { '/subject/sourceDigest': 'sourceDigest' } }), refused(/没有写明/u))
+  const spoilt = edit => { const value = evidence(sourceDigest, candidateDigest); edit(value.audit); return () => sealKeptFile(file, rule, bytesOf(value), now) }
+  // What a past run read is a record: the transcript in that sentence, and any file it lists by its path.
+  const then = { ...now, transcriptDigest: later, materializationSha256: older }, take = value => sealKeptFile(file, rule, bytesOf(value), then)
+  equal(take({ audit: { limits: ['', '', '', '', `transcriptDigest=${later}`] } }).computed, undefined)
+  equal(take({ files: { '/a/b/c.json': { sha256: older } } }).computed, undefined)
+  equal(take({ inputs: { materialization: { sha256: older } } }).computed, undefined)
+  for (const value of [{ files: { '/a/b/c.json': { sha256: later } } }, { files: { '/a/b/c.json': { digest: older } } }, { file: { x: { sha256: older } } }]) throws(() => take(value), refused(/跟着整卷变，归属表没有登记/u))
+  // Another sentence, another name for it, or a second time in the same sentence.
+  throws(spoilt(audit => audit.limits.reverse()), refused(/\/audit\/limits\/0 跟着整卷变，归属表没有登记/u))
+  throws(spoilt(audit => { audit.limits[4] = `来源 ${sourceDigest}` }), refused(/\/audit\/limits\/4 跟着整卷变，归属表没有登记/u))
+  throws(spoilt(audit => { audit.limits[4] += sourceDigest }), refused(/处数对不上/u))
+  throws(spoilt(audit => { audit.limits[4] = `sourceDigest=${sourceDigest}；另有 ${candidateDigest}` }), refused(/\/audit\/limits\/4 跟着整卷变，归属表没有登记/u))
+})
+
+test('whole numbers written as 78.0 come back so, each in its own place', () => {
+  const value = { note: 'at 78.0, "5.0"', at: [{ from: 0, to: 78 }, { from: 78, to: 104.5 }], length: 78, last: -2 }
+  for (const [indent, tail] of [[0, ''], [2, '\n']]) {
+    const text = JSON.stringify(value, null, indent).replace(/"to":( ?)78/u, '"to":$178.0').replace(/-2/u, '-2.0') + tail
+    const style = readStyle('x.json', text, value)
+    deepStrictEqual(style, { indent, newline: Boolean(tail), pointZero: ['/at/0/to', '/last'] })
+    equal(writeStyle(value, style), text)
+    // An edit makes one of them a fraction: it is written as it is.
+    const edited = structuredClone(value)
+    edited.at[0].to = 78.5
+    equal(writeStyle(edited, style), text.replace('78.0', (_, at) => (at > 20 ? '78.5' : '78.0')).replace(/("to": ?)78\.0/u, '$178.5'))
+  }
+  for (const text of ['{"a":1.50}', '{"a":1e2}', '{"a":1.00}', '{ "a":1.0}']) throws(() => readStyle('x.json', text, JSON.parse(text)), refused(/数字写法认不出/u), text)
+  deepStrictEqual(readStyle('x.json', '{"a":1}', { a: 1 }), { indent: 0, newline: false })
+})
+
+test('a catalog lists where 78.0 is written, and an edit keeps the list true', () => {
+  const at = written.catalog.files.findIndex(entry => entry.path === METADATA)
+  const metadata = read(path.join(written.directory, METADATA)), whole = []
+  const visit = (value, pointer) => { if (Number.isInteger(value)) whole.push(pointer); else if (value && typeof value === 'object') for (const [key, item] of Object.entries(value)) visit(item, `${pointer}/${key}`) }
+  visit(metadata, '')
+  const listing = pointZero => { const files = structuredClone(written.catalog.files); files[at].pointZero = pointZero; return tidyCatalog({ ...written.catalog, files }) }
+  const out = outside(), { catalog } = mintCatalog({ draft: listing(whole.slice(0, 2)), objects, out })
+  deepStrictEqual(catalog.files[at].pointZero, whole.slice(0, 2))
+  equal((readFileSync(path.join(out, METADATA), 'utf8').match(/: ?\d+\.0\b/gu) ?? []).length, 2)
+  bind(catalog)
+  // A place that is gone: minting drops it, and a catalog that still lists it is refused.
+  const gone = mintCatalog({ draft: listing([whole[0], '/nowhere']), objects, out: outside() }).catalog
+  deepStrictEqual(gone.files[at].pointZero, [whole[0]])
+  ok(!Object.hasOwn(mintCatalog({ draft: listing(['/nowhere']), objects, out: outside() }).catalog.files[at], 'pointZero'))
+  const files = structuredClone(gone.files)
+  files[at].pointZero.push('/nowhere')
+  throws(() => bind({ ...gone, files }), refused(/空白写法不是规定的写法/u))
+})
+
+test('the search metadata covers the families that are searched, and only those', () => {
+  const family = (slug, name) => ({ groupId: slug, family: name, blocks: [], questions: [] })
+  const model = makeModel('paper-x', [family('a', 'reading'), family('b', 'error-correction'), family('c', 'cloze')], new Map())
+  const wrote = (...ids) => () => checkGroups(model, { [METADATA]: { groups: ids.map(groupId => ({ groupId })) } })
+  wrote('a', 'c')()
+  for (const ids of [['a'], ['a', 'b', 'c'], ['c', 'a']]) throws(wrote(...ids), refused(/没有把该有的题组写全/u))
+})
+
 test('a record that is simply gone is noticed, and an edit that takes one away has to say so', () => {
   // Lists that stay whole on one page are counted too.
   for (const [file, home, field] of [['listening-recording-check-v1.json', 'listening', 'segments'], [REFERENCES, 'cover', 'writingRoleDeclarations'], [REFERENCES, 'cover', 'figureExclusions']]) {
@@ -439,5 +557,23 @@ test('splitting refuses an old format, an unknown file or field, and an order th
   throws(() => splitPaper(reseal('file', 'notes.json', () => ({ x: 1 }))), refused(/没有登记文件 notes\.json/u))
   throws(() => splitPaper(reseal('unregistered', SUMMARIES, value => { value.note = 'x' })), { unregistered: true })
   throws(() => splitPaper(reseal('field', SUMMARIES, value => { value.note = 'x' })), refused(/没有登记字段 .*note/u))
+  // A picture kept as proof is placed while the paper is taken apart; what stops this one comes later.
+  const paper = read(path.join(written.directory, MATERIAL)), region = { x: 0.1, y: 0.7, width: 0.8, height: 0.15 }
+  const proven = disposition => reseal(`proof-${disposition}`, MATERIAL, value => {
+    value.media.push({ mediaId: `media:${paper.paperId}:proof`, usage: 'visual_proof', kind: 'figure', mimeType: 'image/png', sha256: sha256(Buffer.from('proof')), extraction: { page: 1, region } })
+    value.sourceCoverage.visuals.push({ visualId: `visual:${paper.paperId}:proof`, page: 1, region, disposition, targetId: paper.groups[0].groupId })
+  })
+  const why = disposition => {
+    const { adoptAuthority, candidate, loaded, sha } = Recompute.prototype
+    // The picture has no file here, so the Candidate is not compiled again.
+    Recompute.prototype.candidate = () => ({ source: { sha256: written.manifest.sourceDigest }, candidateDigest: written.manifest.candidateDigest })
+    Recompute.prototype.sha = function (file) { return file === MATERIAL ? written.manifest.files.find(entry => entry.path === MATERIAL) : sha.call(this, file) }
+    Recompute.prototype.adoptAuthority = () => canonicalAuthorityReferences.at(-1)
+    Recompute.prototype.loaded = () => ({ materialization: paper })
+    try { splitPaper(proven(disposition)); return '' } catch (error) { return error.message } finally { Object.assign(Recompute.prototype, { adoptAuthority, candidate, loaded, sha }) }
+  }
+  ok(/^活页拒绝/u.test(why('structured_answer_region')), why('structured_answer_region'))
+  doesNotMatch(why('structured_answer_region'), /归哪个题组判定不了/u)
+  ok(/proof 归哪个题组判定不了/u.test(why('content_media')), why('content_media'))
   throws(() => splitPaper(reseal('order', SUMMARIES, value => { value.groups.reverse() })), refused(/次序不是规则排出来的次序/u))
 })

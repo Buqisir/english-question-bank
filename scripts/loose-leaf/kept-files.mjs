@@ -9,6 +9,15 @@ const byRecipe = computed => {
   for (const [pointer, recipe] of Object.entries(computed)) places.set(recipe, [...places.get(recipe) ?? [], pointer])
   return places
 }
+// `/audit/limits/4#sourceDigest` is the digest that the sentence at `/audit/limits/4` quotes as `sourceDigest=sha256:…`.
+const quoteOf = name => /^(.*)#(\w+)$/u.exec(name)
+const nameIn = name => { const quote = quoteOf(name); return quote ? `${quote[2]}=` : `"${name.split('/').at(-1)}"` }
+function digestAt(value, name) {
+  const quote = quoteOf(name)
+  if (!quote) return readPointer(value, name)
+  const text = readPointer(value, quote[1])
+  return typeof text === 'string' ? new RegExp(`${quote[2]}=(sha256:[0-9a-f]{64}|〔现算 \\w+〕)`, 'u').exec(text)?.[1] : undefined
+}
 const hexOf = digest => digest.replace(/^sha256:/u, '')
 
 /** Every file name the page itself gives; a kept file nobody names is refused. */
@@ -37,6 +46,12 @@ export function checkKeptFile(id, fields, file) {
   return rule
 }
 
+// A `*` in a registered record stands for one key, which may be a file path with slashes of its own.
+function recordsAt({ records = {} }, pointer) {
+  const name = Object.hasOwn(records, pointer) ? pointer : Object.keys(records).find(entry => { const [head, tail] = entry.split('*'); return tail !== undefined && pointer.length > head.length + tail.length && pointer.startsWith(head) && pointer.endsWith(tail) })
+  return name === undefined ? [] : [records[name]].flat()
+}
+
 function digestPlaces(value, hexes) {
   const places = []
   const visit = (item, pointer) => {
@@ -56,25 +71,25 @@ export function sealKeptFile(file, rule, bytes, current) {
   const recipeOf = new Map(Object.entries(current).map(([recipe, digest]) => [hexOf(digest), recipe]))
   const hexes = [...recipeOf.keys()]
   const names = Object.keys(rule.follows ?? {})
-  if (!hexes.some(hex => bytes.includes(hex)) && !names.some(name => bytes.includes(`"${name.split('/').at(-1)}"`))) return { bytes }
+  if (!hexes.some(hex => bytes.includes(hex)) && !names.some(name => bytes.includes(nameIn(name)))) return { bytes }
   const value = JSON.parse(bytes)
   const computed = {}, kept = []
   for (const name of names) {
-    const found = readPointer(value, name)
+    const found = digestAt(value, name)
     if (found === undefined) continue
     if (found === current[rule.follows[name]]) computed[name] = rule.follows[name]
     else kept.push(name)
   }
   for (const { pointer, hex } of digestPlaces(value, hexes)) {
-    if (!computed[pointer] && ![rule.records?.[pointer]].flat().includes(recipeOf.get(hex))) refuse(`${file} 的 ${pointer} 跟着整卷变，归属表没有登记`)
+    if (!computed[pointer] && !computed[`${pointer}#${recipeOf.get(hex)}`] && !recordsAt(rule, pointer).includes(recipeOf.get(hex))) refuse(`${file} 的 ${pointer} 跟着整卷变，归属表没有登记`)
   }
   let text = bytes.toString('utf8')
   for (const [recipe, places] of byRecipe(computed)) {
-    const written = JSON.stringify(current[recipe])
+    const quotes = places.filter(quoteOf), written = JSON.stringify(current[recipe])
     if (text.includes(mark(recipe))) refuse(`${file} 里已有记号 ${mark(recipe)}`)
     // As many as the fields named above, or one of them would be a place nobody looked at.
-    if (text.split(written).length !== places.length + 1) refuse(`${file} 的 ${places.join('、')} 和文件里写的处数对不上，换不准`)
-    text = text.replaceAll(written, () => JSON.stringify(mark(recipe)))
+    if (text.split(written).length !== places.length - quotes.length + 1 || text.split(current[recipe]).length !== places.length + 1) refuse(`${file} 的 ${places.join('、')} 和文件里写的处数对不上，换不准`)
+    text = text.replaceAll(current[recipe], () => mark(recipe))
   }
   return { bytes: Object.keys(computed).length ? Buffer.from(text) : bytes, ...(Object.keys(computed).length ? { computed } : {}), ...(kept.length ? { kept } : {}) }
 }
@@ -84,9 +99,9 @@ export function unsealKeptFile(entry, rule, bytes, compute) {
   const computed = Object.entries(entry.computed ?? {})
   const names = Object.keys(rule.follows ?? {})
   if (names.length || computed.length || entry.kept) {
-    const value = names.some(name => bytes.includes(`"${name.split('/').at(-1)}"`)) ? JSON.parse(bytes) : {}
+    const value = names.some(name => bytes.includes(nameIn(name))) ? JSON.parse(bytes) : {}
     for (const name of names) {
-      const found = readPointer(value, name)
+      const found = digestAt(value, name)
       const said = entry.computed?.[name] !== undefined ? 'computed' : entry.kept?.includes(name) ? 'kept' : undefined
       if (said === 'computed' && entry.kept?.includes(name)) refuse(`${entry.path} 的 ${name} 又说现算又说原样存`)
       if (found === undefined ? said : !said) refuse(`${entry.path} 的 ${name} 是现算还是原样存，页里没有写明`)

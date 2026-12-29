@@ -50,6 +50,7 @@ export function splitPaper({ dir, manifest, objects, verify = true }) {
   const model = makeModel(paperId, materialization.groups, new Map(materialization.groups.map(group =>
     [group.groupId, materialization.answers.filter(answer => group.questions.some(question => question.questionId === answer.questionId))])))
   model.references = parsed.get(REFERENCES)?.groups ?? refuse('缺 source-references-v1.json，整本留着不拆')
+  model.visuals = materialization.sourceCoverage.visuals
   addPositions(model, materialization, () => values.json(CONFIRMATION))
   for (const groupId of model.order) page(pageId('group', groupId))
   for (const kind of SINGLE_PAGES) page(kind)

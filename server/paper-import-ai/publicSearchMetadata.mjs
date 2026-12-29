@@ -41,7 +41,8 @@ const clozeFacetByPos = new Map([
   ['adjective', 'cloze.signature.adjective.affective-consistency'], ['adverb', 'cloze.signature.adverb.affective-consistency'],
   ['phrase', 'cloze.signature.phrase.contextual-composition'],
 ])
-const supportedFamilies = new Set(['reading', 'seven-choices', 'cloze', 'grammar-fill', 'application-writing', 'continuation-writing'])
+/** The families a paper is searched by; 短文改错 and 听力 have no entry in the search metadata. */
+export const supportedFamilies = new Set(['reading', 'seven-choices', 'cloze', 'grammar-fill', 'application-writing', 'continuation-writing'])
 const digestPattern = /^sha256:[a-f0-9]{64}$/
 
 function exact(value, keys) {

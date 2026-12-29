@@ -357,10 +357,14 @@ export const MANIFEST_FIELDS = `{schemaVersion:catalog paperId=paperId paperName
 const RUN_RECORDS = Object.freeze({ '/input/materializationSha256': 'materializationSha256', '/job/binding/materializationSha256': 'materializationSha256',
   '/raw': 'materializationSha256', '/input/subject/transcriptDigest': 'transcriptDigest', '/subject/transcriptDigest': 'transcriptDigest',
   '/materializationSha256': 'materializationSha256', '/retainedOriginalMachineRule/content': ['materializationSha256', 'transcriptDigest'],
-  ...Object.fromEntries(['audit/subject', 'excerpts/subject', 'subjectAtDecision', 'originalSubject', 'correctedSubject', 'previousSubject', 'currentSubject']
+  // The sentence of 扬州 2026-01 quotes the transcript too; `*` is the path of the file that was read (绍兴 2026-04).
+  '/audit/limits/4': 'transcriptDigest', '/files/*/sha256': 'materializationSha256', '/inputs/materialization/sha256': 'materializationSha256',
+  ...Object.fromEntries(['audit/subject', 'challenge/subject', 'slice/subject', 'excerpts/subject', 'subjectAtDecision', 'originalSubject', 'correctedSubject', 'previousSubject', 'currentSubject']
     .map(subject => [`/${subject}/transcriptDigest`, 'transcriptDigest'])) })
-const FOLLOWING_SUBJECTS = Object.freeze(Object.fromEntries(['input/subject', 'subject', 'audit/subject', 'subjectAtDecision', 'currentSubject']
-  .flatMap(subject => ['sourceDigest', 'candidateDigest'].map(name => [`/${subject}/${name}`, name]))))
+const FOLLOWING_SUBJECTS = Object.freeze(Object.fromEntries(['input/subject', 'subject', 'audit/subject', 'challenge/subject', 'slice/subject', 'subjectAtDecision', 'currentSubject']
+  .flatMap(subject => ['sourceDigest', 'candidateDigest'].map(name => [`/${subject}/${name}`, name]))
+  // `<field>#<name>`: the digest that a sentence quotes as `<name>=sha256:…` (扬州 2026-01, the audit's own limits).
+  .concat(['sourceDigest', 'candidateDigest'].map(name => [`/audit/limits/4#${name}`, name]))))
 export const KEPT_FILES = Object.freeze([
   { pattern: 'source/*', owner: 'source' },
   { pattern: 'materialization/listening-audio/playback.mp3', owner: 'source' },
@@ -383,7 +387,7 @@ export const CROSS_GROUP_REFERENCES = Object.freeze([
   { file: 'products/manifest-v1.json', path: '/behind/changes/*/path', reason: 'where the text has changed since the PDFs were made (BUB-766)' },
 ])
 // Ids that name their group by another word than its groupId.
-export const GROUP_ID_ALIASES = Object.freeze({ seven: 'seven-choices', grammar: 'grammar-fill', 'error-correction': 'writing-short-error-correction' })
+export const GROUP_ID_ALIASES = Object.freeze({ seven: 'seven-choices', grammar: 'grammar-fill', application: 'writing-application', continuation: 'writing-continuation', 'error-correction': 'writing-short-error-correction' })
 
 const OWNERS = new Set(Object.keys(PAGE_KINDS))
 
