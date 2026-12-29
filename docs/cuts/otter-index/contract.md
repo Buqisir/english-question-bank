@@ -370,8 +370,9 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 - 保险：放开后前三天每天 `review --source single-sense --count 10` 抽这批直判写回，计入 review-2、日报单列；错 1 处以上就清空名单、部署停用并报规划线程。
 
 ### 7.8 旧义项改挂（BUB-561，2026-12-21）
-- `POST /api/paper-dictionary/sense-moves`（`senseMoveRoutes.mjs`）`{ action: move|reattach|undo, reason, ruleVersion, maxPapers?, dryRun?, expect? }`，只给 Owner 人类账号和导题账号。改哪些行由写入线程按 `moves` 表推出，调用方不传行，多传参数 400。
+- `POST /api/paper-dictionary/sense-moves`（`senseMoveRoutes.mjs`）`{ action: move|reattach|requeue|undo, reason, ruleVersion, maxPapers?, rows?, dryRun?, expect? }`，只给 Owner 人类账号和导题账号。改哪些行由写入线程按 `moves` 表推出，调用方不传行（`requeue` 除外），多传参数 400。
 - 归类（一处一类，`senseMoves.mjs`）：`merged` 同词条合并，原地改义项，来源不限；`moved` 换到去处词条，来源、规则版本、判义时间照抄；`targetKept` 去处词条在这一处已判，只删旧判义；`requeued` 退回待判，原因 `null`（没有去处）、`legacy`（旧数据抽查不合格）、`phrase`（去处是短语）、`notCandidate`（现行匹配器在这一处给不出去处词条，或已标误配）；同一处别名定位上的多余旧行计 `duplicates`。拒收：`unknownBlock`、`blockHashMismatch`、`staleTarget`。行数对不平就报错，不写；整卷都拒收的卷单列在 `rejectedOnly`，`counts` + `remaining` + `rejectedOnly` 等于表里的总行数。
+- `requeue`（BUB-714）：义项不撤、只有几处判错时，只退点名的几处，来源不限（误配接口的 `clear` 不清 agent、editor）。`rows` 1–20 行，每行 `{ paperId, blockKey, sentence, start, end, senseId, blockHash }`。位置、生效的原义项、块指纹都对上才退；有一行不对，预演的 `rejected` 写明原因（`unknownBlock`、`blockHashMismatch`、`notJudged`、`senseMismatch`、`duplicate`、`tooManyPapers`）、`rows` 为 0，执行回 409 `OTTER_SENSE_REQUEUE_REJECTED`，一行也不写。整批一个事务，统计一起改，日志 `move-requeue`、原因 `named`，按 `ruleVersion` 撤回。
 - 预演只读，回这一批和剩下的数。执行必须带 `expect: { rows, digest }`，对不上 409 `OTTER_SENSE_MOVE_PLAN_CHANGED`、什么也不写；写每个事务前按卷再核一次，变了的卷跳过、列在 `changed`。一批最多 15 份卷（含已在等重新匹配的），每个事务最多 4 份。
 - 换词条和退回的卷 `matcher_version` 置空，下次对账重新匹配，去处词条的行和歧义候选这样才回来；重新匹配前这几处显示为未判。
 - 日志写 `sense_misfit_log`：`move`、`move-requeue`、`move-undo`，`detail` 存每一行原样。撤回按 `ruleVersion` 读日志恢复；旧义项已不在词条文件里时 409 `OTTER_SENSE_MOVE_OLD_SENSE_GONE`（先回退词条那一笔），这一处后来又判过（`rejudged`）或已变（`changed`）的不撤。
