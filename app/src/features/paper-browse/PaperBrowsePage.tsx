@@ -2742,11 +2742,17 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       .reduce((sum, { sentences }) => sum + (sentences?.filter(({ en }) => find(en)).length ?? 0), 0)
   }
 
-  function longSwitch(count: number): ReactNode {
-    return count > 0 && <Button tone="quiet" size="sm" selected={longSentencesOn} aria-pressed={longSentencesOn}
-      label={`长难句，${count} 句`} title="长难句"
-      icon={<SentenceAnalysis size={16} variant={longSentencesOn ? 'fill' : 'line'} aria-hidden="true" />}
-      onClick={() => setLongSentencesOn(on => !on)} />
+  /** 讲评栏头里只放图标；手机上放在录音稿标题那一行，没有悬停提示，写出名字和句数。 */
+  function longSwitch(count: number, named = false): ReactNode {
+    if (count === 0) return null
+    const shared = {
+      tone: 'quiet' as const, size: 'sm' as const, selected: longSentencesOn, 'aria-pressed': longSentencesOn,
+      icon: <SentenceAnalysis size={16} variant={longSentencesOn ? 'fill' : 'line'} aria-hidden="true" />,
+      onClick: () => setLongSentencesOn(on => !on),
+    }
+    return named
+      ? <Button {...shared} aria-label={`长难句，${count} 句`}>长难句<span className="paper-browse-group-dock-count">{count}</span></Button>
+      : <Button {...shared} label={`长难句，${count} 句`} title="长难句" />
   }
 
   /** 讲评栏开着时跟随卡片收起来，卡片上的几个开关和「投屏」在栏头（BUB-739），次序照卡片。亮着的键点一下都是就地关，不管在哪儿开的。手机上收在卡片的「⋯」里。 */
@@ -2858,7 +2864,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         answerHidden={projectorActive ? answerHidden : undefined}
         onRevealAnswer={(questionId) => setAnswerRevealed(questionId, true)}
         longSentences={paperSelection.transcriptLongSentences}
-        longSwitch={lectureSheet ? longSwitch(transcriptLongCount(groupId)) : undefined}
+        longSwitch={lectureSheet ? longSwitch(transcriptLongCount(groupId), true) : undefined}
       />
       return readiness === 'none'
         ? <div className="paper-browse-lecture-body paper-browse-lecture-body--otter" data-lecture-state="unpublished">{panel}{renderLectureOtter(groupId)}{null}</div>

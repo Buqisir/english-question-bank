@@ -49,14 +49,14 @@ const scrolls = (element: Element) => element.scrollHeight > element.clientHeigh
 
 /** 录音稿自己是一个小滚动框：句子要整句留在框里，下面还要放得下分析卡。先滚框里的，不够再滚外面的讲评栏。 */
 const TRANSCRIPT_CARD_ROOM = 360
-function reserveRoomInTranscript(range: Range, list: Element) {
+function reserveRoomInTranscript(range: Range, list: Element, room = TRANSCRIPT_CARD_ROOM) {
   const row = range.getBoundingClientRect()
   const top = list.getBoundingClientRect().top + 4
-  const missing = row.bottom + TRANSCRIPT_CARD_ROOM - window.innerHeight
+  const missing = row.bottom + room - window.innerHeight
   if (row.top < top || missing > 0) list.scrollTop += Math.min(row.top - top, Math.max(missing, 0))
   let panel = list.parentElement
   while (panel && !scrolls(panel)) panel = panel.parentElement
-  const left = range.getBoundingClientRect().bottom + TRANSCRIPT_CARD_ROOM - window.innerHeight
+  const left = range.getBoundingClientRect().bottom + room - window.innerHeight
   // 栏头钉在上面，别把句子滚到它底下。
   if (panel && left > 0) panel.scrollTop += Math.max(0, Math.min(left, list.getBoundingClientRect().top - panel.getBoundingClientRect().top - 72))
 }
@@ -113,12 +113,21 @@ export function SelectionOverlay({
     const contextElement = range.startContainer instanceof Element
       ? range.startContainer : range.startContainer.parentElement
     const paragraph = contextElement?.closest('[data-paper-paragraph-id], [data-canonical-block-id]')
-    const textColumn = paragraph ?? contextElement?.closest('.ps-page')
+    // 录音稿里的句子：卡和讲评栏一样宽，不挡旁边正对着看的卷面。
+    const transcript = contextElement?.closest('.listening-follow-lines')
+    const textColumn = transcript?.closest('.paper-browse-lecture-panel') ?? paragraph ?? contextElement?.closest('.ps-page')
     // Reserve room below the whole sentence on entry. Subsequent scrolling
     // follows the source; the card never flips over the sentence being read.
-    const transcript = contextElement?.closest('.listening-follow-lines')
-    if (sentence && transcript) reserveRoomInTranscript(range, transcript)
-    else if (sentence) reserveRoomBelow(range, contextElement)
+    floating.toggleAttribute('data-narrow', Boolean(sentence && transcript))
+    // 卡的高度要按栏宽量过才知道：先按常见的高留，头几下量准了再补，之后不再动。
+    let settle: ResizeObserver | null = null
+    let settled = 0
+    if (sentence && transcript) {
+      reserveRoomInTranscript(range, transcript)
+      settle = new ResizeObserver(() => reserveRoomInTranscript(range, transcript, floating.offsetHeight + 24))
+      settle.observe(floating)
+      settled = window.setTimeout(() => settle?.disconnect(), 250)
+    } else if (sentence) reserveRoomBelow(range, contextElement)
     const virtual = {
       contextElement: contextElement || undefined,
       getBoundingClientRect: () => {
@@ -150,9 +159,10 @@ export function SelectionOverlay({
             padding: 12,
             apply({ availableWidth, availableHeight, elements }) {
               if (phase === 'sentence-analysis') {
+                const width = Math.min(760, availableWidth, transcript && textColumn ? textColumn.getBoundingClientRect().width : Infinity)
                 Object.assign(elements.floating.style, {
-                  width: `${Math.min(760, availableWidth)}px`,
-                  maxWidth: `${Math.min(760, availableWidth)}px`,
+                  width: `${width}px`,
+                  maxWidth: `${width}px`,
                   maxHeight: '',
                   '--sa-available-height': `${Math.max(0, Math.min(availableHeight, window.innerHeight * 0.85))}px`,
                 })
@@ -178,7 +188,12 @@ export function SelectionOverlay({
       })
     }
     update()
-    return autoUpdate(virtual, floating, update)
+    const stop = autoUpdate(virtual, floating, update)
+    return () => {
+      stop()
+      window.clearTimeout(settled)
+      settle?.disconnect()
+    }
   }, [range, phase, anchor])
 
   const kicker = taskMode === 'selected-text' ? '参考译文' : '本文参考译法'

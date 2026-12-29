@@ -294,6 +294,10 @@ try {
       && await log(spoken) === 'hold analysis')
     await spoken.waitForTimeout(200)
     const [line, list, box] = await Promise.all([pens.first(), spoken.locator('.listening-follow-lines'), spoken.locator('.paper-selection-overlay')].map(item => item.boundingBox()))
+    if (!phone) {
+      const panel = await spoken.locator('.paper-browse-lecture-panel').boundingBox()
+      check(`${name}: the card stays inside the lecture panel, off the paper`, box.x >= panel.x - 1 && box.x + box.width <= panel.x + panel.width + 1, { panel, box })
+    }
     check(`${name}: the card leaves the sentence in sight`, line.y >= list.y && line.y + line.height <= box.y, { line, list, box })
     await press()
     check(`${name}: the same pen closes it`, await spoken.locator(CARD).count() === 0)
