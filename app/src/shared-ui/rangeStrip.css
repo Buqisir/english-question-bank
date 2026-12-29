@@ -93,7 +93,8 @@
 .eqb-range-swatch { width: 14px; height: 10px; border-radius: var(--eqb-radius-badge); background: var(--eqb-color-border); }
 .eqb-range-swatch[data-part='most'] { background: var(--eqb-color-border-strong); }
 
-@media print { .eqb-range, .eqb-range-legend { print-color-adjust: exact; } }
+/* 记号会单独用在名单前面：自己也要带上，不然底色印不出来。 */
+@media print { .eqb-range, .eqb-range-legend, .eqb-range-mark { print-color-adjust: exact; } }
 @media (forced-colors: active) {
   .eqb-range-all, .eqb-range-swatch { border: 1px solid CanvasText; }
   .eqb-range-mark { forced-color-adjust: none; background: CanvasText; }

@@ -54,6 +54,8 @@ function TextGap({ report: { compare }, passage }: { report: PaperVocabReport; p
 
 /** 打印那张 A4 放不下时可以省的三组，先省熟词生义，再省超纲词，最后省略微出界；明显出界和每篇的数不省。 */
 const DROP_ORDER = ['slight', 'off', 'senses'] as const
+/** 超纲词再多，熟词生义也先留这么多条（三栏两行）。 */
+const SENSES_FIRST = 6
 type DropGroup = (typeof DROP_ORDER)[number]
 const DropNote = ({ group, children }: { group: DropGroup; children: ReactNode }) => <p className="paper-report-small" data-drop-note={group}>{children}</p>
 
@@ -96,12 +98,12 @@ function OffBand({ report: { compare, paper } }: { report: PaperVocabReport }) {
   return (
     <div className="paper-report-off">
       <div>
-        <h3>整卷超纲词<OffWordsInfo whole basis={compare?.basis} /></h3>
+        <h3>整卷超纲词<OffWordsInfo whole basis={compare && item ? { ...compare.basis, papers: item.papers } : null} /></h3>
         {paper.status === 'ready'
           ? <p><b>{paper.stat.offWords}</b> 个{among && <>，<strong>{among}</strong></>}</p>
           : <p className="paper-report-none">词还没核完</p>}
       </div>
-      {item?.values && <PeerDots value={item.value} values={item.values} caption={`${item.papers} 份真题，一份一点`} mark={`这份卷 ${item.value} 个`} />}
+      {item?.values && <PeerDots value={item.value} values={item.values} place={item} caption={`${item.papers} 份真题，一份一点`} mark={`这份卷 ${item.value} 个`} />}
     </div>
   )
 }
@@ -252,11 +254,16 @@ function ReportPrintSheet({ title, report, passages }: { title: string; report: 
       const total = groups.reduce((sum, { items }) => sum + items.length, 0)
       const share = (count: number) => {
         let left = count
-        return groups.map(({ items }) => {
-          const take = Math.min(left, items.length)
-          left -= take
-          return take
-        })
+        const take = (most: number) => {
+          const taken = Math.min(left, Math.max(0, most))
+          left -= taken
+          return taken
+        }
+        const [slight, offWords, senses] = groups.map(({ items }) => items.length)
+        const slightKept = take(slight)
+        const first = take(Math.min(senses, SENSES_FIRST))
+        const offKept = take(offWords)
+        return [slightKept, offKept, first + take(senses - first)]
       }
       const fits = (count: number) => {
         share(count).forEach((take, at) => {

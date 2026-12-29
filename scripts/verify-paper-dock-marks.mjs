@@ -34,7 +34,7 @@ const passage = (groupId, family, status) => ({ groupId, family, status, stat: {
   senses: [spot('match', { senseId: 'w:match#s2', by: 'dictionary', here: '适合的东西', taught: '比赛' })] })
 const report = { paperId, versionName: version, paper: { status: 'partial', stat: {} },
   passages: [passage(readingB, 'reading-b', 'ready'), { ...passage(readingC, 'reading-c', 'partial'), tokens: [], senses: [], blocks: [] }],
-  compare: { slots: { 'reading-b': { offWords: { value: 2, min: 0, p10: 0, p90: 4, max: 7, papers: 24, side: 'in', above: 88, values: [] } } }, basis: { from: 2021, to: 2026, papers: 24, self: false } } }
+  compare: { slots: { 'reading-b': { offWords: { value: 2, min: 0, p10: 0, p90: 4, max: 7, papers: 20, side: 'in', above: 88, values: [] } } }, basis: { from: 2021, to: 2026, papers: 24, self: false } } }
 const entry = (word) => ({ entryId: `w:${word}`, headword: word, kind: 'word', lists: [], yiwuLists: [], variants: [], ipa: { uk: null, us: null }, audio: { uk: null, us: null },
   pronunciations: [], forms: [], counts: { gaokao: 0, mock: 0 }, unassignedCounts: { gaokao: 0, mock: 0 }, version: 1, origin: 'gaokao', folded: false, relatedPhrases: [],
   senses: [['s1', '比赛'], ['s2', '适合的东西']].map(([id, glossZh]) => ({ senseId: `w:${word}#${id}`, pos: 'n.', glossZh, pronunciationId: null, origin: 'gaokao', counts: { gaokao: 0, mock: 0 }, folded: false, examples: [] })) })
@@ -160,7 +160,7 @@ async function desktop() {
   await rule.waitFor()
   await page.waitForTimeout(400)
   check('说明往下开，不盖住它解释的几行', (await rule.boundingBox()).y >= (await fold.locator('small').boundingBox()).y + 18, JSON.stringify(await rule.boundingBox()))
-  check('小 i 写明口径：3100 不算超纲、同一家算 1 个、和哪些真题比', /只在 3100 里的不算.*同一家的派生词算 1 个.*2021–2026 年 24 份真题的同一题位/u.test(await words(rule)), await words(rule))
+  check('小 i 写明口径：3100 不算超纲、同一家算 1 个、和哪些真题比', /只在 3100 里的不算.*同一家的派生词算 1 个.*2021–2026 年 20 份真题的同一题位/u.test(await words(rule)), await words(rule))
   await page.keyboard.press('Escape')
   await rule.waitFor({ state: 'detached' })
   check('关掉说明，颜色还亮着', await lit() === OFF, await lit())

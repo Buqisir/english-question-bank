@@ -14,7 +14,7 @@ export function dockVocabCounts(report: PaperVocabReport | null | undefined, gro
   const words = (spots: readonly { word: string }[]) => new Set(spots.map(({ word }) => word.toLowerCase().replace(/(?<=[^s])s$/u, ''))).size
   const compare = report?.compare
   const item = compare?.slots[passage.family]?.offWords
-  return { off: passage.stat.offWords, late: words(passage.tokens.filter(token => token.colour === 'yellow')), sense: words(passage.senses), among: offWordsAmongPeers(item), basis: item && compare ? compare.basis : null }
+  return { off: passage.stat.offWords, late: words(passage.tokens.filter(token => token.colour === 'yellow')), sense: words(passage.senses), among: offWordsAmongPeers(item), basis: item && compare ? { ...compare.basis, papers: item.papers } : null }
 }
 
 /** 窄窗口和手机：「⋯」里可勾选的两项，互斥，再点一次就关。 */
