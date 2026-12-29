@@ -10,10 +10,14 @@
 // 2026-12-29 (BUB-770): a sound, a pause, then the first word is always something that is not the material
 // (prompt residue, cue, question number); it fails. Sound that runs into the first word stays a candidate.
 //
+// v4 (BUB-770): the same at the tail. After the last transcript word, a pause and then something else before
+// the cut end is the next announcement or a cue: it fails when it is a cue, Chinese, or both engines hear
+// words; a sound without words (a door, laughter) stays a candidate.
+//
 // Times: a head window starts HEAD_LEAD seconds before the cut start; a tail window starts
 // TAIL_LEAD seconds before the cut end. Engine words are { text, start, end } relative to their window.
 
-export const LISTENING_EDGE_RULES_VERSION = 'listening-edge-rules-v3'
+export const LISTENING_EDGE_RULES_VERSION = 'listening-edge-rules-v4'
 export const LISTENING_EDGE = Object.freeze({
   headLeadSeconds: 1, tailLeadSeconds: 4,
   frameSeconds: 0.025, loudDb: -45, minLoudSeconds: 0.15,
@@ -21,6 +25,8 @@ export const LISTENING_EDGE = Object.freeze({
   firstWordsMatched: 2, firstWordsLooked: 4, maxFirstWordSeconds: 3,
   // A word ending this close before the cut start is the previous segment's, not an overcut.
   boundaryTolerance: 0.05,
+  // At the tail: a pause this long after the last transcript word, and a word starting this far before the cut end.
+  trailingPause: 0.25, trailingInside: 0.15,
 })
 
 const norm = (text) => String(text ?? '').toLowerCase().replace(/’/gu, "'").replace(/[^a-z0-9]/gu, '')
@@ -127,9 +133,18 @@ function tailOf(words, last) {
   return found ? round(found.end - lead) : null
 }
 
+// Words between the last transcript word and the cut end that come after a pause.
+function trailingOf(words, tailEnd) {
+  const { tailLeadSeconds: lead, trailingPause, trailingInside } = LISTENING_EDGE
+  if (tailEnd === null) return []
+  const after = words.filter((word) => word.start >= lead + tailEnd - 0.01)
+  const at = after.findIndex((word, i) => word.start - (i ? after[i - 1].end : lead + tailEnd) >= trailingPause)
+  return at < 0 ? [] : after.slice(at).filter((word) => word.start < lead - trailingInside)
+}
+
 // engines: { [name]: { head: words[], tail: words[] } }; spill: measureHeadSpill() result or null;
-// intrusion: soundBeforeVoice() result (server/listening-edges/rule.mjs) or null.
-export function judgeListeningEdges({ sentences, engines, spill, intrusion = null }) {
+// intrusion, trailing: soundBeforeVoice(), soundAfterVoice() results (server/listening-edges/rule.mjs) or null.
+export function judgeListeningEdges({ sentences, engines, spill, intrusion = null, trailing = null }) {
   const first = tokens(sentences[0]).slice(0, LISTENING_EDGE.firstWordsLooked)
   const last = tokens(sentences.at(-1)).slice(-3)
   const names = Object.keys(engines)
@@ -175,6 +190,14 @@ export function judgeListeningEdges({ sentences, engines, spill, intrusion = nul
   const clipped = (entry) => entry.tailEnd !== null && entry.tailEnd > 0
   if (bySome(clipped)) add('L3.tail-clipped', byAll(clipped), '末词结束晚于切点终点，疑似截字',
     Object.fromEntries(names.map((name) => [name, per[name].tailEnd])))
+  const later = Object.fromEntries(names.map((name) => [name, trailingOf(engines[name].tail || [], per[name].tailEnd)]))
+  const heardAfter = names.filter((name) => later[name].length)
+  if (heardAfter.length || trailing) {
+    const fail = trailing?.tone || heardAfter.some((name) => later[name].some((word) => CJK_WORD.test(word.text))) || (names.length > 0 && heardAfter.length === names.length)
+    findings.push({ ruleId: 'L3.sound-after-last-word', level: fail ? 'fail' : 'candidate',
+      message: trailing?.tone ? '末词念完停了一下，止点前又有提示音' : heardAfter.length ? '末词念完停了一下，止点前又有别的话' : '末词念完停了一下，止点前又有别的声音',
+      detail: { ...(trailing ?? {}), ...Object.fromEntries(names.map((name) => [name, texts(later[name])])) } })
+  }
   const noTail = (entry) => entry.tailEnd === null
   if (bySome(noTail)) findings.push({ ruleId: 'L3.last-words-not-found', level: 'candidate', message: '终点前找不到原文稿末句的词',
     detail: Object.fromEntries(names.map((name) => [name, per[name].tailEnd])) })

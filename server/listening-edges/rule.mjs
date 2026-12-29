@@ -344,11 +344,7 @@ export function startAfterSound(envelope, start, head = null, crossings = null) 
     if (!known && moved - start > BLIND_MOVE) return { kept: UNSURE }
     return moved - start > HEAD_REACH ? { kept: '离首句太远' } : { start: moved, after: cents(from + quiet * FRAME_SECONDS - start) }
   }
-  const tone = sound => {
-    const loud = Array.from({ length: sound.to - sound.from }, (_, index) => sound.from + index).filter(index => envelope[index] >= silent)
-    return Boolean(crossings) && loud.length * FRAME_SECONDS >= TONE
-      && loud.filter(index => crossings[index] >= TONE_CROSSINGS[0] && crossings[index] <= TONE_CROSSINGS[1]).length >= loud.length * TONE_SHARE
-  }
+  const tone = sound => isTone(envelope, crossings, sound, silent)
   /** 从最后一声提示音后面放起；没有提示音给 null。 */
   const afterTones = () => {
     for (const relax of crossings ? RELAX_DB : []) {
@@ -407,6 +403,33 @@ export function soundBeforeVoice({ samples, clipStart, start, said, text }) {
   const begins = voiceBegins(levels, said - from)
   const found = startAfterSound(levels, start, { start: from + begins, said, called: breaksWithin(text, 2) }, crossings)
   return found.start ? { seconds: found.after, start: found.start } : null
+}
+
+/**
+ * 末词念完、停了一下之后，到止点之间还有没有别的声音（下一段的报题、提示音）。samples 从录音的 clipStart 秒起，said 是识别给的末词念完的时刻。
+ * 给 { seconds 离末词多远, tone 是不是提示音 }；没有给 null。
+ */
+export function soundAfterVoice({ samples, clipStart, end, said }) {
+  const envelope = createEnvelope(16_000)
+  envelope.push(Buffer.from(Int16Array.from(samples, value => Math.max(-32768, Math.min(32767, Math.round(value * 32768)))).buffer))
+  const [levels, crossings] = [envelope.values(), envelope.crossings()]
+  const at = Math.max(0, frameAt(said - clipStart) - 1)
+  const speech = speechLevel(levels, { start: Math.max(0, said - clipStart - 2.5), end: said - clipStart })
+  const silent = Math.max(QUIET_FLOOR_DB, speech - QUIET_BELOW_SPEECH_DB)
+  const pause = Math.round(HEAD_PAUSE / FRAME_SECONDS)
+  // 紧跟末词的那截是末词自己的尾音，和它之间停够了才算别的声音。
+  let quiet = at
+  while (quiet < levels.length && levels.subarray(quiet, quiet + pause).some(value => value >= silent)) quiet += 1
+  const found = soundsBetween(levels, quiet, Math.min(levels.length, frameAt(end - clipStart)), silent, pause, Math.round(SPECK / FRAME_SECONDS))
+    .find(sound => levels.subarray(sound.from, sound.to).filter(value => value > speech - HEARD_BELOW_SPEECH_DB).length * FRAME_SECONDS >= HEARD)
+  return found ? { seconds: cents(found.from * FRAME_SECONDS + clipStart - said), tone: isTone(levels, crossings, found, silent) } : null
+}
+
+/** 这一截是不是提示音那样的单音。 */
+function isTone(envelope, crossings, sound, silent) {
+  const loud = Array.from({ length: sound.to - sound.from }, (_, index) => sound.from + index).filter(index => envelope[index] >= silent)
+  return Boolean(crossings) && loud.length * FRAME_SECONDS >= TONE
+    && loud.filter(index => crossings[index] >= TONE_CROSSINGS[0] && crossings[index] <= TONE_CROSSINGS[1]).length >= loud.length * TONE_SHARE
 }
 
 /** 识别给的首词常比真开口晚零点几秒：那一刻已经有声音，就退到这截声音的开头，最多退 SAID_LATE 秒。 */

@@ -18,7 +18,7 @@ import path from 'node:path'
 import { LISTENING_EDGE, LISTENING_EDGE_RULES_VERSION, judgeListeningEdges, measureHeadSpill,
   transcriptSentences } from '../../shared/paper-qa/listeningEdges.mjs'
 import { LISTENING_RULE_EVIDENCE_VERSION } from '../../shared/paper-canonical/listeningRuleEvidence.mjs'
-import { soundBeforeVoice } from '../../server/listening-edges/rule.mjs'
+import { soundAfterVoice, soundBeforeVoice } from '../../server/listening-edges/rule.mjs'
 import { projectListeningSpokenText } from './lib-listening-segment-rule.mjs'
 
 export const LISTENING_EDGE_RESULT = 'listening-edges/result.json'
@@ -102,8 +102,15 @@ function playedLater(findings, segment, intrusion) {
   return findings.map((finding) => inside(finding) ? { ...finding, level: 'candidate', playedFrom: intrusion.start } : finding)
 }
 
-// Judges one cut from its clips' engine words; `samples` is the 16 kHz head clip.
-export function judgeSegmentEdges(segment, engineWords, samples) {
+// The same after the last word: a pause, then something before the cut end. `ends`: seconds from the cut end to the
+// end of the last transcript word, one per engine that found it.
+export function trailingOfCut({ samples, end, ends }) {
+  if (!samples || !ends.length || Math.max(...ends) >= 0) return null
+  return soundAfterVoice({ samples, clipStart: Math.max(0, end - LISTENING_EDGE.tailLeadSeconds), end, said: end + Math.max(...ends) })
+}
+
+// Judges one cut from its clips' engine words; `samples` and `tailSamples` are the 16 kHz head and tail clips.
+export function judgeSegmentEdges(segment, engineWords, samples, tailSamples = null) {
   const words = Object.fromEntries(Object.entries(engineWords).map(([name, result]) =>
     [name, { head: result[`${segment.segmentId}__head`] || [], tail: result[`${segment.segmentId}__tail`] || [] }]))
   const first = judgeListeningEdges({ sentences: segment.sentences, engines: words, spill: null })
@@ -112,7 +119,8 @@ export function judgeSegmentEdges(segment, engineWords, samples) {
   const lead = LISTENING_EDGE.headLeadSeconds
   const spill = samples ? measureHeadSpill(samples, 16000, lead, lead + Math.max(0, gap - 0.1)) : null
   const intrusion = intrusionOf({ samples, start: segment.startSeconds, starts, sentences: segment.sentences })
-  const judged = judgeListeningEdges({ sentences: segment.sentences, engines: words, spill, intrusion })
+  const trailing = trailingOfCut({ samples: tailSamples, end: segment.endSeconds, ends: Object.values(first.tailEnd).filter((value) => value !== null) })
+  const judged = judgeListeningEdges({ sentences: segment.sentences, engines: words, spill, intrusion, trailing })
   return { ...judged, findings: playedLater(judged.findings, segment, intrusion) }
 }
 
@@ -145,7 +153,7 @@ export function runListeningEdgeCheck(subject, { outDir, python, transcribe = de
         return [{ segmentId, questionNumbers, startSeconds, endSeconds, ruleId: 'L3.last-words-not-found', level: 'candidate',
           message: '这段没有原文稿，无法核对开头结尾', detail: null }]
       }
-      const judged = judgeSegmentEdges(segment, engines, wavSamples(path.join(clips, `${segmentId}__head.wav`)))
+      const judged = judgeSegmentEdges(segment, engines, ...['head', 'tail'].map((kind) => wavSamples(path.join(clips, `${segmentId}__${kind}.wav`))))
       return judged.findings.map((finding) => ({ segmentId, questionNumbers, startSeconds, endSeconds, ...finding }))
     })
     result = { key: subject.key, rules: LISTENING_EDGE_RULES_VERSION, checkedAt: now().toISOString(),

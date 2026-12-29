@@ -566,7 +566,8 @@ function sourceEssayIssues(sourceReferences, materialized) {
 function listeningEdgeRemedy(ruleId) {
   const move = ruleId.startsWith('L1.') ? '把起点往后挪到首词前的安静段（v9 切点规则会自动落在 -50 dB 静音里）'
     : ruleId.startsWith('L2.') ? '把起点往前挪到首词之前的安静段'
-      : '把终点往后挪到末词之后的安静段'
+      : ruleId === 'L3.sound-after-last-word' ? '把终点往前挪到末词之后的安静段'
+        : '把终点往后挪到末词之后的安静段'
   return `处理：${move}。新卷重跑 after-proofread 的听力分段再 finish；已发布旧卷返修用 listening-redo 重切`
     + '（旧卷带提示音残留被拦是预期，听力重切上线后会自动过）。录音里确实没有可切的安静段才表态 source-as-is 并写明原因'
 }

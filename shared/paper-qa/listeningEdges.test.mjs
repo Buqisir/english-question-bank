@@ -68,6 +68,21 @@ test('missing first words and a clipped tail', () => {
   assert.deepEqual(oneTail.map((f) => [f.ruleId, f.level]), [['L3.tail-clipped', 'candidate']])
 })
 
+test('something after the last word and a pause fails on a cue, Chinese or two engines; a sound alone is a reminder (BUB-770)', () => {
+  const level = (P, W, trailing = null) => judgeListeningEdges({ sentences, engines: { P: { ...clean, tail: words(P) }, W: { ...clean, tail: words(W) } }, spill: null, trailing }).findings.map((f) => [f.ruleId, f.level])
+  const said = [['there', 1.1, 1.4], ['at', 1.42, 1.5], ['eight', 1.52, 1.85]]
+  const next = [...said, ['Text', 2.9, 3.2], ['four', 3.2, 3.6]]
+  assert.deepEqual(level(said, said), [])
+  assert.deepEqual(level(next, next), [['L3.sound-after-last-word', 'fail']])
+  assert.deepEqual(level(next, said), [['L3.sound-after-last-word', 'candidate']])
+  assert.deepEqual(level(said, [...said, ['回答第四小题', 2.9, 3.6]]), [['L3.sound-after-last-word', 'fail']])
+  assert.deepEqual(level(said, said, { seconds: 1, tone: true }), [['L3.sound-after-last-word', 'fail']])
+  assert.deepEqual(level(said, said, { seconds: 1, tone: false }), [['L3.sound-after-last-word', 'candidate']])
+  // A misheard last word that runs on, and the next segment's first word at the cut end, are not leftovers.
+  assert.deepEqual(level([...said, ['ish', 1.9, 2.2]], said), [])
+  assert.deepEqual(level([...said, ['Text', 3.9, 4.3]], [...said, ['Text', 3.9, 4.3]]), [])
+})
+
 test('both transcript shapes give sentences', () => {
   assert.deepEqual(transcriptSentences({ sentences: [{ en: 'Hi.' }, { en: 'Bye.' }] }), ['Hi.', 'Bye.'])
   assert.deepEqual(transcriptSentences({ transcript: 'W: Hi, Tom.\nM: Bye.\n' }), ['Hi, Tom.', 'Bye.'])

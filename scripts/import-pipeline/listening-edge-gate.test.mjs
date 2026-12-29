@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
-import { intrusionOf, judgeSegmentEdges, listeningCheckedBefore, listeningEdgeSubject, readListeningEdgeResult, runListeningEdgeCheck } from './lib-listening-edge-gate.mjs'
+import { intrusionOf, judgeSegmentEdges, listeningCheckedBefore, listeningEdgeSubject, readListeningEdgeResult, runListeningEdgeCheck, trailingOfCut } from './lib-listening-edge-gate.mjs'
 import { openPaperQaFailures, withListeningQa } from './lib-paper-qa.mjs'
 
 const word = (text, start, end) => ({ text, start, end })
@@ -73,6 +73,18 @@ test('something heard after the cut, a pause, then the voice blocks; noise and a
   assert.equal(found([[10.2, 17]], 10.4), null, 'recognition a little late')
   assert.equal(found([[11.2, 11.7], [12.2, 17]], 12.2, 'Linda, I need you to help me.'), null)
   assert.equal(intrusionOf({ samples: clip([[9, 10.6]]), start: 10, starts: [], sentences: ['Hi.'] }), null, 'no engine found the first word: L2 reports that')
+})
+
+test('a sound after the last word and a pause is found before the cut end only (BUB-770)', () => {
+  // The clip runs from 16 s to 21 s, the cut ends at 20 s, the last word at 17.5 s.
+  const clip = (parts) => Float32Array.from({ length: 5 * 16000 }, (_, i) => { const at = 16 + i / 16000, part = parts.find(([from, to]) => at >= from && at < to); return part ? 0.3 * Math.sin(2 * Math.PI * (part[2] ?? 300) * i / 16000) : 0 })
+  const found = (parts) => trailingOfCut({ samples: clip(parts), end: 20, ends: [-2.5, -2.55] })
+  assert.deepEqual(found([[16, 17.5], [19, 19.8]]), { seconds: 1.5, tone: false })
+  assert.deepEqual(found([[16, 17.5], [19, 19.8, 2040]]), { seconds: 1.5, tone: true })
+  assert.equal(found([[16, 17.7], [20.1, 21]]), null, 'the word runs on a little; the rest is past the cut')
+  assert.equal(found([[16, 17.6], [17.7, 18.4]]), null, 'no pause: the recognition ended the word early')
+  assert.equal(found([[16, 17.5], [19, 19.05]]), null, 'a click')
+  assert.equal(trailingOfCut({ samples: clip([[16, 21]]), end: 20, ends: [0.2] }), null, 'L3.tail-clipped reports that')
 })
 
 test('a cut the recognised first word holds in place is a reminder: playback skips the sound by itself (BUB-770)', (t) => {

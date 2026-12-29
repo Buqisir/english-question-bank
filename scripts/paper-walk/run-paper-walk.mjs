@@ -31,7 +31,7 @@ import { PAPER_PDF_EDITIONS } from '../../shared/paperPdfProducts.mjs'
 import { NO_LISTENING_EDITIONS } from '../../server/paper-import/pdfProductSet.mjs'
 import { listeningWalkPart, openedRevision, paperHasListening } from '../../shared/paper-qa/walkFindings.mjs'
 import { lineWrapWalkRows } from '../import-pipeline/detect-line-wrap-splits.mjs'
-import { intrusionOf, listeningCheckedBefore } from '../import-pipeline/lib-listening-edge-gate.mjs'
+import { intrusionOf, listeningCheckedBefore, trailingOfCut } from '../import-pipeline/lib-listening-edge-gate.mjs'
 import { checkOnlinePack } from './block-pdf.mjs'
 import { contactSheet } from './check-pack.mjs'
 import { LOOK_REQUEST_FILE, lookRequest } from './look.mjs'
@@ -231,7 +231,8 @@ function judgeListening({ audio, dir, clips, materials }) {
     const samples = wavSamples(path.join(clips, `${id}__head.wav`))
     const spill = measureHeadSpill(samples, 16000, 1.0, 1.0 + Math.max(0, gap - 0.1))
     const intrusion = intrusionOf({ samples, start: segment.startSeconds, starts, sentences })
-    for (const finding of judgeListeningEdges({ sentences, engines: words, spill, intrusion }).findings) if (!playedLater(id, finding.ruleId)) add('听力', { ...finding, excerpt: `${id}：${finding.message}`,
+    const trailing = trailingOfCut({ samples: wavSamples(path.join(clips, `${id}__tail.wav`)), end: segment.endSeconds, ends: Object.values(first.tailEnd).filter((value) => value !== null) })
+    for (const finding of judgeListeningEdges({ sentences, engines: words, spill, intrusion, trailing }).findings) if (!playedLater(id, finding.ruleId)) add('听力', { ...finding, excerpt: `${id}：${finding.message}`,
       // Where repair moves the cut: the segment and its current start/end on the playback track.
       detail: { segmentId: id, startSeconds: segment.startSeconds, endSeconds: segment.endSeconds, ...(finding.detail ? { measured: finding.detail } : {}) } })
   }
