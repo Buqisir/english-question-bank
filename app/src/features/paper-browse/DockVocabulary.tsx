@@ -97,7 +97,7 @@ export function DockVocabulary({ counts, lit, kind, onLit }: {
               <p key="off">
                 <span data-mark="off">超纲 {off} 个</span>
                 <small>{among ?? '怎么数的'}<OffWordsInfo basis={basis} placement="bottom-end" /></small>
-                <span data-mark="late">3100 {late} 个</span>
+                <span data-mark="late">3100 词 {late} 个</span>
               </p>
             ) : (
               <p key="sense">

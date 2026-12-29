@@ -96,7 +96,7 @@ function OffBand({ report: { compare, paper } }: { report: PaperVocabReport }) {
   return (
     <div className="paper-report-off">
       <div>
-        <h3>整卷超纲词<OffWordsInfo basis={compare?.basis} /></h3>
+        <h3>整卷超纲词<OffWordsInfo whole basis={compare?.basis} /></h3>
         {paper.status === 'ready'
           ? <p><b>{paper.stat.offWords}</b> 个{among && <>，<strong>{among}</strong></>}</p>
           : <p className="paper-report-none">词还没核完</p>}
