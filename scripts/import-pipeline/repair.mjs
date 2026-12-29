@@ -11,7 +11,6 @@ import { isDeepStrictEqual, parseArgs } from 'node:util'
 import { finalizeContentSubject, finalizeInventory, finalizeProjection } from '../../server/import-review/finalizeComputation.mjs'
 import { ANSWER_CORRECTIONS_FILE, projectEffectiveAnswers, validateAnswerCorrections } from '../../server/paper-import/answerCorrections.mjs'
 import { validateListeningAnalysis } from '../../server/paper-import-ai/analyzeListening.mjs'
-import { LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from '../../server/paper-import/sourceReferenceSemantics.mjs'
 import { SOURCE_REFERENCES_FILE } from '../../server/paper-import/sourceReferences.mjs'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
@@ -26,10 +25,10 @@ import { LISTENING_REVIEW_FILE } from './lib-listening-repair.mjs'
 import { analysisPdfRetired } from './lib-fast-products.mjs'
 import { replaySearchMetadata, SEARCH_METADATA_FILE } from './lib-search-metadata-replay.mjs'
 import { hydratedEvidenceBase, prepareReviewPush } from './review.mjs'
+import { MATERIALIZATION_FILE, nameReferencesProducer, pdfPages } from './lib-repair-finish.mjs'
 import { carryCompletedText } from './lib-lecture-quotes.mjs'
 
 export const REPAIR_REQUEST_SCHEMA = 'repair-request-v1'
-export const MATERIALIZATION_FILE = 'materialization/nck1-source-materialization-v1.json'
 const GRAMMAR_ANALYSIS = 'analysis-grammar.json'
 const LISTENING_ANALYSIS = 'analysis-listening.json'
 const PHASE_TWO_KINDS = new Set(['text_correction', 'listening_edit'])
@@ -80,22 +79,6 @@ export function validateRepairRequest(request) {
     if (!request.items.some(item => item.questionId.startsWith('question:listening:'))) stop('没有改听力答案，不能带 listeningLecture')
   }
   return request
-}
-
-// Papers sealed before source references named their producer (v1–v5) replay as v17 through the sealed
-// receipt only. A changed bundle is a new admission, so it must name that version (BUB-597).
-export function unversionedReferences(directory) {
-  const file = path.join(directory, SOURCE_REFERENCES_FILE)
-  const sidecar = existsSync(file) ? readJson(file) : null
-  return sidecar && !Object.hasOwn(sidecar, 'producerVersion') && /^source-references-v[1-5]$/u.test(sidecar.schemaVersion)
-    ? sidecar : null
-}
-
-export function nameReferencesProducer(bundle) {
-  const sidecar = unversionedReferences(bundle)
-  if (!sidecar) return false
-  writeFileSync(path.join(bundle, SOURCE_REFERENCES_FILE), jsonText({ ...sidecar, producerVersion: LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION }))
-  return true
 }
 
 export function mergeAnswerCorrections(existing, { paperId, sourceDigest, items }) {
@@ -298,13 +281,6 @@ export function unexpectedFiles(changed, removed, mutable) {
 
 export function runNode(script, ...args) {
   execFileSync(process.execPath, [path.join(import.meta.dirname, script), ...args], { stdio: 'inherit' })
-}
-
-export function pdfPages(file) {
-  try {
-    const info = execFileSync('pdfinfo', [file], { encoding: 'utf8' })
-    return Number(/^Pages:\s+(\d+)/mu.exec(info)?.[1] ?? NaN)
-  } catch { return null }
 }
 
 async function prepare(work, requestFile) {

@@ -23,6 +23,7 @@
   "scripts/loose-leaf/frozen.test.mjs": 5.1,
   "scripts/loose-leaf/loose-leaf.test.mjs": 27,
   "scripts/maintenance/share-version-files.test.mjs": 0.6,
+  "scripts/import-pipeline/lib-repair-finish.test.mjs": 22,
   "scripts/import-pipeline/lib-review-file-cache.test.mjs": 1.9,
   "scripts/import-pipeline/publish-queue.test.mjs": 0.3,
   "scripts/paper-dictionary/vocab-report/pending.test.mjs": 0.5,
