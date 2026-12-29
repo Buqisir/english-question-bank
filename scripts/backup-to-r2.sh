@@ -179,10 +179,12 @@ trap 'exit 129' HUP
 
 # Run before creating snapshots or copying anything. An absent configured disk
 # must not yield a superficially successful backup of empty system-disk paths.
+# The real path: started through the /opt/eqb/current link, the guard did nothing and exited 0.
+MOUNT_GUARD="$(cd "$ROOT_DIR" && pwd -P)/server/paper-import/paperStorageMount.mjs"
 if [[ "${QUESTION_BANK_FILE_STORE:-local}" == "local" ]]; then
-  node "$ROOT_DIR/server/paper-import/paperStorageMount.mjs" "$IMPORT_OPS_ROOT" "$BLOB_ROOT"
+  node "$MOUNT_GUARD" "$IMPORT_OPS_ROOT" "$BLOB_ROOT"
 else
-  node "$ROOT_DIR/server/paper-import/paperStorageMount.mjs" "$IMPORT_OPS_ROOT"
+  node "$MOUNT_GUARD" "$IMPORT_OPS_ROOT"
   BLOB_ROOT="" # Remote primary storage needs its own independent backup proof.
 fi
 
