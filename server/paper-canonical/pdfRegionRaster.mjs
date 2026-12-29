@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import {
   mkdtempSync,
   readFileSync,
@@ -24,8 +25,29 @@ function normalizedRegion(region) {
   )
 }
 
+let kept = null
+/**
+ * Within `run`, the same PDF bytes, page, region, density and limits are drawn once.
+ * Only for a process that prepares one paper: `kept` is shared by everything running meanwhile.
+ */
+export async function withPdfRegionsKept(run) {
+  const previous = kept
+  kept = new Map()
+  try { return await run() } finally { kept = previous }
+}
+
+export function rasterPdfRegion(input) {
+  if (!kept || !(input.pdfBytes instanceof Uint8Array)) return drawPdfRegion(input)
+  const { pdfBytes, page, region, density, resourceLimits } = input
+  const key = JSON.stringify([createHash('sha256').update(pdfBytes).digest('hex'), page,
+    region?.x, region?.y, region?.width, region?.height, density, resourceLimits])
+  if (!kept.has(key)) kept.set(key, drawPdfRegion(input))
+  const drawn = kept.get(key)
+  return { ...drawn, bytes: new Uint8Array(drawn.bytes) }
+}
+
 // Optional limits leave historical question-source recipes unchanged.
-export function rasterPdfRegion({ pdfBytes, page, region, density = 300, resourceLimits = null }) {
+function drawPdfRegion({ pdfBytes, page, region, density = 300, resourceLimits = null }) {
   if (!(pdfBytes instanceof Uint8Array) || pdfBytes.byteLength === 0) {
     throw new Error('PDF region raster requires non-empty PDF bytes')
   }
