@@ -15,8 +15,9 @@ import { createSenseMoveUndoPlanner } from '../server/paper-dictionary/senseMove
 import { matchSideRows, selectionSpans, spanArgs } from '../server/paper-dictionary/sideLookup.mjs'
 import { hashPhraseBlock } from '../shared/paper-dictionary/phraseOccurrence.mjs'
 import { classifyCompleteEnglishWord } from '../shared/paper-dictionary/wordToken.mjs'
-import { INDEX_SENTENCE_RULE, indexSentences } from '../shared/paper-selection/indexSentences.mjs'
+import { INDEX_SENTENCE_RULE, indexSentences, sentencesByRule } from '../shared/paper-selection/indexSentences.mjs'
 import { blockWordLocator, locateFocusWord } from '../shared/paper-selection/indexText.mjs'
+import { placeMover } from '../server/paper-dictionary/placeMoves.mjs'
 import { splitSentences } from '../shared/paper-selection/segmentation.mjs'
 import { sourcePartsOfInlines } from '../shared/paper-selection/sourceProjection.mjs'
 import { anchorFromSelection } from '../shared/vocabulary-notebook/anchor.mjs'
@@ -38,6 +39,25 @@ import { anchorFromSelection } from '../shared/vocabulary-notebook/anchor.mjs'
     assert.equal(pieces.map(item => item.text).join(''), text, '首尾相接')
     assert(pieces.every(item => text.slice(item.start, item.end) === item.text))
   }
+  // index-2 补上的几类（BUB-761）；「|」是按 index-1 断开的地方，全是卷子里的原句。
+  for (const marked of ['假定你是李华，外教Mr. |Smith请你参加。', 'ZooLights: 455 N. |Galvin Pkwy., Phoenix.', 'Location: 1071 Fifth Ave. |Manhattan, NY.', 'OdySea: 9500 E. |Via de Ventura, Scottsdale.', 'Marketing vs. |Science in the Food Industry',
+    'CONSERVATION VS. |REWILDING', 'Top Targeted Countries: No. |1 China; No. |2 Turkey.', '“It is more dangerous,” says D. |Jay Smith.', 'On the morning of Aug. |24, Kit left.', 'It opens on Jan. |4-18.',
+    '28 Aug. |2024—28 Aug. |2025', 'He drew a curve inside the circle (Fig. |1).', 'Elliot, a Ph. |D. student, agrees.']) {
+    const text = marked.replaceAll('|', '')
+    assert.deepEqual(cut(text), [text], text)
+    assert.deepEqual(sentencesByRule(text, 'index-1').map(item => item.text).join('|'), marked, '旧块还按旧规则切')
+  }
+  for (const marked of ['It is rich in vitamin D. |Jay likes it.', 'It needs a force of 5 N. |Newton said so.', 'He lives at 12 E. |The road is long.', 'Is it cold? |No. |I like that.', 'Do you agree? |No. |10 Downing Street is old.',
+    'He left in Aug. |The shop closed.', 'I live near Main St. |The shop is old.', 'We met on Fifth Ave. |Tom was late.', 'It is at 1071 Fifth Ave. |The museum is free.', 'We chose Plan B. |Tom agreed.']) {
+    assert.deepEqual(cut(marked.replaceAll('|', '')), marked.split('|').map(part => part.trim()), marked)
+  }
+  // 整块原文没变、只换了切句规则：判过的位置换到新的句序。
+  const text = 'Come on Aug. 24, Kit. We left.'
+  const block = { locator: 'block:x', text }
+  const move = placeMover({ old: { ...block, sentenceRule: 'index-1' }, next: { ...block, sentenceRule: INDEX_SENTENCE_RULE }, from: 0, to: text.length, shift: 0 })
+  const kit = { locator: 'block:x', sentence: 2, start: 4, end: 7 }
+  assert.deepEqual(move(kit), { locator: 'block:x', sentence: 1, start: text.indexOf('Kit'), end: text.indexOf('Kit') + 3 })
+  assert.deepEqual(move({ ...kit, sentence: 3, start: 3, end: 7 }), { ...kit, sentence: 2, start: 3, end: 7 })
   console.log('ok 切句：只并不拆，缩写、引语、折行接回一句，真句界留着')
 }
 
