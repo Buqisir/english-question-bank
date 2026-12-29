@@ -10,8 +10,9 @@ import { applySpellingReview, isSourceMarkCorrection, isStrayBracketRemoval, lis
 import { mapSourceEmphasisEdits } from '../../server/paper-canonical/sourceEmphasis.mjs'
 import { printedOfficialEssays, reviewedEssays } from '../../server/paper-import/sourceReferences.mjs'
 import { reviewedTextEdits } from './lib-text-repair.mjs'
-import { advanceBlindSolve, pointersOfPlace } from './lib-blind-solve.mjs'
-import { ledgerRows, reviewEdit, waitingFirst, waitingLine } from './lib-unreadable.mjs'
+import { advanceBlindSolve } from './lib-blind-solve.mjs'
+import { reviewFlags } from './lib-blind-solve-import.mjs'
+import { ledgerRows, unreadableStop, waitingFirst, waitingLine } from './lib-unreadable.mjs'
 import { listeningSourceTurns } from './lib-listening-segment-rule.mjs'
 
 const at = (text, flag) => findSourceFlagTargets([{ before: text }], flag).flatMap(hit => hit.at)
@@ -948,74 +949,154 @@ test('owner_edit fixes a wrongly printed stretch only with the approval, never b
   assert.ok(plan({ ownerRef: 'cmsg_x', jsonPointer: undefined }).reason)
 })
 
-test('proofreaders only report printed words: they reach the list, and come back into the text once the Owner agrees (BUB-754)', () => {
-  const dir = mkdtempSync(path.join(tmpdir(), 'eqb-held-flags-'))
-  try {
-    const source = { documentId: 'q', page: 1, locator: 'p' }, text = value => ({ kind: 'text', text: value })
-    const paragraph = (...content) => ({ kind: 'paragraph', role: 'body', content, source }), option = (label, value) => ({ label, text: value, source })
-    const materialization = { paperId: 'paper-held-test', documents: [], media: [], answers: [{ questionId: 'q:21', canonicalNumber: 21, value: 'A' }, { questionId: 'q:56', canonicalNumber: 56, value: 'built' }], groups: [
-      { groupId: 'g:reading', family: 'reading', optionBank: [], blocks: [paragraph(text('The boy improves form day to day, he is glad.')), paragraph(text('Every improves here is his.'))],
-        questions: [{ questionId: 'q:21', canonicalNumber: 21, stem: 'Who improves?', source, options: [option('A', 'form the boy'), option('B', 'the girl')] }] },
-      { groupId: 'g:grammar', family: 'grammar-fill', optionBank: [], blocks: [paragraph(text('A house '), { kind: 'blank_ref', blankId: 'b:56' }, text(' (biuld) by hand.'))],
-        questions: [{ questionId: 'q:56', canonicalNumber: 56, stem: '', source, options: [], blankId: 'b:56', prompt: 'biuld' }] },
-      { groupId: 'g:writing', family: 'application-writing', questions: [], blocks: [paragraph(text('Write to your freind Peter.'))],
-        writingTask: { material: ['Write to your freind Peter.'], officialModelAnswer: 'Dear Peter, I am glade to write.' } }] }
-    const bytes = Buffer.from(JSON.stringify(materialization)), report = prepareSpellingReview(bytes, TEXT_REVIEW_POLICY_V5)
-    const save = (name, value) => writeFileSync(path.join(dir, name), JSON.stringify(value))
-    mkdirSync(path.join(dir, 'flags'))
-    save('materialization.json', materialization)
-    save('config.json', { paperId: materialization.paperId })
-    save('universal-source-manifest.json', { schemaVersion: 'universal-nck1-source-manifest-v1', paperId: materialization.paperId, documents: [], materializationPath: 'materialization.json' })
-    save('request.json', { paperId: materialization.paperId, materialization, report })
-    const word = (quote, after, extra = {}) => ({ page: 'question-source-1-p02', quote, after, category: 'spelling', reason: '原印拼写有误。', ...extra })
-    save('flags/p02.json', { flags: [word('improves', 'improve', { context: 'boy improves' }), word('biuld', 'build'), word('freind', 'friend'), word('glade', 'glad')] })
-    let turn = 0
-    const auto = (...extra) => {
+// A paper, the text review run over it, and the list of print errors that feeds the review (BUB-754).
+const printedSource = { documentId: 'q', page: 1, locator: 'p' }, plain = value => ({ kind: 'text', text: value }), underlined = value => ({ kind: 'text', text: value, marks: ['underline'] })
+const printed = (...content) => ({ kind: 'paragraph', role: 'body', content: content.map(item => typeof item === 'string' ? plain(item) : item), source: printedSource })
+const readingGroup = (blocks, { stem = 'Who?', options = ['form the boy', 'the girl'] } = {}) => ({ groupId: 'g:reading', family: 'reading', optionBank: [], blocks,
+  questions: [{ questionId: 'q:21', canonicalNumber: 21, stem, source: printedSource, options: options.map((value, index) => ({ label: 'AB'[index], text: value, source: printedSource })) }] })
+const grammarGroup = (word) => ({ groupId: 'g:grammar', family: 'grammar-fill', optionBank: [], blocks: [printed('A house ', { kind: 'blank_ref', blankId: 'b:56' }, ` (${word}) by hand.`)],
+  questions: [{ questionId: 'q:56', canonicalNumber: 56, stem: '', source: printedSource, options: [], blankId: 'b:56', prompt: word }] })
+function listWorkspace(groups, run) {
+  const dir = mkdtempSync(path.join(tmpdir(), 'eqb-print-list-'))
+  const save = (name, value) => writeFileSync(path.join(dir, name), JSON.stringify(value)), read = name => JSON.parse(readFileSync(path.join(dir, name), 'utf8'))
+  let bytes, report, review = null, turn = 0
+  const paper = {
+    dir, save, read,
+    draft(next) {
+      paper.materialization = { paperId: 'paper-held-test', documents: [], media: [], answers: [{ questionId: 'q:21', canonicalNumber: 21, value: 'A' }, { questionId: 'q:56', canonicalNumber: 56, value: 'built' }], groups: next }
+      paper.now = paper.materialization
+      bytes = Buffer.from(JSON.stringify(paper.materialization))
+      report = prepareSpellingReview(bytes, TEXT_REVIEW_POLICY_V5)
+      save('materialization.json', paper.materialization)
+      save('request.json', { paperId: 'paper-held-test', materialization: paper.materialization, report })
+    },
+    auto(...extra) {
       const output = path.join(dir, `review-${turn += 1}.json`)
       const result = spawnSync(process.execPath, [fileURLToPath(new URL('./text-review-parts.mjs', import.meta.url)), 'auto', path.join(dir, 'request.json'),
         '--flags', path.join(dir, 'flags'), '--output', output, '--paper-dir', dir, ...extra], { encoding: 'utf8' })
       assert.equal(result.status, 0, result.stderr)
-      return applySpellingReview(bytes, readFileSync(output))
-    }
-    assert.match(JSON.stringify(auto()), /boy improve form.*\(build\).*your friend.*your friend.*am glad to/u, 'papers begun earlier keep the direct way')
-    const hold = ['--hold', path.join(dir, 'held.json')]
-    assert.deepEqual(auto(...hold), materialization)
-    const held = JSON.parse(readFileSync(path.join(dir, 'held.json'), 'utf8'))
-    assert.deepEqual(held.map(({ pointer }) => pointer), ['/groups/0/blocks/0/content/0/text', '/groups/1/blocks/0/content/2/text', '/groups/2/blocks/0/content/0/text', '/groups/2/writingTask/officialModelAnswer'])
-
-    const state = source => advanceBlindSolve({ dir: path.join(dir, 'fast'), resultFile: path.join(dir, 'result.json'), materialization: source, proofReports: held }).unreadable
-    assert.deepEqual(state(materialization).map(({ section, state: at }) => [section, at]), [['reading', 'open'], ['grammar-fill', 'open'], ['application-writing', 'open'], ['范文', 'open']])
-    const file = path.join(dir, 'fast/unreadable.json'), list = JSON.parse(readFileSync(file, 'utf8')), printed = { verdict: 'source_misprint', reason: '印错', origin: '没找到出处' }
-    const verdicts = [{ now: 'boy improves', fixed: 'boy improve' }, { now: '(biuld) by', fixed: '(build) by' }, { now: 'your freind', fixed: 'your friend' }, { now: 'am glade', fixed: 'am glad' }]
-    list.entries.forEach((entry, index) => Object.assign(entry, printed, verdicts[index]))
-    const extra = (id, at, now, fixed, more = {}) => ({ ...list.entries[0], id, at, now, fixed, also: [], ...more })
-    list.entries.push(extra('option', 'Q21.A', 'form', 'from'), extra('mark', null, 'day, he is', 'day. He is'), extra('level', null, 'is his', null, { verdict: 'author_level', reason: '出题人水平' }))
-    save('fast/unreadable.json', list)
-    const waiting = state(materialization)
-    assert.deepEqual(waiting.map(({ state: at }) => at), ['waiting', 'waiting', 'waiting', 'waiting', 'waiting', 'to_fix', 'author_level'])
-    assert.equal(waitingFirst(waiting).length, 5)
-    assert.match(waitingLine(waiting[4]), /【选项】reading Q21\.A：form → from/u)
-
-    const pointers = report.targets.map(({ jsonPointer }) => jsonPointer)
-    const back = settled => save('flags/unreadable.json', { pages: [], flags: settled.filter(({ state: at }) => at === 'to_fix')
-      .map(entry => ({ list: entry.id, ...reviewEdit(entry), reason: `原卷印错：${entry.reason}`, ...pointersOfPlace(materialization, pointers, entry) })) })
-    back(waiting)
-    const marks = auto(...hold)
-    assert.equal(marks.groups[0].blocks[0].content[0].text, 'The boy improves form day to day. He is glad.', 'only the mark until the Owner agrees')
-    waiting.forEach(entry => { if (entry.state === 'waiting') Object.assign(entry, { owner: '都改', ownerRef: 'cmsg_1' }) })
-    save('fast/unreadable.json', { entries: waiting })
-    back(state(materialization))
-    const fixed = auto(...hold), [reading, grammar, writing] = fixed.groups
-    assert.deepEqual([reading.blocks[0].content[0].text, reading.blocks[1].content[0].text, reading.questions[0].stem, reading.questions[0].options[0].text],
-      ['The boy improve form day to day. He is glad.', 'Every improves here is his.', 'Who improves?', 'from the boy'], 'each only in its own place')
-    assert.deepEqual([grammar.blocks[0].content[2].text, grammar.questions[0].prompt], [' (build) by hand.', 'build'])
-    assert.deepEqual([writing.blocks[0].content[0].text, writing.writingTask.material[0], writing.writingTask.officialModelAnswer], ['Write to your friend Peter.', 'Write to your friend Peter.', 'Dear Peter, I am glad to write.'])
-    const done = state(fixed), rows = ledgerRows('某卷', done).map(row => row.split('\t'))
-    assert.deepEqual(done.map(({ state: at }) => at), ['fixed', 'fixed', 'fixed', 'fixed', 'fixed', 'fixed', 'author_level'])
-    assert.ok(rows.every(row => row.length === 8))
-    assert.deepEqual([rows[4], rows[5].slice(6), rows[6].slice(3)], [['某卷', '选项', 'reading Q21.A', 'form', 'from', '印错；没找到出处', '手滑', '已改（Owner 点头：cmsg_1）'],
-      ['手滑', '已改（标点、空格、大小写直接改）'], ['is his', '照原卷', '出题人水平；没找到出处', '水平', '照原卷留']])
+      paper.warned = result.stderr
+      review = JSON.parse(readFileSync(output, 'utf8'))
+      return paper.now = applySpellingReview(bytes, readFileSync(output))
+    },
+    settle(proofReports = []) {
+      const { unreadable } = advanceBlindSolve({ dir: path.join(dir, 'fast'), resultFile: path.join(dir, 'result.json'), materialization: paper.now, proofReports, review })
+      save('flags/unreadable.json', { pages: [], flags: reviewFlags(unreadable) })
+      return unreadable
+    },
+    // Writes verdicts and gives back the list as settled.
+    judge(...verdicts) {
+      save('fast/unreadable.json', { entries: verdicts.map((verdict, index) => ({ id: `e${index}`, reader: '校对', groupId: 'g:reading', section: 'reading', at: null, page: null, quote: 'q', problem: 'p', suggestion: 's', confidence: 'high',
+        also: [], verdict: 'source_misprint', reason: '印错', origin: '没找到出处', owner: null, ownerRef: null, applied: null, ...verdict })) })
+      return paper.settle()
+    },
+    body: () => paper.now.groups[0].blocks.map(({ content }) => content.map(item => item.text ?? '__').join('')),
+  }
+  try {
+    mkdirSync(path.join(dir, 'flags'))
+    mkdirSync(path.join(dir, 'fast'))
+    save('config.json', { paperId: 'paper-held-test' })
+    save('universal-source-manifest.json', { schemaVersion: 'universal-nck1-source-manifest-v1', paperId: 'paper-held-test', documents: [], materializationPath: 'materialization.json' })
+    paper.draft(groups)
+    return run(paper)
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+}
+const agreed = (now, fixed, more = {}) => ({ now, fixed, owner: '改', ownerRef: 'cmsg_1', ...more })
+const stateOf = entries => entries.map(({ state }) => state)
+
+test('proofreaders only report printed words: they reach the list, and come back into the text once the Owner agrees (BUB-754)', () => listWorkspace([
+  readingGroup([printed('The boy improves form day to day, he is glad.'), printed('Every improves here is his.')], { stem: 'Who improves?' }),
+  grammarGroup('biuld'),
+  { groupId: 'g:writing', family: 'application-writing', questions: [], blocks: [printed('Write to your freind Peter.')],
+    writingTask: { material: ['Write to your freind Peter.'], officialModelAnswer: 'Dear Peter, I am glade to write.' } }], paper => {
+  const word = (quote, after, extra = {}) => ({ page: 'question-source-1-p02', quote, after, category: 'spelling', reason: '原印拼写有误。', ...extra })
+  paper.save('flags/p02.json', { flags: [word('improves', 'improve', { context: 'boy improves' }), word('biuld', 'build'), word('freind', 'friend'), word('glade', 'glad')] })
+  assert.match(JSON.stringify(paper.auto()), /boy improve form.*\(build\).*your friend.*your friend.*am glad to/u, 'papers begun earlier keep the direct way')
+  const hold = ['--hold', path.join(paper.dir, 'held.json')]
+  assert.deepEqual(paper.auto(...hold), paper.materialization)
+  const held = paper.read('held.json')
+  assert.deepEqual(held.map(({ pointer }) => pointer), ['/groups/0/blocks/0/content/0/text', '/groups/1/blocks/0/content/2/text', '/groups/2/blocks/0/content/0/text', '/groups/2/writingTask/officialModelAnswer'])
+  assert.deepEqual(paper.settle(held).map(({ section, state }) => [section, state]), [['reading', 'open'], ['grammar-fill', 'open'], ['application-writing', 'open'], ['范文', 'open']])
+
+  const list = paper.read('fast/unreadable.json').entries, judged = { verdict: 'source_misprint', reason: '印错', origin: '没找到出处' }
+  const verdicts = [{ now: 'boy improves', fixed: 'boy improve' }, { now: '(biuld) by', fixed: '(build) by' }, { now: 'your freind', fixed: 'your friend' }, { now: 'am glade', fixed: 'am glad' }]
+  list.forEach((entry, index) => Object.assign(entry, judged, verdicts[index]))
+  const extra = (id, at, now, fixed, more = {}) => ({ ...list[0], id, at, now, fixed, also: [], ...more })
+  list.push(extra('option', 'Q21.A', 'form', 'from'), extra('mark', null, 'day, he is', 'day. He is'), extra('level', null, 'is his', null, { verdict: 'author_level', reason: '出题人水平' }))
+  const waiting = paper.judge(...list)
+  assert.deepEqual(stateOf(waiting), ['waiting', 'waiting', 'waiting', 'waiting', 'waiting', 'to_fix', 'author_level'])
+  assert.equal(waitingFirst(waiting).length, 5)
+  assert.match(waitingLine(waiting[4]), /【选项】reading Q21\.A：form → from/u)
+  paper.auto(...hold)
+  assert.equal(paper.body()[0], 'The boy improves form day to day. He is glad.', 'only the mark until the Owner agrees')
+
+  paper.judge(...paper.settle().map(entry => entry.state === 'waiting' ? { ...entry, owner: '都改', ownerRef: 'cmsg_1' } : entry))
+  const [reading, grammar, writing] = paper.auto(...hold).groups
+  assert.deepEqual([...paper.body(), reading.questions[0].stem, reading.questions[0].options[0].text],
+    ['The boy improve form day to day. He is glad.', 'Every improves here is his.', 'Who improves?', 'from the boy'], 'each only in its own place')
+  assert.deepEqual([grammar.blocks[0].content[2].text, grammar.questions[0].prompt], [' (build) by hand.', 'build'])
+  assert.deepEqual([writing.blocks[0].content[0].text, writing.writingTask.material[0], writing.writingTask.officialModelAnswer], ['Write to your friend Peter.', 'Write to your friend Peter.', 'Dear Peter, I am glad to write.'])
+  const done = paper.settle(), rows = ledgerRows('某卷', done).map(row => row.split('\t'))
+  assert.deepEqual(stateOf(done), ['fixed', 'fixed', 'fixed', 'fixed', 'fixed', 'fixed', 'author_level'])
+  assert.ok(rows.every(row => row.length === 8))
+  assert.deepEqual([rows[4], rows[5].slice(6), rows[6].slice(3)], [['某卷', '选项', 'reading Q21.A', 'form', 'from', '印错；没找到出处', '手滑', '已改（Owner 点头：cmsg_1）'],
+    ['手滑', '已改（标点、空格、大小写直接改）'], ['is his', '照原卷', '出题人水平；没找到出处', '水平', '照原卷留']])
+}))
+
+test('a change lands on the place it was judged for, or nowhere (BUB-754)', () => {
+  const run = (blocks, verdicts, group) => listWorkspace([readingGroup(blocks), ...(group ? [group] : [])], paper => {
+    const first = paper.judge(...verdicts)
+    paper.auto()
+    const again = paper.settle()
+    paper.auto()
+    return { faults: first.map(({ fault }) => fault), body: paper.body(), after: stateOf(again), last: stateOf(paper.settle()), prompt: paper.now.groups[1]?.questions[0].prompt }
+  })
+  const underline = run([printed('The boy improves ', underlined('form'), ' day to day.'), printed('It improves form to shape all of us.')], [agreed('improves form day', 'improves from day')])
+  assert.deepEqual([underline.body, underline.last], [['The boy improves from day to day.', 'It improves form to shape all of us.'], ['fixed']])
+  const split = run([printed('The boy went fo', underlined('rm'), ' home today.'), printed('Fill in the form here.')], [agreed('went form home', 'went from home')])
+  assert.match(split.faults[0], /切开/u)
+  assert.deepEqual(split.body, ['The boy went form home today.', 'Fill in the form here.'])
+  const beside = run([printed('The boy goed form home today.')], [agreed('boy goed', 'boy went'), agreed('goed form home', 'goed from home')])
+  assert.deepEqual([beside.body, beside.after, beside.last], [['The boy went from home today.'], ['fixed', 'fixed'], ['fixed', 'fixed']], 'neither hides the other')
+  const twice = run([printed('The boy went form home today.')], [agreed('went form home', 'went from home'), agreed('boy went form', 'boy went from')])
+  assert.deepEqual([twice.faults[0], twice.body], [null, ['The boy went from home today.']])
+  assert.match(twice.faults[1], /和 e0 是同一处/u)
+  assert.match(run([printed('He go school every day.')], [agreed('He go', 'He goes'), agreed('go school', 'go to school')]).faults[1], /合成一条/u)
+  const given = run([printed('Hello there.')], [agreed('(not biuld) by', '(not build) by', { groupId: 'g:grammar', section: 'grammar-fill' })], grammarGroup('not biuld'))
+  assert.deepEqual([given.last, given.prompt], [['fixed'], 'not build'])
+})
+
+test('a later change to a word already corrected, a verdict taken back, and drafts that move (BUB-754)', () => {
+  listWorkspace([readingGroup([printed('The boy improves daily. They improve a lot.')])], paper => {
+    const [first] = paper.judge(agreed('boy improves', 'boy improve'))
+    paper.auto()
+    paper.judge(first, agreed('boy improve', 'boy improved'))
+    paper.auto()
+    assert.deepEqual([paper.body(), stateOf(paper.settle())], [['The boy improved daily. They improve a lot.'], ['fixed', 'fixed']])
+    paper.draft([readingGroup([printed('A line that was missing.'), printed('The boy improves daily. They improve a lot.')])])
+    paper.auto()
+    assert.equal(paper.body()[1], 'The boy improved daily. They improve a lot.', 'the paragraph moved')
+    paper.draft([readingGroup([printed('My boy improves daily. They improve a lot.')])])
+    paper.auto()
+    assert.deepEqual([paper.body(), /finish 会再问/u.test(paper.warned)], [['My boy improves daily. They improve a lot.'], true])
+    assert.equal(paper.settle()[0].state, 'to_fix')
+  })
+  listWorkspace([readingGroup([printed('The boy came , he sat in march.')])], paper => {
+    const [mark, letter] = paper.judge({ now: 'boy came , he', fixed: 'boy came. He' }, { now: 'in march', fixed: 'in March' })
+    assert.deepEqual([mark.state, letter.state], ['to_fix', 'to_fix'])
+    paper.auto()
+    assert.equal(paper.body()[0], 'The boy came. He sat in March.')
+    const [back] = paper.judge({ ...paper.settle()[0], verdict: 'author_level' }, paper.settle()[1])
+    assert.deepEqual([back.state, ledgerRows('某卷', [back])], ['to_undo', []], 'not in the ledger while the text still has it')
+    const stop = unreadableStop([back], { file: 'F', paperId: 'P', resume: 'R', sealed: true })
+    assert.match(stop.message, /改回原卷[\s\S]*reopen P[\s\S]*--redo-from spelling/u)
+    paper.auto()
+    assert.match(paper.body()[0], /came ?, he sat in March/u)
+    assert.deepEqual(stateOf(paper.settle()), ['author_level', 'fixed'])
+  })
+  listWorkspace([readingGroup([printed('It sold 3 4 books in May.')])], paper => {
+    assert.equal(paper.judge({ now: 'sold 3 4 books', fixed: 'sold 34 books' })[0].state, 'waiting', 'a number is not a space')
+  })
 })
