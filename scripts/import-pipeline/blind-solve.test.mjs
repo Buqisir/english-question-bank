@@ -445,6 +445,11 @@ test('short options are told apart by their place, not by the same letters elsew
   const need = ['information need', 'b', 'c', 'd']
   assert.deepEqual(run(need, ['information needed', 'b', 'c', 'd'], 'The information needed is here.', { quote: 'information need', at: 'Q21.A' },
     { verdict: 'our_error', now: 'information need', fixed: 'information needed' }, true), ['to_fix', 'Q21.A', 'fixed'])
+  // Named, the place is never swapped for the same letters elsewhere.
+  const [state, at, fault] = run(['Form', ...short.slice(1)], null, 'It came from us; fill in the form here.', { quote: 'Form', at: 'Q21.A' }, { verdict: 'our_error', now: 'form', fixed: 'from' })
+  assert.deepEqual([state, at], ['open', 'Q21.A'])
+  assert.match(fault, /不在 Q21\.A 里（那里现在是「Form」）/u)
+  assert.deepEqual(run(short, null, '假如你是李华请写一封新给他吧。', { quote: '请写一封新给他吧' }, { verdict: 'our_error', now: '写一封新给他', fixed: '写一封信给他' }).slice(0, 2), ['to_fix', 'text'])
   // A verdict speaks of the option even though the passage has the corrected words.
   const cased = ['In the Morning.', 'b', 'c', 'd'], change = { verdict: 'source_misprint', now: 'In the Morning', fixed: 'in the morning' }
   assert.deepEqual(run(cased, null, 'He came in the morning again.', { quote: 'In the Morning.', at: 'Q21.A' }, change).slice(0, 2), ['to_fix', 'Q21.A'])
