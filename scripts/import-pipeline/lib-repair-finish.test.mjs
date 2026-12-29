@@ -78,6 +78,11 @@ test('PDFs: where the lectures may bring their first one, it is there for full l
   }
 })
 
+test('a file with the same bytes that is now something else on the paper stops it', () => {
+  const was = key => base => { Object.assign(base.manifest.files.find(file => file.path === 'analysis-cloze.json'), key); return base }
+  for (const key of [{ role: 'other' }, { mediaType: 'text/plain' }]) throws(() => finish({ base: was(key) }), /不该改的文件：analysis-cloze\.json/u)
+})
+
 test('PDFs that the change does not reach are not made again, and may not differ', () => {
   const run = (pdfs, options) => {
     const asked = []

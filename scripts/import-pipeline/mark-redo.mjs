@@ -112,10 +112,10 @@ function merge(work, sealed, base) {
     cpSync(sealed, bundle, { recursive: true, filter: source => source !== path.join(sealed, 'products') })
     const { confirmation, itemId, source } = editConfirmation(sealed, edit)
     deepStrictEqual([itemId, source], [edit.itemId, edit.source])
-    const marked = writeMarks(bundle, confirmation)
-    const { identity: { sourceDigest, candidateDigest }, issues, files } = rebindRecords({ sealed, bundle, retainedListening: true })
+    const marked = writeMarks(bundle, confirmation), { authorityRef } = before.consumption
+    const { identity: { sourceDigest, candidateDigest }, issues, files } = rebindRecords({ sealed, bundle, retainedListening: true, authorityRef })
     if (issues.length) throw new Error(issues[0].message)
-    if (before.reviewedListening) retainListeningReview(bundle)
+    if (before.reviewedListening) retainListeningReview(bundle, authorityRef)
     const mutable = [...marked, ...files, LISTENING_REVIEW_FILE]
     // 这里没有：页底小标题挪页、页数核对、题目结构核对。
     const { manifest, projection: after, replanned } = finishRepair({ bundle, sealed, base, without: ['headings', 'pages', 'structure'],

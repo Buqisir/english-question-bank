@@ -1,6 +1,7 @@
 // One invented paper, sealed the way the review store seals it, for the end-to-end check of repair-from-walk.mjs.
 // Its page text is written here by hand: no real paper, no OCR engine and no browser. The materialization, the OCR
 // evidence, the confirmation, the source references and the final checks are the production ones.
+import { importCanonicalCandidate } from '../../../shared/paper-canonical/compiler.mjs'
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { buildNck1ProductRefreshProjection, buildNck1ReviewProjection, importNck1ReviewCandidate, loadNck1ReviewSource, reviewBundleFilePaths, reviewMediaFileName, sourceEssays } from '../../../server/import-review/revisionProjection.mjs'
@@ -148,8 +149,9 @@ export function capturePaper({ questions = questionPages(), answers = answerPage
 /**
  * Writes the captured paper as a review workspace with lectures, summaries and search metadata.
  * @param planned the editions whose page breaks were set by hand
+ * @param authorityRef an earlier version of the import rules, that the paper was sealed under
  */
-export async function writePaper(directory, captured, { lectures = true, recording, essaysAbsent = false, oldReferences = false, wordlessTargets = true, planned = [] } = {}) {
+export async function writePaper(directory, captured, { lectures = true, recording, essaysAbsent = false, oldReferences = false, wordlessTargets = true, planned = [], authorityRef } = {}) {
   const { documents, evidence, confirmation, materialization, mediaFiles } = captured
   const write = (file, value) => {
     mkdirSync(path.dirname(path.join(directory, file)), { recursive: true })
@@ -177,7 +179,7 @@ export async function writePaper(directory, captured, { lectures = true, recordi
 
   if (recording) correctReadCount(directory, loadNck1ReviewSource(directory))
   const loaded = loadNck1ReviewSource(directory)
-  const imported = importNck1ReviewCandidate(directory, loaded)
+  const imported = authorityRef ? importCanonicalCandidate(loaded.sourceInput, undefined, { materializationAuthorityRef: authorityRef }) : importNck1ReviewCandidate(directory, loaded)
   if (imported.issues.length) throw new Error(`Synthetic Candidate is invalid: ${JSON.stringify(imported.issues)}`)
   const binding = { materialization: loaded.materialization, sourceInput: loaded.sourceInput, sourceDigest: imported.candidate.source.sha256, candidateDigest: imported.candidate.candidateDigest }
   const references = buildSourceReferences(loaded.materialization, evidence, confirmation, { ...binding, sourceDocuments: loaded.sourceInput.documents })

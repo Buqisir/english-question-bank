@@ -18,12 +18,13 @@ import { PRODUCT_MANIFEST } from '../../server/paper-import/frozenProducts.mjs'
 import { isDetachedSourceReferenceRaster, sourceReferenceFigurePath } from '../../server/paper-import/sourceReferenceImages.mjs'
 import { LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from '../../server/paper-import/sourceReferenceSemantics.mjs'
 import { parseSourceReferencesBytes, SOURCE_REFERENCES_FILE, sourceReferenceFigures } from '../../server/paper-import/sourceReferences.mjs'
+import { importCanonicalCandidate } from '../../shared/paper-canonical/compiler.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { carryAbsenceReview } from './lib-absence-review.mjs'
 import { analysisPdfDigest } from './lib-fast-products.mjs'
 import { freezeProducts, freezeWithReplan, lastJson } from './lib-freeze-replan.mjs'
 import { rebindDigests } from './lib-text-repair.mjs'
-import { importLocalReviewCandidate, prepareReviewPush } from './review.mjs'
+import { importLocalReviewCandidate, prepareReviewPush, withLocalReviewEvidence } from './review.mjs'
 
 export const MATERIALIZATION_FILE = 'materialization/nck1-source-materialization-v1.json'
 export const CONFIRMATION_FILE = `materialization/${NCK1_OCR_CONFIRMATION_FILE_NAME}`
@@ -70,9 +71,17 @@ export function withSealedReferences(sealed, bundle, compute) {
   try { return compute() } finally { writeFileSync(files[1], after) }
 }
 
-function candidateIdentity(directory) {
+// A changed paper no longer matches the version of the import rules it was sealed under, so the import takes today's,
+// and words nobody touched may print otherwise. `authorityRef` keeps it on the version given.
+function importedCandidate(directory, loaded, authorityRef) {
+  return authorityRef ? withLocalReviewEvidence(directory, () => importCanonicalCandidate(loaded.sourceInput, undefined, { materializationAuthorityRef: authorityRef }))
+    : importLocalReviewCandidate(directory, loaded)
+}
+
+function candidateIdentity(directory, authorityRef) {
   const loaded = loadNck1ReviewSource(directory)
-  const imported = importLocalReviewCandidate(directory, loaded)
+  const imported = importedCandidate(directory, loaded, authorityRef)
+  if (!imported.candidate) fail(imported.issues[0]?.message ?? '无法重建 Candidate')
   return {
     sourceDigest: imported.candidate.source.sha256,
     candidateDigest: imported.candidate.candidateDigest,
@@ -90,12 +99,12 @@ export function jsonFiles(directory, prefix = '') {
 }
 
 // The rebound sidecar text with the review of absent writing samples carried over, and the record of it.
-function withAbsenceReview({ sealed, bundle, text }) {
-  const bound = (directory, sidecar) => ({ sidecar, ...(({ materialization, sourceInput }) => ({ materialization, sourceInput }))(loadNck1ReviewSource(directory)),
-    ...(({ sourceDigest, candidateDigest }) => ({ sourceDigest, candidateDigest }))(candidateIdentity(directory)) })
+function withAbsenceReview({ sealed, bundle, text, authorityRef }) {
+  const bound = (directory, sidecar, ref) => ({ sidecar, ...(({ materialization, sourceInput }) => ({ materialization, sourceInput }))(loadNck1ReviewSource(directory)),
+    ...(({ sourceDigest, candidateDigest }) => ({ sourceDigest, candidateDigest }))(candidateIdentity(directory, ref)) })
   const old = parseSourceReferencesBytes(readFileSync(path.join(sealed, SOURCE_REFERENCES_FILE)))
   if (!old.wholeDocumentWritingAbsence) return { text, record: null }
-  const record = carryAbsenceReview(bound(sealed, old), bound(bundle, parseSourceReferencesBytes(Buffer.from(text))))
+  const record = carryAbsenceReview(bound(sealed, old), bound(bundle, parseSourceReferencesBytes(Buffer.from(text)), authorityRef))
   return { text: rebindDigests(text, [[record.subjectDigestBefore, record.subjectDigestAfter]]), record }
 }
 
@@ -109,13 +118,14 @@ export function reboundHashPairs(rebound) {
 /**
  * Every record that names the sealed paper names the changed one: by its digests, then by the hash of a record that
  * was itself rewritten. Call it once the source is as it will stay.
+ * @param authorityRef the version of the import rules the changed paper stays on, the sealed one's `consumption.authorityRef`; without it, today's
  * @param retainedListening the script changed: the listening review keeps its evidence byte for byte (retainListeningReview)
  * @returns { identity, issues, absenceReview, files }: the new digests, what the import finds wrong with the changed paper, the record of a carried review of absent essays, and what was rewritten
  */
-export function rebindRecords({ sealed, bundle, retainedListening = false }) {
+export function rebindRecords({ sealed, bundle, retainedListening = false, authorityRef }) {
   const { issues: _, ...oldIdentity } = candidateIdentity(sealed)
   // Before the producer is named: only a sidecar with its sealed bytes may still name the old Candidate.
-  const { issues, ...identity } = withSealedReferences(sealed, bundle, () => candidateIdentity(bundle))
+  const { issues, ...identity } = withSealedReferences(sealed, bundle, () => candidateIdentity(bundle, authorityRef))
   const legacy = nameReferencesProducer(bundle)
   const pairs = Object.keys(oldIdentity).map(key => [oldIdentity[key], identity[key]])
   const rebound = []
@@ -128,7 +138,7 @@ export function rebindRecords({ sealed, bundle, retainedListening = false }) {
   for (const file of jsonFiles(bundle).filter(rebindable)) {
     const bytes = readFileSync(path.join(bundle, file), 'utf8')
     let text = rebindDigests(bytes, pairs)
-    if (file === SOURCE_REFERENCES_FILE) ({ text, record: absenceReview } = withAbsenceReview({ sealed, bundle, text }))
+    if (file === SOURCE_REFERENCES_FILE) ({ text, record: absenceReview } = withAbsenceReview({ sealed, bundle, text, authorityRef }))
     if (text !== bytes) {
       writeFileSync(path.join(bundle, file), text)
       rebound.push({ file, before: createHash('sha256').update(bytes).digest('hex'), after: createHash('sha256').update(text).digest('hex') })
@@ -146,10 +156,10 @@ export function rebindRecords({ sealed, bundle, retainedListening = false }) {
 }
 
 /** After an edit of the script, or a repair elsewhere on the paper, the clips stay; their review names the paper as it is now. */
-export function retainListeningReview(bundle) {
+export function retainListeningReview(bundle, authorityRef) {
   const file = path.join(bundle, LISTENING_REVIEW_FILE)
   const loaded = loadNck1ReviewSource(bundle)
-  const { candidate } = importLocalReviewCandidate(bundle, loaded)
+  const { candidate } = importedCandidate(bundle, loaded, authorityRef)
   writeFileSync(file, jsonText({ ...readJson(file), subject: listeningReviewSubject(loaded, candidate), method: RETAINED_LISTENING_NAVIGATION }))
 }
 
@@ -368,8 +378,9 @@ export function finishRepair({ bundle, sealed, base, change, without = [], print
   const { manifest } = prepareReviewPush(bundle, { ...push, expectedBaseRevisionId: base.id, ...outgrownPlan(made, bundle, base) })
   if (has('structure')) sameStructure(manifest, base)
   if (change.sourceKept) sameSource(manifest, base)
-  const sealedFiles = new Map(base.manifest.files.map(file => [file.path, file.sha256])), now = new Set(manifest.files.map(file => file.path))
-  const changed = manifest.files.filter(file => sealedFiles.get(file.path) !== file.sha256).map(file => file.path)
+  const said = ({ sha256: digest, byteLength, mediaType, role }) => [digest, byteLength, mediaType, role].join()
+  const sealedFiles = new Map(base.manifest.files.map(file => [file.path, said(file)])), now = new Set(manifest.files.map(file => file.path))
+  const changed = manifest.files.filter(file => sealedFiles.get(file.path) !== said(file)).map(file => file.path)
   const removed = [...sealedFiles.keys()].filter(file => !now.has(file))
   if (has('files')) onlyNamedFiles({ changed, removed, sealed, change, printed: made })
   const projection = finalizeHere({ bundle, sealed, base, manifest, without: skipped })

@@ -8,6 +8,8 @@ import { commandDesk } from '../../test-fixtures/paper-import/repair-whole-v1/co
 import { answerPages, capturePaper, PAPER_ID, questionPages, REVISION_ID } from '../../test-fixtures/paper-import/repair-whole-v1/fixture.mjs'
 import { recordingCheckFile } from '../../test-fixtures/paper-import/repair-whole-v1/listening.mjs'
 import { workshop } from '../../test-fixtures/paper-import/repair-whole-v1/run.mjs'
+import { buildNck1ReviewProjection } from '../../server/import-review/revisionProjection.mjs'
+import { nck1CrossPageJoinV2AuthorityRef } from '../../shared/paper-canonical/authority.mjs'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 
 const shop = workshop()
@@ -64,6 +66,16 @@ test('repair-listening-transcript: a paper whose answer pages hold no essay keep
   const { reviewedSubjectDigest: was, ...old } = review(absent), { reviewedSubjectDigest: is, ...kept } = review(seat.left(seat.work).after)
   deepStrictEqual(kept, old)
   equal(is === was, false, '复核要改绑到返修后的卷')
+})
+
+test('repair-listening-transcript: a paper sealed under other import rules than today’s stays on them', async () => {
+  const early = await shop.seal('early', capturePaper({ questions: questionPages({ listening: true }), answers: answerPages({ listening: true }) }), { recording: {}, authorityRef: nck1CrossPageJoinV2AuthorityRef })
+  const rules = ({ directory }) => buildNck1ReviewProjection(directory, { requireAnalyses: true }).consumption.authorityRef
+  deepStrictEqual(rules(early), nck1CrossPageJoinV2AuthorityRef)
+  const seat = desk.on(early, 'repair-listening-transcript')
+  const lecture = JSON.parse(JSON.stringify(early.read(LECTURE)).replaceAll('worm bread', 'warm bread'))
+  await seat.run(...dryRun(seat, edits(), recordingCheckFile(early.directory, PAPER_ID, [TEXT])), '--analysis', seat.file('lecture.json', lecture))
+  deepStrictEqual(rules(seat.left(seat.work).after), nck1CrossPageJoinV2AuthorityRef)
 })
 
 test('repair-listening-transcript: what the import finds wrong with the changed script stops it', async () => {

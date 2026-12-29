@@ -170,9 +170,10 @@ async function prepare({ paper, revision, edits, analysis, 'analysis-dir': analy
   writeJson(spellingPath, spelling)
   const loaded = loadNck1ReviewSource(bundle)
   deepStrictEqual(transcriptText(loaded.materialization), transcriptText(before.materialization))
-  const { identity: { sourceDigest, candidateDigest }, issues, files } = rebindRecords({ sealed, bundle, retainedListening: true })
+  const { authorityRef } = before.consumption
+  const { identity: { sourceDigest, candidateDigest }, issues, files } = rebindRecords({ sealed, bundle, retainedListening: true, authorityRef })
   if (issues.length) throw new Error(issues[0].message)
-  retainListeningReview(bundle)
+  retainListeningReview(bundle, authorityRef)
   const review = readJson(path.join(bundle, LISTENING_REVIEW_FILE))
   const aligned = alignReviewedListeningSentences(loaded.materialization, review, file => readJson(path.join(bundle, file)))
   for (const segmentId of speakerSegments) {
