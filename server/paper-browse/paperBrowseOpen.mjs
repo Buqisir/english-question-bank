@@ -158,7 +158,7 @@ async function readInventory({ request, response }, prepared, consumption) {
     const { manifest } = await loadStoredProductsFromReport({ report: prepared.report, consumption, signal })
     const blockEditions = upgradePackEditions(prepared.pack)
     return { status: 'ok', inventory: { paperId: consumption.paperId, publicationDigest: consumption.publicationDigest,
-      ...frozenProductInventory(manifest.files), ...(blockEditions.length ? { blockEditions } : {}), 
+      ...frozenProductInventory(manifest.files), ...(blockEditions.length ? { blockEditions } : {}),
       ...pdfBehindInventory(manifest, { packBehind: prepared.pack?.behind, blockEditions,
         state: () => pdfBehindState(consumption.paperId, consumption.publicationDigest) }) } }
   } catch (error) {

@@ -2405,7 +2405,7 @@ export function createDraftPaperStore({
     const { manifest, pack } = await getPublishedPaperProducts(paperId, expectedPublicationDigest)
     const blockEditions = upgradePackEditions(pack)
     return { paperId, publicationDigest: expectedPublicationDigest,
-      ...frozenProductInventory(manifest.files), ...(blockEditions.length ? { blockEditions } : {}), 
+      ...frozenProductInventory(manifest.files), ...(blockEditions.length ? { blockEditions } : {}),
       ...pdfBehindInventory(manifest, { packBehind: pack?.behind, blockEditions,
         state: () => pdfBehindState(paperId, expectedPublicationDigest) }) }
   }
