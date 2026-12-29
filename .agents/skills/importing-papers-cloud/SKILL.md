@@ -92,6 +92,7 @@ cat imports/ocr-proofread/<id>/fast/next.json
 `source_misprint` 和 `author_level` 都要写 `kind`（错误类型），从准则最后那份名单里选。
 
 题干或选项里的短词，`at` 写它在哪（题干 `Q41`，选项 `Q41.A`，正文 `text`），免得和别处同样的字混。
+同一处写了两次程序仍不认的，照原卷留：`verdict` 写 `no_change`，`reason` 写「程序改不进去：原词 → 改后」。不为它反复重跑，也不现场改工具；列给 Owner 时把这几条手工加进待点单，写明程序改不进去（`waiting` 不会列它们）。
 范文里动了字母或词的，还要照 `docs/import/droid-fast-path.md` 写 `source-reference-text-corrections.json`。
 
 等 Owner 的不挡导题。一批卷导完，运行 `node scripts/import-pipeline/blind-solve.mjs waiting <卷> [<卷>…]`，照它排好的分次列给他：一次最多 10 处，每处附原页截图、改前改后、出处，拿不准的在最前，请他按编号回。
