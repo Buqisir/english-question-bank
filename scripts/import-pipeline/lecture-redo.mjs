@@ -1,12 +1,9 @@
 #!/usr/bin/env node
 import { deepStrictEqual } from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
 import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import path from 'node:path'
 import { isDeepStrictEqual, parseArgs } from 'node:util'
-import { finalizeContentSubject, finalizeInventory, finalizeProjection } from '../../server/import-review/finalizeComputation.mjs'
-import { validateAgentOcrCorrectionReceipt } from '../../server/import-review/importReviewStore.mjs'
 import { buildNck1AnalysisGroup, groupPictureIds, NCK1_LISTENING_STAGED_ANALYSIS, NCK1_STAGED_ANALYSIS_FILES, validateNck1StagedAnalysis } from '../../server/import-review/nck1AnalysisProjection.mjs'
 import { buildNck1SealedReviewProjection } from '../../server/import-review/revisionProjection.mjs'
 import { buildClozeAnalysisMessages } from '../../server/paper-import-ai/analyzeCloze.mjs'
@@ -19,21 +16,18 @@ import { buildReadingAnalysisMessages } from '../../server/paper-import-ai/analy
 import { buildSevenChoicesAnalysisMessages } from '../../server/paper-import-ai/analyzeSevenChoices.mjs'
 import { buildApplicationStagedAnalysisContract } from '../../server/paper-import-ai/applicationWritingWorkflow.mjs'
 import { projectEffectiveAnswers } from '../../server/paper-import/answerCorrections.mjs'
-import { PRODUCT_MANIFEST } from '../../server/paper-import/frozenProducts.mjs'
 import { cloneJson, digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
-import { analysisPdfDigest } from './lib-fast-products.mjs'
 import { labelNewLecture } from './lib-grammar-label.mjs'
 import { SEARCH_METADATA_FILE } from './lib-search-metadata-replay.mjs'
 import { mergeReviewedListeningAnalysis } from './lib-listening-analysis.mjs'
 import { assertTranslationsKept, connectedSpeechToRelabel, editListeningTexts, listeningOptionTexts, refreshSentenceTimes } from './lib-listening-text-edits.mjs'
 import { alignReviewedListeningSentences, clippedWords } from './listening-sentence-align.mjs'
+import { finishRepair, sameContent } from './lib-repair-finish.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
-import { hydrateReviewRevision, hydratedEvidenceBase, prepareReviewPush, reviewCandidate, uploadReviewBundle } from './review.mjs'
+import { hydrateReviewRevision, hydratedEvidenceBase, reviewCandidate, uploadReviewBundle } from './review.mjs'
 
 const readJson = file => JSON.parse(readFileSync(file, 'utf8'))
 const writeJson = (file, value) => writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`, { flag: 'wx' })
-const run = (name, ...args) => execFileSync(process.execPath, [path.join(import.meta.dirname, name), ...args], { stdio: 'inherit' })
-const analysisPdf = 'products/analysis.pdf'
 const objectiveBuilders = {
   reading: buildReadingAnalysisMessages, 'seven-choices': buildSevenChoicesAnalysisMessages,
   cloze: buildClozeAnalysisMessages, 'grammar-fill': buildGrammarFillAnalysisMessages,
@@ -344,10 +338,6 @@ async function prepare(work, paperId) {
   }
 }
 
-export function assertLectureAnalysisPdf(pdfs, after) {
-  if (analysisPdfDigest(after) && !pdfs.some(file => file.path === analysisPdf)) throw new Error('缺少解析 PDF')
-}
-
 function merge(work, only, resolves, { translationFix, labels } = {}) {
   const sealed = path.join(work, 'sealed')
   const base = hydratedEvidenceBase(sealed)?.revision
@@ -407,31 +397,11 @@ function merge(work, only, resolves, { translationFix, labels } = {}) {
     const listeningAfter = merged.includes(NCK1_LISTENING_STAGED_ANALYSIS.path) ? readJson(listeningAt(bundle)) : listeningBefore
     assertTranslationsKept(listeningBefore, listeningAfter)
     const relabelConnectedSpeech = connectedSpeechToRelabel(listeningBefore, listeningAfter)
-    run('freeze-products.mjs', '--paper-dir', bundle, '--replay-references-from-revision', base.id)
-    const { manifest } = prepareReviewPush(bundle, { expectedBaseRevisionId: base.id,
-      resolvesIssueIds: (resolves || '').split(',').map(id => id.trim()).filter(Boolean) })
-    const mutable = new Set([...merged, PRODUCT_MANIFEST, analysisPdf])
-    const unchanged = files => files.filter(file => !mutable.has(file.path)).sort((a, b) => a.path.localeCompare(b.path))
-    deepStrictEqual(unchanged(manifest.files), unchanged(base.manifest.files), '封存文件哈希或四款 PDF 字节发生变化')
-    for (const key of ['sourceDigest', 'candidateDigest', 'visibleStructureDigest']) {
-      deepStrictEqual(manifest[key], base.manifest[key], `${key} 发生变化`)
-    }
-    const local = { ...manifest, manifest, id: 'rev-local-lecture-redo', reviewKind: 'candidate',
-      rendererBuildId: manifest.producerBuildId, evidenceBase: { revision: base, directory: sealed } }
-    const after = finalizeProjection(bundle, local)
-    const hardGate = projection => ({ questions: digestJson(projection.paperAsset.content.questions),
-      officialAnswers: digestJson(projection.paperAsset.answerKey),
-      listeningReview: digestJson(projection.reviewedListening?.review ?? null) })
-    deepStrictEqual(hardGate(after), hardGate(before), '题目、答案或听力复核有变化')
-    if (after.ocrCorrectionReport) {
-      validateAgentOcrCorrectionReceipt(after.ocrCorrectionReport, readJson(path.join(sealed, 'signals/agent-proofreading-receipt.json')),
-        JSON.parse(Buffer.from(after.sourceInput.materializationBytes).toString('utf8')))
-    }
-    deepStrictEqual(finalizeInventory(bundle, local, after), manifest.files.map(file => `${file.path}\0${file.mediaType}\0${file.role}`).sort())
-    const subject = finalizeContentSubject(bundle, local, after)
-    if (!subject.ok) throw new Error(`本地 finalize 失败：${subject.reasonCode}`)
+    const { manifest, projection: after } = finishRepair({ bundle, sealed, base,
+      change: { files: merged, sourceKept: true, pdfs: 'lecture', lecturePdf: 'may come', reflow: ['analysis.pdf'] },
+      push: { resolvesIssueIds: (resolves || '').split(',').map(id => id.trim()).filter(Boolean) } })
+    const { questions, answers, listeningReview } = sameContent(before, after, ['questions', 'answers', 'listeningReview']).after
     const pdfs = manifest.files.filter(file => file.role === 'pdf_product')
-    assertLectureAnalysisPdf(pdfs, after)
     writeJson(path.join(staging, 'manifest.json'), manifest)
     writeJson(path.join(staging, 'merge-receipt.json'), { baseRevisionId: base.id, bundleDigest: manifest.bundleDigest, merged,
       ...(listeningFix !== undefined ? { listeningTranslation: listeningFix } : {}),
@@ -446,7 +416,7 @@ function merge(work, only, resolves, { translationFix, labels } = {}) {
     }
     console.log(JSON.stringify({ status: 'local_finalized', bundle: path.join(ready, 'bundle'), merged, relabelConnectedSpeech,
       ...(clippedWords(aligned ?? []).length ? { clippedWords: clippedWords(aligned) } : {}),
-      hardGate: { ...hardGate(after), media: media.map(({ path, sha256 }) => ({ path, sha256 })) },
+      hardGate: { questions, officialAnswers: answers, listeningReview, media: media.map(({ path, sha256 }) => ({ path, sha256 })) },
       identicalToBase: true, pdfs: pdfs.map(({ path, sha256 }) => ({ path, sha256 })) }, null, 2))
   } finally {
     rmSync(staging, { recursive: true, force: true })
