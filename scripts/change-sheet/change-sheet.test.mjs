@@ -1,17 +1,20 @@
 // 改动单从头跑到尾（BUB-768）：自造的封存卷摆成底稿，交一张单，看备出来的卷或退回的原因。只看磁盘上留下了什么。
-import { deepStrictEqual, equal, match, ok, throws } from 'node:assert/strict'
+import { deepStrictEqual, equal, match, ok, rejects, throws } from 'node:assert/strict'
 import { spawn, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test, { after, before, mock } from 'node:test'
 import { sealPaperBundle } from '../../test-fixtures/loose-leaf/sealed.mjs'
 import { answerPages, capturePaper, PAPER_ID, questionPages, standInFreeze } from '../../test-fixtures/paper-import/repair-whole-v1/fixture.mjs'
+import { recordingCheckFile } from '../../test-fixtures/paper-import/repair-whole-v1/listening.mjs'
 import { open, workshop } from '../../test-fixtures/paper-import/repair-whole-v1/run.mjs'
 import { rasterPdfRegion, withPdfRegionsKept } from '../../server/paper-canonical/pdfRegionRaster.mjs'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
+import { finalizeHere } from '../import-pipeline/lib-repair-finish.mjs'
+import { hydratedEvidenceBase } from '../import-pipeline/review.mjs'
 import { BASE_ORIGIN, layOutRevision } from './base-folder.mjs'
-import { conflictOf, movedPlaces, takeApart, unapprovedAnswers, wronglyChanged } from './compare.mjs'
+import { answersOf, conflictOf, movedPlaces, takeApart, unapprovedAnswers, wronglyChanged } from './compare.mjs'
 import { splitPaper } from '../loose-leaf/split.mjs'
 import { ObjectStore } from '../loose-leaf/store.mjs'
 import { prepareOne } from './prepare-one.mjs'
@@ -55,11 +58,23 @@ function writeJob(base, findings, { asked, giveAsked = true, attachments = {}, p
     findings: findings.map((finding, index) => ({ key: `k${index + 1}`, route: 'repair', ...finding })), ...sheet }))
   return { job, home }
 }
+const change = (file, edit) => { const value = read(file); edit(value); writeFileSync(file, JSON.stringify(value)) }
+/** @returns 底稿抄一份再改坏 */
+function copyOf(base, edit) {
+  const directory = path.join(root, `base-${folders += 1}`)
+  cpSync(base.directory, directory, { recursive: true })
+  edit(directory)
+  return { ...base, directory }
+}
 /** @returns 结果，加上印了几次 PDF、备好的卷打开来的样子 */
-async function prepare(base, findings, { spoil, ...options } = {}) {
+async function prepare(base, findings, { spoil, freeze = standInFreeze(), ...options } = {}) {
   const { job } = writeJob(base, findings, options)
   let printed = 0
-  const result = await prepareOne(job, { spoil, freeze: args => { printed += 1; return standInFreeze()(args) } })
+  const result = await prepareOne(job, { spoil, freeze: args => {
+    printed += 1
+    ok(!existsSync(path.join(args[args.indexOf('--paper-dir') + 1], 'products')), '出 PDF 的时候旧的不许还在')
+    return freeze(args)
+  } })
   equal(existsSync(path.join(job.workDirectory, 'ready')), result.outcome === 'ready', '退回的单子什么都不许留在 ready')
   const keys = [...result.applied, ...result.returned.map(({ key }) => key)]
   equal(new Set(keys).size, keys.length, '一条不能又算改好又算退回')
@@ -69,10 +84,15 @@ const returned = (result, code, message) => { deepStrictEqual([result.outcome, r
 const files = (directory, prefix = '') => readdirSync(path.join(directory, prefix), { withFileTypes: true }).flatMap(entry => (entry.isDirectory() ? files(directory, `${prefix}${entry.name}/`) : [`${prefix}${entry.name}`])).sort()
 const sameFiles = (one, other) => { deepStrictEqual(files(one), files(other)); for (const file of files(one)) ok(readFileSync(path.join(one, file)).equals(readFileSync(path.join(other, file))), file) }
 
-let written
+let written, heard
 before(async () => {
   mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-29T15:00:00Z') }) // 收据里写着时间，同一张单两次才比得了
   written = asBase(await sealPaperBundle({ shop, root }, 'written', capturePaper()), 1)
+  // 自造的录音是老格式，分不成题组。
+  const { directory } = await shop.seal('heard', capturePaper({ questions: questionPages({ listening: true }), answers: answerPages({ listening: true }) }), { recording: {} })
+  const restore = path.join(directory, 'signals/review-restore.json')
+  change(restore, value => { value.origin = BASE_ORIGIN })
+  heard = { directory, id: read(restore).revisionId }
 })
 after(() => { shop.close(); rmSync(root, { recursive: true, force: true }) })
 
@@ -129,6 +149,12 @@ test('批准记录要对得上那一题、改成的那个答案', () => {
   const left = answerItems => unapprovedAnswers({ before: answers('Path'), after: answers('path'), answerItems, findings: [] })
   deepStrictEqual(left([item]), [])
   for (const wrong of [{ questionId: 'q2' }, { correctedAnswer: 'paths' }, { approval: undefined }, { approval: { ...item.approval, by: 'agent' } }, { approval: { ...item.approval, ref: ' ' } }, { approval: { ...item.approval, at: '昨天' } }]) deepStrictEqual(left([{ ...item, ...wrong }]), ['q1'])
+  // 范文：指着这个题组，并写明谁批准的。
+  const essay = text => ({ questions: new Map(), essays: new Map([['g', { index: 2, text }]]) })
+  const essayLeft = detail => unapprovedAnswers({ before: essay('new ideas'), after: essay('new idols'), answerItems: [], findings: [{ ruleId: 'X1.reviewed-text-edit', detail }] })
+  const jsonPointer = '/groups/2/writingTask/officialModelAnswer'
+  for (const who of [{ ownerRef: '原话' }, { coordinatorRef: '原话' }]) deepStrictEqual(essayLeft({ jsonPointer, ...who }), [])
+  for (const wrong of [{ jsonPointer }, { jsonPointer, ownerRef: ' ' }, { ownerRef: '原话' }, { jsonPointer: '/groups/20/writingTask/officialModelAnswer', ownerRef: '原话' }]) deepStrictEqual(essayLeft(wrong), ['g'])
 })
 
 test('底稿换过一版：动别处的接着套，两版的改动都在；动同一处的、改答案的、有一条套不上的，整张退回', async () => {
@@ -193,6 +219,13 @@ test('只改错字的先不出 PDF：旧 PDF 一个字节不动，写明落后�
   equal(behind.typesetFrom.revisionId, written.id)
   const manifest = read(path.join(later.ready.directory, 'manifest.json'))
   equal(splitPaper({ dir: bundle, manifest, objects: new ObjectStore(path.join(root, 'objects')) }).catalog.pdfBehind, true)
+  // 送上去以前先照服务器那样核一遍：出 PDF 的是别的版本，就不认。
+  const finalize = base => finalizeHere({ bundle, manifest, sealed: base.directory, base: hydratedEvidenceBase(base.directory).revision })
+  finalize(written)
+  throws(() => finalize(asBase({ directory: written.directory, manifest: written.manifest }, 7)), /找不到出 PDF 的那一版/u)
+  // 落后的记录写不下去，不是「判下来不行」，不许改成照常出。（底稿的 PDF 坏了的，返修命令在这之前就停。）
+  const stuck = copyOf(written, directory => mkdirSync(path.join(directory, 'products/manifest-v1.json.partial')))
+  await rejects(prepare(stuck, [TYPO], { pdf: 'later' }), { code: 'EISDIR' })
   const more = await prepare(written, [TYPO, word('one small promise', 'promise', 'pledge')], { pdf: 'later' })
   deepStrictEqual([more.outcome, more.pdfBehind, more.printed], ['ready', false, 1], JSON.stringify(more))
   match(more.pdfNow, /要和 PDF 一起上/u)
@@ -229,14 +262,45 @@ test('原卷、录音和证据不许变，跟着卷走的校验值不许换存�
 })
 
 test('分不成题组的老格式：同一版照改并写明没比；底稿换过版就退回', async () => {
-  const { directory } = await shop.seal('heard', capturePaper({ questions: questionPages({ listening: true }), answers: answerPages({ listening: true }) }), { recording: {} })
-  const restore = path.join(directory, 'signals/review-restore.json')
-  writeFileSync(restore, JSON.stringify({ ...read(restore), origin: BASE_ORIGIN }))
-  const old = { directory, id: read(restore).revisionId }
-  const same = await prepare(old, [SMART])
+  const same = await prepare(heard, [SMART])
   equal(same.outcome, 'ready', JSON.stringify(same))
   match(same.notApart, /老格式/u)
-  returned(await prepare(old, [SMART], { asked: written }), 'BASE_CHANGED', /分不成题组/u)
+  returned(await prepare(heard, [SMART], { asked: written }), 'BASE_CHANGED', /这份卷又分不成题组/u)
+  returned(await prepare(written, [SMART], { asked: heard }), 'BASE_CHANGED', /单子按的那一版分不成题组/u)
+  // 底稿分得成、改完分不成的，不能当成老格式放过去。
+  returned(await prepare(written, [SMART], { spoil: bundle => change(path.join(bundle, 'analysis-reading-a.json'), value => { value.unknown = 'x' }) }), 'STOPPED', /改完分不成了/u)
+})
+
+test('听力：答案变了要批准；改原文要带的听力核对记录交到返修命令手里', async () => {
+  // 整套跑时拼写复核先拦：它记着整份内容，听力答案一动就对不上。这里只看两边比不比得出。
+  const then = answersOf(heard.directory), now = structuredClone(then)
+  equal(then.questions.get('question:listening:3'), 'C')
+  now.questions.set('question:listening:3', 'A')
+  deepStrictEqual(unapprovedAnswers({ before: then, after: now, answerItems: [], findings: [] }), ['question:listening:3'])
+
+  const script = word('often buy worm bread', 'worm', 'warm', { jsonPointer: '/listening/transcript/3/text' })
+  const bytes = readFileSync(recordingCheckFile(heard.directory, PAPER_ID, ['listening-text-4'])), name = `${sha256(bytes).slice('sha256:'.length)}.json`
+  const checked = await prepare(heard, [script], { recordingCheck: name, attachments: { [name]: bytes } })
+  equal(checked.outcome, 'ready', JSON.stringify(checked))
+  match(checked.paper.materialization.listening.transcript[3].text, /often buy warm bread/u)
+})
+
+test('单子写的大字版页数交到出 PDF 的命令手里', async () => {
+  const wider = []
+  const freeze = args => {
+    if (args.includes('--plan-large')) { wider.push(args.slice(args.indexOf('--edition'))); return { status: 0, stdout: '{}', stderr: '' } }
+    return wider.length ? standInFreeze()(args) : { status: 1, stdout: '', stderr: 'largeNoListening: 未在有界搜索内找到合格的排法' }
+  }
+  const result = await prepare(written, [SMART], { freeze, pageLimits: { largeNoListeningPageLimit: 11 } })
+  equal(result.outcome, 'ready', JSON.stringify(result))
+  deepStrictEqual(wider, [['--edition', 'largeNoListening', '--page-limit', '11']])
+})
+
+test('底稿、单子按的那一版，是别的卷的不收', async () => {
+  returned(await prepare(written, [SMART], { paperId: 'paper-another' }), 'SHEET_INVALID', /单子是 paper-another 的/u)
+  const now = asNext(await prepare(written, [SMART]), 5)
+  const another = copyOf(written, directory => change(path.join(directory, 'signals/review-restore.json'), value => { value.paperId = value.sealedRevision.paperId = 'paper-another' }))
+  returned(await prepare(now, [IN_ONE], { asked: another }), 'ASKED_MISSING', /给的旧版是/u)
 })
 
 test('当成一个进程跑：结果写在任务旁边；做到一半留下的工作文件夹不接着用', () => {
