@@ -205,8 +205,14 @@ async function freeze(args) {
       files.push({ ...file, ...await renderProduct(projection, ANALYSIS_PDF_EDITION, path.join(staging, file.path)) })
     }
   } else if (parallel) {
-    const results = await Promise.all(selectedFiles.map((file) =>
-      renderInChild(rootDir, path.basename(file.path, '.pdf'), path.join(staging, file.path), binding)))
+    // On the server the site shares the memory: EQB_FREEZE_PARALLEL=1 prints one at a time (each child is a Node and a Chromium).
+    const results = [], queue = [...selectedFiles.entries()]
+    await Promise.all(Array.from({ length: Number(process.env.EQB_FREEZE_PARALLEL) || queue.length }, async () => {
+      for (let next; (next = queue.shift());) {
+        const [index, file] = next
+        results[index] = await renderInChild(rootDir, path.basename(file.path, '.pdf'), path.join(staging, file.path), binding)
+      }
+    }))
     selectedFiles.forEach((file, index) => files.push({ ...file, ...results[index] }))
   } else {
     for (const file of selectedFiles) {

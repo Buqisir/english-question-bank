@@ -49,9 +49,9 @@ export function changeSheetRows({ db, now, iso, failed, addJob, jobOf }) {
   const one = (where, ...values) => sheetOf(db.prepare(`SELECT * FROM change_sheets WHERE ${where}`).get(...values)) ?? null
   const get = id => one('id = ?', id)
   const jobFor = sheet => sheet?.jobId ? jobOf(db.prepare('SELECT * FROM publish_jobs WHERE id = ?').get(sheet.jobId)) ?? null : null
-  const end = (id, state, { reasonCode = null, reason = null, applied, returned, buildMs = null, peakMb = null }) => db.prepare(`UPDATE change_sheets
+  const end = (id, state, { reasonCode = null, reason = null, items = null, buildMs = null, peakMb = null }) => db.prepare(`UPDATE change_sheets
     SET state = ?, step = NULL, reason_code = ?, reason = ?, items_json = COALESCE(?, items_json), build_ms = ?, peak_mb = ?, finished_at = ? WHERE id = ? AND state = 'building'`)
-    .run(state, reasonCode, reason, applied ? JSON.stringify({ applied, returned, pdfBehind: false }) : null, buildMs, peakMb, iso(), id).changes === 1
+    .run(state, reasonCode, reason, items && JSON.stringify(items), buildMs, peakMb, iso(), id).changes === 1
   function both(work) {
     db.exec('BEGIN IMMEDIATE')
     try { const result = work(); db.exec('COMMIT'); return result } catch (error) { db.exec('ROLLBACK'); throw error }
@@ -87,9 +87,9 @@ export function changeSheetRows({ db, now, iso, failed, addJob, jobOf }) {
       .run(iso(), id).changes === 1,
     step: (id, step) => { db.prepare("UPDATE change_sheets SET step = ? WHERE id = ? AND state = 'building'").run(step, id) },
     /** 登记上传之前先记下内容摘要：中途断了，凭它找到登记了一半的那一版。 */
-    built: (id, { baseRevisionId, bundleDigest, applied, returned, pdfBehind, peakMb }) => {
+    built: (id, { baseRevisionId, bundleDigest, items, peakMb }) => {
       db.prepare("UPDATE change_sheets SET step = 'install', base_revision_id = ?, bundle_digest = ?, items_json = ?, peak_mb = ? WHERE id = ? AND state = 'building'")
-        .run(baseRevisionId, bundleDigest, JSON.stringify({ applied, returned, pdfBehind }), peakMb, id)
+        .run(baseRevisionId, bundleDigest, JSON.stringify(items), peakMb, id)
     },
     forgetBuilt: id => { db.prepare('UPDATE change_sheets SET bundle_digest = NULL, items_json = NULL WHERE id = ?').run(id) },
     putBack(id, { reasonCode = null, reason = null, delayMs, interrupted = false, fault = false }) {

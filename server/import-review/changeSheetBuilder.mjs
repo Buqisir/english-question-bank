@@ -128,12 +128,13 @@ export function createChangeSheetBuilder({
       if (!end) return { outcome: 'later', reasonCode: 'SERVER_YIELDING', reason: reason ?? 'deploying' }
       const { result, unspoken, peakMb } = await run({ work, base: sealed(base), asked: asked && sealed(asked), sheetFile: files.sheetFile(digest),
         attachmentsDirectory: existsSync(files.attachments(digest)) ? files.attachments(digest) : null, programs }, { ocrReceipt, onStep: step => rows.step(sheet.id, step) })
-      const items = { applied: result.applied ?? [], returned: result.returned ?? [] }
+      const items = { applied: result.applied ?? [], returned: result.returned ?? [], pdfBehind: Boolean(result.pdfBehind),
+        ...Object.fromEntries(['pdfNow', 'notApart', 'seconds'].filter(key => result[key]).map(key => [key, result[key]])) }
       if (result.paperId !== sheet.paperId || result.sheetSha256 !== digest) stop('CHANGE_SHEET_RESULT_INVALID', '备卷程序给的结果不是这张单的')
-      if (result.outcome === 'returned') return { outcome: 'returned', reasonCode: result.code, reason: result.reason, ...items, peakMb }
+      if (result.outcome === 'returned') return { outcome: 'returned', reasonCode: result.code, reason: result.reason, items, peakMb }
       if (result.outcome !== 'ready') stop(result.code ?? 'CHANGE_SHEET_BUILD_FAILED', result.reason ?? '备卷没成')
       if (unspoken.length) {
-        return { outcome: 'returned', reasonCode: 'CHANGE_SHEET_UNSPOKEN_LEFT', ...items, peakMb,
+        return { outcome: 'returned', reasonCode: 'CHANGE_SHEET_UNSPOKEN_LEFT', items, peakMb,
           reason: `录音没有念的句子还在听力原文里：${unspoken.map(({ segmentId, en }) => `${segmentId}「${en}」`).join('、')}` }
       }
       const ready = path.join(work, 'out/ready')
@@ -142,7 +143,7 @@ export function createChangeSheetBuilder({
       if (manifest.paperId !== sheet.paperId || manifest.expectedBaseRevisionId !== base.id || manifest.bundleDigest !== result.ready?.bundleDigest) {
         stop('CHANGE_SHEET_RESULT_INVALID', '备好的卷没写对是按哪一版备的')
       }
-      rows.built(sheet.id, { baseRevisionId: base.id, bundleDigest: manifest.bundleDigest, ...items, pdfBehind: Boolean(result.pdfBehind), peakMb })
+      rows.built(sheet.id, { baseRevisionId: base.id, bundleDigest: manifest.bundleDigest, items, peakMb })
       const revisionId = await install(manifest, path.join(ready, 'bundle'), sheet.actor)
       rows.step(sheet.id, 'finalize')
       return admitted(await store.finalizeUploadedRevision(revisionId), sheet)

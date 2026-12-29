@@ -4,13 +4,15 @@ import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { killReviewProcessTree, readReviewProcessTree } from './reviewProcessTree.mjs'
 
-// 峰值要等真程序在服务器上量过再收紧。发布一份约 0.75 GB，内存门按 0.8 GB 留的位置。
-export const CHANGE_SHEET_WORKER_LIMITS = Object.freeze({ heapMb: 768, treeRssMb: 1_400, sampleMs: 500, timeoutMs: 10 * 60_000 })
-// 只带这些环境变量进去：备卷不联网、不碰库，密钥和库的位置都不给它。
-const PASSED = ['PATH', 'HOME', 'LANG', 'LC_ALL', 'TZ', 'NODE_ENV', 'PLAYWRIGHT_BROWSERS_PATH', 'QUESTION_BANK_BUILD_ID']
+// 按进程加起来算，几个 Chromium 共用的部分会重复计，本机 A9 真卷是 2.2 GB（真占的约 1.3 GB）。等在服务器上量过再收紧。
+export const CHANGE_SHEET_WORKER_LIMITS = Object.freeze({ treeRssMb: 2_400, sampleMs: 500, timeoutMs: 10 * 60_000 })
+// 只带这些环境变量进去：备卷不联网、不碰库，密钥和库的位置都不给它。几份 PDF 一份一份出：一起出，本机实测要 4 GB 以上。
+// 每个 Node 的堆也收紧：不收，同一份要 1.9 GB，收到 320 MB 是 1.3 GB，时间差不多。
+const CHANGE_SHEET_NODE_OPTIONS = '--max-old-space-size=320 --max-semi-space-size=8'
+const PASSED = ['PATH', 'HOME', 'LANG', 'LC_ALL', 'TZ', 'NODE_ENV', 'PLAYWRIGHT_BROWSERS_PATH', 'QUESTION_BANK_BUILD_ID', 'EQB_PDF_FOLLOWS']
 
 export function changeSheetWorkerEnv(work, env = process.env) {
-  return { ...Object.fromEntries(PASSED.filter(name => env[name] !== undefined).map(name => [name, env[name]])), TMPDIR: path.join(work, 'tmp') }
+  return { ...Object.fromEntries(PASSED.filter(name => env[name] !== undefined).map(name => [name, env[name]])), TMPDIR: path.join(work, 'tmp'), EQB_FREEZE_PARALLEL: '1', NODE_OPTIONS: CHANGE_SHEET_NODE_OPTIONS }
 }
 
 const failure = (code, message) => Object.assign(new Error(message), { code })
@@ -19,7 +21,7 @@ const failure = (code, message) => Object.assign(new Error(message), { code })
 export async function runChangeSheetWorker(job, { ocrReceipt, onStep = () => {}, limits = CHANGE_SHEET_WORKER_LIMITS } = {}) {
   mkdirSync(path.join(job.work, 'tmp'), { recursive: true })
   const worker = fork(new URL('./changeSheetWorker.mjs', import.meta.url), [], { detached: true, env: changeSheetWorkerEnv(job.work),
-    execArgv: [`--max-old-space-size=${limits.heapMb}`], stdio: ['ignore', 'inherit', 'inherit', 'ipc'] })
+    execArgv: [], stdio: ['ignore', 'inherit', 'inherit', 'ipc'] })
   const exited = new Promise(resolve => { worker.once('exit', resolve); worker.once('error', resolve) })
   const killOnExit = () => { try { process.kill(-worker.pid, 'SIGKILL') } catch { /* gone already */ } }
   process.once('exit', killOnExit)

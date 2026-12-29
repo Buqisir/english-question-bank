@@ -122,7 +122,7 @@ test('not started goes back without counting; its own fault is tried once more; 
 test('a sheet that cannot be applied is the sender\'s business, not a failure of the server', async t => {
   const world = setup(t)
   const row = world.sheet('a')
-  world.build = () => ({ outcome: 'returned', reasonCode: 'NOTHING_APPLIED', reason: '一条都没套上', applied: [], returned: [{ key: 'k', reason: '找不到' }] })
+  world.build = () => ({ outcome: 'returned', reasonCode: 'NOTHING_APPLIED', reason: '一条都没套上', items: { applied: [], returned: [{ key: 'k', reason: '找不到' }] } })
   await world.run(3)
   assert.deepEqual([world.see(row).state, world.see(row).returned, world.see(row).attempts, world.store.state().failures], ['returned', [{ key: 'k', reason: '找不到' }], 1, 0])
 })
@@ -178,7 +178,7 @@ function shop(t, more = {}) {
       if (world.dies) throw world.dies
       mkdirSync(path.join(job.work, 'out/ready/bundle'), { recursive: true })
       writeFileSync(path.join(job.work, 'out/ready/manifest.json'), JSON.stringify({ paperId: 'paper-a', expectedBaseRevisionId: REV(1), bundleDigest: 'b2', files: [], ...world.manifest }))
-      return { result: { outcome: 'ready', paperId: 'paper-a', sheetSha256: digest, applied: ['k'], returned: [], ready: { bundleDigest: 'b2' }, ...world.result }, unspoken: world.unspoken, peakMb: 9 }
+      return { result: { outcome: 'ready', paperId: 'paper-a', sheetSha256: digest, applied: ['k'], returned: [], notApart: '早年的格式', ready: { bundleDigest: 'b2' }, ...world.result }, unspoken: world.unspoken, peakMb: 9 }
     }, ...more })
   const rows = { step() {}, built: (_id, built) => world.seen.push(built), forgetBuilt: () => world.seen.push('forgot') }
   world.build = (sheet = {}, mayStart = () => null) => builder.build({ id: 's', sheetDigest: digest, paperId: 'paper-a', askedRevisionId: REV(1), actor: 'importer', ...sheet }, { rows, mayStart })
@@ -191,7 +191,7 @@ test('the builder: the live version is the base, the digest is noted before anyt
   writeFileSync(path.join(world.files.work(world.digest), 'old'), '')
   const { outcome, revisionId } = await world.build()
   assert.deepEqual([outcome, revisionId, world.released, world.ended], ['ready', REV(2), 1, 1])
-  assert.deepEqual(world.seen, [{ baseRevisionId: REV(1), bundleDigest: 'b2', applied: ['k'], returned: [], pdfBehind: false, peakMb: 9 }])
+  assert.deepEqual(world.seen, [{ baseRevisionId: REV(1), bundleDigest: 'b2', items: { applied: ['k'], returned: [], pdfBehind: false, notApart: '早年的格式' }, peakMb: 9 }])
   assert.deepEqual([world.ran.base.revision.id, world.ran.asked], [REV(1), null])
 })
 
@@ -300,5 +300,5 @@ test('the routes: off means off, taken once, cancelled while it waits; the disk 
 
 test('the build process is handed no secret and no database', () => {
   const env = changeSheetWorkerEnv('/work', { PATH: '/bin', PLAYWRIGHT_BROWSERS_PATH: '/browsers', QUESTION_BANK_DB: '/db', QUESTION_BANK_IMPORT_OPS_SHIP_TOKEN: 'secret', AWS_SECRET_ACCESS_KEY: 'secret' })
-  assert.deepEqual(env, { PATH: '/bin', PLAYWRIGHT_BROWSERS_PATH: '/browsers', TMPDIR: '/work/tmp' })
+  assert.deepEqual(env, { PATH: '/bin', PLAYWRIGHT_BROWSERS_PATH: '/browsers', TMPDIR: '/work/tmp', EQB_FREEZE_PARALLEL: '1', NODE_OPTIONS: '--max-old-space-size=320 --max-semi-space-size=8' })
 })
