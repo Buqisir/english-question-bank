@@ -23,8 +23,8 @@
     "north-eastern"
   ],
   "ipa": {
-    "uk": "/ˌnɔːˈθiːstən/",
-    "us": "/ˌnɔːrˈθiːstərn/"
+    "uk": "/ˌnɔːθˈiːstən/",
+    "us": "/ˌnɔːrθˈiːstərn/"
   },
   "audio": {
     "uk": null,
@@ -34,10 +34,10 @@
     {
       "pronunciationId": "w:northeastern#p-main",
       "ipa": {
-        "uk": "/ˌnɔːˈθiːstən/",
-        "us": "/ˌnɔːrˈθiːstərn/"
+        "uk": "/ˌnɔːθˈiːstən/",
+        "us": "/ˌnɔːrθˈiːstərn/"
       },
-      "ipaSource": "离线词典",
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
       "audio": {
         "uk": null,
         "us": null

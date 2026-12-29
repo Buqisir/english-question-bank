@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/riːˈtel/",
-    "us": "/riːˈtel/"
+    "uk": "/ˌriːˈtel/",
+    "us": "/ˌriːˈtel/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:retell#p-main",
       "ipa": {
-        "uk": "/riːˈtel/",
-        "us": "/riːˈtel/"
+        "uk": "/ˌriːˈtel/",
+        "us": "/ˌriːˈtel/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -92,6 +92,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

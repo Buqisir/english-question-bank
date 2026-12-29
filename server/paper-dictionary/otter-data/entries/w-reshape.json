@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/riːˈʃeɪp/",
-    "us": "/riːˈʃeɪp/"
+    "uk": "/ˌriːˈʃeɪp/",
+    "us": "/ˌriːˈʃeɪp/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:reshape#p-main",
       "ipa": {
-        "uk": "/riːˈʃeɪp/",
-        "us": "/riːˈʃeɪp/"
+        "uk": "/ˌriːˈʃeɪp/",
+        "us": "/ˌriːˈʃeɪp/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -114,6 +114,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 4,
-  "updatedAt": "2026-12-28"
+  "version": 5,
+  "updatedAt": "2026-12-29"
 }

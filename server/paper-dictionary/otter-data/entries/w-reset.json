@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/riːˈset/",
-    "us": "/riːˈset/"
+    "uk": "/ˌriːˈset/",
+    "us": "/ˌriːˈset/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:reset#p-main",
       "ipa": {
-        "uk": "/riːˈset/",
-        "us": "/riːˈset/"
+        "uk": "/ˌriːˈset/",
+        "us": "/ˌriːˈset/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -133,6 +133,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

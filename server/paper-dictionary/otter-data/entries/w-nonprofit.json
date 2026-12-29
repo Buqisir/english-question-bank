@@ -23,8 +23,8 @@
     "non-profit"
   ],
   "ipa": {
-    "uk": "/nɒnˈprɒfɪt/",
-    "us": "/nɑːnˈprɑːfɪt/"
+    "uk": "/ˌnɒnˈprɒfɪt/",
+    "us": "/ˌnɑːnˈprɑːfɪt/"
   },
   "audio": {
     "uk": null,
@@ -34,8 +34,8 @@
     {
       "pronunciationId": "w:nonprofit#p-main",
       "ipa": {
-        "uk": "/nɒnˈprɒfɪt/",
-        "us": "/nɑːnˈprɑːfɪt/"
+        "uk": "/ˌnɒnˈprɒfɪt/",
+        "us": "/ˌnɑːnˈprɑːfɪt/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -166,6 +166,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-28"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

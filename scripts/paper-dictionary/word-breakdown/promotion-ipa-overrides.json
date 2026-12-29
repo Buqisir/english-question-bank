@@ -495,7 +495,7 @@
   },
   "comfortably": {
    "uk": "/ˈkʌmftəbli/",
-   "us": "/ˈkʌmftərbli/"
+   "us": "/ˈkʌmfərtəbli/"
   },
   "conversational": {
    "uk": "/ˌkɒnvəˈseɪʃənəl/",
@@ -934,7 +934,7 @@
    "us": "/ˌʌndɪˈmændɪŋ/"
   },
   "unnecessarily": {
-   "uk": "/ʌnˈnesəsərəli/",
+   "uk": "/ˌʌnˌnesəˈserəli/",
    "us": "/ˌʌnˌnesəˈserəli/"
   },
   "well-developed": {
@@ -3614,8 +3614,8 @@
    "us": "/ˈvaɪbrəntli/"
   },
   "cognitively": {
-   "uk": "/ˈkɒɡnətɪvli/",
-   "us": "/ˈkɑːɡnətɪvli/"
+   "uk": "/ˈkɒɡnɪtɪvli/",
+   "us": "/ˈkɑːɡnɪtɪvli/"
   },
   "stutterer": {
    "uk": "/ˈstʌtərə/",
@@ -5621,10 +5621,6 @@
    "uk": "/ˌriːəlaɪˈzeɪʃən/",
    "us": "/ˌriːələˈzeɪʃən/"
   },
-  "rebound": {
-   "uk": "/rɪˈbaʊnd/",
-   "us": "/rɪˈbaʊnd/"
-  },
   "recharge": {
    "uk": "/ˌriːˈtʃɑːdʒ/",
    "us": "/ˌriːˈtʃɑːrdʒ/"
@@ -6372,6 +6368,218 @@
   "medieval": {
    "uk": "/ˌmediˈiːvəl/",
    "us": "/ˌmediˈiːvəl/"
+  },
+  "pavement": {
+   "uk": "/ˈpeɪvmənt/",
+   "us": "/ˈpeɪvmənt/"
+  },
+  "quicken": {
+   "uk": "/ˈkwɪkən/",
+   "us": "/ˈkwɪkən/"
+  },
+  "slogan": {
+   "uk": "/ˈsləʊɡən/",
+   "us": "/ˈsloʊɡən/"
+  },
+  "preservative": {
+   "uk": "/prɪˈzɜːvətɪv/",
+   "us": "/prɪˈzɜːrvətɪv/"
+  },
+  "surprisingly": {
+   "uk": "/səˈpraɪzɪŋli/",
+   "us": "/sərˈpraɪzɪŋli/"
+  },
+  "unashamedly": {
+   "uk": "/ˌʌnəˈʃeɪmɪdli/",
+   "us": "/ˌʌnəˈʃeɪmɪdli/"
+  },
+  "upbeat": {
+   "uk": "/ˈʌpbiːt/",
+   "us": "/ˈʌpbiːt/"
+  },
+  "downwind": {
+   "uk": "/ˌdaʊnˈwɪnd/",
+   "us": "/ˌdaʊnˈwɪnd/"
+  },
+  "familiarity": {
+   "uk": "/fəˌmɪliˈærəti/",
+   "us": "/fəˌmɪliˈærəti/"
+  },
+  "presenter": {
+   "uk": "/prɪˈzentə/",
+   "us": "/prɪˈzentər/"
+  },
+  "psychiatrist": {
+   "uk": "/saɪˈkaɪətrɪst/",
+   "us": "/saɪˈkaɪətrɪst/"
+  },
+  "citation": {
+   "uk": "/saɪˈteɪʃən/",
+   "us": "/saɪˈteɪʃən/"
+  },
+  "temptation": {
+   "uk": "/tempˈteɪʃən/",
+   "us": "/tempˈteɪʃən/"
+  },
+  "supreme": {
+   "uk": "/suːˈpriːm/",
+   "us": "/suːˈpriːm/"
+  },
+  "ensemble": {
+   "uk": "/ɒnˈsɒmbəl/",
+   "us": "/ɑːnˈsɑːmbəl/"
+  },
+  "explosion": {
+   "uk": "/ɪkˈspləʊʒən/",
+   "us": "/ɪkˈsploʊʒən/"
+  },
+  "explosive": {
+   "uk": "/ɪkˈspləʊsɪv/",
+   "us": "/ɪkˈsploʊsɪv/"
+  },
+  "exclaim": {
+   "uk": "/ɪkˈskleɪm/",
+   "us": "/ɪkˈskleɪm/"
+  },
+  "existence": {
+   "uk": "/ɪɡˈzɪstəns/",
+   "us": "/ɪɡˈzɪstəns/"
+  },
+  "expressway": {
+   "uk": "/ɪkˈspresweɪ/",
+   "us": "/ɪkˈspresweɪ/"
+  },
+  "geographic": {
+   "uk": "/ˌdʒiːəˈɡræfɪk/",
+   "us": "/ˌdʒiːəˈɡræfɪk/"
+  },
+  "geographical": {
+   "uk": "/ˌdʒiːəˈɡræfɪkəl/",
+   "us": "/ˌdʒiːəˈɡræfɪkəl/"
+  },
+  "geological": {
+   "uk": "/ˌdʒiːəˈlɒdʒɪkəl/",
+   "us": "/ˌdʒiːəˈlɑːdʒɪkəl/"
+  },
+  "geometric": {
+   "uk": "/ˌdʒiːəˈmetrɪk/",
+   "us": "/ˌdʒiːəˈmetrɪk/"
+  },
+  "geology": {
+   "uk": "/dʒiˈɒlədʒi/",
+   "us": "/dʒiˈɑːlədʒi/"
+  },
+  "halfway": {
+   "uk": "/ˌhɑːfˈweɪ/",
+   "us": "/ˌhæfˈweɪ/"
+  },
+  "judgmental": {
+   "uk": "/dʒʌdʒˈmentəl/",
+   "us": "/dʒʌdʒˈmentəl/"
+  },
+  "northeastern": {
+   "uk": "/ˌnɔːθˈiːstən/",
+   "us": "/ˌnɔːrθˈiːstərn/"
+  },
+  "biodegradable": {
+   "uk": "/ˌbaɪəʊdɪˈɡreɪdəbəl/",
+   "us": "/ˌbaɪoʊdɪˈɡreɪdəbəl/"
+  },
+  "fluorescent": {
+   "uk": "/ˌflɔːˈresənt/",
+   "us": "/ˌflɔːˈresənt/"
+  },
+  "decay": {
+   "uk": "/dɪˈkeɪ/",
+   "us": "/dɪˈkeɪ/"
+  },
+  "rebound#p-main": {
+   "uk": "/ˈriːbaʊnd/",
+   "us": "/ˈriːbaʊnd/"
+  },
+  "rebound#p-verb": {
+   "uk": "/rɪˈbaʊnd/",
+   "us": "/rɪˈbaʊnd/"
+  },
+  "adequate": {
+   "uk": "/ˈædɪkwət/",
+   "us": "/ˈædɪkwət/"
+  },
+  "definite": {
+   "uk": "/ˈdefɪnət/",
+   "us": "/ˈdefɪnət/"
+  },
+  "definitively": {
+   "uk": "/dɪˈfɪnətɪvli/",
+   "us": "/dɪˈfɪnətɪvli/"
+  },
+  "economically": {
+   "uk": "/ˌiːkəˈnɒmɪkli/",
+   "us": "/ˌekəˈnɑːmɪkli/"
+  },
+  "evident": {
+   "uk": "/ˈevɪdənt/",
+   "us": "/ˈevɪdənt/"
+  },
+  "incompetent": {
+   "uk": "/ɪnˈkɒmpɪtənt/",
+   "us": "/ɪnˈkɑːmpɪtənt/"
+  },
+  "indirectly": {
+   "uk": "/ˌɪndaɪˈrektli/",
+   "us": "/ˌɪndəˈrektli/"
+  },
+  "mechanical": {
+   "uk": "/məˈkænɪkəl/",
+   "us": "/məˈkænɪkəl/"
+  },
+  "unnaturally": {
+   "uk": "/ˌʌnˈnætʃərəli/",
+   "us": "/ˌʌnˈnætʃərəli/"
+  },
+  "selective": {
+   "uk": "/sɪˈlektɪv/",
+   "us": "/sɪˈlektɪv/"
+  },
+  "systematic": {
+   "uk": "/ˌsɪstəˈmætɪk/",
+   "us": "/ˌsɪstəˈmætɪk/"
+  },
+  "unbelievable": {
+   "uk": "/ˌʌnbɪˈliːvəbəl/",
+   "us": "/ˌʌnbɪˈliːvəbəl/"
+  },
+  "undesirable": {
+   "uk": "/ˌʌndɪˈzaɪərəbəl/",
+   "us": "/ˌʌndɪˈzaɪərəbəl/"
+  },
+  "comfortable": {
+   "uk": "/ˈkʌmftəbəl/",
+   "us": "/ˈkʌmfərtəbəl/"
+  },
+  "universal": {
+   "uk": "/ˌjuːnɪˈvɜːsəl/",
+   "us": "/ˌjuːnɪˈvɜːrsəl/"
+  },
+  "predictability": {
+   "uk": "/prɪˌdɪktəˈbɪləti/",
+   "us": "/prɪˌdɪktəˈbɪləti/"
+  },
+  "voluntarily": {
+   "uk": "/ˈvɒləntrəli/",
+   "us": "/ˌvɑːlənˈterəli/"
+  },
+  "manageable": {
+   "uk": "/ˈmænɪdʒəbəl/",
+   "us": "/ˈmænɪdʒəbəl/"
+  },
+  "unmanageable": {
+   "uk": "/ˌʌnˈmænɪdʒəbəl/",
+   "us": "/ˌʌnˈmænɪdʒəbəl/"
+  },
+  "violently": {
+   "uk": "/ˈvaɪələntli/",
+   "us": "/ˈvaɪələntli/"
   }
  }
 }

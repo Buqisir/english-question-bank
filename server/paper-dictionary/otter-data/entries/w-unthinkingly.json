@@ -29,8 +29,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ʌnˈθɪŋkɪŋli/",
-    "us": "/ʌnˈθɪŋkɪŋli/"
+    "uk": "/ˌʌnˈθɪŋkɪŋli/",
+    "us": "/ˌʌnˈθɪŋkɪŋli/"
   },
   "audio": {
     "uk": null,
@@ -40,8 +40,8 @@
     {
       "pronunciationId": "w:unthinkingly#p-main",
       "ipa": {
-        "uk": "/ʌnˈθɪŋkɪŋli/",
-        "us": "/ʌnˈθɪŋkɪŋli/"
+        "uk": "/ˌʌnˈθɪŋkɪŋli/",
+        "us": "/ˌʌnˈθɪŋkɪŋli/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -78,6 +78,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

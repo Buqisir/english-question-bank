@@ -7,7 +7,7 @@
   "variants": [],
   "ipa": {
     "uk": "/dɪˈkeɪ/",
-    "us": "/diːˈkeɪ/"
+    "us": "/dɪˈkeɪ/"
   },
   "audio": {
     "uk": null,
@@ -18,9 +18,9 @@
       "pronunciationId": "w:decay#p-main",
       "ipa": {
         "uk": "/dɪˈkeɪ/",
-        "us": "/diːˈkeɪ/"
+        "us": "/dɪˈkeɪ/"
       },
-      "ipaSource": "离线词典",
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
       "audio": {
         "uk": null,
         "us": null
@@ -101,6 +101,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-27"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

@@ -8,8 +8,8 @@
     "up-front"
   ],
   "ipa": {
-    "uk": "/ʌpˈfrʌnt/",
-    "us": "/ʌpˈfrʌnt/"
+    "uk": "/ˌʌpˈfrʌnt/",
+    "us": "/ˌʌpˈfrʌnt/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:upfront#p-main",
       "ipa": {
-        "uk": "/ʌpˈfrʌnt/",
-        "us": "/ʌpˈfrʌnt/"
+        "uk": "/ˌʌpˈfrʌnt/",
+        "us": "/ˌʌpˈfrʌnt/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -67,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

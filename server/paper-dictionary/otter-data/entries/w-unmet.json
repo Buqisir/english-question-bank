@@ -6,8 +6,8 @@
   "indexTier": "derived",
   "variants": [],
   "ipa": {
-    "uk": "/ʌnˈmet/",
-    "us": "/ʌnˈmet/"
+    "uk": "/ˌʌnˈmet/",
+    "us": "/ˌʌnˈmet/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:unmet#p-main",
       "ipa": {
-        "uk": "/ʌnˈmet/",
-        "us": "/ʌnˈmet/"
+        "uk": "/ˌʌnˈmet/",
+        "us": "/ˌʌnˈmet/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -55,6 +55,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

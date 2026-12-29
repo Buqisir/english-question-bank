@@ -8,6 +8,12 @@ const ONE = `(?:${NUCLEUS}|[${V}]ː?)`
 const UNSTRESSED = `(?<![ˈˌ][^${V}ˈˌ ]*)`
 const re = (source, flags = 'gu') => new RegExp(source, flags)
 const LONG_I_U = re(`([ˈˌ][^ˈˌ ${V}]*)([iu])(?![ː${V}])`)
+// 辅音后面直接跟 l、m、n，再后面又是辅音或词尾：那个 l/m/n 自己成音节，要写出 ə（/ˈsɜːtnti/、/ˈpeɪvmnt/、/ˈfemɪnɪzm/）。
+const SYLLABIC = re(`(?<=[^${V}ː ˈˌlr])([lmn])(?=[^${V}jː]|$)`)
+// 构词前缀自己带次重音（/ˌriːˈbɪld/、/ˌʌnˈpeɪd/、/ˌɒfˈlaɪn/）；这几个词的开头已经不是拆得开的前缀。
+const PREFIX = /^(ʌn|riː|mɪs|nɒn|nɑːn|diː|priː|aʊt|ʌp|daʊn|ɒf|ɔːf|ɒn|ɑːn|mɪd)(?=ˈ)/u
+const PREFIX_SPELLING = /^(?:un|re|mis|non|de|pre|out|up|down|off|on|mid)/u
+const NOT_PREFIX = new Set(['reactive', 'reactor', 'regain', 'regression', 'reunion', 'decay', 'precaution', 'outstanding', 'upset'])
 const vowels = text => (text.match(re(ONE)) ?? []).length
 
 const symbols = text => text.trim().replace(/ {2,}/gu, ' ')
@@ -33,11 +39,15 @@ export function houseIpa(ipa, accent, word = '') {
     .replace(/((?:ʃ|s|dʒ|z|t|d)ən)l(?=$| )/gu, '$1əl')
   // 非重读的长 iː、ɪə、ʊə、jʊl。
   out = out.replace(/([mt]ʌltɪ|[mt]ʌlt|sent)iː(?=ˈ|$)/gu, '$1i').replace(/lli/gu, 'li').replace(re(`${UNSTRESSED}iːə`), 'iə')
+  out = out.replace(SYLLABIC, 'ə$1')
+  if (PREFIX_SPELLING.test(spelling) && !NOT_PREFIX.has(spelling)) out = out.replace(PREFIX, 'ˌ$1')
+  if (/ically$/u.test(spelling)) out = out.replace(/kəli$/u, 'kli')
+  if (/y$/u.test(spelling)) out = out.replace(re(`(ˈ.*[${V}ː][^${V}ː]+)iː$`, 'u'), '$1i')
   if (/it(?:y|ies)$/u.test(spelling) && !/(?:^|[^a-z])(?:city|pity)$/u.test(spelling)) out = out.replace(re(`([ˈˌ][^ˈˌ]*${ONE}[^ˈˌ${V}]*)ɪt(iz?)$`, 'u'), '$1ət$2')
   if (/ness(?:es)?$/u.test(spelling)) out = out.replace(/nɪs(?=$|ɪz)/u, 'nəs')
   if (/[bcdfgklmnprstuv]ate$/u.test(spelling)) out = out.replace(/(?<![eaɔ])ɪt$/u, 'ət')
   // 单音节词本来就没标重音（/bɪəd/），那个 ɪə 是重读的，不动。
-  if (/[ˈˌ]/u.test(out)) out = out.replace(re(`${UNSTRESSED}(?<![aɔe])ɪə(?=[lnstdmkz])`), 'iə').replace(re(`${UNSTRESSED}(?<![aoə])ʊə(?=[lnstdmkz])`), 'uə')
+  if (/[ˈˌ]/u.test(out)) out = out.replace(re(`${UNSTRESSED}(?<![aɔe])ɪə(?=[^${V}r ˈˌ])`), 'iə').replace(re(`${UNSTRESSED}(?<![aoə])ʊə(?=[^${V}r ˈˌ])`), 'uə')
     .replace(re(`${UNSTRESSED}jʊl(?=[${V}])`), 'jəl')
   if (accent === 'us') out = out.replace(/(?<![aɔe])ɪər/gu, 'ɪr').replace(/eər/gu, 'er').replace(/(?<![ao])ʊər/gu, 'ʊr')
   if (!out.includes(' ') && vowels(out) === 1) out = out.replace(/[ˈˌ]/gu, '')

@@ -29,8 +29,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ʌnˈfeɪlɪŋli/",
-    "us": "/ʌnˈfeɪlɪŋli/"
+    "uk": "/ˌʌnˈfeɪlɪŋli/",
+    "us": "/ˌʌnˈfeɪlɪŋli/"
   },
   "audio": {
     "uk": null,
@@ -40,8 +40,8 @@
     {
       "pronunciationId": "w:unfailingly#p-main",
       "ipa": {
-        "uk": "/ʌnˈfeɪlɪŋli/",
-        "us": "/ʌnˈfeɪlɪŋli/"
+        "uk": "/ˌʌnˈfeɪlɪŋli/",
+        "us": "/ˌʌnˈfeɪlɪŋli/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -78,6 +78,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

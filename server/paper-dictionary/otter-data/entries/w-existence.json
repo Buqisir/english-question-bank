@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/eɡˈzɪstəns/",
-    "us": "/eɡˈzɪstəns/"
+    "uk": "/ɪɡˈzɪstəns/",
+    "us": "/ɪɡˈzɪstəns/"
   },
   "audio": {
     "uk": null,
@@ -32,10 +32,10 @@
     {
       "pronunciationId": "w:existence#p-main",
       "ipa": {
-        "uk": "/eɡˈzɪstəns/",
-        "us": "/eɡˈzɪstəns/"
+        "uk": "/ɪɡˈzɪstəns/",
+        "us": "/ɪɡˈzɪstəns/"
       },
-      "ipaSource": "离线词典",
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
       "audio": {
         "uk": null,
         "us": null
@@ -154,6 +154,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 4,
-  "updatedAt": "2026-12-28"
+  "version": 5,
+  "updatedAt": "2026-12-29"
 }

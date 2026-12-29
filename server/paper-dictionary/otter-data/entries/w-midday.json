@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/mɪdˈdeɪ/",
-    "us": "/mɪdˈdeɪ/"
+    "uk": "/ˌmɪdˈdeɪ/",
+    "us": "/ˌmɪdˈdeɪ/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:midday#p-main",
       "ipa": {
-        "uk": "/mɪdˈdeɪ/",
-        "us": "/mɪdˈdeɪ/"
+        "uk": "/ˌmɪdˈdeɪ/",
+        "us": "/ˌmɪdˈdeɪ/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -111,6 +111,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

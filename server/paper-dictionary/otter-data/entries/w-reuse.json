@@ -23,8 +23,8 @@
     "re-use"
   ],
   "ipa": {
-    "uk": "/riːˈjuːz/",
-    "us": "/riːˈjuːz/"
+    "uk": "/ˌriːˈjuːz/",
+    "us": "/ˌriːˈjuːz/"
   },
   "audio": {
     "uk": null,
@@ -34,8 +34,8 @@
     {
       "pronunciationId": "w:reuse#p-main",
       "ipa": {
-        "uk": "/riːˈjuːz/",
-        "us": "/riːˈjuːz/"
+        "uk": "/ˌriːˈjuːz/",
+        "us": "/ˌriːˈjuːz/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -47,8 +47,8 @@
     {
       "pronunciationId": "w:reuse#p-noun",
       "ipa": {
-        "uk": "/riːˈjuːs/",
-        "us": "/riːˈjuːs/"
+        "uk": "/ˌriːˈjuːs/",
+        "us": "/ˌriːˈjuːs/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -214,6 +214,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 5,
-  "updatedAt": "2026-12-28"
+  "version": 6,
+  "updatedAt": "2026-12-29"
 }

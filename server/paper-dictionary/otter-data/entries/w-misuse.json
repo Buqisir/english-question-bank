@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/mɪsˈjuːs/",
-    "us": "/mɪsˈjuːs/"
+    "uk": "/ˌmɪsˈjuːs/",
+    "us": "/ˌmɪsˈjuːs/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:misuse#p-main",
       "ipa": {
-        "uk": "/mɪsˈjuːs/",
-        "us": "/mɪsˈjuːs/"
+        "uk": "/ˌmɪsˈjuːs/",
+        "us": "/ˌmɪsˈjuːs/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -103,6 +103,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

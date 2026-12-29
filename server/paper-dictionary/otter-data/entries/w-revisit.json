@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/riːˈvɪzɪt/",
-    "us": "/riːˈvɪzɪt/"
+    "uk": "/ˌriːˈvɪzɪt/",
+    "us": "/ˌriːˈvɪzɪt/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:revisit#p-main",
       "ipa": {
-        "uk": "/riːˈvɪzɪt/",
-        "us": "/riːˈvɪzɪt/"
+        "uk": "/ˌriːˈvɪzɪt/",
+        "us": "/ˌriːˈvɪzɪt/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -124,6 +124,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

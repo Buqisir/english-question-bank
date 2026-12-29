@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ʌnˈjuːʒuəli/",
-    "us": "/ʌnˈjuːʒuəli/"
+    "uk": "/ˌʌnˈjuːʒuəli/",
+    "us": "/ˌʌnˈjuːʒuəli/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:unusually#p-main",
       "ipa": {
-        "uk": "/ʌnˈjuːʒuəli/",
-        "us": "/ʌnˈjuːʒuəli/"
+        "uk": "/ˌʌnˈjuːʒuəli/",
+        "us": "/ˌʌnˈjuːʒuəli/"
       },
       "ipaSource": "词根读音拼合（《牛津高阶》记音）",
       "audio": {
@@ -104,6 +104,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

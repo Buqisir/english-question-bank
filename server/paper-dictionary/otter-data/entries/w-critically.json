@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈkrɪtɪkəli/",
-    "us": "/ˈkrɪtɪkəli/"
+    "uk": "/ˈkrɪtɪkli/",
+    "us": "/ˈkrɪtɪkli/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:critically#p-main",
       "ipa": {
-        "uk": "/ˈkrɪtɪkəli/",
-        "us": "/ˈkrɪtɪkəli/"
+        "uk": "/ˈkrɪtɪkli/",
+        "us": "/ˈkrɪtɪkli/"
       },
       "ipaSource": "词根读音拼合（《牛津高阶》记音）",
       "audio": {
@@ -204,6 +204,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 4,
-  "updatedAt": "2026-12-28"
+  "version": 5,
+  "updatedAt": "2026-12-29"
 }

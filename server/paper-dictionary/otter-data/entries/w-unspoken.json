@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/ʌnˈspəʊkən/",
-    "us": "/ʌnˈspoʊkən/"
+    "uk": "/ˌʌnˈspəʊkən/",
+    "us": "/ˌʌnˈspoʊkən/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:unspoken#p-main",
       "ipa": {
-        "uk": "/ʌnˈspəʊkən/",
-        "us": "/ʌnˈspoʊkən/"
+        "uk": "/ˌʌnˈspəʊkən/",
+        "us": "/ˌʌnˈspoʊkən/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -139,6 +139,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

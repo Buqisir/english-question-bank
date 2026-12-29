@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/diːˈlɪst/",
-    "us": "/diːˈlɪst/"
+    "uk": "/ˌdiːˈlɪst/",
+    "us": "/ˌdiːˈlɪst/"
   },
   "audio": {
     "uk": null,
@@ -32,8 +32,8 @@
     {
       "pronunciationId": "w:delist#p-main",
       "ipa": {
-        "uk": "/diːˈlɪst/",
-        "us": "/diːˈlɪst/"
+        "uk": "/ˌdiːˈlɪst/",
+        "us": "/ˌdiːˈlɪst/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -92,6 +92,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-19"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

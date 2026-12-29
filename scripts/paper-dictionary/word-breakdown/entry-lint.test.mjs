@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { ipaProblems, isCausativePair, isSameGlossPair, lintPromotedEntry, otherGlossEntries, participleSenseProblems, phraseVariantProblems, senseLedgerProblems, sensePairProblems, sensitiveSenseProblems, spacedSpellingProblems, spellingVariantPairs, verbFormProblems, phraseTwinProblems, phraseTwins } from './entry-lint.mjs'
+import { ipaDerivedProblems, ipaProblems, isCausativePair, isSameGlossPair, lintPromotedEntry, otherGlossEntries, participleSenseProblems, phraseVariantProblems, senseLedgerProblems, sensePairProblems, sensitiveSenseProblems, spacedSpellingProblems, spellingVariantPairs, verbFormProblems, phraseTwinProblems, phraseTwins } from './entry-lint.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 const dataDir = path.join(root, 'server/paper-dictionary/otter-data')
@@ -205,7 +205,8 @@ test('word pronunciations are complete, in the one house notation, and agree bet
   assert.deepEqual(ipaProblems({ headword: 'follow-up', kind: 'word', pronunciations: [] }).map(problem => problem.rule), ['ipaMissing'])
   assert.deepEqual(found('table', '/ˈteɪbəl/', null), ['ipaMissing'])
   for (const [word, uk, us] of [['ago', '/əˈɡəʊ/', '/əˈɡəʊ/'], ['nation', '/ˈneɪʃn/', '/ˈneɪʃn/'], ['mindset', '/ˈmaɪndˌset/', '/ˈmaɪndset/'], ['mere', '/ˈmɪə/', '/mɪr/'], ['blackbird', '/ˈblakbəːd/', '/ˈblækbɜːrd/'],
-    ['ability', '/əˈbɪlɪti/', '/əˈbɪləti/']]) assert.ok(found(word, uk, us).includes('ipaNotation'), word)
+    ['ability', '/əˈbɪlɪti/', '/əˈbɪləti/'], ['pavement', '/ˈpeɪvmnt/', '/ˈpeɪvmnt/'], ['familiarity', '/fəˌmɪliˈærətiː/', '/fəˌmɪliˈerətiː/'], ['reopen', '/riːˈəʊpən/', '/riːˈoʊpən/'],
+    ['typically', '/ˈtɪpɪkəli/', '/ˈtɪpɪkəli/']]) assert.ok(found(word, uk, us).includes('ipaNotation'), word)
   // (r)、多余的主重音、没标重音。
   assert.ok(found('border', '/ˈbɔːdə(r)/', '/ˈbɔːrdər/').includes('ipaJunk'))
   assert.ok(found('nationwide', '/ˈneɪʃənˈwaɪd/', '/ˌneɪʃənˈwaɪd/').includes('ipaStress'))
@@ -216,10 +217,19 @@ test('word pronunciations are complete, in the one house notation, and agree bet
   assert.deepEqual(found('donate', '/dəʊˈneɪt/', '/ˈdoʊneɪt/', { donate: '重音不同' }), [])
   assert.deepEqual(found('flexibility', '/ˌfleksəˈbɪləti/', '/ˌfleksəˈbɪləti/'), [])
 
-  const { words: differences } = JSON.parse(readFileSync(path.join(root, 'scripts/paper-dictionary/word-breakdown/ipa-accent-differences.json'), 'utf8'))
+  // 美音 ɜː 后面要有 r；拼音词除外。
+  assert.ok(found('preservative', '/prɪˈzɜːvətɪv/', '/prɪˈzɜːvətɪv/').includes('usRhotic'))
+  // 派生词和词根对不上：surprisingly 丢了 r；弱读元音写法不同不算。
+  const pair = (...items) => ipaDerivedProblems(items.map(([word, uk, us]) => ({ ...entry(word, uk, us), headword: word, kind: 'word' })), { 'capable/cap': '碰巧' }).length
+  assert.equal(pair(['surprising', '/səˈpraɪzɪŋ/', '/sərˈpraɪzɪŋ/'], ['surprisingly', '/səˈpraɪzɪŋli/', '/səˈpraɪzɪŋli/']), 1)
+  assert.equal(pair(['definite', '/ˈdefɪnɪt/', '/ˈdefɪnɪt/'], ['definitely', '/ˈdefɪnətli/', '/ˈdefɪnətli/']), 0)
+  assert.equal(pair(['cap', '/kæp/', '/kæp/'], ['capable', '/ˈkeɪpəbəl/', '/ˈkeɪpəbəl/']), 0)
+
+  const { words: differences, derived } = JSON.parse(readFileSync(path.join(root, 'scripts/paper-dictionary/word-breakdown/ipa-accent-differences.json'), 'utf8'))
   const all = readdirSync(entriesDir).filter(file => file.startsWith('w-')).map(file => JSON.parse(readFileSync(path.join(entriesDir, file), 'utf8')))
   const bad = all.flatMap(item => ipaProblems(item, differences).map(problem => `${item.headword} ${problem.rule} ${problem.detail}`))
   assert.deepEqual(bad, [], '音标：跑 apply-entry-fixes.mjs 统一写法；念法错的补 promotion-ipa-overrides.json')
+  assert.deepEqual(ipaDerivedProblems(all, derived), [], '派生词和词根念法对不上：错的补 promotion-ipa-overrides.json，本来就不同的登记 ipa-accent-differences.json 的 derived')
   const headwords = new Set(all.map(item => item.headword))
   assert.deepEqual(Object.keys(differences).filter(word => !headwords.has(word)), [])
 })

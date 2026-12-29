@@ -74,9 +74,29 @@
   "theoretical": "/ˌθɪəˈretɪkəl/ /ˌθiːəˈretɪkəl/",
   "toward": "/təˈwɔːd/ /tɔːrd/",
   "translator": "/trænzˈleɪtə/ /ˈtrænzleɪtər/",
-  "unnecessarily": "/ʌnˈnesəsərəli/ /ˌʌnˌnesəˈserəli/",
   "upload": "/ˌʌpˈləʊd/ /ˈʌploʊd/",
   "vibrate": "/vaɪˈbreɪt/ /ˈvaɪbreɪt/",
+  "voluntarily": "/ˈvɒləntrəli/ /ˌvɑːlənˈterəli/",
   "weekend": "/ˌwiːkˈend/ /ˈwiːkend/"
+ },
+ "derivedNote": "-ly、-ness、-able、un- 的词和它拆出来的词根念法本来就不同的（entry-lint 的 ipaDerived 只放行这些），值是理由。",
+ "derived": {
+  "admirable/admire": "重音移到第一个音节",
+  "apply/app": "只是拼写碰巧，不是词根",
+  "apply/apple": "只是拼写碰巧，不是词根",
+  "breathable/breath": "词根是 breathe",
+  "capable/cap": "只是拼写碰巧，不是词根",
+  "comparable/compare": "重音移到第一个音节",
+  "early/ear": "只是拼写碰巧，不是词根",
+  "necessarily/necessary": "重音后移，元音跟着变",
+  "notable/not": "只是拼写碰巧，不是词根",
+  "only/on": "只是拼写碰巧，不是词根",
+  "primarily/primary": "重音后移，元音跟着变",
+  "probable/probe": "只是拼写碰巧，不是词根",
+  "suitable/suite": "只是拼写碰巧，不是词根",
+  "union/ion": "只是拼写碰巧，不是词根",
+  "unnecessarily/unnecessary": "同 necessarily",
+  "usable/us": "只是拼写碰巧，不是词根",
+  "valuable/value": "词尾 uː 弱读成 u"
  }
 }

@@ -3,11 +3,13 @@
 // 每条规则对应一类出过的错：
 //   ipaJunk      ECDICT 记音的乱码：(?@)、(r)、(ː)、ɒː、əj、auː、ːː（cross-country、notably、newborn）
 //   ipaTruncated 记音只剩前半截（mispronunciation /ˈmɪsprə/、filmmaker /ˈfɪlm/）
-//   usRhotic     美音该卷舌没卷：拼写里元音后的 r（不接元音字母）比美音记音里的 r 多（overcharge、time-honored）
+//   usRhotic     美音该卷舌没卷：拼写里元音后的 r（不接元音字母）比美音记音里的 r 多（overcharge、time-honored），或 ɜː 后面没有 r（preservative）
 //   ipaMissing   单词词条没有音标，或只有一边（decision-making、follow-up 等 79 个曾经空着）。对全部单词词条查，下面几条也是
 //   ipaNotation  不是全词典统一的写法（英音写了 (r)、美音用 əʊ、/ˈneɪʃn/、主重音后又标次重音）：过一遍 ipaNotation.mjs 会变就算
 //   ipaStress    多音节没标主重音，或标了两个（nationwide）
 //   ipaAccents   英音和美音的辅音对不上，或主重音不在同一个音节（一边记错时就会这样）。真有英美差别的登记 ipa-accent-differences.json
+//   ipaDerived   -ly、-ness、-able、un- 的词和词根念法对不上（surprisingly 美音丢了 surprise 的 r）。非重读的 ə、ɪ、i 和重音位置不比；
+//                本来就不一样的（admire/admirable）和拼写碰巧的（cap/capable）登记 ipa-accent-differences.json 的 derived
 //   oddDegree    -ed/-less/-ful/-ing 形容词带 -er/-est（beloveder、cheerfuller、worthlesser）
 //   spellingPair 同一个词两种写法各有词条：英美拼写、连字符、重音符号（cafe/café）要并成一个（colourful/colorful、non-stop/nonstop），
 //                一个带空格的短语、一个单词（cell phone/cellphone）留两条、互相指。对全部词条查
@@ -30,8 +32,10 @@ import { houseIpa } from '../../../shared/paper-dictionary/ipaNotation.mjs'
 
 const JUNK = /[()?@;\\]|ːː|əj|ɒː|auː/u
 const EXCEPTIONS = {
-  // 美音本来就不念那个 r（comfortable），或 r 是缩写里的（Mrs）。
-  usRhotic: new Set(['comfortable', 'Mrs']),
+  // r 是缩写里的，本来就不念。
+  usRhotic: new Set(['Mrs']),
+  // 拼音词，美音也没有 r。
+  usNurse: new Set(['siheyuan']),
   ipaTruncated: new Set(['thought', 'through']),
 }
 
@@ -99,11 +103,30 @@ export function ipaProblems(entry, differences = {}) {
       if (marks > 1 || !marks && (ipa.match(NUCLEI) ?? []).length > 1) problems.push({ rule: 'ipaStress', detail: `${side} ${ipa}` })
     }
     const { uk, us } = p.ipa ?? {}
+    if (us && /ɜː(?!r)/u.test(us) && !EXCEPTIONS.usNurse.has(entry.headword)) problems.push({ rule: 'usRhotic', detail: us })
     if (uk && us && !differences[entry.headword] && (consonants(uk) !== consonants(us) || stressAt(uk) !== stressAt(us))) problems.push({ rule: 'ipaAccents', detail: `${uk} ${us}` })
   }
   const main = entry.pronunciations[0].ipa
   if (entry.ipa && (entry.ipa.uk !== main.uk || entry.ipa.us !== main.us)) problems.push({ rule: 'ipaMain', detail: '词条顶上的音标和第一个读音不一样' })
   return problems
+}
+
+// 只比辅音和念得清楚的元音；英音词根末尾的 r 不写，派生后也不写。
+const skeleton = ipa => ipa.replace(/iː/gu, 'i').replace(/(?<![aeɔ])[ɪi](?!ə)|(?<![ɪeʊaoɔ])ə(?!ʊ)|[ˈˌ/ ]/gu, '')
+const rootsOf = word => [
+  ...word.endsWith('ly') ? [word.slice(0, -2), word.slice(0, -1), `${word.slice(0, -2)}le`, word.slice(0, -2).replace(/i$/u, 'y')] : [],
+  ...word.endsWith('ness') ? [word.slice(0, -4), word.slice(0, -4).replace(/i$/u, 'y')] : [],
+  ...word.endsWith('able') ? [word.slice(0, -4), `${word.slice(0, -4)}e`] : [],
+  ...word.startsWith('un') ? [word.slice(2)] : [],
+]
+/** 派生词和词根的音标对不上的。roots：登记过的「派生词/词根」。 */
+export function ipaDerivedProblems(entries, roots = {}) {
+  const words = new Map(entries.filter(entry => entry.kind !== 'phrase' && entry.pronunciations?.length).map(entry => [entry.headword, entry]))
+  return [...words.values()].flatMap(entry => [...new Set(rootsOf(entry.headword))].filter(root => root !== entry.headword && words.has(root) && !roots[`${entry.headword}/${root}`]).flatMap(root =>
+    ['uk', 'us'].filter(side => entry.pronunciations.every(p => words.get(root).pronunciations.every(r => {
+      const base = skeleton(r.ipa[side] ?? '')
+      return !skeleton(p.ipa[side] ?? '').includes(/(?:ly|able|bly)$/u.test(entry.headword) ? base.replace(/l$/u, '') : base)
+    }))).map(side => `${entry.headword}/${root} ${side} ${entry.pronunciations[0].ipa[side]} ← ${words.get(root).pronunciations[0].ipa[side]}`)))
 }
 
 /** 形容词义的例句全是分词写法（addicted、celebrated），却没标 form：页面会拿原形当词头，学生以为 addict 也能这么用。 */

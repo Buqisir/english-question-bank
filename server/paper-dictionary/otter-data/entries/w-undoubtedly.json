@@ -29,8 +29,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ʌnˈdaʊtɪdli/",
-    "us": "/ʌnˈdaʊtɪdli/"
+    "uk": "/ˌʌnˈdaʊtɪdli/",
+    "us": "/ˌʌnˈdaʊtɪdli/"
   },
   "audio": {
     "uk": null,
@@ -40,8 +40,8 @@
     {
       "pronunciationId": "w:undoubtedly#p-main",
       "ipa": {
-        "uk": "/ʌnˈdaʊtɪdli/",
-        "us": "/ʌnˈdaʊtɪdli/"
+        "uk": "/ˌʌnˈdaʊtɪdli/",
+        "us": "/ˌʌnˈdaʊtɪdli/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -112,6 +112,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

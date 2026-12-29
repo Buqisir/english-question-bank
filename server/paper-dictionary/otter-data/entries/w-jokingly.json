@@ -25,7 +25,7 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈdʒəʊkɪŋliː/",
+    "uk": "/ˈdʒəʊkɪŋli/",
     "us": "/ˈdʒoʊkɪŋli/"
   },
   "audio": {
@@ -36,7 +36,7 @@
     {
       "pronunciationId": "w:jokingly#p-main",
       "ipa": {
-        "uk": "/ˈdʒəʊkɪŋliː/",
+        "uk": "/ˈdʒəʊkɪŋli/",
         "us": "/ˈdʒoʊkɪŋli/"
       },
       "ipaSource": "离线词典",
@@ -71,6 +71,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-22"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

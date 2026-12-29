@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/ʌnˈmænd/",
-    "us": "/ʌnˈmænd/"
+    "uk": "/ˌʌnˈmænd/",
+    "us": "/ˌʌnˈmænd/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:unmanned#p-main",
       "ipa": {
-        "uk": "/ʌnˈmænd/",
-        "us": "/ʌnˈmænd/"
+        "uk": "/ˌʌnˈmænd/",
+        "us": "/ˌʌnˈmænd/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -52,6 +52,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

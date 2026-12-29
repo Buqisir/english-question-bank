@@ -8,8 +8,8 @@
     "off-line"
   ],
   "ipa": {
-    "uk": "/ɒfˈlaɪn/",
-    "us": "/ɔːfˈlaɪn/"
+    "uk": "/ˌɒfˈlaɪn/",
+    "us": "/ˌɔːfˈlaɪn/"
   },
   "audio": {
     "uk": null,
@@ -19,8 +19,8 @@
     {
       "pronunciationId": "w:offline#p-main",
       "ipa": {
-        "uk": "/ɒfˈlaɪn/",
-        "us": "/ɔːfˈlaɪn/"
+        "uk": "/ˌɒfˈlaɪn/",
+        "us": "/ˌɔːfˈlaɪn/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -104,6 +104,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-28"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

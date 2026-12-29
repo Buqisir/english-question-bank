@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/dʒiəˈɡræfɪkəl/",
-    "us": "/dʒiəˈɡræfɪkəl/"
+    "uk": "/ˌdʒiːəˈɡræfɪkəl/",
+    "us": "/ˌdʒiːəˈɡræfɪkəl/"
   },
   "audio": {
     "uk": null,
@@ -17,10 +17,10 @@
     {
       "pronunciationId": "w:geographical#p-main",
       "ipa": {
-        "uk": "/dʒiəˈɡræfɪkəl/",
-        "us": "/dʒiəˈɡræfɪkəl/"
+        "uk": "/ˌdʒiːəˈɡræfɪkəl/",
+        "us": "/ˌdʒiːəˈɡræfɪkəl/"
       },
-      "ipaSource": "离线词典",
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
       "audio": {
         "uk": null,
         "us": null

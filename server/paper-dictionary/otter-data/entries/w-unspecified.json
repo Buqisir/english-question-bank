@@ -6,8 +6,8 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/ʌnˈspesɪfaɪd/",
-    "us": "/ʌnˈspesɪfaɪd/"
+    "uk": "/ˌʌnˈspesɪfaɪd/",
+    "us": "/ˌʌnˈspesɪfaɪd/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:unspecified#p-main",
       "ipa": {
-        "uk": "/ʌnˈspesɪfaɪd/",
-        "us": "/ʌnˈspesɪfaɪd/"
+        "uk": "/ˌʌnˈspesɪfaɪd/",
+        "us": "/ˌʌnˈspesɪfaɪd/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -52,6 +52,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

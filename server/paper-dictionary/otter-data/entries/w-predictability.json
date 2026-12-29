@@ -25,8 +25,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/prəˌdɪktəˈbɪləti/",
-    "us": "/prəˌdɪktəˈbɪləti/"
+    "uk": "/prɪˌdɪktəˈbɪləti/",
+    "us": "/prɪˌdɪktəˈbɪləti/"
   },
   "audio": {
     "uk": null,
@@ -36,10 +36,10 @@
     {
       "pronunciationId": "w:predictability#p-main",
       "ipa": {
-        "uk": "/prəˌdɪktəˈbɪləti/",
-        "us": "/prəˌdɪktəˈbɪləti/"
+        "uk": "/prɪˌdɪktəˈbɪləti/",
+        "us": "/prɪˌdɪktəˈbɪləti/"
       },
-      "ipaSource": "离线词典",
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
       "audio": {
         "uk": null,
         "us": null

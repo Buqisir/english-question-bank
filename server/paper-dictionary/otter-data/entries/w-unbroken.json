@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/ʌnˈbrəʊkn/",
-    "us": "/ʌnˈbroʊkn/"
+    "uk": "/ˌʌnˈbrəʊkən/",
+    "us": "/ˌʌnˈbroʊkən/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:unbroken#p-main",
       "ipa": {
-        "uk": "/ʌnˈbrəʊkn/",
-        "us": "/ʌnˈbroʊkn/"
+        "uk": "/ˌʌnˈbrəʊkən/",
+        "us": "/ˌʌnˈbroʊkən/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -52,6 +52,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

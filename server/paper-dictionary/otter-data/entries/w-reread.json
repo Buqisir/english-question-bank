@@ -23,8 +23,8 @@
     "re-read"
   ],
   "ipa": {
-    "uk": "/riːˈriːd/",
-    "us": "/riːˈriːd/"
+    "uk": "/ˌriːˈriːd/",
+    "us": "/ˌriːˈriːd/"
   },
   "audio": {
     "uk": null,
@@ -34,8 +34,8 @@
     {
       "pronunciationId": "w:reread#p-main",
       "ipa": {
-        "uk": "/riːˈriːd/",
-        "us": "/riːˈriːd/"
+        "uk": "/ˌriːˈriːd/",
+        "us": "/ˌriːˈriːd/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -149,6 +149,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-28"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

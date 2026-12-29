@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/rɪˈbaʊnd/",
-    "us": "/rɪˈbaʊnd/"
+    "uk": "/ˈriːbaʊnd/",
+    "us": "/ˈriːbaʊnd/"
   },
   "audio": {
     "uk": null,
@@ -32,6 +32,19 @@
     {
       "pronunciationId": "w:rebound#p-main",
       "ipa": {
+        "uk": "/ˈriːbaʊnd/",
+        "us": "/ˈriːbaʊnd/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词"
+    },
+    {
+      "pronunciationId": "w:rebound#p-verb",
+      "ipa": {
         "uk": "/rɪˈbaʊnd/",
         "us": "/rɪˈbaʊnd/"
       },
@@ -39,7 +52,8 @@
       "audio": {
         "uk": null,
         "us": null
-      }
+      },
+      "label": "动词"
     }
   ],
   "forms": [
@@ -92,7 +106,7 @@
       "senseId": "w:rebound#s2",
       "pos": "v.",
       "glossZh": "反弹；回升",
-      "pronunciationId": "w:rebound#p-main",
+      "pronunciationId": "w:rebound#p-verb",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,

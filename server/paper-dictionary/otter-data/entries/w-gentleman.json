@@ -11,8 +11,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈdʒentlmən/",
-    "us": "/ˈdʒentlmən/"
+    "uk": "/ˈdʒentəlmən/",
+    "us": "/ˈdʒentəlmən/"
   },
   "audio": {
     "uk": null,
@@ -22,8 +22,8 @@
     {
       "pronunciationId": "w:gentleman#p-main",
       "ipa": {
-        "uk": "/ˈdʒentlmən/",
-        "us": "/ˈdʒentlmən/"
+        "uk": "/ˈdʒentəlmən/",
+        "us": "/ˈdʒentəlmən/"
       },
       "audio": {
         "uk": null,
@@ -161,6 +161,6 @@
       "reason": "历史身份称谓"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

@@ -6,8 +6,8 @@
   "indexTier": "opaque",
   "variants": [],
   "ipa": {
-    "uk": "/ʌnˈsiːn/",
-    "us": "/ʌnˈsiːn/"
+    "uk": "/ˌʌnˈsiːn/",
+    "us": "/ˌʌnˈsiːn/"
   },
   "audio": {
     "uk": null,
@@ -17,8 +17,8 @@
     {
       "pronunciationId": "w:unseen#p-main",
       "ipa": {
-        "uk": "/ʌnˈsiːn/",
-        "us": "/ʌnˈsiːn/"
+        "uk": "/ˌʌnˈsiːn/",
+        "us": "/ˌʌnˈsiːn/"
       },
       "ipaSource": "离线词典",
       "audio": {
@@ -102,6 +102,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }
