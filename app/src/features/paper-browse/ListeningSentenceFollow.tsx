@@ -8,10 +8,15 @@ import { paperSurfaceTokens } from '../../../../shared/papersurface/tokens.mjs'
 import { clipMovedEvent, clipPlayer } from './clipPlayer'
 import { ListeningTransport, listeningPlayerSeekEvent } from './ListeningSegmentPlayer'
 import { useSentencePlayback } from './sentencePlayback'
-import { TranscriptLongSentenceMark, TranscriptLongSentenceTail, type TranscriptLongSentences } from './long-sentences/TranscriptLongSentence.tsx'
+import { TranscriptLongSentence, type TranscriptLongSentences } from './long-sentences/TranscriptLongSentence.tsx'
 import { ConnectedSpeechExplanation, ConnectedSpeechLegend, MarkedSentence, TranscriptMarksInfo } from '../../shared-ui/ConnectedSpeechMarks'
 import { describeMarks, marksAtWord, useConnectedSpeechLayer,
   type ConnectedSpeechMark, type ConnectedSpeechMarks, type TranscriptMarkHit } from '../../shared-ui/connectedSpeechMarkRules'
+
+/** 整句的字，带答题依据的标色。 */
+function plainText(text: string, runs: QuestionMarkSegment[] | undefined) {
+  return runs?.some((run) => run.clue) ? runs.map((run, part) => <QuestionMark key={part} segment={run} />) : text
+}
 
 function sentenceStart(sentence: ListeningSentence, repeating: boolean) {
   return (repeating ? sentence.passes[1] ?? sentence.passes[0] : sentence.passes[0]).start
@@ -463,16 +468,15 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
                   <MarkedSentence text={sentence.en} runs={marks?.[index]} connected={connected?.[sentence.id]} cues={cues}
                     active={markHit?.sentenceId === sentence.id ? markHit : null} />
                 </span>
-              </span> : <button className="listening-follow-sentence" type="button" lang="en" disabled={!audio}
+              </span> : long && longSentences ? <TranscriptLongSentence key={long.id} sentence={long} text={sentence.en} zh={sentence.zh}
+                fontFamily={paperSurfaceTokens.paperFontStack} disabled={!audio} onPlay={() => playSentence(index)}
+                long={{ ...longSentences, onToggle: input => { setFollow(false); longSentences.onToggle(input) } }}>
+                {plainText(sentence.en, marks?.[index])}
+              </TranscriptLongSentence> : <button className="listening-follow-sentence" type="button" lang="en" disabled={!audio}
                 aria-description={sentence.zh} style={{ fontFamily: paperSurfaceTokens.paperFontStack }}
                 onClick={() => playSentence(index)}>
-                {marks?.[index]?.some((run) => run.clue)
-                  ? marks[index].map((run, part) => <QuestionMark key={part} segment={run} />)
-                  : sentence.en}
-                {long && <TranscriptLongSentenceTail />}
+                {plainText(sentence.en, marks?.[index])}
               </button>}
-              {long && longSentences && <TranscriptLongSentenceMark key={long.id} sentence={long} long={{
-                ...longSentences, onToggle: input => { setFollow(false); longSentences.onToggle(input) } }} />}
               {precision && <span id={`${describedBy}-${index}`} className="visually-hidden">
                 {[sentence.zh, connected?.[sentence.id]?.length && `本句标记：${describeMarks(sentence.en, connected[sentence.id])}`]
                   .filter(Boolean).join('。')}

@@ -322,38 +322,36 @@ try {
     await settle(spoken)
     check(`${name}: one pen, on the sentence that was written, outside the play button`, await pens.count() === 1
       && await pens.evaluate(el => !el.closest('button') && el.closest('.listening-follow-line').textContent.includes('lost the bag')))
-    const place = () => pens.evaluate(el => {
-      const words = el.closest('.listening-follow-line').querySelector('.listening-follow-sentence')
-      const range = document.createRange()
-      range.setStart(words.firstChild, words.firstChild.length - 1)
-      range.setEnd(words.firstChild, words.firstChild.length)
-      return [el.firstElementChild.getBoundingClientRect(), range.getBoundingClientRect()].map(box => ({ x: box.x, y: box.y, right: box.right, bottom: box.bottom }))
-    })
-    const beside = ([pen, end]) => pen.x >= end.right - 3 && pen.x - end.right < 8 && Math.abs(pen.bottom - end.bottom) < 3
-    check(`${name}: right after the last word, on its line`, beside(await place()), await place())
-    check(`${name}: the pen and the sentence fall back to the same font`, await pens.evaluate(el => el.closest('[lang]').lang === el.closest('.listening-follow-line').querySelector('.listening-follow-sentence').closest('[lang]').lang))
-    // 换行的地方每个宽度都不一样：小笔不能伸出录音稿的框，也不能单独掉到下一行。
-    const strays = await spoken.evaluate(async selector => {
-      const list = document.querySelector('.listening-follow-lines'), out = []
-      for (let width = 260; width <= 420; width += 3) {
-        list.style.width = `${width}px`
-        await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
-        const words = list.querySelector(`${selector}`).closest('.listening-follow-line').querySelector('.listening-follow-sentence').firstChild
+    check(`${name}: the play button reads the sentence out`, await spoken.locator('.long-sentence-play').getAttribute('aria-label') === SPOKEN.replace('The man', 'the man'))
+    // 小笔排在字里，不量位置：换行、字体、字号、投屏放大，改完那一刻就得在最后一个词旁边、不伸出录音稿的框，等下一帧都不算。
+    const strays = await spoken.evaluate(selector => {
+      const list = document.querySelector('.listening-follow-lines'), row = list.querySelector(selector).closest('.listening-follow-line')
+      const words = row.querySelector('.listening-follow-sentence'), text = words.querySelector('[aria-hidden]').firstChild, own = words.style.fontFamily, out = []
+      const look = what => {
         const range = document.createRange()
-        range.setStart(words, words.length - 1)
-        range.setEnd(words, words.length)
-        const end = range.getBoundingClientRect(), pen = list.querySelector(`${selector} > .eqb-icon`).getBoundingClientRect()
-        if (pen.right > list.getBoundingClientRect().left + list.clientWidth || pen.top > end.bottom || pen.left < end.right - 3 || pen.left > end.right + 8) out.push(width)
+        range.setStart(text, text.length - 1)
+        range.setEnd(text, text.length)
+        const end = range.getBoundingClientRect(), pen = row.querySelector(`${selector} > .eqb-icon`).getBoundingClientRect(), em = Number.parseFloat(getComputedStyle(words).fontSize) * (list.currentCSSZoom ?? 1)
+        const box = list.getBoundingClientRect()
+        // 上下按字号算：不同字体的字高不同，框的底边差得多一点。
+        if (pen.left < end.right - .2 * em || pen.left > end.right + .5 * em || Math.abs(pen.bottom - end.bottom) > .3 * em || pen.right > box.left + list.clientWidth * (list.currentCSSZoom ?? 1)) out.push([what, pen.left - end.right, pen.bottom - end.bottom, pen.right - box.left])
       }
-      list.style.width = ''
-      await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
+      look('as it is')
+      for (const family of ['serif', 'sans-serif', 'monospace', 'cursive', 'Liberation Serif', 'DejaVu Serif', 'WenQuanYi Zen Hei']) {
+        words.style.fontFamily = family
+        look(family)
+        for (let width = 260; width <= 420; width += 3) {
+          list.style.width = `${width}px`
+          look(`${family} ${width}`)
+        }
+        list.style.width = ''
+      }
+      words.style.fontFamily = own
+      for (const zoom of [1.1, 1.5]) { list.style.zoom = zoom; look(`zoom ${zoom}`) }
+      list.style.zoom = ''
       return out
     }, PEN)
-    check(`${name}: at any width the pen stays in the box, next to the last word`, strays.length === 0, strays)
-    // 卷面字体到得比小笔晚：字换了宽窄，小笔要跟过去（拿粗体来换，宽窄差得明显）。
-    await spoken.evaluate(async () => { document.fonts.add(await new FontFace('EQB Termes', 'url(/fonts/paper/termes/texgyretermes-bold.otf)').load()) })
-    await settle(spoken)
-    check(`${name}: the paper font arrives late, the pen follows the last word`, beside(await place()), await place())
+    check(`${name}: right after the last word, on its line, at any width and in any font`, strays.length === 0, strays.slice(0, 5))
     await log(spoken)
     await press()
     await settle(spoken)
@@ -387,7 +385,7 @@ try {
       await spoken.keyboard.press('Escape')
       await settle(spoken)
       check(`${name}: Escape gives the focus back`, await spoken.evaluate(() => document.activeElement?.matches('.long-sentence-mark')))
-      await spoken.locator('.listening-follow-sentence').nth(1).click()
+      await spoken.locator('.long-sentence-play').click({ position: { x: 20, y: 10 } })
       check(`${name}: the sentence itself still plays`, (await log(spoken)).includes('play'))
     }
     await spoken.evaluate(() => window.__set({ on: false }))

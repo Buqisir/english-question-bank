@@ -15,21 +15,29 @@
   }
 }
 
-/* 讲评栏录音稿里的小笔：按钮末尾的空位和小笔一样宽，跟着最后一个词走，不会单独掉到下一行。 */
-.long-sentence-tail {
-  padding-inline-end: 0.75em;
+/* 讲评栏录音稿里有小笔的一句（TranscriptLongSentence.tsx）：和整句按钮占同样大的一块，播放按钮盖在字上。 */
+.long-sentence-row {
+  position: relative;
+  display: inline-block;
 }
 
-.long-sentence-slot {
+.long-sentence-play {
   position: absolute;
-  font-size: var(--eqb-font-size-md);
-  line-height: 1.7;
-  white-space: nowrap;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.long-sentence-play:disabled {
+  cursor: default;
 }
 
 /* 触屏：四周都是「播放这句」，能点的范围放大到约 44px。 */
 @media (pointer: coarse) {
-  .long-sentence-slot > .eqb-card-mark::after {
+  .long-sentence-slot .eqb-card-mark::after {
     inset-block: -0.5em;
     inset-inline: -0.9em;
   }
