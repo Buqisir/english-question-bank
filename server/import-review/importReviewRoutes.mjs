@@ -16,7 +16,7 @@ import { withChromiumPage } from '../draft-paper/chromiumPool.mjs'
 import { renderPaginatedPaper } from '../draft-paper/paginationRenderer.mjs'
 import {
   buildUpgradePack, pdfOnlyRender, loadUpgradePackProductForReview, readUpgradePackManifest, readUpgradePackRow, recordUpgradePack,
-  setUpgradePackStatus, upgradePackPlanSummary, upgradePackSource,
+  readPublicationPack, setUpgradePackStatus, upgradePackPlanSummary, upgradePackSource,
 } from '../paper-import/pdfUpgradePack.mjs'
 import { childRevisionBuilder, childUpgradePlanner, sweepUpgradePackTempDirs, upgradePackReserveMb } from '../paper-import/pdfUpgradePackChild.mjs'
 import { paperFontUnavailableResponse, setPaperContent } from '../paper-fonts.mjs'
@@ -1687,13 +1687,17 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     const db = openDatabase({ readOnly })
     try { return action(db) } finally { db.close() }
   }
+  // The pack readers get: the publication's own, or the earlier one its report names.
+  const publicationPack = (db, source) => readPublicationPack(db, source.paperId, source.publicationDigest, { pdfPackFrom: source.packFrom })
   // Status, or with ?edition= the PDF itself: Agent/Owner check every pack
   // before the switch opens, so this read ignores the switch and active/disabled.
   routes.push(defineRoute('GET', /^\/api\/import-agent-reviews\/papers\/([^/]+)\/pdf-upgrade-pack$/, route(async ({ request, response, context, match, url }) => {
     if (!upgradePackActor(request, context)) { context.sendJson(response, 401, { error: 'agent_auth_required' }); return }
     const result = withBankDatabase(true, db => {
       const source = upgradePackSource(db, decodeURIComponent(match[1]))
-      return { source, pack: readUpgradePackRow(db, source.paperId, source.publicationDigest) }
+      const pack = readUpgradePackRow(db, source.paperId, source.publicationDigest)
+      // BUB-766: no pack of its own yet, an earlier publication's stays in use.
+      return { source, pack, ...(!pack && source.packFrom ? { borrowed: publicationPack(db, source) } : {}) }
     })
     const edition = url.searchParams.get('edition')
     const blobStore = result.pack && getBlobStore?.()
@@ -1721,7 +1725,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     if (input?.status !== undefined) {
       const pack = withBankDatabase(false, db => {
         const source = upgradePackSource(db, paperId)
-        return setUpgradePackStatus(db, paperId, source.publicationDigest, input.status)
+        return setUpgradePackStatus(db, paperId, publicationPack(db, source)?.publicationDigest ?? source.publicationDigest, input.status)
       })
       context.sendJson(response, 200, { pack }); return
     }
@@ -1767,7 +1771,8 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       }
       const { manifest, manifestFile } = await buildUpgradePack({ source, blobStore, render: renderPackPdf, studentHtml, planProducts,
         buildProducts: revisionProducts(source.revisionId) })
-      const pack = withBankDatabase(false, db => recordUpgradePack(db, { manifest, manifestFile, store: blobStore.identity }))
+      const pack = withBankDatabase(false, db => recordUpgradePack(db, { manifest, manifestFile, store: blobStore.identity,
+        acceptMorePages: input?.acceptMorePages === true }))
       context.sendJson(response, 201, { pack, actor, pageCounts: manifest.pageCounts,
         tiers: Object.fromEntries(manifest.files.map(file => [file.edition, file.plan.tier])) })
     } finally { endPack?.(); upgradePackBusy = false }

@@ -42,6 +42,7 @@ function assertPreparedReviewContentInternal({
     ...(packageData.sourceReferenceApproval ? { sourceReferencePublication: packageData.sourceReferenceApproval } : {}),
     ...(answerCorrections ? { answerCorrections } : {}),
     ...(packageData.pdfProductApproval ? { pdfProducts: packageData.pdfProductApproval } : {}),
+    ...(packageData.pdfPackFrom ? { pdfPackFrom: packageData.pdfPackFrom } : {}),
     ...(packageData.fileStorage ? { fileStorage: packageData.fileStorage } : {}),
     searchHref: publishReport?.searchHref, generatedAt: publishReport?.generatedAt,
   }

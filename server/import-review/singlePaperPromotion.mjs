@@ -28,6 +28,7 @@ import {
   assertPaperImportSourceReferences,
 } from '../paper-import/storage.mjs'
 import { buildProductPreviewPayload } from './reviewSubject.mjs'
+import { packFromForPublication } from '../paper-import/pdfUpgradePack.mjs'
 import { reviewProjectionForTrustedBaseline } from './reviewComparisonProjection.mjs'
 import { reviewContentDifferences } from './reviewCompatibility.mjs'
 import { inspectSealedReviewFiles } from './sealedReviewFiles.mjs'
@@ -520,7 +521,9 @@ export function createSinglePaperPromotionService({
             blobStore: blobStore || configuredBlobStore() })
             .then(storage => execute(paperId, begun, storage, binding))
         }
+        const pdfPackFrom = packFromForPublication(db, { paperId, revisionId: revision.id, compare: store.compareRevisionPrints })
         const result = publish({
+          ...(pdfPackFrom ? { pdfPackFrom } : {}),
           targetVisibility,
           sealedPublicationProof: context.sealedPublicationProof,
           approvedReviewSubject: context.subject,

@@ -166,7 +166,7 @@ export const REVIEW_PUBLICATION_PACKAGE_FIELDS = Object.freeze([
   'paperAsset', 'answerKey', ...Object.keys(ANALYSES),
   'paragraphSummariesBytes', 'publicSearchMetadataBytes', 'sourceReferencesBytes',
   'paginationPlan', 'frozenProducts', 'importMeta', 'sourceAssetDigest', 'paperHeader',
-  'sourceReferenceApproval', 'pdfProductApproval', 'fileStorage', 'paginationPlanBinding',
+  'sourceReferenceApproval', 'pdfProductApproval', 'pdfPackFrom', 'fileStorage', 'paginationPlanBinding',
   'normalizedGroupsSidecar', 'answerCorrectionsJson', 'practiceQuestionCorrectionsJson', 'sourceReferenceFigureFiles',
 ])
 
@@ -323,6 +323,13 @@ export function compareReviewPublicationContent({ subject, packageData, consumpt
       manifestDigest: subject.components.products.manifestFile.sha256,
       approvalId: approvedIdentity.approvalId, revisionId: subject.revisionId, bundleDigest: subject.bundleDigest,
     })) unknown('/pdfProductApproval')
+    // Which earlier publication's upgrade pack stays in use (BUB-766); it is no part of the reviewed content.
+    if (packageData.pdfPackFrom !== undefined) {
+      const from = packageData.pdfPackFrom
+      exactKeys(from, ['publicationDigest', 'revisionId', 'behind'], '/pdfPackFrom')
+      if (!/^sha256:[a-f0-9]{64}$/.test(from.publicationDigest) || typeof from.revisionId !== 'string'
+        || typeof from.behind !== 'boolean') unknown('/pdfPackFrom')
+    }
     if (!same(packageData.paginationPlanBinding, {
       schemaVersion: 'paper-pagination-binding-v1', paperId: id.paperId,
       sourceDigest: id.sourceDigest, candidateDigest: id.candidateDigest,

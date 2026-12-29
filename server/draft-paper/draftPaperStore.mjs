@@ -32,7 +32,7 @@ import { readSourceReferencePublication } from '../paper-import/sourceReferenceP
 import { frozenProductInventory, frozenProductLabel } from '../paper-import/pdfProductSet.mjs'
 import { pdfBehindInventory, pdfsCaughtUp } from '../paper-import/pdfBehind.mjs'
 import { frozenProductResult, loadStoredProductsFromReport, publishedProductReport } from '../paper-import/frozenProducts.mjs'
-import { loadUpgradePackProduct, readUpgradePackRow, upgradePackEditions } from '../paper-import/pdfUpgradePack.mjs'
+import { loadUpgradePackProduct, readPublicationPack, upgradePackEditions } from '../paper-import/pdfUpgradePack.mjs'
 import { configuredBlobStore } from '../paper-import/blobStore.mjs'
 import {
   loadCanonicalGrammarFillPrintChrome,
@@ -2370,8 +2370,8 @@ export function createDraftPaperStore({
         if (!version) throw new Error('此试卷版本尚未发布')
         requireReadablePublication(paperId, version.version_name)
         const consumption = { paperId, sourceAssetVersion: version.asset_version, publicationDigest: version.publication_digest }
-        return { consumption, report: publishedProductReport({ db, consumption }).report,
-          pack: readUpgradePackRow(db, paperId, version.publication_digest) }
+        const { report } = publishedProductReport({ db, consumption })
+        return { consumption, report, pack: readPublicationPack(db, paperId, version.publication_digest, report) }
       })
     } finally {
       db.close()
@@ -2403,7 +2403,8 @@ export function createDraftPaperStore({
     const { manifest, pack } = await getPublishedPaperProducts(paperId, expectedPublicationDigest)
     const blockEditions = upgradePackEditions(pack)
     return { paperId, publicationDigest: expectedPublicationDigest,
-      ...frozenProductInventory(manifest.files), ...(blockEditions.length ? { blockEditions } : {}), ...pdfBehindInventory(manifest) }
+      ...frozenProductInventory(manifest.files), ...(blockEditions.length ? { blockEditions } : {}), 
+      ...pdfBehindInventory(manifest, { packBehind: pack?.behind, blockEditions }) }
   }
 
   async function getAssemblyPaperProduct(input, exactConsumption = null) {

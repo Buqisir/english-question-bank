@@ -2,7 +2,7 @@
 // PDFs were made from. Finalize and publish both come here; the rule itself is paper-import/pdfBehind.mjs.
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { PRODUCT_MANIFEST, productInputFiles } from '../paper-import/frozenProducts.mjs'
-import { assertPdfsMayFollow, pdfFollowRefusal } from '../paper-import/pdfBehind.mjs'
+import { assertPdfsMayFollow, comparePrintedContent, pdfFollowRefusal } from '../paper-import/pdfBehind.mjs'
 import { resolveReviewFile } from './revisionProjection.mjs'
 import { readReviewFileSync } from './reviewFileAtRest.mjs'
 
@@ -39,3 +39,6 @@ export function assertRevisionPdfsMayFollow({ current, source }) {
   if (!source) throw pdfFollowRefusal('PDF_FOLLOW_SOURCE_MISSING', '找不到出 PDF 的那一版')
   assertPdfsMayFollow({ source: side(source), current: side(current) })
 }
+
+/** What two stored revisions print, compared: { same, later }. */
+export const compareStoredRevisions = (before, after) => comparePrintedContent(side(before), side(after))

@@ -8,7 +8,7 @@ import { immutablePublicationSourceForConsumption } from '../paper-canonical/pub
 import { loadPublicationBoundSourceAssetRepresentation } from '../paper-canonical/sourceAssetRepresentation.mjs'
 import { committedAssetPaths, publicationNotFound, readCommittedAssetJson } from '../paper-canonical/visibility.mjs'
 import { loadStoredProductsFromReport, PRODUCT_MANIFEST, publishedProductReport } from '../paper-import/frozenProducts.mjs'
-import { blockPdfProductsEnabled, readUpgradePackRow, upgradePackEditions } from '../paper-import/pdfUpgradePack.mjs'
+import { blockPdfProductsEnabled, readPublicationPack, upgradePackEditions } from '../paper-import/pdfUpgradePack.mjs'
 import { frozenProductInventory } from '../paper-import/pdfProductSet.mjs'
 import { pdfBehindInventory } from '../paper-import/pdfBehind.mjs'
 import { paperAssetForPublishedVersion } from '../paper-import/storage.mjs'
@@ -126,7 +126,8 @@ function inventoryFailure(error) {
 function prepareInventory(db, consumption) {
   try {
     // BUB-524: the publication's upgrade pack, read in the same snapshot.
-    return { ...publishedProductReport({ db, consumption }), pack: blockPdfProductsEnabled() ? readUpgradePackRow(db, consumption.paperId, consumption.publicationDigest) : null }
+    const published = publishedProductReport({ db, consumption })
+    return { ...published, pack: blockPdfProductsEnabled() ? readPublicationPack(db, consumption.paperId, consumption.publicationDigest, published.report) : null }
   } catch (error) {
     if (error.code !== 'FROZEN_PRODUCTS_INVALID') throw error
     return { failure: retryable(error.code, error.message) }
@@ -156,7 +157,8 @@ async function readInventory({ request, response }, prepared, consumption) {
     const { manifest } = await loadStoredProductsFromReport({ report: prepared.report, consumption, signal })
     const blockEditions = upgradePackEditions(prepared.pack)
     return { status: 'ok', inventory: { paperId: consumption.paperId, publicationDigest: consumption.publicationDigest,
-      ...frozenProductInventory(manifest.files), ...(blockEditions.length ? { blockEditions } : {}), ...pdfBehindInventory(manifest) } }
+      ...frozenProductInventory(manifest.files), ...(blockEditions.length ? { blockEditions } : {}), 
+      ...pdfBehindInventory(manifest, { packBehind: prepared.pack?.behind, blockEditions }) } }
   } catch (error) {
     if (signal.aborted) return retryable('PAPER_BROWSE_PDF_INVENTORY_TIMEOUT', '读取试卷 PDF 库存超时')
     return inventoryFailure(error)

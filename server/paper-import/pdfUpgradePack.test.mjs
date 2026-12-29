@@ -12,7 +12,7 @@ import { ensureCanonicalPublicationDatabaseShape } from '../paper-canonical/publ
 import { BLOCK_PLANNER_VERSION } from '../draft-paper/blockStudentPdf.mjs'
 import { createBlobStore } from './blobStore.mjs'
 import {
-  loadUpgradePackProduct, readUpgradePackRow, recordUpgradePack, setUpgradePackStatus, upgradePackEditions,
+  loadUpgradePackProduct, packFromForPublication, readPublicationPack, readUpgradePackRow, recordUpgradePack, setUpgradePackStatus, upgradePackEditions,
   upgradePackSource, validateUpgradePackManifest,
 } from './pdfUpgradePack.mjs'
 
@@ -108,6 +108,57 @@ test('a pack built for an older publication is refused', async () => {
   const moved = database({ digest: `sha256:${'c'.repeat(64)}` })
   assert.throws(() => recordUpgradePack(moved, { manifest, manifestFile, store: blobStore.identity }), /发布了新版本/)
   assert.equal(readUpgradePackRow(moved, PAPER, DIGEST), null)
+})
+
+// BUB-766: which earlier pack a new publication keeps using.
+test('an earlier pack stays in use only when both print the same or differ in passage typos', async () => {
+  const db = database(), blobStore = blobs()
+  const { manifest, manifestFile } = await storedPack(blobStore)
+  const asked = []
+  const from = (result, enabled = '1') => {
+    const before = process.env.EQB_PDF_FOLLOWS
+    process.env.EQB_PDF_FOLLOWS = enabled
+    try {
+      return packFromForPublication(db, { paperId: PAPER, revisionId: 'revision-2',
+        compare: (...ids) => { asked.push(ids); return result } })
+    } finally { if (before === undefined) delete process.env.EQB_PDF_FOLLOWS; else process.env.EQB_PDF_FOLLOWS = before }
+  }
+  const later = { same: false, later: true }
+  assert.equal(from(later), null)
+  recordUpgradePack(db, { manifest, manifestFile, store: blobStore.identity })
+  const named = { publicationDigest: DIGEST, revisionId: 'revision-1' }
+  assert.equal(from(later, '0'), null)
+  assert.deepEqual(asked, [])
+  assert.deepEqual(from(later), { ...named, behind: true })
+  assert.deepEqual(from({ same: true, later: false }), { ...named, behind: false })
+  assert.equal(from({ same: false, later: false }), null)
+  assert.equal(from(null), null)
+  assert.deepEqual(asked[0], ['revision-1', 'revision-2'])
+
+  // The next publication borrows it; the one after compares with the pack's own revision, not with the publication between.
+  const next = `sha256:${'c'.repeat(64)}`
+  const report = { paperId: PAPER, assetVersion: 1, versionName: 'v1', canonicalPublicationDigest: next, pdfPackFrom: { ...named, behind: true },
+    pdfProducts: { approvalId: 'approval-2', revisionId: 'revision-1b', bundleDigest: `sha256:${'b'.repeat(64)}` } }
+  db.prepare('UPDATE canonical_paper_publications SET publication_digest = ?').run(next)
+  db.prepare('UPDATE paper_import_runs SET publish_report_json = ?').run(JSON.stringify(report))
+  assert.equal(readPublicationPack(db, PAPER, next, report).behind, true)
+  assert.deepEqual(from(later), { ...named, behind: true })
+  assert.deepEqual(asked.at(-1), ['revision-1', 'revision-2'])
+
+  // One page more waits for a yes; without it the earlier pack stays in use.
+  const grown = structuredClone(manifest)
+  Object.assign(grown, { publicationDigest: next, revisionId: 'revision-1b' })
+  grown.pageCounts.noListening8 = 9; grown.files[0].pageCount = 9; grown.files[0].plan.pageCount = 9; grown.files[0].plan.blocks[0].pages = 9
+  assert.throws(() => recordUpgradePack(db, { manifest: grown, manifestFile, store: blobStore.identity }),
+    { code: 'PDF_UPGRADE_PACK_MORE_PAGES', message: /noListening8 8 → 9/ })
+  assert.equal(readPublicationPack(db, PAPER, next, report).publicationDigest, DIGEST)
+  recordUpgradePack(db, { manifest: grown, manifestFile, store: blobStore.identity, acceptMorePages: true })
+  assert.deepEqual([readPublicationPack(db, PAPER, next, report).publicationDigest, readPublicationPack(db, PAPER, next, report).behind], [next, undefined])
+
+  // A pack rolled back for this paper is neither served nor handed on, and the borrowed one does not come back.
+  setUpgradePackStatus(db, PAPER, next, 'disabled')
+  assert.deepEqual(upgradePackEditions(readPublicationPack(db, PAPER, next, report), ON), [])
+  assert.equal(from(later), null)
 })
 
 test('manifest validation rejects a wrong product set, page table or plan', async () => {

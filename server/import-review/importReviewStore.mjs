@@ -40,7 +40,7 @@ import { createReviewEvidenceService } from './reviewEvidenceService.mjs'
 import { preparedWriteMatches } from './reviewCompatibilityWrite.mjs'
 import { appendReviewCompatibility, appendPreparedReviewCompatibility, retainedReviewDifference, enforceRetainedReviewDifference, getReviewCompatibility, getReviewCompatibilitySummary, getLatestReviewCompatibilities } from './reviewCompatibilityStore.mjs'
 import { buildProductPreviewPayload } from './reviewSubject.mjs'
-import { assertRevisionPdfsMayFollow, behindOf } from './pdfFollowCheck.mjs'
+import { assertRevisionPdfsMayFollow, behindOf, compareStoredRevisions } from './pdfFollowCheck.mjs'
 import { compareReviewSubjects, REVIEW_COMPARATOR_VERSION } from './reviewCompatibility.mjs'
 import { reviewBuildIdentityProvider } from './reviewBuildIdentity.mjs'
 import { beginReviewActivity } from './reviewCompatibilityScheduling.mjs'
@@ -1705,6 +1705,20 @@ export function createImportReviewStore({
     const row = db.prepare(`SELECT payload_json, payload_digest FROM import_review_product_previews
       WHERE revision_id = ? AND bundle_digest = ?`).get(revision.id, revision.bundleDigest)
     return row ? { previewJson: row.payload_json, payloadDigest: row.payload_digest } : null
+  }
+
+  // { same, later } for two finalized revisions of one paper, or null when either is no longer whole.
+  function compareRevisionPrints(beforeId, afterId) {
+    const [before, after] = [beforeId, afterId].map(id => {
+      const revision = getRevision(id)
+      const preview = revision?.finalizedAt && revision.reviewKind === 'candidate' && withDb(false, db => storedPreviewText(db, revision))
+      return preview ? { directory: revisionDirectory(id), manifest: revision.manifest, ...preview } : null
+    })
+    if (!before || !after || before.manifest.paperId !== after.manifest.paperId) return null
+    try { return compareStoredRevisions(before, after) } catch (error) {
+      if (error.code !== 'PDF_FOLLOW_SOURCE_MISSING') throw error
+      return null
+    }
   }
 
   // Publication compares the two stored revisions once more, whatever finalize decided and whenever that was.
@@ -4625,6 +4639,7 @@ export function createImportReviewStore({
     productPreviewForRevision,
     productPreviewForRevisionAsync,
     assertPdfsMayFollowForPublication,
+    compareRevisionPrints,
     originalReviewEvidenceForRevision,
     sealedPublicationCommitmentForRevision,
     projectionForRevision,
