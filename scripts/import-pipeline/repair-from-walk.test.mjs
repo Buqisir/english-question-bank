@@ -12,7 +12,8 @@ import {
 } from './lib-text-repair.mjs'
 import { lectureFixtures, lostQuotes, sentenceEdits, smallEdits } from './lecture-quotes-fixture.mjs'
 import { carryLectureQuotes, codePointRegion, locateRegion, remapRange } from './lib-lecture-quotes.mjs'
-import { carryEdits, carryTextEdit, classifyFindings, findingQuestionNo, followPrintedEssays, materializationFileOf, mentionsLeft, optionsPointer, paragraphChangesFor, printResult, reboundHashPairs, stillPrinted, textFindingFixed, withSealedReferences } from './repair-from-walk.mjs'
+import { carryEdits, carryTextEdit, classifyFindings, findingQuestionNo, followPrintedEssays, materializationFileOf, mentionsLeft, optionsPointer, paragraphChangesFor, printResult, stillPrinted, textFindingFixed } from './repair-from-walk.mjs'
+import { changedPages, reboundHashPairs, reflowedPages, samePrintedText, withSealedReferences } from './lib-repair-finish.mjs'
 
 const target = (jsonPointer, before, corrections = []) => ({ jsonPointer, before, sourceLocator: { kind: 'fixture' },
   decision: corrections.length ? 'correct' : 'unchanged', note: '', corrections })
@@ -605,7 +606,6 @@ test('a lecture that carries the printed essay follows a correction; a raw or fo
 })
 
 test('BUB-686: a page added by moving a heading is not a reflow of the repair', async () => {
-  const { reflowedPages } = await import('./repair-from-walk.mjs')
   deepStrictEqual(reflowedPages({ 'largeComplete.pdf': 10, 'economy8.pdf': 8 }, { largeComplete: 9 }), { 'largeComplete.pdf': 9, 'economy8.pdf': 8 })
   deepStrictEqual(reflowedPages({ 'economy8.pdf': 8 }), { 'economy8.pdf': 8 })
 })
@@ -624,7 +624,6 @@ test('rewritten references step aside while a paper without a listening review f
 })
 
 test('BUB-688: a heading+figure edition may lose its empty page, and nothing else', async () => {
-  const { changedPages, samePrintedText } = await import('./repair-from-walk.mjs')
   const before = { 'largeNoListening.pdf': 10, 'economy8.pdf': 8 }
   const figure = (sameText = true, pages = 10) => [{ edition: 'largeNoListening', pageCount: { before: pages, after: 9 }, sameText }]
   const changed = (reflowed, after, headingFigure) => changedPages({ before, reflowed: { ...before, ...reflowed }, after: { ...before, ...after }, headingFigure })

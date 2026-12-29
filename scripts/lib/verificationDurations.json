@@ -20,6 +20,7 @@
   "scripts/import-pipeline/lib-clean-picture.test.mjs": 6,
   "scripts/import-pipeline/lib-done-sheet.test.mjs": 1.5,
   "scripts/maintenance/share-version-files.test.mjs": 0.6,
+  "scripts/import-pipeline/lib-repair-finish.test.mjs": 22,
   "scripts/import-pipeline/lib-review-file-cache.test.mjs": 1.9,
   "scripts/import-pipeline/publish-queue.test.mjs": 0.3,
   "scripts/paper-dictionary/vocab-report/pending.test.mjs": 0.5,

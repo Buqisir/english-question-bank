@@ -29,6 +29,7 @@
 | `import-pipeline/repair-from-walk-whole-source.test.mjs` | BUB-743：拿自造的封存卷把走查返修从头跑到尾（只假装出 PDF，不上传），捕获删误收的字、挪错行、还原表格、换回范文后卷面不对，没有范文的卷丢了独立复核，或早年的参考资料没写明制作程序 |
 | `import-pipeline/repair-from-walk-whole-pictures.test.mjs` | BUB-743：拿自造的封存卷把走查返修从头跑到尾（只假装出 PDF，不上传），捕获表格图、重截的图、图形块没换上或旧图没拿掉，或应用文给定行没挪对、再返修时记录没跟着改绑 |
 | `import-pipeline/repair-from-walk-whole-listening.test.mjs` | BUB-743：拿自造的封存卷把走查返修从头跑到尾（只假装出 PDF，不上传），捕获改听力原文、重切、补一遍、补切点后讲解和译文没跟着改，和录音对不上、逐句译文丢了却不停，或没提示重标连读 |
+| `import-pipeline/lib-repair-finish.test.mjs` | BUB-743：返修命令共用的收尾（`lib-repair-finish.mjs`），每条兜底核对喂一份只坏一处的自造封存卷，捕获该停不停：PDF 款式、页数、题目结构、源稿、动了没申报的文件、答案没换上、校对回执、文件清单、内容封存 |
 | `import-pipeline/repair-commands-whole.test.mjs` | BUB-743：拿自造的封存卷把 `repair`、`mark-redo`、`lecture-redo`、`search-metadata-redo` 照命令行从取卷跑到待上传（审卷站是本机假的，只假装出 PDF，不上传），捕获改答案后讲评和搜索资料没跟着改、补画线后哪份记录没改绑、改了讲评解析 PDF 没重出，或动了不该动的文件 |
 | `import-pipeline/repair-commands-whole-listening.test.mjs` | BUB-743：同一套跑法用在有录音的卷上，捕获 `repair-listening-transcript` 改听力原文后讲评、逐句时间、各份记录没跟着改，或改成录音没说的话却不停，补画线后听力复核没改绑，改听力译文或听力答案时动了别处 |
 | `import-pipeline/fast-import-whole.test.mjs` | BUB-745：拿自造的卷把导题主程序从校对之后跑到完工单（审卷站和线上站都是本机假的，浏览器、识别引擎和向量模型换成替身，连外网就红），捕获哪一步没去叫该叫的检查：听力讲解没复核、没独立做题、排版自检有问题就预览，讲评草稿不合格或引了卷面没有的话没当场交回写稿的人，讲评没装就送审，送审和软发布后该传的向量、搜法、连读、标签、音轨、小卡漏传，没写报告就软发布，完工单缺东西却说齐或该补不补 |
