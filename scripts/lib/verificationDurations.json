@@ -57,6 +57,7 @@
   "scripts/import-pipeline/lib-source-headings.test.mjs": 0,
   "scripts/import-pipeline/lib-spliced-text.test.mjs": 1.2,
   "scripts/import-pipeline/lib-stray-text.test.mjs": 1.8,
+  "scripts/import-pipeline/lib-source-marks.test.mjs": 1.4,
   "scripts/import-pipeline/lib-stray-underline.test.mjs": 1.4,
   "scripts/import-pipeline/lib-structure-repair.test.mjs": 0.2,
   "scripts/import-pipeline/lib-table-image.test.mjs": 1.4,

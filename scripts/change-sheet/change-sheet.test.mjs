@@ -12,7 +12,7 @@ import { open, workshop } from '../../test-fixtures/paper-import/repair-whole-v1
 import { rasterPdfRegion, withPdfRegionsKept } from '../../server/paper-canonical/pdfRegionRaster.mjs'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { finalizeHere } from '../import-pipeline/lib-repair-finish.mjs'
-import { hydratedEvidenceBase } from '../import-pipeline/review.mjs'
+import { buildLocalReviewProjection, hydratedEvidenceBase } from '../import-pipeline/review.mjs'
 import { BASE_ORIGIN, layOutRevision } from './base-folder.mjs'
 import { answersOf, conflictOf, movedPlaces, takeApart, unapprovedAnswers, wronglyChanged } from './compare.mjs'
 import { splitPaper } from '../loose-leaf/split.mjs'
@@ -192,6 +192,16 @@ test('撤掉没有题目用到的画线：只动确认稿那一页，照样备�
   const now = asNext(cut, 6)
   deepStrictEqual(movedPlaces(...[written, now].map(({ directory, manifest }) => takeApart(directory, manifest, null))), ['原卷 questions 第 2 页'])
   equal((await prepare(now, [SMART], { asked: written })).outcome, 'ready')
+})
+
+test('补原页的加粗：和撤画线一样只动确认稿那一页，卷面上那几个字变粗', async () => {
+  const text = 'How the Garden Began'
+  const bold = await prepare(written, [{ ruleId: 'M2.missing-bold', detail: { itemId: open(written.directory).itemId(text), text, reason } }])
+  equal(bold.outcome, 'ready', JSON.stringify(bold))
+  const now = asNext(bold, 7)
+  deepStrictEqual(movedPlaces(...[written, now].map(({ directory, manifest }) => takeApart(directory, manifest, null))), ['原卷 questions 第 2 页'])
+  const bolds = ({ directory }) => JSON.stringify(buildLocalReviewProjection(directory).compilation.artifacts.canonicalPaper).split('"marks":["bold"]').length
+  ok(bolds(now) > bolds(written), '卷面上没有变粗')
 })
 
 test('给别的题组标小标题，不算动了这个题组', async () => {
