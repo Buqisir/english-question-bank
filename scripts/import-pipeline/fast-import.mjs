@@ -112,7 +112,7 @@ import { FINDING_DECISION_FORMAT, advanceLectureReview, findingLines, lectureRev
 import { CANNOT_TAKE_APART, readTakesApart, takesApartText } from './lib-takes-apart.mjs'
 import { LISTENING_LECTURE_GROUP, advanceListeningLectureReview, listeningDraftDigest, listeningLectureReviewers, listeningLectureStop, repairsOnlineVersion } from './lib-listening-lecture-review.mjs'
 import { overwrittenLines } from './lib-line-restore.mjs'
-import { askedShortLectures, lectureSource, refreshDraft, writeShortBrief } from './lecture-short.mjs'
+import { askedShortLectures, lectureSource, putShortDraftsAside, refreshDraft, writeShortBrief } from './lecture-short.mjs'
 import { againstDrafts, answersFile, askedDualAnswers, dualAnswersProblem, leftoverProblems, leftoverWorker, prepareDualAnswers, settleDualAnswers } from './dual-answers.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
@@ -2987,6 +2987,8 @@ const LECTURE_SKIPPED = new Set([LISTENING_LECTURE_GROUP])
 // Kept in the state file so a replaced session writes the paper's lectures the same way. Absent means off.
 function recordShortLectures(ctx, args) {
   const asked = askedShortLectures(args)
+  const aside = asked === 'off' ? putShortDraftsAside(path.join(ctx.fast, 'lecture')) : null
+  if (aside) say(`讲评改回写全稿：已补齐的全稿照用，短稿收到 ${path.relative(root, aside)}，没补齐过的改动只在那里`)
   if (!asked || (asked === 'on') === Boolean(ctx.state.data.shortLectures)) return
   ctx.state.data.shortLectures = asked === 'on'
   save(ctx)
@@ -3001,7 +3003,7 @@ export function lecturePrompt(request, draft, missed = [], short = null) {
       + 'outputContract 是生产提示词和输出合同。严格按 outputContract 写。pictureFiles 是本组题图的文件，有就逐张打开看过再写。',
     '2. 读 docs/agents/lecture-review-standard.md 的「写稿参考」：讲解推出权威答案，引文是原话，先讲人话再给名字；文风、措辞和详略由你取舍。',
     ...(missed.length ? [`   两位独立做题的人都没选官方答案、核对后官方没错的题，学生也容易错。这些题要讲清为什么不选那个答案：${missedText(missed)}。`] : []),
-    ...(short ? [`3. 只把短稿 JSON 写到 ${short.file}（UTF-8，合法 JSON），再跑 ${short.check}。它补齐全稿并跑全部检查，报错就照着改短稿再跑，到 ✓ 为止；不用自己写检查脚本，不直接改全稿。别的地方不写文件；不联网，不跑 git。`]
+    ...(short ? [`3. 只把短稿 JSON 写到 ${short.file}（UTF-8，合法 JSON），再跑 ${short.check}。它补齐全稿并跑这一组的讲评检查，报错就照着改短稿再跑，到 ✓ 为止；不用自己写检查脚本，不直接改全稿。别的地方不写文件；不联网，不跑 git。`]
       : [`3. 只把讲评 JSON 写到 ${draft}（UTF-8，合法 JSON）。临时脚本放你自己的 ${draft}.tmp/，别的地方不写文件；不联网，不跑 git。`]),
     '4. 用中文简短回报：覆盖哪些题、自检做了什么、拿不准之处。',
   ].join('\n')

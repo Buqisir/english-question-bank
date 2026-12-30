@@ -82,9 +82,9 @@ cat imports/ocr-proofread/<id>/fast/next.json
 
 ### 讲评短稿（BUB-784，默认关）
 
-只在派工词写明要用时，给 `prep` 或 `lecture` 加 `--short-lectures on`，之后这份卷一直照这个办，`--short-lectures off` 退回写全稿。
+只在派工词写明要用时，给 `prep` 或 `lecture` 加 `--short-lectures on`，之后这份卷一直照这个办，`--short-lectures off` 退回写全稿：已补齐的全稿照用，短稿收进 `fast/lecture/short-off-…`。
 打开后写稿小工读 `fast/lecture/short/<题组>.md`，只写 `fast/lecture/short/<题组>.json`（自己的判断和中文），`lecture-short.mjs check` 补齐编号、原文和坐标，过了检查才写出原来的全稿，合稿、复核、装回都不变。写法在 `docs/agents/lecture-short-form.md`。
-合稿报错和复核意见都改短稿（报错里的 `drafts` 会指到它），再跑 `lecture`，程序重新补齐。短稿和全稿都被改过时会停下，不会互相盖掉。听力讲解和沿用旧讲评的题组照旧。
+合稿报错和复核意见都改短稿（报错里的 `drafts` 会指到它），再跑 `lecture`，程序重新补齐。有人直接改过全稿时会停下，不会盖掉。听力讲解和沿用旧讲评的题组照旧。
 
 ### 独立做题（BUB-624）
 

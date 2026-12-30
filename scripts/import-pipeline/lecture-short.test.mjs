@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { validateNck1StagedAnalysis } from '../../server/import-review/nck1AnalysisProjection.mjs'
 import { lecturePrompt } from './fast-import.mjs'
 import { completeStagedDraft, lectureOutputContract } from './lecture-redo.mjs'
-import { askedShortLectures, expandDraft, lectureSource, refreshDraft, writeShortBrief } from './lecture-short.mjs'
+import { askedShortLectures, expandDraft, lectureSource, putShortDraftsAside, refreshDraft, writeShortBrief } from './lecture-short.mjs'
 import { compactLecture, expandLecture, lectureContent, lectureHasShortForm, placeQuote, quotedEnglish, ShortLectureError } from './lib-lecture-short.mjs'
 import { shortBrief, shortContract } from './lib-lecture-short-brief.mjs'
 
@@ -122,6 +122,31 @@ test('what the text cannot settle is refused in every family', () => {
   assert.match(problems(reading(), change(() => example('阅读'), short => { short.questions[24].find = '看 [[@q]] 这一段' })), /没有这个段落：\[\[@q/u)
   assert.match(problems(reading(), change(() => example('阅读'), short => { short.questions[24].options.A.trap = 'scopeShift' })), /trap 写法不对/u)
   assert.match(problems(reading(), []), /不是一个 JSON 对象/u)
+  assert.match(problems(sevenRequest(), change(sevenShort, short => { short.questions[38].wrong = { E: { text: '讲解', quote: ['few'] } } })), /wrong\.E：不认识的字段 quote/u)
+  assert.match(problems(reading(), change(() => example('阅读'), short => { Object.assign(short.questions[24].options.D, { at: '@c|over seventy' }) })), /D 项\.at：要写成/u)
+})
+
+test('a paragraph name never reaches the students', () => {
+  for (const [make, short, spot] of [[sevenRequest, sevenShort, 'explain'], [clozeRequest, clozeShort, 'context'], [grammarRequest, grammarShort, 'reason']]) {
+    const marked = short()
+    Object.values(marked.questions)[0][spot] = '见 [[@a]]。'
+    assert.match(problems(make(), marked), /这个题型的讲解不能写 \[\[@a\]\]/u)
+    Object.values(marked.questions)[0][spot] = '见 @a。'
+    assert.match(problems(make(), marked), /留了段落代号 @a/u)
+  }
+  const inReading = example('阅读')
+  inReading.questions[24].options.A.why = '见 @b。'
+  assert.match(problems(reading(), inReading), /留了段落代号 @b/u)
+})
+
+test('the parts of a long sentence are looked for in that sentence, not in an equal one before it', () => {
+  const req = request('grammar', ['It was calm. We saw a garden __56__ (build) here. It was calm.'], blanks('grammar', [[56, 'built', {}, 'build']]))
+  const short = grammarShort()
+  short.translation = { '@a': '那里很静。我们看到建在这里的菜园。那里很静。' }
+  short.sentences = [{ at: '@a|here. [It was calm.]', zh: '那里很静。', analysis: '主系表。', underline: ['calm'], main: ['[It was] calm. We'], mainZh: ['菜园。[那里很静。]'] }]
+  assert.match(problems(req, short), /「It was」不在这一句里/u)
+  short.sentences[0].main = ['here. [It was] calm']
+  assert.equal(problems(req, short), '')
 })
 
 test('picture evidence goes by 图1 and a picture that is not there is refused', () => {
@@ -215,8 +240,17 @@ test('expanding writes the full draft, and a later change to the short one is ca
   assert.equal(refreshDraft(work, 'reading-a'), null, 'a full draft edited by hand is kept')
   assert.match(overview(), /手改。$/u)
   write()
-  assert.match(refreshDraft(work, 'reading-a'), /都改过/u)
+  assert.match(refreshDraft(work, 'reading-a'), /有人直接改过/u)
+  assert.throws(() => expandDraft(work, 'reading-a'), /有人直接改过/u, "the writer's own check does not write over it either")
   assert.match(overview(), /手改。$/u)
+
+  rmSync(draftPath)
+  writeFileSync(short, JSON.stringify(example('阅读')).replace('"overview"', '"overview":"丢掉的","overview"'))
+  assert.throws(() => expandDraft(work, 'reading-a'), /写了两遍，只会留下后一个：overview/u)
+  assert.match(putShortDraftsAside(work), /short-off-\d+$/u)
+  assert.equal(refreshDraft(work, 'reading-a'), null, 'switched off, an unfinished short draft holds nothing up')
+  assert.equal(lectureSource(work, 'reading-a', draftPath), draftPath)
+  assert.equal(putShortDraftsAside(work), null)
 })
 
 test('off unless asked for, and the full-draft prompt stays word for word', () => {
