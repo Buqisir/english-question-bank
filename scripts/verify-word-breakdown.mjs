@@ -19,6 +19,7 @@ const files = [
   'shared/paper-dictionary/formSense.test.mjs',
   'shared/paper-dictionary/halfQuotes.test.mjs',
   'shared/paper-dictionary/pronunciations.test.mjs',
+  'scripts/word-books/recording-reading.test.mjs',
   'server/paper-dictionary/wordGuess.test.mjs',
   'server/paper-dictionary/otterSearchFallback.test.mjs',
   'server/paper-dictionary/exampleMark.test.mjs',

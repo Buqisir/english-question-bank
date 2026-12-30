@@ -1,0 +1,59 @@
+{
+  "note": "录音实际念的是哪个读音。这批录音合成时只给了单词、没指定读音，几种读音的词多半念成名词，和录音稿上的音标对不上。2026-12-29 用音素识别和音高听了全部 101 个有几种读音的词，和稿子一致的不登记；没经人耳确认。换了录音就删掉那一条。",
+  "words": {
+    "abuse": {
+      "uk": "w:abuse#p-main",
+      "us": "w:abuse#p-main"
+    },
+    "address": {
+      "us": "w:address#p-noun"
+    },
+    "advocate": {
+      "uk": "w:advocate#p-noun",
+      "us": "w:advocate#p-noun"
+    },
+    "close": {
+      "uk": "w:close#p-main",
+      "us": "w:close#p-main"
+    },
+    "estimate": {
+      "uk": "w:estimate#p-main",
+      "us": "w:estimate#p-main"
+    },
+    "export": {
+      "uk": "w:export#p-main",
+      "us": "w:export#p-main"
+    },
+    "graduate": {
+      "uk": "w:graduate#p-main",
+      "us": "w:graduate#p-main"
+    },
+    "survey": {
+      "uk": "w:survey#p-main",
+      "us": "w:survey#p-main"
+    },
+    "tear": {
+      "uk": "w:tear#p-main"
+    },
+    "transport": {
+      "uk": "w:transport#p-noun",
+      "us": "w:transport#p-noun"
+    },
+    "update": {
+      "uk": "w:update#p-noun",
+      "us": "w:update#p-noun"
+    },
+    "upset": {
+      "uk": "w:upset#p-noun",
+      "us": "w:upset#p-noun"
+    },
+    "use": {
+      "uk": "w:use#p-noun",
+      "us": "w:use#p-noun"
+    },
+    "used": {
+      "uk": "w:used#p-secondhand",
+      "us": "w:used#p-secondhand"
+    }
+  }
+}
