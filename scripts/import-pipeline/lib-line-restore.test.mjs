@@ -117,6 +117,9 @@ test('misread: one word proofreading got wrong goes back to what OCR read, also 
   match(planLineRestore(sources('reading'), one({}, { after: printed[3].replace('moving', 'leaving') })).reason, /OCR 在这一行读到的不同/u)
   const two = wrong.replace('going', 'gone')
   match(planLineRestore(paper([...printed.slice(0, 3), two]), one({}, { before: two })).reason, /不是只差一个词/u)
+  // Nor does a mark that proofreading put right go back along with the word.
+  const mark = wrong.replace('home.', 'home!')
+  match(planLineRestore(paper([...printed.slice(0, 3), mark]), one({}, { before: mark })).reason, /不是只差一个词/u)
 })
 
 test('the import check finds a lost line and two that changed places (BUB-607)', () => {

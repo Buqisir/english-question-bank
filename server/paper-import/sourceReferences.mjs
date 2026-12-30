@@ -203,6 +203,14 @@ export function reviewedEntry(entry, reviewed) {
     : { ...entry, paragraphs: entry.paragraphs.map(paragraph) }
 }
 
+/** The sidecar with its essays as corrected, for printing; the sealed one keeps them as captured. */
+export function withReviewedEssays(sourceReferences, reviewed) {
+  if (!reviewed) return sourceReferences
+  return { ...sourceReferences, groups: sourceReferences.groups.map(group => ({
+    ...group, essays: { ...group.essays, entries: group.essays.entries.map(entry => reviewedEntry(entry, reviewed.paragraphs)) },
+  })) }
+}
+
 // The official essays as the paper prints them (BUB-655): {groupId: text}, one line per paragraph.
 // writingTask.officialModelAnswer can run on into scoring rules or the next section of the answer
 // sheet and breaks lines where the page did; the declared essay paragraphs do neither. An unofficial

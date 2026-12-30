@@ -115,10 +115,14 @@ export function planReviewTextEdits(review, rules, extraEdits = new Map(), empha
     const taken = proposed.filter(edit => edit.withdraws)
     const kept = []
     const earlier = target.corrections.filter(({ start }) => !taken.some(edit => edit.start === start))
-    for (const edit of proposed.filter(item => !item.withdraws)) {
-      if ([...earlier, ...kept].some(existing => overlaps(edit, existing))) continue
+    // What a person wrote comes before a page-wide rule. A rule also stays off a correction that is being taken back,
+    // or it would put the old wording straight in again.
+    const named = edit => edit.ruleId === REVIEWED_EDIT_RULE
+    for (const edit of [...proposed.filter(named), ...proposed.filter(item => !named(item))].filter(item => !item.withdraws)) {
+      if ([...named(edit) ? earlier : target.corrections, ...kept].some(existing => overlaps(edit, existing))) continue
       kept.push(edit)
     }
+    kept.sort((a, b) => a.start - b.start)
     if (!kept.length && !taken.length) continue
     // golden_typography and owner_edit need policy v5; source_mark needs v3 or later.
     if (kept.some(edit => ['golden_typography', 'owner_edit'].includes(edit.category)) || !MARK_POLICIES.includes(next.schemaVersion)) {

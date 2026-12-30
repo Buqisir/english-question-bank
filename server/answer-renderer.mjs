@@ -2,7 +2,7 @@ import { authorityAdmitsMultipleWritingNotices, resolveCanonicalAuthority } from
 import { embeddedPaperFontCss } from './paper-fonts.mjs'
 import { paperSurfaceTokens } from '../shared/papersurface/tokens.mjs'
 import { validateNck1SourceMaterialization } from '../shared/paper-canonical/nck1SourceMaterialization.mjs'
-import { assertSourceReferences, reviewedEntry, sourceReferenceBlocks, sourceReferenceSourceView } from './paper-import/sourceReferences.mjs'
+import { assertSourceReferences, sourceReferenceBlocks, sourceReferenceSourceView, withReviewedEssays } from './paper-import/sourceReferences.mjs'
 import { deriveNck1AnalyzedPackageBundle } from './paper-canonical/nck1AnalyzedPackageAdapter.mjs'
 import { digestJson } from '../shared/paper-canonical/stable.mjs'
 import { goldenSectionHeadingText } from '../shared/paper-canonical/sectionHeadingText.mjs'
@@ -217,11 +217,7 @@ export function buildAnswerOnlyHtml({
   assertSourceReferences({ sidecar: sourceReferences, materialization, sourceDigest, candidateDigest, sourceDocuments, sourceInput, onWarning })
   materialization = projectEffectiveAnswers(materialization, answerCorrections)
   // The sidecar keeps the essays as captured; the booklet prints them as corrected, like the site and the lecture PDFs (BUB-597).
-  if (reviewedEssays) {
-    sourceReferences = { ...sourceReferences, groups: sourceReferences.groups.map(group => ({
-      ...group, essays: { ...group.essays, entries: group.essays.entries.map(entry => reviewedEntry(entry, reviewedEssays.paragraphs)) },
-    })) }
-  }
+  sourceReferences = withReviewedEssays(sourceReferences, reviewedEssays)
   if (includeScoring && skippedScoringFigures?.size) {
     sourceReferences = { ...sourceReferences, groups: sourceReferences.groups.map(group => ({
       ...group, scoring: { ...group.scoring, entries: group.scoring.entries.map(entry => entry.blocks ? ({
@@ -314,7 +310,7 @@ export function buildAssembledAnswerOnlyHtml({ paperName, items, questionNumberS
     if (!group && !listening) throw new Error('答案源中缺少选中的题组')
     if (group?.writingTask) {
       if (!Array.isArray(detail.questions) || detail.questions.length) throw new Error('Writing Task 不能产生 Questions')
-      const reference = sourceReferences.groups.find(reference => reference.groupId === group.groupId)
+      const reference = withReviewedEssays(sourceReferences, source.reviewedEssays).groups.find(reference => reference.groupId === group.groupId)
       return `<h2>第${index + 1}题组　${labels[group.writingTask.taskType]}</h2>`
         + referenceSection(reference, 'essays', group.writingTask.starters, '参考范文',
           [materialization.paperId, source.sourceDigest, source.candidateDigest])

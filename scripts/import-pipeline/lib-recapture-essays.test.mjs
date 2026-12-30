@@ -110,6 +110,9 @@ test('an essay the answer book prints twice is kept once, and only when nothing 
   const planned = twice([text, text], [text])
   assert.equal(planned.reason, undefined)
   assert.equal(planned.sourceReferences.groups[0].essays.entries.length, 1)
+  const scored = plan(input => { input.sourceReferences.groups = [{ ...group(essay('范文', text), essay('范文', text)), scoring: { state: 'captured', entries: [{ sourceLabel: '评分标准', paragraphs: [paragraph('Five points for each idea.')] }] } }] }, { duplicates: true },
+    (...args) => ({ ...capture(...args), groups: args[3].writingRoleDeclarations?.length ? [group(essay('范文', text))] : [{ ...group(essay('范文', text), essay('范文', text)), scoring: { state: 'captured', entries: [{ sourceLabel: '评分标准', paragraphs: [paragraph('Five points for each idea.')] }] } }] }))
+  assert.match(scored.reason ?? '没有拒收', /比原来少/u)
   assert.match(twice([text, other], [text]).reason ?? '没有拒收', /比原来少/u)
   assert.match(twice([text, text, other], [text]).reason ?? '没有拒收', /比原来少/u)
 })

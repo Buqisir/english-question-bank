@@ -26,8 +26,10 @@ const share = (part, whole) => {
 }
 const longWords = text => text.split(' ').filter(word => word.length > 2).length
 
-// The two lines differ in exactly one word.
+// The two lines differ in exactly one word: marks, brackets and glosses stay as the confirmed line has them.
 const oneWord = (before, after) => {
+  const [frame, same] = [before, after].map(text => tight(text.replace(/[A-Za-z0-9]+/gu, '□')))
+  if (frame !== same) return false
   const [old, next] = [before, after].map(text => words(text).split(' '))
   return old.length === next.length && old.filter((word, index) => word !== next[index]).length === 1
 }

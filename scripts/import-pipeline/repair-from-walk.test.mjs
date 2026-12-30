@@ -8,7 +8,7 @@ import { passageSentences } from '../../shared/analysis/readingProse.mjs'
 import { applySpellingReview } from '../../server/paper-import/spellingReview.mjs'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import {
-  effectiveText, goldenFixes, lectureMentions, markFixes, optionPunctuationEdits, planReviewTextEdits, rebindDigests,
+  effectiveText, goldenFixes, lectureMentions, markFixes, optionPunctuationEdits, planReviewTextEdits, rebindDigests, reviewedTextEdits,
 } from './lib-text-repair.mjs'
 import { lectureFixtures, lostQuotes, sentenceEdits, smallEdits } from './lecture-quotes-fixture.mjs'
 import { carryLectureQuotes, codePointRegion, locateRegion, remapRange } from './lib-lecture-quotes.mjs'
@@ -84,6 +84,20 @@ test('the planned review passes the real review validator', () => {
     // The fixture's target list must match the validator's enumeration; report it plainly if not.
     throw new Error(`validator rejected the fixture: ${error.message}`)
   }
+})
+
+test('a page-wide rule never undoes what a person changed in the same round (BUB-597)', () => {
+  const pointer = '/groups/0/blocks/0/content/0/text'
+  const review = { schemaVersion: 'source-text-review-v5', targets: [{ jsonPointer: pointer, before: 'in a mirror—We got', decision: 'correct', note: '',
+    corrections: [{ start: 5, before: 'mirror—We', after: 'mirror – We', category: 'punctuation', certainty: 'unambiguous', reason: 'r' }] }] }
+  const run = detail => {
+    const { edits, reason } = reviewedTextEdits(review, { detail: { jsonPointer: pointer, reason: '原卷印的就是这样', ownerRef: '合成依据', ...detail } })
+    equal(reason, undefined)
+    return planReviewTextEdits(review, new Set(['T2.em-dash-in-english']), new Map([[pointer, edits]])).changes[0]
+  }
+  equal(run({ context: 'mirror—We got', edits: [{ before: 'mirror—We', after: 'mirror – we' }], replaces: true }).newText, 'in a mirror – we got')
+  deepStrictEqual(run({ context: 'mirror—We got', edits: [{ before: 'mirror—We', after: 'mirror – we' }], replaces: true }).steps, ['in a mirror – We got', 'in a mirror – we got'])
+  equal(run({ context: 'mirror—We got', edits: [{ before: 'mirror – We', after: 'mirror—We' }], withdraw: true }).newText, 'in a mirror—We got')
 })
 
 test('W4 option punctuation follows the majority and leaves ties alone', () => {

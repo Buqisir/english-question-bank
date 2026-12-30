@@ -7,7 +7,7 @@ import { applySpellingReview } from './spellingReview.mjs'
 import { applyListeningInstructionCorrection } from './listeningInstructionCorrection.mjs'
 import { validateAnswerCorrections } from './answerCorrections.mjs'
 import {
-  SOURCE_REFERENCES_FILE, assertSourceReferences, hydrateSourceReferenceFigures, parseSourceReferencesBytes,
+  SOURCE_REFERENCES_FILE, assertSourceReferences, hydrateSourceReferenceFigures, parseSourceReferencesBytes, reviewedEssays,
   sourceReferenceDetachedFigureFiles,
 } from './sourceReferences.mjs'
 import { figureFileReader } from './sourceReferenceImages.mjs'
@@ -124,6 +124,7 @@ export function readSourceReferencePublication({ db, paperAssetsDir, consumption
   assertSourceReferences({ sidecar: sourceReferences, materialization,
     sourceDigest: commitment.sourceDigest, candidateDigest: commitment.candidateDigest, sourceDocuments, sourceInput, onWarning })
   return { canonicalPlan: validated.plan, authorityRef: consumption.authorityRef, paperName: commitment.paperName, materialization, sourceReferences, sourceReferencesBytes: referenceBytes,
+    ...(overlays.length ? { reviewedEssays: reviewedEssays({ sourceReferences, materialization: JSON.parse(sourceBytes.toString('utf8')), spellingReview: JSON.parse(decoded(overlays[0]).toString('utf8')) }) } : {}),
     ...(Object.keys(sourceReferenceFigureFiles).length ? { sourceReferenceFigureFiles } : {}), sourceDocuments,
     sourceDigest: commitment.sourceDigest, candidateDigest: commitment.candidateDigest, commitment, answerCorrections, onWarning, ...(sourceInput ? { sourceInput } : {}) }
 }

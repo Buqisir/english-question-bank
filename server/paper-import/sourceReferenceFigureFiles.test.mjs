@@ -17,7 +17,7 @@ import {
 } from './sourceReferenceImages.mjs'
 import { assertSourceReferenceAdmission } from './sourceReferenceAdmission.mjs'
 import { assertPaperImportSourceReferences } from './storage.mjs'
-import { buildAnswerOnlyHtml } from '../answer-renderer.mjs'
+import { buildAnswerOnlyHtml, buildAssembledAnswerOnlyHtml } from '../answer-renderer.mjs'
 import { auditReviewFile, classifyReviewFile, longestBase64Run } from '../../shared/import-storage/reviewFileRegistry.mjs'
 import { restSourceReferenceFigures } from '../../scripts/import-pipeline/source-reference-figure-files.mjs'
 
@@ -89,7 +89,13 @@ test('the answer booklet prints an essay as corrected, and the sidecar stays as 
   const block = current.sourceReferences.groups.flatMap(group => group.essays.entries.flatMap(sourceReferenceBlocks)).find(({ kind }) => kind === 'paragraph')
   const { paragraphId } = block.paragraph, sealed = stableStringify(current.sourceReferences)
   const html = reviewedEssays => buildAnswerOnlyHtml({ ...current, reviewedEssays, onWarning: () => {} })
-  assert.match(html({ paragraphs: { [paragraphId]: 'Words as corrected.' }, unplaced: [] }), /Words as corrected\./u)
+  const reviewedEssays = { paragraphs: { [paragraphId]: 'Words as corrected.' }, unplaced: [] }
+  assert.match(html(reviewedEssays), /Words as corrected\./u)
+  // A draft paper that takes the one writing task prints the same words.
+  const { groupId } = current.sourceReferences.groups.find(group => JSON.stringify(group.essays).includes(JSON.stringify(paragraphId)))
+  const assembled = buildAssembledAnswerOnlyHtml({ paperName: '草稿', items: [{ detail: { id: groupId, paperId: current.materialization.paperId, questions: [] },
+    source: { ...current, reviewedEssays, onWarning: () => {} } }] })
+  assert.match(assembled, /Words as corrected\./u)
   assert.equal(html({ paragraphs: {}, unplaced: [] }), html(undefined))
   assert.equal(stableStringify(current.sourceReferences), sealed)
 })
