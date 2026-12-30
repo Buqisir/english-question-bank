@@ -15,24 +15,24 @@
  "instructionFactor": 0.2,
  "actionBoost": 1.5,
  "stats": {
-  "candidates": 1468,
+  "candidates": 1469,
   "judged": 1464,
   "byGrade": {
    "A": 0,
    "B": 1,
    "C": 0,
    "N": 1463,
-   "unrated": 4
+   "unrated": 5
   },
   "byStage": {
    "senior": 205,
    "junior": 1069,
-   "offSyllabus": 194
+   "offSyllabus": 195
   },
   "stageInFirst200": {
    "senior": 0,
    "junior": 1,
-   "offSyllabus": 0
+   "offSyllabus": 1
   },
   "instructionDownweighted": 0,
   "tier1ToDraw": 0,
@@ -48,8 +48,8 @@
    "unrated": 1
   },
   "actionPhrasesToDraw": 0,
-  "orderedByConcreteness": 3,
-  "promotedWordsFromPapers": 157,
+  "orderedByConcreteness": 4,
+  "promotedWordsFromPapers": 158,
   "derivedNotBorrowedQueued": 90,
   "rotationNeeded": 38,
   "rotationCards": 17,
@@ -62,7 +62,7 @@
   "rotationReplacesKoboyo": 4,
   "rotationNeedsPrimaryFirst": 1,
   "noImage": 1463,
-  "toDraw": 1,
+  "toDraw": 2,
   "conceptReuseExistingImage": 4,
   "conceptSharedNewImage": 0,
   "savedByConcepts": 4,
@@ -77,7 +77,8 @@
 {"senseId":"w:structure#s3","headword":"structure","kind":"word","pos":"n.","gloss":"建筑物","counts":{"gaokao":1,"mock":31},"grade":"unrated","estGrade":"A","stage":"senior","bookRank":989,"score":2.55,"caption":null,"hiddenImage":null,"tier":1,"concept":"c037","reuse":"w:building#s1"},
 {"senseId":"w:study#s5","headword":"study","kind":"word","pos":"n.","gloss":"研究","counts":{"gaokao":114,"mock":97},"grade":"B","stage":"junior","score":38.03,"caption":null,"hiddenImage":null,"tier":2,"concept":"c003","reuse":"w:research#s1"},
 {"senseId":"w:picture#s2","headword":"picture","kind":"word","pos":"n.","gloss":"照片","counts":{"gaokao":17,"mock":41},"grade":"unrated","estGrade":"A","stage":"junior","score":7.62,"caption":null,"hiddenImage":null,"tier":2,"concept":"c057","reuse":"w:photo#s1"},
-{"senseId":"w:by-oneself#s-new-478a7560dace033e","headword":"by oneself","kind":"phrase","pos":"短语","gloss":"单独来看；就其本身而言","counts":{"gaokao":1,"mock":0},"grade":"unrated","stage":"junior","score":0.24,"caption":null,"hiddenImage":null,"tier":2,"drawRank":1},
+{"senseId":"w:underline#s2","headword":"underline","kind":"word","pos":"v.","gloss":"在……下画线","counts":{"gaokao":1,"mock":1},"grade":"unrated","estGrade":"B","stage":"offSyllabus","countSource":"word-papers","indexTier":"derived","score":0.42,"caption":null,"hiddenImage":null,"tier":2,"drawRank":1},
+{"senseId":"w:by-oneself#s-new-478a7560dace033e","headword":"by oneself","kind":"phrase","pos":"短语","gloss":"单独来看；就其本身而言","counts":{"gaokao":1,"mock":0},"grade":"unrated","stage":"junior","score":0.24,"caption":null,"hiddenImage":null,"tier":2,"drawRank":2},
 {"senseId":"w:journey#s3","headword":"journey","kind":"word","pos":"v.","gloss":"旅行","counts":{"gaokao":1,"mock":5},"grade":"unrated","estGrade":"C","stage":"junior","score":0.23,"caption":null,"hiddenImage":null,"tier":2,"concept":"c024","reuse":"w:travel#s1"}
  ],
  "noImage": [
