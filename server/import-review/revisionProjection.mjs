@@ -2085,12 +2085,15 @@ function loadPracticeQuestionCorrections(file, loaded, candidate) {
 // Every regular file under the directory with its hash, or null when something else lies there.
 function directoryContent(directory) {
   const files = []
-  for (const entry of readdirSync(directory, { recursive: true, withFileTypes: true })) {
-    if (entry.isDirectory()) continue
-    if (!entry.isFile()) return null
-    const file = path.join(entry.parentPath, entry.name)
-    files.push([path.relative(directory, file), fileIdentity(file).sha256])
-  }
+  // A folder that cannot be read has no key; reading the paper then says what is wrong with it.
+  try {
+    for (const entry of readdirSync(directory, { recursive: true, withFileTypes: true })) {
+      if (entry.isDirectory()) continue
+      if (!entry.isFile()) return null
+      const file = path.join(entry.parentPath, entry.name)
+      files.push([path.relative(directory, file), fileIdentity(file).sha256])
+    }
+  } catch { return null }
   return files.sort(([a], [b]) => a < b ? -1 : 1)
 }
 

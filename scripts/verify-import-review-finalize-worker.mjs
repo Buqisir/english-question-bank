@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import './lib/reviewTestLockRoot.mjs'
 import { spawnSync } from 'node:child_process'
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -81,6 +81,26 @@ try {
   }
   assert.deepEqual(worker.expectedFiles, finalizeInventory(directory, revision))
   assert.equal(worker.inventoryError, undefined)
+
+  // The real entry works each recording and scan out once; EQB_CONTENT_REUSE=off never opens that, and changes nothing (BUB-767).
+  {
+    const probe = path.join(root, 'reuse.json')
+    const probed = async more => {
+      const added = { NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --import ${path.resolve('test-fixtures/change-sheet/reuse-probe.mjs')}`, EQB_REUSE_PROBE: probe, ...more }
+      const saved = Object.fromEntries(Object.keys(added).map(name => [name, process.env[name]]))
+      rmSync(probe, { force: true })
+      try { Object.assign(process.env, added); return await runFinalizeWorker(directory, revision) } finally {
+        for (const [name, value] of Object.entries(saved)) { if (value === undefined) delete process.env[name]; else process.env[name] = value }
+      }
+    }
+    // Only the length of a v8 packet may differ: equal strings are written once when they are the same object.
+    const content = ({ detailPacketBytes: _length, ...result }) => result
+    assert.deepEqual(content(await probed({})), content(worker))
+    const stats = JSON.parse(readFileSync(probe, 'utf8'))
+    assert(stats.sha256.reused > 0 && stats.candidate.reused > 0, JSON.stringify(stats))
+    assert.deepEqual(content(await probed({ EQB_CONTENT_REUSE: 'off' })), content(worker))
+    assert.equal(existsSync(probe), false, 'EQB_CONTENT_REUSE=off must not open the reuse')
+  }
 
   await assert.rejects(runFinalizeWorker(path.join(root, 'missing'), revision), error =>
     error.code && error.message.includes('config'))
