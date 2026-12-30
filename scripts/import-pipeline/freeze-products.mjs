@@ -206,24 +206,25 @@ async function freeze(args) {
       const [file] = productFiles([ANALYSIS_PDF_EDITION])
       files.push({ ...file, ...await renderProduct(projection, ANALYSIS_PDF_EDITION, path.join(staging, file.path)) })
     }
-  } else if (parallel) {
-    // On the server the site shares the memory: EQB_FREEZE_PARALLEL=1 prints one at a time (each child is a Node and a Chromium).
+  } else if (parallel && process.env.EQB_FREEZE_PARALLEL !== '1') {
     // Each child reads the paper itself. Holding it here too kept over 100 MB for as long as they print (BUB-767).
     projection = null
     collectGarbage()
-    const results = [], queue = [...selectedFiles.entries()]
-    await Promise.all(Array.from({ length: Number(process.env.EQB_FREEZE_PARALLEL) || queue.length }, async () => {
-      for (let next; (next = queue.shift());) {
-        const [index, file] = next
-        results[index] = await renderInChild(rootDir, path.basename(file.path, '.pdf'), path.join(staging, file.path), binding)
-      }
-    }))
+    const results = await Promise.all(selectedFiles.map(file =>
+      renderInChild(rootDir, path.basename(file.path, '.pdf'), path.join(staging, file.path), binding)))
     selectedFiles.forEach((file, index) => files.push({ ...file, ...results[index] }))
   } else {
+    // On the server the site shares the memory: EQB_FREEZE_PARALLEL=1 (the only value there is) prints one at a time, all in this process.
+    // A child for each edition would check the paper against its scanned pages again first, 30 seconds a time there (BUB-767).
     for (const file of selectedFiles) {
       const edition = path.basename(file.path, '.pdf')
-      files.push({ ...file, ...await renderProduct(projection, edition, path.join(staging, file.path)) })
+      try { files.push({ ...file, ...await renderProduct(projection, edition, path.join(staging, file.path)) }) } catch (error) {
+        throw parallel ? new Error(`${edition}: ${error.message}`, { cause: error }) : error
+      }
+      collectGarbage()
     }
+    // The paper is read once more below: the browser is not needed for that.
+    await closeChromiumPool()
   }
   const current = project()
   if (renderBinding(rootDir, current) !== binding || current.frozenProducts?.digest !== existing?.digest) {

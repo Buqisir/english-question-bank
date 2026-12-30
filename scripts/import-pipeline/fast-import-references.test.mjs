@@ -819,13 +819,28 @@ for (const [edit, expectation] of [
             groupId, paragraphs: paragraphs.map(({ paragraphId }) => ({ paragraphId, summary: '合成段落摘要。' })),
           })),
         })
-        const result = spawnSync(process.execPath, [path.join(import.meta.dirname, 'freeze-products.mjs'),
-          '--paper-dir', ctx.paperDir, '--parallel'], { encoding: 'utf8', timeout: 360_000 })
-        assert.equal(result.status, 0, [
-          result.error,
-          result.signal && `Signal: ${result.signal}`,
-          result.stderr,
-        ].filter(Boolean).join('\n'))
+        const freeze = env => spawnSync(process.execPath, [path.join(import.meta.dirname, 'freeze-products.mjs'),
+          '--paper-dir', ctx.paperDir, '--parallel'], { encoding: 'utf8', timeout: 360_000, env: { ...process.env, ...env } })
+        const printed = (result) => {
+          assert.equal(result.status, 0, [
+            result.error,
+            result.signal && `Signal: ${result.signal}`,
+            result.stderr,
+          ].filter(Boolean).join('\n'))
+          const manifest = JSON.parse(readFileSync(path.join(ctx.paperDir, 'products/manifest-v1.json')))
+          return [{ ...manifest, files: manifest.files.map(({ sha256: _, ...file }) => file) }, ...manifest.files.map(({ path: file }) =>
+            readFileSync(path.join(ctx.paperDir, file), 'latin1').replace(/\/(?:CreationDate|ModDate) ?\([^)]*\)|\/ID ?\[[^\]]*\]/gu, ''))]
+        }
+        // On the server the editions are printed one after another in one process (BUB-767): the same PDFs, and a failure names its edition.
+        const together = printed(freeze({}))
+        rmSync(path.join(ctx.paperDir, 'products'), { recursive: true })
+        const broken = freeze({ EQB_FREEZE_PARALLEL: '1', PLAYWRIGHT_BROWSERS_PATH: '/nowhere', PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH: '/nowhere' })
+        assert.equal(broken.status, 1)
+        assert.match(broken.stderr, /^largeComplete: /mu)
+        for (const name of readdirSync(ctx.paperDir)) if (name.startsWith('.products-')) rmSync(path.join(ctx.paperDir, name), { recursive: true })
+        assert(together.every((part, index, { length }) => length === 5 && part), '四款 PDF')
+        const inTurn = printed(freeze({ EQB_FREEZE_PARALLEL: '1' }))
+        together.forEach((part, index) => assert.deepEqual(inTurn[index], part, `第 ${index} 项`))
       } else freezeCompanionFixture(ctx.paperDir)
       // Sealed before transcripts had to be checked against the recording (BUB-687): a new upload of it stops,
       // the redo of its cuts and sentences does not.
