@@ -252,7 +252,6 @@
 
 /* 左边对齐：无底色的键自己带 8px 内边距，整组往外让，字和正文左边齐。 */
 .otter-entry .otter-actions,
-.otter-entry .eqb-source-lines .eqb-source-line-source:not(:has(> .eqb-chip)),
 .otter-entry :is(.otter-senses, .otter-senses li, .otter-sense-text, .otter-occurrences) > .eqb-button { margin-inline-start: calc(-1 * var(--eqb-space-2)); }
 .otter-entry .otter-senses > .eqb-button { justify-self: start; }
 /* 短语、搭配、同组选项是英文内容：走衬线 16，后面的篇数是辅助 13。 */
@@ -269,3 +268,9 @@
   .otter-entry-rail .otter-colloc { grid-template-columns: minmax(0, 1fr); }
   .otter-entry-rail .otter-actions { flex-direction: column; align-items: start; gap: 0; }
 }
+/* 出处排到句子下面时才往左让（和 sourceLine.css 的 680 一致）；排在右边时让了，出处列会少算 8px，把卷名截掉。 */
+@container eqb-source-lines (max-width: 680px) {
+  .otter-entry .eqb-source-lines .eqb-source-line-source:not(:has(> .eqb-chip)) { margin-inline-start: calc(-1 * var(--eqb-space-2)); }
+}
+/* 「听录音里怎么读」每行前面还有「原声」键：出处列放宽一点，卷名不被截掉。 */
+.otter-heard-item .eqb-source-lines { grid-template-columns: minmax(0, 1fr) fit-content(48%); }
