@@ -386,47 +386,26 @@
       "origin": "mock",
       "counts": {
         "gaokao": 0,
-        "mock": 3
+        "mock": 1
       },
-      "folded": false,
+      "folded": true,
       "examples": [
         {
-          "exampleId": "w:condition#e-d9cb31fd6ee2b76c",
-          "text": "Eco-friendliness is at the core of the design: vertical gardens on apartment buildings (to keep them cool without expensive, energy-hungry air conditioning), solar panels on every rooftop to supply electricity, and “Sponge City” technology – like pavements that let water seep through and rain gardens – to collect water.",
+          "exampleId": "w:condition#e-974e62b07a95a07a",
+          "text": "A conditioned climate allows us to completely ignore the changing seasons and our warming planet.",
           "source": {
-            "paperId": "paper-mock-zhejiang-jinlishu-2026-dec-m1",
-            "paperTitle": "金丽衢十二校2025-2026学年高三第一次联考",
-            "groupId": "group:paper-mock-zhejiang-jinlishu-2026-dec-m1:reading-c",
+            "paperId": "paper-mock-zhejiang-qiangji-alliance-2024-08-senior-three-joint-exam",
+            "paperTitle": "浙江强基联盟2024年8月高三联考英语试题",
+            "groupId": "group:paper-mock-zhejiang-qiangji-alliance-2024-08-senior-three-joint-exam:reading-c",
             "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-zhejiang-jinlishu-2026-dec-m1:reading-c:4",
-              "sentence": 1
+              "paragraphId": "block:paper-mock-zhejiang-qiangji-alliance-2024-08-senior-three-joint-exam:reading-c:2",
+              "sentence": 3
             }
           },
           "tier": "mock",
           "target": {
-            "start": 143,
-            "end": 155
-          }
-        },
-        {
-          "exampleId": "w:condition#e-338b3429a3d9900d",
-          "text": "To test air conditioning.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-zhedongbei-county-alliance-2025-11-senior-three-diagnostic-test",
-            "paperTitle": "2025-2026学年第一学期浙东北县域名校发展联盟（ZDB）11月诊断测试 英语",
-            "groupId": "group:paper-mock-zhejiang-zhedongbei-county-alliance-2025-11-senior-three-diagnostic-test:listening.long-form",
-            "locator": {
-              "question": 16,
-              "questionId": "question:listening:16",
-              "option": "B",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 12,
-            "end": 24
+            "start": 2,
+            "end": 13
           }
         }
       ]

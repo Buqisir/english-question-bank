@@ -148,6 +148,32 @@ export function ipaDerivedProblems(entries, roots = {}) {
     }))).map(side => `${entry.headword}/${root} ${side} ${entry.pronunciations[0].ipa[side]} ← ${words.get(root).pronunciations[0].ipa[side]}`)))
 }
 
+/**
+ * 动词义的例句其实是名词短语：condition v. 配 air conditioning，词是词组里的 -ing 名词，不是动词在用（BUB-714）。
+ * 例句里标出的 -ing 词正好是某条短语词条的末词、前面的词也对得上，就算。allowed 登记确实可以留的，写理由。
+ */
+const NOT_NOUN_MODIFIER = new Set('to be not is are was were been in of by for on and have has had get got keep as'.split(' '))
+export function verbNounPhraseProblems(entries, allowed = {}) {
+  const phrases = new Map()
+  for (const entry of entries.filter(({ kind }) => kind === 'phrase')) {
+    for (const text of [entry.headword, ...entry.variants ?? []]) {
+      const words = text.toLowerCase().split(/\s+/u)
+      if (words.length > 1 && words.at(-1).endsWith('ing') && !NOT_NOUN_MODIFIER.has(words[0])) phrases.set(words.join(' '), entry.entryId)
+    }
+  }
+  return entries.filter(({ kind }) => kind === 'word').flatMap(entry => (entry.senses ?? []).flatMap(sense => {
+    if (sense.pos !== 'v.') return []
+    return (sense.examples ?? []).filter(({ target }) => target).flatMap(({ text, target }) => {
+      const words = [...text].slice(0, target.end).join('').toLowerCase().match(/[a-z'’-]+/gu) ?? []
+      const hit = [2, 3, 4].map(size => words.slice(-size).join(' ')).find(key => phrases.has(key))
+      return hit && !Object.hasOwn(allowed, `${sense.senseId} ${hit}`) ? [`${sense.senseId} 是动词义，例句却是名词短语 ${hit}（${phrases.get(hit)}）：${text}`] : []
+    })
+  }))
+}
+export const VERB_NOUN_PHRASE_ALLOWED = {
+  'w:speak#s1 public speaking': '演讲就是「说话」这个动作，学生按 speak 理解不会错',
+}
+
 /** 形容词义的例句全是分词写法（addicted、celebrated），却没标 form：页面会拿原形当词头，学生以为 addict 也能这么用。 */
 export function participleSenseProblems(entry) {
   const own = new Set([entry.headword, ...entry.variants ?? []].map(text => text.toLowerCase()))

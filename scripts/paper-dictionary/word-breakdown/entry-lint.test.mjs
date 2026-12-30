@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { ipaDerivedProblems, ipaProblems, readingProblems, isCausativePair, isSameGlossPair, lintPromotedEntry, otherGlossEntries, participleSenseProblems, phraseVariantProblems, senseLedgerProblems, sensePairProblems, sensitiveSenseProblems, spacedSpellingProblems, spellingVariantPairs, verbFormProblems, phraseTwinProblems, phraseTwins } from './entry-lint.mjs'
+import { ipaDerivedProblems, ipaProblems, readingProblems, isCausativePair, isSameGlossPair, lintPromotedEntry, otherGlossEntries, participleSenseProblems, phraseVariantProblems, senseLedgerProblems, sensePairProblems, sensitiveSenseProblems, spacedSpellingProblems, VERB_NOUN_PHRASE_ALLOWED, verbNounPhraseProblems, spellingVariantPairs, verbFormProblems, phraseTwinProblems, phraseTwins } from './entry-lint.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 const dataDir = path.join(root, 'server/paper-dictionary/otter-data')
@@ -152,6 +152,16 @@ test('a spaced spelling on a word entry needs its own phrase entry, linked both 
   assert.deepEqual(spacedSpellingProblems([ai, phrase]), [])
   assert.deepEqual(spacedSpellingProblems([{ entryId: 'w:down', headword: 'down', kind: 'word', forms: [{ form: 'farther down', tags: ['comparative'] }] }]), [])
   assert.deepEqual(spacedSpellingProblems(liveEntries()), [])
+})
+
+test('a verb sense must not be illustrated by a noun phrase ending in its -ing form', () => {
+  const phrase = { entryId: 'w:air-conditioning-phrase', headword: 'air conditioning', kind: 'phrase' }
+  const condition = (pos, text) => ({ entryId: 'w:condition', headword: 'condition', kind: 'word',
+    senses: [{ senseId: 'w:condition#s7', pos, examples: [{ text, target: { start: text.indexOf('condition'), end: text.indexOf('condition') + 12 } }] }] })
+  assert.equal(verbNounPhraseProblems([phrase, condition('v.', 'To test air conditioning, he left.')]).length, 1)
+  assert.deepEqual(verbNounPhraseProblems([phrase, condition('n.', 'To test air conditioning, he left.')]), [])
+  assert.deepEqual(verbNounPhraseProblems([phrase, condition('v.', 'They are conditioning the room.')]), [])
+  assert.deepEqual(verbNounPhraseProblems(liveEntries(), VERB_NOUN_PHRASE_ALLOWED), [])
 })
 
 test('an adjective sense used only as a participle must name that form', () => {

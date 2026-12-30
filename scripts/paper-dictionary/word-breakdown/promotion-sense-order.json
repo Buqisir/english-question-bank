@@ -4610,6 +4610,12 @@
     "w:return#s8": "收益；回报"
    }
   },
+  "overnight": {
+   "reason": "一夜成名、一夜成功里是形容词，词性补上（BUB-714 同类复查，12-30）",
+   "pos": {
+    "w:overnight#s2": "adv. / adj."
+   }
+  },
   "condition": {
    "reason": "BUB-714 收尾（内容线程、词典指导 12-30）",
    "gloss": {

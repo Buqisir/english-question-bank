@@ -104,7 +104,7 @@
     },
     {
       "senseId": "w:overnight#s2",
-      "pos": "adv.",
+      "pos": "adv. / adj.",
       "glossZh": "一夜之间；突然",
       "pronunciationId": "w:overnight#p-main",
       "origin": "dictionary",
@@ -115,21 +115,21 @@
       "folded": true,
       "examples": [
         {
-          "exampleId": "w:overnight#e-099dbf59d4af768c",
-          "text": "During COVID, screen time rose sharply, and TikTok’s system enabled overnight fame.",
+          "exampleId": "w:overnight#e-4975d7721c46f200",
+          "text": "Integrity is not achieved overnight, but through constant practicing, you can become a person truly worthy of trust and respect.",
           "source": {
-            "paperId": "paper-mock-chongqing-bayi-2026-01-fifth-monthly",
-            "paperTitle": "重庆八中高2026届1月适应性月考（五）",
-            "groupId": "group:paper-mock-chongqing-bayi-2026-01-fifth-monthly:reading-c",
+            "paperId": "paper-mock-zhejiang-xinzhendi-alliance-2025-10-first-joint-exam",
+            "paperTitle": "浙江省新阵地教育联盟2026届第一次联考英语试题",
+            "groupId": "group:paper-mock-zhejiang-xinzhendi-alliance-2025-10-first-joint-exam:seven-choices",
             "locator": {
-              "paragraphId": "block:paper-mock-chongqing-bayi-2026-01-fifth-monthly:reading-c:3",
-              "sentence": 3
+              "paragraphId": "block:paper-mock-zhejiang-xinzhendi-alliance-2025-10-first-joint-exam:seven-choices:8",
+              "sentence": 1
             }
           },
           "tier": "mock",
           "target": {
-            "start": 68,
-            "end": 77
+            "start": 26,
+            "end": 35
           }
         },
         {
@@ -204,6 +204,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-30"
 }
