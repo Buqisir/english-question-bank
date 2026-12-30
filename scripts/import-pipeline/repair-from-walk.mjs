@@ -33,7 +33,7 @@ import { STRUCTURE_RULES, blockItem, chainJoinPairs, effectiveText, joinMainLine
 import { detect } from './detect-line-wrap-splits.mjs'
 import {
   REVIEWED_EDIT_RULE, SPELLING_RULES, TEXT_REPAIR_RULES, optionPunctuationEdits, reviewedTextEdits, spellingEdit, planReviewTextEdits,
-  syncListeningText, lectureMentions, moveListeningEdits,
+  syncListeningText, lectureMentions, moveListeningEdits, windowMovedEdits,
 } from './lib-text-repair.mjs'
 import { normalizeContinuationText } from '../../shared/writing/continuationAnalysisV3.mjs'
 import { loadSpellingSourceEmphasis } from './spelling-source-emphasis.mjs'
@@ -607,6 +607,10 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
           fail(`${segment.segmentId} 改动处紧挨着已有的听力更正，或这一段补过整句，位置定不准；请人工改这一段`)
         }
       }
+    }
+    if (next.listeningEdits?.length && existsSync(path.join(bundle, LISTENING_REVIEW_FILE))) {
+      const unheard = windowMovedEdits(next, review.listeningEdits, readJson(path.join(bundle, LISTENING_REVIEW_FILE)).groups)
+      if (unheard.length) fail(`${[...new Set(unheard)].join('、')} 后面的听力更正跟着挪了位，可它听的那一段播放范围后来重切过，对不上现在的；请人工改这一段`)
     }
     // A review with listening transcript edits replays against the sealed playback (2023 甲卷 has them).
     applySpellingReview(materializationBytes, Buffer.from(JSON.stringify(next)), listeningAudio)

@@ -348,6 +348,8 @@ export function rebindDigests(text, replacements) {
 // One that meets the edited words has no exact new place: returns false and moves none. So does a segment with a whole
 // sentence put back (listeningInsertions): its edits count that sentence, the mark edit does not.
 export function moveListeningEdits({ listeningEdits, listeningInsertions }, segmentId, { start, before, after }) {
+  const inside = edit => edit.start < start + before.length && edit.start + edit.before.length > start
+  if (listeningEdits?.some(edit => edit.segmentId === segmentId && !edit.scope && inside(edit))) return false
   if (before.length === after.length) return true
   if (listeningInsertions?.some(entry => entry.segmentId === segmentId) && listeningEdits?.some(edit => edit.segmentId === segmentId && !edit.scope)) return false
   const behind = (listeningEdits ?? []).filter(edit => edit.segmentId === segmentId && !edit.scope && edit.start + edit.before.length >= start)
@@ -356,13 +358,28 @@ export function moveListeningEdits({ listeningEdits, listeningInsertions }, segm
   return true
 }
 
+// A moved listening edit is a new one to the server, which then wants its window to be one the review has today. A clip
+// re-cut since (listening-recut) leaves the old window behind: name today's, when exactly one holds what was heard.
+// Returns the segments where none does. `sealed` are the same edits before they moved.
+export function windowMovedEdits({ listeningEdits }, sealed, groups = []) {
+  return (listeningEdits ?? []).filter((edit, index) => {
+    if (edit.scope || !sealed[index] || edit.start === sealed[index].start) return false
+    const windows = groups.filter(group => group.segmentId === edit.segmentId && group.decision === 'usable').flatMap(group => group.occurrences ?? [])
+    if (windows.some(one => one.startSeconds === edit.occurrence.startSeconds && one.endSeconds === edit.occurrence.endSeconds)) return false
+    const holding = windows.filter(one => one.startSeconds <= edit.startSeconds && edit.endSeconds <= one.endSeconds)
+    if (holding.length !== 1) return true
+    edit.occurrence = { startSeconds: holding[0].startSeconds, endSeconds: holding[0].endSeconds }
+    return false
+  }).map(({ segmentId }) => segmentId)
+}
+
 // Where the edited words are in the lecture text: by the words on both sides, or, when a listening edit sits right
 // beside them (Ye → Yeah, It), by the words on the other side alone. One side must be found once in both texts.
 function placeInLecture(text, oldText, start, length) {
   if (text === oldText) return start
   const once = (value, words) => value.indexOf(words) >= 0 && value.indexOf(words) === value.lastIndexOf(words)
   const both = oldText.slice(Math.max(0, start - 12), start + length + 12)
-  if (once(text, both)) return text.indexOf(both) + Math.min(12, start)
+  if (once(text, both) && once(oldText, both)) return text.indexOf(both) + Math.min(12, start)
   // Words put in (length 0) could go on either side of the listening edit, so one side cannot place them.
   if (text.includes(both) || !length) return null
   for (const from of [start, Math.max(0, start - 24)]) {
