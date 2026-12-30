@@ -1,7 +1,7 @@
 {
  "version": 1,
  "note": "原形是虚词（判义不逐处判，见 sense-judge/agent-skip-entries.json）的同形词：词条页原形一节列哪几个义项、各配哪一句，由「让獭獭词典做好背词的底子」定（being 12-23，BUB-599）。start、end 是词形在句里的位置，按字符数。 其余词形（found、thought）只写自动挑得不贴切的那个义项，别的义项照自动挑。baseFirst：新立、还没进过匹配的词头里，仍先列原形的（同一线程看卷子里的用法定，12-24，BUB-596）；词头判过、快照重取后按次数排，从名单里去掉。",
- "baseFirst": ["cooler", "cutting", "drawing", "filling", "lighter", "listing", "marking", "rung", "signing", "smelt"],
+ "baseFirst": ["expressed", "losing"],
  "forms": {
   "being": {
    "w:be#s6": {

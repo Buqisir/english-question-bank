@@ -1,6 +1,26 @@
 {
  "note": "共有词形看过的那一版（BUB-401）。reviewed：写法 → 当时归哪些词条；notes：有旧判的写法记了几行、怎么处理。用 scripts/paper-dictionary/otter-index/shared-form-review.mjs --record 改，别手改。12-28 起步时，两个词条共有的 164 个写法约 10,500 行旧判已按规则筛过。",
  "reviewed": {
+  "absorbed": [
+   "w:absorb",
+   "w:absorbed"
+  ],
+  "absorbing": [
+   "w:absorb",
+   "w:absorbing"
+  ],
+  "accepted": [
+   "w:accept",
+   "w:accepted"
+  ],
+  "accommodating": [
+   "w:accommodate",
+   "w:accommodating"
+  ],
+  "accompanying": [
+   "w:accompany",
+   "w:accompanying"
+  ],
   "accomplished": [
    "w:accomplish",
    "w:accomplished"
@@ -9,11 +29,39 @@
    "w:account",
    "w:accounting"
   ],
+  "aching": [
+   "w:ache",
+   "w:aching"
+  ],
   "ad": [
    "w:ad"
   ],
+  "addicted": [
+   "w:addict",
+   "w:addicted"
+  ],
   "ads": [
    "w:ad"
+  ],
+  "advanced": [
+   "w:advance",
+   "w:advanced"
+  ],
+  "aged": [
+   "w:age",
+   "w:aged"
+  ],
+  "ageing": [
+   "w:age",
+   "w:aging"
+  ],
+  "aging": [
+   "w:age",
+   "w:aging"
+  ],
+  "alarming": [
+   "w:alarm",
+   "w:alarming"
   ],
   "amazed": [
    "w:amaze",
@@ -22,12 +70,44 @@
   "amazing": [
    "w:amazing"
   ],
+  "amusing": [
+   "w:amuse",
+   "w:amusing"
+  ],
   "analyses": [
    "w:analyse",
    "w:analysis"
   ],
+  "annoyed": [
+   "w:annoy",
+   "w:annoyed"
+  ],
+  "annoying": [
+   "w:annoy",
+   "w:annoying"
+  ],
+  "anticipated": [
+   "w:anticipate",
+   "w:anticipated"
+  ],
+  "appealing": [
+   "w:appeal",
+   "w:appealing"
+  ],
+  "applied": [
+   "w:applied",
+   "w:apply"
+  ],
+  "approaching": [
+   "w:approach",
+   "w:approaching"
+  ],
   "apr": [
    "w:april"
+  ],
+  "associated": [
+   "w:associate",
+   "w:associated"
   ],
   "astonished": [
    "w:astonish",
@@ -36,6 +116,10 @@
   "astonishing": [
    "w:astonish",
    "w:astonishing"
+  ],
+  "attached": [
+   "w:attach",
+   "w:attached"
   ],
   "aug": [
    "w:august"
@@ -56,6 +140,18 @@
    "w:ax",
    "w:axis"
   ],
+  "backing": [
+   "w:back",
+   "w:backing"
+  ],
+  "balanced": [
+   "w:balance",
+   "w:balanced"
+  ],
+  "bananas": [
+   "w:banana",
+   "w:bananas"
+  ],
   "bases": [
    "w:base",
    "w:basis"
@@ -72,6 +168,18 @@
    "w:bath",
    "w:bathe"
   ],
+  "beaten": [
+   "w:beat",
+   "w:beaten"
+  ],
+  "bedding": [
+   "w:bed",
+   "w:bedding"
+  ],
+  "beginning": [
+   "w:begin",
+   "w:beginning"
+  ],
   "being": [
    "w:be",
    "w:being"
@@ -80,11 +188,19 @@
    "w:belong",
    "w:belonging"
   ],
+  "bent": [
+   "w:bend",
+   "w:bent"
+  ],
   "best": [
    "w:best"
   ],
   "better": [
    "w:better"
+  ],
+  "biased": [
+   "w:bias",
+   "w:biased"
   ],
   "binding": [
    "w:bind",
@@ -94,6 +210,10 @@
    "w:bit",
    "w:bite"
   ],
+  "biting": [
+   "w:bite",
+   "w:biting"
+  ],
   "blazing": [
    "w:blaze",
    "w:blazing"
@@ -101,6 +221,18 @@
   "blessing": [
    "w:bless",
    "w:blessing"
+  ],
+  "blinding": [
+   "w:blind",
+   "w:blinding"
+  ],
+  "blocked": [
+   "w:block",
+   "w:blocked"
+  ],
+  "boiling": [
+   "w:boil",
+   "w:boiling"
   ],
   "booking": [
    "w:book",
@@ -124,6 +256,10 @@
    "w:bind",
    "w:bound"
   ],
+  "bounded": [
+   "w:bound",
+   "w:bounded"
+  ],
   "bowling": [
    "w:bowling"
   ],
@@ -138,6 +274,14 @@
    "w:brew",
    "w:brewing"
   ],
+  "broke": [
+   "w:break",
+   "w:broke"
+  ],
+  "broken": [
+   "w:break",
+   "w:broken"
+  ],
   "budding": [
    "w:bud",
    "w:budding"
@@ -146,17 +290,37 @@
    "w:build",
    "w:building"
   ],
+  "burning": [
+   "w:burn",
+   "w:burning"
+  ],
+  "burnt": [
+   "w:burn",
+   "w:burnt"
+  ],
   "bustling": [
    "w:bustle",
    "w:bustling"
+  ],
+  "calming": [
+   "w:calm",
+   "w:calming"
   ],
   "captivated": [
    "w:captivate",
    "w:captivated"
   ],
+  "caring": [
+   "w:care",
+   "w:caring"
+  ],
   "carving": [
    "w:carve",
    "w:carving"
+  ],
+  "celebrated": [
+   "w:celebrate",
+   "w:celebrated"
   ],
   "centered": [
    "w:centre",
@@ -170,6 +334,22 @@
    "w:certified",
    "w:certify"
   ],
+  "challenged": [
+   "w:challenge",
+   "w:challenged"
+  ],
+  "challenging": [
+   "w:challenge",
+   "w:challenging"
+  ],
+  "charged": [
+   "w:charge",
+   "w:charged"
+  ],
+  "charming": [
+   "w:charm",
+   "w:charming"
+  ],
   "classified": [
    "w:classified",
    "w:classify"
@@ -178,9 +358,37 @@
    "w:clean",
    "w:cleaner"
   ],
+  "cleaning": [
+   "w:clean",
+   "w:cleaning"
+  ],
+  "clearing": [
+   "w:clear",
+   "w:clearing"
+  ],
   "coating": [
    "w:coat",
    "w:coating"
+  ],
+  "colored": [
+   "w:colour",
+   "w:coloured"
+  ],
+  "coloured": [
+   "w:colour",
+   "w:coloured"
+  ],
+  "comforting": [
+   "w:comfort",
+   "w:comforting"
+  ],
+  "coming": [
+   "w:come",
+   "w:coming"
+  ],
+  "committed": [
+   "w:commit",
+   "w:committed"
   ],
   "commoner": [
    "w:common",
@@ -190,6 +398,14 @@
    "w:compel",
    "w:compelling"
   ],
+  "competing": [
+   "w:compete",
+   "w:competing"
+  ],
+  "completed": [
+   "w:complete",
+   "w:completed"
+  ],
   "complicated": [
    "w:complicate",
    "w:complicated"
@@ -198,9 +414,57 @@
    "w:compute",
    "w:computing"
   ],
+  "concentrated": [
+   "w:concentrate",
+   "w:concentrated"
+  ],
+  "concerned": [
+   "w:concern",
+   "w:concerned"
+  ],
+  "concerning": [
+   "w:concern",
+   "w:concerning"
+  ],
+  "confirmed": [
+   "w:confirm",
+   "w:confirmed"
+  ],
+  "conflicted": [
+   "w:conflict",
+   "w:conflicted"
+  ],
+  "conflicting": [
+   "w:conflict",
+   "w:conflicting"
+  ],
   "confused": [
    "w:confuse",
    "w:confused"
+  ],
+  "confusing": [
+   "w:confuse",
+   "w:confusing"
+  ],
+  "connected": [
+   "w:connect",
+   "w:connected"
+  ],
+  "contrasting": [
+   "w:contrast",
+   "w:contrasting"
+  ],
+  "controlled": [
+   "w:control",
+   "w:controlled"
+  ],
+  "convinced": [
+   "w:convince",
+   "w:convinced"
+  ],
+  "convincing": [
+   "w:convince",
+   "w:convincing"
   ],
   "cooler": [
    "w:cool",
@@ -210,8 +474,16 @@
    "w:coordinate",
    "w:coordinated"
   ],
+  "corresponding": [
+   "w:correspond",
+   "w:corresponding"
+  ],
   "could": [
    "w:could"
+  ],
+  "coupling": [
+   "w:couple",
+   "w:coupling"
   ],
   "coworking": [
    "w:cowork",
@@ -221,6 +493,10 @@
    "w:crest",
    "w:crested"
   ],
+  "crossing": [
+   "w:cross",
+   "w:crossing"
+  ],
   "crowded": [
    "w:crowd",
    "w:crowded"
@@ -229,9 +505,29 @@
    "w:crumple",
    "w:crumpled"
   ],
+  "cupping": [
+   "w:cup",
+   "w:cupping"
+  ],
+  "curved": [
+   "w:curve",
+   "w:curved"
+  ],
   "cutting": [
    "w:cut",
    "w:cutting"
+  ],
+  "damaging": [
+   "w:damage",
+   "w:damaging"
+  ],
+  "daring": [
+   "w:dare",
+   "w:daring"
+  ],
+  "dated": [
+   "w:date",
+   "w:dated"
   ],
   "dazzling": [
    "w:dazzle",
@@ -244,13 +540,61 @@
   "dec": [
    "w:december"
   ],
+  "dedicated": [
+   "w:dedicate",
+   "w:dedicated"
+  ],
   "deepening": [
    "w:deepen",
    "w:deepening"
   ],
+  "defeated": [
+   "w:defeat",
+   "w:defeated"
+  ],
+  "defining": [
+   "w:define",
+   "w:defining"
+  ],
+  "delighted": [
+   "w:delight",
+   "w:delighted"
+  ],
+  "demanding": [
+   "w:demand",
+   "w:demanding"
+  ],
+  "depressed": [
+   "w:depress",
+   "w:depressed"
+  ],
+  "depressing": [
+   "w:depress",
+   "w:depressing"
+  ],
+  "deserted": [
+   "w:desert",
+   "w:deserted"
+  ],
   "designated": [
    "w:designate",
    "w:designated"
+  ],
+  "detailed": [
+   "w:detail",
+   "w:detailed"
+  ],
+  "determined": [
+   "w:determine",
+   "w:determined"
+  ],
+  "developed": [
+   "w:develop",
+   "w:developed"
+  ],
+  "devoted": [
+   "w:devote",
+   "w:devoted"
   ],
   "diagnoses": [
    "w:diagnose",
@@ -272,6 +616,14 @@
    "w:disappoint",
    "w:disappointed"
   ],
+  "disappointing": [
+   "w:disappoint",
+   "w:disappointing"
+  ],
+  "disciplined": [
+   "w:discipline",
+   "w:disciplined"
+  ],
   "discouraging": [
    "w:discourage",
    "w:discouraging"
@@ -280,9 +632,21 @@
    "w:displease",
    "w:displeased"
   ],
+  "distinguished": [
+   "w:distinguish",
+   "w:distinguished"
+  ],
   "distressed": [
    "w:distress",
    "w:distressed"
+  ],
+  "disturbing": [
+   "w:disturb",
+   "w:disturbing"
+  ],
+  "divided": [
+   "w:divide",
+   "w:divided"
   ],
   "divorced": [
    "w:divorce",
@@ -296,14 +660,54 @@
    "w:draw",
    "w:drawing"
   ],
+  "dressed": [
+   "w:dress",
+   "w:dressed"
+  ],
+  "dried": [
+   "w:dried",
+   "w:dry"
+  ],
+  "driven": [
+   "w:drive",
+   "w:driven"
+  ],
+  "driving": [
+   "w:drive",
+   "w:driving"
+  ],
   "dropping": [
    "w:drop"
+  ],
+  "drunk": [
+   "w:drink",
+   "w:drunk"
+  ],
+  "educated": [
+   "w:educate",
+   "w:educated"
   ],
   "elder": [
    "w:elder"
   ],
   "embarrassed": [
    "w:embarrassed"
+  ],
+  "embarrassing": [
+   "w:embarrass",
+   "w:embarrassing"
+  ],
+  "embodied": [
+   "w:embodied",
+   "w:embody"
+  ],
+  "emerging": [
+   "w:emerge",
+   "w:emerging"
+  ],
+  "encouraging": [
+   "w:encourage",
+   "w:encouraging"
   ],
   "endangered": [
    "w:endanger",
@@ -313,15 +717,71 @@
    "w:end",
    "w:ending"
   ],
+  "engaged": [
+   "w:engage",
+   "w:engaged"
+  ],
+  "engaging": [
+   "w:engage",
+   "w:engaging"
+  ],
+  "engineering": [
+   "w:engineer",
+   "w:engineering"
+  ],
+  "entertaining": [
+   "w:entertain",
+   "w:entertaining"
+  ],
   "entitled": [
    "w:entitle",
    "w:entitled"
+  ],
+  "established": [
+   "w:establish",
+   "w:established"
   ],
   "excited": [
    "w:excited"
   ],
   "exciting": [
    "w:exciting"
+  ],
+  "exhausted": [
+   "w:exhaust",
+   "w:exhausted"
+  ],
+  "exhausting": [
+   "w:exhaust",
+   "w:exhausting"
+  ],
+  "existing": [
+   "w:exist",
+   "w:existing"
+  ],
+  "expected": [
+   "w:expect",
+   "w:expected"
+  ],
+  "experienced": [
+   "w:experience",
+   "w:experienced"
+  ],
+  "expressed": [
+   "w:express",
+   "w:expressed"
+  ],
+  "extended": [
+   "w:extend",
+   "w:extended"
+  ],
+  "farming": [
+   "w:farm",
+   "w:farming"
+  ],
+  "fascinated": [
+   "w:fascinate",
+   "w:fascinated"
   ],
   "fascinating": [
    "w:fascinating"
@@ -337,6 +797,10 @@
    "w:feel",
    "w:felt"
   ],
+  "fencing": [
+   "w:fence",
+   "w:fencing"
+  ],
   "filling": [
    "w:fill",
    "w:filling"
@@ -345,17 +809,65 @@
    "w:find",
    "w:finding"
   ],
+  "finished": [
+   "w:finish",
+   "w:finished"
+  ],
+  "firing": [
+   "w:fire",
+   "w:firing"
+  ],
+  "fishing": [
+   "w:fish",
+   "w:fishing"
+  ],
+  "fixed": [
+   "w:fix",
+   "w:fixed"
+  ],
+  "flooring": [
+   "w:floor",
+   "w:flooring"
+  ],
+  "focused": [
+   "w:focus",
+   "w:focused"
+  ],
+  "following": [
+   "w:follow",
+   "w:following"
+  ],
+  "footing": [
+   "w:foot",
+   "w:footing"
+  ],
   "forbidding": [
    "w:forbid",
    "w:forbidding"
+  ],
+  "forced": [
+   "w:force",
+   "w:forced"
+  ],
+  "forgiving": [
+   "w:forgive",
+   "w:forgiving"
   ],
   "found": [
    "w:find",
    "w:found"
   ],
+  "founding": [
+   "w:found",
+   "w:founding"
+  ],
   "fragmented": [
    "w:fragment",
    "w:fragmented"
+  ],
+  "freezing": [
+   "w:freeze",
+   "w:freezing"
   ],
   "fri": [
    "w:friday"
@@ -363,6 +875,22 @@
   "frightened": [
    "w:frighten",
    "w:frightened"
+  ],
+  "frightening": [
+   "w:frighten",
+   "w:frightening"
+  ],
+  "frosting": [
+   "w:frost",
+   "w:frosting"
+  ],
+  "frozen": [
+   "w:freeze",
+   "w:frozen"
+  ],
+  "fulfilling": [
+   "w:fulfil",
+   "w:fulfilling"
   ],
   "furnished": [
    "w:furnish",
@@ -375,24 +903,80 @@
   "further": [
    "w:further"
   ],
+  "gardening": [
+   "w:garden",
+   "w:gardening"
+  ],
+  "gathering": [
+   "w:gather",
+   "w:gathering"
+  ],
+  "gendered": [
+   "w:gender",
+   "w:gendered"
+  ],
   "gifted": [
    "w:gift",
    "w:gifted"
+  ],
+  "given": [
+   "w:give",
+   "w:given"
   ],
   "glowing": [
    "w:glow",
    "w:glowing"
   ],
+  "glued": [
+   "w:glue",
+   "w:glued"
+  ],
+  "gone": [
+   "w:go",
+   "w:gone"
+  ],
   "goods": [
    "w:goods"
+  ],
+  "graduated": [
+   "w:graduate",
+   "w:graduated"
+  ],
+  "greening": [
+   "w:green",
+   "w:greening"
+  ],
+  "greeting": [
+   "w:greet",
+   "w:greeting"
+  ],
+  "greetings": [
+   "w:greeting",
+   "w:greetings"
   ],
   "grilled": [
    "w:grill",
    "w:grilled"
   ],
+  "grounded": [
+   "w:ground",
+   "w:grounded"
+  ],
+  "grown": [
+   "w:grow",
+   "w:grown"
+  ],
+  "guarded": [
+   "w:guard",
+   "w:guarded"
+  ],
   "halves": [
    "w:half",
    "w:halve"
+  ],
+  "hanging": [
+   "w:hang",
+   "w:hanging"
   ],
   "happening": [
    "w:happen"
@@ -401,16 +985,120 @@
    "w:haunt",
    "w:haunted"
   ],
+  "hearing": [
+   "w:hear",
+   "w:hearing"
+  ],
+  "heated": [
+   "w:heat",
+   "w:heated"
+  ],
+  "heating": [
+   "w:heat",
+   "w:heating"
+  ],
+  "hidden": [
+   "w:hidden",
+   "w:hide"
+  ],
+  "honored": [
+   "w:honour",
+   "w:honoured"
+  ],
+  "honoured": [
+   "w:honour",
+   "w:honoured"
+  ],
   "housing": [
    "w:house",
    "w:housing"
+  ],
+  "hunting": [
+   "w:hunt",
+   "w:hunting"
+  ],
+  "hurried": [
+   "w:hurried",
+   "w:hurry"
+  ],
+  "iced": [
+   "w:ice",
+   "w:iced"
+  ],
+  "icing": [
+   "w:ice",
+   "w:icing"
+  ],
+  "impressed": [
+   "w:impress",
+   "w:impressed"
   ],
   "imprinting": [
    "w:imprint",
    "w:imprinting"
   ],
+  "including": [
+   "w:include",
+   "w:including"
+  ],
+  "increased": [
+   "w:increase",
+   "w:increased"
+  ],
+  "increasing": [
+   "w:increase",
+   "w:increasing"
+  ],
+  "informed": [
+   "w:inform",
+   "w:informed"
+  ],
+  "inquiring": [
+   "w:inquire",
+   "w:inquiring"
+  ],
+  "inspired": [
+   "w:inspire",
+   "w:inspired"
+  ],
+  "inspiring": [
+   "w:inspire",
+   "w:inspiring"
+  ],
+  "integrated": [
+   "w:integrate",
+   "w:integrated"
+  ],
+  "intended": [
+   "w:intend",
+   "w:intended"
+  ],
+  "interested": [
+   "w:interest",
+   "w:interested"
+  ],
   "interesting": [
    "w:interesting"
+  ],
+  "invested": [
+   "w:invest",
+   "w:invested"
+  ],
+  "inviting": [
+   "w:invite",
+   "w:inviting"
+  ],
+  "involved": [
+   "w:involve",
+   "w:involved"
+  ],
+  "involving": [
+   "w:involve",
+   "w:involving"
+  ],
+  "jammed": [
+   "w:jam",
+   "w:jammed"
   ],
   "jan": [
    "w:january"
@@ -421,12 +1109,56 @@
   "jun": [
    "w:june"
   ],
+  "killing": [
+   "w:kill",
+   "w:killing"
+  ],
+  "knowing": [
+   "w:know",
+   "w:knowing"
+  ],
+  "known": [
+   "w:know",
+   "w:known"
+  ],
+  "labored": [
+   "w:labour",
+   "w:laboured"
+  ],
+  "laboured": [
+   "w:labour",
+   "w:laboured"
+  ],
+  "landscaping": [
+   "w:landscape",
+   "w:landscaping"
+  ],
+  "lasting": [
+   "w:last",
+   "w:lasting"
+  ],
   "later": [
    "w:later"
+  ],
+  "latest": [
+   "w:late",
+   "w:latest"
   ],
   "lay": [
    "w:lay",
    "w:lie"
+  ],
+  "layered": [
+   "w:layer",
+   "w:layered"
+  ],
+  "leading": [
+   "w:lead",
+   "w:leading"
+  ],
+  "learned": [
+   "w:learn",
+   "w:learned"
   ],
   "least": [
    "w:least"
@@ -457,9 +1189,17 @@
    "w:limit",
    "w:limited"
   ],
+  "lining": [
+   "w:line",
+   "w:lining"
+  ],
   "listing": [
    "w:list",
    "w:listing"
+  ],
+  "lived": [
+   "w:live",
+   "w:lived"
   ],
   "lives": [
    "w:life",
@@ -469,16 +1209,32 @@
    "w:live",
    "w:living"
   ],
+  "loaded": [
+   "w:load",
+   "w:loaded"
+  ],
   "lodging": [
    "w:lodge",
    "w:lodging"
+  ],
+  "losing": [
+   "w:lose",
+   "w:losing"
   ],
   "lost": [
    "w:lose",
    "w:lost"
   ],
+  "loving": [
+   "w:love",
+   "w:loving"
+  ],
   "lower": [
    "w:lower"
+  ],
+  "making": [
+   "w:make",
+   "w:making"
   ],
   "manufacturing": [
    "w:manufacture",
@@ -487,9 +1243,29 @@
   "mar": [
    "w:march"
   ],
+  "marked": [
+   "w:mark",
+   "w:marked"
+  ],
+  "marketing": [
+   "w:market",
+   "w:marketing"
+  ],
   "marking": [
    "w:mark",
    "w:marking"
+  ],
+  "married": [
+   "w:married",
+   "w:marry"
+  ],
+  "masked": [
+   "w:mask",
+   "w:masked"
+  ],
+  "matching": [
+   "w:match",
+   "w:matching"
   ],
   "meaning": [
    "w:mean",
@@ -498,6 +1274,10 @@
   "means": [
    "w:mean",
    "w:means"
+  ],
+  "measured": [
+   "w:measure",
+   "w:measured"
   ],
   "meeting": [
    "w:meet",
@@ -515,9 +1295,17 @@
    "w:miss",
    "w:missing"
   ],
+  "mistaken": [
+   "w:mistake",
+   "w:mistaken"
+  ],
   "misunderstanding": [
    "w:misunderstand",
    "w:misunderstanding"
+  ],
+  "mixed": [
+   "w:mix",
+   "w:mixed"
   ],
   "mon": [
    "w:monday"
@@ -528,15 +1316,47 @@
   "most": [
    "w:most"
   ],
+  "motivated": [
+   "w:motivate",
+   "w:motivated"
+  ],
+  "mounting": [
+   "w:mount",
+   "w:mounting"
+  ],
+  "moved": [
+   "w:move",
+   "w:moved"
+  ],
+  "moving": [
+   "w:move",
+   "w:moving"
+  ],
   "multitasking": [
    "w:multitask",
    "w:multitasking"
+  ],
+  "neighboring": [
+   "w:neighbour",
+   "w:neighbouring"
+  ],
+  "neighbouring": [
+   "w:neighbour",
+   "w:neighbouring"
+  ],
+  "networked": [
+   "w:network",
+   "w:networked"
   ],
   "no": [
    "w:number"
   ],
   "nos": [
    "w:number"
+  ],
+  "noted": [
+   "w:note",
+   "w:noted"
   ],
   "nourishing": [
    "w:nourish",
@@ -545,8 +1365,36 @@
   "nov": [
    "w:november"
   ],
+  "nursing": [
+   "w:nurse",
+   "w:nursing"
+  ],
   "oct": [
    "w:october"
+  ],
+  "offering": [
+   "w:offer",
+   "w:offering"
+  ],
+  "opening": [
+   "w:open",
+   "w:opening"
+  ],
+  "opposing": [
+   "w:oppose",
+   "w:opposing"
+  ],
+  "ordered": [
+   "w:order",
+   "w:ordered"
+  ],
+  "organised": [
+   "w:organise",
+   "w:organised"
+  ],
+  "organized": [
+   "w:organise",
+   "w:organised"
   ],
   "overpopulated": [
    "w:overpopulated"
@@ -561,9 +1409,25 @@
   "oxygenated": [
    "w:oxygenated"
   ],
+  "packaging": [
+   "w:package",
+   "w:packaging"
+  ],
+  "packed": [
+   "w:pack",
+   "w:packed"
+  ],
+  "paid": [
+   "w:paid",
+   "w:pay"
+  ],
   "painting": [
    "w:paint",
    "w:painting"
+  ],
+  "panicked": [
+   "w:panic",
+   "w:panicked"
   ],
   "paralysed": [
    "w:paralyze",
@@ -577,9 +1441,21 @@
    "w:paralyze",
    "w:paralyzed"
   ],
+  "parenting": [
+   "w:parent",
+   "w:parenting"
+  ],
   "parking": [
    "w:park",
    "w:parking"
+  ],
+  "parting": [
+   "w:part",
+   "w:parting"
+  ],
+  "passing": [
+   "w:pass",
+   "w:passing"
   ],
   "people": [
    "w:people"
@@ -592,21 +1468,157 @@
    "w:pickle",
    "w:pickled"
   ],
+  "pioneering": [
+   "w:pioneer",
+   "w:pioneering"
+  ],
+  "planning": [
+   "w:plan",
+   "w:planning"
+  ],
   "planting": [
    "w:plant",
    "w:planting"
+  ],
+  "pleased": [
+   "w:please",
+   "w:pleased"
+  ],
+  "pleasing": [
+   "w:please",
+   "w:pleasing"
+  ],
+  "pointed": [
+   "w:point",
+   "w:pointed"
+  ],
+  "poisoning": [
+   "w:poison",
+   "w:poisoning"
+  ],
+  "polished": [
+   "w:polish",
+   "w:polished"
+  ],
+  "positioning": [
+   "w:position",
+   "w:positioning"
+  ],
+  "practiced": [
+   "w:practice",
+   "w:practiced"
+  ],
+  "practised": [
+   "w:practice",
+   "w:practiced"
+  ],
+  "preferred": [
+   "w:prefer",
+   "w:preferred"
+  ],
+  "prejudiced": [
+   "w:prejudice",
+   "w:prejudiced"
+  ],
+  "prepared": [
+   "w:prepare",
+   "w:prepared"
   ],
   "prescribed": [
    "w:prescribe",
    "w:prescribed"
   ],
+  "pressing": [
+   "w:press",
+   "w:pressing"
+  ],
+  "privileged": [
+   "w:privilege",
+   "w:privileged"
+  ],
+  "prized": [
+   "w:prize",
+   "w:prized"
+  ],
+  "proceeds": [
+   "w:proceed",
+   "w:proceeds"
+  ],
+  "processed": [
+   "w:process",
+   "w:processed"
+  ],
+  "projected": [
+   "w:project",
+   "w:projected"
+  ],
   "prolonged": [
    "w:prolong",
    "w:prolonged"
   ],
+  "promising": [
+   "w:promise",
+   "w:promising"
+  ],
+  "pronounced": [
+   "w:pronounce",
+   "w:pronounced"
+  ],
+  "proven": [
+   "w:prove",
+   "w:proven"
+  ],
+  "punishing": [
+   "w:punish",
+   "w:punishing"
+  ],
+  "puzzled": [
+   "w:puzzle",
+   "w:puzzled"
+  ],
+  "puzzling": [
+   "w:puzzle",
+   "w:puzzling"
+  ],
+  "qualified": [
+   "w:qualified",
+   "w:qualify"
+  ],
+  "questioning": [
+   "w:question",
+   "w:questioning"
+  ],
+  "raised": [
+   "w:raise",
+   "w:raised"
+  ],
+  "ranging": [
+   "w:range",
+   "w:ranging"
+  ],
   "rating": [
    "w:rate",
    "w:rating"
+  ],
+  "reading": [
+   "w:read",
+   "w:reading"
+  ],
+  "reasoned": [
+   "w:reason",
+   "w:reasoned"
+  ],
+  "reasoning": [
+   "w:reason",
+   "w:reasoning"
+  ],
+  "recognised": [
+   "w:recognise",
+   "w:recognised"
+  ],
+  "recognized": [
+   "w:recognise",
+   "w:recognised"
   ],
   "recording": [
    "w:record",
@@ -616,16 +1628,112 @@
    "w:refine",
    "w:refined"
   ],
+  "refreshing": [
+   "w:refresh",
+   "w:refreshing"
+  ],
+  "regarding": [
+   "w:regard",
+   "w:regarding"
+  ],
+  "related": [
+   "w:relate",
+   "w:related"
+  ],
+  "relaxed": [
+   "w:relax",
+   "w:relaxed"
+  ],
+  "relaxing": [
+   "w:relax",
+   "w:relaxing"
+  ],
+  "relieved": [
+   "w:relieve",
+   "w:relieved"
+  ],
+  "remaining": [
+   "w:remain",
+   "w:remaining"
+  ],
+  "repeated": [
+   "w:repeat",
+   "w:repeated"
+  ],
+  "required": [
+   "w:require",
+   "w:required"
+  ],
+  "reserved": [
+   "w:reserve",
+   "w:reserved"
+  ],
+  "resigned": [
+   "w:resign",
+   "w:resigned"
+  ],
+  "resulting": [
+   "w:result",
+   "w:resulting"
+  ],
+  "retired": [
+   "w:retire",
+   "w:retired"
+  ],
+  "revealing": [
+   "w:reveal",
+   "w:revealing"
+  ],
+  "rewarding": [
+   "w:reward",
+   "w:rewarding"
+  ],
+  "rising": [
+   "w:rise",
+   "w:rising"
+  ],
+  "rolling": [
+   "w:roll",
+   "w:rolling"
+  ],
+  "rooted": [
+   "w:root",
+   "w:rooted"
+  ],
   "rose": [
    "w:rise",
    "w:rose"
+  ],
+  "ruling": [
+   "w:rule",
+   "w:ruling"
   ],
   "rung": [
    "w:ring",
    "w:rung"
   ],
+  "running": [
+   "w:run",
+   "w:running"
+  ],
+  "rushed": [
+   "w:rush",
+   "w:rushed"
+  ],
+  "said": [
+   "w:said",
+   "w:say"
+  ],
   "sat": [
    "w:saturday"
+  ],
+  "satisfied": [
+   "w:satisfied",
+   "w:satisfy"
+  ],
+  "satisfying": [
+   "w:satisfy",
+   "w:satisfying"
   ],
   "saving": [
    "w:save",
@@ -639,6 +1747,18 @@
    "w:say",
    "w:saying"
   ],
+  "scaling": [
+   "w:scale",
+   "w:scaling"
+  ],
+  "scared": [
+   "w:scare",
+   "w:scared"
+  ],
+  "scheduling": [
+   "w:schedule",
+   "w:scheduling"
+  ],
   "scolding": [
    "w:scold",
    "w:scolding"
@@ -651,11 +1771,27 @@
    "w:scroll",
    "w:scrolling"
   ],
+  "seasoned": [
+   "w:season",
+   "w:seasoned"
+  ],
+  "seasoning": [
+   "w:season",
+   "w:seasoning"
+  ],
+  "seating": [
+   "w:seat",
+   "w:seating"
+  ],
   "sep": [
    "w:september"
   ],
   "sept": [
    "w:september"
+  ],
+  "serving": [
+   "w:serve",
+   "w:serving"
   ],
   "setting": [
    "w:set",
@@ -664,6 +1800,22 @@
   "shelves": [
    "w:shelf"
   ],
+  "shining": [
+   "w:shine",
+   "w:shining"
+  ],
+  "shocked": [
+   "w:shock",
+   "w:shocked"
+  ],
+  "shocking": [
+   "w:shock",
+   "w:shocking"
+  ],
+  "shopping": [
+   "w:shop",
+   "w:shopping"
+  ],
   "shorts": [
    "w:shorts"
   ],
@@ -671,9 +1823,25 @@
    "w:shoot",
    "w:shot"
   ],
+  "sighted": [
+   "w:sight",
+   "w:sighted"
+  ],
+  "sighting": [
+   "w:sight",
+   "w:sighting"
+  ],
   "signing": [
    "w:sign",
    "w:signing"
+  ],
+  "sinking": [
+   "w:sink",
+   "w:sinking"
+  ],
+  "sitting": [
+   "w:sit",
+   "w:sitting"
   ],
   "skydiving": [
    "w:skydiving"
@@ -690,16 +1858,48 @@
    "w:soften",
    "w:softening"
   ],
+  "sorted": [
+   "w:sort",
+   "w:sorted"
+  ],
+  "spacing": [
+   "w:space",
+   "w:spacing"
+  ],
   "sparkling": [
    "w:sparkle",
    "w:sparkling"
+  ],
+  "speaking": [
+   "w:speak",
+   "w:speaking-word"
   ],
   "specialized": [
    "w:specialize",
    "w:specialized"
   ],
+  "spelling": [
+   "w:spell",
+   "w:spelling"
+  ],
+  "spending": [
+   "w:spend",
+   "w:spending"
+  ],
   "spoke": [
    "w:speak"
+  ],
+  "spoken": [
+   "w:speak",
+   "w:spoken"
+  ],
+  "sporting": [
+   "w:sport",
+   "w:sporting"
+  ],
+  "spotted": [
+   "w:spot",
+   "w:spotted"
   ],
   "staggering": [
    "w:stagger",
@@ -713,6 +1913,10 @@
    "w:standardize",
    "w:standardized"
   ],
+  "standing": [
+   "w:stand",
+   "w:standing"
+  ],
   "startled": [
    "w:startle",
    "w:startled"
@@ -720,6 +1924,14 @@
   "startling": [
    "w:startle",
    "w:startling"
+  ],
+  "starving": [
+   "w:starve",
+   "w:starving"
+  ],
+  "stimulating": [
+   "w:stimulate",
+   "w:stimulating"
   ],
   "stocking": [
    "w:stock",
@@ -732,6 +1944,34 @@
   "stranger": [
    "w:stranger"
   ],
+  "stressed": [
+   "w:stress",
+   "w:stressed"
+  ],
+  "stricken": [
+   "w:stricken",
+   "w:strike"
+  ],
+  "striking": [
+   "w:strike",
+   "w:striking"
+  ],
+  "structured": [
+   "w:structure",
+   "w:structured"
+  ],
+  "stuck": [
+   "w:stick",
+   "w:stuck"
+  ],
+  "stuffed": [
+   "w:stuff",
+   "w:stuffed"
+  ],
+  "stuffing": [
+   "w:stuff",
+   "w:stuffing"
+  ],
   "stunning": [
    "w:stun",
    "w:stunning"
@@ -739,6 +1979,10 @@
   "suffering": [
    "w:suffer",
    "w:suffering"
+  ],
+  "suited": [
+   "w:suit",
+   "w:suited"
   ],
   "sun": [
    "w:sunday"
@@ -749,9 +1993,37 @@
   "sunburnt": [
    "w:sunburned"
   ],
+  "sunk": [
+   "w:sink",
+   "w:sunk"
+  ],
+  "supporting": [
+   "w:support",
+   "w:supporting"
+  ],
+  "supposed": [
+   "w:suppose",
+   "w:supposed"
+  ],
+  "surprised": [
+   "w:surprise",
+   "w:surprised"
+  ],
+  "surprising": [
+   "w:surprise",
+   "w:surprising"
+  ],
   "surrounding": [
    "w:surround",
    "w:surrounding"
+  ],
+  "sustained": [
+   "w:sustain",
+   "w:sustained"
+  ],
+  "sweeping": [
+   "w:sweep",
+   "w:sweeping"
   ],
   "swelling": [
    "w:swell",
@@ -761,16 +2033,40 @@
    "w:swim",
    "w:swimming"
   ],
+  "tailored": [
+   "w:tailor",
+   "w:tailored"
+  ],
   "tangled": [
    "w:tangle",
    "w:tangled"
+  ],
+  "targeted": [
+   "w:target",
+   "w:targeted"
   ],
   "tasting": [
    "w:taste",
    "w:tasting"
   ],
+  "taxing": [
+   "w:tax",
+   "w:taxing"
+  ],
+  "teaching": [
+   "w:teach",
+   "w:teaching"
+  ],
+  "telling": [
+   "w:tell",
+   "w:telling"
+  ],
   "them": [
    "w:them"
+  ],
+  "themed": [
+   "w:theme",
+   "w:themed"
   ],
   "themselves": [
    "w:themselves"
@@ -792,6 +2088,14 @@
    "w:think",
    "w:thought"
   ],
+  "threatened": [
+   "w:threaten",
+   "w:threatened"
+  ],
+  "threatening": [
+   "w:threaten",
+   "w:threatening"
+  ],
   "thu": [
    "w:thursday"
   ],
@@ -801,12 +2105,56 @@
   "thurs": [
    "w:thursday"
   ],
+  "ticketed": [
+   "w:ticket",
+   "w:ticketed"
+  ],
   "tired": [
    "w:tired"
+  ],
+  "tiring": [
+   "w:tire",
+   "w:tiring"
+  ],
+  "topping": [
+   "w:top",
+   "w:topping"
+  ],
+  "torn": [
+   "w:tear",
+   "w:torn"
+  ],
+  "touching": [
+   "w:touch",
+   "w:touching"
+  ],
+  "towering": [
+   "w:tower",
+   "w:towering"
   ],
   "training": [
    "w:train",
    "w:training"
+  ],
+  "treasured": [
+   "w:treasure",
+   "w:treasured"
+  ],
+  "troubled": [
+   "w:trouble",
+   "w:troubled"
+  ],
+  "troubling": [
+   "w:trouble",
+   "w:troubling"
+  ],
+  "trusted": [
+   "w:trust",
+   "w:trusted"
+  ],
+  "trying": [
+   "w:try",
+   "w:trying"
   ],
   "tue": [
    "w:tuesday"
@@ -818,6 +2166,10 @@
    "w:underlie",
    "w:underlying"
   ],
+  "understanding": [
+   "w:understand",
+   "w:understanding"
+  ],
   "undertaking": [
    "w:undertake",
    "w:undertaking"
@@ -825,6 +2177,14 @@
   "undervalued": [
    "w:undervalue",
    "w:undervalued"
+  ],
+  "undoing": [
+   "w:undo",
+   "w:undoing"
+  ],
+  "undone": [
+   "w:undo",
+   "w:undone"
   ],
   "unfolding": [
    "w:unfold",
@@ -841,9 +2201,33 @@
    "w:uplift",
    "w:uplifting"
   ],
+  "upsetting": [
+   "w:upset",
+   "w:upsetting"
+  ],
   "used": [
    "w:use",
    "w:used"
+  ],
+  "valued": [
+   "w:value",
+   "w:valued"
+  ],
+  "varied": [
+   "w:varied",
+   "w:vary"
+  ],
+  "visiting": [
+   "w:visit",
+   "w:visiting"
+  ],
+  "waking": [
+   "w:wake",
+   "w:waking"
+  ],
+  "walled": [
+   "w:wall",
+   "w:walled"
   ],
   "warning": [
    "w:warn",
@@ -860,6 +2244,10 @@
   "wed": [
    "w:wednesday"
   ],
+  "welcoming": [
+   "w:welcome",
+   "w:welcoming"
+  ],
   "widening": [
    "w:widen",
    "w:widening"
@@ -867,6 +2255,26 @@
   "wilted": [
    "w:wilt",
    "w:wilted"
+  ],
+  "winding": [
+   "w:wind",
+   "w:winding"
+  ],
+  "working": [
+   "w:work",
+   "w:working"
+  ],
+  "worn": [
+   "w:wear",
+   "w:worn"
+  ],
+  "worried": [
+   "w:worried",
+   "w:worry"
+  ],
+  "worrying": [
+   "w:worry",
+   "w:worrying"
   ],
   "worse": [
    "w:worse"
@@ -884,7 +2292,1785 @@
   "wound": [
    "w:wind",
    "w:wound"
+  ],
+  "wrinkled": [
+   "w:wrinkle",
+   "w:wrinkled"
+  ],
+  "writing": [
+   "w:write",
+   "w:writing"
+  ],
+  "written": [
+   "w:write",
+   "w:written"
   ]
  },
- "notes": {}
+ "notes": {
+  "absorbed": {
+   "date": "2026-12-29",
+   "rows": 35,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "absorbing": {
+   "date": "2026-12-29",
+   "rows": 12,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "accepted": {
+   "date": "2026-12-29",
+   "rows": 86,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "accommodating": {
+   "date": "2026-12-29",
+   "rows": 2,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "accompanying": {
+   "date": "2026-12-29",
+   "rows": 9,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "aching": {
+   "date": "2026-12-29",
+   "rows": 8,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "addicted": {
+   "date": "2026-12-29",
+   "rows": 23,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "advanced": {
+   "date": "2026-12-29",
+   "rows": 146,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "aged": {
+   "date": "2026-12-29",
+   "rows": 99,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "ageing": {
+   "date": "2026-12-29",
+   "rows": 32,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "aging": {
+   "date": "2026-12-29",
+   "rows": 49,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "alarming": {
+   "date": "2026-12-29",
+   "rows": 16,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "amusing": {
+   "date": "2026-12-29",
+   "rows": 20,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "annoyed": {
+   "date": "2026-12-29",
+   "rows": 79,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "annoying": {
+   "date": "2026-12-29",
+   "rows": 49,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "anticipated": {
+   "date": "2026-12-29",
+   "rows": 15,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "appealing": {
+   "date": "2026-12-29",
+   "rows": 61,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "applied": {
+   "date": "2026-12-29",
+   "rows": 71,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "approaching": {
+   "date": "2026-12-29",
+   "rows": 28,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "associated": {
+   "date": "2026-12-29",
+   "rows": 76,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "attached": {
+   "date": "2026-12-29",
+   "rows": 41,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "backing": {
+   "date": "2026-12-29",
+   "rows": 6,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "balanced": {
+   "date": "2026-12-29",
+   "rows": 47,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "bananas": {
+   "date": "2026-12-29",
+   "rows": 4,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "beaten": {
+   "date": "2026-12-29",
+   "rows": 9,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "bedding": {
+   "date": "2026-12-29",
+   "rows": 1,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "beginning": {
+   "date": "2026-12-29",
+   "rows": 125,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "bent": {
+   "date": "2026-12-29",
+   "rows": 35,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "biased": {
+   "date": "2026-12-29",
+   "rows": 14,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "biting": {
+   "date": "2026-12-29",
+   "rows": 8,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "blinding": {
+   "date": "2026-12-29",
+   "rows": 5,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "blocked": {
+   "date": "2026-12-29",
+   "rows": 53,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "boiling": {
+   "date": "2026-12-29",
+   "rows": 18,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "bounded": {
+   "date": "2026-12-29",
+   "rows": 7,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "broke": {
+   "date": "2026-12-29",
+   "rows": 68,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "broken": {
+   "date": "2026-12-29",
+   "rows": 139,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "burning": {
+   "date": "2026-12-29",
+   "rows": 54,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "burnt": {
+   "date": "2026-12-29",
+   "rows": 8,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "calming": {
+   "date": "2026-12-29",
+   "rows": 24,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "caring": {
+   "date": "2026-12-29",
+   "rows": 43,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "celebrated": {
+   "date": "2026-12-29",
+   "rows": 51,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "challenged": {
+   "date": "2026-12-29",
+   "rows": 36,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "challenging": {
+   "date": "2026-12-29",
+   "rows": 176,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "charged": {
+   "date": "2026-12-29",
+   "rows": 33,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "charming": {
+   "date": "2026-12-29",
+   "rows": 17,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "cleaning": {
+   "date": "2026-12-29",
+   "rows": 138,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "clearing": {
+   "date": "2026-12-29",
+   "rows": 26,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "colored": {
+   "date": "2026-12-29",
+   "rows": 16,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "coloured": {
+   "date": "2026-12-29",
+   "rows": 9,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "comforting": {
+   "date": "2026-12-29",
+   "rows": 35,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "coming": {
+   "date": "2026-12-29",
+   "rows": 169,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "committed": {
+   "date": "2026-12-29",
+   "rows": 39,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "competing": {
+   "date": "2026-12-29",
+   "rows": 19,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "completed": {
+   "date": "2026-12-29",
+   "rows": 69,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "concentrated": {
+   "date": "2026-12-29",
+   "rows": 11,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "concerned": {
+   "date": "2026-12-29",
+   "rows": 73,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "concerning": {
+   "date": "2026-12-29",
+   "rows": 34,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "confirmed": {
+   "date": "2026-12-29",
+   "rows": 50,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "conflicted": {
+   "date": "2026-12-29",
+   "rows": 11,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "conflicting": {
+   "date": "2026-12-29",
+   "rows": 12,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "confusing": {
+   "date": "2026-12-29",
+   "rows": 40,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "connected": {
+   "date": "2026-12-29",
+   "rows": 110,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "contrasting": {
+   "date": "2026-12-29",
+   "rows": 3,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "controlled": {
+   "date": "2026-12-29",
+   "rows": 54,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "convinced": {
+   "date": "2026-12-29",
+   "rows": 52,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "convincing": {
+   "date": "2026-12-29",
+   "rows": 22,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "corresponding": {
+   "date": "2026-12-29",
+   "rows": 6,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "coupling": {
+   "date": "2026-12-29",
+   "rows": 1,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "crossing": {
+   "date": "2026-12-29",
+   "rows": 37,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "cupping": {
+   "date": "2026-12-29",
+   "rows": 4,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "curved": {
+   "date": "2026-12-29",
+   "rows": 10,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "damaging": {
+   "date": "2026-12-29",
+   "rows": 20,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "daring": {
+   "date": "2026-12-29",
+   "rows": 8,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "dated": {
+   "date": "2026-12-29",
+   "rows": 4,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "dedicated": {
+   "date": "2026-12-29",
+   "rows": 31,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "defeated": {
+   "date": "2026-12-29",
+   "rows": 12,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "defining": {
+   "date": "2026-12-29",
+   "rows": 25,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "delighted": {
+   "date": "2026-12-29",
+   "rows": 27,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "demanding": {
+   "date": "2026-12-29",
+   "rows": 90,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "depressed": {
+   "date": "2026-12-29",
+   "rows": 16,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "depressing": {
+   "date": "2026-12-29",
+   "rows": 9,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "deserted": {
+   "date": "2026-12-29",
+   "rows": 16,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "detailed": {
+   "date": "2026-12-29",
+   "rows": 69,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "determined": {
+   "date": "2026-12-29",
+   "rows": 116,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "developed": {
+   "date": "2026-12-29",
+   "rows": 195,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "devoted": {
+   "date": "2026-12-29",
+   "rows": 37,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "disappointing": {
+   "date": "2026-12-29",
+   "rows": 29,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "disciplined": {
+   "date": "2026-12-29",
+   "rows": 10,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "distinguished": {
+   "date": "2026-12-29",
+   "rows": 15,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "disturbing": {
+   "date": "2026-12-29",
+   "rows": 21,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "divided": {
+   "date": "2026-12-29",
+   "rows": 41,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "dressed": {
+   "date": "2026-12-29",
+   "rows": 26,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "dried": {
+   "date": "2026-12-29",
+   "rows": 20,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "driven": {
+   "date": "2026-12-29",
+   "rows": 46,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "driving": {
+   "date": "2026-12-29",
+   "rows": 162,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "drunk": {
+   "date": "2026-12-29",
+   "rows": 4,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "educated": {
+   "date": "2026-12-29",
+   "rows": 14,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "embarrassing": {
+   "date": "2026-12-29",
+   "rows": 18,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "embodied": {
+   "date": "2026-12-29",
+   "rows": 8,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "emerging": {
+   "date": "2026-12-29",
+   "rows": 30,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "encouraging": {
+   "date": "2026-12-29",
+   "rows": 94,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "engaged": {
+   "date": "2026-12-29",
+   "rows": 47,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "engaging": {
+   "date": "2026-12-29",
+   "rows": 73,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "engineering": {
+   "date": "2026-12-29",
+   "rows": 92,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "entertaining": {
+   "date": "2026-12-29",
+   "rows": 28,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "established": {
+   "date": "2026-12-29",
+   "rows": 63,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "exhausted": {
+   "date": "2026-12-29",
+   "rows": 44,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "exhausting": {
+   "date": "2026-12-29",
+   "rows": 28,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "existing": {
+   "date": "2026-12-29",
+   "rows": 75,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "expected": {
+   "date": "2026-12-29",
+   "rows": 203,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "experienced": {
+   "date": "2026-12-29",
+   "rows": 120,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "expressed": {
+   "date": "2026-12-29",
+   "rows": 29,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "extended": {
+   "date": "2026-12-29",
+   "rows": 33,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "farming": {
+   "date": "2026-12-29",
+   "rows": 130,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "fascinated": {
+   "date": "2026-12-29",
+   "rows": 34,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "fencing": {
+   "date": "2026-12-29",
+   "rows": 13,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "finished": {
+   "date": "2026-12-29",
+   "rows": 168,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "firing": {
+   "date": "2026-12-29",
+   "rows": 3,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "fishing": {
+   "date": "2026-12-29",
+   "rows": 89,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "fixed": {
+   "date": "2026-12-29",
+   "rows": 123,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "flooring": {
+   "date": "2026-12-29",
+   "rows": 1,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "focused": {
+   "date": "2026-12-29",
+   "rows": 101,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "following": {
+   "date": "2026-12-29",
+   "rows": 484,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "footing": {
+   "date": "2026-12-29",
+   "rows": 5,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "forced": {
+   "date": "2026-12-29",
+   "rows": 85,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "forgiving": {
+   "date": "2026-12-29",
+   "rows": 7,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "founding": {
+   "date": "2026-12-29",
+   "rows": 8,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "freezing": {
+   "date": "2026-12-29",
+   "rows": 65,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "frightening": {
+   "date": "2026-12-29",
+   "rows": 20,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "frosting": {
+   "date": "2026-12-29",
+   "rows": 1,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "frozen": {
+   "date": "2026-12-29",
+   "rows": 45,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "fulfilling": {
+   "date": "2026-12-29",
+   "rows": 20,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "gardening": {
+   "date": "2026-12-29",
+   "rows": 88,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "gathering": {
+   "date": "2026-12-29",
+   "rows": 63,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "gendered": {
+   "date": "2026-12-29",
+   "rows": 5,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "given": {
+   "date": "2026-12-29",
+   "rows": 192,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "glued": {
+   "date": "2026-12-29",
+   "rows": 9,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "gone": {
+   "date": "2026-12-29",
+   "rows": 92,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "graduated": {
+   "date": "2026-12-29",
+   "rows": 24,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "greening": {
+   "date": "2026-12-29",
+   "rows": 12,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "greeting": {
+   "date": "2026-12-29",
+   "rows": 19,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "greetings": {
+   "date": "2026-12-29",
+   "rows": 10,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "grounded": {
+   "date": "2026-12-29",
+   "rows": 14,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "grown": {
+   "date": "2026-12-29",
+   "rows": 61,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "guarded": {
+   "date": "2026-12-29",
+   "rows": 7,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "hanging": {
+   "date": "2026-12-29",
+   "rows": 27,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "hearing": {
+   "date": "2026-12-29",
+   "rows": 78,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "heated": {
+   "date": "2026-12-29",
+   "rows": 23,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "heating": {
+   "date": "2026-12-29",
+   "rows": 31,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "hidden": {
+   "date": "2026-12-29",
+   "rows": 154,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "honored": {
+   "date": "2026-12-29",
+   "rows": 26,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "hunting": {
+   "date": "2026-12-29",
+   "rows": 64,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "hurried": {
+   "date": "2026-12-29",
+   "rows": 35,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "iced": {
+   "date": "2026-12-29",
+   "rows": 12,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "icing": {
+   "date": "2026-12-29",
+   "rows": 7,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "impressed": {
+   "date": "2026-12-29",
+   "rows": 64,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "including": {
+   "date": "2026-12-29",
+   "rows": 265,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "increased": {
+   "date": "2026-12-29",
+   "rows": 111,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "increasing": {
+   "date": "2026-12-29",
+   "rows": 107,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "informed": {
+   "date": "2026-12-29",
+   "rows": 46,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "inquiring": {
+   "date": "2026-12-29",
+   "rows": 9,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "inspired": {
+   "date": "2026-12-29",
+   "rows": 228,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "inspiring": {
+   "date": "2026-12-29",
+   "rows": 61,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "integrated": {
+   "date": "2026-12-29",
+   "rows": 26,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "intended": {
+   "date": "2026-12-29",
+   "rows": 67,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "interested": {
+   "date": "2026-12-29",
+   "rows": 235,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "invested": {
+   "date": "2026-12-29",
+   "rows": 12,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "inviting": {
+   "date": "2026-12-29",
+   "rows": 39,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "involved": {
+   "date": "2026-12-29",
+   "rows": 133,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "involving": {
+   "date": "2026-12-29",
+   "rows": 37,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "jammed": {
+   "date": "2026-12-29",
+   "rows": 6,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "killing": {
+   "date": "2026-12-29",
+   "rows": 20,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "knowing": {
+   "date": "2026-12-29",
+   "rows": 103,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "known": {
+   "date": "2026-12-29",
+   "rows": 136,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "labored": {
+   "date": "2026-12-29",
+   "rows": 1,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "landscaping": {
+   "date": "2026-12-29",
+   "rows": 1,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "lasting": {
+   "date": "2026-12-29",
+   "rows": 78,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "latest": {
+   "date": "2026-12-29",
+   "rows": 108,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "layered": {
+   "date": "2026-12-29",
+   "rows": 8,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "leading": {
+   "date": "2026-12-29",
+   "rows": 130,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "learned": {
+   "date": "2026-12-29",
+   "rows": 329,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "lining": {
+   "date": "2026-12-29",
+   "rows": 4,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "lived": {
+   "date": "2026-12-29",
+   "rows": 149,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "loaded": {
+   "date": "2026-12-29",
+   "rows": 11,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "losing": {
+   "date": "2026-12-29",
+   "rows": 78,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "loving": {
+   "date": "2026-12-29",
+   "rows": 19,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "making": {
+   "date": "2026-12-29",
+   "rows": 589,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "marked": {
+   "date": "2026-12-29",
+   "rows": 48,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "marketing": {
+   "date": "2026-12-29",
+   "rows": 62,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "married": {
+   "date": "2026-12-29",
+   "rows": 20,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "masked": {
+   "date": "2026-12-29",
+   "rows": 2,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "matching": {
+   "date": "2026-12-29",
+   "rows": 30,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "measured": {
+   "date": "2026-12-29",
+   "rows": 38,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "mistaken": {
+   "date": "2026-12-29",
+   "rows": 11,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "mixed": {
+   "date": "2026-12-29",
+   "rows": 75,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "motivated": {
+   "date": "2026-12-29",
+   "rows": 85,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "mounting": {
+   "date": "2026-12-29",
+   "rows": 8,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "moved": {
+   "date": "2026-12-29",
+   "rows": 239,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "moving": {
+   "date": "2026-12-29",
+   "rows": 196,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "neighboring": {
+   "date": "2026-12-29",
+   "rows": 4,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "neighbouring": {
+   "date": "2026-12-29",
+   "rows": 2,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "networked": {
+   "date": "2026-12-29",
+   "rows": 5,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "noted": {
+   "date": "2026-12-29",
+   "rows": 74,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "nursing": {
+   "date": "2026-12-29",
+   "rows": 35,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "offering": {
+   "date": "2026-12-29",
+   "rows": 160,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "opening": {
+   "date": "2026-12-29",
+   "rows": 122,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "opposing": {
+   "date": "2026-12-29",
+   "rows": 16,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "ordered": {
+   "date": "2026-12-29",
+   "rows": 48,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "organised": {
+   "date": "2026-12-29",
+   "rows": 6,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "organized": {
+   "date": "2026-12-29",
+   "rows": 69,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "packaging": {
+   "date": "2026-12-29",
+   "rows": 30,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "packed": {
+   "date": "2026-12-29",
+   "rows": 62,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "paid": {
+   "date": "2026-12-29",
+   "rows": 101,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "panicked": {
+   "date": "2026-12-29",
+   "rows": 17,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "parenting": {
+   "date": "2026-12-29",
+   "rows": 34,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "parting": {
+   "date": "2026-12-29",
+   "rows": 6,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "passing": {
+   "date": "2026-12-29",
+   "rows": 52,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "pioneering": {
+   "date": "2026-12-29",
+   "rows": 25,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "planning": {
+   "date": "2026-12-29",
+   "rows": 190,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "pleased": {
+   "date": "2026-12-29",
+   "rows": 33,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "pleasing": {
+   "date": "2026-12-29",
+   "rows": 11,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "pointed": {
+   "date": "2026-12-29",
+   "rows": 41,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "poisoning": {
+   "date": "2026-12-29",
+   "rows": 9,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "polished": {
+   "date": "2026-12-29",
+   "rows": 29,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "positioning": {
+   "date": "2026-12-29",
+   "rows": 13,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "practiced": {
+   "date": "2026-12-29",
+   "rows": 39,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "practised": {
+   "date": "2026-12-29",
+   "rows": 9,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "preferred": {
+   "date": "2026-12-29",
+   "rows": 58,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "prejudiced": {
+   "date": "2026-12-29",
+   "rows": 2,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "prepared": {
+   "date": "2026-12-29",
+   "rows": 97,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "pressing": {
+   "date": "2026-12-29",
+   "rows": 29,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "privileged": {
+   "date": "2026-12-29",
+   "rows": 4,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "prized": {
+   "date": "2026-12-29",
+   "rows": 14,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "proceeds": {
+   "date": "2026-12-29",
+   "rows": 3,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "processed": {
+   "date": "2026-12-29",
+   "rows": 25,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "projected": {
+   "date": "2026-12-29",
+   "rows": 14,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "promising": {
+   "date": "2026-12-29",
+   "rows": 80,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "pronounced": {
+   "date": "2026-12-29",
+   "rows": 12,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "proven": {
+   "date": "2026-12-29",
+   "rows": 25,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "punishing": {
+   "date": "2026-12-29",
+   "rows": 3,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "puzzled": {
+   "date": "2026-12-29",
+   "rows": 30,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "puzzling": {
+   "date": "2026-12-29",
+   "rows": 11,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "qualified": {
+   "date": "2026-12-29",
+   "rows": 37,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "questioning": {
+   "date": "2026-12-29",
+   "rows": 33,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "raised": {
+   "date": "2026-12-29",
+   "rows": 105,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "ranging": {
+   "date": "2026-12-29",
+   "rows": 23,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "reading": {
+   "date": "2026-12-29",
+   "rows": 506,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "reasoned": {
+   "date": "2026-12-29",
+   "rows": 7,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "reasoning": {
+   "date": "2026-12-29",
+   "rows": 51,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "recognised": {
+   "date": "2026-12-29",
+   "rows": 6,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "recognized": {
+   "date": "2026-12-29",
+   "rows": 81,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "refreshing": {
+   "date": "2026-12-29",
+   "rows": 19,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "regarding": {
+   "date": "2026-12-29",
+   "rows": 35,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "related": {
+   "date": "2026-12-29",
+   "rows": 107,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "relaxed": {
+   "date": "2026-12-29",
+   "rows": 58,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "relaxing": {
+   "date": "2026-12-29",
+   "rows": 56,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "relieved": {
+   "date": "2026-12-29",
+   "rows": 59,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "remaining": {
+   "date": "2026-12-29",
+   "rows": 26,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "repeated": {
+   "date": "2026-12-29",
+   "rows": 52,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "required": {
+   "date": "2026-12-29",
+   "rows": 166,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "reserved": {
+   "date": "2026-12-29",
+   "rows": 40,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "resigned": {
+   "date": "2026-12-29",
+   "rows": 4,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "resulting": {
+   "date": "2026-12-29",
+   "rows": 17,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "retired": {
+   "date": "2026-12-29",
+   "rows": 72,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "revealing": {
+   "date": "2026-12-29",
+   "rows": 38,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "rewarding": {
+   "date": "2026-12-29",
+   "rows": 87,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "rising": {
+   "date": "2026-12-29",
+   "rows": 115,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "rolling": {
+   "date": "2026-12-29",
+   "rows": 29,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "rooted": {
+   "date": "2026-12-29",
+   "rows": 47,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "ruling": {
+   "date": "2026-12-29",
+   "rows": 3,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "running": {
+   "date": "2026-12-29",
+   "rows": 294,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "rushed": {
+   "date": "2026-12-29",
+   "rows": 77,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "said": {
+   "date": "2026-12-29",
+   "rows": 1367,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "satisfied": {
+   "date": "2026-12-29",
+   "rows": 57,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "satisfying": {
+   "date": "2026-12-29",
+   "rows": 36,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "scaling": {
+   "date": "2026-12-29",
+   "rows": 6,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "scared": {
+   "date": "2026-12-29",
+   "rows": 45,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "scheduling": {
+   "date": "2026-12-29",
+   "rows": 18,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "seasoned": {
+   "date": "2026-12-29",
+   "rows": 8,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "seasoning": {
+   "date": "2026-12-29",
+   "rows": 3,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "seating": {
+   "date": "2026-12-29",
+   "rows": 19,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "serving": {
+   "date": "2026-12-29",
+   "rows": 68,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "shining": {
+   "date": "2026-12-29",
+   "rows": 23,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "shocked": {
+   "date": "2026-12-29",
+   "rows": 51,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "shocking": {
+   "date": "2026-12-29",
+   "rows": 13,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "shopping": {
+   "date": "2026-12-29",
+   "rows": 205,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "sighted": {
+   "date": "2026-12-29",
+   "rows": 13,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "sighting": {
+   "date": "2026-12-29",
+   "rows": 1,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "sinking": {
+   "date": "2026-12-29",
+   "rows": 21,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "sitting": {
+   "date": "2026-12-29",
+   "rows": 129,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "sorted": {
+   "date": "2026-12-29",
+   "rows": 7,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "spacing": {
+   "date": "2026-12-29",
+   "rows": 2,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "speaking": {
+   "date": "2026-12-29",
+   "rows": 124,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "spelling": {
+   "date": "2026-12-29",
+   "rows": 33,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "spending": {
+   "date": "2026-12-29",
+   "rows": 91,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "spoken": {
+   "date": "2026-12-29",
+   "rows": 35,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "sporting": {
+   "date": "2026-12-29",
+   "rows": 12,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "spotted": {
+   "date": "2026-12-29",
+   "rows": 52,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "standing": {
+   "date": "2026-12-29",
+   "rows": 88,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "starving": {
+   "date": "2026-12-29",
+   "rows": 18,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "stimulating": {
+   "date": "2026-12-29",
+   "rows": 17,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "stressed": {
+   "date": "2026-12-29",
+   "rows": 81,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "stricken": {
+   "date": "2026-12-29",
+   "rows": 1,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "striking": {
+   "date": "2026-12-29",
+   "rows": 60,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "structured": {
+   "date": "2026-12-29",
+   "rows": 34,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "stuck": {
+   "date": "2026-12-29",
+   "rows": 126,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "stuffed": {
+   "date": "2026-12-29",
+   "rows": 17,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "stuffing": {
+   "date": "2026-12-29",
+   "rows": 3,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "suited": {
+   "date": "2026-12-29",
+   "rows": 15,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "sunk": {
+   "date": "2026-12-29",
+   "rows": 12,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "supporting": {
+   "date": "2026-12-29",
+   "rows": 68,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "supposed": {
+   "date": "2026-12-29",
+   "rows": 4,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "surprised": {
+   "date": "2026-12-29",
+   "rows": 150,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "surprising": {
+   "date": "2026-12-29",
+   "rows": 73,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "sustained": {
+   "date": "2026-12-29",
+   "rows": 20,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "sweeping": {
+   "date": "2026-12-29",
+   "rows": 14,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "tailored": {
+   "date": "2026-12-29",
+   "rows": 35,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "targeted": {
+   "date": "2026-12-29",
+   "rows": 28,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "taxing": {
+   "date": "2026-12-29",
+   "rows": 4,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "teaching": {
+   "date": "2026-12-29",
+   "rows": 270,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "telling": {
+   "date": "2026-12-29",
+   "rows": 92,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "themed": {
+   "date": "2026-12-29",
+   "rows": 14,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "threatened": {
+   "date": "2026-12-29",
+   "rows": 32,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "threatening": {
+   "date": "2026-12-29",
+   "rows": 19,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "ticketed": {
+   "date": "2026-12-29",
+   "rows": 1,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "tiring": {
+   "date": "2026-12-29",
+   "rows": 40,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "topping": {
+   "date": "2026-12-29",
+   "rows": 2,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "torn": {
+   "date": "2026-12-29",
+   "rows": 22,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "touching": {
+   "date": "2026-12-29",
+   "rows": 36,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "towering": {
+   "date": "2026-12-29",
+   "rows": 18,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "treasured": {
+   "date": "2026-12-29",
+   "rows": 10,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "troubled": {
+   "date": "2026-12-29",
+   "rows": 25,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "troubling": {
+   "date": "2026-12-29",
+   "rows": 8,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "trusted": {
+   "date": "2026-12-29",
+   "rows": 26,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "trying": {
+   "date": "2026-12-29",
+   "rows": 333,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "understanding": {
+   "date": "2026-12-29",
+   "rows": 300,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "undoing": {
+   "date": "2026-12-29",
+   "rows": 1,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "undone": {
+   "date": "2026-12-29",
+   "rows": 5,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "upsetting": {
+   "date": "2026-12-29",
+   "rows": 14,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "valued": {
+   "date": "2026-12-29",
+   "rows": 38,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "varied": {
+   "date": "2026-12-29",
+   "rows": 26,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "visiting": {
+   "date": "2026-12-29",
+   "rows": 95,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "waking": {
+   "date": "2026-12-29",
+   "rows": 20,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "walled": {
+   "date": "2026-12-29",
+   "rows": 5,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "welcoming": {
+   "date": "2026-12-29",
+   "rows": 27,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "winding": {
+   "date": "2026-12-29",
+   "rows": 16,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "working": {
+   "date": "2026-12-29",
+   "rows": 474,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "worn": {
+   "date": "2026-12-29",
+   "rows": 42,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "worried": {
+   "date": "2026-12-29",
+   "rows": 190,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "worrying": {
+   "date": "2026-12-29",
+   "rows": 33,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "wrinkled": {
+   "date": "2026-12-29",
+   "rows": 9,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "writing": {
+   "date": "2026-12-29",
+   "rows": 546,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  },
+  "written": {
+   "date": "2026-12-29",
+   "rows": 143,
+   "note": "12-29 只读取数。旧判时两种意思都列在原形一个词条里、一起选过；判给变形自己意思的，上线后随 sense-moves（concerned、leading、completed、cleaning、hunting、repeated、spending、sighting 走 sense-switches）搬到新词条，其余判的是原形的意思，仍在原形，不用重判（BUB-789）"
+  }
+ }
 }
