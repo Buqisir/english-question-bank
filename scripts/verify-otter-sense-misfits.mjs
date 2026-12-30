@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { MISFIT_REMATCH_MAX_PAPERS, openOtterIndex, planSenseMisfits } from '../server/paper-dictionary/otterIndex.mjs'
 import { MISFIT_CHUNK_PAPERS, misfitChunks } from '../server/paper-dictionary/otterWriter.mjs'
-import { createIndexMatcher, indexPaper } from '../server/paper-dictionary/otterIndexer.mjs'
+import { buildPaperIndex, createIndexMatcher, indexPaper, paperIndexMeta } from '../server/paper-dictionary/otterIndexer.mjs'
 import { createSenseMisfitRoutes, parseMisfitBody } from '../server/paper-dictionary/senseMisfitRoutes.mjs'
 import { pendingForPaper } from '../server/paper-dictionary/senseQueue.mjs'
 
@@ -110,6 +110,33 @@ try {
   assert.deepEqual(readSide(), readBefore, 'counts and passage hits come back after revoke + re-match')
   assert.equal(stemHits(), stemBefore, 'stem_hits comes back after revoke + re-match')
   auditClean('after revoke + re-match')
+  // The same revoke landing while the paper is being rebuilt with nothing to change (BUB-788): the write must not go by
+  // the plan made before it, which would stamp the paper as current and lose the revoke for good.
+  {
+    const markAgain = await call(owner, body({ dryRun: true }))
+    await call(owner, body({ expect: { rows: markAgain.payload.rows, digest: markAgain.payload.digest } }))
+    assert.equal(phraseRows().length, all.length - 1)
+    const { blocks, rows, strays } = buildPaperIndex(paper, { match })
+    const steps = index.replacePaperSteps(paperIndexMeta(paper, 'test-1'), blocks, rows, strays)
+    steps.next()
+    assert(!index.writeOpen(), 'the plan is still being made')
+    const anchor = { ...row }
+    assert.deepEqual(index.writeSenseMisfits([anchor], { action: 'revoke', actor: 'test', reason: 'during a rebuild' }).rematch, [paper.paperId])
+    while (!steps.next().done);
+    assert.equal(phraseRows().length, all.length, 'a revoke during the rebuild brings the row back')
+    auditClean('after a revoke during a rebuild')
+    // Nothing to change: no row is written, but the version, the counts and the generation are.
+    index.db.exec('UPDATE paper_index SET pending_count = 99')
+    const before = index.generation
+    const kept = indexPaper(index, { ...paper, versionName: 'v4', title: '改了标题' }, { match, matcherVersion: 'test-2' })
+    assert.deepEqual({ ...kept.changed, stored: 0 }, { inserted: 0, updated: 0, removed: 0, stored: 0 })
+    const stored = index.db.prepare('SELECT version_name, title, matcher_version, pending_count FROM paper_index').get()
+    assert.deepEqual([stored.version_name, stored.title, stored.matcher_version], ['v4', '改了标题', 'test-2'])
+    assert.notEqual(stored.pending_count, 99, 'the pending count is made again')
+    assert(index.generation > before, 'readers keyed by the generation see the new version')
+    auditClean('after an unchanged rebuild')
+    console.log('ok sense misfits: a revoke during an unchanged rebuild is kept; an unchanged paper still gets its version, counts and generation')
+  }
   // clear: only automatic sources (neighbor / single-sense); the row goes back to pending, the paper is re-matched, the
   // old sense is kept in the log.
   const skyRow = index.db.prepare(`SELECT o.paper_id, o.block_key, o.sentence, o.start_cp, o.end_cp, o.entry_id, b.block_hash FROM occurrence o

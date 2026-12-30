@@ -19,6 +19,8 @@ import { listCurrentPublications, loadPaperForIndex, readScopeExclusions } from 
 // 新卷、换了版本或可见范围的卷整份重建，撤下的卷删掉，按受影响的词条增量重算计数。
 // 词典库还没补录（文件不存在或 index_enabled 不是 1）时什么也不做；补录要 Owner 授权（AGENTS.md）。
 // 建索引失败只记日志和 paper_index.status，不影响发布。
+// 这么多份要写才算一大批。一大批里新卷占多数（首建），或者统计本来就要全部重算时，整卷写、最后统一重算；
+// 其余（改了词条或匹配规则的重建）和发一份卷一样，只写有变化的行，统计按差额更新（BUB-788）。
 const BULK_THRESHOLD = 20
 // A reconcile step gives the thread back after this much work; one page of rows is the longest single step.
 const RECOMPUTE_SLICE_MS = 5
@@ -603,7 +605,10 @@ export function createOtterWriter({
       }
       return !same || have.visibility !== ref.visibility
     })
-    const bulk = todo.length > BULK_THRESHOLD
+    const large = todo.length > BULK_THRESHOLD
+    const countsStale = () => Number(target.meta('stats_from_year')) !== target.recentFrom()
+      || target.meta('stats_version') !== OTTER_STATS_VERSION
+    const bulk = large && (countsStale() || todo.filter(ref => !indexed.has(ref.paper_id)).length > BULK_THRESHOLD)
     if (todo.length) {
       match ??= await sliced('build-matcher', createIndexMatcherSteps(all))
       await strayLemmatizer(all)
@@ -626,8 +631,8 @@ export function createOtterWriter({
         }
         // Strays get their lemma while the paper is matched, so fillStrayLemmas has nothing left for them.
         const phase = track('index-paper')
-        // One paper at a time: its counts move by position deltas in its own transaction. A bulk run (first build,
-        // full rebuild) marks entries dirty instead and recomputes every entry once at the end.
+        // One paper at a time: its counts move by position deltas in its own transaction. A bulk run (first build, new
+        // counting rules) marks entries dirty instead and recomputes every entry once at the end.
         const written = await indexPaperSliced(target, paper, { match, matcherVersion, lemmatize, pause: phase.pause,
           sliceMs: RECOMPUTE_SLICE_MS, stillCurrent, recompute: !bulk }).finally(() => phase.done())
         if (!written) { result.skipped++; again = true; continue }
@@ -650,9 +655,7 @@ export function createOtterWriter({
     }
     if (!bulk) await recomputeInChunks(target, target.dirtyEntryIds())
     // A new year or a new counting rule (OTTER_STATS_VERSION) recomputes every entry, in chunks.
-    const yearChanged = Number(target.meta('stats_from_year')) !== target.recentFrom()
-    const rulesChanged = target.meta('stats_version') !== OTTER_STATS_VERSION
-    if (bulk || yearChanged || rulesChanged) {
+    if (bulk || countsStale()) {
       await recomputeInChunks(target, target.statEntryIds())
       // Entries a concurrent write interrupted were left dirty: redo them before the lists switch to the flags.
       await recomputeInChunks(target, target.dirtyEntryIds())
@@ -661,6 +664,9 @@ export function createOtterWriter({
         target.setMeta('stats_version', OTTER_STATS_VERSION)
       }
     }
+    // Counts that had drifted before a large run stay drifted when it only moves deltas: the next daily audit then
+    // checks the whole library instead of its rotation.
+    if (large && !bulk) target.setMeta('stat_audit_full_at', '')
     try {
       // 超纲词条随部署更新；游离词原形每轮最多补 5000 个词形（新卷的游离词进库时已带原形）。都分片写。
       extraDoc ??= syncStep('read-extra-entries', readExtraEntries)

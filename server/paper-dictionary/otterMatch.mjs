@@ -11,7 +11,22 @@ import { inlineText } from '../agent-api/agentPassage.mjs'
 import { MAX_COORDINATED, MAX_LONG_OBJECT, MAX_MODIFIERS, contextFits, coordinatedObject, endsInParticle, hasMiddleObject, hasMiddleSlot, isAdverb, isModifierSlot, isObjectSlot, longObject, measureLengths, modifiersFit, objectFits, pronounFits, pronounLength, quantityOf, takesPronoun, clauseSubject, phraseSlotForms, verbFits, verbHere, nounHere, placeOnly, timeAfter } from './phraseSlots.mjs'
 import { isPartsOnlyForm, isStandardSearchForm } from './store.mjs'
 
-export const fold = text => normalizePhraseText(text).text.toLowerCase().replace(/^([ap])\.\s*m\.?$/u, '$1.m.')
+const foldText = text => normalizePhraseText(text).text.toLowerCase().replace(/^([ap])\.\s*m\.?$/u, '$1.m.')
+// Matching folds the same few words again and again (it was 40% of a rebuild's matching, BUB-788), so short ones are
+// kept; the map starts over when full, which bounds its memory.
+const FOLD_KEPT = 50_000
+const FOLD_KEPT_LENGTH = 40
+const foldedTexts = new Map()
+export const fold = text => {
+  if (typeof text !== 'string' || text.length > FOLD_KEPT_LENGTH) return foldText(text)
+  let folded = foldedTexts.get(text)
+  if (folded === undefined) {
+    folded = foldText(text)
+    if (foldedTexts.size >= FOLD_KEPT) foldedTexts.clear()
+    foldedTexts.set(text, folded)
+  }
+  return folded
+}
 export const tokens = text => [...text.matchAll(/[ap]\.\s*m\.?(?!\.?[\p{L}\p{M}\p{N}])|\p{L}[\p{L}\p{M}\p{N}]*(?:['‘’-][\p{L}\p{M}\p{N}]+)*(?:['’](?<=s['’]))?|\p{N}+|[^\s]/giu)]
 const slotWord = /^[\p{Script=Latin}\d][\p{Script=Latin}\p{M}\d'-]*$/u
 const pronounPossessive = /^(?:my|your|his|her|its|our|their|one's)$/u

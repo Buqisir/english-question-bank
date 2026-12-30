@@ -1237,6 +1237,12 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     return plan
   }
 
+  // The stored paper counts under the same tier, year and visibility: only its changed rows can move a count.
+  function keepsScope(paper) {
+    const held = q("SELECT tier, year, visibility FROM paper_index WHERE paper_id = ? AND status = 'indexed'").get(paper.paperId)
+    return Boolean(held) && held.tier === paper.tier && held.year === (paper.year ?? null) && held.visibility === paper.visibility
+  }
+
   // Reads the pages the write of this plan will touch, before its transaction: on a cold file those reads were most of
   // the time a paper held the writer (BUB-591: 235 MB and 8 of 10 s). Reads only, and only a hint: the plan is made again
   // inside the transaction, so a write that lands in between is seen there.
@@ -1312,7 +1318,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       }
     }
     yield* removeRows('block')
-    for (const table of ['block', 'occurrence', 'stray_word']) {
+    for (const table of PLAN_TABLES) {
       for (const [id, columns, values] of plan[table].update) {
         q(`UPDATE ${table} SET ${columns.map(column => `${PAPER_COLUMNS[table][column]} = ?`).join(', ')} WHERE rowid = ?`)
           .run(...columns.map(column => values[column]), id)
@@ -1334,8 +1340,15 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   // before the transaction opens. Other writes may run between those first steps: one that is still open is waited for
   // (WRITE_OPEN_WAIT steps), and stillCurrent() is asked again right before the transaction; false returns null and
   // writes nothing. Without recompute (bulk) the paper is deleted and written whole, and its entries are left dirty.
+  // A paper whose rows and scope are all as wanted (most of a rebuild) only gets its paper_index row and counts written,
+  // unless another write committed since its plan began: a withdrawn misfit, say, clears matcher_version and waits for
+  // the rows to come back, so the plan is then made again inside the transaction like any other (BUB-788).
   function* replacePaperSteps(paper, blocks, rows, strays = [], { recompute = true, stillCurrent = () => true } = {}) {
-    if (recompute) yield* warmPaperDiffSteps(paper, yield* planPaperDiffSteps(paper, blocks, rows, strays))
+    const plannedAt = writeSeq
+    const first = recompute ? yield* planPaperDiffSteps(paper, blocks, rows, strays) : null
+    const same = Boolean(first) && keepsScope(paper) && PLAN_TABLES.every(table =>
+      !first[table].insert.length && !first[table].update.length && !first[table].remove.length)
+    if (first && !same) yield* warmPaperDiffSteps(paper, first)
     while (stepsOpen) yield WRITE_OPEN_WAIT
     if (!stillCurrent()) return null
     db.exec('BEGIN IMMEDIATE')
@@ -1345,9 +1358,10 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     let since = 0
     const tick = () => ++since >= WRITE_STEP_ROWS || heavy() ? (since = 0, true) : false
     try {
-      const scopeBefore = recompute ? captureScope(paper.paperId, null) : null
-      const places = yield* movePlacesSteps(paper, blocks, rows)
-      const plan = recompute ? yield* planPaperDiffSteps(paper, blocks, rows, strays) : null
+      const unchanged = same && writeSeq === plannedAt
+      const scopeBefore = recompute && !unchanged ? captureScope(paper.paperId, null) : null
+      const places = unchanged ? {} : yield* movePlacesSteps(paper, blocks, rows)
+      const plan = unchanged ? first : recompute ? yield* planPaperDiffSteps(paper, blocks, rows, strays) : null
       const before = plan?.entries ?? q('SELECT DISTINCT entry_id FROM occurrence WHERE paper_id = ?').all(paper.paperId).map(r => r.entry_id)
       if (!plan) yield* deletePaperRowsSteps(paper.paperId)
       q(`INSERT INTO paper_index (paper_id, version_name, publication_digest, visibility, tier, year, title, short_title,
@@ -1379,8 +1393,8 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       if (strays.some(stray => !stray.lemma)) setMeta('stray_lemmas_missing', '1')
       const after = new Set(rows.map(row => row.entryId))
       const touched = [...new Set([...before, ...after])]
-      if (recompute) yield* applyScopeDeltaSteps(paper.paperId, null, scopeBefore, captureScope(paper.paperId, null))
-      else markDirty(touched)
+      if (!recompute) markDirty(touched)
+      else if (!unchanged) yield* applyScopeDeltaSteps(paper.paperId, null, scopeBefore, captureScope(paper.paperId, null))
       setMeta('last_indexed_at', new Date(now()).toISOString())
       refreshPaperCounts(paper.paperId)
       bump()
@@ -2961,6 +2975,8 @@ const WRITE_STEP_ROWS = 100
 // The step replacePaperSteps yields while another paper's write is open: drive that one, or pause, then go on.
 const WRITE_OPEN_WAIT = 'write-open'
 // The columns replacePaperSteps writes, in the order of its value lists (its plan refers to them by number).
+// The tables a paper's plan compares, in the order they are written.
+const PLAN_TABLES = ['block', 'occurrence', 'stray_word']
 const PAPER_COLUMNS = {
   block: ['paper_id', 'block_key', 'ordinal', 'group_id', 'group_type', 'block_kind', 'locator', 'paragraph_id', 'question_id',
     'option_label', 'is_correct', 'text', 'block_hash', 'source_sentence_id', 'source_text_sha', 'aliases_json', 'parts_json', 'sentence_rule'],

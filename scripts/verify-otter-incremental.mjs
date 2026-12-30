@@ -218,6 +218,32 @@ try {
     assert(!rebuiltLine(run.lines))
   }
 
+  // Every paper marked for a rebuild (new matching rules): only the rows that differ are written, one paper at a time,
+  // the file equals a clean build, and the next daily audit is told to check the whole library (BUB-788).
+  {
+    const file = copyOf(base)
+    const damaged = read(file, 'SELECT MIN(id) AS id FROM occurrence GROUP BY paper_id ORDER BY paper_id LIMIT 3').map(row => row.id)
+    {
+      const db = new DatabaseSync(file)
+      for (const id of damaged) db.prepare("UPDATE occurrence SET surface = 'old' WHERE id = ?").run(id)
+      db.exec("UPDATE paper_index SET matcher_version = 'stale'")
+      db.prepare("INSERT INTO meta (key, value) VALUES ('stat_audit_full_at', '2026-12-29T12:00:00.000Z') ON CONFLICT(key) DO UPDATE SET value = excluded.value").run()
+      db.close()
+    }
+    const ids = read(file, 'SELECT id FROM occurrence ORDER BY id')
+    const run = await reconcile(file, entries)
+    assert(total > 20 && run.indexed === total, `every paper is rebuilt: ${run.indexed} of ${total}`)
+    const changed = run.lines.filter(text => /rows in, \d+ updated/.test(text))
+    assert.equal(changed.length, total, 'every paper is compared row by row')
+    assert.equal(changed.filter(text => / 0 rows in, 1 updated, 0 out/.test(text)).length, damaged.length, changed.join(' | '))
+    assert.equal(changed.filter(text => / 0 rows in, 0 updated, 0 out/.test(text)).length, total - damaged.length)
+    assert.deepEqual(read(file, 'SELECT id FROM occurrence ORDER BY id'), ids, 'the rows stay where they are')
+    assert.equal(read(file, "SELECT value FROM meta WHERE key = 'stat_audit_full_at'")[0].value, '', 'the next audit is a whole one')
+    assertSameIndex(file, base, 'a rebuild of every paper')
+    assert.deepEqual(listTables(file), listTables(base), 'a rebuild of every paper: list tables')
+    console.log(`ok full rebuild: ${total} papers compared, only the ${damaged.length} rows that differed are written, the file equals a clean build`)
+  }
+
   // Continuation-writing headings 「Paragraph 1: …」 are not indexed (planning 12-10). A file built before the rule
   // holds them: one reconcile drops them in place, and the file then equals a clean build.
   {
