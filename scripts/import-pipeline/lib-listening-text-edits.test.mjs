@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { assertNoOldWording, oldWording } from './lib-listening-old-wording.mjs'
-import { connectedSpeechToRelabel, editListeningTexts, lostTranslations, refreshSentenceTimes } from './lib-listening-text-edits.mjs'
+import { connectedSpeechToRelabel, editListeningTexts, lostTranslations, refreshSentenceTimes, resplitSentences } from './lib-listening-text-edits.mjs'
 
 const Q = 'question:listening:6'
 const analysis = {
@@ -290,4 +290,24 @@ test('old wording stops the repair until it is changed or let through with a rea
   assert.throws(() => assertNoOldWording(was, now, {}, [item]), /理由写中文/u)
   assert.throws(() => assertNoOldWording(was, lecture('M: He smelled it.', '他闻了。'), {}, [{ ...item, reason: '讲词形' }]), /对不上现在的讲评/u)
   assert.deepEqual(assertNoOldWording(was, now, {}, [{ ...item, reason: '讲词形' }]), [{ ...item, reason: '讲词形' }])
+})
+
+test('divided or joined sentences take the Chinese that stood there, and nothing else', () => {
+  const old = { sentences: [{ zh: '我来了，' }, { zh: '在公园里，他学画。' }, { zh: '他走了。' }], translationZh: '我来了，在公园里，他学画。\n女：他走了。' }
+  const today = [{ id: 'a' }, { id: 'b' }, { id: 'c', zh: '他走了。' }]
+  const run = (given, material = old, now = today) => resplitSentences(material, now, given)
+  const done = run({ a: '我来了。', b: '在公园里，他学画。' })
+  assert.deepEqual([done.sentences.map(({ zh }) => zh), done.translationZh], [['我来了。', '在公园里，他学画。', '他走了。'], '我来了。在公园里，他学画。\n女：他走了。'])
+  // The boundary itself may move.
+  assert.equal(run({ a: '我来了，在公园里。', b: '他学画。' }).translationZh, '我来了，在公园里。他学画。\n女：他走了。')
+  assert.match(run({ a: '我来了。' }).problem, /还差 b/u)
+  assert.match(run({ a: '我来了。', b: '在公园里，她学画。' }).problem, /原来的字/u)
+  assert.match(run({ a: '我来了。', b: '在公园里，他学。' }).problem, /原来的字/u)
+  assert.match(run({ a: '我来了。', b: '在公园里，他学画。', d: '多的。' }).problem, /没有这一句/u)
+  assert.match(run({ a: '我来了。', b: '在公园里，他学画。' }, { ...old, sentences: [{ zh: '我来了，' }, {}] }).problem, /不全/u)
+  assert.match(run({}, old, null).problem, /对不出/u)
+  // The two copies already differed: the whole translation stays as it is.
+  assert.equal(run({ a: '我来了。', b: '在公园里，他学画。' }, { ...old, translationZh: '别的说法。' }).translationZh, '别的说法。')
+  assert.match(run({ a: '我来了。', b: '在公园里，他学画。', c: '他，走了。' }, { sentences: [{ zh: '好。' }, { zh: '好。' }], translationZh: '好。好。' }, [{ id: 'a' }, { id: 'b' }, { id: 'c' }]).problem, /原来的字/u)
+  assert.match(run({ a: '好！' }, { sentences: [{ zh: '好。' }, { zh: '好。' }], translationZh: '好。好。' }, [{ id: 'a' }, { id: 'b', zh: '好。' }]).problem, /不是正好一处/u)
 })
