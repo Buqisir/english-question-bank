@@ -41,6 +41,22 @@ test('entries get the new recording per accent and keep an older one for the mis
   const entry = { entryId: 'w:accent', kind: 'word', pronunciations: [{ pronunciationId: 'w:none#p', ipa: {}, audio: { uk: '/old-uk.mp3', us: null } }] }
   assert.deepEqual(withWordAudio(entry).pronunciations[0].audio, { uk: '/old-uk.mp3', us: null })
   assert.equal(wordAudioOf('w:none#p'), null)
+  // 部署前打开的旧页面直接读 audio.uk：没有录音也要是对象。
+  assert.deepEqual(withWordAudio({ entryId: 'w:x', kind: 'word', pronunciations: [{ pronunciationId: 'w:none#p' }] }).pronunciations[0].audio, { uk: null, us: null })
+  // 真实词条：英美不能对调，新录音盖过旧的，几种读音各是各的，短语挂在词条上。
+  const table = readJson(TABLE_FILE)
+  const urls = key => ({ uk: wordAudioUrl(table[key][0]), us: wordAudioUrl(table[key][1]) })
+  const ledger = new Map(readLedger().map(row => [row.sha256.slice(0, 32), row]))
+  for (const key of ['w:record#p-nominal', 'w:indicate#p-main', 'w:give-up']) {
+    assert.deepEqual(table[key].map(one => ledger.get(one).accent), ['british', 'american'], key)
+  }
+  const old = { uk: '/old-uk.mp3', us: '/old-us.mp3' }
+  const record = withWordAudio({ ...readEntries().get('w:record'), pronunciations: readEntries().get('w:record').pronunciations.map(item => ({ ...item, audio: old })) })
+  assert.ok(record.pronunciations.length > 1)
+  for (const item of record.pronunciations) assert.deepEqual(item.audio, urls(item.pronunciationId))
+  assert.notDeepEqual(record.pronunciations[0].audio, record.pronunciations[1].audio)
+  assert.deepEqual(record.audio, { uk: null, us: null })
+  assert.deepEqual(withWordAudio(readEntries().get('w:give-up')).audio, urls('w:give-up'))
   assert.equal(allowedAudioUrl(wordAudioUrl(id('a'))), `/api/word-audio/${id('a')}.mp3`)
   assert.equal(allowedAudioUrl(`/api/word-audio/${id('a')}.mp3/../x`), null)
 })
@@ -62,11 +78,14 @@ test('the route serves whole files and ranges, and nothing outside the folder', 
     const refused = await get(bad, init)
     assert.deepEqual([refused.status, refused.headers.get('cache-control')], [404, 'no-store'], bad)
   }
+  writeFileSync(path.join(dir, `${id('empty')}.mp3`), '')
+  assert.equal((await get(wordAudioUrl(id('empty')))).status, 404)
+  assert.equal((await get(`${url}?clip=0,1`)).status, 404)
   assert.equal((await get('/api/other')).status, 418)
 
   const rows = [{ sha256: hash('sound'), bytes: '5' }, { sha256: hash('gone'), bytes: '4' }]
   writeFileSync(path.join(dir, 'extra.mp3'), 'x')
-  assert.deepEqual(checkStore(dir, rows), { listed: 2, missing: [`${id('gone')}.mp3`], damaged: [], extra: ['extra.mp3'] })
+  assert.deepEqual(checkStore(dir, rows), { listed: 2, missing: [`${id('gone')}.mp3`], damaged: [], extra: [`${id('empty')}.mp3`, 'extra.mp3'].sort() })
   writeFileSync(path.join(dir, `${id('sound')}.mp3`), 'soynd')
   assert.deepEqual(checkStore(dir, rows).damaged, [`${id('sound')}.mp3`])
 })
