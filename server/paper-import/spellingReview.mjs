@@ -77,7 +77,9 @@ export function isOwnerEdit(before, after) {
   return typeof before === 'string' && typeof after === 'string'
     && before.trim() !== '' && after.trim() !== '' && before !== after
     && before.length <= OWNER_EDIT_LENGTH && after.length <= OWNER_EDIT_LENGTH
-    && !/[_()[\]（）\r\n\u2028\u2029]/u.test(before + after) && !/ {2}/u.test(after)
+    // A note in brackets before a word, printed and never spoken, may go whole (BUB-750): 「(Instagram) famous」→「famous」.
+    && !/[_()[\]（）\r\n\u2028\u2029]/u.test((/^\([A-Za-z]{3,}\) [^\s()]+$/u.test(before) && after === before.slice(before.indexOf(' ') + 1) ? '' : before) + after)
+    && !/ {2}/u.test(after)
     && before.trim() === before && after.trim() === after
 }
 

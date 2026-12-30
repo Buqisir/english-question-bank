@@ -33,7 +33,7 @@ import { STRUCTURE_RULES, blockItem, chainJoinPairs, effectiveText, joinMainLine
 import { detect } from './detect-line-wrap-splits.mjs'
 import {
   REVIEWED_EDIT_RULE, SPELLING_RULES, TEXT_REPAIR_RULES, optionPunctuationEdits, reviewedTextEdits, spellingEdit, planReviewTextEdits,
-  syncListeningText, lectureMentions, moveListeningEdits, windowMovedEdits,
+  syncListeningText, withdrawListeningEdit, lectureMentions, moveListeningEdits, windowMovedEdits,
 } from './lib-text-repair.mjs'
 import { normalizeContinuationText } from '../../shared/writing/continuationAnalysisV3.mjs'
 import { loadSpellingSourceEmphasis } from './spelling-source-emphasis.mjs'
@@ -541,8 +541,22 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   }
   const spellingProposals = []
   const resplit = new Map()
+  const takenBack = []
   for (const finding of plan.spelling) {
     const reviewed = finding.ruleId === REVIEWED_EDIT_RULE
+    if (reviewed && finding.detail?.withdraw !== undefined && TRANSCRIPT_TARGET.test(finding.detail.jsonPointer ?? '')) {
+      const { withdraw, ownerRef, reason, jsonPointer, context, edits } = finding.detail
+      const segment = materialization.listening?.transcript?.[TRANSCRIPT_TARGET.exec(jsonPointer)[1]]
+      const refused = withdraw !== true || typeof ownerRef !== 'string' || !ownerRef.trim() ? '撤回以前的更正要写明 Owner 批准（detail.ownerRef）'
+        : typeof reason !== 'string' || !/\p{Script=Han}/u.test(reason) ? '改动要写中文理由'
+          : !segment || typeof context !== 'string' || !context || edits?.length !== 1 ? '听力原文一条只撤回一处，要写 context 和一条 edits'
+            : withdrawListeningEdit(review, documents['analysis-listening.json'], segment.segmentId, { context, ...edits[0] })
+      if (refused) { skipped.push({ key: finding.key, reason: refused }); continue }
+      // The printed words stay, so there is nothing to step through: the entry only says that this script changed.
+      takenBack.push({ jsonPointer, steps: [segment.text], edits: [{ ruleId: REVIEWED_EDIT_RULE, withdraws: true, ...edits[0], category: 'spelling' }] })
+      fixed.push(finding.key)
+      continue
+    }
     const found = reviewed ? reviewedTextEdits(review, finding) : spellingEdit(review, finding)
     const proposed = reviewed ? found.edits : found.edit && [found.edit]
     if (!proposed) { skipped.push({ key: finding.key, reason: found.reason }); continue }
@@ -574,6 +588,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   const scriptsFree = scriptRules.size > 0 && !plan.listening.length && !plan.lostReadings.length && !plan.newClips.length && !cuts.length && !review.listeningEdits?.length && !review.listeningInsertions?.length
   const { review: next, changes } = planReviewTextEdits(review, rules, extra, rules.size ? sourceEmphasis(bundle, materializationBytes) : undefined,
     { scriptRules, transcripts: index => scriptsFree && lectureFollows({ review, rules: scriptRules, index, segment: heard[index], lecture: documents['analysis-listening.json'] }) })
+  changes.push(...takenBack)
   const restoredTargets = new Set(restored.flatMap(entry => entry.targets))
   if (changes.some(change => [...restoredTargets].some(target => change.jsonPointer === target || change.jsonPointer.startsWith(`${target}/`)))) fail('刚改回的行或表格同一轮不能再改字，下一轮再改')
   // A spelling edit counts only if the plan kept it (an overlapping mark fix wins and drops it).

@@ -185,6 +185,8 @@ Owner 看过前后对照、同意用的重画图，也走这条规则：`detail`
 听力原文改了断句，一句变两句或两句并一句的，`detail` 加 `sentencesZh`：`{ "listening-text-9:3": "这一句的译文" }`，编号按改后的顺序；
 拆开的每一句都要写，没拆没并的不许写，只并句的写 `{}` 就照原来的接起来。译文只能拆、并原来的字，断句的标点可以改；整段译文跟着改（两份本来就写得不同的，整段不动）。改动尽量写小（`,` 改 `.`、`in` 改 `In` 分成两条），引文才跟得上。
 这一段有句子缺逐句译文的，前后两句在整段译文里都对得上就自动补上；连着缺两句的停下，先补齐（BUB-750）。
+听力原文以前按录音改过的一处其实印得对，用 `withdraw: true` 撤回：`context` 写学生现在看到的那几个词，`edits` 只写一条（`before` 是现在的字，`after` 是原卷印的），要 `ownerRef`。
+印在词前、录音没念的英文括注，可以连括号带空格删掉：`before` 写 `(Instagram) famous`、`after` 写 `famous`，要 `ownerRef`。
 
 卷面改了一处事实或名字，译文、讲评说明、段意、大意里跟着说错的中文，规则号写 `N1.reviewed-note`，可以和改字同一轮。
 `detail` 写 `file`（`analysis-*.json`、`paragraph-summaries-v1.json` 或 `public-search-metadata-v1.json`）、`before`、`after`、

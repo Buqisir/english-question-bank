@@ -244,6 +244,7 @@ export function spellingEdit(review, finding) {
 // which also opens its wording (BUB-655: 范文写 45%，题图是 55%).
 // detail.withdraw takes back an earlier correction, so the text reads as the paper prints it again: `before` is
 // what the site shows, `after` and detail.context are the print (2023 新高考Ⅱ 第 18 题 Hokinson, BUB-682). Owner only.
+// In a transcript it takes back a listening edit (withdrawListeningEdit).
 // Any wording change in a transcript goes through repair-listening-transcript.mjs with ASR evidence.
 export const REVIEWED_EDIT_RULE = 'X1.reviewed-text-edit'
 
@@ -257,6 +258,26 @@ function hyphenOnly(before, after) {
     at += word.length
     return same
   }) && at === after.length
+}
+
+/**
+ * Takes one earlier listening edit back, so the script reads as printed again (九五 2026-10: carries was heard as carried).
+ * The word is named by what the script reads around it now (`context`), and its edit must be the only one that says
+ * before → after in that segment. The lecture follows by the same place. Returns a reason when it cannot be done.
+ */
+export function withdrawListeningEdit(review, lecture, segmentId, { context, before, after }) {
+  const mine = (review.listeningEdits ?? []).filter(edit => edit.segmentId === segmentId && !edit.scope && edit.before === after && edit.after === before)
+  if (mine.length !== 1) return '这段里没有唯一的一处这样的听力更正'
+  const text = lecture?.materials?.[segmentId]?.transcript
+  if (text !== undefined) {
+    const start = text.indexOf(context) + indexOfWhole(context, before, 0)
+    if (!text.includes(context) || text.indexOf(context) !== text.lastIndexOf(context) || indexOfWhole(context, before, 0) < 0) return '讲评原文里找不到唯一的这一处'
+    const lost = syncListeningText(lecture, segmentId, { start, before, after, oldText: text })
+    if (lost.length) return `讲评跟不上：${lost.join('、')}`
+  }
+  review.listeningEdits = review.listeningEdits.filter(edit => edit !== mine[0])
+  if (!review.listeningEdits.length) delete review.listeningEdits
+  return null
 }
 
 // A word-edged `before` only matches whole words: `a` → `an` never lands inside `that`.
@@ -289,7 +310,7 @@ export function reviewedTextEdits(review, finding) {
   if (hits.length !== 1) return { reason: hits.length ? '这段原文在源稿里出现不止一处' : '源稿里没找到这段原文，可能已改过' }
   const [{ target, at }] = hits
   if (withdraw !== undefined) {
-    if (withdraw !== true || !approved || /^\/listening\/transcript\//u.test(target.jsonPointer)) return { reason: '撤回以前的更正要写明 Owner 批准（detail.ownerRef），听力原文不走这里' }
+    if (withdraw !== true || !approved) return { reason: '撤回以前的更正要写明 Owner 批准（detail.ownerRef）' }
     const taken = edits.map(({ before, after }) => target.corrections.filter(item => item.after === before && item.before === after
       && item.start >= at && item.start + item.before.length <= at + context.length))
     if (taken.some(list => list.length !== 1) || new Set(taken.flat()).size !== edits.length) return { reason: '这段里没有这样一处以前的更正' }

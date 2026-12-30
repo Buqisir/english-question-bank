@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
-import { lectureMentions, moveListeningEdits, windowMovedEdits, planReviewTextEdits, reviewedTextEdits, syncListeningText } from './lib-text-repair.mjs'
+import { isOwnerEdit } from '../../server/paper-import/spellingReview.mjs'
+import { lectureMentions, moveListeningEdits, windowMovedEdits, planReviewTextEdits, reviewedTextEdits, syncListeningText, withdrawListeningEdit } from './lib-text-repair.mjs'
 import { lectureFollows, textSplice } from './repair-from-walk.mjs'
 import { storageAuditIssues, reboundProductManifestBytes } from './review.mjs'
 import { productInputDigest } from '../../server/paper-import/frozenProducts.mjs'
@@ -182,6 +183,32 @@ test('a mark put in at the edge of a sentence belongs to that sentence (BUB-750)
   deepStrictEqual(said(16, '.'), ['No more chaos.', 'I know,” he said.', 'Try to experiment'], 'the end of a turn')
   deepStrictEqual(said(20, '“'), ['No more chaos', '“I know,” he said.', 'Try to experiment'], 'the start of a sentence')
   deepStrictEqual(said(37, ' '), ['No more chaos', 'I know,” he said.', 'Try to experiment'], 'a space is nobody’s')
+})
+
+test('a listening edit that heard wrong is taken back, and the lecture reads as printed (BUB-750)', () => {
+  const transcript = 'M: The stone tablet carried news. It carried on.'
+  const edit = { segmentId: 't9', start: 20, before: 'carries', after: 'carried' }, other = { ...edit, start: 3, before: 'A', after: 'The' }
+  const lecture = () => ({ materials: { t9: { transcript, questionIds: ['q9'], sentences: [{ id: 't9:1', en: 'The stone tablet carried news.', utf16Start: 3, utf16End: 33 }] } },
+    questions: { q9: { evidence: { quote: 'tablet carried news' } } } })
+  const wanted = { context: 'tablet carried news', before: 'carried', after: 'carries' }
+  const review = { listeningEdits: [other, edit] }, document = lecture()
+  equal(withdrawListeningEdit(review, document, 't9', wanted), null)
+  deepStrictEqual(review.listeningEdits, [other])
+  equal(document.materials.t9.sentences[0].en, 'The stone tablet carries news.')
+  equal(document.questions.q9.evidence.quote, 'tablet carries news')
+  const alone = { listeningEdits: [edit] }
+  equal(withdrawListeningEdit(alone, undefined, 't9', wanted), null)
+  equal('listeningEdits' in alone, false, 'no empty list is left')
+  for (const [edits, change] of [[[other], {}], [[edit, { ...edit, start: 38 }], {}], [[{ ...edit, scope: 'turn' }], {}], [[edit], { context: 'carried' }], [[edit], { context: 'tablet carries' }]]) {
+    const kept = { listeningEdits: edits }, untouched = lecture()
+    ok(withdrawListeningEdit(kept, untouched, 't9', { ...wanted, ...change }))
+    deepStrictEqual([kept.listeningEdits, untouched], [edits, lecture()])
+  }
+})
+
+test('a printed note in brackets goes whole or not at all (BUB-750)', () => {
+  ok(isOwnerEdit('(Instagram) famous', 'famous'))
+  for (const [before, after] of [['(Instagram) famous', 'known'], ['(A) famous', 'famous'], ['(  ) famous', 'famous'], ['(41) famous', 'famous'], ['famous', '(Instagram) famous'], ['(Instagram) (famous', '(famous']]) equal(isOwnerEdit(before, after), false)
 })
 
 test('the page-wide mark rules set a script only when asked, and only one its lecture can follow (BUB-679)', () => {
