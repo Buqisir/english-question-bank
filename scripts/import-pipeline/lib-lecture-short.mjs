@@ -172,7 +172,7 @@ class Reader {
     return { paragraphId: id, start, end: start + points(placed.quote), quote: placed.quote }
   }
 
-  // Ids in prose: [[@b]] and [[@b|words]].
+  // Ids in reading prose: [[@b]] and [[@b|words]]. The other pages print the brackets as they stand.
   prose(value) {
     if (typeof value === 'string') return value.replace(/\[\[(@[a-z]{1,2})(?=\||\]\])/gu, (mark, alias) => this.aliases.has(alias) ? `[[${this.aliases.get(alias)}` : mark)
     if (Array.isArray(value)) return value.map(item => this.prose(item))
@@ -241,8 +241,8 @@ function readSentences(reader, sentences, translation, id, questions) {
     const sentenceId = id.sentence(index)
     const finished = reader.completed.has(source.paragraphId)
     const inside = range => {
-      const text = reader.completed.get(source.paragraphId) ?? reader.texts.get(source.paragraphId)
-      const start = points(text.slice(0, text.indexOf(displayText)))
+      const before = Array.from(reader.texts.get(source.paragraphId)).slice(0, source.start).join('')
+      const start = points(answerCompletedSentence(before, reader.group))
       if (range && (range.start < start || range.end > start + points(displayText))) reader.fail(`${where}.main`, `「${range.quote}」不在这一句里`)
       return range
     }
@@ -303,6 +303,8 @@ function readWrongOption(reader, written, label, optionText, where) {
   const value = reader.fields(written, where, ['zh', 'trap', 'why', ...own, ...(quoted ? ['at'] : [])],
     ['secondaryType', ...(quoted ? ['alsoAt'] : ['claim']), ...(sentence ? ['optionText'] : [])])
   if (type.length > 2 || Boolean(subtype) !== ['polarityReversal', 'scopeShift'].includes(primaryType)) reader.fail(where, `trap 写法不对：${written.trap}`)
+  // Only an entity or scope trap may name its sentence without the row that says where it stands.
+  if (quoted && !Array.isArray(value.at) && (value.alsoAt || !['entityMismatch', 'scopeShift'].includes(primaryType))) reader.fail(`${where}.at`, '要写成 ["@段落|原文", "短标签"]')
   const evidence = quoted ? [value.at, ...reader.list(value.alsoAt ?? [], `${where}.alsoAt`)].map(item => {
     // One quote with no anchor: the validator does not ask this kind for the row.
     if (typeof item === 'string') return { range: reader.quote(item, `${where}.at`) }
@@ -385,7 +387,7 @@ function readSevenQuestion(reader, number, question, written) {
     }),
     lock: value.lock, find: { text: value.find, quotes: quotesOr(reader, value.quotes, value.find) }, explain: value.explain,
     distractors: Object.entries(value.wrong ?? {}).map(([label, item]) => {
-      const [text, quotes] = typeof item === 'string' ? [item] : [item?.text, item?.quotes]
+      const { text, quotes } = typeof item === 'string' ? { text: item } : reader.fields(item, `${where} wrong.${label}`, ['text'], ['quotes'])
       if (typeof text !== 'string') reader.fail(`${where} wrong.${label}`, '要写文字')
       return { label, text, quotes: quotesOr(reader, quotes, text) }
     }),
@@ -497,7 +499,8 @@ export function expandLecture(request, short) {
     annotations.push(answerEvidence(reader, number, question, english, written?.evidenceZh, translation, id), answerInsertion(reader, number, question, written?.insertZh, translation, id))
   }
   if (reader.problems.length) throw new ShortLectureError([...new Set(reader.problems)])
-  const analysis = reader.prose({
+  const named = family === 'reading' ? value => reader.prose(value) : value => value
+  const analysis = named({
     schemaVersion: SCHEMA[family], paperId: paper.paperId, sourceAssetVersion: paper.sourceAssetVersion, targetGroups: [group.groupId],
     meta: { generatedBy: 'external-ai', promptVersion: SCHEMA[family], reviewStatus: 'reviewed' },
     groups: { [group.groupId]: { overview: short.overview, fullTranslationZh: translation.full, selectedLongSentences: selected,
@@ -507,8 +510,12 @@ export function expandLecture(request, short) {
         annotations: [...annotations, ...structures] }, ...fields } },
     [family === 'reading' || family === 'seven' ? 'questions' : 'blanks']: analyses,
   })
-  const left = JSON.stringify(analysis).match(/\[\[@[a-z]*/u)
-  if (left) throw new ShortLectureError([`没有这个段落：${left[0]}`])
+  const printed = JSON.stringify(analysis)
+  const left = /\[\[@[a-z]*/u.exec(printed)
+  if (left) throw new ShortLectureError([family === 'reading' ? `没有这个段落：${left[0]}` : `这个题型的讲解不能写 ${left[0]}]]，用「上一段」或引原文`])
+  // An alias outside a mark would be read by students.
+  const bare = /(?<![\w.@])@[a-z]{1,2}(?![\w.])/u
+  if (bare.test(printed) && !reader.sources.some(text => bare.test(text))) throw new ShortLectureError([`讲解里留了段落代号 ${bare.exec(printed)[0]}${family === 'reading' ? '，指段落要写成 [[@b]]' : ''}`])
   return analysis
 }
 
