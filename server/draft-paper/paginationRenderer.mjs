@@ -278,11 +278,24 @@ export async function renderPaginatedPaper(printHtml, {
       for (const table of document.querySelectorAll('.answer-keys--5')) {
         const probe = document.createElement('div')
         probe.style.cssText = `position:absolute;visibility:hidden;width:${getComputedStyle(table).getPropertyValue('--answer-content-width')}`
-        const copy = table.cloneNode(true)
-        probe.append(copy)
         document.body.append(probe)
-        if (copy.getBoundingClientRect().width > probe.getBoundingClientRect().width + 1) {
-          table.classList.add('answer-keys--bounded')
+        const overflows = () => {
+          probe.replaceChildren(table.cloneNode(true))
+          return probe.firstElementChild.getBoundingClientRect().width > probe.getBoundingClientRect().width + 1
+        }
+        if (overflows()) {
+          // Alternatives such as While/Though/Although count as one word. Let
+          // them wrap after a slash before falling back to splitting words.
+          for (const value of table.querySelectorAll('.answer-value')) {
+            const walker = document.createTreeWalker(value, NodeFilter.SHOW_TEXT)
+            const texts = []
+            while (walker.nextNode()) texts.push(walker.currentNode)
+            for (const node of texts) {
+              const parts = node.data.split(/(?<=\p{L}\/)(?=\p{L})/u)
+              if (parts.length > 1) node.replaceWith(...parts.flatMap((part, index) => index ? [document.createElement('wbr'), part] : [part]))
+            }
+          }
+          if (overflows()) table.classList.add('answer-keys--bounded')
         }
         probe.remove()
       }

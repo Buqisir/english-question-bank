@@ -293,6 +293,25 @@ ${Array.from({ length: fillerLines }, (_, i) => `<p>Filler ${i}</p>`).join('')}<
   const tall = await renderPaginatedPaper(tables(7, true).replace('<h3 id="title">', '<h3 id="title" class="tall">').replace('h3,.caption{', '.tall{padding-top:540pt}h3,.caption{'), { inspect: pagesOf, generatePdf: false })
   assert('a tall run of titles leaves at most a quarter page: only the nearest goes along', tall.inspection.title === 0 && tall.inspection.caption === 1 && tall.inspection.first === 1, JSON.stringify(tall.inspection))
 
+  // Slash alternatives print without spaces. In a tight five-column answer row they wrap after the slash, so no
+  // cell has to split a word; a row that fits is untouched, and one that still does not fit falls back to equal columns.
+  const answers = values => `<html><head><style>@page{size:A4;margin:20mm}body{margin:0;font:12pt/19.5pt "TeX Gyre Termes","Liberation Serif",serif}
+.answer-keys{width:100%;border-collapse:collapse;table-layout:fixed}.answer-keys td{padding:0 8pt 0 0;overflow-wrap:anywhere}
+.answer-keys--5{table-layout:auto;--answer-content-width:170mm}.answer-keys--bounded{table-layout:fixed}
+.answer-key{display:flex;column-gap:.25em}.answer-value{min-width:0;overflow-wrap:break-word}</style></head>
+<body data-pdf-edition="answerOnly"><table class="answer-keys answer-keys--5"><tbody>${[0, 5].map(start => `<tr>${values.slice(start, start + 5)
+    .map((value, index) => `<td><span class="answer-key"><span>${56 + start + index}.</span> <span class="answer-value">${value}</span></span></td>`).join('')}</tr>`).join('')}</tbody></table></body></html>`
+  const answerRow = page => page.evaluate(() => ({
+    bounded: Boolean(document.querySelector('.pagedjs_page .answer-keys--bounded')), breaks: document.querySelectorAll('.pagedjs_page wbr').length,
+    text: [...document.querySelectorAll('.pagedjs_page .answer-value')].map(node => node.textContent) }))
+  const tight = ['an', 'that/which', 'spiritual', 'demonstrating', 'was recognized', 'acknowledgement', 'has fuel(l)ed', 'Although/Though/While/As', 'wider', 'extraordinarily']
+  const roomy = ['an', 'that/which', 'to', 'is', 'a', 'of', 'the', 'in', 'as', 'by']
+  const endless = Array(10).fill('pneumonoultramicroscopicsilicovolcanoconiosis')
+  for (const [name, values, bounded, breaks] of [['tight', tight, false, 4], ['roomy', roomy, false, 0], ['endless', endless, true, 0]]) {
+    const { inspection } = await renderPaginatedPaper(answers(values), { inspect: answerRow, generatePdf: false })
+    assert(`${name} answer row: slash wraps before words split`, inspection.bounded === bounded && inspection.breaks === breaks && inspection.text.join() === values.join(), JSON.stringify(inspection))
+  }
+
   await closeChromiumPool()
 
   if (failed > 0) {

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Geometry checks run ONLY with --preview, not by the Full CI plan.
 // Use fresh output directories for each invocation:
-// for sample in long multi single short; do
+// for sample in long multi single short slash; do
 //   node scripts/verify-source-reference-answer-booklet.mjs --preview "/tmp/answer-grid-$sample" --grammar-grid-case "$sample"
 // done
 import assert from 'node:assert/strict'
@@ -542,6 +542,8 @@ async function preview(output) {
         'repetitive/repeated', 'a', 'studios', 'and', 'while / though / although'],
       multi: Array(10).fill('pneumonoultramicroscopicsilicovolcanoconiosis'),
       single: ['w'.repeat(150), 'a', 'as', 'of', 'the', 'a', 'as', 'of', 'the', 'a'],
+      slash: ['an', 'that/which', 'spiritual', 'demonstrating', 'was recognized',
+        'acknowledgement', 'has fuel(l)ed', 'While/Though/Although', 'wider', 'significantly'],
       short: ['a', 'of', 'the', 'was', 'whose', 'to', 'an', 'in', 'and', 'as'],
     }
     const values = cases[grammarCase]
@@ -640,7 +642,7 @@ async function preview(output) {
     assert(inside(box, answer.page), `Q${answer.number}: answer text exceeds page content`)
   }
   for (const answer of result.inspection.grammar) {
-    if (grammarCase === 'long' || grammarCase === 'short') {
+    if (['long', 'short', 'slash'].includes(grammarCase)) {
       assert.deepEqual(answer.splitWords, [], `Q${answer.number}: ordinary word split`)
     }
     assert(Math.abs(answer.labelTop - answer.lines[0].top) < 1, `Q${answer.number}: number separated from answer`)
