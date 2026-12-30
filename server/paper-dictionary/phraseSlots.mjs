@@ -331,7 +331,8 @@ export function modifiersFit({ words: between, before, after, verb, slot, verbFo
 }
 
 // 单词自己的名词复数形态（tears、abandons）；动词的过去式也带 plural 标签（took、picked），所以还要以 s 结尾。宾语里、首词上都要看，进单词的匹配键（matchKeysSteps 的 plural）。
-export const pluralFormsOf = entry => [...new Set((entry.forms ?? []).filter(({ form, tags = [] }) => tags.includes('plural') && /s$/iu.test(form)).map(({ form }) => form))].sort()
+// gerund：从动词分出来的 -ing 名词的复数（clearings、openings，BUB-789）不算：the opening up of 里的 opening 还是动词。
+export const pluralFormsOf = entry => [...new Set((entry.forms ?? []).filter(({ form, tags = [] }) => tags.includes('plural') && !tags.includes('gerund') && /s$/iu.test(form)).map(({ form }) => form))].sort()
 // 有 -ing 变形的词头当动词看。它进单词自己的匹配键（matchKeysSteps 的 verb），变了，含这个词头的卷重配。
 export const isVerbEntry = entry => (entry.forms ?? []).some(({ form }) => /[a-z]ing$/iu.test(form))
 const IRREGULAR_PLURALS = words('men women children people feet teeth mice geese lives wives media data criteria phenomena')

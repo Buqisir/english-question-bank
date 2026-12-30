@@ -11,8 +11,8 @@
   "vocabOnlyKept": 13,
   "captionReviewKept": 63,
   "otherSense": 2,
-  "firstMeaning": 388,
-  "offMeaning": 9
+  "firstMeaning": 387,
+  "offMeaning": 10
  },
  "missing": [
   {
@@ -381,6 +381,22 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
+  "gaokao-frequency-0630-concern": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-0630-concern--pollution-concern--v3.svg",
+   "alt": "配图：空气污染在许多大城市日益引起担忧。",
+   "version": "word-books-eqb-original-svg-v2",
+   "example": {
+    "candidateId": "v",
+    "english": "Air pollution is a growing concern in many big cities.",
+    "chinese": "空气污染在许多大城市日益引起担忧。",
+    "highlight": "concern"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-v",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
   "gaokao-frequency-0389-view": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-view--s3--b015r1r--v3.svg",
    "alt": "配图：在我看来，带车筐的那辆自行车更好。",
@@ -634,22 +650,6 @@
    "binding": {
     "mode": "sentence-scene",
     "sentenceId": "candidate-a",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
-  "gaokao-frequency-0630-concern": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-0630-concern--parents-concerned-late--v3.svg",
-   "alt": "配图：她回家晚了，父母很担心。",
-   "version": "word-books-eqb-original-svg-v2",
-   "example": {
-    "candidateId": "v",
-    "english": "Her parents were concerned because she came home late.",
-    "chinese": "她回家晚了，父母很担心。",
-    "highlight": "concerned"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-v",
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
@@ -4550,6 +4550,22 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
+  "gaokao-frequency-1144-hunt": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v1/gaokao-frequency-1144-hunt.svg",
+   "alt": "弯月下，一只猫头鹰朝地上奔跑的老鼠俯冲。",
+   "version": "word-books-eqb-original-svg-v1",
+   "example": {
+    "candidateId": "a",
+    "english": "Owls hunt mice at night.",
+    "chinese": "猫头鹰夜间捕猎老鼠。",
+    "highlight": "hunt"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-a",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
   "gaokao-frequency-1452-surround": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-surround--s1--b018r1--v3.svg",
    "alt": "配图：人群围住了她，但保持着礼貌的距离。",
@@ -6911,22 +6927,6 @@
     "english": "They took out a loan to buy a house.",
     "chinese": "他们贷款买房。",
     "highlight": "loan"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-a",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
-  "gaokao-frequency-1144-hunt": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v1/gaokao-frequency-1144-hunt.svg",
-   "alt": "弯月下，一只猫头鹰朝地上奔跑的老鼠俯冲。",
-   "version": "word-books-eqb-original-svg-v1",
-   "example": {
-    "candidateId": "a",
-    "english": "Owls hunt mice at night.",
-    "chinese": "猫头鹰夜间捕猎老鼠。",
-    "highlight": "hunt"
    },
    "binding": {
     "mode": "sentence-scene",
@@ -26273,6 +26273,22 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
+  "gaokao-frequency-0311-spend": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v1/gaokao-frequency-0311-spend.svg",
+   "alt": "顾客拿钞票在柜台付款，桌上书堆和长收据、墙上月历同时可见",
+   "version": "word-books-eqb-original-svg-v1",
+   "example": {
+    "candidateId": "a",
+    "english": "She spends a lot of money on books every month.",
+    "chinese": "她每个月花很多钱买书。",
+    "highlight": "spends"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-a",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
   "gaokao-frequency-0198-interest": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-interest--s7--b038--v3.svg",
    "alt": "配图：银行为她的存款付了一点利息。",
@@ -26337,19 +26353,19 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
-  "gaokao-frequency-0311-spend": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v1/gaokao-frequency-0311-spend.svg",
-   "alt": "顾客拿钞票在柜台付款，桌上书堆和长收据、墙上月历同时可见",
-   "version": "word-books-eqb-original-svg-v1",
+  "gaokao-frequency-0245-lead": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-lead--s1--b007--v3.svg",
+   "alt": "配图：吃太多糖会导致坏牙。",
+   "version": "word-books-eqb-original-svg-v2",
    "example": {
-    "candidateId": "a",
-    "english": "She spends a lot of money on books every month.",
-    "chinese": "她每个月花很多钱买书。",
-    "highlight": "spends"
+    "candidateId": "v",
+    "english": "Too much sugar can lead to bad teeth.",
+    "chinese": "吃太多糖会导致坏牙。",
+    "highlight": "lead"
    },
    "binding": {
     "mode": "sentence-scene",
-    "sentenceId": "candidate-a",
+    "sentenceId": "candidate-v",
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
@@ -26474,22 +26490,6 @@
     "english": "The school has a programme to help new students.",
     "chinese": "学校有一个帮助新生的计划。",
     "highlight": "programme"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-v",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
-  "gaokao-frequency-0245-lead": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-lead--s1--b007--v3.svg",
-   "alt": "配图：吃太多糖会导致坏牙。",
-   "version": "word-books-eqb-original-svg-v2",
-   "example": {
-    "candidateId": "v",
-    "english": "Too much sugar can lead to bad teeth.",
-    "chinese": "吃太多糖会导致坏牙。",
-    "highlight": "lead"
    },
    "binding": {
     "mode": "sentence-scene",
@@ -27660,6 +27660,22 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
+  "gaokao-frequency-0510-clean": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-clean--s1--b007--v3.svg",
+   "alt": "配图：请换上干净的衣服。",
+   "version": "word-books-eqb-original-svg-v2",
+   "example": {
+    "candidateId": "v",
+    "english": "Please put on clean clothes.",
+    "chinese": "请换上干净的衣服。",
+    "highlight": "clean"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-v",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
   "gaokao-frequency-0383-level": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v1/gaokao-frequency-0383-level.svg",
    "alt": "同一桥墩并排出现，左图露出的几层砖在右图已被河水淹没",
@@ -27785,22 +27801,6 @@
    "binding": {
     "mode": "sentence-scene",
     "sentenceId": "candidate-a",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
-  "gaokao-frequency-0510-clean": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-clean--s1--b007--v3.svg",
-   "alt": "配图：请换上干净的衣服。",
-   "version": "word-books-eqb-original-svg-v2",
-   "example": {
-    "candidateId": "v",
-    "english": "Please put on clean clothes.",
-    "chinese": "请换上干净的衣服。",
-    "highlight": "clean"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-v",
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
@@ -29845,6 +29845,22 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
+  "gaokao-frequency-0552-complete": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v1/gaokao-frequency-0552-complete.svg",
+   "alt": "带着行李的旅客在柜台前落笔填写表格，接待员在旁等候",
+   "version": "word-books-eqb-original-svg-v1",
+   "example": {
+    "candidateId": "b",
+    "english": "Please complete the form before you leave.",
+    "chinese": "离开前请填写完表格。",
+    "highlight": "complete"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-b",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
   "gaokao-frequency-0495-common": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-common--s1--b007--v3.svg",
    "alt": "配图：麻雀是城市里常见的鸟。",
@@ -30475,22 +30491,6 @@
    "binding": {
     "mode": "sentence-scene",
     "sentenceId": "candidate-a",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
-  "gaokao-frequency-0552-complete": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v1/gaokao-frequency-0552-complete.svg",
-   "alt": "带着行李的旅客在柜台前落笔填写表格，接待员在旁等候",
-   "version": "word-books-eqb-original-svg-v1",
-   "example": {
-    "candidateId": "b",
-    "english": "Please complete the form before you leave.",
-    "chinese": "离开前请填写完表格。",
-    "highlight": "complete"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-b",
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },

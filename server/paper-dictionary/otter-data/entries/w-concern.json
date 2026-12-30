@@ -207,11 +207,11 @@
       ]
     },
     {
-      "senseId": "w:concern#s3",
+      "senseId": "w:concern#s-new-50c93372240ebbdd",
       "pos": "v.",
       "glossZh": "使担心",
       "pronunciationId": "w:concern#p-main",
-      "origin": "gaokao",
+      "origin": "mock",
       "counts": {
         "gaokao": 0,
         "mock": 10

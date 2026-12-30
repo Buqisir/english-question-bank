@@ -139,11 +139,11 @@
       ]
     },
     {
-      "senseId": "w:hunt#s2",
+      "senseId": "w:hunt#s-new-31dbb3d9c6e8379b",
       "pos": "n.",
       "glossZh": "打猎；捕猎行动",
       "pronunciationId": "w:hunt#p-main",
-      "origin": "gaokao",
+      "origin": "mock",
       "counts": {
         "gaokao": 0,
         "mock": 4

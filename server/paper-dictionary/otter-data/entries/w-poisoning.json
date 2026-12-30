@@ -46,7 +46,8 @@
     {
       "form": "poisonings",
       "tags": [
-        "plural"
+        "plural",
+        "gerund"
       ]
     }
   ],

@@ -39,7 +39,21 @@
       "audio": {
         "uk": null,
         "us": null
-      }
+      },
+      "label": "博学的"
+    },
+    {
+      "pronunciationId": "w:learned#p-past",
+      "ipa": {
+        "uk": "/lɜːnd/",
+        "us": "/lɜːrnd/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "learn 的过去式"
     }
   ],
   "forms": [],

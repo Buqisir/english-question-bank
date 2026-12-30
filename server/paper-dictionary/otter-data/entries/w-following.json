@@ -46,7 +46,8 @@
     {
       "form": "followings",
       "tags": [
-        "plural"
+        "plural",
+        "gerund"
       ]
     }
   ],

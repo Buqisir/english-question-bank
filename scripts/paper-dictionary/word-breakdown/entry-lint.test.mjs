@@ -172,7 +172,7 @@ test('a sense only one participle has gets its own headword (heated 激烈的), 
   const senses = new Set(live.flatMap(item => item.senses.map(sense => sense.senseId)))
   assert.deepEqual(Object.keys(stay).filter(id => !senses.has(id)), [], 'stay 里登记的义项已经不在了，删掉这一行')
   // 分出来的词条都在，旧义项没有回到原形下。
-  assert.deepEqual(Object.entries(words).filter(([word, row]) => byId.get(row.entryId ?? `w:${word}`)?.headword !== word || row.senses.some(sense => !sense.keep && sense.from.some(id => senses.has(id)))).map(([word]) => word), [])
+  assert.deepEqual(Object.entries(words).filter(([word, row]) => byId.get(row.entryId ?? `w:${word}`)?.headword !== word || row.senses.some(sense => sense.from.some(id => senses.has(id)))).map(([word]) => word), [])
 })
 
 test('one phrase does not get two entries: 去掉 sb、冠词、开头的 be 后一样的要合并或写明理由', () => {

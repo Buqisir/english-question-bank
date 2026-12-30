@@ -46,7 +46,8 @@
     {
       "form": "hangings",
       "tags": [
-        "plural"
+        "plural",
+        "gerund"
       ]
     }
   ],

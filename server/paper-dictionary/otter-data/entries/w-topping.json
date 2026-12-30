@@ -46,7 +46,8 @@
     {
       "form": "toppings",
       "tags": [
-        "plural"
+        "plural",
+        "gerund"
       ]
     }
   ],

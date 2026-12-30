@@ -216,11 +216,11 @@
       ]
     },
     {
-      "senseId": "w:complete#s3",
+      "senseId": "w:complete#s-new-8368c61d130bc468",
       "pos": "adj.",
       "glossZh": "已完成的；结束的",
       "pronunciationId": "w:complete#p-main",
-      "origin": "gaokao",
+      "origin": "mock",
       "counts": {
         "gaokao": 0,
         "mock": 3

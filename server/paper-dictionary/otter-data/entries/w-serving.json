@@ -46,7 +46,8 @@
     {
       "form": "servings",
       "tags": [
-        "plural"
+        "plural",
+        "gerund"
       ]
     }
   ],

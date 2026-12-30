@@ -318,16 +318,16 @@
       "examples": []
     },
     {
-      "senseId": "w:sight#s11",
+      "senseId": "w:sight#s-new-83516987ed96ffc1",
       "pos": "n.",
       "glossZh": "看见",
       "pronunciationId": "w:sight#p-main",
-      "origin": "mock",
+      "origin": "dictionary",
       "counts": {
         "gaokao": 0,
         "mock": 0
       },
-      "folded": false,
+      "folded": true,
       "examples": []
     },
     {

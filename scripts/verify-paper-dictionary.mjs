@@ -1583,7 +1583,7 @@ evilRuntime.close()
   for (const [label, searches] of Object.entries({
     'word inflections': [
       ['took', 'take'], ['lain', 'lie'], ['left', 'left'], ['saw', 'saw'],
-      ['stopped', 'stop'], ['making', 'make'], ['studied', 'study'],
+      ['stopped', 'stop'], ['taking', 'take'], ['making', 'making'], ['studied', 'study'],
       ['children', 'child'], ['mice', 'mouse'], ['better', 'better'], ['bigger', 'big'], ['happier', 'happy'],
     ],
     'phrase inflections': [

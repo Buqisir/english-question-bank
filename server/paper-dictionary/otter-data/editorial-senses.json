@@ -2175,5 +2175,54 @@
     "pos": "v.",
     "glossZh": "创造（奇迹）；产生（效果）",
     "note": "work wonders、work miracles。"
+  },
+  "w:clean#s-new-8ac408c76a289137": {
+    "entryId": "w:clean",
+    "senseId": "w:clean#s-new-8ac408c76a289137",
+    "pos": "n.",
+    "glossZh": "打扫；清洁"
+  },
+  "w:complete#s-new-8368c61d130bc468": {
+    "entryId": "w:complete",
+    "senseId": "w:complete#s-new-8368c61d130bc468",
+    "pos": "adj.",
+    "glossZh": "已完成的；结束的"
+  },
+  "w:concern#s-new-50c93372240ebbdd": {
+    "entryId": "w:concern",
+    "senseId": "w:concern#s-new-50c93372240ebbdd",
+    "pos": "v.",
+    "glossZh": "使担心"
+  },
+  "w:sight#s-new-83516987ed96ffc1": {
+    "entryId": "w:sight",
+    "senseId": "w:sight#s-new-83516987ed96ffc1",
+    "pos": "n.",
+    "glossZh": "看见"
+  },
+  "w:hunt#s-new-31dbb3d9c6e8379b": {
+    "entryId": "w:hunt",
+    "senseId": "w:hunt#s-new-31dbb3d9c6e8379b",
+    "pos": "n.",
+    "glossZh": "打猎；捕猎行动"
+  },
+  "w:lead#s-new-5cfe284daadb4454": {
+    "entryId": "w:lead",
+    "senseId": "w:lead#s-new-5cfe284daadb4454",
+    "pos": "adj.",
+    "glossZh": "主要的；处于领先地位的",
+    "pronunciationId": "w:lead#p-guide"
+  },
+  "w:repeat#s-new-1c8e57b3fd12f73f": {
+    "entryId": "w:repeat",
+    "senseId": "w:repeat#s-new-1c8e57b3fd12f73f",
+    "pos": "adj.",
+    "glossZh": "重复的；重复性的"
+  },
+  "w:spend#s-new-14b49a2c9d7ba9e4": {
+    "entryId": "w:spend",
+    "senseId": "w:spend#s-new-14b49a2c9d7ba9e4",
+    "pos": "n.",
+    "glossZh": "花费；支出金额"
   }
 }

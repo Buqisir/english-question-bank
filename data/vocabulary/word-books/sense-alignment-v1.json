@@ -1018,7 +1018,7 @@
 {"gaokaoEntryId":"gaokao-frequency-0627-quite","headword":"quite","teachingSense":"完全","entryId":"w:quite","senseId":"w:quite#s2","method":"rule","score":1.012},
 {"gaokaoEntryId":"gaokao-frequency-0628-tend","headword":"tend","teachingSense":"倾向于","entryId":"w:tend","senseId":"w:tend#s1","method":"review","score":null},
 {"gaokaoEntryId":"gaokao-frequency-0629-win","headword":"win","teachingSense":"赢","entryId":"w:win","senseId":"w:win#s2","method":"review","score":null},
-{"gaokaoEntryId":"gaokao-frequency-0630-concern","headword":"concern","teachingSense":"担心","entryId":"w:concern","senseId":"w:concern#s3","method":"rule","score":0.85},
+{"gaokaoEntryId":"gaokao-frequency-0630-concern","headword":"concern","teachingSense":"担心","entryId":"w:concern","senseId":"w:concern#s-new-50c93372240ebbdd","method":"rule","score":0.85},
 {"gaokaoEntryId":"gaokao-frequency-0630-concern","headword":"concern","teachingSense":"涉及","entryId":"w:concern","senseId":"w:concern#s4","method":"review","score":null},
 {"gaokaoEntryId":"gaokao-frequency-0631-simple","headword":"simple","teachingSense":"简单的","entryId":"w:simple","senseId":"w:simple#s2","method":"review","score":null,"note":"12-21 主图例句核对：教学例句说的是这个义项","movedFrom":"w:simple#s1"},
 {"gaokaoEntryId":"gaokao-frequency-0632-true","headword":"true","teachingSense":"真的","entryId":"w:true","senseId":"w:true#s1","method":"review","score":null,"note":"BUB-566：例句多数"},

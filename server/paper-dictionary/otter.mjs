@@ -298,6 +298,8 @@ function createOtterBuilder(rootDir) {
   const shared = new Map()
   const acronyms = new Set()
   const inflections = new Set()
+  // 从原形分出来的词头的另一种拼法（honoured 的 honored，BUB-789）→ 原形：和词头 honoured 一样归它自己，不算和 honour 的变形共用。
+  const derivedSpellings = new Map()
   function add(name, parsed) {
     const { entryId, headword, variants, forms: allForms, kind, counts, pattern, senses, lists = [], yiwuLists = [], curriculumRoot = false, indexTier = null } = parsed
     const forms = allForms.filter(form => isStandardSearchForm(form.tags) && !WRONG_FORMS[entryId]?.includes(form.form))
@@ -326,6 +328,10 @@ function createOtterBuilder(rootDir) {
       // 全大写缩写（LED）和别的词的变形（led）只差大小写：小写给那个词，缩写按原写法查（headwords）。
       const acronym = kind !== 'phrase' && ACRONYM.test(form) && !forms.some(item => item.form === form.toLowerCase())
       const inflected = forms.some(item => item.form === form)
+      const spelling = kind !== 'phrase' && !inflected && parsed.derivedFrom && variants.includes(form)
+      if (spelling) derivedSpellings.set(key, parsed.derivedFrom)
+      if (spelling && taken === parsed.derivedFrom) { aliases.set(key, entryId); continue }
+      if (inflected && taken && derivedSpellings.get(key) === entryId) continue
       if (taken !== undefined && taken !== entryId) {
         if (acronym && inflections.has(key)) continue
         if (inflected && acronyms.has(key)) { aliases.set(key, entryId); inflections.add(key); continue }

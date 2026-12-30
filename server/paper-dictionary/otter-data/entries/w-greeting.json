@@ -46,7 +46,8 @@
     {
       "form": "greetings",
       "tags": [
-        "plural"
+        "plural",
+        "gerund"
       ]
     }
   ],

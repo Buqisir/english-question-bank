@@ -5,7 +5,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { buildFormBases, formBasesPath, formSnapshotFrom, formSnapshotPath } from '../../../server/paper-dictionary/formBases.mjs'
+import { buildFormBases, formBasesPath, formSnapshotFrom, formSnapshotPath, listsBaseFirst } from '../../../server/paper-dictionary/formBases.mjs'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 // 一个词形一行：重新生成时看得出哪些词变了。
@@ -20,7 +20,8 @@ if (flag === '--snapshot') {
 const forms = buildFormBases(rootDir)
 write(formBasesPath(rootDir), { version: 1,
   note: '由 scripts/paper-dictionary/otter-index/build-form-bases.mjs 生成，不手改。judged：快照里这个词形判给同形词头（own）和原形（base）的次数；counts：写成这个词形的原形在每份卷里的 [次数, 题组数]；examples：每个义项一句，句里是这个词形。' }, forms)
-const leads = Object.entries(forms).filter(([, item]) => item.sole || (!item.newOwn && item.judged.base > item.judged.own)).map(([form]) => form)
+const derivesFrom = ({ ownId, entryId }) => JSON.parse(readFileSync(path.join(rootDir, 'server/paper-dictionary/otter-data/entries', `${ownId.replace(':', '-')}.json`), 'utf8')).derivedFrom === entryId
+const leads = Object.entries(forms).filter(([, item]) => listsBaseFirst(item, derivesFrom(item))).map(([form]) => form)
 console.log(`form-bases：${Object.keys(forms).length} 个词形，原形在前 ${leads.length} 个：${leads.join('、')}`)
 const bare = Object.entries(forms).flatMap(([form, item]) => item.senses.filter(senseId => !item.examples[senseId]).map(senseId => `${form} ${senseId}`))
 console.log(`没有本词形例句的义项 ${bare.length} 个：${bare.join('、')}`)

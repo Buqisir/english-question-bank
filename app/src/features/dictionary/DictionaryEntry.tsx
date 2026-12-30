@@ -227,7 +227,8 @@ export function DictionaryEntry(props: EntryProps) {
   </div>
   const baseLine = baseFirst && <p className="otter-gloss" data-form-base="">{baseTitle}：<i lang="en">{baseFirst.pos}</i> {baseFirst.glossZh}</p>
   // 音标跟着小卡给的那个意思走；read 分不出是不是过去式，两个读音都给，写明是哪个（BUB-781）。
-  const quickPronunciations = entry ? pronunciationsFor(entry, quickSense ? [quickSense.senseId] : [entry.senses[0]?.senseId ?? ''], quick?.surface ? [quick.surface] : []) : []
+  // 先给原形的义时（learned 多半是 learn 的过去式），词头自己的读音说的是另一个意思：几个读音都给，写明是哪个（BUB-789）。
+  const quickPronunciations = entry && baseFirst ? entry.pronunciations : entry ? pronunciationsFor(entry, quickSense ? [quickSense.senseId] : [entry.senses[0]?.senseId ?? ''], quick?.surface ? [quick.surface] : []) : []
   const formsOf = (item: Pick<OtterEntry, 'headword' | 'variants' | 'forms'>) => [item.headword, ...item.variants, ...item.forms.map(form => form.form)]
   const forms = entry ? formsOf(entry) : []
   const alternatives = headless ? [] : props.alternatives?.filter(item => item.entryId !== formBase?.entryId) ?? []

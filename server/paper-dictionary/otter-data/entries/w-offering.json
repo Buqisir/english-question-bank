@@ -46,7 +46,8 @@
     {
       "form": "offerings",
       "tags": [
-        "plural"
+        "plural",
+        "gerund"
       ]
     }
   ],

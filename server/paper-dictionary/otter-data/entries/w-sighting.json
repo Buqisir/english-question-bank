@@ -46,7 +46,8 @@
     {
       "form": "sightings",
       "tags": [
-        "plural"
+        "plural",
+        "gerund"
       ]
     }
   ],
