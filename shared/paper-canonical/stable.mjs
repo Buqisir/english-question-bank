@@ -94,8 +94,16 @@ function sha256Hex(bytes) {
   return hash.map((word) => word.toString(16).padStart(8, '0')).join('')
 }
 
+// A process that prepares one paper may answer for bytes it has already hashed (server/paper-canonical/contentReuse.mjs).
+let digestReuse = null
+export function useDigestReuse(lookup) { digestReuse = lookup }
+const nativeSha256 = value => `sha256:${nativeCreateHash('sha256').update(value).digest('hex')}`
+
 export function sha256(value) {
-  if (nativeCreateHash) return `sha256:${nativeCreateHash('sha256').update(value instanceof Uint8Array ? value : String(value)).digest('hex')}`
+  if (nativeCreateHash) {
+    if (!(value instanceof Uint8Array)) return nativeSha256(String(value))
+    return digestReuse && value.byteLength > 65536 ? digestReuse(value, nativeSha256) : nativeSha256(value)
+  }
   const bytes = value instanceof Uint8Array ? value : new TextEncoder().encode(String(value))
   return `sha256:${sha256Hex(bytes)}`
 }

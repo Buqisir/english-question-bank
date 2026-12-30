@@ -48,12 +48,13 @@ import {
 import { extractDocxDocumentParagraphs, extractDocxParagraphEmphasis } from './docxSourceAdapter.mjs'
 import { mapSourceEmphasisEdits, splitSourceEmphasis } from './sourceEmphasis.mjs'
 import { resolveOcrQuestionTextEmphasis } from './ocrQuestionTextEmphasis.mjs'
-import { resolveConfirmedNck1OcrEvidence, retainedParagraphJoinBaseline, NCK1_OCR_CONFIRMATION_SCHEMA_VERSION_V2, NCK1_OCR_CONFIRMATION_SCHEMA_VERSION_V3 } from '../paper-import/nck1OcrSourceEvidence.mjs'
+import { resolveConfirmedNck1OcrEvidence, retainedNck1OcrIdentity, retainedParagraphJoinBaseline, NCK1_OCR_CONFIRMATION_SCHEMA_VERSION_V2, NCK1_OCR_CONFIRMATION_SCHEMA_VERSION_V3 } from '../paper-import/nck1OcrSourceEvidence.mjs'
 import { produceNck1MaterializationFromStructures } from '../paper-import/nck1DocxMaterializationProducer.mjs'
 import { resolveListeningSourceDecision } from '../paper-import/listeningSourceDecision.mjs'
 import { verifyCrossPageParagraphJoinEvidence } from '../paper-import/crossPageParagraphJoinEvidence.mjs'
 import { reclassifyOcrVisualTables } from '../paper-import/ocrVisualTableReclassification.mjs'
 import { projectOcrTextLineTables } from '../paper-import/ocrTextLineTable.mjs'
+import { contentKey, copyOfBytes, reuseByContent, reusedMap } from './contentReuse.mjs'
 import { rasterPdfRegion } from './pdfRegionRaster.mjs'
 import { applySpellingReview, verifyTerminalWhitespaceSourceEvidence, SPELLING_REVIEW_FILE } from '../paper-import/spellingReview.mjs'
 import { applyListeningInstructionCorrection, LISTENING_INSTRUCTION_CORRECTION_FILE } from '../paper-import/listeningInstructionCorrection.mjs'
@@ -82,10 +83,10 @@ function adapterIssue(code, message, path = '$') {
 function cloneByteEntries(entries, idKey) {
   return entries.map((entry) => ({
     [idKey]: entry[idKey],
-    bytes: new Uint8Array(entry.bytes),
-    ...(entry.displayVariantBytes instanceof Uint8Array ? { displayVariantBytes: new Uint8Array(entry.displayVariantBytes) } : {}),
+    bytes: copyOfBytes(entry.bytes),
+    ...(entry.displayVariantBytes instanceof Uint8Array ? { displayVariantBytes: copyOfBytes(entry.displayVariantBytes) } : {}),
     ...(entry.renditionBytes instanceof Uint8Array
-      ? { renditionBytes: new Uint8Array(entry.renditionBytes) }
+      ? { renditionBytes: copyOfBytes(entry.renditionBytes) }
       : {}),
   }))
 }
@@ -151,17 +152,17 @@ export function isNck1MaterializationInput(value) {
 export function cloneNck1MaterializationInput(value) {
   return {
     kind: NCK1_MATERIALIZATION_INPUT_KIND,
-    materializationBytes: new Uint8Array(value.materializationBytes),
+    materializationBytes: copyOfBytes(value.materializationBytes),
     documents: cloneByteEntries(value.documents, 'documentId'),
     media: cloneByteEntries(value.media, 'mediaId'),
     ...(value.listeningAudio ? { listeningAudio: structuredClone(value.listeningAudio) } : {}),
-    ...(value.spellingReviewBytes ? { spellingReviewBytes: new Uint8Array(value.spellingReviewBytes) } : {}),
-    ...(value.listeningInstructionCorrectionBytes ? { listeningInstructionCorrectionBytes: new Uint8Array(value.listeningInstructionCorrectionBytes) } : {}),
-    ...(value.paragraphJoinReviewBytes ? { paragraphJoinReviewBytes: new Uint8Array(value.paragraphJoinReviewBytes) } : {}),
-    ...(value.writingGivensReviewBytes ? { writingGivensReviewBytes: new Uint8Array(value.writingGivensReviewBytes) } : {}),
+    ...(value.spellingReviewBytes ? { spellingReviewBytes: copyOfBytes(value.spellingReviewBytes) } : {}),
+    ...(value.listeningInstructionCorrectionBytes ? { listeningInstructionCorrectionBytes: copyOfBytes(value.listeningInstructionCorrectionBytes) } : {}),
+    ...(value.paragraphJoinReviewBytes ? { paragraphJoinReviewBytes: copyOfBytes(value.paragraphJoinReviewBytes) } : {}),
+    ...(value.writingGivensReviewBytes ? { writingGivensReviewBytes: copyOfBytes(value.writingGivensReviewBytes) } : {}),
     ...(value.ocrSourceBytes ? { ocrSourceBytes: {
-      evidenceBytes: new Uint8Array(value.ocrSourceBytes.evidenceBytes),
-      confirmationBytes: new Uint8Array(value.ocrSourceBytes.confirmationBytes),
+      evidenceBytes: copyOfBytes(value.ocrSourceBytes.evidenceBytes),
+      confirmationBytes: copyOfBytes(value.ocrSourceBytes.confirmationBytes),
     } } : {}),
   }
 }
@@ -246,7 +247,11 @@ function bundleDigest(materializationBytes, documents, media, listeningAudio, sp
   })
 }
 
-function identifyImage(bytes) {
+export function identifyImage(bytes) {
+  return reuseByContent('identify', () => contentKey('image', [bytes]), () => readImageSize(bytes))
+}
+
+function readImageSize(bytes) {
   // Parallel freezes can stall synchronous stdin delivery; identify the same bytes on disk.
   const directory = mkdtempSync(path.join(tmpdir(), 'eqb-identify-'))
   try {
@@ -788,12 +793,12 @@ function validateBundle(materialization, input, options) {
       continue
     }
     try {
-      const dimensions = execFileSync(
+      const dimensions = reuseByContent('identify', () => contentKey('media', [supplied.bytes]), () => execFileSync(
         'magick', ['identify', '-format', '%w,%h', '-'], {
           encoding: 'utf8',
           input: supplied.bytes,
         },
-      ).split(',').map(Number)
+      ).split(',').map(Number))
       if (dimensions[0] !== media.pixelWidth || dimensions[1] !== media.pixelHeight) {
         issues.push(adapterIssue('MATERIALIZATION_MEDIA_DIMENSIONS_MISMATCH', `Media ${media.mediaId} dimensions do not match its immutable inventory`, '$.media'))
       }
@@ -3009,12 +3014,13 @@ function appendOcrReadingSourceEmphasis(source, raw, documentsById, ocrSourceByt
   }
 }
 
-// Scoped to one synchronous projection. Never persist parsed sources across
-// requests or trust object identity: every lookup rehashes the exact input bytes.
+// Scoped to one synchronous projection, or to the whole run of a process that prepares one paper
+// (contentReuse.mjs). Never persist parsed sources across requests or trust object identity: every
+// lookup rehashes the exact input bytes.
 let sourceCache = null
 export function withNck1MaterializationSourceCache(callback) {
   const previous = sourceCache
-  sourceCache = new Map()
+  sourceCache = reusedMap('nck1-source') ?? new Map()
   try { return callback() } finally { sourceCache = previous }
 }
 
@@ -3048,12 +3054,18 @@ export function dropsUnmatchedOcrSourceEmphasis(authorityRef) {
   return authorityRef.manifestDigest === nck1InImageOptionLabelsV2AuthorityRef.manifestDigest
 }
 
+const inputDigest = input => bundleDigest(
+  input.materializationBytes, input.documents, input.media,
+  input.listeningAudio, input.spellingReviewBytes, input.ocrSourceBytes,
+  input.listeningInstructionCorrectionBytes, input.paragraphJoinReviewBytes, input.writingGivensReviewBytes,
+)
+
+/** Everything a derivation from `input` under `authorityRef` depends on, for contentReuse.mjs. */
+export const nck1DerivationKey = (input, authorityRef) =>
+  contentKey([inputDigest(input), input.listeningAudio ?? null, authorityRef, retainedNck1OcrIdentity()])
+
 export function deriveNck1MaterializationBundle(rawInput, authorityRef = nck1MaterializationAuthorityForInput(rawInput)) {
-  const sourceDigest = bundleDigest(
-    rawInput.materializationBytes, rawInput.documents, rawInput.media,
-    rawInput.listeningAudio, rawInput.spellingReviewBytes, rawInput.ocrSourceBytes,
-    rawInput.listeningInstructionCorrectionBytes, rawInput.paragraphJoinReviewBytes, rawInput.writingGivensReviewBytes,
-  )
+  const sourceDigest = inputDigest(rawInput)
   const authority = resolveCanonicalAuthority(authorityRef)
   if (!authority.ok) {
     return { input: cloneNck1MaterializationInput(rawInput), sourceDigest, materialization: null,
@@ -3063,12 +3075,9 @@ export function deriveNck1MaterializationBundle(rawInput, authorityRef = nck1Mat
     allowMultipleApplicationNotices: closureAdmitsMultipleWritingNotices(authority.closure),
     allowInImageLabelMeasurement: closureAdmitsInImageOptionLabelMeasurements(authority.closure) }
   const cacheKey = `${sourceDigest}:${authorityRef.manifestDigest}`
-  let prepared = sourceCache?.get(cacheKey)
-  if (prepared && bundleDigest(
-    prepared.input.materializationBytes, prepared.input.documents, prepared.input.media,
-    prepared.input.listeningAudio, prepared.input.spellingReviewBytes, prepared.input.ocrSourceBytes,
-    prepared.input.listeningInstructionCorrectionBytes, prepared.input.paragraphJoinReviewBytes, prepared.input.writingGivensReviewBytes,
-  ) !== sourceDigest) prepared = null
+  const kept = sourceCache ?? reusedMap('nck1-source')
+  let prepared = kept?.get(cacheKey)
+  if (prepared && inputDigest(prepared.input) !== sourceDigest) prepared = null
   if (!prepared) {
     const input = cloneNck1MaterializationInput(rawInput)
     const materialization = parseMaterialization(input.materializationBytes)
@@ -3076,7 +3085,7 @@ export function deriveNck1MaterializationBundle(rawInput, authorityRef = nck1Mat
       validation: materialization ? validateBundle(materialization, input, options) : null }
     // Only successful, fully verified sources can be reused within the same authority.
     if (prepared.validation && !prepared.validation.issues.length
-      && !prepared.validation.pendingImageLabelMeasurements.length) sourceCache?.set(cacheKey, prepared)
+      && !prepared.validation.pendingImageLabelMeasurements.length) kept?.set(cacheKey, prepared)
   }
   const { input } = prepared
   // Derivations expose materialization to their caller. Keep that mutable result

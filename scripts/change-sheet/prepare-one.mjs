@@ -6,6 +6,7 @@ import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { PRODUCT_MANIFEST } from '../../server/paper-import/frozenProducts.mjs'
 import { pdfFollowsEnabled } from '../../server/paper-import/pdfBehind.mjs'
+import { contentReuseEnabled, withContentReuse } from '../../server/paper-canonical/contentReuse.mjs'
 import { withPdfRegionsKept } from '../../server/paper-canonical/pdfRegionRaster.mjs'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { freezeProducts } from '../import-pipeline/lib-freeze-replan.mjs'
@@ -178,8 +179,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const file = path.resolve(process.argv[2])
   const out = path.join(path.dirname(file), 'result.json')
   rmSync(out, { force: true })
+  const prepare = () => withPdfRegionsKept(() => prepareOne(JSON.parse(readFileSync(file, 'utf8'))))
   let result
-  try { result = await withPdfRegionsKept(() => prepareOne(JSON.parse(readFileSync(file, 'utf8')))) } catch (error) {
+  try { result = await (contentReuseEnabled() ? withContentReuse(prepare) : prepare()) } catch (error) {
     result = { outcome: 'failed', applied: [], returned: [], code: error.code ?? error.reasonCode ?? error.name, reason: error.stack ?? String(error) }
   }
   writeFileSync(`${out}.tmp`, JSON.stringify({ schemaVersion: 'change-sheet-result-v1', ...result, peakMiB: Math.round(process.resourceUsage().maxRSS / 1024) }))

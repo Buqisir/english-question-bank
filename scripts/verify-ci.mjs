@@ -603,6 +603,7 @@ const registry = {
   'scripts/verify-study-outbox-pages.mjs',
   'scripts/verify-listening-republish.mjs',
   'scripts/verify-publication-reuse.mjs',
+  'scripts/verify-content-reuse.mjs',
   'scripts/verify-server-routes-reachable.mjs',
   'scripts/verify-workshop-documents.mjs',
   'scripts/verify-docked-sheet-mobile.mjs',

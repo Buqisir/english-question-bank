@@ -6,10 +6,11 @@ import {
   buildNck1ReviewProjection, loadNck1ReviewSource, reviewBundleFilePathsForProjection,
 } from '../../server/import-review/revisionProjection.mjs'
 import { reviewBundleDigest } from '../../server/import-review/importReviewStore.mjs'
+import { fileIdentity } from '../../server/paper-canonical/contentReuse.mjs'
 import { productInputDigest } from '../../server/paper-import/frozenProducts.mjs'
 import { canonicalAuthorityReferences } from '../../shared/paper-canonical/authority.mjs'
 import { importCanonicalCandidate } from '../../shared/paper-canonical/compiler.mjs'
-import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
+import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { MATERIALIZATION, OCR_REPORT, PRODUCTS, REFERENCES, refuse } from './pages.mjs'
 
 // What the Candidate is compiled from; the rest of the bundle only follows it.
@@ -48,7 +49,13 @@ export class Recompute {
   }
 
   json(file) { return JSON.parse(this.bytes(file)) }
-  sha(file) { return this.once(`sha ${file}`, () => { const bytes = this.bytes(file); return { sha256: sha256(bytes), byteLength: bytes.length } }) }
+  sha(file) {
+    return this.once(`sha ${file}`, () => {
+      if (!this.files.includes(file)) refuse(`整包里没有 ${file}`)
+      this.ensure(file)
+      return fileIdentity(path.join(this.dir, file))
+    })
+  }
 
   loaded() {
     return this.once('loaded', () => {

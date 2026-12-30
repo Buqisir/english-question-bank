@@ -9,6 +9,12 @@ const byRecipe = computed => {
   for (const [pointer, recipe] of Object.entries(computed)) places.set(recipe, [...places.get(recipe) ?? [], pointer])
   return places
 }
+// Old rule evidence runs to 64 MB, so count without cutting the text into pieces.
+function timesIn(text, word) {
+  let times = 0
+  for (let at = text.indexOf(word); at >= 0; at = text.indexOf(word, at + word.length)) times += 1
+  return times
+}
 const hexOf = digest => digest.replace(/^sha256:/u, '')
 
 /** Every file name the page itself gives; a kept file nobody names is refused. */
@@ -57,7 +63,8 @@ export function sealKeptFile(file, rule, bytes, current) {
   const hexes = [...recipeOf.keys()]
   const names = Object.keys(rule.follows ?? {})
   if (!hexes.some(hex => bytes.includes(hex)) && !names.some(name => bytes.includes(`"${name.split('/').at(-1)}"`))) return { bytes }
-  const value = JSON.parse(bytes)
+  let text = bytes.toString('utf8')
+  const value = JSON.parse(text)
   const computed = {}, kept = []
   for (const name of names) {
     const found = readPointer(value, name)
@@ -68,12 +75,11 @@ export function sealKeptFile(file, rule, bytes, current) {
   for (const { pointer, hex } of digestPlaces(value, hexes)) {
     if (!computed[pointer] && ![rule.records?.[pointer]].flat().includes(recipeOf.get(hex))) refuse(`${file} 的 ${pointer} 跟着整卷变，归属表没有登记`)
   }
-  let text = bytes.toString('utf8')
   for (const [recipe, places] of byRecipe(computed)) {
     const written = JSON.stringify(current[recipe])
     if (text.includes(mark(recipe))) refuse(`${file} 里已有记号 ${mark(recipe)}`)
     // As many as the fields named above, or one of them would be a place nobody looked at.
-    if (text.split(written).length !== places.length + 1) refuse(`${file} 的 ${places.join('、')} 和文件里写的处数对不上，换不准`)
+    if (timesIn(text, written) !== places.length) refuse(`${file} 的 ${places.join('、')} 和文件里写的处数对不上，换不准`)
     text = text.replaceAll(written, () => JSON.stringify(mark(recipe)))
   }
   return { bytes: Object.keys(computed).length ? Buffer.from(text) : bytes, ...(Object.keys(computed).length ? { computed } : {}), ...(kept.length ? { kept } : {}) }

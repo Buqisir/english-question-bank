@@ -12,6 +12,7 @@ import { finalizeContentSubject, finalizeInventory, finalizeProjection } from '.
 import { validateAgentOcrCorrectionReceipt } from '../../server/import-review/importReviewStore.mjs'
 import { buildProductPreviewPayload } from '../../server/import-review/reviewSubject.mjs'
 import { buildNck1PrintedContentProjection, loadNck1ReviewSource } from '../../server/import-review/revisionProjection.mjs'
+import { reuseByContent } from '../../server/paper-canonical/contentReuse.mjs'
 import { LISTENING_REVIEW_FILE, listeningReviewSubject, RETAINED_LISTENING_NAVIGATION } from '../../server/paper-import/listeningReview.mjs'
 import { NCK1_OCR_CONFIRMATION_FILE_NAME } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
 import { PAPER_PAGINATION_PLAN_FILE_NAME } from '../../server/paper-import/paginationPlan.mjs'
@@ -168,8 +169,10 @@ export function retainListeningReview(bundle, authorityRef) {
 
 export function pdfPages(file) {
   try {
-    const info = execFileSync('pdfinfo', [file], { encoding: 'utf8' })
-    return Number(/^Pages:\s+(\d+)/mu.exec(info)?.[1] ?? NaN)
+    return reuseByContent('pdf-file-pages', () => sha256(readFileSync(file)), () => {
+      const info = execFileSync('pdfinfo', [file], { encoding: 'utf8' })
+      return Number(/^Pages:\s+(\d+)/mu.exec(info)?.[1] ?? NaN)
+    })
   } catch { return null }
 }
 

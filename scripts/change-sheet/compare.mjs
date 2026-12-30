@@ -2,6 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { loadNck1ReviewSource, withRetainedReviewEvidence } from '../../server/import-review/revisionProjection.mjs'
+import { fileIdentity } from '../../server/paper-canonical/contentReuse.mjs'
 import { ANSWER_CORRECTIONS_FILE, projectEffectiveAnswers } from '../../server/paper-import/answerCorrections.mjs'
 import { LISTENING_REVIEW_FILE, RETAINED_LISTENING_NAVIGATION } from '../../server/paper-import/listeningReview.mjs'
 import { sourceReferenceBlocks } from '../../server/paper-import/sourceReferences.mjs'
@@ -26,7 +27,7 @@ const confirmedPage = ({ documentId, page }) => `原卷 ${documentId} 第 ${page
  * @returns { places, kept, confirmedBy, confirmedText, listening }：校验值；每个原样存的文件；每处引到原卷哪几页；确认稿每页不算画线的校验值；听力的复核方法和原文
  */
 export function takeApart(dir, manifest, sealed) {
-  const objects = { put: bytes => ({ sha256: sha256(bytes), byteLength: bytes.length }) }
+  const objects = { put: bytes => ({ sha256: sha256(bytes), byteLength: bytes.length }), putFile: fileIdentity }
   const { pages } = withRetainedReviewEvidence(dir, sealed, () => splitPaper({ dir, manifest, objects, verify: false }))
   const plain = ({ fields, files, groupOrder }) => JSON.parse(JSON.stringify({ fields, groupOrder, files: files.filter(file => file.path !== CONFIRMATION) }))
   const places = new Map(), confirmedBy = new Map(), confirmedText = new Map(), kept = new Map()
