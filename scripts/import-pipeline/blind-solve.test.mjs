@@ -162,7 +162,7 @@ test('known misprints survive both passes and hold the paper until the Owner ans
   assert.deepEqual(asked.groups.map(group => group.questions.length), [4], 'the whole group, not only the disputed blanks')
   const prompt = need => solvePrompt('Q', 'A') === blindSolveWorker(need).prompt.replaceAll(path.relative(process.cwd(), need.request), 'Q').replaceAll(path.relative(process.cwd(), need.answers), 'A')
   assert.ok(prompt(first) && prompt(again), 'both rounds read the same instructions')
-  assert.deepEqual([blindSolveWorker(first), blindSolveWorker(again)].map(({ tier, effort }) => [tier, effort]), [['strong', 'medium'], ['strong', undefined]])
+  assert.deepEqual([blindSolveWorker(first), blindSolveWorker(again)].map(({ tier }) => tier), ['strong', 'strong'])
   answer(again)
 
   const { need, document } = state()
@@ -543,7 +543,7 @@ test('a sealed Review workspace is solved, held and reported from its own files'
   assert.equal(need.type, 'solve')
   assert.equal(document.status, 'unsolved')
   const stop = blindSolveStop({ need }, { resume: 'x', localPreview: true })
-  assert.equal(stop.details.worker.effort, 'medium')
+  assert.equal(stop.details.worker.tier, 'strong')
   // Answer with the official key itself, which the request must not contain.
   const official = new Map(document.questions.map(row => [row.id, row.effectiveAnswer.split('##')[0]]))
   writeFileSync(need.answers, JSON.stringify(solve(JSON.parse(readFileSync(need.request, 'utf8')), Object.fromEntries(official))))

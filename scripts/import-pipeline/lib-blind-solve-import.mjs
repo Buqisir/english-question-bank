@@ -90,7 +90,7 @@ export function summaryProof(ctx) {
 export function blindSolveWorker(need) {
   if (need?.type !== 'solve') return null
   const first = need.round === 'first'
-  return { kind: 'worker', round: 2, label: '做题', tier: WORKER_TIERS[first ? 'blind-solve' : 'blind-solve-again'], ...(first ? { effort: 'medium' } : {}),
+  return { kind: 'worker', round: 2, label: '做题', tier: WORKER_TIERS[first ? 'blind-solve' : 'blind-solve-again'],
     outputs: [relative(need.answers)], prompt: solvePrompt(relative(need.request), relative(need.answers)) }
 }
 
