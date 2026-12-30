@@ -25,7 +25,7 @@ import { PARAGRAPH_JOIN_REVIEW_FILE, effectiveParagraphJoins, isTightBreak, need
 import { buildNck1AnalysisGroup, nck1AnalysisParagraphText } from '../../server/import-review/nck1AnalysisProjection.mjs'
 import { LISTENING_REVIEW_FILE, LISTENING_RULES, repairListeningCuts } from './lib-listening-repair.mjs'
 import { oldWording } from './lib-listening-old-wording.mjs'
-import { assertTranslationsKept, connectedSpeechToRelabel, listeningOptionTexts } from './lib-listening-text-edits.mjs'
+import { assertTranslationsKept, connectedSpeechToRelabel, listeningOptionTexts, resplitSentences } from './lib-listening-text-edits.mjs'
 import { ownerHeardSegments, recutBesideHeard } from './lib-listening-owner-heard.mjs'
 import { LOST_READING_RULE, restoreLostReadings, timeRestoredSentences, writeRestored } from './lib-listening-lost-reading.mjs'
 import { NEW_CLIP_RULE, placeNewClips, validateNewClips } from './lib-listening-new-clip.mjs'
@@ -540,11 +540,20 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     fixed.push(finding.key)
   }
   const spellingProposals = []
+  const resplit = new Map()
   for (const finding of plan.spelling) {
     const reviewed = finding.ruleId === REVIEWED_EDIT_RULE
     const found = reviewed ? reviewedTextEdits(review, finding) : spellingEdit(review, finding)
     const proposed = reviewed ? found.edits : found.edit && [found.edit]
     if (!proposed) { skipped.push({ key: finding.key, reason: found.reason }); continue }
+    const { sentencesZh } = reviewed ? finding.detail : {}
+    if (sentencesZh !== undefined) {
+      const refused = !TRANSCRIPT_TARGET.test(found.pointer) || !documents['analysis-listening.json'] ? 'sentencesZh 只用在有讲评的听力原文上'
+        : !sentencesZh || typeof sentencesZh !== 'object' || Array.isArray(sentencesZh) ? 'sentencesZh 要写成「句子编号: 译文」'
+          : Object.keys(sentencesZh).some(id => Object.hasOwn(resplit.get(found.pointer) ?? {}, id)) ? '同一句的译文写了两次' : null
+      if (refused) { skipped.push({ key: finding.key, reason: refused }); continue }
+      resplit.set(found.pointer, { ...resplit.get(found.pointer), ...sentencesZh })
+    }
     const list = extra.get(found.pointer) ?? []
     for (const edit of proposed) {
       const same = other => other.ruleId === edit.ruleId && other.start === edit.start
@@ -626,7 +635,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
         const material = lecture.materials?.[segmentId]
         if (material && material.transcript !== text) unresolved.push(`${segmentId} 的讲评原文与改后的源稿不同`)
       }
-      if (!unresolved.length) unresolved.push(...realignCutSentences(bundle, lecture, cuts))
+      if (!unresolved.length) unresolved.push(...realignCutSentences(bundle, lecture, cuts, resplit))
     }
     if (unresolved.length) fail(`讲评引用了改动处但无法精确跟随：${[...new Set(unresolved)].join('，')}`)
     mentionsAfterLabels = () => mentionsLeft(texts, documents, changes)
@@ -1232,18 +1241,26 @@ export function cutStrayText({ bundle, plan, documents, fixed, skipped }) {
 
 // Ids count from the first sentence and a clip may have reached over the lines that went, so the sentences of
 // a cut transcript are the program's again (analyzeListening checks them so); words and translations stay ours.
-export function realignCutSentences(bundle, lecture, cuts) {
-  const pointers = new Set(cuts.flatMap(entry => entry.targets))
+// `resplit`: { transcript pointer: { sentence id: zh } }, the Chinese of sentences that a correction divided or joined.
+export function realignCutSentences(bundle, lecture, cuts, resplit = new Map()) {
+  const pointers = new Set([...cuts.flatMap(entry => entry.targets), ...resplit.keys()])
   const { materialization } = loadNck1ReviewSource(bundle)
   const cut = materialization.listening.transcript.filter((segment, index) => pointers.has(`/listening/transcript/${index}/text`)
-    && lecture.materials?.[segment.segmentId]?.sentences)
+    && (lecture.materials?.[segment.segmentId]?.sentences || resplit.has(`/listening/transcript/${index}/text`)))
   if (!cut.length) return []
   const aligned = alignReviewedListeningSentences(materialization, readJson(path.join(bundle, LISTENING_REVIEW_FILE)), file => readJson(path.join(bundle, file)))
   const merged = mergeListeningSentenceAnalysis(lecture, aligned)
   const said = sentences => JSON.stringify((sentences ?? []).map(({ en, zh, utf16Start, utf16End }) => [en, zh?.trim(), utf16Start, utf16End]))
   return cut.flatMap(({ segmentId }) => {
     const material = lecture.materials[segmentId]
-    const { sentences } = merged.materials[segmentId]
+    const { sentences } = merged.materials[segmentId] ?? {}
+    const given = resplit.get(`/listening/transcript/${materialization.listening.transcript.findIndex(segment => segment.segmentId === segmentId)}/text`)
+    if (given) {
+      const { problem, ...fields } = resplitSentences(material, sentences, given)
+      if (problem) return [`${segmentId} ${problem}`]
+      Object.assign(material, fields)
+      return []
+    }
     if (said(sentences) !== said(material.sentences)) {
       // An older split the server still accepts for these clips stays as it is.
       return sentences && sentencesFollowAlignment(material, sentences, aligned.find(({ segment }) => segment === segmentId).passes) ? []
