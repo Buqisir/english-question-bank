@@ -55,3 +55,10 @@
 - `from` 重读（OD7389）只录美音，英音已有，所以这一条在 `recording-tasks.csv` 里只有一行。
 - 弱读要念得短而轻，元音就是 `ipa` 写的那个，不能念成重读（the 不是 /ðiː/，a 不是 /eɪ/）。只留这个词本身，不要带出前后的词。
 - 这些词的重读以前录过，不能拿来顶替。
+
+## 交付记录（`audio/otter-dictionary-batch-4`）
+
+- 已完成 `6,199 / 6,199` 条音频（`0` 失败），总计 `119,971,282` 字节（约 `114.4 MB`），规格全部通过 `ffprobe` 校验（`mp3 / 44100 Hz / mono / 128 kbps CBR / -map_metadata -1`）。
+- 输出文件：`audio/{item_id}-{accent}.mp3`、`manifest.csv`（6,200 行 LF 换行，保留 `pronunciation_id` 与 `also_pronunciation_ids`）、`qa-report.md`。
+- 未改动源清单 `items.csv`、`recording-tasks.csv`、`watchlist.csv`、`ipa-corrections.csv`、`phrase-twins.csv`；密钥未写入仓库或日志。
+- 源表反馈与仍轻微拿不准的条目见 [qa-report.md](qa-report.md) 第四、五节；防复发重音门禁见第六节。
