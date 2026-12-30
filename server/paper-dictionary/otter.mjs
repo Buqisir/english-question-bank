@@ -12,7 +12,7 @@ import { nounPossessiveBase } from '../../shared/paper-dictionary/nounPossessive
 import { otherSpellings } from '../../shared/paper-dictionary/otherSpellings.mjs'
 import { spelledForms, withoutAccents } from '../../shared/paper-dictionary/spelledForms.mjs'
 import { offSyllabusTier } from '../../shared/paper-dictionary/strayWord.mjs'
-import { readFormBases } from './formBases.mjs'
+import { listsBaseFirst, readFormBases } from './formBases.mjs'
 import { phraseContentWords } from './phraseWords.mjs'
 import { createEntryRedirects } from './entryRedirects.mjs'
 import { wordPartsOf } from './otterEntryProjection.mjs'
@@ -747,8 +747,8 @@ function* finishOtterDictionarySteps({ dir, entriesDir, files, headwords, aliase
       const entry = base && entryById(base.entryId)
       if (!entry) return null
       const senses = base.senses.map(id => entry.senses.find(sense => sense.senseId === id)).filter(Boolean)
-      // 同形词头刚立、还没判过（newOwn）时次数不能比，先列词头。没有义项（amazed 一次没判给 amaze）：页面只留一行「看 amaze 的全部意思」。
-      return { entry, form: base.form, label: base.label, first: senses.length > 0 && (base.sole === true || (!base.newOwn && base.judged.base > base.judged.own)), senses,
+      // 先列哪边见 formBases.mjs 的 listsBaseFirst。没有义项（amazed 一次没判给 amaze）：页面只留一行「看 amaze 的全部意思」。
+      return { entry, form: base.form, label: base.label, first: listsBaseFirst(base, entryById(entryId)?.derivedFrom === base.entryId) && senses.length > 0, senses,
         counts: base.counts, examples: base.examples }
     },
     relatedPhrases(entry) {

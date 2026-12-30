@@ -72,6 +72,12 @@ export function formSnapshotFrom(lines, takenAt) {
   return { version: 1, note: '生产词典索引一次只读快照，由 build-form-bases.mjs --snapshot 写入，不手改；查询在 form-snapshot-query.mjs。', takenAt, forms }
 }
 
+/**
+ * 词条页先列原形还是词头自己：卷子里判给原形的多就先列原形（found → find）。词头刚立、还没判过（newOwn）时次数不能比，先列词头。
+ * 从这个原形分出来的词头（heated、painting）自己的意思先列，原形多出一倍以上才反过来（BUB-789）。
+ */
+export const listsBaseFirst = ({ sole, newOwn, judged }, derived = false) => sole === true || (!newOwn && judged.base > judged.own * (derived ? 2 : 1))
+
 /** 撤下的义项按 moves 算到去处；去处为空的不算。 */
 function readSnapshot(rootDir) {
   const { moves = {} } = readJson(path.join(dataDirOf(rootDir), 'sense-moves.json'))
