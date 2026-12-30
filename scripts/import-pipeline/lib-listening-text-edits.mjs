@@ -176,6 +176,51 @@ export function assertTranslationsKept(before, after) {
   if (lost.length) throw new Error(`这 ${lost.length} 处原来有逐句译文，改完没有了，补好再合：\n${lost.map(({ segment, id, en }) => `${segment} ${id} ${en}`).join('\n')}`)
 }
 
+// What a translation says, without its marks: 「在成都的公园里」 stands in both a long sentence and the short one cut out of it.
+const bare = value => flat(value).replace(/[\p{P}\p{S}]/gu, '')
+
+/**
+ * A corrected full stop or comma divides or joins sentences, so today's sentences differ from the stored ones (BUB-750).
+ * `sentences` are today's, from mergeListeningSentenceAnalysis: an untouched one kept its Chinese, a joined one has both.
+ * `given` ({ id: zh }) is the Chinese of the divided or joined ones. It must be the Chinese that stood there, word for
+ * word; only marks may differ, and those follow in the whole translation. Returns { problem } or the two new fields.
+ */
+export function resplitSentences(material, sentences, given) {
+  const old = material.sentences ?? []
+  if (!sentences?.length) return { problem: '改动后对不出逐句时间' }
+  const known = new Set(sentences.map(({ id }) => id))
+  const unknown = Object.entries(given).filter(([id, zh]) => !known.has(id) || !text(zh)).map(([id]) => id)
+  if (unknown.length) return { problem: `sentencesZh 里 ${unknown.join('、')} 没有这一句，或译文是空的` }
+  if (!old.length || old.some(({ zh }) => !text(zh))) return { problem: '原来的逐句译文就不全，先补齐' }
+  const next = sentences.map(sentence => ({ ...sentence, zh: given[sentence.id]?.trim() ?? sentence.zh }))
+  const missing = next.filter(({ zh }) => !text(zh))
+  if (missing.length) return { problem: `sentencesZh 还差 ${missing.map(({ id, en }) => `${id} ${en}`).join('；')}` }
+  // Both lists are walked side by side; a piece ends where they have said the same words.
+  const pieces = []
+  const said = list => bare(list.join(''))
+  for (let i = 0, j = 0; i < old.length || j < next.length;) {
+    const [was, now] = [[], []]
+    while (!was.length || !now.length || said(was) !== said(now)) {
+      const behind = said(was).length <= said(now).length ? [was, old[i++]] : [now, next[j++]]
+      if (behind[1]) behind[0].push(behind[1].zh)
+      if (!behind[1] || !said(was).startsWith(said(now)) && !said(now).startsWith(said(was))) return { problem: '新的逐句译文要用原来的字，只能改标点和断句' }
+    }
+    if (was.join('') !== now.join('')) pieces.push([was, now])
+  }
+  let { translationZh } = material
+  const same = list => flat(list.map(({ zh }) => zh).join('')) === flat(translationZh)
+  if (same(old)) {
+    for (const [was, now] of pieces) {
+      // The sentences of one turn stand side by side; a space between them is kept out of the way.
+      const place = new RegExp(was.map(zh => RegExp.escape(zh.trim())).join('\\s*'), 'gu')
+      if ([...translationZh.matchAll(place)].length !== 1) return { problem: `整段译文里「${was.join('')}」不是正好一处` }
+      translationZh = translationZh.replace(place, () => now.join(''))
+    }
+    if (!same(next)) return { problem: '整段译文和新的逐句译文对不上' }
+  }
+  return { sentences: next, translationZh }
+}
+
 // Chinese given to a sentence that had none is what the whole translation says at its place, right beside its neighbours.
 // Elsewhere the two copies may differ, and one worded differently or still missing stands for any words.
 function fillsFit({ sentences, translationZh }, filled) {

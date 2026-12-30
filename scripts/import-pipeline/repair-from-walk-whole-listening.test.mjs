@@ -89,6 +89,27 @@ test('a clip that cuts off the first word is cut again', async () => {
   deepStrictEqual(reworded.changed.filter(file => file.startsWith('listening-review-evidence/')), [])
 })
 
+const marks = (number, context, edits, sentencesZh) => ({ ruleId: 'X1.reviewed-text-edit', detail: { jsonPointer: `/listening/transcript/${number - 1}/text`, context, edits: edits.map(([before, after]) => ({ before, after })), reason, ownerRef, sentencesZh } })
+const DIVIDED = marks(8, 'practice upstairs until', [['upstairs', 'upstairs.'], ['until', 'Until']], { 'listening-text-8:1': '年轻的舞者在楼上练。', 'listening-text-8:2': '到铃响。' })
+
+test('a corrected mark divides one sentence and joins two others: each keeps its Chinese, and so does the whole translation', async () => {
+  const joined = marks(10, 'garden show.\nTonight', [['show.', 'show,'], ['Tonight', 'tonight']], { 'listening-text-10:1': '大家晚上好，欢迎来到我们的花园节目，今晚我们比较不用任何化学品种出的玫瑰。' })
+  const { result, after } = await shop.repair(heard, [DIVIDED, joined], { heard: [text(8), text(10)] })
+  equal(result.fixed.length, 2, JSON.stringify(result.skipped))
+  deepStrictEqual(lines(after, 8), [['年轻的舞者在楼上练。', 2], ['到铃响。', 2], ['家长拿着外套在楼下等。', 2]])
+  deepStrictEqual(lines(after, 10), [['大家晚上好，欢迎来到我们的花园节目，今晚我们比较不用任何化学品种出的玫瑰。', 2]])
+  const { materials } = after.read(LECTURE)
+  equal(materials[text(8)].translationZh, '女：年轻的舞者在楼上练。到铃响。\n男：家长拿着外套在楼下等。')
+  for (const { sentences, transcript } of [materials[text(8)], materials[text(10)]]) for (const sentence of sentences) equal(transcript.slice(sentence.utf16Start, sentence.utf16End), sentence.en)
+  deepStrictEqual([8, 10].map(number => playback(after, number)), [8, 10].map(number => playback(heard, number)), '改断句不该动切点')
+})
+
+test('without the Chinese of the divided sentences the round stops', async () => {
+  const bare = structuredClone(DIVIDED)
+  bare.detail.sentencesZh = {}
+  await rejects(shop.repair(heard, [bare], { heard: [text(8)] }), /sentencesZh 还差 listening-text-8:1/u)
+})
+
 test('a word the recording does not say stops the round', async () => {
   const wrong = structuredClone(WORD)
   wrong.detail.edits[0].after = 'cold'

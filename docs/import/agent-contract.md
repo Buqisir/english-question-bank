@@ -182,6 +182,8 @@ Owner 看过前后对照、同意用的重画图，也走这条规则：`detail`
 只有两种括号能改，都不用 `ownerRef`。一种是写作题落款整行就是一个人名，识别时名字后多出一个右括号（原卷 Li Hua，存成 `Li Hua)`），`before` 写 `Hua)`、`after` 写 `Hua`。
 另一种是阅读正文段首那一截或写作材料里，一句话中间孤零零多出来的右括号：两边都是空格，前面整段没有等它的左括号
 （「the same corner ） — the one」），`before` 写 `corner ）`、`after` 写 `corner`（BUB-767）。题号标签、空位和有配对的照旧拒收；左括号开在上一段的，程序看不到，写之前自己看原卷。
+听力原文改了断句，一句变两句或两句并一句的，`detail` 加 `sentencesZh`：`{ "listening-text-9:3": "这一句的译文" }`，只写新拆开或并起来的那几句，
+编号按改后的顺序。译文只能拆、并原来的字，标点可以改；整段译文自动跟着改。改动尽量写小（`,` 改 `.`、`in` 改 `In` 分成两条），引文才跟得上（BUB-750）。
 
 卷面改了一处事实或名字，译文、讲评说明、段意、大意里跟着说错的中文，规则号写 `N1.reviewed-note`，可以和改字同一轮。
 `detail` 写 `file`（`analysis-*.json`、`paragraph-summaries-v1.json` 或 `public-search-metadata-v1.json`）、`before`、`after`、
