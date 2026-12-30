@@ -33,7 +33,7 @@ import { STRUCTURE_RULES, blockItem, chainJoinPairs, effectiveText, joinMainLine
 import { detect } from './detect-line-wrap-splits.mjs'
 import {
   REVIEWED_EDIT_RULE, SPELLING_RULES, TEXT_REPAIR_RULES, optionPunctuationEdits, reviewedTextEdits, spellingEdit, planReviewTextEdits,
-  syncListeningText, lectureMentions, listeningEditMoved,
+  syncListeningText, lectureMentions, moveListeningEdits,
 } from './lib-text-repair.mjs'
 import { normalizeContinuationText } from '../../shared/writing/continuationAnalysisV3.mjs'
 import { loadSpellingSourceEmphasis } from './spelling-source-emphasis.mjs'
@@ -603,8 +603,8 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
       const segment = segments[TRANSCRIPT_TARGET.exec(change.jsonPointer)?.[1]]
       if (!segment) continue
       for (let step = 1; step < change.steps.length; step++) {
-        if (listeningEditMoved(next.listeningEdits, segment.segmentId, textSplice(change.steps[step - 1], change.steps[step]))) {
-          fail(`${segment.segmentId} 改动处后面已有听力更正，位置会错开；请人工改这一段`)
+        if (!moveListeningEdits(next.listeningEdits, segment.segmentId, textSplice(change.steps[step - 1], change.steps[step]))) {
+          fail(`${segment.segmentId} 改动处紧挨着已有的听力更正，位置定不准；请人工改这一段`)
         }
       }
     }
