@@ -289,26 +289,32 @@ try {
     const client = createInsightsWorkerClient({ rootDir, paperAssetsDir, slowCallMs: 0, logger: { info: line => slowLogs.push(line), warn: line => slowLogs.push(line) } })
     await client.call(index, 'warm', {}, { timeoutMs: Infinity })
     const slow = () => slowLogs.filter(line => line.startsWith('[otter-insights] slow ')).map(line => JSON.parse(line.slice('[otter-insights] slow '.length)))
-    const first = client.call(index, 'otterPassages', { entryId: 'w:time', staff: true })
-    const late = client.call(index, 'otterSummary', { entryIds: ['w:time'], staff: true }, { timeoutMs: 1 }).catch(error => error)
-    await first
+    const viewer = { staff: true, answers: false }
+    const askHeard = () => client.call(index, 'heard', { entryId: 'w:time', viewer })
+    // 排在谁后面用不插队的请求验（stats）：点词会插队，和前面那条同一轮收到时它前面就没人（预检里红过）。
+    // 最前面垫一条「听里怎么读」，篇章一定还排着，stats 才发出去。
+    const first = [askHeard(), client.call(index, 'otterPassages', { entryId: 'w:time', staff: true })]
+    const late = client.call(index, 'stats', {}, { timeoutMs: 1 }).catch(error => error)
+    await Promise.all(first)
     await late
     await client.call(index, 'stats')
-    // 点词插队（BUB-765）：前面排着两个「听里怎么读」和一页篇章，点词最多等手上那一片，不等它们答完。
+    // 点词插队（BUB-765）：前面排着几个「听里怎么读」和一页篇章，点词只等手上那一片，不等它们答完。
+    // 只看它赶在最后两条前面：主线程发到一半被系统切走时，头一两条可能已经答完。
     const order = []
     const ask = (name, op, args) => client.call(index, op, args).then(value => { order.push(name); return value })
-    const viewer = { staff: true, answers: false }
-    const [heardA, heardB] = await Promise.all([ask('heard-1', 'heard', { entryId: 'w:time', viewer }), ask('heard-2', 'heard', { entryId: 'w:time', viewer }),
-      ask('passages', 'otterPassages', { entryId: 'w:time', staff: true }), ask('click', 'otterAt', { paperId: 'paper-gaokao-2010-i', spans: [], staff: true })])
-    assert(order.indexOf('click') < order.indexOf('heard-2') && order.indexOf('click') < order.indexOf('passages'), `a click goes before what is queued: ${order.join(', ')}`)
+    const heardAll = Array.from({ length: 6 }, (_, at) => ask(`heard-${at + 1}`, 'heard', { entryId: 'w:time', viewer }))
+    await Promise.all([ask('passages', 'otterPassages', { entryId: 'w:time', staff: true }),
+      ask('click', 'otterAt', { paperId: 'paper-gaokao-2010-i', spans: [], staff: true })])
+    const [heardA, ...heardRest] = await Promise.all(heardAll)
+    for (const queued of ['heard-6', 'passages']) assert(order.indexOf('click') < order.indexOf(queued), `a click goes before what is queued: ${order.join(', ')}`)
     assert.equal(heardA.items.length, 5)
-    assert.deepEqual(heardB, heardA, 'reading in slices gives the same sentences')
+    for (const heard of heardRest) assert.deepEqual(heard, heardA, 'reading in slices gives the same sentences')
     const lines = slow()
     const passages = lines.find(line => line.op === 'otterPassages')
-    const summary = lines.find(line => line.op === 'otterSummary')
-    assert(passages && summary, `both requests are logged: ${JSON.stringify(lines)}`)
-    for (const line of [passages, summary]) assert(line.queueMs >= 0 && line.runMs >= 0 && Number.isFinite(line.upS), JSON.stringify(line))
-    assert(summary.ahead.some(item => item.startsWith('otterPassages ')), `names what it waited for: ${JSON.stringify(summary)}`)
+    const behind = lines.find(line => line.op === 'stats')
+    assert(passages && behind, `both requests are logged: ${JSON.stringify(lines)}`)
+    for (const line of [passages, behind]) assert(line.queueMs >= 0 && line.runMs >= 0 && Number.isFinite(line.upS), JSON.stringify(line))
+    assert(behind.ahead.some(item => item.startsWith('otterPassages ')), `names what it waited for: ${JSON.stringify(behind)}`)
     await client.stop()
     const quietLogs = []
     const quiet = createInsightsWorkerClient({ rootDir, paperAssetsDir, slowCallMs: 1e9, logger: { info: line => quietLogs.push(line), warn: line => quietLogs.push(line) } })
