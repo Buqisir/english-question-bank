@@ -558,6 +558,19 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
       fixed.push(finding.key)
       continue
     }
+    // The words stay and only the division follows today's rule (「Pearl S. Buck」 was once two sentences).
+    if (reviewed && finding.detail?.edits?.length === 0 && TRANSCRIPT_TARGET.test(finding.detail.jsonPointer ?? '')) {
+      const { reason, jsonPointer, sentencesZh } = finding.detail
+      const segment = materialization.listening?.transcript?.[TRANSCRIPT_TARGET.exec(jsonPointer)[1]]
+      if (!segment || !documents['analysis-listening.json'] || typeof reason !== 'string' || !/\p{Script=Han}/u.test(reason)
+        || !sentencesZh || typeof sentencesZh !== 'object' || Array.isArray(sentencesZh) || resplit.has(jsonPointer)) {
+        skipped.push({ key: finding.key, reason: '只重新分句：要有听力讲评，写 jsonPointer、中文理由和 sentencesZh，同一段不和别的改动一起写' }); continue
+      }
+      resplit.set(jsonPointer, { ...sentencesZh })
+      takenBack.push({ jsonPointer, steps: [segment.text], edits: [] })
+      fixed.push(finding.key)
+      continue
+    }
     const found = reviewed ? reviewedTextEdits(review, finding) : spellingEdit(review, finding)
     const proposed = reviewed ? found.edits : found.edit && [found.edit]
     if (!proposed) { skipped.push({ key: finding.key, reason: found.reason }); continue }
