@@ -646,6 +646,7 @@ function* finishOtterDictionarySteps({ dir, entriesDir, files, headwords, aliase
   // 整个词查不到、又是名词所有格（author's）时，按去尾后的词（author）查。点词、查词框、生词本都走这里。
   let lemmas = null
   let phraseWords = null
+  let phraseRoles = null
   function findId(surface) {
     const base = nounPossessiveBase(surface)
     const own = rawFindId(surface)
@@ -736,9 +737,9 @@ function* finishOtterDictionarySteps({ dir, entriesDir, files, headwords, aliase
       const phrase = entryById(entryId)
       if (!phrase || !entry || entry.kind === 'phrase') return null
       phraseWords ??= readOptional(() => JSON.parse(readFileSync(path.join(dir, 'phrase-word-senses.json'), 'utf8')).senses, {})
+      phraseRoles ??= readOptional(() => JSON.parse(readFileSync(path.join(dir, 'phrase-word-roles.json'), 'utf8')).roles, {})
       const own = ownWordOf(phrase, entry, surface, word => entryById(findId(word)))
-      const sense = wordSenseInPhrase({ phrase, phraseSenseId: senseId, entry: own, headEntry: entryById(findId(firstWordOf(phrase.headword))), table: phraseWords })
-      return sense && { entry: own, ...sense }
+      return wordSenseInPhrase({ phrase, phraseSenseId: senseId, entry: own, headEntry: entryById(findId(firstWordOf(phrase.headword))), table: phraseWords, roles: phraseRoles, entryOf: entryById })
     },
     /** 词头本身又是别的词的变形（found = find 的过去式）：原形、叫法、先列的义项；first = 卷子里判给原形的更多。 */
     formBase(entryId) {
