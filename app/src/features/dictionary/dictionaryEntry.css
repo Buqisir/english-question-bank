@@ -305,12 +305,14 @@
   .otter-colloc-col > .eqb-source-lines { grid-column: 1 / -1; }
 }
 .otter-occurrence-picker[data-tone='strong'] { font-weight: 600; }
-/* 三层：节标题 → 真题 / 模拟卷 → 一条一条缩进（不加圆点，站上没有这种写法）；出处退成淡墨，能点的靠小箭头认（BUB-786）。 */
+/* 层级不靠缩进（Owner 12-29：前面空着像没对齐），全部贴同一条左边线，靠三样分：
+ * 真题 / 模拟卷小标题；例句墨色、出处淡墨小一号（能点的靠小箭头认）；句子和自己的出处靠紧，条和条隔开一行（BUB-786）。 */
 .otter-entry .eqb-source-line-source a.eqb-button { color: var(--eqb-color-text-muted); font-weight: 400; }
 @container eqb-source-lines (max-width: 680px) {
-  .otter-entry :is(.otter-occurrences, .otter-heard-item) .eqb-source-lines > .eqb-source-line { padding-inline-start: 20px; }
+  .otter-entry .otter-occurrences .eqb-source-line + .eqb-source-line { margin-block-start: var(--eqb-space-4); }
   /* 考点、选项、加入草稿卷靠右成一列，扫一眼就找得到。 */
-  .otter-occurrences .eqb-source-line-source { justify-self: stretch; justify-content: flex-start; }
+  .otter-occurrences .eqb-source-line-source { justify-self: stretch; justify-content: flex-start; max-width: calc(100% + var(--eqb-space-2)); }
+  .otter-heard-item .eqb-source-line-source > :first-child:not(a) { margin-inline-start: calc(-1 * var(--eqb-space-1)); }
   .otter-occurrences .eqb-source-line-source > a + :not(a) { margin-inline-start: auto; }
 }
-@container otter-entry (max-width: 719px) { .otter-heard-marks { padding-inline-start: 20px; } }
+.otter-heard-item + .otter-heard-item { padding-block-start: var(--eqb-space-4); }
