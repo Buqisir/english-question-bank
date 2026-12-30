@@ -1578,6 +1578,11 @@ evilRuntime.close()
     dict.search('another string to her bow')?.entryId === 'w:bow' && dict.search('another string to one’s bow')?.entryId === 'w:bow'
     && dict.search('on her own terms')?.entryId === 'w:on-ones-own-terms'
     && dict.search('on her own')?.entryId === 'w:on-ones-own' && !dict.search('own terms on'))
+  // 义项搬到变形的词条、旧判义还没改挂时（BUB-789）：卷面写变形的给新词条，写原形的（lead role）给原形、当没判过，不给 leading。
+  check('a sense moved to an inflected headword follows only the places that write that form', (() => {
+    const at = surface => dict.judgedSense('w:lead', 'w:lead#s4', surface)
+    return at('Leading').sense?.senseId === 'w:leading#s1' && at('lead').entry.entryId === 'w:lead' && at('lead').sense === null
+  })())
   check('laid resolves to lay without suggesting lie', dict.search('laid')?.entryId === 'w:lay'
     && !dict.search('laid').alternatives.some(link => link.entryId === 'w:lie'))
   for (const [label, searches] of Object.entries({

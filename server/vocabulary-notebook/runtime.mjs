@@ -441,7 +441,7 @@ export function createVocabularyNotebookRuntime({
     if (!found?.block || (row.block_hash && found.block.blockHash !== row.block_hash)) return null
     const judged = found.rows.filter(item => item.senseId && !item.ambiguous)
     if (judged.length !== 1) return null
-    const { entry, sense } = otter.judgedSense(judged[0].entryId, judged[0].senseId)
+    const { entry, sense } = otter.judgedSense(judged[0].entryId, judged[0].senseId, row.surface ?? null)
     return sense ? { entry, sense } : null
   }
 

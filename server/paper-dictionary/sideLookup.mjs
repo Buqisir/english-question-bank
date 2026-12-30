@@ -99,7 +99,7 @@ export function matchSideRows({ spans: asked, answers: answered, word, otter }) 
     const named = word && answer.names?.find(item => item.from === from && (item.to === to || item.to === to - tail))
     if (named) name = { kind: named.kind, ...(named.text ? { text: named.text } : {}) }
     for (const row of answer.rows) {
-      const { entry, sense } = row.senseId ? otter.judgedSense(row.entryId, row.senseId) : { entry: otter.entryById(row.entryId), sense: null }
+      const { entry, sense } = row.senseId ? otter.judgedSense(row.entryId, row.senseId, word?.surface ?? null) : { entry: otter.entryById(row.entryId), sense: null }
       if (!entry) continue
       const [rowFrom, rowTo] = leafRange(row)
       if (entry.kind === 'phrase') {
