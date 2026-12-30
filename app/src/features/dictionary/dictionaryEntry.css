@@ -261,18 +261,46 @@
 
 /* 整页：宽到放得下时分两栏，左边正文，右边短词表；侧栏、手机上一栏排到底。 */
 .otter-entry--full { container: otter-entry / inline-size; }
-.otter-entry-body, .otter-entry-main, .otter-entry-rail { display: grid; align-content: start; min-width: 0; }
+.otter-entry-body, .otter-entry-main, .otter-entry-rail, .otter-entry-corpus { display: grid; align-content: start; min-width: 0; }
+/* 窄时按先后一栏排：意思、搭配、在卷子里、听录音；宽时搭配那一栏挪到右边，跨两行。 */
 .otter-entry-rail:not(:has(*)) { display: none; }
 @container otter-entry (min-width: 900px) {
-  .otter-entry-body { grid-template-columns: minmax(0, var(--eqb-measure)) minmax(0, 1fr); column-gap: 32px; }
+  .otter-entry-body { grid-template-columns: minmax(0, var(--eqb-measure)) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 32px; }
+  .otter-entry-main, .otter-entry-corpus { grid-column: 1; }
+  .otter-entry-rail { grid-column: 2; grid-row: 1 / span 2; }
   .otter-entry-rail .otter-colloc { grid-template-columns: minmax(0, 1fr); }
   .otter-entry-rail .otter-actions { flex-direction: column; align-items: start; gap: 0; }
 }
 /* 出处排到句子下面时才往左让（和 sourceLine.css 的 680 一致）；排在右边时让了，出处列会少算 8px，把卷名截掉。 */
 @container eqb-source-lines (max-width: 680px) {
-  .otter-entry .eqb-source-lines .eqb-source-line-source:not(:has(> .eqb-chip)) { margin-inline-start: calc(-1 * var(--eqb-space-2)); }
+  .otter-entry .eqb-source-lines .eqb-source-line-source:not(:has(> .eqb-chip:first-child)) { margin-inline-start: calc(-1 * var(--eqb-space-2)); }
 }
 /* 「听录音里怎么读」每行前面还有「原声」键：出处列放宽一点，卷名不被截掉。 */
 .otter-heard-item .eqb-source-lines { grid-template-columns: minmax(0, 1fr) fit-content(48%); }
 /* 带图标的键用字体自己的行高：继承 1.55 倍时基线取整会让字偏高，图标看着往下掉（侧栏有 1.07 倍缩放，定死 20px 也不行）。 */
 .otter-entry .eqb-button:not([lang='en']) { line-height: normal; }
+
+/* ── 下半的排版（BUB-786）── 一句和它的出处靠紧，条和条拉开，一眼分得清谁跟谁。 */
+.otter-entry :is(.otter-occurrences, .otter-heard-item) .eqb-source-lines > .eqb-source-line { padding-block: 0; }
+.otter-entry .otter-occurrences .eqb-source-lines { row-gap: var(--eqb-space-1); padding-block-start: var(--eqb-space-2); }
+.otter-heard-item { padding-block-start: var(--eqb-space-2); }
+.otter-heard-item + .otter-heard-item { padding-block-start: var(--eqb-space-3); }
+@container eqb-source-lines (max-width: 680px) {
+  .otter-entry :is(.otter-occurrences, .otter-heard-item) .eqb-source-lines > .eqb-source-line { gap: 0; }
+  .otter-entry .otter-occurrences .eqb-source-line + .eqb-source-line { margin-block-start: var(--eqb-space-3); }
+}
+.otter-occurrence-filters { gap: var(--eqb-space-1); }
+.otter-occurrence-picker { flex: none; }
+.otter-occurrence-picker svg { order: 1; }
+/* 去掉「真题」标签省下的宽度给卷名，题型不被截掉。 */
+.otter-occurrences .eqb-source-line-source a.eqb-button { max-width: 19em; }
+.otter-occurrence-option { color: var(--eqb-color-text-muted); font-size: var(--otter-size-aux); line-height: normal; white-space: nowrap; }
+.otter-occurrence-option [lang='en'] { color: var(--eqb-color-text); font-family: var(--otter-serif); font-weight: 600; }
+.otter-occurrences-mock { grid-column: 1 / -1; margin: 0; padding-block-start: var(--eqb-space-3); color: var(--eqb-color-text-muted); font-size: var(--otter-size-aux); }
+/* 搭配：窄时「前面 / 后面」和词排在同一行，少占一行。 */
+@container otter-entry (max-width: 899px) {
+  .otter-colloc { grid-template-columns: minmax(0, 1fr); gap: var(--eqb-space-1); }
+  .otter-colloc-col { grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--eqb-space-4); align-items: baseline; }
+  .otter-colloc-col > .eqb-source-lines { grid-column: 1 / -1; }
+}
+.otter-occurrence-picker[data-tone='strong'] { font-weight: 600; }

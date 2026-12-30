@@ -587,6 +587,8 @@ export type OtterPassageSentence = {
   /** 底座全量位置接上后才有值。 */
   sentenceStart: number | null
   blockHash: string | null
+  /** 完形选项只有一个词：它那一空所在的原句，空写成「____」；ranges 是空的区间（code point）。 */
+  blank?: { text: string; ranges: [start: number, end: number][] } | null
 }
 
 /** 词条页「在卷子里」：一篇（题组）一行。界面由点词线程写，数据接口在这里（2026-12-10 两线程定）。 */

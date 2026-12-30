@@ -93,7 +93,7 @@ function CollocationList({ title, items }: { title: string; items: OtterCollocat
         {item.form}<span className="otter-colloc-count">{item.articles} 篇</span>
       </Button>)}
     </div>
-    {example && <SourceLineList label={`${current!.form} 的真题原句`}>
+    {example && <SourceLineList label={`${current!.form} 的原句`}>
       <SourceLine layout="sentence" text={example.text!} span={example.highlights[0] ?? null} ranges={example.highlights}
         label={example.label} href={sourceHref(example.paperId, example.groupId)} />
     </SourceLineList>}
@@ -103,11 +103,11 @@ function CollocationList({ title, items }: { title: string; items: OtterCollocat
 function EntryCollocations({ entryId }: { entryId: string }) {
   const data = useInsight(entryId, fetchEntryCollocations)
   if (!data || (!data.before.length && !data.after.length)) return null
-  return <section aria-label="真题里常和它一起出现" className="otter-senses">
-    <h3>真题里常和它一起出现</h3>
+  return <section aria-label="常和它一起出现" className="otter-senses">
+    <h3>常和它一起出现</h3>
     <div className="otter-colloc">
-      <CollocationList title="前面常见" items={data.before} />
-      <CollocationList title="后面常见" items={data.after} />
+      <CollocationList title="前面" items={data.before} />
+      <CollocationList title="后面" items={data.after} />
     </div>
   </section>
 }

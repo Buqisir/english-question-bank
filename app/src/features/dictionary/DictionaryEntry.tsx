@@ -361,8 +361,6 @@ export function DictionaryEntry(props: EntryProps) {
         </section>
       ))}
       {!baseLeads && baseSection}
-      {full && entry && !isExtraEntry(entry) && (props.density === 'full' && props.occurrences ? props.occurrences(entry) : <EntryOccurrences entry={entry} />)}
-      {entry && !isPhrase && !isExtraEntry(entry) && <EntryHeard entryId={entry.entryId} />}
       </div><div className="otter-entry-rail">
       {full && relatedPhrases.length > 0 && (
         <section aria-label={isPhrase ? '相关词条' : '相关短语'} className="otter-senses">
@@ -381,6 +379,9 @@ export function DictionaryEntry(props: EntryProps) {
         </section>
       )}
       {entry && !isPhrase && !isExtraEntry(entry) && <WordPartners entryId={entry.entryId} />}
+      </div><div className="otter-entry-corpus">
+      {entry && !isExtraEntry(entry) && (props.density === 'full' && props.occurrences ? props.occurrences(entry) : <EntryOccurrences entry={entry} />)}
+      {entry && !isPhrase && !isExtraEntry(entry) && <EntryHeard entryId={entry.entryId} />}
       </div></div>}
     </div>
   )
