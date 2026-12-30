@@ -1,0 +1,268 @@
+item_id,spoken_text,kind
+OD8588,as far as … be concerned,省略号停顿
+OD8801,not … any more,省略号停顿
+OD9000,anywhere from … to,省略号停顿
+OD9005,as … go,省略号停顿
+OD9718,as … as,省略号停顿
+OD9804,either … or,省略号停顿
+OD9854,hardly … when,省略号停顿
+OD9930,name … after,省略号停顿
+OD9937,not … any longer,省略号停顿
+OD10052,too … to,省略号停顿
+OD8638,close at hand,短语里有多音词或重音要留意，看 reading_note
+OD8639,close in,短语里有多音词或重音要留意，看 reading_note
+OD8645,content oneself with something,短语里有多音词或重音要留意，看 reading_note
+OD8659,draw to a close,短语里有多音词或重音要留意，看 reading_note
+OD8671,fall to,短语里有多音词或重音要留意，看 reading_note
+OD8676,follow through,短语里有多音词或重音要留意，看 reading_note
+OD8851,read up,短语里有多音词或重音要留意，看 reading_note
+OD9089,close call,短语里有多音词或重音要留意，看 reading_note
+OD9098,come to,短语里有多音词或重音要留意，看 reading_note
+OD9156,executive produce something,短语里有多音词或重音要留意，看 reading_note
+OD9289,house wine,短语里有多音词或重音要留意，看 reading_note
+OD9355,live for,短语里有多音词或重音要留意，看 reading_note
+OD9356,live off,短语里有多音词或重音要留意，看 reading_note
+OD9357,live wire,短语里有多音词或重音要留意，看 reading_note
+OD9500,read between the lines,短语里有多音词或重音要留意，看 reading_note
+OD9501,read over,短语里有多音词或重音要留意，看 reading_note
+OD9575,stand to,短语里有多音词或重音要留意，看 reading_note
+OD9672,use it or lose it,短语里有多音词或重音要留意，看 reading_note
+OD9700,a close shave,短语里有多音词或重音要留意，看 reading_note
+OD9757,bring somebody to,短语里有多音词或重音要留意，看 reading_note
+OD9777,close with something,短语里有多音词或重音要留意，看 reading_note
+OD9835,get wind of something,短语里有多音词或重音要留意，看 reading_note
+OD9892,it is no use,短语里有多音词或重音要留意，看 reading_note
+OD9901,keep house,短语里有多音词或重音要留意，看 reading_note
+OD9908,lead somebody in,短语里有多音词或重音要留意，看 reading_note
+OD9935,not have much use for something,短语里有多音词或重音要留意，看 reading_note
+OD9942,old school,短语里有多音词或重音要留意，看 reading_note
+OD9972,put something to good use,短语里有多音词或重音要留意，看 reading_note
+OD9973,put something to use,短语里有多音词或重音要留意，看 reading_note
+OD9976,read somebody in,短语里有多音词或重音要留意，看 reading_note
+OD9977,real live,短语里有多音词或重音要留意，看 reading_note
+OD10023,stay at home,短语里有多音词或重音要留意，看 reading_note
+OD10049,this close,短语里有多音词或重音要留意，看 reading_note
+OD10060,used to do something,短语里有多音词或重音要留意，看 reading_note
+OD7436,increased,重音或读音容易念成另一种
+OD7463,aged,重音或读音容易念成另一种
+OD7478,conflicted,重音或读音容易念成另一种
+OD7622,conflicting,重音或读音容易念成另一种
+OD7625,contrasting,重音或读音容易念成另一种
+OD7662,increasing,重音或读音容易念成另一种
+OD7672,learned,重音或读音容易念成另一种
+OD7673,lived,重音或读音容易念成另一种
+OD7690,processed,重音或读音容易念成另一种
+OD7691,projected,重音或读音容易念成另一种
+OD7730,undoing,重音或读音容易念成另一种
+OD7731,undone,重音或读音容易念成另一种
+OD7732,upsetting,重音或读音容易念成另一种
+OD7737,winding,重音或读音容易念成另一种
+OD7769,backseat,重音或读音容易念成另一种
+OD7818,condemn,重音或读音容易念成另一种
+OD7836,decisively,重音或读音容易念成另一种
+OD7838,definitively,重音或读音容易念成另一种
+OD7870,envelop,重音或读音容易念成另一种
+OD7877,familial,重音或读音容易念成另一种
+OD7881,fertility,重音或读音容易念成另一种
+OD7933,head-to-head,重音或读音容易念成另一种
+OD7947,humane,重音或读音容易念成另一种
+OD7955,imprint,重音或读音容易念成另一种
+OD7974,insincere,重音或读音容易念成另一种
+OD8002,long-running,重音或读音容易念成另一种
+OD8008,machine-learning,重音或读音容易念成另一种
+OD8023,miscount,重音或读音容易念成另一种
+OD8026,misplaced,重音或读音容易念成另一种
+OD8031,motel,重音或读音容易念成另一种
+OD8052,old-school,重音或读音容易念成另一种
+OD8056,open-source,重音或读音容易念成另一种
+OD8058,overcooked,重音或读音容易念成另一种
+OD8059,overcrowded,重音或读音容易念成另一种
+OD8061,overlay,重音或读音容易念成另一种
+OD8071,perfume,重音或读音容易念成另一种
+OD8087,premature,重音或读音容易念成另一种
+OD8090,preset,重音或读音容易念成另一种
+OD8091,provision,重音或读音容易念成另一种
+OD8100,reapply,重音或读音容易念成另一种
+OD8101,recollect,重音或读音容易念成另一种
+OD8107,redistribute,重音或读音容易念成另一种
+OD8108,refinement,重音或读音容易念成另一种
+OD8109,regenerate,重音或读音容易念成另一种
+OD8112,reinforcement,重音或读音容易念成另一种
+OD8113,reinvest,重音或读音容易念成另一种
+OD8121,retail,重音或读音容易念成另一种
+OD8122,retention,重音或读音容易念成另一种
+OD8123,rewind,重音或读音容易念成另一种
+OD8135,school-age,重音或读音容易念成另一种
+OD8180,spectator,重音或读音容易念成另一种
+OD8187,stay-at-home,重音或读音容易念成另一种
+OD8215,territorial,重音或读音容易念成另一种
+OD8242,undercut,重音或读音容易念成另一种
+OD8244,underscore,重音或读音容易念成另一种
+OD8245,understaffed,重音或读音容易念成另一种
+OD8246,understated,重音或读音容易念成另一种
+OD8247,undertaking,重音或读音容易念成另一种
+OD8276,upturned,重音或读音容易念成另一种
+OD8279,vibrate,重音或读音容易念成另一种
+OD8329,ax,重音或读音容易念成另一种
+OD8354,compel,重音或读音容易念成另一种
+OD8361,coordinated,重音或读音容易念成另一种
+OD8364,cowork,重音或读音容易念成另一种
+OD8369,decor,重音或读音容易念成另一种
+OD8370,designate,重音或读音容易念成另一种
+OD8371,dictation,重音或读音容易念成另一种
+OD8407,inlaid,重音或读音容易念成另一种
+OD8423,misstep,重音或读音容易念成另一种
+OD8447,proactive,重音或读音容易念成另一种
+OD8452,ragged,重音或读音容易念成另一种
+OD8455,remittance,重音或读音容易念成另一种
+OD8488,surrender,重音或读音容易念成另一种
+OD8513,uproot,重音或读音容易念成另一种
+OD8540,long-time,重音或读音容易念成另一种
+OD8548,politic,重音或读音容易念成另一种
+OD8549,prescribed,重音或读音容易念成另一种
+OD8550,prolong,重音或读音容易念成另一种
+OD8551,refined,重音或读音容易念成另一种
+OD8558,subtract,重音或读音容易念成另一种
+OD8561,upgrading,重音或读音容易念成另一种
+OD10087,vaccine,重音或读音容易念成另一种
+OD7774,bioluminescence,外来词、拼音词和专业词
+OD7805,chameleon,外来词、拼音词和专业词
+OD7875,exquisitely,外来词、拼音词和专业词
+OD7922,guzheng,外来词、拼音词和专业词
+OD7988,krona,外来词、拼音词和专业词
+OD8075,pinyin,外来词、拼音词和专业词
+OD8084,prairie,外来词、拼音词和专业词
+OD8182,squid,外来词、拼音词和专业词
+OD8280,vineyard,外来词、拼音词和专业词
+OD8313,zoonotic,外来词、拼音词和专业词
+OD8316,acetylcholine,外来词、拼音词和专业词
+OD8325,arrhythmic,外来词、拼音词和专业词
+OD8349,chlorophyll,外来词、拼音词和专业词
+OD8383,estrogen,外来词、拼音词和专业词
+OD8429,nebulous,外来词、拼音词和专业词
+OD8436,opioid,外来词、拼音词和专业词
+OD8442,photovoltaics,外来词、拼音词和专业词
+OD8458,roil,外来词、拼音词和专业词
+OD8460,satiety,外来词、拼音词和专业词
+OD8472,sleigh,外来词、拼音词和专业词
+OD8518,ventricular,外来词、拼音词和专业词
+OD8520,vinegar,外来词、拼音词和专业词
+OD8539,hibernate,外来词、拼音词和专业词
+OD8570,Down syndrome,外来词、拼音词和专业词
+OD8654,dim sum,外来词、拼音词和专业词
+OD8972,Doctrine of the Mean,外来词、拼音词和专业词
+OD8990,agony aunt,外来词、拼音词和专业词
+OD9075,chamber of commerce,外来词、拼音词和专业词
+OD9115,curtain call,外来词、拼音词和专业词
+OD9341,lecture theatre,外来词、拼音词和专业词
+OD9412,occupational therapist,外来词、拼音词和专业词
+OD9696,Achilles' heel,外来词、拼音词和专业词
+OD7910,gobble,拟声、感叹和口语短句
+OD7921,growl,拟声、感叹和口语短句
+OD8049,numb,拟声、感叹和口语短句
+OD8291,weird,拟声、感叹和口语短句
+OD8309,yawn,拟声、感叹和口语短句
+OD8310,yummy,拟声、感叹和口语短句
+OD8335,bleat,拟声、感叹和口语短句
+OD8395,ha,拟声、感叹和口语短句
+OD8435,ooh,拟声、感叹和口语短句
+OD8525,wink,拟声、感叹和口语短句
+OD8580,all good,拟声、感叹和口语短句
+OD8646,cool beans,拟声、感叹和口语短句
+OD8681,forget it,拟声、感叹和口语短句
+OD8716,here we go,拟声、感叹和口语短句
+OD8729,I'm good,拟声、感叹和口语短句
+OD8777,lucky you,拟声、感叹和口语短句
+OD8798,no pressure,拟声、感叹和口语短句
+OD8803,now then,拟声、感叹和口语短句
+OD8941,tough beans,拟声、感叹和口语短句
+OD8955,what now,拟声、感叹和口语短句
+OD8963,you can say that again,拟声、感叹和口语短句
+OD8964,you said it,拟声、感叹和口语短句
+OD9073,catch you later,拟声、感叹和口语短句
+OD9105,copy that,拟声、感叹和口语短句
+OD9118,damn it,拟声、感叹和口语短句
+OD9203,game on,拟声、感叹和口语短句
+OD9362,look here,拟声、感叹和口语短句
+OD9368,lots of love,拟声、感叹和口语短句
+OD9389,mind you,拟声、感叹和口语短句
+OD9400,no chance,拟声、感叹和口语短句
+OD9416,oh my God,拟声、感叹和口语短句
+OD9475,poor thing,拟声、感叹和口语短句
+OD9512,rock on,拟声、感叹和口语短句
+OD9560,so what,拟声、感叹和口语短句
+OD9635,there you go,拟声、感叹和口语短句
+OD9655,tough luck,拟声、感叹和口语短句
+OD9677,way to go,拟声、感叹和口语短句
+OD9679,welcome home,拟声、感叹和口语短句
+OD9693,you don't say,拟声、感叹和口语短句
+OD9694,you got it,拟声、感叹和口语短句
+OD9695,you win,拟声、感叹和口语短句
+OD9707,after you,拟声、感叹和口语短句
+OD9760,by George,拟声、感叹和口语短句
+OD9843,good bye,拟声、感叹和口语短句
+OD9864,help yourself,拟声、感叹和口语短句
+OD9894,it's all good,拟声、感叹和口语短句
+OD9929,my bad,拟声、感叹和口语短句
+OD9936,not to worry,拟声、感叹和口语短句
+OD9993,say what,拟声、感叹和口语短句
+OD9994,says you,拟声、感叹和口语短句
+OD10069,watch it,拟声、感叹和口语短句
+OD10071,what do you know,拟声、感叹和口语短句
+OD10073,who knew,拟声、感叹和口语短句
+OD10085,you wish,拟声、感叹和口语短句
+OD10086,you're on,拟声、感叹和口语短句
+OD7404,an,缩写、短词和容易念偏或被展开的词
+OD7494,broke,缩写、短词和容易念偏或被展开的词
+OD7532,sunk,缩写、短词和容易念偏或被展开的词
+OD7591,torn,缩写、短词和容易念偏或被展开的词
+OD7611,bent,缩写、短词和容易念偏或被展开的词
+OD7660,iced,缩写、短词和容易念偏或被展开的词
+OD7705,speaking,缩写、短词和容易念偏或被展开的词
+OD7826,cram,缩写、短词和容易念偏或被展开的词
+OD7830,cube,缩写、短词和容易念偏或被展开的词
+OD7858,e-scooter,缩写、短词和容易念偏或被展开的词
+OD7887,flesh,缩写、短词和容易念偏或被展开的词
+OD7931,haze,缩写、短词和容易念偏或被展开的词
+OD7935,heap,缩写、短词和容易念偏或被展开的词
+OD7990,laid-back,缩写、短词和容易念偏或被展开的词
+OD7995,lick,缩写、短词和容易念偏或被展开的词
+OD8012,marsh,缩写、短词和容易念偏或被展开的词
+OD8064,ox,缩写、短词和容易念偏或被展开的词
+OD8094,quake,缩写、短词和容易念偏或被展开的词
+OD8127,router,缩写、短词和容易念偏或被展开的词
+OD8164,shrimp,缩写、短词和容易念偏或被展开的词
+OD8206,swamp,缩写、短词和容易念偏或被展开的词
+OD8208,tame,缩写、短词和容易念偏或被展开的词
+OD8211,teal,缩写、短词和容易念偏或被展开的词
+OD8278,vest,缩写、短词和容易念偏或被展开的词
+OD8284,wade,缩写、短词和容易念偏或被展开的词
+OD8299,wilt,缩写、短词和容易念偏或被展开的词
+OD8342,bun,缩写、短词和容易念偏或被展开的词
+OD8344,cab,缩写、短词和容易念偏或被展开的词
+OD8388,flair,缩写、短词和容易念偏或被展开的词
+OD8399,hay,缩写、短词和容易念偏或被展开的词
+OD8411,lame,缩写、短词和容易念偏或被展开的词
+OD8419,macro,缩写、短词和容易念偏或被展开的词
+OD8424,mop,缩写、短词和容易念偏或被展开的词
+OD8431,nought,缩写、短词和容易念偏或被展开的词
+OD8441,pea,缩写、短词和容易念偏或被展开的词
+OD8445,pint,缩写、短词和容易念偏或被展开的词
+OD8451,rag,缩写、短词和容易念偏或被展开的词
+OD8453,razor,缩写、短词和容易念偏或被展开的词
+OD8459,rung,缩写、短词和容易念偏或被展开的词
+OD8470,slag,缩写、短词和容易念偏或被展开的词
+OD8471,slash,缩写、短词和容易念偏或被展开的词
+OD8473,smelt,缩写、短词和容易念偏或被展开的词
+OD8478,spit,缩写、短词和容易念偏或被展开的词
+OD8479,spoke,缩写、短词和容易念偏或被展开的词
+OD8489,swarm,缩写、短词和容易念偏或被展开的词
+OD8499,tram,缩写、短词和容易念偏或被展开的词
+OD8501,tuft,缩写、短词和容易念偏或被展开的词
+OD8522,wax,缩写、短词和容易念偏或被展开的词
+OD8563,speaking,缩写、短词和容易念偏或被展开的词
+OD8795,nine to five,缩写、短词和容易念偏或被展开的词
+OD8891,so-so,缩写、短词和容易念偏或被展开的词
+OD8968,nine to five,缩写、短词和容易念偏或被展开的词
+OD9023,base jumping,缩写、短词和容易念偏或被展开的词
+OD9985,rock 'n' roll,缩写、短词和容易念偏或被展开的词
