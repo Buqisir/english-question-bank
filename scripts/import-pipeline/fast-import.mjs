@@ -1364,7 +1364,7 @@ function checkTextGate(ctx, args) {
   const decisionsFile = path.join(ctx.fast, PAPER_QA_DECISIONS)
   const source = loadNck1ReviewSource(ctx.paperDir)
   const issues = textGateIssues({ paperDir: ctx.paperDir, materialization: source.materialization,
-    paragraphJoins: source.paragraphJoins, decisions: readPaperQaDecisions(decisionsFile) })
+    paragraphJoins: source.paragraphJoins, decisions: readPaperQaDecisions(decisionsFile), online: repairsOnlineVersion(ctx) })
   if (!issues.length) return
   throw new Stop(textGateMessage(issues, { paperId: ctx.paperId, decisionsFile: path.relative(root, decisionsFile),
     drafts: path.relative(root, path.join(ctx.work, 'drafts')) }),

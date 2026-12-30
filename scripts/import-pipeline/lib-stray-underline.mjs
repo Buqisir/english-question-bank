@@ -20,7 +20,6 @@ export function* texts(value) {
 }
 export const stemOf = question => typeof question.stem === 'string' ? question.stem : [...texts(question.stem)].join('')
 
-export const asksForLine = stem => ASKS_FOR_LINE.test(stem)
 export const quotedIn = stem => [...stem.matchAll(/[“"「]([^”"」]+)[”"」]|‘([^’]+)’/gu)].map(match => match[1] ?? match[2]).filter(entry => wordsOf(entry).length)
 
 /** The group whose passage prints this range; null when it stands in a question or cannot be placed. */
@@ -40,7 +39,7 @@ function askedBy(questions, text) {
     const stem = stemOf(question)
     const quoted = quotedIn(stem).map(wordsOf)
     if (quoted.some(entry => entry.every(word => line.some(own => sameWord(own, word))) || bare(entry.join('')).includes(bare(line.join(''))))) return true
-    if (asksForLine(stem) && !quoted.length) return true
+    if (ASKS_FOR_LINE.test(stem) && !quoted.length) return true
     const asked = wordsOf(stem)
     const run = Math.min(2, line.length)
     return line.some((_, at) => {

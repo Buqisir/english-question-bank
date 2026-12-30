@@ -55,16 +55,20 @@ test('words a question asks about get a line and never a bold, in the passage an
   const that = 'I knew that. I wanted some of that back.'
   deepStrictEqual(marksOf(plan(sources(that, { stem: 'What does the underlined part mean?' }), MISSING_UNDERLINE_RULE, { text: 'that', occurrence: 2 })), [{ start: 30, end: 34, marks: ['underline'] }])
   const refused = (detail, options) => plan(sources(LINE, options), MISSING_UNDERLINE_RULE, detail).reason
-  match(refused({ text: 'accusing' }), /没有一题问/u)
-  match(refused({ text: 'manager called, furious' }), /没有一题问/u)
-  match(refused({ text: 'furious' }, { stem: 'Why does the author mention “furious”?' }), /没有一题问/u)
+  match(refused({ text: 'accusing' }), /没有一题正好问/u)
+  match(refused({ text: 'manager called, furious' }), /没有一题正好问/u)
+  match(refused({ text: 'furious' }, { stem: 'Why does the author mention “furious”?' }), /没有一题正好问/u)
   match(refused({ text: 'furious' }, { marks: lined }), /已经画着线/u)
   match(refused({ text: 'furious' }, { marks: [emphasis(LINE, 'called, furious', 'bold')] }), /重叠/u)
   match(refused({ itemId: 'i2', text: 'paragraph' }), /没有问这几个字/u)
+  match(refused({ text: 'manager' }, { stem: 'What does the underlined word mean?', marks: lined }), /已经有画线/u)
 })
 
-test('a bold the page does not print comes off; a line stays', () => {
-  deepStrictEqual([undefined], [marksOf(plan(sources(LINE, { marks: [emphasis(LINE, 'furious', 'bold')] }), ADDED_BOLD_RULE, { text: 'furious' }))])
+test('a bold the page does not print comes off; a line, and a bold on words that need a line, stay', () => {
+  const asked = `28. ${STEM}`, other = { stem: 'What is the text mainly about?' }
+  equal(marksOf(plan(sources(LINE, { stemMarks: [emphasis(asked, 'furious', 'bold')] }), ADDED_BOLD_RULE, { itemId: 'i2', text: 'furious' }), 1), undefined)
+  match(plan(sources(LINE, { marks: [emphasis(LINE, 'furious', 'bold')] }), ADDED_BOLD_RULE, { text: 'furious' }).reason, /改用 M3/u)
+  equal(marksOf(plan(sources(LINE, { ...other, marks: [emphasis(LINE, 'furious', 'bold')] }), ADDED_BOLD_RULE, { text: 'furious' })), undefined)
   for (const marks of [undefined, [emphasis(LINE, 'furious', 'bold', 'underline')], [emphasis(LINE, 'called, furious', 'bold')]]) {
     match(plan(sources(LINE, { marks }), ADDED_BOLD_RULE, { text: 'furious' }).reason, /不是只标了加粗/u)
   }
@@ -73,7 +77,12 @@ test('a bold the page does not print comes off; a line stays', () => {
 test('the check names the questions whose words have no line, or a bold in its place', () => {
   deepStrictEqual(found(LINE), [[28, 'furious', null]])
   deepStrictEqual(found(LINE, { marks: [emphasis(LINE, 'furious', 'bold')] }), [[28, 'furious', 'i1']])
-  deepStrictEqual(found(LINE, { marks: [emphasis(LINE, 'junk', 'underline')] }), [[28, 'furious', null]])
+  // A line that no other question quotes is this one's; one that another question quotes is not.
+  const lined = [emphasis(LINE, 'furious', 'underline')], shop = { stem: 'What does the underlined word in “Shop Talk” mean?', marks: lined }
+  deepStrictEqual(found(LINE, shop), [])
+  const two = sources(LINE, shop)
+  two.materialization.groups[0].questions.push({ questionId: 'q29', canonicalNumber: 29, stem: STEM })
+  deepStrictEqual(missingUnderlines(two.materialization, two.confirmation).map(({ number }) => number), [28])
   for (const marks of [['underline'], ['bold', 'underline']]) deepStrictEqual(found(LINE, { marks: [emphasis(LINE, 'furious', ...marks)] }), [])
   deepStrictEqual(found(LINE, { marks: [emphasis(LINE, 'furious', 'underline')], block: LINE.replace('called', 'phoned') }), [])
   const stemMarks = [emphasis(`28. ${STEM}`, 'furious', 'bold')]
@@ -84,6 +93,8 @@ test('the check names the questions whose words have no line, or a bold in its p
   // A name quoted for another reason keeps its bold, and a question without 「underlined」 needs no line.
   deepStrictEqual(found(LINE, { stem: 'Why does the author mention “furious”?', marks: [emphasis(LINE, 'furious', 'bold')] }), [])
   deepStrictEqual(found(LINE, { stem: 'What does “furious” mean?' }), [])
+  deepStrictEqual(found(LINE, { stem: 'What does the author mean by mentioning “furious”?', marks: [emphasis(LINE, 'furious', 'bold')] }), [])
+  deepStrictEqual(found(LINE, { stem: 'Which statement underlines the main idea?' }), [])
   deepStrictEqual(found(LINE, { family: 'writing' }), [])
   const { materialization, confirmation } = sources(LINE)
   const issues = dataQaIssues(materialization, { words: new Set(), unlined: missingUnderlines(materialization, confirmation) }).filter(({ ruleId }) => ruleId === MISSING_UNDERLINE_RULE)
