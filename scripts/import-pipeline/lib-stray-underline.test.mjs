@@ -55,6 +55,29 @@ test('links of a notice, given words of a continuation, web addresses, blanks an
   deepStrictEqual(strayUnderlines(materialization, confirmation), [])
 })
 
+test('a label of a notice underlined once, bare elsewhere, is a slip of the printed paper; links stay', () => {
+  const notice = (lines, stems = []) => {
+    const items = lines.map((line, index) => line.includes('[') ? drawn(`i${index}`, line, ['bold', 'underline']) : { itemId: `i${index}`, text: line })
+    return { confirmation: { documents: [{ documentId: 'question-source-1', pages: [{ orderedItems: items }] }] },
+      materialization: { groups: [{ slotId: 'reading.a', family: 'reading', blocks: items.map(({ text }) => ({ content: [{ kind: 'text', text }] })),
+        questions: stems.map(stem => ({ canonicalNumber: 21, stem })) }] } }
+  }
+  const found = (...args) => { const { materialization, confirmation } = notice(...args); return strayUnderlines(materialization, confirmation) }
+  const slip = ['Open: 11:00 am to 4:00 pm', '[Open:] 10:00 am to 5:00 pm', 'Open: 9:00 am to 1:00 pm']
+  deepStrictEqual(found(slip), [{ itemId: 'i1', text: 'Open:' }])
+  deepStrictEqual(found(['Open: 11:00 am', '[Open]: 10:00 am', 'Open: 9:00 am']), [{ itemId: 'i1', text: 'Open' }])
+  const planned = planStrayUnderline(notice(slip), finding({ text: 'Open:' }))
+  deepStrictEqual(planned.confirmation.documents[0].pages[0].orderedItems[1].sourceEmphasis, [{ start: 0, end: 5, marks: ['bold'] }])
+  // The paper underlines every such label, or only this one line has it: nothing says it slipped.
+  deepStrictEqual(found(['[Open:] 11:00 am', '[Open:] 10:00 am']), [])
+  deepStrictEqual(found(['[Open:] 11:00 am', '[Open:] 10:00 am', 'Open: 9:00 am', 'Open: 8:00 am']), [])
+  deepStrictEqual(found(['[Tickets]: book online', 'Tickets: $5']), [])
+  deepStrictEqual(found(['Tel: 01405', '[Open:] 10:00 am']), [])
+  // A link after a label, or a link that is the whole line, is a link.
+  deepStrictEqual(found(['Website: none', 'Website: [Plan your visit]', '[Accessibility]', 'Accessibility']), [])
+  deepStrictEqual(found(slip, ['What does the underlined word “Open” mean?']), [])
+})
+
 test('the import stops on it and the walk knows where it goes', () => {
   const issues = dataQaIssues({ groups: [] }, { words: new Set(), isKnown: () => true, underlines: [{ itemId: 'i1', text: 'accepting yourself' }] })
   deepStrictEqual(issues.map(({ ruleId, level, excerpt }) => [ruleId, level, excerpt]), [[STRAY_UNDERLINE_RULE, 'fail', 'accepting yourself']])

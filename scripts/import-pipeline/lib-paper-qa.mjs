@@ -263,7 +263,7 @@ function speakerIssues(materialization, pageMarks) {
 
 // M1: `underlines` are the lines under words of an ordinary passage that no question asks about (strayUnderlines).
 const strayUnderlineIssue = ({ itemId, text }) => dataIssue(STRAY_UNDERLINE_RULE, 'fail', itemId, text,
-  `文章里画着线（${itemId}），却没有一题考它，多半是出卷时从网页带来的链接：去掉这处画线，字不动；文章本身是网页或通知的保留，记 source-as-is`)
+  `文章里画着线（${itemId}），却没有一题考它，多半是出卷时从网页带来的链接：去掉这处画线，字不动；文章本身是网页或通知、画的是链接的保留，记 source-as-is；同样的小标签只有这处画了线的是原卷误画，照样去掉`)
 
 // W4: the walk's rule, on the options as stored.
 function optionPeriodIssues(materialization) {
