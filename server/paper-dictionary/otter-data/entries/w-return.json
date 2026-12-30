@@ -495,7 +495,7 @@
     {
       "senseId": "w:return#s8",
       "pos": "n.",
-      "glossZh": "收益",
+      "glossZh": "收益；回报",
       "pronunciationId": "w:return#p-main",
       "origin": "gaokao",
       "counts": {
@@ -977,8 +977,8 @@
       "reason": "矿业专门义"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-25",
+  "version": 5,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

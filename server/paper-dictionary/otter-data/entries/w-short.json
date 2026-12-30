@@ -371,7 +371,7 @@
     {
       "senseId": "w:short#s13",
       "pos": "adj.",
-      "glossZh": "供应不足的",
+      "glossZh": "不足的；短缺的；未达到的（常说 short of）",
       "pronunciationId": "w:short#p-main",
       "origin": "mock",
       "counts": {
@@ -460,7 +460,7 @@
       "reason": "地区俚语或专名"
     }
   ],
-  "version": 5,
+  "version": 6,
   "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
