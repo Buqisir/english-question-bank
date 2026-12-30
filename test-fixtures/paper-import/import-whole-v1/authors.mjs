@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import path from 'node:path'
 import { loadNck1ReviewSource } from '../../../server/import-review/revisionProjection.mjs'
 import { WALK_PARTS } from '../../../shared/paper-qa/walkFindings.mjs'
-import { compactLecture } from '../../../scripts/import-pipeline/lib-lecture-short.mjs'
+import { paragraphAliases } from '../../../scripts/import-pipeline/lib-lecture-short.mjs'
 import { SCRIPTS } from '../repair-whole-v1/spoken.mjs'
 
 process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY ??= '1'
@@ -100,14 +100,19 @@ export function writeLectures(shop) {
   }
 }
 
-/** Hands in one lecture the short way: its full draft is taken away and the program has to fill it in again. */
-export function writeLectureShort(shop, group) {
+/** Hands in the grammar lecture the short way (BUB-784): the full draft is taken away and the program has to write it. */
+export function writeGrammarShort(shop) {
   const work = path.join(shop.fast, 'lecture')
-  const request = read(path.join(work, `requests/${group}.request.json`))
-  const full = read(request.draftPath)
-  writeFileSync(path.join(work, `short/${group}.json`), json(compactLecture(request, full)))
+  const request = read(path.join(work, 'requests/grammar.request.json'))
+  const { group } = request.sourceGroup.material
+  const translation = '短稿里的整篇译文。'
+  const [first] = group.paragraphs
+  writeFileSync(path.join(work, 'short/grammar.json'), json({ overview: '短稿写的简介。', translation: { [[...paragraphAliases(group).keys()].join(' ')]: translation },
+    sentences: [{ at: `@a|${first.text}`, zh: translation, analysis: '先找主干，再看修饰。', underline: [first.text.split(' ')[0]] }],
+    questions: Object.fromEntries(group.questions.map(({ stem, prompt }, index) => [stem, { ...(prompt ? { facet: 'given.conversion.verb-to-noun', route: 'derived-noun' } : { facet: 'no-hint.article', route: 'indefinite-first-mention' }),
+      reason: '空格由句子结构定下形式。', evidence: [['clause-frame', 'grammar-fill source text', '句子框架定下形式。']], evidenceEn: [`__${stem}__`], evidenceZh: [translation], insertZh: '译文' }])) }))
   rmSync(request.draftPath)
-  return { full: () => read(request.draftPath), before: full }
+  return () => Object.values(read(request.draftPath).groups)[0].overview
 }
 
 /** One handed-in draft with something wrong in it. @returns puts it right again */

@@ -414,6 +414,7 @@ function readClozeBlank(reader, number, question, written) {
     }) }
 }
 
+// `answer` is for old drafts that kept one of several official forms; writers are not told of it.
 function readGrammarBlank(reader, number, question, written) {
   const where = `第 ${number} 题`
   const value = reader.fields(written, where, ['facet', 'route', 'reason', 'evidence', 'evidenceEn', 'evidenceZh', 'insertZh'], ['role', 'features', 'answer'])

@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 import { validateNck1StagedAnalysis } from '../../server/import-review/nck1AnalysisProjection.mjs'
 import { lecturePrompt } from './fast-import.mjs'
 import { completeStagedDraft, lectureOutputContract } from './lecture-redo.mjs'
@@ -193,7 +195,10 @@ test('expanding writes the full draft, and a later change to the short one is ca
   assert.throws(() => expandDraft(work, 'reading-a'), /补齐后没过讲评检查/u)
   assert.equal(existsSync(draftPath), false, 'a refused draft is never written')
   write()
-  assert.equal(expandDraft(work, 'reading-a'), draftPath)
+  const { status, stdout, stderr } = spawnSync(process.execPath, [fileURLToPath(new URL('./lecture-short.mjs', import.meta.url)), 'check', work, 'reading-a'], { encoding: 'utf8' })
+  assert.equal(status, 0, stderr)
+  assert.match(stdout, /^✓ reading-a/u)
+  assert.doesNotMatch(stderr, /push/u, 'no other command with a `check` runs along')
   assert.equal(lectureSource(work, 'reading-a', draftPath), short)
   assert.equal(refreshDraft(work, 'reading-a'), null)
 

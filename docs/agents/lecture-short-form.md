@@ -194,7 +194,6 @@
 | `route`、`features` | `similarityProfile` 的两项，取值照说明；没有 `features` 就不写 |
 | `reason` | 同名 |
 | `evidence` | 每条 `[type, signalText, relation]`，引文不含空位标记和提示词括号 |
-| `answer` | 权威答案列了几种写法时，写讲解用的那一种；平时不写 |
 | `evidenceEn` | 本段的原文不用写 `@段落\|`，别的段要写；引触发词，不引空位标记 |
 | `insertZh` | 答案在 `translation` 里对应的中文，从译文里抄；虚词的意思融进别的词时，抄管着它的那个词组（如 for 抄「为……做准备」那一段） |
 
