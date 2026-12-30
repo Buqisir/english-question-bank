@@ -50,7 +50,7 @@
 | `import-pipeline/backfill-listening-speakers.test.mjs` | 捕获老卷补说话人时，两人音高分不开或句子落在对方一侧仍硬标男女，或改动了说话人标签以外的文字 |
 | `import-pipeline/repair-listening-transcript.test.mjs` | 捕获改一句听力原文就静默丢掉整段独白的译文、没列出要补译的句子，或加了说话人后误沿用旧译文 |
 | `agentHardPublish.test.mjs` | 捕获走查 Agent 硬发布把改答案、增删题或选项、改数字、增删词或改范文误判成讲评/排版/拼写修改，或接受未绑定本卷本版、有挡发布或排版失败、摘要不符的走查报告 |
-| `verify-import-review-finalize-worker.mjs` | 收尾进程阻塞主线程或错误接纳，把整卷字节带回主进程（BUB-662），超时、超内存后有残留进程，或收尾后第一次看卷又在主线程重建 |
+| `verify-import-review-finalize-worker.mjs` | 收尾进程阻塞主线程或错误接纳，把整卷字节带回主进程（BUB-662），超时、超内存后有残留进程，文件清单算不出来却没把原因带回来（BUB-767），或收尾后第一次看卷又在主线程重建 |
 | `verify-import-review-finalize-write.mjs` | BUB-712（约 2 分钟）：收尾子进程自己写审卷库后，写出的行和接口进程写的逐表不同，写到一半被杀留下半套，提交后被杀却报失败，接口进程自己的写不排队（报忙或卡住全站），写的时候卡死不放，或新加的写库调用没走 `whenReviewWritable` |
 | `verify-import-review-detail-memory.mjs` | 卷详情及审核预览接口（教学页、分页、打印、源参考、源图）在主线程同步重建整份投影（卡事件循环）、投影缓存无上限常驻（2026-12-07 OOM 事故），或响应与旧路径不一致 |
 | `verify-import-review-list-worker.mjs` | The owner Review list is built in a worker (B8): equal to the in-process list with/without metadata and with a pending target identity, the main event loop stays responsive, identical lists share a run, excess ones get a retryable 503, an overrun worker is replaced, and one damaged stored review subject does not take the list down, while whoever acts on that paper still refuses it | yes |
