@@ -6,8 +6,8 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/rəˈfaɪnmənt/",
-    "us": "/rəˈfaɪnmənt/"
+    "uk": "/rɪˈfaɪnmənt/",
+    "us": "/rɪˈfaɪnmənt/"
   },
   "audio": {
     "uk": null,
@@ -17,10 +17,10 @@
     {
       "pronunciationId": "w:refinement#p-main",
       "ipa": {
-        "uk": "/rəˈfaɪnmənt/",
-        "us": "/rəˈfaɪnmənt/"
+        "uk": "/rɪˈfaɪnmənt/",
+        "us": "/rɪˈfaɪnmənt/"
       },
-      "ipaSource": "离线词典",
+      "ipaSource": "人工核定（对过《牛津高阶》在线版）",
       "audio": {
         "uk": null,
         "us": null
@@ -52,6 +52,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-30"
 }
