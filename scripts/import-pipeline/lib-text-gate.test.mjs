@@ -70,6 +70,13 @@ test('broken words and punctuation are open findings too', t => {
   equal(rules('every road in town , that the children walked to class.').includes('T3.space-before-punctuation'), true)
 })
 
+test('words a question asks about without a line hold a new paper back, not the repair of one that is online', t => {
+  const { paperDir, materialization } = paper(t, { lowerText: 'Children walk to school each day.' })
+  materialization.groups[0].questions = [{ questionId: 'q28', canonicalNumber: 28, stem: 'What does the underlined word “forest” mean?' }]
+  const rules = online => textGateIssues({ paperDir, materialization, online }).map(issue => issue.ruleId).filter(rule => rule.startsWith('M3.'))
+  deepStrictEqual([rules(false), rules(true)], [['M3.missing-underline'], []])
+})
+
 test('one stop keeps its own words; several share one command', () => {
   const look = { message: '看图', details: { resume: `${RUN} --figures-checked`, evidence: ['sheet.png'] } }
   const issue = { message: '空号', details: { resume: `${RUN} --issues-resolved`, writeTo: 'edits.json' } }
