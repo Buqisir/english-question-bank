@@ -450,7 +450,7 @@
   "scripts/verify-render-session-isolation.mjs": 2.5,
   "scripts/verify-restart1-local-search-intent.mjs": 0.1,
   "scripts/verify-restart3-teacher-analysis.mjs": 5.1,
-  "scripts/verify-review-build-identity.mjs": 77.3,
+  "scripts/verify-review-build-identity.mjs": 150,
   "scripts/verify-review-compatibility-store.mjs": 203,
   "scripts/verify-review-compatibility.mjs": 3.2,
   "scripts/verify-review-eligibility.mjs": 96.5,

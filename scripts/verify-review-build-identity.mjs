@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import fs, { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs'
+import { syncBuiltinESMExports } from 'node:module'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -230,5 +232,95 @@ try {
     console.log(JSON.stringify({ check: 'review-build-identity-watches', inotifyWatches: watches }))
     assert.ok(watches > 0 && watches < 1000, `${watches} inotify watches`)
   })
+  // BUB-767: in production the release is read whole once per process; later checks only ask whether any file moved.
+  {
+    const modules = path.join(release, 'server/node_modules'), real = realpathSync(modules)
+    rmSync(modules); mkdirSync(modules)
+    for (const name of readdirSync(real)) if (name !== 'acorn') symlinkSync(path.join(real, name), path.join(modules, name))
+    cpSync(path.join(real, 'acorn'), path.join(modules, 'acorn'), { recursive: true, dereference: true })
+    const provider = reviewBuildIdentityProvider({ production: true })
+    const settled = async () => { await yieldFor(2_100); await provider.fresh(); return provider.fresh() }
+    const at = name => path.join(release, name)
+    const rule = at('shared/paper-canonical/stable.mjs'), manifest = path.join(modules, 'acorn/package.json')
+    const nearer = at('server/import-review/node_modules')
+    const edit = (file, change) => { const bytes = readFileSync(file); writeFileSync(file, change(bytes)); return () => writeFileSync(file, bytes) }
+    const INVALID = 'REVIEW_TARGET_IDENTITY_INVALID'
+    utimesSync(rule, 1_700_000_000, 1_700_000_000) // whole seconds, so that a test can put it back exactly
+    const start = await settled()
+    await check('production: an untouched release is not read again', async () => {
+      assert.deepEqual([start.reused, start.targetBuildId], [true, computeReviewBuildIdentity().targetBuildId])
+      assert.equal(provider().targetBuildId, start.targetBuildId)
+    })
+    for (const [name, change, ends] of [
+      ['one byte, same size, old mtime put back', () => {
+        const before = statSync(rule, { bigint: true })
+        const undo = edit(rule, bytes => { const next = Buffer.from(bytes); next[next.indexOf('//') + 3] ^= 1; return next })
+        utimesSync(rule, 1_700_000_000, 1_700_000_000)
+        const now = statSync(rule, { bigint: true })
+        assert.deepEqual([now.size, now.mtimeNs, now.ino], [before.size, before.mtimeNs, before.ino])
+        return () => { undo(); utimesSync(rule, 1_700_000_000, 1_700_000_000) }
+      }, 'other'],
+      ['a file added', () => { writeFileSync(at('standards/added.json'), '{}'); return () => rmSync(at('standards/added.json')) }, 'other'],
+      ['a file deleted', () => { const file = at('server/paper-import-ai/grammar-fill-facets-v2.json'); renameSync(file, at('app/kept')); return () => renameSync(at('app/kept'), file) }, 'other'],
+      ['a file turned into a link to the same bytes', () => { const file = at('server/paper-import-ai/grammar-fill-facets-v2.json')
+        renameSync(file, at('app/kept')); symlinkSync(at('app/kept'), file); return () => { rmSync(file); renameSync(at('app/kept'), file) } }, INVALID],
+      ['only the version of an installed package', () => edit(manifest, bytes => bytes.toString().replace(/"version": "[^"]+"/u, '"version": "0.0.1"')), INVALID],
+      ['a nearer package that an import would find first', () => { cpSync(path.join(modules, 'acorn'), path.join(nearer, 'acorn'), { recursive: true })
+        edit(path.join(nearer, 'acorn/package.json'), bytes => bytes.toString().replace(/"version": "[^"]+"/u, '"version": "0.0.1"')); return () => rmSync(nearer, { recursive: true }) }, 'read whole'],
+      ['a runtime setting', () => { process.env.SOFFICE_PATH = '/other'; return () => { delete process.env.SOFFICE_PATH } }, 'other'],
+    ]) {
+      await check(`production: ${name} is seen`, async () => {
+        const undo = change()
+        try {
+          if (ends === INVALID) await assert.rejects(provider.fresh(), { code: INVALID })
+          else {
+            const next = await provider.fresh()
+            assert.deepEqual([Boolean(next.reused), next.targetBuildId], [false, computeReviewBuildIdentity().targetBuildId])
+            // One version per package name goes into the identity, so the nearer copy may not change it; it must still be looked at.
+            if (ends === 'other') assert.notEqual(next.targetBuildId, start.targetBuildId)
+          }
+        } finally { undo() }
+        if (ends === INVALID) { // a broken release stays refused by this process until a runtime setting changes
+          process.env.SOFFICE_PATH = '/other'
+          assert.throws(() => provider(), { code: 'REVIEW_TARGET_IDENTITY_PENDING' })
+          delete process.env.SOFFICE_PATH
+        }
+        const back = await settled()
+        assert.deepEqual([back.reused, back.targetBuildId], [true, start.targetBuildId])
+      })
+    }
+    await check('production: a release edited while it is read, or just before, is not remembered', async () => {
+      assert.ok(computeReviewBuildIdentity({ remember: true }).known)
+      // A directory moved into place keeps the old times of its files, so only the comparison tells.
+      const inUse = at('standards/moved'), other = at('app/other')
+      for (const [directory, text] of [[inUse, '{"a":1}'], [other, '{"a":2}']]) { mkdirSync(directory); writeFileSync(path.join(directory, 'x.json'), text) }
+      await yieldFor(2_100)
+      assert.ok(computeReviewBuildIdentity({ remember: true }).known)
+      const read = fs.readFileSync
+      fs.readFileSync = function (file, ...rest) {
+        const result = read.call(this, file, ...rest)
+        if (file === path.join(inUse, 'x.json')) { renameSync(inUse, at('app/gone')); renameSync(other, inUse) }
+        return result
+      }
+      syncBuiltinESMExports()
+      try { assert.equal(computeReviewBuildIdentity({ remember: true }).known, null) } finally { fs.readFileSync = read; syncBuiltinESMExports() }
+      assert.ok(computeReviewBuildIdentity({ remember: true }).known)
+      rmSync(inUse, { recursive: true }); rmSync(at('app/gone'), { recursive: true })
+      writeFileSync(rule, readFileSync(rule))
+      assert.equal(computeReviewBuildIdentity({ remember: true }).known, null, 'the same clock tick could hide another edit')
+      await settled()
+    })
+    await check('development, and the emergency switch, read the release whole every time', async () => {
+      const development = reviewBuildIdentityProvider({ production: false })
+      await development.fresh()
+      assert.equal((await development.fresh()).reused, undefined)
+      const twice = at('app/twice.mjs') // a file: worker threads inherit --input-type
+      writeFileSync(twice, `const { reviewBuildIdentityProvider } = await import(process.argv[2]); const target = reviewBuildIdentityProvider({ production: true })
+        await target.fresh(); console.log(Boolean((await target.fresh()).reused)); process.exit(0)`)
+      const run = value => execFileSync(process.execPath, [twice, pathToFileURL(at('server/import-review/reviewBuildIdentity.mjs')).href],
+        { encoding: 'utf8', env: { ...process.env, EQB_REVIEW_IDENTITY_REUSE: value } }).trim()
+      assert.deepEqual([run('on'), run('off')], ['true', 'false'])
+    })
+  }
   assert.equal(failures, 0, `${failures} identity regression(s)`)
 } finally { rmSync(directory, { recursive: true, force: true }) }

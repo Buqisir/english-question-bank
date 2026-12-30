@@ -1,11 +1,20 @@
 import { parentPort, workerData } from 'node:worker_threads'
 import { DatabaseSync } from 'node:sqlite'
-import { computeReviewBuildIdentity } from './reviewBuildIdentity.mjs'
+import { computeReviewBuildIdentity, releaseUnchanged } from './reviewBuildIdentity.mjs'
 import { reviewCompatibilityAttempts, prepareReviewCompatibilityWrite } from './reviewCompatibilityWrite.mjs'
 
 try {
-  const { targetBuildId, releaseRoot, metrics, files } = computeReviewBuildIdentity()
-  const output = { targetBuildId, releaseRoot, metrics, paths: files.map(file => file.repoRelativePosixPath) }
+  const { remember, known } = workerData ?? {}
+  let output
+  if (known && releaseUnchanged(known)) {
+    const { targetBuildId, releaseRoot, metrics, paths } = known
+    output = { targetBuildId, releaseRoot, metrics, paths, reused: true }
+  } else {
+    const identity = computeReviewBuildIdentity({ remember })
+    output = { targetBuildId: identity.targetBuildId, releaseRoot: identity.releaseRoot, metrics: identity.metrics,
+      paths: identity.files.map(file => file.repoRelativePosixPath), known: identity.known }
+  }
+  const { targetBuildId } = output
   const request = workerData?.prepareWrite
   if (request?.expectedTargetBuildId === targetBuildId) {
     const db = new DatabaseSync(request.dbPath, { readOnly: true })

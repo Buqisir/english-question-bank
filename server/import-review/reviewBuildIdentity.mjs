@@ -92,13 +92,54 @@ function moduleSpecifiers(source, file) {
   return specifiers
 }
 
+const vanished = error => error?.code === 'ENOENT' || error?.code === 'ENOTDIR'
+// What tells that a file is still the one that was read. ctime cannot be set back by a program that restores mtime.
+function fileMark(absolute) {
+  try {
+    const found = lstatSync(absolute, { bigint: true }), { dev, ino, mode, size, mtimeNs, ctimeNs } = found
+    if (found.isSymbolicLink()) return 'link' // says nothing about what it points to: never remembered
+    return `${dev} ${ino} ${mode} ${size} ${mtimeNs} ${ctimeNs}`
+  } catch (error) {
+    if (vanished(error)) return 'none'
+    throw error
+  }
+}
+/**
+ * BUB-767: a server process runs one release directory from start to end, and reading it whole takes that server
+ * 5-8 s of each finalize. So it is read whole once; afterwards this only asks whether every file in it is still
+ * the same one: all covered directories listed again, and `others`, what was read, or looked for in vain, elsewhere.
+ */
+function releaseMarks(others) {
+  const marks = new Map(others.map(name => [name, fileMark(path.join(releaseRoot, name))]))
+  function list(directory) {
+    for (const item of readdirSync(path.join(releaseRoot, directory), { withFileTypes: true })) {
+      const name = `${directory}/${item.name}`
+      if (excluded(name)) continue
+      if (item.isDirectory()) list(name)
+      else marks.set(name, fileMark(path.join(releaseRoot, name)))
+    }
+  }
+  for (const directory of coveredDirectories) list(directory)
+  return marks
+}
+const marksDigest = marks => createHash('sha256').update(JSON.stringify([...marks].sort(([a], [b]) => a < b ? -1 : 1))).digest('hex')
+/** `known` is what an earlier whole read in this process left: { digest, others }. */
+export function releaseUnchanged(known) {
+  try { return marksDigest(releaseMarks(known.others)) === known.digest } catch { return false } // then it is read whole
+}
+// A file changed again within one clock tick keeps its ctime, so one changed this recently is not trusted.
+const SETTLED_MS = 2_000
+
 // No caller-supplied root can label a different release. The worker also calls
 // this using its own import.meta.url, independently of the supervising process.
 export function computeReviewBuildIdentity(options = {}) {
   assertExecutionRoot(options)
-  const started = performance.now()
+  const started = performance.now(), startedAt = Date.now()
   try {
     const files = new Map()
+    // Taken before each read and compared with all of them at the end: nothing was edited while it was being read.
+    const before = new Map()
+    const mark = absolute => { if (!before.has(relative(absolute))) before.set(relative(absolute), fileMark(absolute)) }
     const installedPackages = new Map()
     const importedPackages = new Map()
     function addFile(absolute) {
@@ -106,6 +147,7 @@ export function computeReviewBuildIdentity(options = {}) {
       const name = relative(absolute)
       if (excluded(name)) throw invalid(`Excluded runtime dependency: ${name}`)
       if (files.has(name)) return false
+      mark(absolute)
       if (lstatSync(absolute).isSymbolicLink()) throw invalid(`Symlink in target build: ${name}`)
       const bytes = readFileSync(absolute)
       files.set(name, { repoRelativePosixPath: name,
@@ -116,6 +158,7 @@ export function computeReviewBuildIdentity(options = {}) {
       let directory = path.dirname(absolute)
       while (directory !== path.dirname(directory)) {
         const manifest = path.join(directory, 'package.json')
+        mark(manifest)
         if (existsSync(manifest)) return JSON.parse(readFileSync(manifest, 'utf8'))
         directory = path.dirname(directory)
       }
@@ -132,6 +175,7 @@ export function computeReviewBuildIdentity(options = {}) {
         let directory = path.dirname(importer)
         while (directory !== path.dirname(directory)) {
           const manifest = path.join(directory, 'node_modules', name, 'package.json')
+          mark(manifest)
           if (existsSync(manifest)) {
             const installed = JSON.parse(readFileSync(manifest, 'utf8'))
             importedPackages.set(installed.name, installed.version)
@@ -169,7 +213,6 @@ export function computeReviewBuildIdentity(options = {}) {
     // that bumps the generation, so this result is discarded and recomputed. Production has no
     // watcher, so this also relaxes it: a deploy in place during the walk drops the vanished
     // entry instead of failing (that tree is mixed either way; releases are not changed in place). Graph imports stay strict: a missing module still fails.
-    const vanished = error => error?.code === 'ENOENT' || error?.code === 'ENOTDIR'
     function data(directory, nested = false) {
       let items
       try { items = readdirSync(directory, { withFileTypes: true }) } catch (error) {
@@ -197,6 +240,7 @@ export function computeReviewBuildIdentity(options = {}) {
     for (const [packagePath, entry] of Object.entries(lock.packages)) {
       if (!packagePath.includes('node_modules/') || !entry.version) continue
       const manifest = path.join(path.dirname(lockPath), packagePath, 'package.json')
+      mark(manifest)
       if (!existsSync(manifest)) continue // Optional/platform-specific installs.
       const installed = JSON.parse(readFileSync(manifest, 'utf8'))
       if (installed.version !== entry.version) throw invalid(`Installed package differs from lock: ${installed.name}`)
@@ -213,7 +257,18 @@ export function computeReviewBuildIdentity(options = {}) {
       installedPackages: [...installedPackages.values()].sort((a, b) => a.packagePath < b.packagePath ? -1 : a.packagePath > b.packagePath ? 1 : 0),
       nodeVersion: process.version, runtimeConfig: Object.fromEntries(runtimeKeys.map(key => [key, process.env[key] ?? null])) }
     const serialized = stableStringify(descriptor)
+    function unchangedSince() {
+      const others = [...before.keys()].filter(name => excluded(name) || !coveredDirectories.some(directory => name.startsWith(`${directory}/`)))
+      let after
+      try { after = releaseMarks(others) } catch { return null }
+      const latest = BigInt(startedAt - SETTLED_MS) * 1_000_000n
+      for (const [name, value] of after) {
+        if (before.get(name) !== value || value === 'link' || (value !== 'none' && BigInt(value.split(' ').at(-1)) > latest)) return null
+      }
+      return before.size === after.size ? { digest: marksDigest(after), others } : null
+    }
     return Object.freeze({ ...descriptor, targetBuildId: digestJson(descriptor), releaseRoot,
+      ...(options.remember ? { known: unchangedSince() } : {}),
       metrics: { fileCount: files.size, inputBytes: [...files.values()].reduce((sum, file) => sum + file.byteLength, 0),
         descriptorBytes: Buffer.byteLength(serialized), computeMs: performance.now() - started } })
   } catch (error) {
@@ -231,7 +286,7 @@ export async function computeReviewBuildIdentityAsync(options = {}) {
   assertExecutionRoot(options)
   const worker = new Worker(new URL('./reviewBuildIdentityWorker.mjs', import.meta.url), {
     resourceLimits: { maxOldGenerationSizeMb: REVIEW_IDENTITY_BUDGET.heapMb },
-    workerData: { prepareWrite: options.prepareWrite },
+    workerData: { prepareWrite: options.prepareWrite, remember: options.remember, known: options.known },
   })
   let timer
   let onAbort
@@ -272,10 +327,13 @@ export function reviewBuildIdentityProvider(options = {}) {
   let watchFailure
   let generation = 0
   let runtime = runtimeSignature()
+  // Production only: the last whole read, and what tells that the release is still the one it read.
+  let known = null
+  const remember = production && process.env.EQB_REVIEW_IDENTITY_REUSE !== 'off'
   let paths = new Set()
   let onPathsChanged = () => {}
   function runtimeSignature() { return JSON.stringify(runtimeKeys.map(key => process.env[key] ?? null)) }
-  function invalidate() { generation++; cached = undefined; failure = undefined }
+  function invalidate() { generation++; cached = undefined; failure = undefined; known = null }
   function currentRuntime() {
     const next = runtimeSignature()
     if (next !== runtime) { runtime = next; invalidate() }
@@ -298,8 +356,11 @@ export function reviewBuildIdentityProvider(options = {}) {
   }
   function run(prepareWrite) {
     const epoch = generation
-    active = computeReviewBuildIdentityAsync({ ...options, prepareWrite }).then(result => {
+    active = computeReviewBuildIdentityAsync({ ...options, prepareWrite, remember, known: remember ? known : null }).then(result => {
       currentRuntime()
+      if (remember && epoch === generation && !result.reused) {
+        known = result.known && { ...result.known, targetBuildId: result.targetBuildId, releaseRoot: result.releaseRoot, metrics: result.metrics, paths: [] }
+      }
       // A delayed watcher notification invalidates the shared cache, not the
       // independently computed fresh result used by the caller's exact CAS.
       if (epoch === generation) publish(result, epoch)
