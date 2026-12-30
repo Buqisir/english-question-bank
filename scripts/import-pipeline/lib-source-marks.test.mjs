@@ -77,7 +77,8 @@ test('a bold the page does not print comes off; a line, and a bold on words that
 test('the check names the questions whose words have no line, or a bold in its place', () => {
   deepStrictEqual(found(LINE), [[28, 'furious', null]])
   deepStrictEqual(found(LINE, { marks: [emphasis(LINE, 'furious', 'bold')] }), [[28, 'furious', 'i1']])
-  // A line that no other question quotes is this one's; one that another question quotes is not.
+  deepStrictEqual(found(LINE, { marks: [emphasis(LINE, 'junk', 'underline')] }), [[28, 'furious', null]])
+  // The stem quotes a title: a line that no other question quotes is this one's; one that another question quotes is not.
   const lined = [emphasis(LINE, 'furious', 'underline')], shop = { stem: 'What does the underlined word in “Shop Talk” mean?', marks: lined }
   deepStrictEqual(found(LINE, shop), [])
   const two = sources(LINE, shop)
@@ -93,6 +94,7 @@ test('the check names the questions whose words have no line, or a bold in its p
   // A name quoted for another reason keeps its bold, and a question without 「underlined」 needs no line.
   deepStrictEqual(found(LINE, { stem: 'Why does the author mention “furious”?', marks: [emphasis(LINE, 'furious', 'bold')] }), [])
   deepStrictEqual(found(LINE, { stem: 'What does “furious” mean?' }), [])
+  deepStrictEqual(found(LINE, { stem: 'What does “furious” mentioned in paragraph 2 refer to?', marks: [emphasis(LINE, 'furious', 'bold')] }), [[28, 'furious', 'i1']])
   deepStrictEqual(found(LINE, { stem: 'What does the author mean by mentioning “furious”?', marks: [emphasis(LINE, 'furious', 'bold')] }), [])
   deepStrictEqual(found(LINE, { stem: 'Which statement underlines the main idea?' }), [])
   deepStrictEqual(found(LINE, { family: 'writing' }), [])
