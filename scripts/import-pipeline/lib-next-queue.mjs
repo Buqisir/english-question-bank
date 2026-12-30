@@ -22,14 +22,19 @@ export const WORKER_TIERS = Object.freeze({
   'search-phrases': 'small',
   // Lectures, listening included, are written by the strong tier (Owner 2026-12-07).
   'listening-analysis': 'strong',
-  // Independent answering (BUB-624). The first pass also reports print errors and runs on the strong tier at
-  // medium effort (BUB-754): so it found all 17 known ones in three old papers at about 34k tokens each.
+  // Independent answering (BUB-624). The first pass also reports print errors (BUB-754): on the strong tier
+  // at medium effort it found all 17 known ones in three old papers at about 34k tokens each.
   'blind-solve': 'strong',
   'blind-solve-again': 'strong',
   // Reading cards (BUB-694): the checker is another model than the writer, and the one with the web.
   'reading-cards': 'strong',
   'reading-cards-check': 'medium',
 })
+
+// The effort of every dispatched item (Owner 2026-12-28). It is written on the item because the
+// level of a subagent without one depends on the main thread and on the model, so a paper's cost would
+// move with them. The import roles in .claude/agents carry the same value for a redo sent by hand.
+export const WORKER_EFFORT = 'medium'
 
 // Round-1 tier for one worker: any answer page in its share keeps it medium.
 export function proofreadTier(pages) {
@@ -44,6 +49,8 @@ const LIGHT_ROLES = { lecture: 'import-writer', 'lecture-review': 'import-review
 // The listening explanation stays on general subagents: with the same prompt and model the light
 // writer made 5 errors in 3 drafts of the pilot paper, the general one none (2026-12-24).
 const GENERAL_WORK = new Set(['listening-analysis'])
+// What the orchestrator does itself; every other kind is handed to a subagent.
+const OWN_KINDS = new Set(['judgement', 'inspect'])
 const lightRole = ({ kind, round }) => kind === 'worker' ? (round === 1 ? 'import-proofreader' : 'import-writer') : LIGHT_ROLES[kind]
 
 // One paper uses one way of dispatching from start to end, recorded by `prep` as `workerRoles`:
@@ -87,7 +94,7 @@ export function withAgent(item, workerRoles) {
   const light = lightRole(item)
   return {
     ...item,
-    ...(light ? { agent: usesLightRole(item, workerRoles) ? light : 'general-purpose' } : {}),
+    ...(light ? { agent: usesLightRole(item, workerRoles) ? light : 'general-purpose', effort: WORKER_EFFORT } : {}),
     ...(item.worker ? { worker: withAgent(item.worker, workerRoles) } : {}),
   }
 }
@@ -101,6 +108,8 @@ export function createNextFeed() {
 
 export function enqueue(feed, item) {
   if (!item?.kind) throw new Error('next.json item needs a kind')
+  // A new kind would otherwise go out with neither a role nor an effort.
+  if (!OWN_KINDS.has(item.kind) && !lightRole(item)) throw new Error(`next.json 不认识 ${item.kind}：派给子代理的写进 LIGHT_ROLES，自己做的写进 OWN_KINDS`)
   feed.queue.push(item)
 }
 

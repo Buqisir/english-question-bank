@@ -879,7 +879,7 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `import-pipeline/listening-spoken-projection.test.mjs` | 捕获「原文」标记、停顿秒数没从朗读文本里去掉，或顺手去掉了别的括号内容 |
 | `import-pipeline/mark-redo.test.mjs` | 捕获补画划线词时改了别的标记、和当前回执对不上仍推送，或词的位置映射错 |
 | `import-pipeline/nck1-producer-version-cache.test.mjs` | 捕获换了生产版本后仍命中旧缓存（会带回旧的错误原文） |
-| `import-pipeline/next-queue.test.mjs` | 捕获 next.json 没给下一条命令，或失败时丢了日志路径 |
+| `import-pipeline/next-queue.test.mjs` | 捕获 next.json 没给下一条命令、失败时丢了日志路径，或派给子代理的活没写 effort |
 | `import-pipeline/ocr-figure-crosscheck.test.mjs` | 捕获插图覆盖率算错、豁免没绑全五个字段，或图片过期仍算过 |
 | `import-pipeline/ocr-join-decisions.test.mjs` | 捕获换行、连字符、缩进的拼接决定丢了来源位置，或该送审的没送审 |
 | `import-pipeline/ocr-line-roles.test.mjs` | 捕获解析分隔行、范文标题、评分标准标题被认错角色 |

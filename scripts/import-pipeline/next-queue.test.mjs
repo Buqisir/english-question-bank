@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
-import { NEXT_SCHEMA, WORKER_TIERS, askedWorkerRoles, createNextFeed, proofreadTier, enqueue, logFromMessage, resolveWorkerRoles, round2Item, setNext, withAgent, writeNextFile } from './lib-next-queue.mjs'
+import { NEXT_SCHEMA, WORKER_EFFORT, WORKER_TIERS, askedWorkerRoles, createNextFeed, proofreadTier, enqueue, logFromMessage, resolveWorkerRoles, round2Item, setNext, withAgent, writeNextFile } from './lib-next-queue.mjs'
 
 test('next.json carries the queue and the one next command', () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'eqb-next-'))
@@ -57,6 +57,8 @@ test('each dispatched kind names a role that exists; a paper without the record 
     // Without a tools line the role inherits every connector and the background comes back.
     assert.match(text, /^tools: \S/mu)
     assert.match(text, /\.agents\/worker\.md/u)
+    // A redo is sent by hand, without a next.json item to copy the effort from.
+    assert.match(text, new RegExp(`^effort: ${WORKER_EFFORT}$`, 'mu'))
     // Only the card checker reads the web, and no import role can edit through anything else.
     assert.equal(/^tools: .*Web/mu.test(text), role === 'import-fact-checker')
   }
@@ -68,8 +70,17 @@ test('each dispatched kind names a role that exists; a paper without the record 
   assert.equal(withAgent(round2Item({ kind: 'summaries' }), 'light').agent, 'import-writer')
   // A stop can carry the worker it asks for; the orchestrator's own items name no agent.
   assert.deepEqual(withAgent({ kind: 'judgement', worker: { kind: 'worker', round: 2 } }, 'light'),
-    { kind: 'judgement', worker: { kind: 'worker', round: 2, agent: 'import-writer' } })
+    { kind: 'judgement', worker: { kind: 'worker', round: 2, agent: 'import-writer', effort: 'medium' } })
   assert.deepEqual(withAgent({ kind: 'inspect' }, 'light'), { kind: 'inspect' })
+})
+
+test('everything handed to a subagent says its effort, whichever roles the paper uses', () => {
+  const dispatched = [{ kind: 'worker', round: 1 }, { kind: 'worker', label: '写搜法 1' }, ...Object.keys(WORKER_TIERS).map(kind => round2Item({ kind })),
+    { kind: 'lecture' }, { kind: 'lecture-review' }, { kind: 'reading-cards' }, { kind: 'reading-cards-check' }]
+  for (const roles of ['light', 'general', 'light-except-proofread+lecture', undefined]) {
+    for (const item of dispatched) assert.equal(withAgent(item, roles).effort, 'medium', `${roles} ${item.work ?? item.kind}`)
+  }
+  assert.throws(() => enqueue(createNextFeed(), { kind: 'translate' }), /不认识 translate/u)
 })
 
 test('--general-workers takes a whole paper or one kind of work back to general subagents', () => {
