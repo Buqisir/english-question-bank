@@ -70,78 +70,6 @@
   },
   "senses": [
     {
-      "senseId": "w:support#s1",
-      "pos": "v.",
-      "glossZh": "供养",
-      "pronunciationId": "w:support#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 3,
-        "mock": 3
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:support#e-c0bdb92e4db3ee92",
-          "text": "She decided to go back to college to advance her career and to be able to better support her family while doing something she loves: nursing.",
-          "source": {
-            "paperId": "paper-gaokao-2020-i",
-            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2020-i:reading-b",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2020-i:reading-b:3",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 81,
-            "end": 88
-          }
-        },
-        {
-          "exampleId": "w:support#e-5e26d820562c5cbb",
-          "text": "She supported herself through college.",
-          "source": {
-            "paperId": "paper-gaokao-2020-i",
-            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2020-i:reading-b",
-            "locator": {
-              "question": 24,
-              "questionId": "question:paper-gaokao-2020-i:24",
-              "option": "C",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 4,
-            "end": 13
-          }
-        },
-        {
-          "exampleId": "w:support#e-bbc9d17c50b48313",
-          "text": "Over several hours, he would tell me about how he had __45__ a two-year professional school to quickly find a job __46__ highways in order to help support his family.",
-          "source": {
-            "paperId": "paper-gaokao-2024-zhejiang-jan",
-            "paperTitle": "2024年1月浙江高考英语",
-            "groupId": "group:paper-gaokao-2024-zhejiang-jan:cloze",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2024-zhejiang-jan:cloze:2",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 147,
-            "end": 154
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:support#s2",
       "pos": "v.",
       "glossZh": "支持",
@@ -209,6 +137,78 @@
           "target": {
             "start": 3,
             "end": 10
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:support#s1",
+      "pos": "v.",
+      "glossZh": "供养",
+      "pronunciationId": "w:support#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 3,
+        "mock": 3
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:support#e-c0bdb92e4db3ee92",
+          "text": "She decided to go back to college to advance her career and to be able to better support her family while doing something she loves: nursing.",
+          "source": {
+            "paperId": "paper-gaokao-2020-i",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2020-i:reading-b",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2020-i:reading-b:3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 81,
+            "end": 88
+          }
+        },
+        {
+          "exampleId": "w:support#e-5e26d820562c5cbb",
+          "text": "She supported herself through college.",
+          "source": {
+            "paperId": "paper-gaokao-2020-i",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2020-i:reading-b",
+            "locator": {
+              "question": 24,
+              "questionId": "question:paper-gaokao-2020-i:24",
+              "option": "C",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 4,
+            "end": 13
+          }
+        },
+        {
+          "exampleId": "w:support#e-bbc9d17c50b48313",
+          "text": "Over several hours, he would tell me about how he had __45__ a two-year professional school to quickly find a job __46__ highways in order to help support his family.",
+          "source": {
+            "paperId": "paper-gaokao-2024-zhejiang-jan",
+            "paperTitle": "2024年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2024-zhejiang-jan:cloze",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-gaokao-2024-zhejiang-jan:cloze:2",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 147,
+            "end": 154
           }
         }
       ]
@@ -655,6 +655,6 @@
       "reason": "误配或专门义"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-28"
+  "version": 5,
+  "updatedAt": "2026-12-30"
 }

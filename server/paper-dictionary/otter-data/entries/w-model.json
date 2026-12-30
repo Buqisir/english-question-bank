@@ -81,6 +81,78 @@
   },
   "senses": [
     {
+      "senseId": "w:model#s3",
+      "pos": "n.",
+      "glossZh": "模拟或分析模型",
+      "pronunciationId": "w:model#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 1,
+        "mock": 88
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:model#e-9b47ed18b7cad361",
+          "text": "Theoretical models.",
+          "source": {
+            "paperId": "paper-gaokao-2023-i",
+            "paperTitle": "2023年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2023-i:reading-c",
+            "locator": {
+              "question": 30,
+              "questionId": "question:paper-gaokao-2023-i:30",
+              "option": "A",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 12,
+            "end": 18
+          }
+        },
+        {
+          "exampleId": "w:model#e-dfc1d17e3a538171",
+          "text": "Llama is a large language model that, like other AI systems such as ChatGPT, uses vast amounts of data to predict and generate text.",
+          "source": {
+            "paperId": "paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam",
+            "paperTitle": "天一大联考·皖豫名校联盟2025-2026学年高三10月联考英语学科试题卷",
+            "groupId": "group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 26,
+            "end": 31
+          }
+        },
+        {
+          "exampleId": "w:model#e-386da18302291316",
+          "text": "To test the effect of SEQUOIA for clinical decision-making, Gevaert and his colleagues identified breast cancer genes that the model could accurately predict the expression of and that are already used in commercial breast cancer genomic tests.",
+          "source": {
+            "paperId": "paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test",
+            "paperTitle": "安徽六校教育研究会2026届高三年级入学素质测试英语试题",
+            "groupId": "group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 127,
+            "end": 132
+          }
+        }
+      ]
+    },
+    {
       "senseId": "w:model#s1",
       "pos": "n.",
       "glossZh": "模特",
@@ -181,78 +253,6 @@
           "target": {
             "start": 33,
             "end": 39
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:model#s3",
-      "pos": "n.",
-      "glossZh": "模拟或分析模型",
-      "pronunciationId": "w:model#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 88
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:model#e-9b47ed18b7cad361",
-          "text": "Theoretical models.",
-          "source": {
-            "paperId": "paper-gaokao-2023-i",
-            "paperTitle": "2023年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2023-i:reading-c",
-            "locator": {
-              "question": 30,
-              "questionId": "question:paper-gaokao-2023-i:30",
-              "option": "A",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 12,
-            "end": 18
-          }
-        },
-        {
-          "exampleId": "w:model#e-dfc1d17e3a538171",
-          "text": "Llama is a large language model that, like other AI systems such as ChatGPT, uses vast amounts of data to predict and generate text.",
-          "source": {
-            "paperId": "paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam",
-            "paperTitle": "天一大联考·皖豫名校联盟2025-2026学年高三10月联考英语学科试题卷",
-            "groupId": "group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:2",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 26,
-            "end": 31
-          }
-        },
-        {
-          "exampleId": "w:model#e-386da18302291316",
-          "text": "To test the effect of SEQUOIA for clinical decision-making, Gevaert and his colleagues identified breast cancer genes that the model could accurately predict the expression of and that are already used in commercial breast cancer genomic tests.",
-          "source": {
-            "paperId": "paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test",
-            "paperTitle": "安徽六校教育研究会2026届高三年级入学素质测试英语试题",
-            "groupId": "group:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-anhui-six-schools-2026-september-senior-grade-entry-quality-test:reading-d:5",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 127,
-            "end": 132
           }
         }
       ]
@@ -591,8 +591,8 @@
       "reason": "专门义"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-29",
+  "version": 6,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false
 }

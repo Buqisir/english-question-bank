@@ -76,6 +76,97 @@
   },
   "senses": [
     {
+      "senseId": "w:miss#s4",
+      "pos": "v.",
+      "glossZh": "错过（未能到场或赶上）",
+      "pronunciationId": "w:miss#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 6,
+        "mock": 72
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:miss#e-c805ee0ef788bf5f",
+          "text": "David had not missed a single practice, and although he always finished his run long after the other children, he did always finish.",
+          "source": {
+            "paperId": "paper-gaokao-2022-i",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
+            "groupId": "group:paper-gaokao-2022-i:writing-continuation",
+            "locator": {
+              "paragraph": 7,
+              "paragraphId": "writing-continuation-7",
+              "sentence": 5
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 14,
+            "end": 20
+          }
+        },
+        {
+          "exampleId": "w:miss#e-84a2e5dd570105f7",
+          "text": "I have missed plenty of beautiful sunsets/sunrises due to being on the spot only five minutes before the best moment.",
+          "source": {
+            "paperId": "paper-gaokao-2023-national-b",
+            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国乙卷）",
+            "groupId": "group:paper-gaokao-2023-national-b:reading-b",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2023-national-b:reading-b:3",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 7,
+            "end": 13
+          }
+        },
+        {
+          "exampleId": "w:miss#e-deab595c79a0006e",
+          "text": "She explained that she usually took a bus but had missed the last one.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-10-first",
+            "paperTitle": "重庆市巴蜀中学高2026届第一次质量检测",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-10-first:writing-continuation",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:writing-continuation:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 50,
+            "end": 56
+          }
+        },
+        {
+          "exampleId": "w:missing#e-fc03665f74e26579",
+          "text": "She regrets missing the show.",
+          "source": {
+            "paperId": "paper-mock-hunan-changjun-2025-10-monthly-exam-2",
+            "paperTitle": "长郡中学2026届高三月考试卷（二）英语学科试题卷",
+            "groupId": "group:paper-mock-hunan-changjun-2025-10-monthly-exam-2:listening.short-dialogue",
+            "locator": {
+              "question": 4,
+              "questionId": "question:listening:4",
+              "option": "B",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 12,
+            "end": 19
+          }
+        }
+      ]
+    },
+    {
       "senseId": "w:miss#s1",
       "pos": "n.",
       "glossZh": "小姐（用在姓氏前，也可单独称呼年轻女子）",
@@ -281,97 +372,6 @@
           "target": {
             "start": 36,
             "end": 40
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:miss#s4",
-      "pos": "v.",
-      "glossZh": "错过（未能到场或赶上）",
-      "pronunciationId": "w:miss#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 6,
-        "mock": 72
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:miss#e-c805ee0ef788bf5f",
-          "text": "David had not missed a single practice, and although he always finished his run long after the other children, he did always finish.",
-          "source": {
-            "paperId": "paper-gaokao-2022-i",
-            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
-            "groupId": "group:paper-gaokao-2022-i:writing-continuation",
-            "locator": {
-              "paragraph": 7,
-              "paragraphId": "writing-continuation-7",
-              "sentence": 5
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 14,
-            "end": 20
-          }
-        },
-        {
-          "exampleId": "w:miss#e-84a2e5dd570105f7",
-          "text": "I have missed plenty of beautiful sunsets/sunrises due to being on the spot only five minutes before the best moment.",
-          "source": {
-            "paperId": "paper-gaokao-2023-national-b",
-            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国乙卷）",
-            "groupId": "group:paper-gaokao-2023-national-b:reading-b",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2023-national-b:reading-b:3",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 7,
-            "end": 13
-          }
-        },
-        {
-          "exampleId": "w:miss#e-deab595c79a0006e",
-          "text": "She explained that she usually took a bus but had missed the last one.",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-10-first",
-            "paperTitle": "重庆市巴蜀中学高2026届第一次质量检测",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-10-first:writing-continuation",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:writing-continuation:4",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 50,
-            "end": 56
-          }
-        },
-        {
-          "exampleId": "w:missing#e-fc03665f74e26579",
-          "text": "She regrets missing the show.",
-          "source": {
-            "paperId": "paper-mock-hunan-changjun-2025-10-monthly-exam-2",
-            "paperTitle": "长郡中学2026届高三月考试卷（二）英语学科试题卷",
-            "groupId": "group:paper-mock-hunan-changjun-2025-10-monthly-exam-2:listening.short-dialogue",
-            "locator": {
-              "question": 4,
-              "questionId": "question:listening:4",
-              "option": "B",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 12,
-            "end": 19
           }
         }
       ]
@@ -672,8 +672,8 @@
       "reason": "缩写或专业用法"
     }
   ],
-  "version": 8,
-  "updatedAt": "2026-12-29",
+  "version": 9,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [
