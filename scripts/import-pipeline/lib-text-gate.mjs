@@ -18,15 +18,16 @@ const ELSEWHERE = /^(?:G1|G2|A1)\./u
 // Quotes, dashes, spacing and stray characters read the same here as on the page.
 const AS_PRINTED = /^T[1236]\./u
 
-/** Open findings on the text as it stands after the spelling review. */
-export function textGateIssues({ paperDir, materialization, paragraphJoins = [], decisions = new Map(), words }) {
+/** Open findings on the text as it stands after the spelling review. `online`: a repair of a published version, which
+ *  does not wait for the lines 77 papers there lack (BUB-787). */
+export function textGateIssues({ paperDir, materialization, paragraphJoins = [], decisions = new Map(), words, online = false }) {
   const read = name => JSON.parse(readFileSync(path.join(paperDir, 'materialization', name), 'utf8'))
   const sources = { evidence: read('nck1-ocr-source-evidence-v1.json'), confirmation: read('nck1-ocr-source-confirmation-v1.json') }
   const blocks = new Map(materialization.groups.flatMap(group => (group.blocks ?? []).map(block => [block.blockId, { group, block }])))
   const lineWraps = lineWrapWalkRows(paperDir)
   const wanted = issue => !ELSEWHERE.test(issue.ruleId) && issue.level === 'fail'
   const issues = dataQaIssues(materialization, { ...(words ? { words } : {}), paragraphJoins, lineWraps, overwritten: overwrittenLines(sources),
-    pageMarks: repeatedPageTops(sources.confirmation), underlines: strayUnderlines(materialization, sources.confirmation), unlined: missingUnderlines(materialization, sources.confirmation) }).filter(wanted)
+    pageMarks: repeatedPageTops(sources.confirmation), underlines: strayUnderlines(materialization, sources.confirmation), unlined: online ? [] : missingUnderlines(materialization, sources.confirmation) }).filter(wanted)
   issues.push(...storedTextIssues(materialization).filter(issue => issue.level === 'fail' && AS_PRINTED.test(issue.ruleId)
     && !issues.some(({ key }) => key === issue.key)))
   return issues.filter(issue => !isDecided(issue, decisions)).map(issue => {
