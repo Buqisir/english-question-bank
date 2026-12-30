@@ -239,13 +239,21 @@
   .eqb-sense-figure figcaption, .otter-occurrences-count) { font-size: var(--otter-size-aux); }
 .otter-entry :is(.otter-pronunciations [lang='en-fonipa'], .eqb-sense-figure figcaption [lang='en'], .otter-breakdown-formula,
   .otter-senses h3) { font-size: var(--otter-size-read); }
-.otter-pronunciations [lang='en-fonipa'] { color: var(--eqb-color-text); }
+.otter-entry .otter-pronunciations [lang='en-fonipa'] { color: var(--eqb-color-text); }
 .otter-heard-marks [lang='en'] { font-family: var(--otter-serif); }
 .otter-heard-marks .otter-heard-words { font-size: var(--otter-size-aux); }
 
+/* 小卡里的「本句短语」、提示，和獭獭没收的词走的通用词典（DictionaryCard.tsx），也归到这三档。 */
+.otter-entry :is(.eqb-notice, .otter-sentence-phrases h3, .paper-dictionary-surface, .paper-dictionary-note, .paper-dictionary-pos-label,
+  .paper-dictionary-pos-form, .paper-dictionary-gloss-num, .paper-dictionary-sense-label, .paper-dictionary-machine,
+  .paper-dictionary-footer) { font-size: var(--otter-size-aux); }
+.otter-entry :is(.paper-dictionary-headword, .paper-dictionary-gloss, .paper-dictionary-sense-text,
+  .paper-dictionary-sense-skeleton-row) { font-size: var(--otter-size-read); }
+.otter-entry .otter-sentence-phrases .eqb-button[lang='en'] { font-family: var(--otter-serif); font-size: var(--otter-size-read); }
+
 /* 释义是主角：比例句重一档。 */
-.otter-gloss { font-weight: 600; }
-.otter-gloss :is(i, .eqb-chip, .otter-usual) { font-weight: 400; }
+.otter-entry .otter-gloss { font-weight: 600; }
+.otter-entry .otter-gloss :is(i, .eqb-chip, .otter-usual) { font-weight: 400; }
 
 /* 音标那行下面是考频（DictionaryEntry.tsx），不撑满整行。 */
 .otter-entry > .eqb-frequency { justify-self: start; }
@@ -298,7 +306,8 @@
 .otter-occurrences .eqb-source-line-source a.eqb-button { max-width: 19em; }
 .otter-occurrence-option { color: var(--eqb-color-text-muted); font-size: var(--otter-size-aux); line-height: normal; white-space: nowrap; }
 .otter-occurrence-option [lang='en'] { color: var(--eqb-color-text); font-family: var(--otter-serif); font-weight: 600; }
-.otter-occurrences-group { grid-column: 1 / -1; margin: 0; font-size: var(--otter-size-aux); font-weight: 600; line-height: 1.55; color: var(--eqb-color-text); }
+.otter-occurrences-group { grid-column: 1 / -1; font-size: var(--otter-size-aux); font-weight: 600; line-height: 1.55; color: var(--eqb-color-text); }
+.otter-occurrences-group h4 { margin: 0; font: inherit; }
 .eqb-source-line + .otter-occurrences-group { padding-block-start: var(--eqb-space-4); }
 /* 搭配：窄时「前面 / 后面」和词排在同一行，少占一行。 */
 @container otter-entry (max-width: 899px) {

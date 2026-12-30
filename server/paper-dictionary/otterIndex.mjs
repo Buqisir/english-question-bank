@@ -2671,7 +2671,9 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
         year: group.year ?? null, hits: group.hits, tested: Boolean(testedIn.get(entryId, group.paper_id, group.group_id)),
         places: withClozeBlanks(inOrder(ids, rowsById(ids))) }
     })
-    return { total: kept.length, facets, groups }
+    // 筛完以后真题、模拟各几篇：列表里两组的小标题用（facets.source 是没筛题型和意思前的）。
+    const real = kept.filter(group => group.tier_rank === 0).length
+    return { total: kept.length, bySource: { real, mock: kept.length - real }, facets, groups }
   }
   // A cloze option is a word or two on its own: it also gets the sentence its blank is in. block_key is
   // [group, kind, id] as JSON, so the range reads the paragraphs of this one group off the primary key.

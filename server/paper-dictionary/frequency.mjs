@@ -358,7 +358,8 @@ export function createOtterFrequency({ otter, readShards, levels = new Map(), le
       const realPapers = [...current.papers.values()].filter(paper => paper.source === 'real' && !isHidden(paper.paperId)).length
       const counts = countsFor(current, entry.entryId, { isHidden, mockTotal: entry.counts?.mock })
       return { entryId: entry.entryId, headword: entry.headword, counts, years: realYears(current), recentFrom: current.recentFrom,
-        realPapers, total: items.length, facets, items }
+        realPapers, total: items.length, bySource: { real: items.filter(item => item.source === 'real').length,
+          mock: items.filter(item => item.source === 'mock').length }, facets, items }
     },
   }
 }

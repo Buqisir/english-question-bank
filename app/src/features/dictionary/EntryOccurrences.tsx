@@ -38,6 +38,11 @@ function sentenceSpan(sentence: OtterPassageSentence, forms: string[]) {
     source: { paperId: '', label: '', groupId: '', locator: {} } }, forms)
 }
 
+/** 完形的选项：句子给的是空所在的原句，选项本身写在后面。 */
+function OptionWord({ sentence }: { sentence: OtterPassageSentence }) {
+  return <span className="otter-occurrence-option">选项 <span lang="en">{sentence.sentenceText}</span></span>
+}
+
 type Source = 'all' | 'real' | 'mock'
 
 /**
@@ -151,6 +156,10 @@ export function EntryOccurrences({ entry, groupById }: {
   const reset = () => { setMore(false); setExpanded(new Set()) }
   const types = GROUP_TYPE_ORDER.filter(key => (data.facets.type[key] ?? 0) > 0 || key === type)
   const senses = entry.senses.filter(sense => (data.facets.senses[sense.senseId] ?? 0) > 0 || sense.senseId === senseId)
+  // 下拉里只写第一个意思；有重名的写全，免得分不出是哪个。
+  const brief = (sense: OtterEntry['senses'][number]) => sense.glossZh.split(/[，,；;]/)[0]
+  const senseName = (sense: OtterEntry['senses'][number]) => senses.filter(other => brief(other) === brief(sense)).length > 1
+    ? `${sense.pos} ${sense.glossZh}` : brief(sense)
   const shown = more ? data.items : data.items.slice(0, FIRST_PAGE)
   const toggle = (groupId: string) => {
     const next = new Set(expanded)
@@ -180,7 +189,7 @@ export function EntryOccurrences({ entry, groupById }: {
         })}
         {types.length > 1 && picker('题型', '全部题型', type, types.map(key => ({ key, text: GROUP_TYPE_LABELS[key], count: data.facets.type[key] ?? 0 })),
           key => setType(key as OtterGroupType | null))}
-        {senses.length > 1 && picker('意思', '全部意思', senseId, senses.map(sense => ({ key: sense.senseId, text: sense.glossZh.split(/[，,；;]/)[0], count: data.facets.senses[sense.senseId] ?? 0 })),
+        {senses.length > 1 && picker('意思', '全部意思', senseId, senses.map(sense => ({ key: sense.senseId, text: senseName(sense), count: data.facets.senses[sense.senseId] ?? 0 })),
           setSenseId)}
       </ScrollRow>
       {data.items.length === 0 ? <p className="otter-occurrences-empty">这个筛选下没有出处</p> : (
@@ -195,13 +204,13 @@ export function EntryOccurrences({ entry, groupById }: {
             // 真题在前、模拟在后：各起一个小标题，不在每一条上重复（BUB-786）。筛过来源就不用分了。
             const starts = source === 'all' && item.source !== shown[index - 1]?.source
             const rows = [
-              ...(starts ? [<h4 key={item.source} className="otter-occurrences-group">
-                {item.source === 'real' ? '真题' : '模拟卷'} <span className="otter-occurrences-count">{data.facets.source[item.source]} 篇</span>
-              </h4>] : []),
+              ...(starts ? [<div key={item.source} role="listitem" className="otter-occurrences-group"><h4>
+                {item.source === 'real' ? '真题' : '模拟卷'} <span className="otter-occurrences-count">{data.bySource[item.source]} 篇</span>
+              </h4></div>] : []),
               <SourceLine key={item.groupId} text={first.blank?.text ?? first.sentenceText} span={first.blank ? first.blank.ranges[0] : firstSpan} label={label}
                 href={item.linkable === false ? null : passageSentenceHref(item, first, firstSpan)}
                 actions={<>
-                  {first.blank ? <span className="otter-occurrence-option">选项 <span lang="en">{first.sentenceText}</span></span>
+                  {first.blank ? <OptionWord sentence={first} />
                     : item.tested && <Chip>考点</Chip>}
                   {item.hits > 1 && <Button size="sm" aria-expanded={open} onClick={() => toggle(item.groupId)}
                     icon={<DisclosureIcon size={12} expanded={open} />}>本篇 {item.hits} 处</Button>}
@@ -211,8 +220,8 @@ export function EntryOccurrences({ entry, groupById }: {
             if (open) {
               for (const [index, sentence] of rest.entries()) {
                 const span = sentenceSpan(sentence, forms)
-                rows.push(<SourceLine key={`${item.groupId}:${index}`} text={sentence.sentenceText} span={span}
-                  layout="sentence" label="回到原句"
+                rows.push(<SourceLine key={`${item.groupId}:${index}`} text={sentence.blank?.text ?? sentence.sentenceText} span={sentence.blank ? sentence.blank.ranges[0] : span}
+                  layout="sentence" label="回到原句" actions={sentence.blank ? <OptionWord sentence={sentence} /> : undefined}
                   href={item.linkable === false ? null : passageSentenceHref(item, sentence, span)} />)
               }
             }

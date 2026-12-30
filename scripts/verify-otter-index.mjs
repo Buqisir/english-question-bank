@@ -1835,8 +1835,20 @@ try {
       [['address', { text: 'They had to ____ the problem and ____ rest.', ranges: [[12, 16]] }]])
     assert.deepEqual(placesOf('w:the', 'cloze').map(place => [place.role, place.blank?.ranges]), [['passage', undefined], ['option', [[33, 37]]]])
     assert.equal(placesOf('w:address', 'reading')[0].blank, undefined, 'other options are read as they are')
-    const plan = cloze.db.prepare('EXPLAIN QUERY PLAN SELECT text FROM block WHERE paper_id = ? AND block_key >= ? AND block_key < ?').all('', '', '')
-    assert.match(plan.map(row => row.detail).join(), /SEARCH block USING .*\(paper_id=\? AND block_key>\? AND block_key<\?\)/, 'only the paragraphs of the group are read')
+    assert.deepEqual(cloze.entryPassageGroups('w:address', { viewer: {}, groupType: 'cloze' }).bySource, { real: 1, mock: 0 }, 'the group counts follow the filters')
+    // 只读这一组的段落（BUB-653）：看真正跑的那条语句，不另抄一份。
+    const prepare = DatabaseSync.prototype.prepare
+    const reads = new Set()
+    const reopened = openOtterIndex({ filePath: path.join(directory, 'cloze.sqlite'), readOnly: true })
+    try {
+      DatabaseSync.prototype.prepare = function (sql) { reads.add(sql); return prepare.call(this, sql) }
+      reopened.entryPassageGroups('w:address', { viewer: {} })
+    } finally { DatabaseSync.prototype.prepare = prepare }
+    const blockReads = [...reads].filter(sql => /FROM block\b/.test(sql))
+    assert.equal(blockReads.length, 1, blockReads.join('\n'))
+    const plan = reopened.db.prepare(`EXPLAIN QUERY PLAN ${blockReads[0]}`).all('', '', '').map(row => row.detail).join()
+    assert.match(plan, /SEARCH block USING .*\(paper_id=\? AND block_key>\? AND block_key<\?\)/, 'only the paragraphs of the group are read')
+    reopened.close()
     cloze.close()
   }
 
