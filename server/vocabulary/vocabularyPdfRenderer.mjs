@@ -83,6 +83,8 @@ export async function renderVocabularySetPdf({
 
     await page.emulateMedia({ media: 'print' })
     const inspection = await page.evaluate(async () => {
+      // 纸在屏幕上是 display: none，刚切到打印样式时音标字体（ipa.css）还没开始下载，fonts.ready 会先放行。
+      await document.fonts.load("16px 'EQB IPA'", 'ɪ')
       await document.fonts.ready
       const images = [...document.querySelectorAll('.vocabulary-print-sheet img')]
       await Promise.all(images.map((image) => image.complete

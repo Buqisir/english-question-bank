@@ -63,7 +63,7 @@ function HeardRow({ item }: { item: OtterHeardItem }) {
     {(item.marks.length > 0 || (error && audio.key === key)) && <div className="otter-heard-marks">
       {item.marks.map(mark => <span key={`${mark.from}-${mark.type}`} className="otter-heard-mark">
         {typeName(mark.type)} <span lang="en" className="otter-heard-words">{item.text.slice(mark.from, mark.to)}</span>
-        {mark.heard ? <span lang="en"> /{mark.heard}/</span> : null}
+        {mark.heard ? <> <span lang="en-fonipa">/{mark.heard}/</span></> : null}
       </span>)}
       {error && audio.key === key && <span role="status">{error}</span>}
     </div>}

@@ -25,6 +25,7 @@ export const REGISTRATION_CHECKS = Object.freeze({
   'scripts/verify-undefined-names.mjs': '用了没定义的名字，多半是漏了 import',
   'scripts/verify-h11a-http-client.mjs': '页面里不要直接用 fetch，改用 apiFetch',
   'scripts/verify-radius-family.mjs': '圆角只用 0、4、8、12、16、999px 和 50%，不要加进基线',
+  'scripts/verify-ipa-font.mjs': '音标要标 lang="en-fonipa"，字体只由 shared-ui/ipa.css 定；词典里出现字体没有的符号，先看是不是写错，真要用就改 scripts/generate-ipa-font.py 重切',
   'scripts/verify-motion-tokens.mjs': '动效用角色变量 --motion-<角色>（如 --motion-state），不要手写时长，也不要直接用 --motion-fast 这类',
   'scripts/verify-page-width.mjs': '页面宽度用版心变量，不要另写宽度；确实不是版心的（纸面、弹层），写进 scripts/verify-page-width.mjs 的 BASELINE 并说明',
   'scripts/verify-unused-css.mjs': '样式没人用了就删掉；确实在用而检查认不出的，写进 scripts/verify-unused-css.mjs 的 KEEP 并说明',

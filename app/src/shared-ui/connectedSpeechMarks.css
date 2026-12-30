@@ -137,7 +137,6 @@
 }
 .ts-explain-heard {
   color: var(--paper-ink-muted);
-  font-family: var(--paper-font-sans, sans-serif);
 }
 .ts-explain-note {
   flex-basis: 100%;

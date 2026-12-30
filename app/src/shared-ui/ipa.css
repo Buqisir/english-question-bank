@@ -1,0 +1,15 @@
+/* 音标字体（BUB-790）。全站的音标都标 lang="en-fonipa"，字体只在这里定一次，页面里不再写。
+ * 试卷字体 Termes 缺 ɪ ʃ ʊ ʒ ɡ ː ˈ 等 13 个音标符号，用它画音标，缺的字会被浏览器逐个换成系统字体，
+ * 一条里粗细混杂（2026-12-30）。这个字体字母和音标符号都有，由 scripts/generate-ipa-font.py 从 STIX Two Text 切出，
+ * scripts/verify-ipa-font.mjs 核对词典里的每个音标符号它都有。 */
+@font-face {
+  font-family: 'EQB IPA';
+  src: url('./fonts/eqb-ipa.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: block;
+}
+
+[lang='en-fonipa'] {
+  font-family: 'EQB IPA', 'Times New Roman', Times, serif;
+  font-style: normal;
+}

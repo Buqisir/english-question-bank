@@ -501,7 +501,7 @@ export function VocabularyMeaningRecallPanel({
           {/* 原来每个词下面都有一句「学生说出中文意思后，老师判对错。」，和首页说明重复，2026-12-08 删（H5 已讲过）。 */}
           {!revealWrong ? null : (
             <div className="meaning-recall-reveal">
-              <span>{currentEntry.phonetics?.[accent] ?? currentEntry.phonetic}</span>
+              <span lang="en-fonipa">{currentEntry.phonetics?.[accent] ?? currentEntry.phonetic}</span>
               <strong>{currentEntry.teachingSense}</strong>
               <button type="button" {...iconMotionInput} onClick={() => playAudio(currentEntry)}><VolumeFeedbackIcon size={16} state={audioIcon.state} />播放{accent === 'american' ? '美音' : '英音'}</button>
             </div>

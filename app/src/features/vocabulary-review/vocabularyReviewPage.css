@@ -391,7 +391,6 @@
 
 .vocabulary-breakdown-part small {
   color: var(--muted);
-  font-family: 'Times New Roman', Times, serif;
   font-size: 12px;
   line-height: 1;
   white-space: nowrap;
@@ -445,7 +444,6 @@
 
 /* 屏幕上音节、例句改用正文无衬线字，和词头、释义一家（原来混着 Times / 宋体）。打印纸面不受影响：这几条只在过词屏里。 */
 .vocabulary-review-stage .vocabulary-breakdown-part strong,
-.vocabulary-review-stage .vocabulary-breakdown-part small,
 .vocabulary-review-stage .vocabulary-breakdown-connector,
 .vocabulary-review-stage .vocabulary-example p,
 .vocabulary-review-stage .vocabulary-example > span {
@@ -889,7 +887,6 @@
   .vocabulary-print-phonetic {
     margin: 0 0 1.8mm !important;
     color: #6a6a64;
-    font-family: 'Times New Roman', Times, serif;
     font-size: 9.5pt !important;
     line-height: 1.2 !important;
   }

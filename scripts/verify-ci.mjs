@@ -455,6 +455,7 @@ const registry = {
   'scripts/verify-undefined-names.mjs',
   'scripts/verify-solid-button-hover.mjs',
   'scripts/verify-radius-family.mjs',
+  'scripts/verify-ipa-font.mjs',
   'scripts/verify-page-width.mjs',
   'scripts/verify-no-ui-emoji.mjs',
   'scripts/verify-h1-router-skeleton.mjs',
@@ -658,6 +659,7 @@ const uiScripts = [
   'scripts/verify-unused-css.mjs',
   'scripts/verify-solid-button-hover.mjs',
   'scripts/verify-radius-family.mjs',
+  'scripts/verify-ipa-font.mjs',
   'scripts/verify-page-width.mjs',
   'scripts/verify-no-ui-emoji.mjs',
 ]
@@ -739,6 +741,8 @@ const sentenceAnalysisScripts = uniqueRegistered([
 ])
 // 删组件留下的样式在哪一档都可能出现（讲评面板算 paper 档），这条只要约 2 秒，两档都带上（BUB-670）。
 paperScripts.push('scripts/verify-unused-css.mjs')
+// 点词小卡、连读说明都算 paper 档，音标漏标或另定字体在这一档也可能出现，约 1 秒（BUB-790）。
+paperScripts.push('scripts/verify-ipa-font.mjs')
 // 没定义的名字在哪一档改代码都可能出现，除界面档外都带上，约 20 到 30 秒（BUB-711）。
 paperScripts.push('scripts/verify-undefined-names.mjs')
 paperScripts.push(...sentenceAnalysisScripts.filter((script) => !paperScripts.includes(script)))
@@ -769,6 +773,8 @@ const featureScripts = uniqueRegistered([
   'scripts/verify-listening-signal.mjs',
   // The shared HTTP client also remains covered for ordinary feature changes.
   'scripts/verify-h11a-http-client.mjs',
+  // 界面档有的这一档都要有（verify-ci-pr-plan 查），paper 档也带着它，所以这里写明（BUB-790）。
+  'scripts/verify-ipa-font.mjs',
   // Explicit because paper and security carry them too (BUB-670, BUB-711).
   'scripts/verify-unused-css.mjs',
   'scripts/verify-undefined-names.mjs',

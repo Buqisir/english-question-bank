@@ -469,7 +469,7 @@ function VocabularyPronunciationGuide({
           )}
           <span className="vocabulary-breakdown-part">
             <strong>{part.spelling}</strong>
-            {part.phonetic && <small>{part.phonetic}</small>}
+            {part.phonetic && <small lang="en-fonipa">{part.phonetic}</small>}
           </span>
         </span>
       ))}
@@ -2092,7 +2092,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                         onClick={playCurrentEntry}
                         title={`播放${reviewAccent === 'american' ? '美音' : '英音'}`}
                       >
-                        {currentEntry.phonetics?.[reviewAccent] ?? currentEntry.phonetic}
+                        <span lang="en-fonipa">{currentEntry.phonetics?.[reviewAccent] ?? currentEntry.phonetic}</span>
                       </Button>
                       <div className="vocabulary-core-meanings">
                         <span>{currentEntry.partOfSpeech}</span>
@@ -2318,7 +2318,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                     <VocabularyVisual entry={entry} compact />
                     <div className="vocabulary-print-word">
                       <div className="vocabulary-print-word-heading"><h2>{entry.headword}</h2></div>
-                      <p className="vocabulary-print-phonetic">{entry.phonetics?.[printAccent] ?? entry.phonetic}</p>
+                      <p className="vocabulary-print-phonetic" lang="en-fonipa">{entry.phonetics?.[printAccent] ?? entry.phonetic}</p>
                       <div className="vocabulary-print-meaning"><span>{entry.partOfSpeech}</span><strong>{formatCoreMeanings(entry)}</strong></div>
                       <VocabularyPronunciationGuide entry={entry} compact accent={printAccent} />
                     </div>
