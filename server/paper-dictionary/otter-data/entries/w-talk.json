@@ -412,39 +412,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:talk#s10",
-      "pos": "v.",
-      "glossZh": "说服某人做某事（talk someone into）",
-      "pronunciationId": "w:talk#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:talk#e-7b27bf8215a7089a",
-          "text": "At dinnertime, if I’m anywhere near my favourite restaurant, there’s not a chance you can talk me into going somewhere else – I want to eat at China Fun.",
-          "source": {
-            "paperId": "paper-mock-guangdong-shenzhen-2026-04-second",
-            "paperTitle": "2026年深圳市高三年级第二次调研考试英语试题",
-            "groupId": "group:paper-mock-guangdong-shenzhen-2026-04-second:reading-b",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-guangdong-shenzhen-2026-04-second:reading-b:1",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 90,
-            "end": 94
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -453,8 +420,8 @@
       "reason": "广播节目名"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-28",
+  "version": 5,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

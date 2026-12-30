@@ -62,7 +62,7 @@
       ["^(call|call sth|cry|shout|shout sth|speak|read sth|read|scream|sing|blurt|blurt sth|yell|laugh|sound sth|cry sth) out","w:out#s23"],
       ["^(churn|churn sth|roll|roll sth|bring sth|print sth|turn sth|pump sth|put sth|type sth) out","w:out#s31"],
       ["^(rule|rule sth|shut|shut sb/sth|block|block sth|tune sth|keep sb/sth|keep|drown|drown out) out|^drown out","w:out#s30"],
-      ["^(burn|wear|wear sb/sth|tire|tire sb|wipe|wipe sb/sth|stress|stress sb|knock sb) out","w:out#s33"],
+      ["^(burn|wear|wear sb/sth|tire|tire sb|wipe|wipe sb/sth|stress|stress sb|knock sb) out","w:out#s-new-8df7c69fff65ad20"],
       ["^(die|go|put sb/sth|put sth|blow sth|flicker|fade|burn itself) out$","w:out#s39"],
       ["","w:out#s1"]
     ],

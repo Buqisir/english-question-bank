@@ -108,61 +108,11 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:wipe#s2",
-      "pos": "v.",
-      "glossZh": "彻底消灭（wipe out）",
-      "pronunciationId": "w:wipe#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:wipe#e-94c09a2ed03971b3",
-          "text": "In 2016, it became the first mammal to be wiped out due to climate change.",
-          "source": {
-            "paperId": "paper-mock-cq-nankai-2026-05-ninth-quality-test",
-            "paperTitle": "重庆市高2026届高三年级第九次质量检测 英语学科试题卷",
-            "groupId": "group:paper-mock-cq-nankai-2026-05-ninth-quality-test:reading-c",
-            "locator": {
-              "paragraphId": "block:paper-mock-cq-nankai-2026-05-ninth-quality-test:reading-c:1",
-              "sentence": 5
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 42,
-            "end": 47
-          }
-        },
-        {
-          "exampleId": "w:wipe#e-2050e9e681b5c043",
-          "text": "Or it could wipe out a city.",
-          "source": {
-            "paperId": "paper-mock-jiangsu-nanjing-yancheng-2026-03-first",
-            "paperTitle": "南京市、盐城市2026届高三年级第一次模拟考试英语试题",
-            "groupId": "group:paper-mock-jiangsu-nanjing-yancheng-2026-03-first:reading-c",
-            "locator": {
-              "paragraphId": "block:paper-mock-jiangsu-nanjing-yancheng-2026-03-first:reading-c:1",
-              "sentence": 4
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 12,
-            "end": 16
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-28",
+  "version": 4,
+  "updatedAt": "2026-12-30",
   "relatedPhrases": [
     "w:wipe-out"
   ]

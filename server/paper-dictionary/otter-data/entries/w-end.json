@@ -429,39 +429,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:end#s11",
-      "pos": "adv.",
-      "glossZh": "连续不断地（on end）",
-      "pronunciationId": "w:end#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:end#e-dfd7f03fb881047b",
-          "text": "The tofu vendor’s daughter, who had watched silently for weeks on end, finally stepped forward to borrow a comic.",
-          "source": {
-            "paperId": "paper-mock-zj-taizhou-2026-m2",
-            "paperTitle": "台州市2026届高三第二次教学质量评估试题",
-            "groupId": "group:paper-mock-zj-taizhou-2026-m2:reading-b",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-zj-taizhou-2026-m2:reading-b:3",
-              "sentence": 4
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 66,
-            "end": 69
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -474,8 +441,8 @@
       "reason": "体育术语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

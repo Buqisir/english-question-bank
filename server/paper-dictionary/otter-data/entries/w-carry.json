@@ -313,39 +313,6 @@
       "examples": []
     },
     {
-      "senseId": "w:carry#s12",
-      "pos": "v.",
-      "glossZh": "（carry someone through）支撑某人度过（某段时间或难关）",
-      "pronunciationId": "w:carry#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:carry#e-793522f40b8ff244",
-          "text": "The initial excitement carried them through the first hour of work.",
-          "source": {
-            "paperId": "paper-mock-guangdong-2026-03-first",
-            "paperTitle": "2026年普通高等学校招生全国统一考试模拟测试（一）英语试卷",
-            "groupId": "group:paper-mock-guangdong-2026-03-first:writing-continuation",
-            "locator": {
-              "paragraph": 7,
-              "paragraphId": "block:paper-mock-guangdong-2026-03-first:writing-continuation:7",
-              "sentence": 4
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 23,
-            "end": 30
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:carry#s13",
       "pos": "v.",
       "glossZh": "（carry something to an extreme）把某事推到极端",
@@ -456,8 +423,8 @@
       "reason": "行业或历史专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

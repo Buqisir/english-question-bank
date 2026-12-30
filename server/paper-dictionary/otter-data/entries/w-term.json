@@ -374,77 +374,6 @@
       "examples": []
     },
     {
-      "senseId": "w:term#s10",
-      "pos": "phr.",
-      "glossZh": "按自己的方式或条件（on one's own terms）",
-      "pronunciationId": "w:term#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 6
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:term#e-641e09731c8793d4",
-          "text": "Such activities must get permission from local communities and should directly benefit communities, ensuring heritage is shared on the community’s own terms.",
-          "source": {
-            "paperId": "paper-mock-fujian-2026-04-provincial-quality-test-a2",
-            "paperTitle": "福建省2026届高中毕业班适应性考试英语（A2 组合版）",
-            "groupId": "group:paper-mock-fujian-2026-04-provincial-quality-test-a2:reading.a",
-            "locator": {
-              "paragraph": 6,
-              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a2:question-source-1:item-62",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 151,
-            "end": 156
-          }
-        },
-        {
-          "exampleId": "w:term#e-2f8c28266105ec72",
-          "text": "Let your eyes, hands, and mind explore, get lost, and discover the land on your own terms.",
-          "source": {
-            "paperId": "paper-mock-fujian-mingxiao-2025-11-midterm",
-            "paperTitle": "全国名校联盟2026届高三上学期期中考试英语试题",
-            "groupId": "group:paper-mock-fujian-mingxiao-2025-11-midterm:seven-choices",
-            "locator": {
-              "paragraph": 6,
-              "paragraphId": "block:paper-mock-fujian-mingxiao-2025-11-midterm:seven-choices:6",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 84,
-            "end": 89
-          }
-        },
-        {
-          "exampleId": "w:term#e-43065fbe66835bb8",
-          "text": "“It was then that I decided to get back to saving animals, but on my own terms,” he said.",
-          "source": {
-            "paperId": "paper-mock-henan-zhengzhou-2026-01-first",
-            "paperTitle": "郑州市2026年高中毕业年级第一次质量预测高三英语适应性试题",
-            "groupId": "group:paper-mock-henan-zhengzhou-2026-01-first:reading-b",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-henan-zhengzhou-2026-01-first:reading-b:3",
-              "sentence": 5
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 73,
-            "end": 78
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:term#s11",
       "pos": "n.",
       "glossZh": "节气",
@@ -484,7 +413,7 @@
       "reason": "领域专义"
     }
   ],
-  "version": 4,
+  "version": 5,
   "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
