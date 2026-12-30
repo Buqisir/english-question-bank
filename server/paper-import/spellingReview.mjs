@@ -73,12 +73,14 @@ export function isLoneBracketRemoval({ jsonPointer, before: text }, { start, bef
 // The paper, or its printed model essay (BUB-655), has a wrong word and the Owner allowed this exact change
 // (BUB-612): any wording inside one short stretch, blanks and brackets untouched. The approval travels with the correction as `ownerRef`.
 const OWNER_EDIT_LENGTH = 60
-export function isOwnerEdit(before, after) {
+export function isOwnerEdit(before, after, jsonPointer = '') {
+  const spokenNote = /^\/listening\/transcript\/\d+\/text$/u.test(jsonPointer)
+    && /^\([A-Za-z]{3,}\) [^\s()]+$/u.test(before) && after === before.slice(before.indexOf(' ') + 1)
   return typeof before === 'string' && typeof after === 'string'
     && before.trim() !== '' && after.trim() !== '' && before !== after
     && before.length <= OWNER_EDIT_LENGTH && after.length <= OWNER_EDIT_LENGTH
-    // A note in brackets before a word, printed and never spoken, may go whole (BUB-750): 「(Instagram) famous」→「famous」.
-    && !/[_()[\]（）\r\n\u2028\u2029]/u.test((/^\([A-Za-z]{3,}\) [^\s()]+$/u.test(before) && after === before.slice(before.indexOf(' ') + 1) ? '' : before) + after)
+    // In a listening script a note in brackets before a word, printed and never spoken, may go whole (BUB-750): 「(Instagram) famous」→「famous」.
+    && !/[_()[\]（）\r\n\u2028\u2029]/u.test((spokenNote ? '' : before) + after)
     && !/ {2}/u.test(after)
     && before.trim() === before && after.trim() === after
 }
@@ -763,7 +765,7 @@ export function applySpellingReview(materializationBytes, reportBytes, listening
           || /^\/answers\//u.test(target.jsonPointer) || correction.certainty !== 'unambiguous'
           || typeof correction.ownerRef !== 'string' || !correction.ownerRef.trim()
           || typeof correction.reason !== 'string' || !/\p{Script=Han}/u.test(correction.reason)
-          || !isOwnerEdit(correction.before, correction.after)
+          || !isOwnerEdit(correction.before, correction.after, target.jsonPointer)
           || !Number.isInteger(correction.start) || correction.start < end
           || target.before.slice(correction.start, correction.start + correction.before.length) !== correction.before
           || splitsWord(target.before, correction)

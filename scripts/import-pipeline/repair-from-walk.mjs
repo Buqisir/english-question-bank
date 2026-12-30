@@ -199,7 +199,8 @@ export function optionsPointer(materialization, questionNo, questionId = null) {
 export function textFindingFixed(finding, changes) {
   const excerpt = normalize(finding.excerpt)
   if (!excerpt) return false
-  return changes.some(change => change.edits.some(edit => {
+  // A listening edit taken back changed no printed words, so it answers no finding about them.
+  return changes.some(change => change.oldText !== undefined && change.edits.some(edit => {
     const near = normalize(change.oldText.slice(Math.max(0, edit.start - 4), edit.start + edit.before.length + 4))
     // 「$ 60.」 is too short to be looked for inside a longer excerpt: the excerpt is that option and nothing else.
     return near.length >= 6 ? excerpt.includes(near) : near === normalize(change.oldText) && excerpt.replace(/^[A-G][.．]/u, '') === near
@@ -545,11 +546,11 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   for (const finding of plan.spelling) {
     const reviewed = finding.ruleId === REVIEWED_EDIT_RULE
     if (reviewed && finding.detail?.withdraw !== undefined && TRANSCRIPT_TARGET.test(finding.detail.jsonPointer ?? '')) {
-      const { withdraw, ownerRef, reason, jsonPointer, context, edits } = finding.detail
+      const { withdraw, ownerRef, reason, jsonPointer, context, edits, sentencesZh } = finding.detail
       const segment = materialization.listening?.transcript?.[TRANSCRIPT_TARGET.exec(jsonPointer)[1]]
       const refused = withdraw !== true || typeof ownerRef !== 'string' || !ownerRef.trim() ? '撤回以前的更正要写明 Owner 批准（detail.ownerRef）'
         : typeof reason !== 'string' || !/\p{Script=Han}/u.test(reason) ? '改动要写中文理由'
-          : !segment || typeof context !== 'string' || !context || edits?.length !== 1 ? '听力原文一条只撤回一处，要写 context 和一条 edits'
+          : !segment || typeof context !== 'string' || !context || edits?.length !== 1 || sentencesZh !== undefined ? '听力原文一条只撤回一处，要写 context 和一条 edits，不带 sentencesZh'
             : withdrawListeningEdit(review, documents['analysis-listening.json'], segment.segmentId, { context, ...edits[0] })
       if (refused) { skipped.push({ key: finding.key, reason: refused }); continue }
       // The printed words stay, so there is nothing to step through: the entry only says that this script changed.

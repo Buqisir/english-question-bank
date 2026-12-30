@@ -272,8 +272,11 @@ export function withdrawListeningEdit(review, lecture, segmentId, { context, bef
   if (text !== undefined) {
     const start = text.indexOf(context) + indexOfWhole(context, before, 0)
     if (!text.includes(context) || text.indexOf(context) !== text.lastIndexOf(context) || indexOfWhole(context, before, 0) < 0) return '讲评原文里找不到唯一的这一处'
-    const lost = syncListeningText(lecture, segmentId, { start, before, after, oldText: text })
+    // Tried on a copy: a lecture that cannot follow stays as it was.
+    const next = structuredClone(lecture)
+    const lost = syncListeningText(next, segmentId, { start, before, after, oldText: text })
     if (lost.length) return `讲评跟不上：${lost.join('、')}`
+    Object.assign(lecture, next)
   }
   review.listeningEdits = review.listeningEdits.filter(edit => edit !== mine[0])
   if (!review.listeningEdits.length) delete review.listeningEdits
@@ -328,7 +331,7 @@ export function reviewedTextEdits(review, finding) {
       // A changed word in a model essay always seals its approval.
       : !/ModelAnswer/u.test(target.jsonPointer) && isSpellingTokenCorrection(before, after) && before.toLowerCase() !== after.toLowerCase()
         && (approved || editDistance(before.toLowerCase(), after.toLowerCase()) <= 2) ? 'spelling'
-        : approved && isOwnerEdit(before, after) ? 'owner_edit' : null
+        : approved && isOwnerEdit(before, after, target.jsonPointer) ? 'owner_edit' : null
     if (markOnly(target.jsonPointer) && !approved && !hyphenOnly(before, after)) return { reason: '听力只接受改连字符、破折号和旁边的空格' }
     if (!category) return { reason: `「${before}」→「${after}」既不是只改标点空格，也不是一个词的拼写，交人工` }
     planned.push({ ruleId: REVIEWED_EDIT_RULE, start: at + offset, before, after, category, certainty: 'unambiguous',

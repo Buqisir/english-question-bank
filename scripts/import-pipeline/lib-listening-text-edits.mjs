@@ -187,7 +187,9 @@ function withWholesChinese({ sentences = [], translationZh }) {
   if (!sentences.some(lacks) || !text(translationZh) || sentences.some((one, index) => lacks(one) && lacks(sentences[index + 1] ?? { zh: '-' }))) return sentences
   const [some, most] = ['+?', '+'].map(many =>
     new RegExp(`^${sentences.map(one => lacks(one) ? `(.${many})` : RegExp.escape(flat(one.zh))).join('')}$`, 'su').exec(flat(translationZh))?.slice(1))
-  if (!some || some.some((zh, index) => zh !== most[index] || !/[。？！…”]$/u.test(zh))) return sentences
+  if (!some || some.some((zh, index) => zh !== most[index] || !/[。？！…”]$/u.test(zh)
+    // Taken without its spaces: 「在 New York 住」 is not what the page says, nor is a speaker's label inside a line.
+    || !translationZh.includes(zh) || labels(zh).length)) return sentences
   return sentences.map(one => lacks(one) ? { ...one, zh: some.shift() } : one)
 }
 

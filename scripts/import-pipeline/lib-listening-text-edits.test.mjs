@@ -326,6 +326,8 @@ test('divided or joined sentences take the Chinese that stood there, and nothing
   assert.match(divide(gap(1, 2), split).problem, /不全/u, 'two side by side')
   assert.match(divide({ ...gap(1), translationZh: '别的说法。' }, split).problem, /不全/u)
   assert.match(divide({ ...gap(1), translationZh: '我来了，他走了。天很冷，她笑了。' }, split).problem, /不全/u, 'no whole sentence stands there')
+  assert.match(divide({ ...gap(1), translationZh: '我来了，他走了。她在 New York 住。她笑了。' }, split).problem, /不全/u, 'its spaces cannot be told')
+  assert.match(divide({ ...gap(1), translationZh: '我来了，他走了。女：天很冷。她笑了。' }, split).problem, /不全/u, 'a label inside the line')
   const again = paper('好。', '甲。', '好。', '乙。')
   again.sentences[1].zh = again.sentences[3].zh = undefined
   assert.match(divide({ ...again, translationZh: '好。甲。好。丙。好。乙。' }, split).problem, /不全/u, 'more than one place')

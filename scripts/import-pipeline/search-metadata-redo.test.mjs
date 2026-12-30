@@ -6,7 +6,7 @@ import test from 'node:test'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { isOwnerEdit } from '../../server/paper-import/spellingReview.mjs'
 import { lectureMentions, moveListeningEdits, windowMovedEdits, planReviewTextEdits, reviewedTextEdits, syncListeningText, withdrawListeningEdit } from './lib-text-repair.mjs'
-import { lectureFollows, textSplice } from './repair-from-walk.mjs'
+import { lectureFollows, textFindingFixed, textSplice } from './repair-from-walk.mjs'
 import { storageAuditIssues, reboundProductManifestBytes } from './review.mjs'
 import { productInputDigest } from '../../server/paper-import/frozenProducts.mjs'
 import { assertProductManifestKept, sealedReboundManifestSha } from './search-metadata-redo.mjs'
@@ -206,9 +206,21 @@ test('a listening edit that heard wrong is taken back, and the lecture reads as 
   }
 })
 
+test('a lecture that cannot follow a word taken back stays as it was (BUB-750)', () => {
+  const transcript = 'M: He carried on. W: Good.'
+  const lecture = { materials: { t9: { transcript, questionIds: ['q9'], sentences: [] } }, questions: { q9: { evidence: { quote: 'on. W: Good' } } } }
+  const was = structuredClone(lecture), review = { listeningEdits: [{ segmentId: 't9', start: 6, before: 'carries on', after: 'carried on' }] }
+  ok(withdrawListeningEdit(review, lecture, 't9', { context: 'He carried on.', before: 'carried on', after: 'carries on' }))
+  deepStrictEqual(lecture, was)
+  equal(review.listeningEdits.length, 1)
+  equal(textFindingFixed({ excerpt: 'He carried on.' }, [{ jsonPointer: '/listening/transcript/8/text', steps: [transcript], edits: [{ withdraws: true, before: 'carried', after: 'carries' }] }]), false)
+})
+
 test('a printed note in brackets goes whole or not at all (BUB-750)', () => {
-  ok(isOwnerEdit('(Instagram) famous', 'famous'))
-  for (const [before, after] of [['(Instagram) famous', 'known'], ['(A) famous', 'famous'], ['(  ) famous', 'famous'], ['(41) famous', 'famous'], ['famous', '(Instagram) famous'], ['(Instagram) (famous', '(famous']]) equal(isOwnerEdit(before, after), false)
+  const script = '/listening/transcript/8/text'
+  ok(isOwnerEdit('(Instagram) famous', 'famous', script))
+  for (const other of [undefined, '/groups/6/blocks/0/content/0/text', '/listening/questions/3/stem']) equal(isOwnerEdit('(carry) out', 'out', other), false, 'a word given for a blank stays')
+  for (const [before, after] of [['(Instagram) famous', 'known'], ['(A) famous', 'famous'], ['(  ) famous', 'famous'], ['(41) famous', 'famous'], ['famous', '(Instagram) famous'], ['(Instagram) (famous', '(famous']]) equal(isOwnerEdit(before, after, script), false)
 })
 
 test('the page-wide mark rules set a script only when asked, and only one its lecture can follow (BUB-679)', () => {
