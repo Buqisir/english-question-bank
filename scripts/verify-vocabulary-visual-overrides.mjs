@@ -101,6 +101,9 @@ try {
     const raw = getVocabularyProgram(db, 'gaokao-curriculum-3000-frequency-v1', { includeExampleCandidates: true })
     const rawSwapped = raw.entries.filter((item) => vocabularyVisualOverride(item.id)?.path === item.visual.path && !program.entries.some((p) => p.id === item.id && p.visual.path === item.visual.path))
     assert.equal(rawSwapped.length, 0, 'set snapshots are built from the stored entry, not the override')
+    // 录音同样只在读的时候换（BUB-785）：快照里存新地址的话，退回旧代码就放不出声。
+    assert.ok(program.entries.some((item) => item.audioVariants.british.path.startsWith('/api/word-audio/')), 'entries read for a page play the new recordings')
+    assert.equal(JSON.stringify(raw).includes('/api/word-audio/'), false, 'set snapshots keep the stored audio')
     assert.ok(swapped > 0, 'golden sample should include overridden entries')
     console.log(`PASS stored entries read through the store use the overrides (${swapped}/${program.entries.length} golden entries swapped)`)
   } finally {

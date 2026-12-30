@@ -14,6 +14,8 @@ const ENTRY_OF = { 'de-fense': 'defence', 'ought to': 'ought to do sth' }
 const READING_OF = {
   'gaokao-frequency-0978-us-u-s': 'w:us#p-country', 'gaokao-frequency-1112-transport': 'w:transport#p-main',
   'gaokao-frequency-1372-separate': 'w:separate#p-main', 'gaokao-frequency-2739-ad-a-d': 'w:ad#p-main',
+  // 印的英音像形容词、美音像名词，教的是「地铁」。
+  'wanwei-basic-1172-underground': 'w:underground#p-noun',
 }
 const plain = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[’‘]/gu, "'").replace(/[. ]/gu, '')
 

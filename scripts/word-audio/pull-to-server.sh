@@ -9,9 +9,10 @@ DATA="${DATA:-/opt/eqb/shared/data}"; OWNER="${OWNER:-eqb}"; LIMIT="${LIMIT:-800
 REPO=https://github.com/Buqisir/english-question-bank
 TMP="$DATA/.word-audio-incoming"
 free=$(df --output=avail -BG "$DATA" | tail -1 | tr -dc 0-9); echo "剩余 ${free}G"; (( free >= 12 )) || { echo "不到 12G，停"; exit 1; }
+exec 9>"$DATA/.word-audio.lock"; flock -n 9 || { echo "另一次还在跑，停"; exit 1; }
 rm -rf "$TMP"; mkdir "$TMP"; cd "$TMP"
 trap 'kill $PROXY 2>/dev/null || true; rm -rf "$TMP"' EXIT
-NODE=$(command -v node || ls /opt/eqb/node*/bin/node /usr/local/bin/node 2>/dev/null | head -1); echo "node: $NODE"
+NODE=$(command -v node || ls /opt/eqb/node*/bin/node /usr/local/bin/node 2>/dev/null | head -1 || true); echo "node: $NODE"; [[ -x "$NODE" ]] || { echo "找不到 node，停"; exit 1; }
 cat > proxy.mjs <<'J'
 import http from 'node:http'; import net from 'node:net'; import { Transform } from 'node:stream'
 const limit=+process.argv[2]; let next=0
