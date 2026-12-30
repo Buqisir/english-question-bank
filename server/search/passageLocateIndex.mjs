@@ -64,6 +64,9 @@ export function openPassageLocateIndex({ filePath, readOnly = false, now = () =>
         throw error
       }
     }
+    // 录音稿挂错过题组的卷（BUB-779：挂到短文改错下）：删掉它的行，下次对账就重建这几份。建好以后一份也查不到。
+    const misplaced = db.prepare("SELECT DISTINCT paper_id FROM unit WHERE kind = 'transcript' AND group_type <> 'listening'").all()
+    for (const { paper_id: paperId } of misplaced) db.prepare('DELETE FROM paper WHERE paper_id = ?').run(paperId)
   }
   const statements = new Map()
   const sql = text => {

@@ -7,7 +7,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { openOtterIndex } from '../server/paper-dictionary/otterIndex.mjs'
-import { buildPaperIndex, createIndexMatcher, indexPaper, paperIndexMeta } from '../server/paper-dictionary/otterIndexer.mjs'
+import { buildPaperIndex, createIndexMatcher, indexPaper, paperIndexMeta, transcriptBlocks } from '../server/paper-dictionary/otterIndexer.mjs'
 import { joinPrintedParagraphs } from '../server/paper-dictionary/otterPublications.mjs'
 import { collocations } from '../server/paper-dictionary/otterInsights.mjs'
 import { buildPaperVocabulary } from '../server/paper-dictionary/paperVocabulary.mjs'
@@ -17,7 +17,7 @@ import { hashPhraseBlock } from '../shared/paper-dictionary/phraseOccurrence.mjs
 import { classifyCompleteEnglishWord } from '../shared/paper-dictionary/wordToken.mjs'
 import { INDEX_SENTENCE_RULE, indexSentences, sentencesByRule } from '../shared/paper-selection/indexSentences.mjs'
 import { blockWordLocator, locateFocusWord } from '../shared/paper-selection/indexText.mjs'
-import { placeMover } from '../server/paper-dictionary/placeMoves.mjs'
+import { matchMovedBlocks, placeMover } from '../server/paper-dictionary/placeMoves.mjs'
 import { splitSentences } from '../shared/paper-selection/segmentation.mjs'
 import { sourcePartsOfInlines } from '../shared/paper-selection/sourceProjection.mjs'
 import { anchorFromSelection } from '../shared/vocabulary-notebook/anchor.mjs'
@@ -294,4 +294,70 @@ try {
     rmSync(directory, { recursive: true, force: true })
   }
   console.log('ok 听力原文合回一句：前后半句的判义都跟过去')
+}
+
+// ---- 录音稿挂到了「短文改错」下（BUB-779）：改错也有 1–10 题。挂回听力，判义、误配、专名标记跟过去；别的块不许跨题组 ----
+{
+  const directory = mkdtempSync(path.join(tmpdir(), 'eqb-otter-wrong-group-'))
+  try {
+    const LISTENING = 'group:p:listening.long-form'
+    const EDITS = 'group:p:writing-short-error-correction'
+    const numbers = [1, 2, 3]
+    const lines = ['The town map is old. Mr. Lee has a ring.', 'A boat left the town.', 'I lost a hat.']
+    const paper = { ...paperOf([]), paperId: 'paper-gaokao-wrong-group', groups: [
+      { groupId: LISTENING, groupType: 'listening', questions: numbers.map(number => ({ questionId: `question:listening:${number}`, number })) },
+      { groupId: EDITS, groupType: 'writing', questions: numbers.map(number => ({ questionId: `question:edits:${number}`, questionNo: number })) },
+    ], listeningAnalysis: { materials: Object.fromEntries(lines.map((en, at) => [`text-${at + 1}`, { questionIds: [`question:listening:${at + 1}`], sentences: [{ id: `text-${at + 1}:1`, en }] }])) } }
+    assert.deepEqual(transcriptBlocks(paper).map(block => block.groupId), lines.map(() => LISTENING), '改错的题号不抢听力的')
+    assert.deepEqual(transcriptBlocks({ ...paper, groups: paper.groups.toReversed() }).map(block => block.groupId), lines.map(() => LISTENING), '题组谁先谁后都一样')
+
+    const index = openOtterIndex({ filePath: path.join(directory, 'otter.sqlite') })
+    const { db } = index
+    const now = buildPaperIndex(paper, { match })
+    // 旧库：同样的块和行，录音稿全挂在改错下。
+    const toEdits = blockKey => JSON.stringify([EDITS, ...JSON.parse(blockKey).slice(1)])
+    const isTranscript = block => block.blockKind === 'transcript'
+    const wrong = now.blocks.map(block => isTranscript(block) ? { ...block, groupId: EDITS, groupType: 'errorCorrection', blockKey: toEdits(block.blockKey) } : block)
+    const rows = now.rows.map(row => ({ ...row, blockKey: toEdits(row.blockKey) }))
+    index.replacePaper(paperIndexMeta(paper, 'old'), wrong, rows)
+    const hashOf = new Map(wrong.map(block => [block.blockKey, block.blockHash]))
+    const place = row => ({ paperId: paper.paperId, blockKey: row.blockKey, sentence: row.sentence, start: row.start, end: row.end, entryId: row.entryId, blockHash: hashOf.get(row.blockKey) })
+    const judged = rows.filter(row => row.surface !== 'boat').map((row, at) => ({ ...place(row), senseId: `${row.entryId}#s${at + 1}` }))
+    assert(judged.length >= 5)
+    assert.equal(index.writeSenseAnnotations(judged, { source: 'agent', ruleVersion: 'r1' }).accepted, judged.length)
+    assert.equal(index.writeSenseMisfits(rows.filter(row => row.surface === 'boat').map(place), { action: 'mark', actor: 'owner:u1', reason: 'other', ruleVersion: 'm1' }).accepted, 1)
+    const first = wrong.find(isTranscript)
+    db.prepare(`INSERT INTO name_mark (paper_id, group_id, locator, sentence, start_cp, end_cp, surface, block_hash, kind, actor, rule_version, marked_at)
+      VALUES (?, ?, ?, 2, 4, 7, 'Lee', ?, 'person', 'agent', 'n1', '2026-12-01T00:00:00.000Z')`).run(paper.paperId, EDITS, first.locator, first.blockHash)
+    const senses = () => db.prepare(`SELECT o.surface, o.sense_id, b.locator FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
+      WHERE o.sense_id IS NOT NULL ORDER BY o.sense_id`).all().map(row => Object.values(row).join(' '))
+    const before = senses()
+    assert.equal(before.length, judged.length)
+
+    const built = indexPaper(index, paper, { match, matcherVersion: 'new' })
+    assert.deepEqual([built.places.annotation, built.places.misfit, built.places.name, built.places.left, built.places.replaced], [judged.length, 1, 1, 0, 0], JSON.stringify(built.places))
+    assert.deepEqual(senses(), before, '每个词的判义还在原来的词上')
+    for (const table of ['sense_annotation', 'sense_misfit', 'name_mark', 'occurrence', 'block']) {
+      assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE group_id = ?`).get(EDITS).n, 0, `${table}：没有一行留在改错下`)
+    }
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM occurrence WHERE entry_id = 'w:boat'").get().n, 0, '误配标记也跟着走')
+    const logged = db.prepare('SELECT DISTINCT group_id, new_group_id FROM place_move_log').all().map(row => ({ ...row }))
+    assert.deepEqual(logged, [{ group_id: EDITS, new_group_id: LISTENING }], '日志记下换到了哪个题组')
+    index.close()
+
+    // 反例：只有录音稿、只有原文没变、只有一处对得上，才跨题组。
+    const block = (groupId, kind, locator, text) => ({ blockKey: JSON.stringify([groupId, kind, locator]), groupId, locator, text, parts: null, sentenceRule: INDEX_SENTENCE_RULE })
+    const crossed = (old, ...next) => matchMovedBlocks([old], next).length
+    const said = block(EDITS, 'transcript', 'listening:t:1', 'The town map is old.')
+    assert.equal(crossed(said, block(LISTENING, 'transcript', 'listening:t:1', said.text)), 1)
+    assert.equal(crossed(said, block(LISTENING, 'transcript', 'listening:t:1', 'The town map is new.')), 0, '改过字的不跨')
+    assert.equal(crossed(said, block(LISTENING, 'transcript', 'listening:t:2', said.text)), 0, '别的句不跨')
+    assert.equal(crossed(said, block(LISTENING, 'transcript', 'listening:t:1', said.text), block('g:other', 'transcript', 'listening:t:1', said.text)), 0, '两处都像就不跨')
+    for (const [kind, locator] of [['paragraph', 'block:x:1'], ['stem', 'question:listening:1'], ['option', 'question:listening:1#option=A'], ['bank', 'option-bank:A']]) {
+      assert.equal(crossed(block(EDITS, kind, locator, said.text), block(LISTENING, kind, locator, said.text)), 0, `${kind} 不跨题组`)
+    }
+  } finally {
+    rmSync(directory, { recursive: true, force: true })
+  }
+  console.log('ok 录音稿从短文改错挂回听力：判义、误配、专名标记都跟过去，别的块不跨题组')
 }
