@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import path from 'node:path'
 import { digestJson, sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs'
+import { reuseByContent } from '../paper-canonical/contentReuse.mjs'
 import { PAPER_PDF_PRODUCTS } from '../../shared/paperPdfProducts.mjs'
 import { studentProductPolicy } from '../draft-paper/studentProductPdf.mjs'
 import { configuredBlobStore } from './blobStore.mjs'
@@ -154,9 +155,11 @@ export function readFrozenProducts(rootDir, { required = false, readArtifact = n
     assertPdfBytes(buffer, file)
     let actualPages
     try {
-      const info = execFileSync('pdfinfo', ['-'], { input: buffer, encoding: 'utf8',
-        timeout: 10_000, maxBuffer: 64 * 1024, stdio: ['pipe', 'pipe', 'pipe'] })
-      actualPages = Number(/^Pages:\s+(\d+)\s*$/m.exec(info)?.[1])
+      actualPages = reuseByContent('pdf-pages', () => sha256(buffer), () => {
+        const info = execFileSync('pdfinfo', ['-'], { input: buffer, encoding: 'utf8',
+          timeout: 10_000, maxBuffer: 64 * 1024, stdio: ['pipe', 'pipe', 'pipe'] })
+        return Number(/^Pages:\s+(\d+)\s*$/m.exec(info)?.[1])
+      })
     } catch { reject(`PDF 无法解析：${file.path}`) }
     if (actualPages !== file.pageCount) reject(`PDF 实际页数与清单不同：${file.path}`)
     assertFrozenProductPagePolicy(file, pageLimits)

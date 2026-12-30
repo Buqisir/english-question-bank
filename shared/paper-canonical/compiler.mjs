@@ -59,6 +59,7 @@ import {
   inspectTicket26LegacyEnvelopeSource,
   ticket26LegacyCompilerDocumentsMatch,
 } from '../../server/paper-canonical/legacyTicket26SourceAdapter.mjs'
+import { contentKey, reuseByContent } from '../../server/paper-canonical/contentReuse.mjs'
 import {
   isRegisteredConfirmedCanonicalHistoricalReplayCapability,
 } from '../../server/paper-canonical/registeredConfirmedCanonicalAdmission.mjs'
@@ -66,6 +67,7 @@ import {
   NCK1_MATERIALIZATION_INPUT_KIND,
   NCK1_MATERIALIZATION_CANDIDATE_SCHEMA_VERSION,
   deriveNck1MaterializationBundle,
+  nck1DerivationKey,
   nck1MaterializationAuthorityForInput,
   isNck1MaterializationInput,
   nck1MaterializationSourceSummary,
@@ -1874,7 +1876,7 @@ function captureRequestEvidence(request) {
         sha256: documentDigest,
         byteLength: bytes.byteLength,
       },
-      encodedBytes: bytesToBase64(bytes),
+      encodedBytes: reuseByContent('base64', () => bytes.length > 1048576 ? contentKey('base64', [bytes]) : null, () => bytesToBase64(bytes), { keep: 8 }),
       bytes,
     })
   }
@@ -4121,6 +4123,11 @@ function nck1MaterializationCandidateBody(derivation) {
 }
 
 function nck1MaterializationCandidateFromInput(sourceInput, authority = nck1MaterializationAuthorityForInput(sourceInput)) {
+  return reuseByContent('candidate', () => nck1DerivationKey(sourceInput, authority), () => deriveNck1Candidate(sourceInput, authority),
+    { keep: 3, passed: ({ candidate }) => !candidate.issues.length })
+}
+
+function deriveNck1Candidate(sourceInput, authority) {
   const derivation = deriveNck1MaterializationBundle(sourceInput, authority)
   const body = nck1MaterializationCandidateBody(derivation)
   return {
@@ -4466,7 +4473,8 @@ export function compileNck1MaterializationCandidatePreview(candidate) {
   }
   const compilation = packageCandidate
     ? compileNck1AnalyzedPackageCandidate(rerun.derivation.request)
-    : compileNck1MaterializationCandidate(rerun.derivation.request)
+    : reuseByContent('candidate-preview', () => nck1DerivationKey(candidate.sourceInput, candidate.authority),
+      () => compileNck1MaterializationCandidate(rerun.derivation.request), { keep: 2, passed: ({ artifacts }) => Boolean(artifacts?.canonicalPaper) })
   if (!compilation.artifacts?.canonicalPaper) {
     const unresolvedIssues = compilation.artifacts?.normalizationReport
       ?.diagnostics

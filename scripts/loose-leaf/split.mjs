@@ -2,8 +2,9 @@
 // again at once. It hands nothing back unless every byte came out the same.
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import path from 'node:path'
+import { fileIdentity } from '../../server/paper-canonical/contentReuse.mjs'
 import { LEGACY_OCR_SOURCE_REFERENCES_PRODUCER_VERSION } from '../../server/paper-import/sourceReferenceSemantics.mjs'
-import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
+import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { BINDER_VERSION, bindPaper, catalogBytes, tableDigest } from './bind.mjs'
 import { SINGLE_PAGES, pageBytes, tidyCatalog } from './forms.mjs'
 import { checkKeptFile, namedFiles, sealKeptFile } from './kept-files.mjs'
@@ -23,8 +24,8 @@ function checkSealed(dir, manifest) {
   const named = new Set(manifest.files.map(file => file.path))
   for (const file of filesUnder(dir)) if (!named.has(file) && !WORKSPACE_ONLY.some(prefix => file.startsWith(prefix))) refuse(`封存清单没有列 ${file}`)
   for (const file of manifest.files) {
-    const bytes = readFileSync(path.join(dir, file.path))
-    if (bytes.length !== file.byteLength || sha256(bytes) !== file.sha256) refuse(`${file.path} 和封存清单对不上`)
+    const found = fileIdentity(path.join(dir, file.path))
+    if (found.byteLength !== file.byteLength || found.sha256 !== file.sha256) refuse(`${file.path} 和封存清单对不上`)
   }
 }
 
@@ -59,11 +60,18 @@ export function splitPaper({ dir, manifest, objects, verify = true }) {
   }
   const current = Object.fromEntries(['sourceDigest', 'candidateDigest', 'materializationDigest', 'materializationSha256'].map(name => [name, values.value(name)]))
   if (parsed.has('listening-review-v1.json')) current.transcriptDigest = values.value('transcriptDigest')
+  // A file kept as it is stays on disk until its turn: recordings and scans would add up to hundreds of MB here.
   const sealedFiles = new Map()
   const sealedFile = file => {
-    if (!sealedFiles.has(file)) sealedFiles.set(file, sealKeptFile(file, keptRule(file) ?? refuseUnregistered(`文件 ${file}`), readFileSync(path.join(dir, file)), current))
+    if (!sealedFiles.has(file)) {
+      const rule = keptRule(file) ?? refuseUnregistered(`文件 ${file}`)
+      const bytes = file.endsWith('.json') ? readFileSync(path.join(dir, file)) : null
+      const sealed = bytes ? sealKeptFile(file, rule, bytes, current) : {}
+      sealedFiles.set(file, sealed.bytes === bytes ? { ...sealed, bytes: null } : sealed)
+    }
     return sealedFiles.get(file)
   }
+  const putKept = file => objects.putFile ? objects.putFile(path.join(dir, file)) : objects.put(readFileSync(path.join(dir, file)))
   const follows = file => Boolean(sealedFile(file).computed)
   const styles = new Map(), counts = {}
   for (const [file, value] of parsed) {
@@ -111,7 +119,7 @@ export function splitPaper({ dir, manifest, objects, verify = true }) {
     const id = owner !== 'group' ? owner : [...pages.keys()].find(entry => entry.startsWith('group ') && namedFiles('group', pages.get(entry).fields).has(file)) ?? refuse(`${file} 归哪个题组判定不了`)
     checkKeptFile(id, page(id).fields, file)
     const { bytes, ...notes } = sealedFile(file)
-    page(id).files.push({ path: file, ...objects.put(bytes), ...notes })
+    page(id).files.push({ path: file, ...(bytes ? objects.put(bytes) : putKept(file)), ...notes })
   }
   for (const [id, { fields }] of pages) if (id !== 'source') checkIds(model, id, fields)
 

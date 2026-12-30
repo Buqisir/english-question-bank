@@ -4,7 +4,7 @@ import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { extractDocxDocumentParagraphs, extractDocxDocumentStructure } from '../paper-canonical/docxSourceAdapter.mjs'
 import { deriveNck1AnalyzedPackageBundle, parseStrictPackageJson } from '../paper-canonical/nck1AnalyzedPackageAdapter.mjs'
 import {
-  decodeSourceReferencePng, detachSourceReferenceFigures, embeddedSourceReferenceRaster, isDetachedSourceReferenceRaster,
+  assertSourceReferencePngDecodes, detachSourceReferenceFigures, embeddedSourceReferenceRaster, isDetachedSourceReferenceRaster,
   sourceReferenceFigureFiles,
   SOURCE_REFERENCE_IMAGE_LIMITS,
 } from './sourceReferenceImages.mjs'
@@ -482,7 +482,7 @@ export function validateSourceReferences({
             issue('SOURCE_REFERENCES_FIGURE_DUPLICATE', figurePath, 'A source figure region may occur only once')
           }
           regionKeys.forEach(key => seenFigureRegions.add(key))
-          try { decodeSourceReferencePng(figure.raster) } catch (error) {
+          try { assertSourceReferencePngDecodes(figure.raster) } catch (error) {
             issue(error.code, `${figurePath}.raster`, error.message)
           }
         }

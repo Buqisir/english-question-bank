@@ -11,7 +11,7 @@ export const CHANGE_SHEET_WORKER_LIMITS = Object.freeze({ treeRssMb: 2_400, samp
 // 备卷程序等着 PDF 出完的那段从 405 MB 降到 213 MB。
 const LEAN = { EQB_FREEZE_PARALLEL: '1', NODE_OPTIONS: '--max-old-space-size=320 --max-semi-space-size=8',
   MALLOC_ARENA_MAX: '2', MALLOC_TRIM_THRESHOLD_: '131072', MALLOC_MMAP_THRESHOLD_: '131072' }
-const PASSED = ['PATH', 'HOME', 'LANG', 'LC_ALL', 'TZ', 'NODE_ENV', 'PLAYWRIGHT_BROWSERS_PATH', 'QUESTION_BANK_BUILD_ID', 'EQB_PDF_FOLLOWS']
+const PASSED = ['PATH', 'HOME', 'LANG', 'LC_ALL', 'TZ', 'NODE_ENV', 'PLAYWRIGHT_BROWSERS_PATH', 'QUESTION_BANK_BUILD_ID', 'EQB_PDF_FOLLOWS', 'EQB_CONTENT_REUSE']
 
 export function changeSheetWorkerEnv(work, env = process.env) {
   return { ...Object.fromEntries(PASSED.filter(name => env[name] !== undefined).map(name => [name, env[name]])), TMPDIR: path.join(work, 'tmp'), ...LEAN }

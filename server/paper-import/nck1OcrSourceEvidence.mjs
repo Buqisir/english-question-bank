@@ -16,6 +16,7 @@ import {
   sha256,
   stableStringify,
 } from '../../shared/paper-canonical/stable.mjs'
+import { contentKey, reuseByContent } from '../paper-canonical/contentReuse.mjs'
 
 export const NCK1_OCR_EVIDENCE_SCHEMA_VERSION = 'nck1-ocr-source-evidence-v1'
 export const NCK1_OCR_CONFIRMATION_SCHEMA_VERSION = 'nck1-ocr-source-confirmation-v1'
@@ -76,15 +77,25 @@ const MAX_BUFFER = 50 * 1024 * 1024
 // finalized Candidate after checking the original documents and both retained
 // OCR files against the sealed inventory. Other callers still replay pixels.
 let retainedOcr = null
+const digestOfJsonBytes = bytes => reuseByContent('json-digest', () => contentKey('bytes', [bytes]),
+  () => digestJson(JSON.parse(new TextDecoder().decode(bytes))))
+const digestOfJson = value => reuseByContent('json-digest', () => contentKey(value), () => digestJson(value))
 export function withRetainedNck1OcrEvidence(paperId, evidenceBytes, confirmationBytes, compute, sealedMaterializationBytes = null) {
   const previous = retainedOcr
   retainedOcr = {
     paperId,
-    evidence: digestJson(JSON.parse(new TextDecoder().decode(evidenceBytes))),
-    confirmation: digestJson(JSON.parse(new TextDecoder().decode(confirmationBytes))),
+    evidence: digestOfJsonBytes(evidenceBytes),
+    confirmation: digestOfJsonBytes(confirmationBytes),
     sealedMaterializationBytes,
   }
   try { return compute() } finally { retainedOcr = previous }
+}
+
+// What a computation inside withRetainedNck1OcrEvidence may borrow, as part of the key of a reused result.
+export function retainedNck1OcrIdentity() {
+  if (!retainedOcr) return null
+  const { sealedMaterializationBytes, ...identity } = retainedOcr
+  return { ...identity, sealedMaterialization: sealedMaterializationBytes && sha256(sealedMaterializationBytes) }
 }
 
 // A boundary-only revision may retain previous adjudications. Neither a source
@@ -754,16 +765,19 @@ export function unionRegion(observations) {
   return { x: left, y: top, width: right - left, height: bottom - top }
 }
 
-export function resolveConfirmedNck1OcrEvidence({
-  paperId,
-  documents,
-  evidence,
-  confirmation,
-  retainItemIds = false,
-}) {
+export function resolveConfirmedNck1OcrEvidence(input) {
+  const { paperId, documents, evidence, confirmation, retainItemIds = false, ...unknown } = input
   const retainRaster = retainedOcr?.paperId === paperId
-    && retainedOcr.evidence === digestJson(evidence)
-    && retainedOcr.confirmation === digestJson(confirmation)
+    && retainedOcr.evidence === digestOfJson(evidence)
+    && retainedOcr.confirmation === digestOfJson(confirmation)
+  // Whether the page pixels are replayed or borrowed from the finalized Candidate is part of the answer.
+  return reuseByContent('ocr-evidence', () => Object.keys(unknown).length || !Array.isArray(documents) ? null
+    : contentKey([paperId, evidence, confirmation, retainItemIds, retainRaster, documents.map(({ bytes: _, ...document }) => document)],
+      documents.map(({ bytes }) => bytes ?? null)),
+  () => resolveConfirmedEvidence({ paperId, documents, evidence, confirmation, retainItemIds, retainRaster }), { keep: 8, passed: ({ issues }) => !issues.length })
+}
+
+function resolveConfirmedEvidence({ paperId, documents, evidence, confirmation, retainItemIds, retainRaster }) {
   const structuralIssues = inspectNck1OcrSourceEvidence({
     paperId,
     documents,
