@@ -5,8 +5,9 @@ import { rm } from 'node:fs/promises'
 import { logError } from '../observability.mjs'
 import { killReviewProcessTree, readReviewProcessTree } from './reviewProcessTree.mjs'
 
-// 按进程加起来算，几个 Chromium 共用的部分会重复计，本机 A9 真卷是 2.2 GB（真占的约 1.3 GB）。等在服务器上量过再收紧。
-export const CHANGE_SHEET_WORKER_LIMITS = Object.freeze({ treeRssMb: 2_400, sampleMs: 500, timeoutMs: 10 * 60_000 })
+// 几个 Node、Chromium 共用的部分只算一次。按进程直接加，服务器上真占 1.5 GB 的一份会记成 2.2 GB，再大一点的卷就被误停
+// （2026-12-30 实测）。整个网站到 2,611 MB 开始限速，2,700 MB 是硬上限；进门时网站自己最多占 961 MB（changeSheetMemoryGateConfig）。
+export const CHANGE_SHEET_WORKER_LIMITS = Object.freeze({ treeMb: 1_600, sampleMs: 500, timeoutMs: 10 * 60_000 })
 // 只带这些环境变量进去：备卷不联网、不碰库，密钥和库的位置都不给它。几份 PDF 一份一份出：一起出，本机实测要 4 GB 以上。
 // 每个 Node 的堆也收紧：不收，同一份要 1.9 GB，收到 320 MB 是 1.3 GB，时间差不多。MALLOC_ 三个让用完的内存马上还给系统，
 // 备卷程序等着 PDF 出完的那段从 405 MB 降到 213 MB。
@@ -36,10 +37,10 @@ export async function runChangeSheetWorker(job, { ocrReceipt, onStep = () => {},
     const answer = await new Promise((resolve, reject) => {
       timeout = setTimeout(() => reject(failure('CHANGE_SHEET_TIMEOUT', '备卷超时')), limits.timeoutMs)
       const sample = async () => {
-        const tree = await readReviewProcessTree(worker.pid)
+        const tree = await readReviewProcessTree(worker.pid, { sharedOnce: true })
         pids = tree.pids
         peak = Math.max(peak, tree.rssBytes)
-        if (tree.rssBytes > limits.treeRssMb * 1024 ** 2) reject(failure('CHANGE_SHEET_MEMORY_LIMIT', `备卷用的内存超过 ${limits.treeRssMb} MB`))
+        if (tree.rssBytes > limits.treeMb * 1024 ** 2) reject(failure('CHANGE_SHEET_MEMORY_LIMIT', `备卷用的内存超过 ${limits.treeMb} MB`))
       }
       // A failed listing only skips one sample; the timeout and the service's own limit still hold.
       sampler = setInterval(() => { sampling ||= sample().catch(() => {}).finally(() => { sampling = null }) }, limits.sampleMs)

@@ -11,7 +11,7 @@ import { workshop } from '../test-fixtures/paper-import/repair-whole-v1/run.mjs'
 import { buildNck1ReviewProjection, buildNck1SealedReviewProjection, loadNck1ReviewSource, withRetainedReviewEvidence } from '../server/import-review/revisionProjection.mjs'
 import { changeSheetWorkerEnv } from '../server/import-review/runChangeSheetWorker.mjs'
 import {
-  contentKey, contentReuseEnabled, copyOfBytes, fileIdentity, reuseByContent, reusedMap, withContentReuse,
+  contentKey, contentReuseEnabled, copyOfBytes, fileIdentity, giveBackCopies, reuseByContent, reusedMap, withContentReuse,
 } from '../server/paper-canonical/contentReuse.mjs'
 import { resolveConfirmedNck1OcrEvidence, withRetainedNck1OcrEvidence } from '../server/paper-import/nck1OcrSourceEvidence.mjs'
 import { rasterPdfRegion, withPdfRegionsKept } from '../server/paper-canonical/pdfRegionRaster.mjs'
@@ -461,9 +461,18 @@ try {
   // 六之二、用完当场还内存，不等垃圾回收：定稿的内存峰值就在沿用结束之后（BUB-767）。
   {
     const held = () => process.memoryUsage().arrayBuffers
-    let before
+    let before, ran = 0
+    const keep = () => reuseByContent('留', () => 'k', () => { ran += 1; return {} })
+    const fill = () => { for (let at = 0; at < 4; at += 1) { const bytes = Buffer.alloc(12 * MB, at); assert.equal(sha256(bytes), plainSha(bytes)) } }
+    giveBackCopies() // 没有打开沿用时什么也不做
     await withContentReuse(async () => {
-      for (let at = 0; at < 4; at += 1) sha256(Buffer.alloc(12 * 1024 * 1024, at))
+      fill(); keep()
+      before = held()
+      // 等 PDF 出完的那段先还副本：结论照留，再遇到同样的内容从头算，仍是对的。
+      giveBackCopies()
+      assert(before - held() >= 40 * MB, '先还副本之后，它们还占着内存')
+      fill(); fill(); keep()
+      assert.equal(ran, 1)
       before = held()
     })
     assert(before - held() >= 40 * 1024 * 1024, '沿用结束后，留着的副本还占着内存')

@@ -2,7 +2,9 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import { giveBackCopies } from '../../server/paper-canonical/contentReuse.mjs'
 import { PAPER_PAGINATION_PLAN_FILE_NAME, productPlanAuthorization, productPlanVersion } from '../../server/paper-import/paginationPlan.mjs'
+import { collectGarbage } from '../../server/paper-import/pdfUpgradePack.mjs'
 
 const jsonText = value => `${JSON.stringify(value, null, 2)}\n`
 const fail = message => { throw Object.assign(new Error(`返修停下：${message}`), { code: 'REPAIR_STOPPED' }) }
@@ -23,6 +25,9 @@ export function unplannableEdition(stderr) {
 }
 
 export function freezeProducts(args) {
+  // This process only waits while the PDFs print, and the printing needs the memory (BUB-767).
+  giveBackCopies()
+  collectGarbage()
   const run = spawnSync(process.execPath, [path.join(import.meta.dirname, 'freeze-products.mjs'), ...args],
     { stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
   if (run.stdout) process.stdout.write(run.stdout)

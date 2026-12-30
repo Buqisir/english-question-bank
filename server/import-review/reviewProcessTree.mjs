@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process'
+import { existsSync } from 'node:fs'
 import { promisify } from 'node:util'
 import { readFile } from 'node:fs/promises'
 
@@ -13,9 +14,16 @@ async function processInventory() {
   })
 }
 
+// Memory several processes map together (Node, Chromium) is split between them, so a sum counts it once.
+// Linux only. A process gone meanwhile holds nothing; one that cannot be read counts at its resident size.
+async function proportionalBytes({ pid, rss }) {
+  try { return Number(/^Pss:\s+(\d+) kB$/mu.exec(await readFile(`/proc/${pid}/smaps_rollup`, 'utf8'))[1]) * 1024 }
+  catch (error) { return process.platform === 'linux' && (error.code === 'ESRCH' || !existsSync(`/proc/${pid}`)) ? 0 : rss * 1024 }
+}
+
 // ps reports resident KiB on both Linux and macOS. Include every descendant,
 // including external parsers, rather than measuring only the V8 child.
-export async function readReviewProcessTree(pid) {
+export async function readReviewProcessTree(pid, { sharedOnce = false } = {}) {
   const rows = await processInventory()
   const ids = new Set([pid])
   let changed = true
@@ -26,8 +34,9 @@ export async function readReviewProcessTree(pid) {
       changed = true
     }
   }
-  return { pids: [...ids], rssBytes: rows.reduce((sum, row) =>
-    sum + (ids.has(row.pid) ? row.rss * 1024 : 0), 0) }
+  const tree = rows.filter(row => ids.has(row.pid))
+  const bytes = sharedOnce ? await Promise.all(tree.map(proportionalBytes)) : tree.map(row => row.rss * 1024)
+  return { pids: [...ids], rssBytes: bytes.reduce((sum, value) => sum + value, 0) }
 }
 
 export function killReviewProcessTree(child, pids = []) {

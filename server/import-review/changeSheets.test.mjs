@@ -414,7 +414,7 @@ ${program}`)
   const started = Date.now()
   const outcome = await runChangeSheetWorker({ work: path.join(dir, 'build'), tmp: path.join(dir, 'tmp'), base: { directory: dir, revision: { id: REV(1), manifest: { files: [] } } }, asked: null,
     sheetFile: 'sheet', attachmentsDirectory: null, programs: { baseFolder: path.join(dir, 'base-folder.mjs'), prepare: path.join(dir, 'prepare.mjs') }, ...more },
-  { ocrReceipt: () => null, limits: { treeRssMb: 4_000, sampleMs: 100, timeoutMs: 30_000, ...limits } }).catch(error => ({ code: error.code }))
+  { ocrReceipt: () => null, limits: { treeMb: 4_000, sampleMs: 100, timeoutMs: 30_000, ...limits } }).catch(error => ({ code: error.code }))
   assert.equal(existsSync(path.join(dir, 'tmp')), false, 'the temporary folder goes with the build')
   const left = () => readFileSync(path.join(dir, 'pids'), 'utf8').split(' ').filter(pid => { try { return !/^State:\s+Z/mu.test(readFileSync(`/proc/${pid}/status`, 'utf8')) } catch { return false } })
   // Killed is not gone yet: a large process takes a moment to hand its memory back.
@@ -429,7 +429,7 @@ test('the build process: its answer, its peak, and nobody left behind however it
   assert.deepEqual(await work(t, 'process.exit(3)').then(({ code, alive }) => [code, alive]), ['CHANGE_SHEET_BUILD_FAILED', []])
   const late = await work(t, 'setTimeout(() => process.exit(0), 25_000)', { timeoutMs: 10_000 })
   assert.deepEqual([late.code, late.alive, late.ms < 24_000], ['CHANGE_SHEET_TIMEOUT', [], true])
-  const big = await work(t, 'const held = Buffer.alloc(400e6, 1); setTimeout(() => process.exit(held.length && 0), 25_000)', { treeRssMb: 450 })
+  const big = await work(t, 'const held = Buffer.alloc(400e6, 1); setTimeout(() => process.exit(held.length && 0), 25_000)', { treeMb: 400 })
   assert.deepEqual([big.code, big.alive], ['CHANGE_SHEET_MEMORY_LIMIT', []])
 })
 
