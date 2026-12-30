@@ -68,6 +68,15 @@ function giveBack(copy) {
   if (copy.byteLength === copy.buffer.byteLength) copy.buffer.transfer(0)
 }
 
+/** 把算校验值用的副本先还回去，结论照留：等别的程序出 PDF 的那几十秒里用不着（BUB-767）。之后再遇到，从头算。 */
+export function giveBackCopies() {
+  const reuse = current()
+  if (!reuse) return
+  for (const copy of reuse.digests.values()) giveBack(copy)
+  reuse.digests.clear()
+  reuse.digestBytes = 0
+}
+
 // `copy` 只有这里拿着，别处改不到它。
 function keepDigest(reuse, copy, compute) {
   const digest = compute(copy)

@@ -18,6 +18,7 @@ import { studentProductPolicy } from '../../server/draft-paper/studentProductPdf
 import { renderCompanionAnalysisPdf } from '../../server/exports/companionAnalysisRenderer.mjs'
 import { buildPrintHtml } from '../../server/print-renderer.mjs'
 import { closeChromiumPool } from '../../server/draft-paper/chromiumPool.mjs'
+import { collectGarbage } from '../../server/paper-import/pdfUpgradePack.mjs'
 import { analysisPdfDigest } from './lib-fast-products.mjs'
 import { restSourceReferenceFigures } from './source-reference-figure-files.mjs'
 
@@ -178,7 +179,8 @@ async function freeze(args) {
   const project = () => refreshing
     ? buildNck1ProductRefreshProjection(rootDir, { requireAnalyses: true, replayReferencesFromRevisionId }, hydratedEvidenceBase(rootDir))
     : buildLocalReviewProjection(rootDir, { requireAnalyses: true })
-  const projection = project()
+  let projection = project()
+  const { config, paperId, paperName } = projection
   const existing = projection.frozenProducts
   if (refreshing && (!existing || !projection.analysisDigest)) throw new Error('已有产品目录，缺少可复用清单或同版讲评')
   // Its student PDFs print an earlier text (BUB-766): refreshing the lecture alone would keep them behind.
@@ -206,6 +208,9 @@ async function freeze(args) {
     }
   } else if (parallel) {
     // On the server the site shares the memory: EQB_FREEZE_PARALLEL=1 prints one at a time (each child is a Node and a Chromium).
+    // Each child reads the paper itself. Holding it here too kept over 100 MB for as long as they print (BUB-767).
+    projection = null
+    collectGarbage()
     const results = [], queue = [...selectedFiles.entries()]
     await Promise.all(Array.from({ length: Number(process.env.EQB_FREEZE_PARALLEL) || queue.length }, async () => {
       for (let next; (next = queue.shift());) {
@@ -224,17 +229,17 @@ async function freeze(args) {
   if (renderBinding(rootDir, current) !== binding || current.frozenProducts?.digest !== existing?.digest) {
     throw new Error(`生成期间输入改变；保留失败产物 ${staging}`)
   }
-  const noListening = projection.config.listening === ABSENT_BY_EXAM_DESIGN
+  const noListening = config.listening === ABSENT_BY_EXAM_DESIGN
   const manifest = existing ? { ...existing.manifest, inputDigest, analysisDigest, files }
     : { schemaVersion: extendedLarge ? 'paper-pdf-products-v4' : noListening ? NO_LISTENING_PRODUCT_SCHEMA : economyPageLimit === 9 ? 'paper-pdf-products-v2' : 'paper-pdf-products-v1',
     ...(extendedLarge ? { pageLimits, pageLimitAuthorization: (pageLimits.largeCompletePageLimit === 14
       || pageLimits.largeNoListeningPageLimit === 12 || pageLimits.economyPageLimit === 10
         ? EXTENDED_PAGE_LIMIT_AUTHORIZATION : LARGE_PAGE_LIMIT_AUTHORIZATION),
-      ...(noListening ? { listening: ABSENT_BY_EXAM_DESIGN } : {}) } : noListening ? { listening: ABSENT_BY_EXAM_DESIGN, economyPageLimit } : economyPageLimit === 9 ? { economyPageLimit } : {}), paperId: projection.paperId,
-    paperName: projection.paperName, examDate, inputDigest,
+      ...(noListening ? { listening: ABSENT_BY_EXAM_DESIGN } : {}) } : noListening ? { listening: ABSENT_BY_EXAM_DESIGN, economyPageLimit } : economyPageLimit === 9 ? { economyPageLimit } : {}), paperId,
+    paperName, examDate, inputDigest,
     analysisDigest, files }
   writeFileSync(path.join(staging, PRODUCT_MANIFEST), `${JSON.stringify(manifest, null, 2)}\n`, { flag: 'wx' })
-  readFrozenProducts(staging, { inputDigest, analysisDigest, ...pageLimits, config: projection.config, listeningCount, required: true })
+  readFrozenProducts(staging, { inputDigest, analysisDigest, ...pageLimits, config, listeningCount, required: true })
   const previousDir = path.join(staging, 'previous-products')
   if (existing) renameSync(productsDir, previousDir)
   try {
@@ -253,7 +258,7 @@ async function freeze(args) {
     }
   }
   if (!existsSync(previousDir)) rmdirSync(staging)
-  console.log(JSON.stringify({ status: 'local_products_frozen', paperId: projection.paperId, files,
+  console.log(JSON.stringify({ status: 'local_products_frozen', paperId, files,
     ...(strandedEditions.size ? { strandedHeadingEditions: selectedFiles.map(file => path.basename(file.path, '.pdf')).filter(edition => strandedEditions.has(edition)) } : {}),
     ...(headingFigureEditions.size ? { headingFigureEditions: [...headingFigureEditions] } : {}),
     ...(Object.keys(pagesBeforeHeadings).length ? { pagesBeforeHeadings } : {}),
