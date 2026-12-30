@@ -11,6 +11,7 @@ import { appendPreparedReviewCompatibility } from './reviewCompatibilityStore.mj
 import { writeFinalizedRevision } from './finalizeTransaction.mjs'
 import { projectionDetailView } from './reviewDetailView.mjs'
 import { sealReviewPublication } from './sealedPublication.mjs'
+import { contentReuseEnabled, withContentReuse } from '../paper-canonical/contentReuse.mjs'
 
 function failure(error) {
   return { message: error.message, code: error.code, status: error.status, stack: error.stack, details: error.details }
@@ -82,8 +83,9 @@ const post = message => new Promise((resolve, reject) => process.send(message, e
 process.once('disconnect', () => process.exit(1))
 
 const workerData = await new Promise(resolve => process.once('message', resolve))
-try {
-  const { directory, revision, operation, input, reviewerKind, expectedConfirmation, deduplicateSealedFiles, targetBuildId, writes } = workerData
+
+async function compute() {
+  const { directory, revision, operation, input, reviewerKind, expectedConfirmation } = workerData
   const projection = finalizeProjection(directory, revision,
     operation === 'ocr-confirmation' ? { requireAnalyses: false } : undefined)
   if (operation === 'ocr-confirmation') {
@@ -102,24 +104,34 @@ try {
       // Main-thread projection/paper/bundle identity checks keep their precedence.
       confirmationError = failure(error)
     }
-    const bytes = serialize({
+    return { confirmation: serialize({
       projection: identity,
       ...confirmed, confirmationError,
-    })
-    await post({ bytes })
-  } else {
-    await post({ phase: 'inventory' })
-    let expectedFiles
-    let inventoryError
-    try {
-      expectedFiles = finalizeInventory(directory, revision, projection)
-    } catch (error) {
-      // Preserve the existing identity/report-before-inventory error precedence.
-      inventoryError = failure(error)
-    }
-    // v8 serialization preserves Buffer fields, unlike structured clone.
-    const contentSubject = revision.id && revision.reviewKind === 'candidate' && !inventoryError
-      ? finalizeContentSubject(directory, revision, projection) : null
+    }) }
+  }
+  await post({ phase: 'inventory' })
+  let expectedFiles
+  let inventoryError
+  try {
+    expectedFiles = finalizeInventory(directory, revision, projection)
+  } catch (error) {
+    // Preserve the existing identity/report-before-inventory error precedence.
+    inventoryError = failure(error)
+  }
+  // v8 serialization preserves Buffer fields, unlike structured clone.
+  const contentSubject = revision.id && revision.reviewKind === 'candidate' && !inventoryError
+    ? finalizeContentSubject(directory, revision, projection) : null
+  return { projection, contentSubject, expectedFiles, inventoryError }
+}
+
+try {
+  const { directory, revision, deduplicateSealedFiles, targetBuildId, writes } = workerData
+  // This process works out the same recording, scan and source over and over; inside this scope each is worked out
+  // once from the bytes on disk. What it kept goes before the publication is sealed below, where memory peaks (BUB-767).
+  const { confirmation, projection, contentSubject, expectedFiles, inventoryError } = contentReuseEnabled()
+    ? await withContentReuse(compute) : await compute()
+  if (confirmation) await post({ bytes: confirmation })
+  else {
     let blobStore
     if (contentSubject?.ok && deduplicateSealedFiles && (process.env.QUESTION_BANK_FILE_STORE || 'local') === 'local') {
       const { configuredBlobStore } = await import('../paper-import/blobStore.mjs')

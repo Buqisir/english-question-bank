@@ -503,7 +503,7 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `verify-paper-canonical-foundation.mjs` | Canonical Foundation A: digest-closed authority, immutable Source Capture and exact ledger, complete-only compiler/Plan/Group envelope, rich-content, projection, and all four blocked dispositions | yes |
 | `verify-paper-canonical-publication.mjs` | Canonical Foundation A: immutable Publication seal/load, byte-pinned historical v13 reload through the real filesystem store and Consumption loader, whole-family Consumer Contract selection, corruption closure, retry identity, and pre/post-commit recovery | yes |
 | `verify-publication-reuse.mjs` | 一次发布里同样的内容只整套核一遍 (BUB-755)：核过一遍之后某样文件又坏了，却沿用上次结论放行，或报的错和整套核对不一样 | yes |
-| `verify-content-reuse.mjs` | 备一份卷时完全相同的内容只算一遍 (BUB-768)：算过一遍之后录音、原卷、答案图、底稿或选项又变了，却沿用上次的结论，或报的错和从头算不一样；或者备卷程序以外的地方打开了它 | yes |
+| `verify-content-reuse.mjs` | 备一份卷、定稿一份卷时完全相同的内容只算一遍 (BUB-768、BUB-767)：算过一遍之后录音、原卷、答案图、底稿或选项又变了，却沿用上次的结论，或报的错和从头算不一样；或者备卷进程和定稿进程以外的地方打开了它 | yes |
 | `verify-publish-queue.mjs` | 服务器自己排队发卷 (BUB-755)，配真的发布服务：网站进程在动手前、正在发、发完没记下时被强杀，或部署让路时，漏发、重发或不接着发；连着 3 份发的时候进程都没了还往下发；发布进程自己重算排版程序的版本号（每份多读约 800 MB） | yes |
 | `verify-change-sheet-queue.mjs` | 服务器收改动单、自己备卷、定稿、发布 (BUB-767)，配真的备卷进程、定稿和发布服务：开关没开也收；同一张单做两遍；备到一半、登记到一半或排队前网站进程被杀后漏做、重做或留下半截的一版；备卷和发布同时跑；单子套不上还发 | yes |
 | `verify-paper-canonical-import-admission.mjs` | Ticket 18 public new-import latch: compile-first canonical-only admission, four blocked dispositions with byte-identical store state, in-memory/staged/committed Consumer Contract validation, and exact reload | yes |

@@ -1,9 +1,9 @@
-// 备一份卷时，完全相同的内容只算一遍（BUB-768）。
+// 备一份卷、定稿一份卷时，完全相同的内容只算一遍（BUB-768、BUB-767）。
 //
 // 套一张改动单，同一段录音、同一份原卷 PDF、同一张答案图会被从头算三十多遍。这里让第二遍起沿用第一遍的结论，
 // 条件是「这一次的全部输入和那一次完全相同」。和 publicationReuse.mjs 是同一套规矩：
 //
-// - 只有备卷进程的入口用 withContentReuse 打开；跑完或报错都立刻清空。网站和别的命令没有打开，照旧每次都算。
+// - 只有备卷进程和定稿进程的入口用 withContentReuse 打开；跑完或报错都立刻清空。网站和别的命令没有打开，照旧每次都算。
 // - 结论只留在这个进程的内存里，不写盘，也不传给别的进程：备卷、定稿、发布各自从盘上完整算一遍。
 // - 没通过的（抛错的）不记，下一次照样从头算，由原来的代码给出原来的报错。
 // - 共用的结论整个冻住；字节数组冻不了，所以交出去的是副本，或在沿用前重新核一遍它们的校验值。
@@ -33,6 +33,7 @@ export async function withContentReuse(run, { onStats } = {}) {
     return await activeReuse.run(reuse, run)
   } finally {
     reuse.closed = true
+    for (const copy of reuse.digests.values()) giveBack(copy)
     reuse.digests.clear()
     reuse.copies.clear()
     reuse.results.clear()
@@ -61,6 +62,12 @@ function digestOfSameBytes(bytes, compute) {
   return keepDigest(reuse, Buffer.from(view), compute)
 }
 
+// 自己留的副本不再用时，内存当场还回去，不等垃圾回收：定稿的内存峰值就在沿用结束之后（BUB-767）。
+// 只在它独占一块内存时这么做；很小的 Buffer 和别人合住一块。
+function giveBack(copy) {
+  if (copy.byteLength === copy.buffer.byteLength) copy.buffer.transfer(0)
+}
+
 // `copy` 只有这里拿着，别处改不到它。
 function keepDigest(reuse, copy, compute) {
   const digest = compute(copy)
@@ -71,6 +78,7 @@ function keepDigest(reuse, copy, compute) {
     if (reuse.digestBytes <= MAX_KEPT_BYTES) break
     reuse.digests.delete(oldest)
     reuse.digestBytes -= kept.length
+    giveBack(kept)
   }
   return digest
 }

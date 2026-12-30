@@ -9,6 +9,7 @@ import { sealPaperBundle } from '../../test-fixtures/loose-leaf/sealed.mjs'
 import { answerPages, capturePaper, PAPER_ID, questionPages, standInFreeze } from '../../test-fixtures/paper-import/repair-whole-v1/fixture.mjs'
 import { recordingCheckFile } from '../../test-fixtures/paper-import/repair-whole-v1/listening.mjs'
 import { open, workshop } from '../../test-fixtures/paper-import/repair-whole-v1/run.mjs'
+import { withContentReuse } from '../../server/paper-canonical/contentReuse.mjs'
 import { rasterPdfRegion, withPdfRegionsKept } from '../../server/paper-canonical/pdfRegionRaster.mjs'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { finalizeHere } from '../import-pipeline/lib-repair-finish.mjs'
@@ -236,7 +237,6 @@ test('只改错字的先不出 PDF：旧 PDF 一个字节不动，写明落后�
   equal(read(path.join(caught.ready.directory, 'bundle/products/manifest-v1.json')).behind, undefined)
 })
 
-test('原卷、录音和证据不许变，跟着卷走的校验值不许换存法；每一样弄坏都认得出', () => {
 test('早年封存、没写源参考是哪一版做的卷：判得下来，要和 PDF 一起出，不许当成出错', async () => {
   process.env.EQB_PDF_FOLLOWS = '1'
   after(() => { delete process.env.EQB_PDF_FOLLOWS })
@@ -249,6 +249,7 @@ test('早年封存、没写源参考是哪一版做的卷：判得下来，要�
   deepStrictEqual([now.outcome, now.printed, now.pdfBehind], ['ready', 1, false], JSON.stringify(now))
 })
 
+test('原卷、录音和证据不许变，跟着卷走的校验值不许换存法；每一样弄坏都认得出', () => {
   const sound = takeApart(written.directory, written.manifest, null)
   // 带录音的自造卷拆不了，听力那几样照真卷的样子补上。
   const file = 'listening-review-evidence/a-rule.json', playback = 'materialization/listening-audio/playback.mp3'
@@ -378,4 +379,12 @@ test('同一块原卷只画一次；原卷、页、范围、清晰度差一样�
     } finally { process.env.PATH = PATH }
   })
   try { process.env.PATH = ''; throws(() => rasterPdfRegion(one), /ENOENT/u) } finally { process.env.PATH = PATH }
+  // 没画成的不许记住：备卷留着的整块图、备卷和定稿都沿用的整页图，下一次都要重画。
+  const bounded = others.find(({ resourceLimits }) => resourceLimits), expected = [plain[0], plain[1 + others.indexOf(bounded)]]
+  for (const open of [withPdfRegionsKept, withContentReuse]) {
+    await open(async () => {
+      try { process.env.PATH = ''; for (const input of [one, bounded]) throws(() => rasterPdfRegion(input)) } finally { process.env.PATH = PATH }
+      deepStrictEqual([one, bounded].map(rasterPdfRegion), expected, `${open.name} 记住了没画成的`)
+    })
+  }
 })

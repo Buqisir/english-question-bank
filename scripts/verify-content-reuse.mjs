@@ -458,18 +458,32 @@ try {
     } finally { globalThis.Date = RealDate; assert.equal(Date.now, now) }
   }
 
-  // 七、只有备卷程序的入口打开它。开关写 off 就退回每次从头算，而且带得进备卷的子进程。
+  // 六之二、用完当场还内存，不等垃圾回收：定稿的内存峰值就在沿用结束之后（BUB-767）。
+  {
+    const held = () => process.memoryUsage().arrayBuffers
+    let before
+    await withContentReuse(async () => {
+      for (let at = 0; at < 4; at += 1) sha256(Buffer.alloc(12 * 1024 * 1024, at))
+      before = held()
+    })
+    assert(before - held() >= 40 * 1024 * 1024, '沿用结束后，留着的副本还占着内存')
+  }
+
+  // 七、只有备卷进程和定稿进程的入口打开它，网站主进程不许把定稿入口引进来。开关写 off 就退回每次从头算，而且带得进备卷的子进程；
+  // 定稿的子进程原样带着网站的环境变量，在 verify-import-review-finalize-worker 里从真入口验。
   {
     const repo = path.resolve(import.meta.dirname, '..')
-    const users = ['server', 'shared', 'scripts', 'app/src'].flatMap(folder => readdirSync(path.join(repo, folder), { recursive: true })
+    const code = ['server', 'shared', 'scripts', 'app/src'].flatMap(folder => readdirSync(path.join(repo, folder), { recursive: true })
       .filter(file => /\.(?:mjs|js|ts|tsx)$/u.test(file) && !/node_modules|\.test\.mjs$/u.test(file)).map(file => path.join(folder, file)))
-      .filter(file => /\bwithContentReuse\b/u.test(readFileSync(path.join(repo, file), 'utf8')))
-    assert.deepEqual(users.sort(), ['scripts/change-sheet/prepare-one.mjs', 'scripts/verify-content-reuse.mjs', 'server/paper-canonical/contentReuse.mjs'])
+    const using = pattern => code.filter(file => pattern.test(readFileSync(path.join(repo, file), 'utf8'))).sort()
+    assert.deepEqual(using(/\bwithContentReuse\b/u), ['scripts/change-sheet/prepare-one.mjs', 'scripts/verify-content-reuse.mjs',
+      'server/import-review/finalizeWorker.mjs', 'server/paper-canonical/contentReuse.mjs'])
+    assert.deepEqual(using(/(?:from|import)[\s(]*['"][^'"]*\/finalizeWorker\.mjs['"]/u), [], '定稿的计算只能另起进程跑')
     assert.equal(contentReuseEnabled({}), true)
     assert.equal(contentReuseEnabled({ EQB_CONTENT_REUSE: 'off' }), false)
     assert.equal(changeSheetWorkerEnv('/work', { EQB_CONTENT_REUSE: 'off' }).EQB_CONTENT_REUSE, 'off')
   }
-  console.log(`PASS 备卷时同样的内容只算一遍；算过之后弄坏 ${broken} 种，结论和报错都和从头算的一样`)
+  console.log(`PASS 备卷和定稿时同样的内容只算一遍；算过之后弄坏 ${broken} 种，结论和报错都和从头算的一样`)
 } finally {
   shop.close()
   rmSync(root, { recursive: true, force: true })
