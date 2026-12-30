@@ -5,6 +5,7 @@
 //   W8.paragraph-not-split: one very long paragraph.
 //   W12.title-as-body: a passage opens with a line that reads like its title but is set as body text.
 //   M1.stray-underline (lib-stray-underline.mjs): a line under words no question asks about.
+//   M3.missing-underline (lib-source-marks.mjs): a question asks about underlined words and the passage has no line.
 //   X4.page-mark: what recognition made of a mark in the page margin stands in a listening script.
 //   X5.same-speaker-twice: two turns in a row carry the same speaker in a dialogue.
 //   X7.empty-speaker: a speaker's label with no words, right before the next label.

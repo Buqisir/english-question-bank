@@ -49,6 +49,7 @@ import { TRANSCRIPT_TAIL_RULE, planTranscriptTail } from './lib-transcript-tail.
 import { CLEAN_PICTURE_RULE, planCleanPicture } from './lib-clean-picture.mjs'
 import { FIGURE_BLOCK_RULE, planFigureBlock } from './lib-figure-block.mjs'
 import { STRAY_UNDERLINE_RULE, planStrayUnderline } from './lib-stray-underline.mjs'
+import { ADDED_BOLD_RULE, MISSING_BOLD_RULE, MISSING_UNDERLINE_RULE, planSourceMark } from './lib-source-marks.mjs'
 import { BLOCK_POINTER, TABLE_IMAGE_RULE, bindTables, planTableImages } from './lib-table-image.mjs'
 import { TEXT_TABLE_RULE, planTextTables } from './lib-text-table.mjs'
 import { readUploadReceipt, writeUploadReceipt } from './lib-review-upload.mjs'
@@ -120,7 +121,7 @@ export function classifyFindings(report) {
   const images = []
   const pictures = []
   const figures = []
-  const underlines = []
+  const marks = []
   const tails = []
   const strays = []
   const spliced = []
@@ -146,7 +147,7 @@ export function classifyFindings(report) {
     else if (ruleId === TEXT_TABLE_RULE) textTables.push(finding)
     else if (ruleId === CLEAN_PICTURE_RULE) pictures.push(finding)
     else if (ruleId === FIGURE_BLOCK_RULE) figures.push(finding)
-    else if (ruleId === STRAY_UNDERLINE_RULE) underlines.push(finding)
+    else if ([STRAY_UNDERLINE_RULE, MISSING_BOLD_RULE, MISSING_UNDERLINE_RULE, ADDED_BOLD_RULE].includes(ruleId)) marks.push(finding)
     else if (ruleId === REVIEWED_NOTE_RULE) notes.push(finding)
     else if (ruleId === GRAMMAR_LABEL_RULE || ruleId === MISSING_METADATA_RULE) labels.push(finding)
     else if (LISTENING_RULES.test(ruleId)) listening.push(finding)
@@ -162,7 +163,7 @@ export function classifyFindings(report) {
       skipped.push({ key: finding.key, reason })
     }
   }
-  return { text, options, answers, structure, listening, spelling, promptGivens, lines, tails, spliced, strays, essays, images, pictures, figures, underlines, labels, notes, lostReadings, newClips, headings, textTables, skipped, owner }
+  return { text, options, answers, structure, listening, spelling, promptGivens, lines, tails, spliced, strays, essays, images, pictures, figures, marks, labels, notes, lostReadings, newClips, headings, textTables, skipped, owner }
 }
 
 // The walk reads the printed number from the page, so it may come as a string ("3").
@@ -457,7 +458,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   restored.push(...tablesFromText({ bundle, plan, documents, fixed, skipped }))
   restored.push(...cleanPictures({ bundle, plan, fixed, skipped }))
   restored.push(...drawFigures({ bundle, plan, documents, fixed, skipped }))
-  restored.push(...cutUnderlines({ bundle, plan, fixed, skipped }))
+  restored.push(...repairMarks({ bundle, plan, fixed, skipped }))
   restored.push(...markHeadings({ bundle, plan, fixed, skipped }))
   // 0. Structure first: a join changes the materialization every later step is bound to.
   const joins = applyStructureRepairs({ bundle, plan, documents, fixed, skipped, owner })
@@ -1029,13 +1030,13 @@ export function drawFigures({ bundle, plan, documents, fixed, skipped }) {
   return drawn
 }
 
-// M1: an underline that no question uses comes off; the words under it stay.
-export function cutUnderlines({ bundle, plan, fixed, skipped }) {
+// M1: an underline that no question uses comes off. M2, M3, M4 (lib-source-marks.mjs): a bold or a line put on, a bold taken off. The words stay.
+export function repairMarks({ bundle, plan, fixed, skipped }) {
   const cut = []
-  for (const finding of plan.underlines) {
+  for (const finding of plan.marks) {
     const read = file => readJson(path.join(bundle, file))
-    const refused = !existsSync(path.join(bundle, CONFIRMATION_FILE)) ? '这份卷没有封存 OCR 确认稿，画线不在这里，交人工' : boundToSource(bundle, { groupsKept: true })
-    const planned = refused ? { reason: refused } : planStrayUnderline({ materialization: read(MATERIALIZATION_FILE), confirmation: read(CONFIRMATION_FILE) }, finding)
+    const refused = !existsSync(path.join(bundle, CONFIRMATION_FILE)) ? '这份卷没有封存 OCR 确认稿，画线和加粗不在这里，交人工' : boundToSource(bundle, { groupsKept: true })
+    const planned = refused ? { reason: refused } : (finding.ruleId === STRAY_UNDERLINE_RULE ? planStrayUnderline : planSourceMark)({ materialization: read(MATERIALIZATION_FILE), confirmation: read(CONFIRMATION_FILE) }, finding)
     const reason = planned.reason ?? judgedPartChanged(bundle, planned.confirmation)
     if (reason) { skipped.push({ key: finding.key, reason }); continue }
     writeSource(bundle, { materialization: read(MATERIALIZATION_FILE), confirmation: planned.confirmation, review: read(REVIEW_FILE) })
@@ -1685,7 +1686,7 @@ export async function repairFromWalk({ paperId, findingsFile, round, work, dryRu
   const plan = classifyFindings(report)
   const result = { paperId, fromRevisionId: report.revisionId, revisionId: null, softPublished: false,
     fixed: [], skipped: plan.skipped, owner: plan.owner }
-  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length && !plan.spelling.length && !plan.promptGivens.length && !plan.lines.length && !plan.tails.length && !plan.spliced.length && !plan.strays.length && !plan.essays.length && !plan.images.length && !plan.pictures.length && !plan.figures.length && !plan.underlines.length && !plan.labels.length && !plan.notes.length && !plan.lostReadings.length && !plan.newClips.length && !plan.headings.length && !plan.textTables.length) {
+  if (!plan.text.length && !plan.options.length && !plan.answers.length && !plan.structure.length && !plan.listening.length && !plan.spelling.length && !plan.promptGivens.length && !plan.lines.length && !plan.tails.length && !plan.spliced.length && !plan.strays.length && !plan.essays.length && !plan.images.length && !plan.pictures.length && !plan.figures.length && !plan.marks.length && !plan.labels.length && !plan.notes.length && !plan.lostReadings.length && !plan.newClips.length && !plan.headings.length && !plan.textTables.length) {
     if (!existsSync(requestFile)) writeFileSync(requestFile, jsonText(identity))
     writeUploadReceipt(resultFile, result)
     return result

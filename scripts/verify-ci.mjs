@@ -89,6 +89,7 @@ const storageScripts = [
   'scripts/import-pipeline/lib-heading-role.test.mjs',
   'scripts/import-pipeline/lib-figure-block.test.mjs',
   'scripts/import-pipeline/lib-stray-underline.test.mjs',
+  'scripts/import-pipeline/lib-source-marks.test.mjs',
   'scripts/import-pipeline/lib-figure-text-check.test.mjs',
   'scripts/import-pipeline/lib-line-restore.test.mjs',
   'scripts/import-pipeline/lib-unmarked-headings.test.mjs',
