@@ -53,6 +53,20 @@ if [[ "$(cat scripts/similar/node_modules/.eqb-lock-sha256 2>/dev/null)" != "$si
   npm ci --prefix scripts/similar --no-audit --no-fund
   echo "$similar_lock" > scripts/similar/node_modules/.eqb-lock-sha256
 fi
+# Second reading of the answer pages (BUB-784), its own Python so nothing else moves. Optional: without it
+# `prep --dual-answers` says so and the proofreaders read every answer page.
+second_home="$HOME/.local/share/eqbank-second-reading"
+second_lock="$(sha256sum scripts/import-pipeline/second-reading-requirements.txt | cut -d' ' -f1)"
+if [[ "$(cat "$second_home/.eqb-lock-sha256" 2>/dev/null)" != "$second_lock" ]]; then
+  if python3 -m venv --clear "$second_home" \
+    && "$second_home/bin/pip" install --disable-pip-version-check --quiet --no-deps -r scripts/import-pipeline/second-reading-requirements.txt \
+    && "$second_home/bin/python" -c 'import cv2; from rapidocr import RapidOCR; RapidOCR()' >/dev/null 2>&1; then
+    echo "$second_lock" > "$second_home/.eqb-lock-sha256"
+  else
+    rm -rf "$second_home"
+    echo "[cloud-import-setup] second reading not installed; answer pages stay with the proofreaders"
+  fi
+fi
 # Connected-speech marks (连读标注): CPU torch + three pinned phoneme models (~4.6 GB). Optional:
 # finish only warns without it and the paper is backfilled later, so a failure must not stop setup.
 bash scripts/connected-speech/setup.sh \
