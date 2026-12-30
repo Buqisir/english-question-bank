@@ -1237,7 +1237,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     return plan
   }
 
-  // Changes with every committed write: writeSeq counts this connection's, data_version moves with any other's (the
+  // Changes with every committed write of rows: writeSeq counts this connection's, data_version moves with any other's (the
   // command-line tools open their own).
   const writeMark = () => `${writeSeq}:${q('PRAGMA data_version').get().data_version}`
 

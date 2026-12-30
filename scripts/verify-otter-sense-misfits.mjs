@@ -113,18 +113,22 @@ try {
   // The same revoke landing while the paper is being rebuilt with nothing to change (BUB-788): the write must not go by
   // the plan made before it, which would stamp the paper as current and lose the revoke for good.
   {
-    const markAgain = await call(owner, body({ dryRun: true }))
-    await call(owner, body({ expect: { rows: markAgain.payload.rows, digest: markAgain.payload.digest } }))
-    assert.equal(phraseRows().length, all.length - 1)
-    const { blocks, rows, strays } = buildPaperIndex(paper, { match })
-    const steps = index.replacePaperSteps(paperIndexMeta(paper, 'test-1'), blocks, rows, strays)
-    steps.next()
-    assert(!index.writeOpen(), 'the plan is still being made')
-    const anchor = { ...row }
-    assert.deepEqual(index.writeSenseMisfits([anchor], { action: 'revoke', actor: 'test', reason: 'during a rebuild' }).rematch, [paper.paperId])
-    while (!steps.next().done);
-    assert.equal(phraseRows().length, all.length, 'a revoke during the rebuild brings the row back')
-    auditClean('after a revoke during a rebuild')
+    // From this connection, and from another one (the command-line tools open their own).
+    for (const from of ['this connection', 'another connection']) {
+      const markAgain = await call(owner, body({ dryRun: true }))
+      await call(owner, body({ expect: { rows: markAgain.payload.rows, digest: markAgain.payload.digest } }))
+      assert.equal(phraseRows().length, all.length - 1)
+      const { blocks, rows, strays } = buildPaperIndex(paper, { match })
+      const steps = index.replacePaperSteps(paperIndexMeta(paper, 'test-1'), blocks, rows, strays)
+      steps.next()
+      assert(!index.writeOpen(), 'the plan is still being made')
+      const writer = from === 'this connection' ? index : openOtterIndex({ filePath: path.join(directory, 'otter.sqlite'), now: () => Date.UTC(2026, 11, 13) })
+      assert.deepEqual(writer.writeSenseMisfits([{ ...row }], { action: 'revoke', actor: 'test', reason: 'during a rebuild' }).rematch, [paper.paperId])
+      if (writer !== index) writer.close()
+      while (!steps.next().done);
+      assert.equal(phraseRows().length, all.length, `a revoke from ${from} during the rebuild brings the row back`)
+      auditClean(`after a revoke from ${from} during a rebuild`)
+    }
     // Nothing to change: no row is written, but the version, the counts and the generation are.
     index.db.exec('UPDATE paper_index SET pending_count = 99')
     const before = index.generation
