@@ -4,7 +4,7 @@
 // 2. rebind the candidate-bound sidecars to the new digests.
 // The lectures follow those edits through lib-lecture-quotes.mjs.
 // Anything these functions cannot do exactly is returned as skipped, never guessed.
-import { isSourceMarkCorrection, isSpellingTokenCorrection, isStrayBracketRemoval, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5, isOwnerEdit } from '../../server/paper-import/spellingReview.mjs'
+import { isLoneBracketRemoval, isSourceMarkCorrection, isSpellingTokenCorrection, isStrayBracketRemoval, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5, isOwnerEdit } from '../../server/paper-import/spellingReview.mjs'
 import { BRACKET_WITHOUT_SPACE, SPACED_CLOCK_TIME, addressSpans, insideAddress } from '../../shared/paper-qa/goldenText.mjs'
 import { proposeGoldenTypography } from '../../shared/paper-qa/goldenTypography.mjs'
 import { markEditClearOfEmphasis } from './spelling-source-emphasis.mjs'
@@ -301,7 +301,8 @@ export function reviewedTextEdits(review, finding) {
   for (const { before, after } of edits) {
     const offset = typeof before === 'string' && before ? indexOfWhole(context, before, cursor) : -1
     if (offset < 0 || typeof after !== 'string') return { reason: `改动「${before}」不在原文片段里` }
-    const category = isSourceMarkCorrection(before, after) || isStrayBracketRemoval(target, { start: at + offset, before, after }) ? 'source_mark'
+    const placed = { start: at + offset, before, after }
+    const category = isSourceMarkCorrection(before, after) || isStrayBracketRemoval(target, placed) || isLoneBracketRemoval(target, placed) ? 'source_mark'
       // Past a slip of two letters it is another word (原卷 overweight → outweigh): only the Owner allows that.
       // A changed word in a model essay always seals its approval.
       : !/ModelAnswer/u.test(target.jsonPointer) && isSpellingTokenCorrection(before, after) && before.toLowerCase() !== after.toLowerCase()
