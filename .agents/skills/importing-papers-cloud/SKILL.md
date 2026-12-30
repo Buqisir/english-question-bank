@@ -16,6 +16,8 @@ description: "Cloud import (导题) of one NCK1 paper from the Drive inbox to a 
 
 ## 0. 环境与边界
 
+- 主线程也用 `medium`（Owner 2026-12-29）。`echo $CLAUDE_EFFORT` 不是 `medium` 就先换（`set_effort_level`，依据是 Owner 当天的「主的也要medium」），不换 `prep` 会停。
+- 一份卷开一个新会话，不在一个会话里连着导几份：前一份的内容会一直带着，每一步都重新读一遍。
 - 新线程先确认依赖：`command -v tesseract magick && test -x ~/.local/share/eqbank-listening-asr/bin/python`。
   缺就运行 `bash .agents/cloud-import-setup.sh`（幂等，首装约 1 分钟，模型约 2 GB 进 `~/.cache/huggingface`）。
 - `server/`、`app/` 依赖由会话启动钩子比对锁文件，过期自动重装并重启本机 Review

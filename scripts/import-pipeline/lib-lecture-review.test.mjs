@@ -4,6 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { advanceLectureReview, decisionsFile, lectureReviewerCount, reviewerFile } from './lib-lecture-review.mjs'
+import { lectureReviewSheet } from './lib-lecture-review-sheet.mjs'
 
 const write = (file, value) => writeFileSync(file, JSON.stringify(value))
 
@@ -74,4 +75,22 @@ test('a reviewer file that skips a group is refused', t => {
   next()
   write(reviewerFile(directory, 1, 1), { groups: ['cloze'], findings: [] })
   assert.throws(next, /没有覆盖 grammar/u)
+})
+
+test('the sheet a reviewer reads keeps every word of the source and the lecture, and nothing only the writer needs', () => {
+  const paperId = 'paper-mock-x-2026-01'
+  const request = { group: 'cloze', baseRevisionId: 'rev-1', draftPath: '/d.json', outputContract: '写稿说明',
+    sourceGroup: { material: { text: 'He started at 5.', start: 'dawn' } }, authoritativeAnswers: { [`question:${paperId}:41`]: 'A' },
+    pictureFiles: [`papers/${paperId}/a.png`] }
+  const lecture = { schemaVersion: 'v1', blanks: { [`blank:${paperId}:41`]: { explanation: '上文说他早上出发。', distractors: [],
+    evidence: [{ textId: 't', start: 0, end: 2, quote: 'He', paragraphId: `block:${paperId}:p1` }] } } }
+  const before = structuredClone({ request, lecture })
+  assert.deepEqual(lectureReviewSheet({ request, lecture, paperId }), {
+    group: 'cloze', baseRevisionId: 'rev-1',
+    // A lone `start` is wording, not a position.
+    sourceGroup: { material: { text: 'He started at 5.', start: 'dawn' } }, authoritativeAnswers: { 'question::41': 'A' },
+    pictureFiles: [`papers/${paperId}/a.png`],
+    lecture: { blanks: { 'blank::41': { explanation: '上文说他早上出发。', distractors: [], evidence: [{ quote: 'He', paragraphId: 'block::p1' }] } } },
+  })
+  assert.deepEqual({ request, lecture }, before, 'the draft itself is not touched')
 })

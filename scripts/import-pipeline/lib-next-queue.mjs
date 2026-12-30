@@ -36,6 +36,14 @@ export const WORKER_TIERS = Object.freeze({
 // move with them. The import roles in .claude/agents carry the same value for a redo sent by hand.
 export const WORKER_EFFORT = 'medium'
 
+// The main thread too (Owner 2026-12-29). Claude Code tells its commands the level in CLAUDE_EFFORT;
+// a shell without it is a person or another runner, and is left alone.
+export function mainEffortProblem(env = process.env) {
+  const level = env.CLAUDE_EFFORT
+  return !level || level === WORKER_EFFORT ? null
+    : `主线程现在是 ${level}。Owner 2026-12-29 定：导题的主线程也用 ${WORKER_EFFORT}。先把本会话换成 ${WORKER_EFFORT}，再重跑 prep`
+}
+
 // Round-1 tier for one worker: any answer page in its share keeps it medium.
 export function proofreadTier(pages) {
   return pages.some(page => /^official-answers-/u.test(page)) ? WORKER_TIERS['ocr-proofread-answers'] : WORKER_TIERS['ocr-proofread']

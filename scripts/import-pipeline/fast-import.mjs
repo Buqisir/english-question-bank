@@ -83,7 +83,8 @@ import { LISTENING_REC_LABELS_V2_FILE, buildRecLabelsV2 } from '../../shared/lis
 import { alignReviewedListeningSentences, listeningSentenceTargets } from './listening-sentence-align.mjs'
 import { assertListeningSentenceTranslations, mergeReviewedListeningAnalysis } from './lib-listening-analysis.mjs'
 import { isLocalReviewOrigin, withReviewPaperLock } from './review-target.mjs'
-import { WORKER_TIERS, askedWorkerRoles, createNextFeed, proofreadTier, enqueue, logFromMessage, resolveWorkerRoles, round2Item, setNext, writeNextFile } from './lib-next-queue.mjs'
+import { writeLectureReviewSheet } from './lib-lecture-review-sheet.mjs'
+import { WORKER_TIERS, askedWorkerRoles, createNextFeed, proofreadTier, enqueue, logFromMessage, mainEffortProblem, resolveWorkerRoles, round2Item, setNext, writeNextFile } from './lib-next-queue.mjs'
 import { repeatedPageTops } from '../../shared/paper-qa/dataText.mjs'
 import { strayUnderlines } from './lib-stray-underline.mjs'
 import { PAPER_QA_DECISIONS, PAPER_QA_REPORT, readPaperQaDecisions, runPaperQa, summarizePaperQa, writePaperQaReport, withDataQa, withListeningChecks, writingGivensStop } from './lib-paper-qa.mjs'
@@ -452,6 +453,8 @@ function proofreadPlan(ctx, workers) {
 }
 
 async function prep(ctx, args) {
+  const effort = mainEffortProblem()
+  if (effort) fail(effort)
   const separator = args.indexOf('--')
   const initArgs = separator === -1 ? [] : args.slice(separator + 1)
   const own = separator === -1 ? args : args.slice(0, separator)
@@ -3053,7 +3056,8 @@ async function lecture(ctx) {
   const review = advanceLectureReview({ directory: reviewDir, reviewers: lectureReviewerCount(ctx.paperId), drafts })
   if (review.action === 'review') {
     say(`讲评已合稿，派 ${review.reviewers.length} 位只读复核（互不看结果）。复核文件写好后运行：${resume}`)
-    const selected = groups.filter(({ key }) => review.groups.includes(key)).map(({ key, request, draft, missed }) => ({ key, request: rel(request), draft: rel(draft), missed: missed.length ? missedText(missed) : null }))
+    const selected = groups.filter(({ key }) => review.groups.includes(key)).map(({ key, request, draft, missed }) => ({ key,
+      sheet: rel(writeLectureReviewSheet({ directory: reviewDir, round: review.round, key, request, draft, paperId: ctx.paperId })), missed: missed.length ? missedText(missed) : null }))
     for (const reviewer of review.reviewers) {
       const output = rel(reviewerFile(reviewDir, review.round, reviewer))
       enqueue(nextFeed, { kind: 'lecture-review', label: `讲评复核 ${review.round}-${reviewer}`, tier: 'strong', outputs: [output],

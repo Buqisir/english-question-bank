@@ -5,6 +5,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
+import { writeLectureReviewSheet } from './lib-lecture-review-sheet.mjs'
 import { FINDING_DECISION_FORMAT, advanceLectureReview, findingLines, lectureReviewPrompt, readLectureReview, reviewerFile } from './lib-lecture-review.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
@@ -43,12 +44,13 @@ export function advanceListeningLectureReview(ctx) {
 // Queue items for the reviewers still owed; empty when the review is past reading.
 export function listeningLectureReviewers(ctx, review) {
   if (review?.action !== 'review') return []
+  // recLabels sit in the same file and are not the reviewer's.
+  const sheet = relative(writeLectureReviewSheet({ directory: reviewDirectory(ctx), round: review.round, key: LISTENING_LECTURE_GROUP, paperId: ctx.paperId,
+    request: path.join(ctx.fast, 'listening-analysis-request.json'), draft: draftFile(ctx), pick: document => document.analysis }))
   return review.reviewers.map(reviewer => {
     const output = relative(reviewerFile(reviewDirectory(ctx), review.round, reviewer))
     return { kind: 'lecture-review', label: `听力讲解复核 ${review.round}-${reviewer}`, tier: 'strong', outputs: [output],
-      prompt: lectureReviewPrompt({ output, groups: [{ key: LISTENING_LECTURE_GROUP,
-        request: relative(path.join(ctx.fast, 'listening-analysis-request.json')),
-        draft: `${relative(draftFile(ctx))}（只看 analysis，recLabels 不用看）` }] }) }
+      prompt: lectureReviewPrompt({ output, groups: [{ key: LISTENING_LECTURE_GROUP, sheet }] }) }
   })
 }
 

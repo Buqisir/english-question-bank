@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
@@ -17,6 +17,7 @@ function workspace(t) {
   const ctx = { paperId, fast, paperDir: path.join(fast, 'paper'), state: { steps: {}, data: {} } }
   const draft = path.join(fast, 'listening-analysis-authored.json')
   const review = path.join(fast, 'listening-lecture-review')
+  write(path.join(fast, 'listening-analysis-request.json'), { sourceGroup: { groupKey: 'listening-unit' }, authoritativeAnswers: { 'q-1': 'A' }, outputContract: '写稿说明' })
   return {
     ctx, review,
     save: (text, recLabels = {}) => write(draft, { requestDigest: 'r', analysis: { text }, recLabels }),
@@ -38,7 +39,9 @@ test('the preview waits for every reader, for a decision and for the corrected d
   const waiting = paper.stop()
   assert.deepEqual(waiting.details.stops.map(({ worker }) => [worker.kind, worker.tier, worker.outputs[0].split('/').at(-1)]),
     [['lecture-review', 'strong', 'round-1-reviewer-1.json'], ['lecture-review', 'strong', 'round-1-reviewer-2.json']], 'every paper has two readers')
-  assert.match(waiting.details.stops[0].worker.prompt, /listening-analysis-request\.json.*listening-analysis-authored\.json/u)
+  assert.match(waiting.details.stops[0].worker.prompt, /round-1-listening-unit\.sheet\.json/u)
+  assert.deepEqual(JSON.parse(readFileSync(path.join(paper.review, 'round-1-listening-unit.sheet.json'), 'utf8')),
+    { sourceGroup: { groupKey: 'listening-unit' }, authoritativeAnswers: { 'q-1': 'A' }, lecture: { text: '日记本' } }, 'neither the writing instructions nor recLabels')
   paper.read(1, [{ group: 'listening-unit', question: '8', problem: 'diary 是日程本' }])
   assert.equal(paper.stop().details.stops.length, 1, 'the second reading is still missing')
   paper.read(2, [])

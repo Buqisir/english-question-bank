@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
-import { NEXT_SCHEMA, WORKER_EFFORT, WORKER_TIERS, askedWorkerRoles, createNextFeed, proofreadTier, enqueue, logFromMessage, resolveWorkerRoles, round2Item, setNext, withAgent, writeNextFile } from './lib-next-queue.mjs'
+import { NEXT_SCHEMA, WORKER_EFFORT, WORKER_TIERS, askedWorkerRoles, createNextFeed, proofreadTier, enqueue, logFromMessage, mainEffortProblem, resolveWorkerRoles, round2Item, setNext, withAgent, writeNextFile } from './lib-next-queue.mjs'
 
 test('next.json carries the queue and the one next command', () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'eqb-next-'))
@@ -83,6 +83,12 @@ test('everything handed to a subagent says its effort, whichever roles the paper
   assert.throws(() => enqueue(createNextFeed(), { kind: 'translate' }), /不认识 translate/u)
 })
 
+test('the main thread imports at the same effort; a shell that does not say is let through', () => {
+  assert.equal(mainEffortProblem({ CLAUDE_EFFORT: 'medium' }), null)
+  assert.equal(mainEffortProblem({}), null)
+  assert.match(mainEffortProblem({ CLAUDE_EFFORT: 'high' }), /现在是 high.*medium/u)
+})
+
 test('--general-workers takes a whole paper or one kind of work back to general subagents', () => {
   assert.equal(askedWorkerRoles(['--audio', 'a.mp3']), null)
   assert.equal(askedWorkerRoles(['--general-workers']), 'general')
@@ -125,12 +131,14 @@ test('prep records the roles and next.json repeats them', (t) => {
   const work = path.resolve(import.meta.dirname, '../../imports/ocr-proofread', paperId)
   t.after(() => rmSync(work, { recursive: true, force: true }))
   // Without init arguments prep stops at init, before it touches a source, a service or the paper directory.
+  const run = (effort, ...args) => spawnSync(process.execPath, [path.join(import.meta.dirname, 'fast-import.mjs'), 'prep', paperId, ...args], { encoding: 'utf8', env: { ...process.env, CLAUDE_EFFORT: effort } })
   const prep = (...args) => {
-    const result = spawnSync(process.execPath, [path.join(import.meta.dirname, 'fast-import.mjs'), 'prep', paperId, ...args], { encoding: 'utf8' })
+    const result = run('medium', ...args)
     assert.match(result.stderr, /universal-nck1 init 参数/u)
     const read = (name) => JSON.parse(readFileSync(path.join(work, 'fast', name), 'utf8'))
     return [read('state.json').data.workerRoles, read('next.json').workerRoles]
   }
+  assert.match(run('high').stderr, /主线程现在是 high/u)
   assert.deepEqual(prep(), ['light', 'light'])
   assert.deepEqual(prep('--general-workers', '讲评'), ['light-except-lecture', 'light-except-lecture'])
   assert.deepEqual(prep('--general-workers'), ['general', 'general'])
