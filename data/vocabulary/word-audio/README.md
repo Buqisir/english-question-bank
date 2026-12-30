@@ -1,0 +1,34 @@
+# 单词和短语录音（BUB-785）
+
+- `recordings.csv`：登记，一条录音一行，只追加。`review` 是 `held` 的不挂，原因在 `note`。
+- `accepted-ipa.json`：录音用的音标和词典写法不同、但逐条认过是同一个念法的。
+- 音频不在这里：服务器 `/opt/eqb/shared/data/word-audio/<SHA-256 前 32 位>.mp3`，只加不改不删。
+- 网站读的是 `server/paper-dictionary/word-audio.json`，由脚本生成，不手改。
+
+发音对不对由录音方（Gemini）检查，这边只核文件、音标和读音编号，不再用机器听（Owner 2026-12-29 定）。
+
+## 加一批新录音
+
+1. 取录音：只把录音分支的清单和 `audio/` 取到临时目录，不把那个分支合进来。先看清单条数、`qa_status` 和提交号。
+2. 登记。它会逐个核 SHA-256，对不上读音的列出来、不挂：
+
+   ```sh
+   node scripts/word-audio/add-batch.mjs --batch otter-3 --manifest <manifest.csv> --items <items.csv> --audio <mp3 目录> --out <临时目录>
+   ```
+
+   交回的是复听结果（同形异读那 27 条）时加 `--release`，念对的会解除不挂。
+3. 重算挂接表和背词词书，看清 `--list` 里每一条没挂上的原因。只是写法不同的登记进 `accepted-ipa.json`，念法真不同的留着不挂：
+
+   ```sh
+   node scripts/word-audio/build-word-audio.mjs --list
+   node scripts/word-books/build-runtime-books.mjs
+   ```
+
+4. 跑 `node --test server/paper-dictionary/wordAudio.test.mjs`、`scripts/verify-paper-dictionary.mjs`、`scripts/verify-paper-vocabulary.mjs`、`scripts/verify-teaching-example-senses.mjs`。
+5. 提交并推到自己的分支，记下完整提交号。
+6. **先传音频，再部署。** 反过来的话，新录音放不出来，旧录音也已经被换掉。时段先问协调。在服务器上用 root 跑 `scripts/word-audio/pull-to-server.sh`，`CODE` 写第 5 步的提交，`SOURCES` 只写这一批的 `<完整提交号>:<音频目录>`。输出里「缺」和「坏」都要是 0。
+7. 部署后点几个词核对：单词、有两种读音的词、短语，电脑和手机各一遍。
+
+词典改了音标、读音编号或短语写法，测试会报挂接表过期：重跑第 3 步，不再对得上的录音会自动摘下来。
+
+回滚：退回代码就行，音频留着不影响。
