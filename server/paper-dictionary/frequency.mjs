@@ -124,7 +124,7 @@ export async function buildFrequencyIndex({ shardRows, entryOfSense = () => null
     const seen = new Set()
     for (const row of rows) {
       if (row.paperId !== paperId || !row.entryId || !row.groupId) continue
-      const entryId = FORM_OF_SENSES.get(row.senseId) ?? entryOfSense(row.senseId) ?? row.entryId
+      const entryId = FORM_OF_SENSES.get(row.senseId) ?? entryOfSense(row.senseId, row.surface) ?? row.entryId
       // 题干里的词（What does paragraph 2 mainly…、Which is the best title…）是出题套话，不算这个词考过；
       // 正文、听力原文和选项照算（完形、七选五的考点在选项里）。
       if (row.questionId && !row.questionId.includes('#option') && !row.questionId.startsWith('option-bank:') && !row.paragraphId) continue
@@ -242,7 +242,7 @@ export function createOtterFrequency({ otter, readShards, levels = new Map(), le
     building ??= buildFrequencyIndex({
       shardRows: readShards ?? (() => readOccurrenceShards(otter.dir)),
       // 撤下的义项（found 里 find 的义项，BUB-561）算到去处的词条上，和生产改挂后的口径一致。
-      entryOfSense: senseId => entryRedirects().sense(senseId).entryId,
+      entryOfSense: (senseId, surface) => entryRedirects().sense(senseId, surface).entryId,
     })
       .then(built => { index = built; return built })
       .catch(error => {

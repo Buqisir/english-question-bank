@@ -37,8 +37,10 @@ const created = []
 const usesForm = ({ text, target }, forms) => target ? Boolean(locateTarget(text, target, { headword: forms[0], variants: forms }))
   : text.toLowerCase().split(/[^\p{L}]+/u).some(word => forms.includes(word))
 /** 编号照 dict-update 的写法（#s-new-<摘要>），登记进 editorial-senses.json。 */
-function freshSense(from, old, { counts, why: _why, ...spec }, forms) {
-  const senseId = `${from.entryId}#s-new-${createHash('sha256').update(JSON.stringify(spec)).digest('hex').slice(0, 16)}`
+const freshId = (entryId, { counts: _counts, why: _why, ...spec }) => `${entryId}#s-new-${createHash('sha256').update(JSON.stringify(spec)).digest('hex').slice(0, 16)}`
+function freshSense(from, old, added, forms) {
+  const { counts, why: _why, ...spec } = added
+  const senseId = freshId(from.entryId, added)
   if (from.senses.some(sense => sense.senseId === senseId)) throw new Error(`${senseId} 已经有了`)
   fresh.set(senseId, { spec: { entryId: from.entryId, senseId, ...spec }, old: old.senseId })
   const examples = old.examples.filter(example => !usesForm(example, forms))
@@ -187,6 +189,13 @@ if (moved.size) {
   })
   rewrite(data('phrase-word-senses.json'), () => phraseText)
 }
+// 读旧编号的地方按写法认（entryRedirects.mjs）：每次照表整份重写。
+const inflected = {
+  version: 1, note: '由 split-form-entries.mjs 生成，不手改。written：从原形分出来的词条有哪些写法；own：原形自己也有那个意思的旧义项，另立在原形的哪一条。旧判义写的是原形（lead role）时不跟去变形的词条（leading）。',
+  written: Object.fromEntries(Object.entries(splits.words).map(([word, row]) => [row.entryId ?? `w:${word}`, [word, ...row.variants ?? [], ...row.plural ? [row.plural] : []].map(form => form.toLowerCase())])),
+  own: Object.fromEntries(Object.values(splits.words).flatMap(row => row.senses.filter(item => item.fresh).map(item => [item.from[0], freshId(row.base, item.fresh)]))),
+}
+writeFileSync(data('inflected-senses.json'), `${JSON.stringify(inflected, null, 1).replace(/\[\s+([^\]]*?)\s+\]/gu, (_, list) => `[${list.replace(/\s*\n\s*/gu, ' ')}]`)}\n`)
 withdrawCovered(dataDir, created.flatMap(id => [entry(id).headword, ...entry(id).variants, ...entry(id).forms.map(({ form }) => form)]))
 const matchEntries = readMatchEntries(rootDir)
 rewrite(data('shared-forms.json'), text => {

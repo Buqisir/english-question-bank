@@ -232,6 +232,20 @@ check('没有词条的词后来有了词条（改挂、单处挪到别的词）�
   assert.deepEqual(rows('move').map(row => [row.id, row.sense_id, ...progress(row)]), [[moved.id, 'w:vlog#s2', ...progress(moved)]])
 })
 
+check('义项搬去变形的词条（lead#s4 → leading）：写成原形的那张卡留在原形，进度不动，不和变形的卡并', () => {
+  const own = 'w:lead#s-new-5cfe284daadb4454'
+  add('base', 'lead', 'She has the lead role.', { sense: 'w:lead#s4' })
+  const before = learn('base')
+  // 上线前存的卡：编号还是旧的。
+  db.prepare("UPDATE word_review_cards SET source_id = replace(source_id, ?, 'w:lead#s4'), anchor_json = replace(anchor_json, ?, 'w:lead#s4') WHERE user_id = 'base'").run(own, own)
+  assert.match(db.prepare("SELECT anchor_json FROM word_review_cards WHERE user_id = 'base'").get().anchor_json, /w:lead#s4/u)
+  add('base', 'leading', 'A leading expert spoke.', { sense: 'w:leading#s1' })
+  const after = rows('base')
+  assert.equal(after.length, 2)
+  assert.deepEqual([after[0].id, ...progress(after[0])], [before.id, ...progress(before)])
+  assert.deepEqual(after.map(row => JSON.parse(row.anchor_json).sense), [`sense:${own}`, 'sense:w:leading#s1'])
+})
+
 check('旧原句被并进另一处（两处还挂在不同的词上）：进度跟过去', () => {
   const old = add('fold', 'steady', 'A steady hand.', { entry: null, wordKey: 'lemma:steady', block: 'old' })
   const before = learn('fold')

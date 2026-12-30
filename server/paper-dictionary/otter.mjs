@@ -628,19 +628,10 @@ function* finishOtterDictionarySteps({ dir, entriesDir, files, headwords, aliase
   /**
    * 一条判义（词条 + 义项 id）现在该显示的 { entry, sense, moved }。义项搬到别的词条（found 里「找到」→ w:find）时
    * entry 是去处词条；没有去处，或这个义项已经不在词条里时 sense 为 null，entry 仍是原词条。
-   * surface：卷面上的写法。义项搬到了变形的词条（lead 的「主要的」→ leading，BUB-789），卷面写的却是原形（lead role）时，
-   * 不能给 leading：照没判过处理，等 sense-moves 把这一行退回重判。
+   * surface：卷面上的写法，写的是原形（lead role）时不跟去变形的词条（leading），见 entryRedirects.mjs。
    */
   function judgedSense(entryId, senseId, surface = null) {
-    const kept = redirectTables.sense(senseId)
-    if (surface !== null && kept.moved && kept.senseId) {
-      const target = searchById.get(kept.entryId)
-      const spelled = nounPossessiveBase(surface) ?? surface
-      if (entryById(kept.entryId)?.derivedFrom === entryId && target
-        && ![target.headword, ...target.variants, ...target.forms.map(({ form }) => form)].some(form => normalize(form).toLowerCase() === normalize(spelled).toLowerCase())) {
-        return { entry: entryById(entryId), sense: null, moved: true }
-      }
-    }
+    const kept = redirectTables.sense(senseId, surface)
     const entry = entryById(kept.moved && kept.senseId ? kept.entryId : entryId)
     return { entry, sense: entry?.senses.find(item => item.senseId === kept.senseId) ?? null, moved: kept.moved }
   }

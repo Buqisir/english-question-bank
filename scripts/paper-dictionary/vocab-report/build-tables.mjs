@@ -2,7 +2,7 @@
 // 词汇报告（BUB-634）三张判断表：由判定原料出 otter-data/vocab-report/{words,passages,senses}.json。
 // 用法：node scripts/paper-dictionary/vocab-report/build-tables.mjs <判定原料.json> [下一批.json ...]（按批次顺序；同一个词、同一篇以先判的为准，冲突就报错）
 // 原料里有考题正文和课本释义，只放项目文件夹，不进 git。写出来的表只有词形、归类、基础词、每篇专名、猜词题考的词、
-// 义项编号和正文指纹；scripts/verify-vocab-report.mjs 守着。
+// 义项编号和正文指纹；split-form-entries.mjs 另给原形新立的 8 条义抄了判断（BUB-789），整表重建后要补回来；scripts/verify-vocab-report.mjs 守着。
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { splitSentences } from '../../../shared/paper-selection/segmentation.mjs'

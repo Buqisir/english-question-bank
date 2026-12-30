@@ -713,10 +713,13 @@ check('a contraction is not cut to its pronoun, nor at the end of several words'
   const [word] = db.prepare('SELECT id FROM vocabulary_notebook_words').all()
   const [place] = db.prepare('SELECT id FROM vocabulary_notebook_occurrences').all()
   // 每条一个学生，互不影响。
-  pairs.forEach(([from], i) => {
+  // 搬到变形词条的（heat → heated），那一处写的就是变形。
+  const { written } = JSON.parse(readFileSync(path.join(rootDir, 'server/paper-dictionary/otter-data/inflected-senses.json'), 'utf8'))
+  pairs.forEach(([from, to], i) => {
     const entryId = from.split('#')[0]
     copy('vocabulary_notebook_words', { id: `word-${i}`, user_id: `move-${i}`, word_key: entryId, entry_id: entryId, headword: entryId.slice(2) })
-    copy('vocabulary_notebook_occurrences', { id: `place-${i}`, user_id: `move-${i}`, word_id: `word-${i}`, sense_id: from, sense_source: 'agent' })
+    copy('vocabulary_notebook_occurrences', { id: `place-${i}`, user_id: `move-${i}`, word_id: `word-${i}`, sense_id: from, sense_source: 'agent',
+      ...(written[to.split('#')[0]] ? { surface: written[to.split('#')[0]][0] } : {}) })
   })
   db.prepare('DELETE FROM vocabulary_notebook_occurrences WHERE id = ?').run(place.id)
   db.prepare('DELETE FROM vocabulary_notebook_words WHERE id = ?').run(word.id)
@@ -760,6 +763,27 @@ check('a contraction is not cut to its pronoun, nor at the end of several words'
   check('the saved places keep their ids, so review cards follow', JSON.stringify(after.prepare('SELECT id, surface FROM vocabulary_notebook_occurrences ORDER BY surface').all()) === JSON.stringify(before))
   after.close()
   check('reading the list again changes nothing', JSON.stringify(list()) === JSON.stringify(moved))
+}
+
+// BUB-789: lead's 主要的 went to leading, but a place that writes lead (lead role) stays with lead; lead has a sense of its own for it.
+{
+  const text = 'She has the lead role. A leading expert spoke.'
+  papers.set('paper-base-form', paperFixture({ paperId: 'paper-base-form', body: text }))
+  const baseRuntime = makeRuntime('base-form.sqlite')
+  for (const word of ['lead', 'leading']) {
+    const from = text.indexOf(word === 'lead' ? 'lead role' : word)
+    await baseRuntime.add('local', v1Body('reading-a/body', from, from + word.length, word, `mutation-base-${word}`, 'paper-base-form'))
+  }
+  const db = database('base-form.sqlite')()
+  const base = db.prepare("SELECT id FROM vocabulary_notebook_words WHERE word_key = 'w:lead'").get().id
+  db.prepare("UPDATE vocabulary_notebook_occurrences SET word_id = ?, sense_id = 'w:lead#s4'").run(base)
+  db.prepare('DELETE FROM vocabulary_notebook_words WHERE id <> ?').run(base)
+  db.close()
+  for (const time of ['first', 'second']) {
+    const items = Object.fromEntries(baseRuntime.listWords('local', {}, { viewer }).items.map(item => [item.wordKey, item]))
+    check(`a place that writes the base form does not follow its old sense to the inflected word (${time} read)`, Object.keys(items).sort().join() === 'w:lead,w:leading'
+      && items['w:leading'].gloss.senseId === 'w:leading#s1' && items['w:lead'].gloss.senseId.startsWith('w:lead#s-new-') && items['w:lead'].gloss.text.startsWith('主要的'), JSON.stringify(items))
+  }
 }
 
 // A word the otter dictionary lacks stays surface:/lemma: and is upgraded when the dictionary knows its form.

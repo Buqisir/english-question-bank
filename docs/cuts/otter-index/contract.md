@@ -227,6 +227,7 @@ index.frequencyBoard({ viewer, sort: 'recent5'|'gaokao'|'mock', kind: 'word'|'ph
 - 缩写的出现行（BUB-620，`abbreviations.mjs` 的 `occurrenceWord`）：1–2 位钟点数字（可带 :mm）后面的 am / AM / pm / PM 归 w:a.m. / w:p.m.；缩写表里标 `apart` 的（IT、WHO、SAT、ER、AIDS）大小写一字不差、旁边不是全大写的词时，哪个词条都不归，也不记成没收词，短语里的 it、who 也不拿它配。US、AD、STEM 不标：同形的词条里有「美国」「公元」「理工科」义项，靠判义分开。新加的缩写和已有词形同形时，标 `apart` 和补义项二选一（abbreviations.test.mjs 会查）。
 - 查词：全大写缩写和别的词的变形只差大小写时（LED / led），小写给那个词，LED 照原写法查。`sole` 里归原形、又另有词头的（saw、felt），词条页先列原形的义项（form-bases.json 的 `sole: true`）。
 - `otter-data/sense-moves.json`：旧义项的去处，值是新义项 id，`null` 表示没有对应义项。两张表：`moves` 是从同形词条里撤下的义项，写入线程不自动执行，走 §7.8 的接口（补录脚本 backfill 仍按它写 `legacy-moved`）；`rehome` 是词条合并用的，写入线程每次对账先看文件内容摘要（meta `sense_moves_digest`），变了才跑，只处理新加的键（处理过的记在 meta `sense_moves_rehomed`）：标注按同一位置换到新义项所在词条，来源、规则版本、判义时间照抄，旧行删掉；该位置新词条已有标注的只删旧行；`null` 的不动。然后才做同一轮的增量重建，所以词条合并后保留词条的新行直接是已判。12-21 以前是复制一份（source=`legacy-moved`、旧行还留着）：以前的库没有这份记录时，`REHOMED_BEFORE_RECORD`（senseMoves.mjs，当时的 28 个键）都算处理过，那些行不动，去处的判义后来被清掉的也不补回。每处写一行日志（actor `auto:rehome`，规则版本 `rehome-<摘要>`），可按 §7.8 撤回。文件读坏时告警（`ALERT sense-moves.json unreadable`）并跳过这一步，对账照常。
+- `otter-data/inflected-senses.json`（BUB-789，split-form-entries.mjs 生成）：从原形分出来的词条（leading）的写法。读旧义项编号的地方（`entryRedirects().sense(senseId, surface)`）要把卷面写法一起传：写的是原形（lead role）时不跟去变形的词条，给原形自己的那条（`own`），没有就给 null、标 `misfit`。
 - 读的一侧：用户库里存的旧义项 id 不改写，读时用 `otter.judgedSense(entryId, senseId)` 或 `entryRedirects().sense(senseId)`（`{ senseId, entryId, moved }`）解析到去处；去处为 `null` 时按词条显示、没有本文义，不拿第一个义项顶上。
 
 ### 7.3 超纲词

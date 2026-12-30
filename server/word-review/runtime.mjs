@@ -63,6 +63,9 @@ function firstIpa(pronunciations) {
   return null
 }
 
+/** 这一处写的是什么：原句带 surface，卡按例句里标的位置取；看不出来的是 null。 */
+const writtenAt = (row) => row.surface ?? (row.sentence_text && row.target_end > row.target_start ? row.sentence_text.slice(row.target_start, row.target_end) : null)
+
 /**
  * 同一个义项在生词本里可能有好几处出处（跨卷、跨版本都是不同条目），一次只出一张，其余留到下次。
  * 有獭獭义项编号时按 entryId+senseId 认；只有词条、还没判义的按词条认（背面都是第一义）；没有词条的按「词头键 + 中文义」认。
@@ -71,7 +74,7 @@ export function siblingKey(row) {
   // 并掉的旧词条（BUB-512）和搬走的义项（BUB-561，found#s4 → find#s1）：旧卡和去处词条的新卡按现在的义项认作同一个。
   // 卡上存的编号不改写，每张卡各自的进度不动；两张旧卡认作同一个时一次出一张，另一张留到下次。
   const redirects = entryRedirects()
-  const sense = row.sense_id ? redirects.sense(row.sense_id) : null
+  const sense = row.sense_id ? redirects.sense(row.sense_id, writtenAt(row)) : null
   if (row.entry_id && sense?.senseId) return `sense:${sense.moved ? sense.entryId : redirects.entry(row.entry_id)}#${sense.senseId}`
   if (row.entry_id && !row.sense_id) return `entry:${redirects.entry(row.entry_id)}`
   return `gloss:${row.lexical_key}|${(row.gloss_zh || '').trim()}`
@@ -101,8 +104,10 @@ function senseKey(word, senseId) {
 /** 判过义的原句归哪个词义；没判的返回 null。 */
 function judgedSenseKey(word, row, gloss) {
   if (!row.sense_id) return null
-  const { senseId } = entryRedirects().sense(row.sense_id)
+  const { senseId, misfit } = entryRedirects().sense(row.sense_id, writtenAt(row))
   if (senseId) return senseKey(word, senseId)
+  // 义项搬去了变形的词条，这一处写的是原形：旧编号会认到变形的卡上，当没判过。
+  if (misfit) return gloss.senseId && !gloss.pending ? senseKey(word, gloss.senseId) : null
   // 义项撤下、没有去处：这一处后来重新判过就用新判的，没有就还用旧编号，等判了再跟过去。
   return gloss.senseId && !gloss.pending ? senseKey(word, gloss.senseId) : `sense:${row.sense_id}`
 }

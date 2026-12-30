@@ -454,7 +454,7 @@ export function createVocabularyNotebookRuntime({
     const otter = otterDictionary()
     const entry = word?.entry_id && otter ? cardOf(otter, word.entry_id) : null
     if (entry?.senses?.length) {
-      const resolved = row?.sense_id ? redirects.sense(row.sense_id) : null
+      const resolved = row?.sense_id ? redirects.sense(row.sense_id, row.surface) : null
       const senseId = resolved?.senseId ?? null
       if (resolved?.moved && !senseId) {
         if (!unmovedSenses.has(row.sense_id)) {
@@ -489,7 +489,7 @@ export function createVocabularyNotebookRuntime({
   function pronunciationsOf(word, rows) {
     const otter = otterDictionary()
     const entry = word?.entry_id && otter ? cardOf(otter, word.entry_id) : null
-    const readings = entry ? readingsOf(entry, rows.map(row => row.sense_id ? redirects.sense(row.sense_id).senseId : null), rows.map(row => row.surface)) : []
+    const readings = entry ? readingsOf(entry, rows.map(row => row.sense_id ? redirects.sense(row.sense_id, row.surface).senseId : null), rows.map(row => row.surface)) : []
     return readings.length ? readings : JSON.parse(word?.pronunciation_json || '[]')
   }
 
@@ -891,13 +891,14 @@ export function createVocabularyNotebookRuntime({
   // A sense that left the base word for the entry of its own form (paint 画作 → painting, BUB-596): the saved places of
   // that sense move to the word of that form, their review cards and schedules follow. found 找到 → find stays found:
   // the learner saved that form, and find is not a form of it.
+  // A place that writes the base form itself (lead role, once judged 主要的) stays too: redirects.sense looks at the surface.
   function followMovedSenses(userId, words, occurrences) {
     const otter = otterDictionary()
     if (!otter) return false
     const byId = new Map(words.map(word => [word.id, word]))
     const moves = []
     for (const row of occurrences) {
-      const { senseId, entryId, moved } = redirects.sense(row.sense_id)
+      const { senseId, entryId, moved } = redirects.sense(row.sense_id, row.surface)
       const word = byId.get(row.word_id)
       if (!moved || !senseId || !word?.entry_id || word.entry_id === entryId) continue
       const own = otter.entryById(entryId)
@@ -976,7 +977,7 @@ export function createVocabularyNotebookRuntime({
       parts: parseParts(row),
       alignment,
       focus: focusFor(row, anchor, alignment),
-      sense: { senseId: (row.sense_id ? redirects.sense(row.sense_id).senseId : null) ?? gloss.senseId, pending: gloss.pending, source: row.sense_source },
+      sense: { senseId: (row.sense_id ? redirects.sense(row.sense_id, row.surface).senseId : null) ?? gloss.senseId, pending: gloss.pending, source: row.sense_source },
       glossZh: gloss.text,
       translationZh: translation,
       targetRanges,
@@ -1263,7 +1264,7 @@ export function createVocabularyNotebookRuntime({
         occurrenceId: item.row.id,
         wordId: word.id,
         entryId: word.entry_id,
-        senseId: item.row.sense_id ? redirects.sense(item.row.sense_id).senseId : null,
+        senseId: item.row.sense_id ? redirects.sense(item.row.sense_id, item.row.surface).senseId : null,
         headword: word.headword,
         surface: item.row.surface,
         gloss: { text: gloss.text, senseId: gloss.senseId, pending: gloss.pending },
