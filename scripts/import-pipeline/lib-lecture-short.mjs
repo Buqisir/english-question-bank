@@ -463,6 +463,10 @@ function readGroupFields(reader, family, short) {
   return {}
 }
 
+const MARKED = new Set(['locateFindZh', 'explanation', 'relationNote', 'note', 'bridgeZh'])
+const strings = (value, field = '') => typeof value === 'string' ? [{ field, text: value }]
+  : value && typeof value === 'object' ? Object.entries(value).flatMap(([key, item]) => strings(item, Array.isArray(value) ? field : key)) : []
+
 /** The full staged draft of one group from its short draft. Throws ShortLectureError naming every place that cannot be settled. */
 export function expandLecture(request, short) {
   const { group: key, sourceGroup: { material } } = request
@@ -510,12 +514,17 @@ export function expandLecture(request, short) {
         annotations: [...annotations, ...structures] }, ...fields } },
     [family === 'reading' || family === 'seven' ? 'questions' : 'blanks']: analyses,
   })
-  const printed = JSON.stringify(analysis)
-  const left = /\[\[@[a-z]*/u.exec(printed)
-  if (left) throw new ShortLectureError([family === 'reading' ? `没有这个段落：${left[0]}` : `这个题型的讲解不能写 ${left[0]}]]，用「上一段」或引原文`])
+  const said = strings(analysis)
+  // Only these reading fields are printed with 第几段 in place of the mark; anywhere else students would read the long id.
+  const marks = said.filter(({ field, text }) => /\[\[/u.test(text) && !(family === 'reading' && MARKED.has(field)))
+  if (marks.length) throw new ShortLectureError([`这里不能写 [[ ]]${family === 'reading' ? '，只有 find、why、note、bridgeZh 能写' : '，用「上一段」或引原文'}：${marks[0].text.slice(0, 40)}`])
+  const left = said.map(({ text }) => /\[\[@[a-z]*/u.exec(text)?.[0]).find(Boolean)
+  if (left) throw new ShortLectureError([`没有这个段落：${left}`])
   // An alias outside a mark would be read by students.
   const bare = /(?<![\w.@])@[a-z]{1,2}(?![\w.])/u
-  if (bare.test(printed) && !reader.sources.some(text => bare.test(text))) throw new ShortLectureError([`讲解里留了段落代号 ${bare.exec(printed)[0]}${family === 'reading' ? '，指段落要写成 [[@b]]' : ''}`])
+  const onPaper = [...reader.sources, ...group.questions.flatMap(({ stem, options }) => [stem, ...Object.values(options)])]
+  const alias = said.map(({ text }) => bare.exec(text)?.[0]).find(found => found && !onPaper.some(text => text.includes(found)))
+  if (alias) throw new ShortLectureError([`讲解里留了段落代号 ${alias}${family === 'reading' ? '，指段落要写成 [[@b]]' : ''}`])
   return analysis
 }
 
