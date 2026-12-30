@@ -3073,3 +3073,29 @@ OD7374,4,w:health-care-phrase,,,health care,health care,phrase,,,,6,15,new-phras
 OD7375,4,w:walking-stick-phrase,,,walking stick,walking stick,phrase,,,,0,3,new-phrase
 OD7376,4,w:north-east-phrase,,,north east,north east,phrase,,,,1,1,new-phrase
 OD7377,4,w:life-cycle-phrase,,,life cycle,life cycle,phrase,,,,1,2,new-phrase
+OD7378,4,w:a,w:a#p-main,,a,a,word,弱读,/ə/,/ə/,,,gap-reading
+OD7379,4,w:and,w:and#p-main,,and,and,word,弱读,/ənd/,/ənd/,,,gap-reading
+OD7380,4,w:as,w:as#p-main,,as,as,word,弱读,/əz/,/əz/,,,gap-reading
+OD7381,4,w:at,w:at#p-main,,at,at,word,弱读,/ət/,/ət/,,,gap-reading
+OD7382,4,w:be,w:be#p-weak,,be,be,word,弱读,/bi/,/bi/,,,gap-reading
+OD7383,4,w:but,w:but#p-main,,but,but,word,弱读,/bət/,/bət/,,,gap-reading
+OD7384,4,w:can,w:can#p-main,,can,can,word,情态动词弱读,/kən/,/kən/,,,gap-reading
+OD7385,4,w:could,w:could#p-main,,could,could,word,弱读,/kəd/,/kəd/,,,gap-reading
+OD7386,4,w:do,w:do#p-weak,,do,do,word,助动词弱读,/də/,/də/,,,gap-reading
+OD7387,4,w:either,w:either#p-alternative,,either,either,word,另一读音,/ˈiːðə/,/ˈaɪðər/,,,gap-reading
+OD7388,4,w:for,w:for#p-weak,,for,for,word,弱读,/fə/,/fər/,,,gap-reading
+OD7389,4,w:from,w:from#p-main,,from,from,word,重读,/frɒm/,/frɑːm/,,,gap-reading
+OD7390,4,w:from,w:from#p-weak,,from,from,word,弱读,/frəm/,/frəm/,,,gap-reading
+OD7391,4,w:he,w:he#p-weak,,he,he,word,弱读,/hi/,/hi/,,,gap-reading
+OD7392,4,w:her,w:her#p-weak,,her,her,word,弱读,/hə/,/hər/,,,gap-reading
+OD7393,4,w:him,w:him#p-weak,,him,him,word,弱读,/ɪm/,/ɪm/,,,gap-reading
+OD7394,4,w:his,w:his#p-weak,,his,his,word,弱读,/ɪz/,/ɪz/,,,gap-reading
+OD7395,4,w:should,w:should#p-main,,should,should,word,弱读,/ʃəd/,/ʃəd/,,,gap-reading
+OD7396,4,w:some,w:some#p-main,,some,some,word,弱读,/səm/,/səm/,,,gap-reading
+OD7397,4,w:than,w:than#p-weak,,than,than,word,弱读,/ðən/,/ðən/,,,gap-reading
+OD7398,4,w:that,w:that#p-weak,,that,that,word,弱读,/ðət/,/ðət/,,,gap-reading
+OD7399,4,w:the,w:the#p-main,,the,the,word,弱读,/ðə/,/ðə/,,,gap-reading
+OD7400,4,w:them,w:them#p-weak,,them,them,word,弱读,/ðəm/,/ðəm/,,,gap-reading
+OD7401,4,w:to,w:to#p-weak,,to,to,word,弱读,/tə/,/tə/,,,gap-reading
+OD7402,4,w:us,w:us#p-main,,us,us,word,弱读,/əs/,/əs/,,,gap-reading
+OD7403,4,w:we,w:we#p-weak,,we,we,word,弱读,/wi/,/wi/,,,gap-reading
