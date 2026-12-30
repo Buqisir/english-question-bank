@@ -1,4 +1,4 @@
-import { allowedAudioUrl, allowedClipUrl, sentenceClipUrl } from '../../../../../shared/paper-dictionary/audioUrl.mjs'
+import { WORD_AUDIO_PATH, allowedAudioUrl, allowedClipUrl, sentenceClipUrl } from '../../../../../shared/paper-dictionary/audioUrl.mjs'
 import type { AudioIconState } from '../../../icons/MotionIcons'
 import { trackAudioIconState } from '../../../hooks/useAudioIconState'
 
@@ -97,12 +97,17 @@ function playOnce(url: string, key: string, kept?: HTMLAudioElement): Promise<'p
   })
 }
 
+/** 指上或按下读音按钮时先取这一条（十几 KB），松手就能响。旧录音照旧点了再取。 */
+export function prepareDictionaryAudio(url: string) {
+  if (WORD_AUDIO_PATH.test(url)) clipElement(url)
+}
+
 export async function playDictionaryAudio(url: string, fallbackUrl?: string): Promise<void> {
   const allowed = allowedAudioUrl(url)
   const fallback = fallbackUrl ? allowedAudioUrl(fallbackUrl) : null
   if (!allowed) throw new Error('暂无录音')
   try {
-    await playOnce(allowed, url)
+    await playOnce(allowed, url, WORD_AUDIO_PATH.test(allowed) ? clipElement(allowed) : undefined)
     return
   } catch (error) {
     // 浏览器拒绝自动播放不是录音坏了，换一个文件也一样放不出。

@@ -3,6 +3,7 @@ import { logError } from '../observability.mjs'
 import { prepareRouteCanonicalTargets } from '../paper-canonical/routeCanonicalTargets.mjs'
 import { publicListeningNotebookRoutes } from '../listening-notebook/sharing.mjs'
 import { publicListeningDictationRoutes } from '../listening-dictation/routes.mjs'
+import { WORD_AUDIO_PATH } from '../../shared/paper-dictionary/audioUrl.mjs'
 import { isCapabilityKey } from '../../shared/capabilities/capabilities.mjs'
 import { countUsers, readSession, readSessionTokenFromRequest, renewSession, sessionNeedsRenewal } from './auth.mjs'
 import { readEffectivePacks } from '../capabilities/packAdjustmentStore.mjs'
@@ -28,6 +29,9 @@ const AUTH_PUBLIC_ROUTES = [
   { method: 'POST', pattern: /^\/api\/client-log$/ },
   { method: 'GET', pattern: /^\/api\/public\/vocabulary\/listen\/[^/]+$/ },
   { method: 'GET', pattern: /^\/api\/public\/vocabulary\/dictation\/[^/]+$/ },
+  // 单词录音（BUB-785）：地址是内容哈希，只有发音，公开分享的页面也要放。
+  { method: 'GET', pattern: WORD_AUDIO_PATH },
+  { method: 'HEAD', pattern: WORD_AUDIO_PATH },
   ...publicListeningNotebookRoutes,
   ...publicListeningDictationRoutes,
   { method: 'GET', pattern: /^\/api\/import-agent-reviews(?:\/.*)?$/ },

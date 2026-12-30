@@ -10,7 +10,7 @@ const ipaKey = ({ ipa }) => `${ipa?.uk ?? ''}|${ipa?.us ?? ''}`
  */
 export function pronunciationsFor(entry, senseIds = [], surfaces = []) {
   const all = entry?.pronunciations ?? []
-  if (all.length < 2) return all.length ? all : entry?.ipa?.uk || entry?.ipa?.us ? [{ ipa: entry.ipa }] : []
+  if (all.length < 2) return all.length ? all : entry?.ipa?.uk || entry?.ipa?.us ? [{ ipa: entry.ipa, ...(entry.audio ? { audio: entry.audio } : {}) }] : []
   const used = entry.senses ?? []
   const wanted = senseIds.flatMap(id => used.find(sense => sense.senseId === id) ?? [])
   const senses = wanted.length ? wanted : used

@@ -10,10 +10,12 @@ import { Menu } from '../../shared-ui/Menu'
 import { Notice } from '../../shared-ui/Notice'
 import { SegmentedField } from '../../shared-ui/OptionField'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps'
+import { PronunciationButton } from '../../shared-ui/PronunciationButton'
 import { Row, RowList } from '../../shared-ui/Row'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton'
 import { StickyActionBar } from '../../shared-ui/StickyActionBar'
 import { useClipboardCopy } from '../../hooks/useClipboardCopy'
+import { useWordPlayback } from '../paper-browse/selection/useWordPlayback'
 import { ExampleSentence } from '../dictionary/ExampleSentence'
 import {
   fetchPaperVocabulary,
@@ -60,6 +62,7 @@ function VocabularyRow({ item, paperId, checked, onToggle, shownCategory }: {
   shownCategory: PaperVocabularyCategory
 }) {
   const readings = shownReadings(item)
+  const playbackOf = useWordPlayback()
   const gloss = item.gloss
   const marks = item.categories.filter((category) => category !== shownCategory)
   // 语法填空考点考的是词形变化：标题写「提示词 → 答案形」。
@@ -75,10 +78,14 @@ function VocabularyRow({ item, paperId, checked, onToggle, shownCategory }: {
           {item.stray
             ? <span className="paper-vocabulary-headword" lang="en">{headword}</span>
             : <a className="paper-vocabulary-headword" lang="en" href={`?${new URLSearchParams({ view: 'word', w: item.entryId })}`}>{headword}</a>}
-          {!formChange && readings.map(({ text, label }) => <span key={text} className="paper-vocabulary-reading">
+          {!formChange && readings.map(({ text, label, audio: url }) => <span key={text} className="paper-vocabulary-reading">
             {label && <span className="paper-vocabulary-label">{label}</span>}
-            <span className="paper-vocabulary-ipa" lang="en-fonipa">{text}</span>
+            {url ? <PronunciationButton label="" ipa={text} playback={playbackOf(url, `播放 ${item.headword} 的读音 ${text}`)} />
+              : <span className="paper-vocabulary-ipa" lang="en-fonipa">{text}</span>}
           </span>)}
+          {!formChange && !readings.length && item.audio && <span className="paper-vocabulary-listen">
+            <PronunciationButton label="听" ipa={null} playback={playbackOf(item.audio, `播放 ${item.headword} 的读音`)} />
+          </span>}
           {marks.length > 0 && <span className="paper-vocabulary-marks">
             {marks.map((category) => <Chip key={category}>{PAPER_VOCABULARY_CATEGORY_LABELS[category]}</Chip>)}
           </span>}

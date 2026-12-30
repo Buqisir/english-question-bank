@@ -111,7 +111,7 @@ export type OtterPhraseHit = OtterEntryLink & {
 }
 
 type WordCounts = { gaokao: number; mock: number }
-type Accents = { uk: string | null; us: string | null }
+export type Accents = { uk: string | null; us: string | null }
 
 export type OtterExample = {
   exampleId: string
@@ -187,7 +187,9 @@ export type OtterEntry = {
   }
   variants: string[]
   forms: { form: string; tags?: string[] }[]
-  pronunciations: { pronunciationId: string; ipa: Accents; audio: Accents; label?: string; surfaces?: string[] }[]
+  /** 短语、只有一种读音的词：整条的录音；几种读音的在每条读音里（BUB-785）。 */
+  audio?: Accents | null
+  pronunciations: { pronunciationId: string; ipa: Accents; audio: Accents | null; label?: string; surfaces?: string[] }[]
   counts: WordCounts
   senses: OtterSense[]
   kind?: 'word' | 'phrase'
@@ -410,8 +412,10 @@ export type PaperVocabularyItem = {
   headword: string
   kind: 'word' | 'phrase'
   ipa: Accents | null
+  /** 写出来的那种口音的录音地址。旧缓存里没有这个字段。 */
+  audio?: string | null
   /** 这份卷里有几种意思、读音又不同的词（record）：每种读音、它的标注和这种读音的一条释义。 */
-  readings?: { ipa: Accents; label?: string; gloss?: { pos: string; glossZh: string; senseId: string } }[]
+  readings?: { ipa: Accents; label?: string; audio?: string | null; gloss?: { pos: string; glossZh: string; senseId: string } }[]
   categories: PaperVocabularyCategory[]
   stage: 'high' | 'mid' | 'low' | null
   level: string | null

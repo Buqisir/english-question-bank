@@ -187,7 +187,7 @@ test('backup-to-r2.sh sends each content once, holds a full copy per day, and fa
     const result = spawnSync('bash', [script], { encoding: 'utf8', env: { ...clean, PATH: `${at('bin')}:${process.env.PATH}`, TEST_LOG: at('log'),
       QUESTION_BANK_DB: at('q.sqlite'), USER_DATA_DB: at('q.sqlite'), QUESTION_BANK_IMPORT_OPS_DB: at('q.sqlite'), QUESTION_BANK_OTTER_INDEX_PATH: at('none'),
       QUESTION_BANK_PAPER_ASSET_ROOT: at('assets'), QUESTION_BANK_USER_SPACE_ROOT: at('users'), QUESTION_BANK_IMPORT_OPS_ROOT: at('ops'), QUESTION_BANK_BLOB_ROOT: at('blobs'),
-      QUESTION_BANK_SIMILAR_VECTORS_ROOT: at('v'), QUESTION_BANK_SIMILAR_FEEDBACK_ROOT: at('f'), QUESTION_BANK_LISTENING_REC_ROOT: at('l'),
+      QUESTION_BANK_SIMILAR_VECTORS_ROOT: at('v'), QUESTION_BANK_SIMILAR_FEEDBACK_ROOT: at('f'), QUESTION_BANK_LISTENING_REC_ROOT: at('l'), QUESTION_BANK_WORD_AUDIO_ROOT: at('words'),
       QUESTION_BANK_FILE_STORE: 'local', EQB_R2_REMOTE: remote, EQB_APP_ENV_FILE: at('none'), RCLONE_BWLIMIT: '3M', EQB_R2_RETRIES_SLEEP: '1s', ...extra } })
     const day = readdirSync(remote).find(name => /^\d{8}T/.test(name) && !days.has(name))
     const rows = existsSync(at('log')) ? readFileSync(at('log'), 'utf8').trim().split('\n').map(line => JSON.parse(line)) : []
@@ -201,10 +201,11 @@ test('backup-to-r2.sh sends each content once, holds a full copy per day, and fa
   linkSync(audioBlob, at('ops/rev-1/a.mp3')); linkSync(audioBlob, at('ops/rev-2/a.mp3'))
   put('ops/rev-2/only-here.json', '{"only":"here"}')
   put('assets/p/v1/a.mp3', audio); put('users/u', 'user')
+  put('words/0a.mp3', 'a word')
 
   const first = run()
   assert.equal(first.status, 0, first.stderr)
-  assert.deepEqual(first.uploads, ['DAY/user-space/u', 'files/import-ops/files/rev-2/only-here.json', path.join('files/published-blobs', path.relative('blobs', blob(audio)))].sort())
+  assert.deepEqual(first.uploads, ['DAY/user-space/u', 'files/import-ops/files/rev-2/only-here.json', path.join('files/published-blobs', path.relative('blobs', blob(audio))), 'files/word-audio/0a.mp3'].sort())
   assert.deepEqual(first.inside, ['DAY/paper-assets/p/v1/a.mp3', 'files/import-ops/files/rev-1/a.mp3', 'files/import-ops/files/rev-2/a.mp3'])
   assert.deepEqual([...first.limits], ['800k'], 'its own speed limit, not the timetable of the old way')
   assert(first.complete)
@@ -215,10 +216,10 @@ test('backup-to-r2.sh sends each content once, holds a full copy per day, and fa
     rmSync(at('remote/restored'), { recursive: true })
   }
 
-  put('assets/p/v2/a.mp3', audio); put('assets/p/v2/new.png', page)
+  put('assets/p/v2/a.mp3', audio); put('assets/p/v2/new.png', page); put('words/0b.mp3', 'one more word')
   const second = run()
   assert.equal(second.status, 0, second.stderr)
-  assert.deepEqual(second.uploads, ['DAY/paper-assets/p/v2/new.png'], 'only new content')
+  assert.deepEqual(second.uploads, ['DAY/paper-assets/p/v2/new.png', 'files/word-audio/0b.mp3'], 'only new content')
   assert.deepEqual(readFileSync(path.join(remote, second.day, 'paper-assets/p/v1/a.mp3')), audio)
 
   // An old file gets one more hard link during the run and is then lost in R2.
