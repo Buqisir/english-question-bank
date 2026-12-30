@@ -183,6 +183,13 @@ export function writingGivenLines({ writingGivens, candidate }, source) {
     text: placed.content.blocks.find(({ nodeId }) => nodeId === blockRef).inlines.map(({ text }) => text ?? '').join('') }))
 }
 
+// `family` is null for the two writing groups.
+export function lectureOutputContract(key, family, material) {
+  if (!family) return writingContracts[key]()
+  const [system] = objectiveBuilders[family](material)
+  return `${system.content}\n\nExact required groups[groupId].teachingContent JSON Schema:\n${teachingSchema}`
+}
+
 export function buildLectureGroupRequest(projection, source, order, key) {
   const { candidate, consumption, materialization, paperAsset } = projection
   const paper = { paperId: projection.paperId, sourceAssetVersion: consumption.sourceAssetVersion,
@@ -205,12 +212,11 @@ export function buildLectureGroupRequest(projection, source, order, key) {
       }
     }
     authoritativeAnswers = { officialModelAnswer: material.writingTask.officialModelAnswer ?? null }
-    outputContract = writingContracts[key]()
+    outputContract = lectureOutputContract(key, null, material)
   } else {
     authoritativeAnswers = Object.fromEntries(group.questions.map(({ id, answerKey }) =>
       [id, { questionId: id, answer: answerKey }]))
-    const [system] = objectiveBuilders[source.family](material)
-    outputContract = `${system.content}\n\nExact required groups[groupId].teachingContent JSON Schema:\n${teachingSchema}`
+    outputContract = lectureOutputContract(key, source.family, material)
     if (group.paragraphs.some(paragraph => paragraph.sourceFragments)) {
       outputContract += '\nUse paragraphs[].id and offsets into paragraphs[].text for evidence. sourceFragments records the original page locations.'
     }

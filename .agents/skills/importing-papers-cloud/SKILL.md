@@ -80,6 +80,12 @@ cat imports/ocr-proofread/<id>/fast/next.json
 一致的行不再有人通读：范文里原卷自己印错的语法、多出的标点不会有人记，这是已知的代价。没装第二套识别或没有词典时，`prep` 说一声就照旧整页校对。
 退回老办法：下一份卷不加这个参数。
 
+### 讲评短稿（BUB-784，默认关）
+
+只在派工词写明要用时，给 `prep` 或 `lecture` 加 `--short-lectures on`，之后这份卷一直照这个办，`--short-lectures off` 退回写全稿。
+打开后写稿小工读 `fast/lecture/short/<题组>.md`，只写 `fast/lecture/short/<题组>.json`（自己的判断和中文），`lecture-short.mjs check` 补齐编号、原文和坐标，过了检查才写出原来的全稿，合稿、复核、装回都不变。写法在 `docs/agents/lecture-short-form.md`。
+合稿报错和复核意见都改短稿（报错里的 `drafts` 会指到它），再跑 `lecture`，程序重新补齐。短稿和全稿都被改过时会停下，不会互相盖掉。听力讲解和沿用旧讲评的题组照旧。
+
 ### 独立做题（BUB-624）
 
 第二轮里标着「做题」的 worker 看不到官方答案，自己做听力、阅读、七选五、完形和语法填空。脚本拿它和生效答案比；

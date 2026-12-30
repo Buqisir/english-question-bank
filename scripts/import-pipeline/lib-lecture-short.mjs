@@ -33,6 +33,14 @@ function aliasAt(index) {
 }
 export const paragraphAliases = group => new Map(group.paragraphs.map(({ id }, index) => [aliasAt(index), id]))
 
+/** 图1, 图2… for the pictures of the group. */
+export function pictureAliases({ pictures = [], sourceGroup: { material: { group } } }) {
+  const ids = new Set(pictures.map(({ mediaId }) => mediaId))
+  for (const { mediaId } of group.figures ?? []) ids.add(mediaId)
+  for (const { optionFigures = {} } of group.questions) for (const id of Object.values(optionFigures)) ids.add(id)
+  return new Map([...ids].map((id, index) => [`图${index + 1}`, id]))
+}
+
 const points = text => Array.from(text).length
 const allStarts = (text, part) => {
   const found = []
@@ -102,9 +110,10 @@ export function quotedEnglish(prose, sources) {
 // ---------- reading a short draft ----------
 
 class Reader {
-  constructor(key, group) {
+  constructor(key, group, pictures = new Map()) {
     this.key = key
     this.group = group
+    this.pictures = pictures
     this.problems = []
     this.aliases = paragraphAliases(group)
     this.texts = new Map(group.paragraphs.map(({ id, text }) => [id, text]))
@@ -270,7 +279,8 @@ function readEvidence(reader, items, where) {
     const role = index ? 'supporting' : 'primary'
     if (item && typeof item === 'object' && !Array.isArray(item)) {
       const { figure, seenZh, lookZh, role: own } = reader.fields(item, where, ['figure', 'seenZh', 'lookZh'], ['role'])
-      return { role: own ?? role, mediaId: figure, figureZh: seenZh, lookZh }
+      if (!reader.pictures.has(figure)) reader.fail(where, `没有这张图：${figure}`)
+      return { role: own ?? role, mediaId: reader.pictures.get(figure), figureZh: seenZh, lookZh }
     }
     const [written, anchor, own] = reader.row(item, where, 2, 3)
     const range = reader.quote(written, where)
@@ -458,13 +468,13 @@ export function expandLecture(request, short) {
   if (!short || typeof short !== 'object' || Array.isArray(short)) throw new ShortLectureError(['短稿不是一个 JSON 对象'])
   if (family === 'writing') {
     const [field, schemaVersion] = WRITING[key]
-    const extra = ['schemaVersion', 'taskType', 'modelAnswer', field].filter(name => Object.hasOwn(short, name))
+    const extra = ['schemaVersion', 'taskType', 'blocked', 'modelAnswer', field].filter(name => Object.hasOwn(short, name))
     if (extra.length) throw new ShortLectureError([`这几项由程序补，不写：${extra.join('、')}`])
     if (typeof short.standard?.essay !== 'string') throw new ShortLectureError(['缺 standard.essay'])
     return { taskType: key, modelAnswer: short.standard.essay, [field]: { schemaVersion, ...structuredClone(short) } }
   }
   const { paper, group } = material
-  const reader = new Reader(key, group)
+  const reader = new Reader(key, group, pictureAliases(request))
   const id = ids(key)
   reader.fields(short, '短稿', ['overview', 'translation', 'sentences', ...GROUP_FIELDS[family], 'questions'])
   const questions = questionNumbers(key, group)
@@ -516,6 +526,7 @@ export function compactLecture(request, full) {
     return structuredClone(rest)
   }
   const reader = new Reader(key, group)
+  const pictures = new Map([...pictureAliases(request)].map(([name, id]) => [id, name]))
   const alias = new Map([...reader.aliases].map(([name, id]) => [id, name]))
   const prose = value => typeof value === 'string' ? value.replace(/\[\[([^\]|]+)(?=\||\]\])/gu, (mark, id) => alias.has(id) ? `[[${alias.get(id)}` : mark)
     : Array.isArray(value) ? value.map(prose) : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([name, item]) => [name, prose(item)])) : value
@@ -586,7 +597,7 @@ export function compactLecture(request, full) {
         const printed = question.options[option.label]
         if (option === correct) {
           return [option.label, { zh: option.optionTranslationZh, evidence: option.evidence.map((entry, index) => entry.mediaId
-            ? { figure: entry.mediaId, seenZh: entry.figureZh, lookZh: entry.lookZh, ...unless(role(entry.role, index), { role: entry.role }) }
+            ? { figure: pictures.get(entry.mediaId) ?? entry.mediaId, seenZh: entry.figureZh, lookZh: entry.lookZh, ...unless(role(entry.role, index), { role: entry.role }) }
             : [inParagraph(entry.paragraphId, entry.quote), entry.anchor, ...(role(entry.role, index) ? [] : [entry.role])]) }]
         }
         const { primaryType, subtype: sub, secondaryType, sourceQuote, claim, optionText, explanation, relationNote, ...rest } = option.trap
