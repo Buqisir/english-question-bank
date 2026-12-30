@@ -1272,14 +1272,16 @@ export function usePaperSelectionTranslation({
   const otherPhrases = dictionaryResult?.phrases?.filter(phrase => phrase !== leadPhrase) ?? []
   const sentencePhrases = otherPhrases.length ? <SentencePhrases phrases={otherPhrases} href={phraseHref} leakNote={phrase => leakNote(phrase.leak)} /> : null
   const useSheet = narrow && phase === 'dictionary'
-  // 手机上点到靠下的词：卷面往上让，词露在面板上面。从小卡开了讲评，讲评面板更高，再让一次。
+  // 手机上点到靠下的词：卷面往上让，词露在面板上面。从小卡开了讲评，讲评面板更高，再让一次；
+  // 查到以后、判出本句义以后面板也会变高，同样再让。老师已经拉高的面板不管，不然卷面会跟着跑。
   const sheetRange = useSheet ? snapshot?.range ?? null : null
   const leakCount = blankLeaks.size
-  useEffect(() => {
-    if (!sheetRange) return
+  const keepWordAboveSheet = useEffectEvent(() => {
+    if (!sheetRange || sheetSnap !== 'peek') return
     const sheets = [...document.querySelectorAll<HTMLElement>('.eqb-docked-sheet')]
     liftAboveSheet(sheetRange, sheets.reduce<HTMLElement | null>((tall, sheet) => sheet.offsetHeight > (tall?.offsetHeight ?? 0) ? sheet : tall, null))
-  }, [sheetRange, leakCount])
+  })
+  useEffect(() => { keepWordAboveSheet() }, [sheetRange, leakCount, dictionaryResult, otterSenseId])
   const openFullEntry = () => {
     if (!otter || !snapshot) return
     if (useSheet) {

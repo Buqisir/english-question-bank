@@ -35,9 +35,10 @@ const passage = (groupId, family, status) => ({ groupId, family, status, stat: {
 const report = { paperId, versionName: version, paper: { status: 'partial', stat: {} },
   passages: [passage(readingB, 'reading-b', 'ready'), { ...passage(readingC, 'reading-c', 'partial'), tokens: [], senses: [], blocks: [] }],
   compare: { slots: { 'reading-b': { offWords: { value: 2, min: 0, p10: 0, p90: 4, max: 7, papers: 20, side: 'in', above: 88, values: [] } } }, basis: { from: 2021, to: 2026, papers: 24, self: false } } }
-const entry = (word) => ({ entryId: `w:${word}`, headword: word, kind: 'word', lists: [], yiwuLists: [], variants: [], ipa: { uk: null, us: null }, audio: { uk: null, us: null },
+const LONG = '适合的东西；相配的人或物；旗鼓相当的对手；相似的一对；'.repeat(4)
+const entry = (word, glossS2 = '适合的东西') => ({ entryId: `w:${word}`, headword: word, kind: 'word', lists: [], yiwuLists: [], variants: [], ipa: { uk: null, us: null }, audio: { uk: null, us: null },
   pronunciations: [], forms: [], counts: { gaokao: 0, mock: 0 }, unassignedCounts: { gaokao: 0, mock: 0 }, version: 1, origin: 'gaokao', folded: false, relatedPhrases: [],
-  senses: [['s1', '比赛'], ['s2', '适合的东西']].map(([id, glossZh]) => ({ senseId: `w:${word}#${id}`, pos: 'n.', glossZh, pronunciationId: null, origin: 'gaokao', counts: { gaokao: 0, mock: 0 }, folded: false, examples: [] })) })
+  senses: [['s1', '比赛'], ['s2', glossS2]].map(([id, glossZh]) => ({ senseId: `w:${word}#${id}`, pos: 'n.', glossZh, pronunciationId: null, origin: 'gaokao', counts: { gaokao: 0, mock: 0 }, folded: false, examples: [] })) })
 const cards = [{ id: 'c1', category: '百科', title: '平板电脑', concept: '说明', here: '说明', questionNo: null, testsThis: false, groupId: readingB, leafKind: 'paragraph',
   textHash: passageFingerprint(paragraphs[0].text), anchor: 'multimedia tools', nth: 0 }]
 
@@ -46,6 +47,7 @@ await server.listen()
 const origin = server.resolvedUrls.local[0]
 const browser = await chromium.launch({ headless: true, channel: 'chromium' })
 const shots = process.env.SHOTS
+let slowLookup = 0
 if (shots) mkdirSync(shots, { recursive: true })
 
 let passed = 0
@@ -76,10 +78,11 @@ async function open(name, viewport, { withReport = true, reportDown = 0, ...opti
     if (url.pathname === '/api/paper-dictionary/status') return route.fulfill({ json: { schemaVersion: 'paper-dictionary-status-v1', enabled: true, available: true, phrasesAvailable: true,
       dictionaryVersion: null, reason: 'missing', sensePick: { enabled: false, reason: 'disabled' }, limits: { maxWordUtf16: 128, maxBodyBytes: 8192, maxResponseBytes: 65536 } } })
     if (url.pathname === '/api/paper-dictionary/lookup') {
+      if (slowLookup) await new Promise(done => setTimeout(done, slowLookup))
       const body = route.request().postDataJSON()
       const word = body.segments[0].selectedText
       return route.fulfill({ json: { schemaVersion: 'paper-dictionary-response-v1', requestId: 'fixture', sourceRevision: body.sourceRevision, dictionaryVersion: 'eqb-dictionary-v1',
-        selectedText: word, status: 'found', entries: [], truncated: false, attribution: '', otter: entry(word), otterSenseId: `w:${word}#s2` } })
+        selectedText: word, status: 'found', entries: [], truncated: false, attribution: '', otter: entry(word, slowLookup ? LONG : undefined), otterSenseId: `w:${word}#s2` } })
     }
     return route.fulfill({ status: 404, json: {} })
   })
@@ -261,9 +264,24 @@ async function phone() {
     await page.waitForTimeout(400)
     await page.locator(`.paper-browse-group-card[data-paper-browse-anchor="${readingB}"] p`).filter({ hasText: 'match' }).first().evaluate(el => el.scrollIntoView({ block: 'center' }))
     await page.waitForTimeout(300)
-    await page.touchscreen.tap(...await wordAt('match'))
-    await card.waitFor()
+    // 词放到靠下的地方，查词慢一点：词卡查到以后会变高，卷面要再让一次，词整个露在卡上面。
+    await page.locator('.paper-browse-group-card').first().evaluate((el, by) => {
+      let scroller = el
+      while (scroller && !(scroller.scrollHeight > scroller.clientHeight + 1 && /auto|scroll/u.test(getComputedStyle(scroller).overflowY))) scroller = scroller.parentElement
+      ;(scroller ?? document.scrollingElement).scrollBy({ top: by, behavior: 'instant' })
+    }, (await wordAt('match'))[1] - 640)
     await page.waitForTimeout(700)
+    slowLookup = 700
+    const low = await wordAt('match')
+    await page.touchscreen.tap(...low)
+    await card.waitFor()
+    const pending = await card.evaluate(el => el.offsetHeight)
+    await card.getByText('适合的东西').first().waitFor()
+    await page.waitForTimeout(900)
+    slowLookup = 0
+    const [found, top, bottom] = [await card.evaluate(el => el.offsetHeight), (await card.boundingBox()).y,
+      await page.evaluate(() => [...CSS.highlights.get('vocab-sense')][0].getBoundingClientRect().bottom)]
+    check(`${width}：靠下的词，词卡查完变高也不盖住它`, low[1] > top && found > pending && bottom <= top, `点在 ${low[1]}，卡 ${pending} → ${found}，词底 ${bottom}，卡顶 ${top}`)
     check(`${width}：点亮着的词出词卡，不开讲评`, /match/u.test(await words(card)) && await page.locator('.paper-browse-lecture-panel').count() === 0)
     await shot('词卡')
     await done()
