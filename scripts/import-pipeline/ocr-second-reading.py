@@ -14,8 +14,8 @@ ocr-second-reading.py sheets <sheets.json>
 import json
 import os
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from importlib.metadata import version
-from multiprocessing import Pool
 
 import cv2
 import numpy as np
@@ -115,8 +115,9 @@ def main(mode, job_file, output=None):
         for one in job["sheets"]:
             sheet(one)
         return
-    with Pool(max(1, min(4, os.cpu_count() or 1, len(job["pages"]))), initializer=start) as pool:
-        pages = dict(pool.map(read, job["pages"], chunksize=1))
+    # Unlike multiprocessing.Pool, this one ends when a reader cannot start or is killed.
+    with ProcessPoolExecutor(max(1, min(4, os.cpu_count() or 1, len(job["pages"]))), initializer=start) as pool:
+        pages = dict(pool.map(read, job["pages"]))
     temporary = f"{output}.{os.getpid()}.tmp"
     with open(temporary, "w", encoding="utf-8") as file:
         json.dump({"engine": f"rapidocr {version('rapidocr')}", "pages": pages}, file, ensure_ascii=False)

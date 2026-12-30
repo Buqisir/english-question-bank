@@ -50,7 +50,32 @@ test('what both recognizers are known to misread together goes to a person', () 
   assert.deepEqual(states([both('1-5 ABCB')]), ['range'])
   assert.deepEqual(states([both('it was 41 time to go')], { dictionary }), ['blank'])
   assert.deepEqual(states([both('it was time to go')], { dictionary, rules: [{ left: 200, right: 500, top: 224, bottom: 226 }] }), ['underlined'])
+  assert.deepEqual(states([both('Thc corn'), both('Thecorn'), both('Izabela')], { dictionary }), ['word', 'word', 'agrees'])
+  for (const text of ['故选O。', '1-5 ABCOA', 'l5 years', 'W: 1 am sorry.', '问题一方法', '关键词一同义替换', '细节题一定位原文', '1-5 A8CDA']) assert.notEqual(states([both(text)])[0], 'agrees', text)
+  assert.deepEqual(states([both('另一方面，他一定会一同前往。')]), ['agrees'])
   assert.deepEqual(states([both('第一段的内容'), both('一、写作思路'), both('it was time to go')], { dictionary }), ['agrees', 'agrees', 'agrees'])
+})
+
+test('spaces and marks are put right only where print and draft agree on them', () => {
+  const same = text => assert.equal(settledText(text, text), text)
+  for (const text of ['3.5亿人参加了活动', 'about 2.5 million people', 'Washington D.C. is a city', 'in 500 B.C.', 'C.S. Lewis wrote it', '——2024年']) same(text)
+  assert.equal(settledText('36.C细节理解题', '36.C细节理解题'), '36. C 细节理解题')
+  assert.equal(settledText('47.A.vote B.$20 C.5', '47.A.vote B.$20 C.5'), '47. A. vote B. $20 C. 5')
+  assert.equal(settledText('故选 C.', '故选C。'), '故选 C。')
+  assert.deepEqual(states([['增加了 3. 5亿', '增加了3.5亿'], ['he came-late', 'he came—late']]), ['spaces', 'differs'])
+})
+
+test('print is not taken for a footer, a rule or the watermark', () => {
+  const [top, bottom] = [{ left: 100, right: 900, top: 60, bottom: 86 }, { left: 100, right: 900, top: 1600, bottom: 1626 }]
+  const both = (text, place) => [text, text, place]
+  assert.deepEqual(states([both('答案见教材第5页第二段，故选B。', top), both('英语参考答案第3页（共4页）', bottom)]), ['odd', 'furniture'])
+  assert.deepEqual(states([both('第3页共8页 1-5 ABCDA', bottom)]), ['odd'])
+  const missed = compareReadings({ ...page([['1-5 ABCBA', '1-5 ABCBA'], ['', '答案见教材第5页第二段，故选C']]), ...SIZE })
+  assert.equal(wholePageReason({ ...missed, height: SIZE.height }), '第一套漏了 1 行')
+  assert.deepEqual(states([['English', ''], ['AI', ''], ['_____', ''], ['I like English', 'I like'], ['| want it', 'want it'], ['He ____ went', 'He went']]), Array(6).fill('differs'))
+  const run = '微信公众号IAI English故选C'
+  assert.deepEqual(accountNames([run, run]), [])
+  assert.deepEqual(states([[run, run]]), ['differs'])
 })
 
 test('the account on the page is left out whatever its name, and a row with a name seen once goes to a person', () => {
@@ -106,7 +131,7 @@ function workshop(t) {
   t.after(() => rmSync(work, { recursive: true, force: true }))
   const write = (file, value) => { mkdirSync(path.dirname(path.join(work, file)), { recursive: true }); writeFileSync(path.join(work, file), JSON.stringify(value)) }
   const key = 'official-answers-2-p01'
-  const read = page([['1-3 ABC', '1-3 ABC', box(0, 100, 300)], ['4-5 DA', '4-5 DA', box(0, 400, 600)], ['56. walkcd', '56. walked'], ['He left | quietly.', 'He left quietly.'], ['第2页 共5页', '第2页共5页', { left: 400, top: 1600, right: 700, bottom: 1626 }]])
+  const read = page([['1-3 ABC', '1-3 ABC', box(0, 100, 300)], ['4-5 DA', '4-5 DA', box(0, 400, 600)], ['56. walkcd', '56. walked'], ['他走了 | 是的。', '他走了是的。'], ['第2页 共5页', '第2页共5页', { left: 400, top: 1600, right: 700, bottom: 1626 }]])
   const { rows } = compareReadings({ ...read, ...SIZE })
   write('trace.json', { pages: [{ documentId: 'official-answers-2', page: 1, key, imagePath: 'p.png', words: read.words }] })
   write('fast/dual-answers/pages.json', { pages: [{ key, reason: null, rows: rows.map(row => ({ id: `2p01-w${row.words[0]}`, ...row })) }], missing: [], doubled: [], sheets: ['rows-1.png'] })
@@ -117,7 +142,7 @@ test('the worker is asked about the rows left over only, and its file is checked
   const { work } = workshop(t)
   const { prompt, output } = leftoverWorker({ work, paperId: 'paper-x' })
   assert.match(prompt, /^2p01-w5 \| 两套读得不一样 \| 甲：56\. walkcd ‖ 乙：56\. walked$/mu)
-  assert.doesNotMatch(prompt, /quietly/u)
+  assert.doesNotMatch(prompt, /他走了/u)
   assert.deepEqual(leftoverProblems({ work }), ['还没有 answers.json'])
   const says = rows => { writeFileSync(output, JSON.stringify({ rows })); return leftoverProblems({ work }) }
   assert.deepEqual(says({}), ['2p01-w5 没写'])
@@ -127,20 +152,29 @@ test('the worker is asked about the rows left over only, and its file is checked
   assert.deepEqual(says({ '2p01-w5': { take: '乙', underline: ['walked'] } }), [])
 })
 
+test('a number printed with two answers cannot be left open', t => {
+  const { work, write } = workshop(t)
+  const pages = JSON.parse(readFileSync(path.join(work, 'fast/dual-answers/pages.json')))
+  write('fast/dual-answers/pages.json', { ...pages, doubled: [{ number: 29, rows: [] }], missing: [30] })
+  const says = answers => { write('fast/dual-answers/answers.json', { rows: { '2p01-w5': '乙' }, answers }); return leftoverProblems({ work }) }
+  assert.deepEqual(says({ 29: null, 30: null }), ['第 29 题印了两个答案，要写答案表里的那个'])
+  assert.deepEqual(says({ 29: 'D', 30: null }), [])
+})
+
 test('settled and looked-at rows become the page draft, every word once, with the answers printed on it', t => {
   const { work, draft, flags } = workshop(t)
   writeFileSync(answersFile(work), JSON.stringify({ rows: { '2p01-w5': { take: '乙', underline: ['walked'] } }, flags: [] }))
   settleDualAnswers({ work })
   assert.deepEqual(draft().items, [{ words: 'w1-w4', text: '1-3 ABC 4-5 DA' },
-    { words: 'w5-w6', text: '56. walked', emphasis: [{ text: 'walked', marks: ['underline'] }] }, { words: 'w7-w8,w10', text: 'He left quietly.' }])
-  assert.deepEqual(draft().furniture, ['w9', 'w11-w12'])
+    { words: 'w5-w6', text: '56. walked', emphasis: [{ text: 'walked', marks: ['underline'] }] }, { words: 'w7,w9', text: '他走了是的。' }])
+  assert.deepEqual(draft().furniture, ['w8', 'w10-w11'])
   assert.deepEqual(flags().answers, { 1: 'A', 2: 'B', 3: 'C', 4: 'D', 5: 'A', 56: 'walked' })
   assert.deepEqual(flags().pages, ['official-answers-2-p01'])
 })
 
 test('read both ways: settled rows the proofreaders wrote differently are listed', t => {
   const { work, write } = workshop(t)
-  write('drafts/official-answers-2-p01.json', { items: [{ lines: 'L01-L02', text: '1-3 ABC 4-5 DB' }, { words: 'w5-w6', text: '56. walked' }, { words: 'w7-w8,w10', text: 'He left quietly.' }], furniture: [] })
+  write('drafts/official-answers-2-p01.json', { items: [{ lines: 'L01-L02', text: '1-3 ABC 4-5 DB' }, { words: 'w5-w6', text: '56. walked' }, { words: 'w7,w9', text: '他走了是的。' }], furniture: [] })
   const { compared, different } = againstDrafts({ work })
   assert.equal(compared, 3)
   assert.deepEqual(different.map(({ settled }) => settled), ['4-5 DA'])

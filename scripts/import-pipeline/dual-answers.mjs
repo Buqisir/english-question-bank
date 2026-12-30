@@ -48,10 +48,16 @@ export function dualAnswersProblem() {
   return openFullDictionary() ? null : '没有整部词典，查不出两套一起认错的词'
 }
 
-function python(...args) {
+// Its own process group, so that a timeout also ends the readers it started.
+function python(minutes, ...args) {
   return new Promise((resolve, reject) => {
-    const child = spawn(SECOND_READING_PYTHON(), ['-I', SCRIPT, ...args], { stdio: ['ignore', 'ignore', 'pipe'] })
+    const child = spawn(SECOND_READING_PYTHON(), ['-I', SCRIPT, ...args], { stdio: ['ignore', 'ignore', 'pipe'], detached: true })
     let error = ''
+    const timer = setTimeout(() => {
+      try { process.kill(-child.pid, 'SIGKILL') } catch { /* it has just ended */ }
+      reject(new Error(`第二套识别 ${minutes} 分钟没做完`))
+    }, minutes * 60_000)
+    child.on('close', () => clearTimeout(timer))
     child.stderr.setEncoding('utf8').on('data', text => { error += text })
     child.on('error', reject)
     child.on('close', code => (code === 0 ? resolve() : reject(new Error(`第二套识别失败（exit ${code}）：${error.trim().split('\n').slice(-3).join(' ')}`))))
@@ -73,7 +79,7 @@ async function mapLimit(items, limit, work) {
 
 async function thirdReading(image) {
   const { stdout } = await run('tesseract', [image, 'stdout', '-l', 'chi_sim+eng', '--psm', '3', 'tsv'],
-    { env: { ...process.env, OMP_THREAD_LIMIT: '1' }, maxBuffer: 64 * 1024 * 1024 })
+    { env: { ...process.env, OMP_THREAD_LIMIT: '1' }, maxBuffer: 64 * 1024 * 1024, timeout: 3 * 60_000 })
   const scale = THIRD_DENSITY / EVIDENCE_DENSITY
   return stdout.split('\n').slice(1).map(line => line.split('\t')).filter(cells => cells[0] === '5' && cells[11]?.trim())
     .map(cells => ({ text: cells[11], box: { left: cells[6] / scale, top: cells[7] / scale, width: cells[8] / scale, height: cells[9] / scale } }))
@@ -130,7 +136,7 @@ export async function prepareDualAnswers({ work, pdfs, jobs = Math.max(1, Math.m
   const scale = SECOND_DENSITY / EVIDENCE_DENSITY
   writeJson(path.join(dir, 'job.json'), { pages: pages.map(({ words }, index) => ({ key: read[index].key, image: read[index].image, scale,
     words: ordinaryWords(words).map(({ box }) => [box.left, box.top, box.left + box.width, box.top + box.height]) })) })
-  await python('read', path.join(dir, 'job.json'), path.join(dir, 'second.json'))
+  await python(5 + pages.length, 'read', path.join(dir, 'job.json'), path.join(dir, 'second.json'))
   const second = readJson(path.join(dir, 'second.json'))
   const site = dictionaryWords()
   const dictionary = { known: openFullDictionary(), common: word => site.has(word) }
@@ -158,7 +164,7 @@ export async function prepareDualAnswers({ work, pdfs, jobs = Math.max(1, Math.m
   }
   if (sheets.length) {
     writeJson(path.join(dir, 'sheets.json'), { sheets })
-    await python('sheets', path.join(dir, 'sheets.json'))
+    await python(5, 'sheets', path.join(dir, 'sheets.json'))
   }
   writeJson(pagesFile(work), { engine: second.engine, pages: result, missing, doubled: doubled.map(({ number, rows }) => ({ number, rows: rows.map(({ id }) => id) })), sheets: sheets.map(({ file }) => file) })
   return { rowPages: kept.map(({ key }) => key), wholePages: result.filter(page => page.reason).map(({ key, reason }) => ({ key, reason })),
@@ -223,7 +229,8 @@ export function leftoverProblems({ work }) {
   return [
     ...rows.flatMap(row => (written.rows?.[row.id] === undefined ? [`${row.id} 没写`] : decided(row, written.rows[row.id]).problem ?? [])),
     ...Object.keys(written.rows ?? {}).filter(id => !known.has(id)).map(id => `没有 ${id} 这一行`),
-    ...[...missing, ...doubled.map(({ number }) => number)].filter(number => written.answers?.[number] === undefined).map(number => `第 ${number} 题的答案没写`),
+    ...missing.filter(number => written.answers?.[number] === undefined).map(number => `第 ${number} 题的答案没写`),
+    ...doubled.filter(({ number }) => !String(written.answers?.[number] ?? '').trim()).map(({ number }) => `第 ${number} 题印了两个答案，要写答案表里的那个`),
     ...(written.flags !== undefined && !Array.isArray(written.flags) ? ['flags 要写成数组'] : []),
   ]
 }

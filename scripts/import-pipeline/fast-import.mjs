@@ -421,11 +421,10 @@ async function asrExtra(ctx, args) {
 // The answer pages through a second recognizer (BUB-784). Whatever goes wrong, the proofreaders do them as before.
 async function readAnswersTwice(ctx, asked) {
   const old = reason => { say(`答案页照旧整页校对：${reason}`); return { mode: null, reason, rowPages: [] } }
-  if (!asked) return { mode: null, rowPages: [] }
   if ((ctx.state.data.formatProfileBinding?.profileId ?? 'nck1') !== 'nck1') return old('这种卷型还没接两套识别')
-  const problem = dualAnswersProblem()
-  if (problem) return old(problem)
   try {
+    const problem = dualAnswersProblem()
+    if (problem) return old(problem)
     const { documents } = readJson(path.join(ctx.paperDir, 'universal-source-manifest.json'))
     const pdfs = Object.fromEntries(documents.filter(({ documentId }) => /^official-answers-/u.test(documentId))
       .map(document => [document.documentId, new Uint8Array(readFileSync(path.join(ctx.paperDir, document.path)))]))
@@ -545,7 +544,11 @@ async function prep(ctx, args) {
   // Also resume detection when prep reuses an already completed evidence step.
   startFigureDetection(ctx)
   await step(ctx, 'worksheets', () => run(ctx, 'worksheets', cli('ocr-proofread.mjs', 'worksheets', ctx.paperId)))
-  const dual = await step(ctx, 'answers-read-twice', () => readAnswersTwice(ctx, askedDual))
+  // Only before the pages are handed out: a paper already with its proofreaders keeps their drafts.
+  const readTwice = ctx.state.steps['answers-read-twice']?.finishedAt
+  const handedOut = !readTwice && ctx.state.steps['round1-plan']?.finishedAt
+  if (askedDual && handedOut) say('答案页照旧整页校对：这份卷的校对已经派过，--dual-answers 只在第一次 prep 时有用')
+  const dual = readTwice || (askedDual && !handedOut) ? await step(ctx, 'answers-read-twice', () => readAnswersTwice(ctx, askedDual)) : { mode: null }
   const leftover = dual.mode === 'on' ? leftoverWorker({ work: ctx.work, paperId: ctx.paperId }) : null
   const plan = await step(ctx, 'round1-plan', async () => {
     const workersPlan = proofreadPlan(ctx, workers, dual.mode === 'on' ? dual.rowPages : [])

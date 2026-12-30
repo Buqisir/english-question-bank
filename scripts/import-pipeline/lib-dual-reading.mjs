@@ -35,13 +35,18 @@ export function accountNames(texts) {
   const seen = new Map()
   for (const text of texts) {
     const name = ACCOUNT.exec(text) && text.slice(ACCOUNT.exec(text).index).replace(ACCOUNT, '').trim()
-    if (name) seen.set(name, (seen.get(name) ?? 0) + 1)
+    // Print that runs on after the name ("故选C") is no name: such a row goes to a person instead.
+    if (name && name.length <= 12 && !/[\d。，；：,.;:]|选|答案/u.test(name)) seen.set(name, (seen.get(name) ?? 0) + 1)
   }
   return [...seen].filter(([, times]) => times > 1).map(([name]) => name).sort((a, b) => b.length - a.length)
 }
 const withoutAccount = (text, accounts) => accounts.reduce((left, name) => left.replace(new RegExp(`${ACCOUNT.source}\\s*${name.replace(/[\\^$.*+?()[\]{}|]/gu, '\\$&')}`, 'gu'), ''), text).replace(WATERMARK, '').trim()
 const BAR_TOKEN = /^[|_¦丨]+$/u
-const FOOTER = /第\d+页|共\d+页/u
+const ACCOUNT_CHARS = new Set('微信公众号')
+// "英语参考答案第3页(共4页)" is a footer; "答案见教材第5页第二段" is a sentence that names a page.
+const NAMES_PAGE = /第\d+页|共\d+页/u
+const FOOTER = /^(?:[\p{L}\d()《》·-]{0,30}?第\d+页[,.·|/]?\(?共\d+页\)?|[\p{L}\d()《》·-]{0,30}?共\d+页[,.·|/]?\(?第\d+页\)?|第\d+页)$/u
+const atEdge = (box, height) => box.top < height * 0.12 || box.bottom > height * 0.88
 const EXPECTED = /^[\p{Script=Han}A-Za-z0-9\s.,;:!?'"()\-/%&+=~·、《》<>\[\]【】…＿_$£€#*°\u2460-\u2473\u2160-\u2169]$/u
 
 const union = boxes => ({ left: Math.min(...boxes.map(box => box.left)), top: Math.min(...boxes.map(box => box.top)),
@@ -78,22 +83,23 @@ function printedRows(first, second) {
 const stacked = lines => lines.some(a => lines.some(b => b.box.top > (a.box.top + a.box.bottom) / 2 && b.box.bottom > a.box.bottom))
 
 // The first recognizer again, on the larger picture: its words inside the row, when they spell what the second reads.
-function rereadRow(third, box, wanted, accounts) {
+function rereadRow(third, box, wanted, accounts, marked) {
   const inside = third.filter(word => {
     const [x, y] = [word.box.left + word.box.width / 2, word.box.top + word.box.height / 2]
     return x > box.left - 3 && x < box.right + 3 && y > box.top && y < box.bottom
   })
-  const kept = matchingWords(inside, wanted, accounts)
+  const kept = matchingWords(inside, wanted, accounts, marked)
   return kept?.length ? joinTokens(kept.map(word => word.text)) : null
 }
 
-// The words of the first reading that spell what the second reads: watermark pieces and table rules may go.
-function matchingWords(words, wanted, accounts) {
+// The words of the first reading that spell what the second reads. Table rules may go; pieces of the watermark
+// only where the second reading saw one, or a word it missed ("I like English") would go with them.
+function matchingWords(words, wanted, accounts, marked) {
   const readings = [words, words.filter(word => !BAR_TOKEN.test(word.text))]
-  readings.push(readings[1].filter(word => !WATERMARK_TOKEN.test(word.text)))
+  if (marked) readings.push(readings[1].filter(word => !WATERMARK_TOKEN.test(word.text)))
   const spelled = kept => keyOf(joinTokens(kept.map(word => word.text)))
   const found = readings.find(kept => spelled(kept) === wanted)
-  if (found || !accounts.length) return found ?? null
+  if (found || !marked || !accounts.length) return found ?? null
   // One run of words in the row may be the account, however the first reading spelled it.
   const marks = new Set([...`微信公众号:${keyOf(accounts.join(''))}`])
   for (let from = 0; from < words.length; from += 1) {
@@ -135,7 +141,8 @@ export function settledText(text, second) {
       chars[index] = bracket ?? (HAN.test(before) ? '）' : ')')
       bracket = null
     } else if (Object.hasOwn(wide, key)) {
-      const chinese = HAN.test(before) || (key !== '.' && /[”）】》]/u.test(chars[a[at - 1]?.index] ?? '') && HAN.test(after))
+      const stop = key === '.' && HAN.test(text) && /[A-Z”）)]/u.test(before) && [chars[index], b[at]?.char].includes('。')
+      const chinese = stop || HAN.test(before) || (key !== '.' && /[”）】》]/u.test(chars[a[at - 1]?.index] ?? '') && HAN.test(after))
       chars[index] = chinese || (chars[index] === wide[key] && b[at]?.char === wide[key]) ? wide[key] : key
     }
   }
@@ -149,10 +156,11 @@ function tidySpaces(text) {
     .replace(/ (?=[,;:?!)，。；：？！）、”])|(?<=[(（“，。；：？！）、]) /gu, '')
     .replace(/(?<=\p{L}) (?=\.(?!\.))/gu, '')
     .replace(/(?<=\d) ?([-~–—]) ?(?=\d)/gu, '$1')
-    .replace(/(?<=(?:^|[ ；，。】])(?:\d{1,2}|[A-G])\.)(?=[\p{L}\d(“])/gu, ' ')
-    .replace(/(?<=\d\. [A-G]\.)(?=\p{L})/gu, ' ')
+    .replace(/(?<=(?:^|[ ；，。：】])\d{1,2}\.)(?=[\p{L}(“【])/gu, ' ')
+    .replace(/(?<=(?:^|[ ；，。】])[A-G]\.)(?=[\p{L}\d(“$£€])(?!\p{L}\.)/gu, ' ')
+    .replace(/(?<=\d\. [A-G]\.)(?=\p{L}(?!\.))/gu, ' ')
     .replace(/(?<=^\d{1,2}\. [A-G])(?=\p{Script=Han})/gu, ' ')
-    .replace(/—(?=\d)/gu, '-')
+    .replace(/(?<=\d)—(?=\d)/gu, '-')
     .replace(/(?<=\d-\d{1,2})(?=[A-G]{2,}(?![A-Za-z]))/gu, ' ')
     .replace(/^(Text)(?=\d{1,2}$)/iu, '$1 ')
     .replace(/^((?:[MWQ]|Man|Woman)[:：])(?=[A-Z“])/u, '$1 ')
@@ -160,11 +168,20 @@ function tidySpaces(text) {
     .trim()
 }
 
-// Between two letters a space decides which words are printed ("A post", "Apost").
+// Between two letters a space decides which words are printed ("A post", "Apost"), after "3." whether it is a decimal.
 function spacesDiffer(text, second) {
   const [a, b] = [keyed(text), keyed(second)]
-  return a.some(({ key, index }, at) => at > 0 && /[A-Za-z]/u.test(key) && /[A-Za-z]/u.test(a[at - 1].key)
+  return a.some(({ key, index }, at) => at > 0 && ((/[A-Za-z]/u.test(key) && /[A-Za-z]/u.test(a[at - 1].key))
+    || (at > 1 && /\d/u.test(key) && a[at - 1].key === '.' && /\d/u.test(a[at - 2].key)))
     && (index - a[at - 1].index > 1) !== (b[at].index - b[at - 1].index > 1))
+}
+
+// A hyphen to one reading and a dash to the other ("came-late", "came—late"); in number ranges it makes no difference.
+function dashesDiffer(text, second) {
+  const [a, b] = [keyed(text), keyed(second)]
+  const hyphen = char => /[-‐‑]/u.test(char)
+  return a.some(({ key, char }, at) => key === '-' && hyphen(char) !== hyphen(b[at].char)
+    && /\p{L}/u.test(a[at - 1]?.key ?? '') && /\p{L}/u.test(a[at + 1]?.key ?? ''))
 }
 
 // The answer key itself: 「1-5 ABCCA」「56. to realize 57. are」「36. G」.
@@ -178,6 +195,9 @@ function doubtful(printed, { known, common }) {
   const plain = word.toLowerCase().replaceAll('’', "'")
   if (/^(?:ca|wo|sha|ai)$/u.test(word) && word !== printed) return false
   if (/^[a-z]/u.test(word) && !known(plain)) return true
+  // A capital may be a name, which no dictionary has: only what reads as a word gone wrong ("Thc", "Thequality").
+  if (/^[A-Z][a-z]+$/u.test(word) && !known(plain) && ([...plain].some((letter, at) => letter === 'c' && common(`${plain.slice(0, at)}e${plain.slice(at + 1)}`))
+    || common(/^(?:the|this|that|it|in|he|she|we|you|and|but)(?=(\w{3,}))/u.exec(plain)?.[1] ?? ''))) return true
   if ([...word].some((letter, at) => at > 1 && letter === 'l' && !known(plain) && known(plain.slice(0, at)) && common(`i${plain.slice(at + 1)}`))) return true
   return [['rn', 'm'], ['m', 'rn']].some(([from, to]) => [...plain.matchAll(new RegExp(from, 'gu'))]
     .some(({ index }) => common(plain.slice(0, index) + to + plain.slice(index + from.length))))
@@ -186,13 +206,14 @@ function doubtful(printed, { known, common }) {
 // Both make 「一」 of a dash between Chinese characters (「金属—原文」, 南开 2026 二模) and 「已」 of 「己」. The words 「一」 is
 // written in are few: anything else goes to a person.
 const ONE = /(?<![（(第统唯单同另逐之其每任某哪这那万十专])一(?![段个篇节些致种样封定般步名次档起件场遍点切下直位组天份分座辆条项面家到词块堂张对边章类年班片支页旦枚碗口句幕股副双群本科层棵批半向再旁律共并带经同齐刻系套则方代生把道小时看蒸、])/u
+const DASH = /一(?:方(?!面)|同义|定[位义语]|名[词字]|词[义汇性]|句[意子型]|类型|层次|本文|对[比应话]|代词|生词|时[态间]|小(?!时|部|段|块|些|步|组|女|男|孩|口|会)|场[景合]|起因|步骤|位置|分[析类词论]|点[明评]|种类|看(?!来|上去|似|见)|经[历验过]|科[学技]|口语|副词|段落|篇章|条件|项目|面试|章节|群体|部首|家庭|组织|样本|道歉|边缘|向导)/u
 const LISTED = /^一、|范文一|[（(]一[）)]/gu
 const SELF = /自[已巳]|[己巳]经|而[己巳]|[早不][己巳](?!所)/u
 
 // Both readings can be right about a row that still needs eyes: a mark no draft should hold, a blank or an
 // underlined phrase (neither reading reports lines), an answer range that does not count out, a word no dictionary has.
 function rowState(text, box, rules, dictionary) {
-  if (ACCOUNT.test(text) || ONE.test(text.replace(LISTED, '')) || SELF.test(text) || /‘(?![^‘]*’(?![\p{L}]))/u.test(text)) return 'odd'
+  if (ACCOUNT.test(text) || ONE.test(text.replace(LISTED, '')) || DASH.test(text) || /(?<![\d:.])1 am\b/u.test(text) || SELF.test(text) || /‘(?![^‘]*’(?![\p{L}]))/u.test(text)) return 'odd'
   if (keyed(text).some(({ key }) => !EXPECTED.test(key)) || /--|\.\. ?\.(?!\.)|。\s*[.。]/u.test(text)) return 'odd'
   if (/(?:^|[a-z] )1(?=[ .,;!?]*(?:$| [A-Z]))|\b[I1l] m\b|(?<=[A-Za-z] )[b-hj-z](?= [a-z])/u.test(text) && !HAN.test(text) && !/^Text \d+$/u.test(text)) return 'odd'
   // "life…（这将决定" was "life.（" to both (湖南教研联盟 2026-04).
@@ -200,12 +221,15 @@ function rowState(text, box, rules, dictionary) {
   for (const [, from, to, letters] of text.matchAll(/(\d{1,2}) ?[-~–—] ?(\d{1,2})[:：.]? ?([A-G](?: ?[A-G])+)(?![A-Za-z])/gu)) {
     if (Number(to) - Number(from) + 1 !== letters.replaceAll(' ', '').length) return 'range'
   }
+  if (/\d ?[-~–—] ?\d{1,2}[:：.]? ?(?=[A-Z\d]*[H-Z\d])(?=\d*[A-Z])[A-Z\d]{3,}(?![a-z])/u.test(text)) return 'range'
+  // An O for a 0 or a D, an l for a 1: "l5 years", 「故选O」.
+  if (/(?<![A-Za-z\d])[lIO]\d|\d[lO](?![A-Za-z])|选 ?[0-9OlI](?![A-Za-z\d])/u.test(text)) return 'odd'
   // A blank keeps its number; both readings drop the line under it.
   if (!isKeyRow(text) && (/_/u.test(text) || (/[a-z]{2}/u.test(text) && /(?<![\d$£€¥:,’/-]|\d\.)(?:[2-6]\d|\d)(?![\d%:,’/-]|\.\d|st\b|nd\b|rd\b|th\b)/u.test(text.replace(/[(（]\d{1,2}[)）]|^(?:\(?\d{1,2}[.)）]|\(?(?:Text|Para|Paragraph)\s*\d+)|\d+ (?:years?|months?|weeks?|days?|hours?|minutes?|seconds?|[ap]\.? ?m\b|people|percent)/giu, ''))
     && !HAN.test(text)))) return 'blank'
   if (/\/[^/\s][^/]*\//u.test(text)) return 'odd'
   const middle = (box.top + box.bottom) / 2
-  if (!isKeyRow(text) && /[A-Za-z\d]/u.test(text) && rules.some(rule => rule.top > middle && rule.top < box.bottom + 5
+  if (!isKeyRow(text) && rules.some(rule => rule.top > middle && rule.top < box.bottom + 5
     && Math.min(rule.right, box.right) - Math.max(rule.left, box.left) > 0.8 * (rule.right - rule.left))) return 'underlined'
   if (dictionary && (text.match(/(?<![\p{Script=Latin}\d])\p{Script=Latin}{2,}(?:[’']\p{Script=Latin}+)*(?![\p{Script=Latin}\d])/gu) ?? []).some(word => doubtful(word, dictionary))) return 'word'
   return 'agrees'
@@ -221,6 +245,13 @@ export function tallWords(words, second) {
       && Math.min(line.box.bottom, box.top + box.height) - Math.max(line.box.top, box.top) > 0.6 * (line.box.bottom - line.box.top))
     return stacked(beside)
   })
+}
+
+// What the first reading makes of a rule or of the watermark where the second reads nothing. "English" may be print.
+const strayMarks = words => {
+  const text = words.map(word => word.text).join('')
+  return words.every(word => BAR_TOKEN.test(word.text) || WATERMARK_TOKEN.test(word.text)) && !text.includes('_')
+    && (words.every(word => BAR_TOKEN.test(word.text)) || new Set([...text].filter(char => ACCOUNT_CHARS.has(char))).size >= 3)
 }
 
 /**
@@ -239,7 +270,9 @@ export function compareReadings({ words, second, third = [], width, height, rule
   const rows = [...tall].map(({ number, text, box }) => ({ words: [number], box: edges(box), first: text, second: '', state: 'furniture' }))
   const unseen = []
   for (const row of printedRows(first, second)) {
-    const secondText = withoutAccount(row.second.map(line => line.text).join(' '), accounts)
+    const printed = row.second.map(line => line.text).join(' ')
+    const secondText = withoutAccount(printed, accounts)
+    const marked = keyOf(printed) !== keyOf(secondText)
     const wanted = keyOf(secondText)
     if (!row.first.length) {
       if (wanted) unseen.push({ text: secondText, box: union(row.second.map(line => line.box)) })
@@ -248,23 +281,28 @@ export function compareReadings({ words, second, third = [], width, height, rule
     const own = row.first.flatMap(line => line.words)
     const base = { words: own.map(word => word.number), box: union([...row.first, ...row.second].map(line => line.box)),
       first: joinTokens(own.map(word => word.text)), second: secondText }
-    let kept = row.second.length || own.every(word => BAR_TOKEN.test(word.text) || WATERMARK_TOKEN.test(word.text)) ? matchingWords(own, wanted, accounts) : null
-    if (kept && !kept.length) { rows.push({ ...base, state: 'furniture' }); continue }
+    let kept = row.second.length || strayMarks(own) ? matchingWords(own, wanted, accounts, marked || !row.second.length) : null
+    if (kept && !kept.length && !own.some(word => word.text.includes('_'))) { rows.push({ ...base, state: 'furniture' }); continue }
+    let reread = false
     let spelled = kept && joinTokens(kept.map(word => word.text))
     if ((!kept || spacesDiffer(spelled, secondText)) && row.second.length) {
-      const again = rereadRow(third, base.box, wanted, accounts)
+      const again = rereadRow(third, base.box, wanted, accounts, marked)
       if (again) {
         spelled = again
-        kept ??= own.filter(word => !BAR_TOKEN.test(word.text) && !WATERMARK_TOKEN.test(word.text))
+        reread = !kept
+        kept ??= own.filter(word => !BAR_TOKEN.test(word.text) && !(marked && WATERMARK_TOKEN.test(word.text)))
       }
     }
     if (stacked(row.first) || stacked(row.second)) { rows.push({ ...base, state: 'tangled' }); continue }
     if (!kept?.length) { rows.push({ ...base, state: 'differs' }); continue }
+    // A bar or a line the second reading has not: "| want" is "I want", "____" a blank.
+    const dropped = own.filter(word => !kept.includes(word) && BAR_TOKEN.test(word.text)).map(word => word.text).join('')
+    if (/_/u.test(dropped) || (dropped && !reread && !HAN.test(secondText)) || dashesDiffer(spelled, secondText)) { rows.push({ ...base, state: 'differs' }); continue }
     if (spacesDiffer(spelled, secondText)) { rows.push({ ...base, state: 'spaces' }); continue }
     const text = settledText(spelled, secondText)
-    const atEdge = base.box.top < height * 0.12 || base.box.bottom > height * 0.88
-    if (atEdge && wanted.length <= 60 && FOOTER.test(wanted)) { rows.push({ ...base, state: 'furniture' }); continue }
-    rows.push({ ...base, kept: kept.map(word => word.number), text, state: rowState(text, base.box, rules, dictionary) })
+    const edge = atEdge(base.box, height) && NAMES_PAGE.test(wanted)
+    if (edge && FOOTER.test(wanted)) { rows.push({ ...base, state: 'furniture' }); continue }
+    rows.push({ ...base, kept: kept.map(word => word.number), text, state: edge ? 'odd' : rowState(text, base.box, rules, dictionary) })
   }
   return { rows: rows.sort((a, b) => a.words[0] - b.words[0]), unseen }
 }
@@ -274,7 +312,7 @@ export function wholePageReason({ rows, unseen, bars = [], rules = [], ink = [],
   if (bars.length >= 2 && rules.length >= 2) return '有表格'
   const inside = box => box.bottom > height * 0.09 && box.top < height * 0.93
   if (ink.some(inside)) return '有两套都没认的图或字'
-  const missed = unseen.filter(({ text, box }) => !(FOOTER.test(keyOf(text)) || (!inside(box) && !/[\p{L}]/u.test(text))))
+  const missed = unseen.filter(({ text, box }) => !((atEdge(box, height) && FOOTER.test(keyOf(text))) || (!inside(box) && !/[\p{L}]/u.test(text))))
   if (missed.length) return `第一套漏了 ${missed.length} 行`
   if (rows.some(row => row.state === 'tangled')) return '几行绞在一起'
   const cues = figureCues(rows.map(row => row.text ?? row.second).join('\n'))
