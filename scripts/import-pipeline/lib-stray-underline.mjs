@@ -1,7 +1,9 @@
 // An underline the page prints but no question uses: the publisher pasted the passage from a web page and a
 // link kept its line. It belongs to no exam format, so it comes off (Owner 2026-12-24). A passage that is itself
 // a web page or a notice (reading A, or a web address anywhere) keeps its links, words given for a continuation
-// keep theirs, and words a question asks about always keep their line.
+// keep theirs, and words a question asks about always keep their line. One line in a notice is not a link: a
+// label (「Open:」) underlined once while the same label elsewhere in that notice has no line (2025 八省联考,
+// Owner 2026-12-29); there the printed paper slipped, and the line comes off too.
 export const STRAY_UNDERLINE_RULE = 'M1.stray-underline'
 
 const isText = value => typeof value === 'string' && value.trim().length > 0
@@ -47,6 +49,19 @@ function askedBy(questions, text) {
 
 const underlined = item => (item.sourceEmphasis ?? []).filter(range => range.marks.includes('underline') && /\p{L}/u.test(item.text.slice(range.start, range.end)))
 
+const LABEL = /^\s*(\p{L}[\p{L}\p{N} &'’/-]{0,40}?)\s*[:：]/u
+const labelOf = text => LABEL.exec(text ?? '')?.[1].toLowerCase() ?? null
+
+/** A label underlined here alone: it opens at least two more lines of this passage, none of them underlined.
+ *  One bare twin cannot tell a slip from a link, and a second underlined one means the line is meant. */
+function slippedLabel(materialization, document, item, range, group) {
+  const label = labelOf(item.text)
+  if (!label || bare(item.text.slice(range.start, range.end)) !== bare(label) || item.text.slice(0, range.start).trim()) return false
+  const twins = document.pages.flatMap(page => page.orderedItems ?? []).filter(other => other !== item && labelOf(other.text) === label
+    && groupOf(materialization, other.text, { start: 0, end: other.text.length }) === group)
+  return twins.length > 1 && twins.every(other => !underlined(other).some(({ start }) => start < LABEL.exec(other.text)[0].length))
+}
+
 /** Why this underline stays, in words for the person repairing it; null when nothing on the paper needs it. */
 function keptBecause(materialization, document, item, range) {
   if (/answer/u.test(document.documentId) || ANSWER_TEXT.test(item.text ?? '')) return '这一行在答案或解析里，不是文章'
@@ -54,7 +69,7 @@ function keptBecause(materialization, document, item, range) {
   const group = groupOf(materialization, item.text, range)
   if (!group) return '这处画线不在文章里，或找不到是哪一篇，交人工'
   if (group.writingTask || /writing/u.test(`${group.family} ${group.slotId}`)) return '写作题给定的词画着线，不能去掉'
-  if (group.slotId === 'reading.a' || WEB_ADDRESS.test(text)) return '网页或通知自己的链接，线要留着'
+  if ((group.slotId === 'reading.a' || WEB_ADDRESS.test(text)) && !slippedLabel(materialization, document, item, range, group)) return '网页或通知自己的链接，线要留着'
   const asked = askedBy(group.questions ?? [], text)
   return asked ? `第 ${asked.canonicalNumber} 题考这处画线，不能去掉` : null
 }
