@@ -554,6 +554,15 @@ async function main() {
       `got status=${privateProgressRelocation.status} body=${JSON.stringify(privateProgressRelocation.json)}`,
     )
 
+    const wordAudio = `/api/word-audio/${'0'.repeat(32)}.mp3`
+    const publicWordAudio = await req(wordAudio)
+    const wrongMethodWordAudio = await req(wordAudio, { method: 'POST' })
+    assert(
+      '(c) forced mode: word recordings need no login, GET only (BUB-785)',
+      publicWordAudio.status === 404 && publicWordAudio.json?.error === 'word_audio_not_found' && wrongMethodWordAudio.status === 401,
+      `got GET=${publicWordAudio.status} POST=${wrongMethodWordAudio.status}`,
+    )
+
     const wrongMethodPublicVocabulary = await req('/api/public/vocabulary/listen/public-fixture-share', { method: 'POST' })
     assert(
       '(c) forced mode: only GET is public for vocabulary shares',
