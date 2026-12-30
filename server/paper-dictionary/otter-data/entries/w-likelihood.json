@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈlaɪkliːhʊd/",
-    "us": "/ˈlaɪkliːhʊd/"
+    "uk": "/ˈlaɪklihʊd/",
+    "us": "/ˈlaɪklihʊd/"
   },
   "audio": {
     "uk": null,
@@ -32,10 +32,10 @@
     {
       "pronunciationId": "w:likelihood#p-main",
       "ipa": {
-        "uk": "/ˈlaɪkliːhʊd/",
-        "us": "/ˈlaɪkliːhʊd/"
+        "uk": "/ˈlaɪklihʊd/",
+        "us": "/ˈlaɪklihʊd/"
       },
-      "ipaSource": "离线词典",
+      "ipaSource": "人工核定（对过《牛津高阶》在线版）",
       "audio": {
         "uk": null,
         "us": null
@@ -104,6 +104,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-30"
 }

@@ -48,7 +48,7 @@ function fixIpa(entry) {
     const from = key ? overrides[key] : p.ipa
     if (key) usedOverrides.add(key)
     const next = { uk: houseIpa(from?.uk, 'uk', entry.headword) ?? null, us: houseIpa(from?.us, 'us', entry.headword) ?? null }
-    if (key && (next.uk !== p.ipa.uk || next.us !== p.ipa.us)) { p.ipaSource = HUMAN_IPA; delete p.needsCheck }
+    if (key && (next.uk !== p.ipa.uk || next.us !== p.ipa.us)) { p.ipaSource = from.source ?? HUMAN_IPA; delete p.needsCheck }
     p.ipa = next
   }
   if (pronunciations.length && 'ipa' in entry) entry.ipa = { ...pronunciations[0].ipa }

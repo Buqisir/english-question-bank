@@ -6,7 +6,7 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/mɑːʃˈmæləʊ/",
+    "uk": "/ˌmɑːʃˈmæləʊ/",
     "us": "/ˈmɑːrʃmeloʊ/"
   },
   "audio": {
@@ -17,10 +17,10 @@
     {
       "pronunciationId": "w:marshmallow#p-main",
       "ipa": {
-        "uk": "/mɑːʃˈmæləʊ/",
+        "uk": "/ˌmɑːʃˈmæləʊ/",
         "us": "/ˈmɑːrʃmeloʊ/"
       },
-      "ipaSource": "离线词典",
+      "ipaSource": "人工核定（对过《牛津高阶》在线版）",
       "audio": {
         "uk": null,
         "us": null
@@ -96,6 +96,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-29"
+  "version": 4,
+  "updatedAt": "2026-12-30"
 }

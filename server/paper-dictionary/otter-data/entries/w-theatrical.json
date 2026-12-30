@@ -21,7 +21,7 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/θiːˈætrɪkəl/",
+    "uk": "/θiˈætrɪkəl/",
     "us": "/θiˈætrɪkəl/"
   },
   "audio": {
@@ -32,10 +32,10 @@
     {
       "pronunciationId": "w:theatrical#p-main",
       "ipa": {
-        "uk": "/θiːˈætrɪkəl/",
+        "uk": "/θiˈætrɪkəl/",
         "us": "/θiˈætrɪkəl/"
       },
-      "ipaSource": "离线词典",
+      "ipaSource": "人工核定（对过《牛津高阶》在线版）",
       "audio": {
         "uk": null,
         "us": null
@@ -67,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-30"
 }

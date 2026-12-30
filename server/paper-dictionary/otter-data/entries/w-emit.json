@@ -6,8 +6,8 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/iːˈmɪt/",
-    "us": "/iːˈmɪt/"
+    "uk": "/iˈmɪt/",
+    "us": "/iˈmɪt/"
   },
   "audio": {
     "uk": null,
@@ -17,10 +17,10 @@
     {
       "pronunciationId": "w:emit#p-main",
       "ipa": {
-        "uk": "/iːˈmɪt/",
-        "us": "/iːˈmɪt/"
+        "uk": "/iˈmɪt/",
+        "us": "/iˈmɪt/"
       },
-      "ipaSource": "离线词典",
+      "ipaSource": "人工核定（对过《牛津高阶》在线版）",
       "audio": {
         "uk": null,
         "us": null
@@ -111,6 +111,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-30"
 }
