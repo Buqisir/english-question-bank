@@ -13,8 +13,11 @@ import { accumulateChanges, comparePrintedContent, pdfBehindRecord, pdfBindingPr
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { hydratedEvidenceBase } from './review-target.mjs'
 
+// The base may name no references producer (v1–v5, sealed long ago): only its own sealed bytes may be replayed, as finalize does.
 function side(directory) {
-  const projection = buildNck1PrintedContentProjection(directory, { requireAnalyses: true }, hydratedEvidenceBase(directory))
+  const evidenceBase = hydratedEvidenceBase(directory)
+  const projection = buildNck1PrintedContentProjection(directory,
+    { requireAnalyses: true, replayReferencesFromRevisionId: evidenceBase?.revision.id ?? null }, evidenceBase)
   const read = name => readFileSync(path.join(directory, name))
   const files = productInputFiles(reviewBundleFilePathsForProjection(directory, projection)).map(file => ({ ...file, sha256: sha256(read(file.path)) }))
   return { projection, files, read, preview: buildProductPreviewPayload({ id: 'local' }, projection), manifest: projection.frozenProducts?.manifest }
