@@ -70,7 +70,7 @@ function HeardRow({ item }: { item: OtterHeardItem }) {
   </div>
 }
 
-function EntryHeard({ entryId }: { entryId: string }) {
+export function EntryHeard({ entryId }: { entryId: string }) {
   const data = useInsight(entryId, fetchEntryHeard)
   if (!data?.items.length) return null
   return <section aria-label="听录音里怎么读" className="otter-senses">
@@ -125,9 +125,9 @@ function EntryCoOptions({ entryId }: { entryId: string }) {
   </section>
 }
 
-export function WordInsights({ entryId }: { entryId: string }) {
+/** 短的词表（搭配、完形同组）：宽屏放右栏，窄时排在下面。 */
+export function WordPartners({ entryId }: { entryId: string }) {
   return <>
-    <EntryHeard entryId={entryId} />
     <EntryCollocations entryId={entryId} />
     <EntryCoOptions entryId={entryId} />
   </>

@@ -6,6 +6,8 @@
 }
 
 .otter-page > * { max-width: var(--eqb-measure); }
+/* 词条的板铺满版心：左边正文仍限阅读宽度，右边放短的词表（BUB-786）。 */
+.otter-page > .eqb-surface:has(> .otter-entry) { max-width: none; }
 
 .otter-page > .eqb-search { width: min(100%, 320px); }
 .otter-home-row { display: flex; align-items: center; justify-content: space-between; font-size: var(--eqb-font-size-sm); }
@@ -130,7 +132,7 @@
   padding: 0 var(--eqb-space-4) var(--eqb-space-2);
 }
 .otter-sheet .otter-entry--full { padding: 0 var(--eqb-space-4) var(--eqb-space-4); }
-.otter-sheet .otter-entry--full > .otter-senses:first-child { border-top: 0; margin-block-start: 0; }
+.otter-sheet .otter-entry-main > .otter-senses:first-child { border-top: 0; margin-block-start: 0; }
 
 @media (max-width: 640px) {
   /* 筛选一行横着滑，不折成四五行把列表挤下去。 */
@@ -217,3 +219,53 @@
 }
 /* 网格里的「更多例句」键不拉满、靠左，和没图的义项一样（覆盖网格项默认的 stretch）。 */
 .otter-sense--figure .eqb-button { justify-self: start; }
+
+/* ── 字号规范（BUB-786）──────────────────────────────────
+ * 小卡、右侧大卡、手机抽屉、整页同一套，只有三档：
+ *   词头 28：每张卡只有一处。
+ *   读的 16：释义、例句、配图下的英文、音标、短语和构词、节标题。
+ *   辅助 13：标签、考频、出处、筛选、按键、图注中文、连读说明。
+ * 轻重只靠字重和颜色分，不再加字号。英文内容和音标走衬线，中文和界面字走无衬线。
+ * 共享构件（Chip、SourceLine、FrequencyBadge、SenseFigure）在别处的 12 号不动，只在词条里归到 13。 */
+.otter-entry {
+  --otter-size-word: var(--eqb-font-size-xl);
+  --otter-size-read: var(--eqb-font-size-md);
+  --otter-size-aux: var(--eqb-font-size-control);
+  font-size: var(--otter-size-read);
+  line-height: 1.55;
+}
+.otter-entry :is(.otter-pronunciations, .otter-source, .otter-colloc-label, .otter-colloc-count, .otter-heard-marks,
+  .eqb-frequency, .eqb-chip[data-kind='mark'], .eqb-source-line-label, .eqb-source-line-source .eqb-button,
+  .eqb-sense-figure figcaption, .otter-occurrences-count) { font-size: var(--otter-size-aux); }
+.otter-entry :is(.otter-pronunciations [lang='en-fonipa'], .eqb-sense-figure figcaption [lang='en'], .otter-breakdown-formula,
+  .otter-senses h3) { font-size: var(--otter-size-read); }
+.otter-pronunciations [lang='en-fonipa'] { color: var(--eqb-color-text); }
+.otter-heard-marks [lang='en'] { font-family: var(--otter-serif); }
+.otter-heard-marks .otter-heard-words { font-size: var(--otter-size-aux); }
+
+/* 释义是主角：比例句重一档。 */
+.otter-gloss { font-weight: 600; }
+.otter-gloss :is(i, .eqb-chip, .otter-usual) { font-weight: 400; }
+
+/* 音标那行下面是考频（DictionaryEntry.tsx），不撑满整行。 */
+.otter-entry > .eqb-frequency { justify-self: start; }
+
+/* 左边对齐：无底色的键自己带 8px 内边距，整组往外让，字和正文左边齐。 */
+.otter-entry .otter-actions,
+.otter-entry .eqb-source-lines .eqb-source-line-source:not(:has(> .eqb-chip)),
+.otter-entry :is(.otter-senses, .otter-senses li, .otter-sense-text, .otter-occurrences) > .eqb-button { margin-inline-start: calc(-1 * var(--eqb-space-2)); }
+.otter-entry .otter-senses > .eqb-button { justify-self: start; }
+/* 短语、搭配、同组选项是英文内容：走衬线 16，后面的篇数是辅助 13。 */
+.otter-entry .otter-actions > .eqb-button[lang='en'] { font-family: var(--otter-serif); font-size: var(--otter-size-read); font-weight: 400; color: var(--eqb-color-text); }
+.otter-entry .otter-colloc-count { font-family: Inter, 'PingFang SC', 'Hiragino Sans GB', ui-sans-serif, system-ui, sans-serif; }
+.otter-entry .paper-dictionary-more { font-size: var(--otter-size-aux); }
+
+/* 整页：宽到放得下时分两栏，左边正文，右边短词表；侧栏、手机上一栏排到底。 */
+.otter-entry--full { container: otter-entry / inline-size; }
+.otter-entry-body, .otter-entry-main, .otter-entry-rail { display: grid; align-content: start; min-width: 0; }
+.otter-entry-rail:not(:has(*)) { display: none; }
+@container otter-entry (min-width: 900px) {
+  .otter-entry-body { grid-template-columns: minmax(0, var(--eqb-measure)) minmax(0, 1fr); column-gap: 32px; }
+  .otter-entry-rail .otter-colloc { grid-template-columns: minmax(0, 1fr); }
+  .otter-entry-rail .otter-actions { flex-direction: column; align-items: start; gap: 0; }
+}
