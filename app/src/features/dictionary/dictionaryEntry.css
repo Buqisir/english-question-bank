@@ -89,6 +89,15 @@
 .otter-gloss .eqb-chip { vertical-align: middle; }
 /* 点到人名、地名时，下面普通释义前的「平常的意思」（BUB-564）。 */
 .otter-usual { margin-inline-end: var(--eqb-space-1); color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-control); }
+/* 短语领头的两行（BUB-765）：标签一列、内容一列，左右对齐，两行字号和颜色一样，只靠先后分主次。 */
+.otter-lead-lines { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--eqb-space-2); }
+.otter-lead-lines > p { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; }
+.otter-lead-lines > p > .eqb-chip { justify-self: start; }
+.otter-lead-lines > p > span:not(.eqb-chip) { grid-column: 2; }
+.otter-lead-lines b,
+.otter-lead-lines [data-lead-phrase] a { font-size: inherit; font-weight: 600; }
+/* 短语是键、单词是字：键自己的左边距往外让，两个名字左边对齐，名字到释义也一样远。 */
+.otter-lead-lines .eqb-button { margin-inline: calc(-1 * var(--eqb-space-2)); }
 /* 占着释义位置的「打开讲评可看这里的意思」（BUB-765）：键的字和释义左边对齐，点开换成释义时字不左右跳。 */
 .otter-gloss[data-leak-note] > .eqb-button { margin-inline-start: calc(-1 * var(--eqb-space-2)); }
 /* 从卷面点词：这个词在本篇里的身份（词汇报告，BUB-634）。 */

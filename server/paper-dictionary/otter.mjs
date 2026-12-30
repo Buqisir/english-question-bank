@@ -23,6 +23,7 @@ import { formAltsOf } from '../../shared/paper-dictionary/formOnlySenseMatch.mjs
 // 卷子短名已搬到 shared/paper-title（听力题本也用）；这里保留转出口，按旧位置引用的分支照样能用。
 export { shortPaperTitle }
 import { markExample } from './exampleMark.mjs'
+import { firstWordOf, ownWordOf, wordSenseInPhrase } from './phraseWordSense.mjs'
 import { SHARED_FORMS, sharedFormSide } from '../../shared/paper-dictionary/sharedForms.mjs'
 import { isStandardSearchForm, lookupSearchForms } from './store.mjs'
 import { runStepsSync } from './steps.mjs'
@@ -644,6 +645,7 @@ function* finishOtterDictionarySteps({ dir, entriesDir, files, headwords, aliase
   }
   // 整个词查不到、又是名词所有格（author's）时，按去尾后的词（author）查。点词、查词框、生词本都走这里。
   let lemmas = null
+  let phraseWords = null
   function findId(surface) {
     const base = nounPossessiveBase(surface)
     const own = rawFindId(surface)
@@ -726,6 +728,18 @@ function* finishOtterDictionarySteps({ dir, entriesDir, files, headwords, aliase
     find: surface => entryById(findId(surface)),
     /** 写法 → 原形（took → take），给 blankLeak 用；头一次用到才建。 */
     lemmas: () => (lemmas ??= lemmaTable(searchEntries.filter(entry => entry.kind !== 'phrase'))),
+    /**
+     * 点到的词在短语 { entryId, senseId } 里、自己没判过本文义时（BUB-765）：它是短语的哪个词（left behind 的 left 是 leave），
+     * 第二行列哪个义（{ senseId, known }，见 phraseWordSense.mjs）。entry 是按词形查到的词条。
+     */
+    wordInPhrase({ entryId, senseId }, entry, surface) {
+      const phrase = entryById(entryId)
+      if (!phrase || !entry || entry.kind === 'phrase') return null
+      phraseWords ??= readOptional(() => JSON.parse(readFileSync(path.join(dir, 'phrase-word-senses.json'), 'utf8')).senses, {})
+      const own = ownWordOf(phrase, entry, surface, word => entryById(findId(word)))
+      const sense = wordSenseInPhrase({ phrase, phraseSenseId: senseId, entry: own, headEntry: entryById(findId(firstWordOf(phrase.headword))), table: phraseWords })
+      return sense && { entry: own, ...sense }
+    },
     /** 词头本身又是别的词的变形（found = find 的过去式）：原形、叫法、先列的义项；first = 卷子里判给原形的更多。 */
     formBase(entryId) {
       const base = formBases.get(entryId)

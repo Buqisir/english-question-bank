@@ -1926,9 +1926,12 @@ async function verifyBrowser() {
     const rose = { entryId: 'x:rose', version: 1, headword: 'rose', lists: [], variants: [], forms: [], pronunciations: [], offSyllabus: true,
       counts: { gaokao: 0, mock: 0 }, senses: [{ ...sense, senseId: 'x:rose#s1', pos: 'n.', glossZh: '玫瑰花' }] }
     const marked = { entry: rose, surface: 'Rose', verdict: { line: '超纲词：判定行', off: true }, nameMark: mark === 'person' ? { kind: 'person', text: 'Rose Hill' } : null,
-      ...(/leak/i.test(mark) ? { blankLeaks: new Map([['x:rose#s1', '打开讲评可看这里的意思']]) } : {}),
-      // 短语领头（BUB-765）：单词自己也判过。
-      ...(/^phrase/.test(mark) ? { senseId: 'x:rose#s1', leadPhrase: { headword: 'rose garden', glossZh: '玫瑰园', href: '?w=rose-garden', leakNote: mark === 'phraseLeak' ? '打开讲评可看这里的意思' : null } } : {}) }
+      ...(/leak/i.test(mark) ? { blankLeaks: new Map([['x:rose#s1', (about = '这里的意思') => '打开讲评可看' + about]]) } : {}),
+      // 短语领头（BUB-765）：单词自己也判过；phraseAlone 没判过，按词性给的是排第二的那个义。
+      ...(mark === 'phraseAlone' ? { entry: { ...rose, senses: [{ ...rose.senses[0], senseId: 'x:rose#s0', glossZh: '莲蓬头' }, ...rose.senses] } } : {}),
+      ...(/^phrase/.test(mark) ? { senseId: mark === 'phraseAlone' ? null : 'x:rose#s1', leadPhrase: { headword: 'rose garden', glossZh: '玫瑰园', href: '?w=rose-garden',
+        ...(mark === 'phraseAlone' ? { word: { senseId: 'x:rose#s1', known: false } } : {}),
+        leakNote: mark === 'phraseLeak' ? (about => '打开讲评可看' + about) : null } } : {}) }
     createRoot(document.getElementById('root')).render(mark
       ? React.createElement(React.Fragment, null,
         React.createElement(DictionaryEntry, { ...marked, density: 'quick', pending: false, menu: null, actions: null }),
@@ -2051,12 +2054,15 @@ async function verifyBrowser() {
     const lines = text => text.replace(/\s+/gu, ' ')
     const asPhrase = await markedText('phrase')
     check('a judged phrase leads with 本文 and the word\'s own sense follows as 这个词在这里, in the quick card and the full entry',
-      [asPhrase.quick, asPhrase.full].every(text => /本文 rose garden 玫瑰园.*这个词在这里 n\. 玫瑰花/u.test(lines(text)) && text.split('本文').length === 2), JSON.stringify(asPhrase))
+      [asPhrase.quick, asPhrase.full].every(text => /本文 rose garden 玫瑰园.*这个词在这里 rose n\. 玫瑰花/u.test(lines(text)) && text.split('本文').length === 2), JSON.stringify(asPhrase))
+    const asAlone = await markedText('phraseAlone')
+    check('a word not judged here still has its line behind the phrase, as 单独用时 and with the sense picked for the phrase',
+      [asAlone.quick, asAlone.full].every(text => /本文 rose garden 玫瑰园 单独用时 rose n\. 玫瑰花/u.test(lines(text)) && !text.includes('这个词在这里')) && !asAlone.quick.includes('莲蓬头'), JSON.stringify(asAlone))
     const asWordLeak = await markedText('phraseWordLeak')
     const asBothLeak = await markedText('phraseLeak')
     check('behind a leading phrase a leaking word sense is replaced by the note; when both leak the note is written once',
-      /玫瑰园.*这个词在这里 ?打开讲评可看这里的意思/u.test(lines(asWordLeak.quick)) && !asWordLeak.quick.includes('玫瑰花')
-      && asBothLeak.quick.split('打开讲评').length === 2 && !/玫瑰[园花]|这个词在这里/u.test(asBothLeak.quick), JSON.stringify({ asWordLeak, asBothLeak }))
+      /玫瑰园.*这个词在这里 rose 打开讲评可看单词的意思/u.test(lines(asWordLeak.quick)) && !asWordLeak.quick.includes('玫瑰花')
+      && asBothLeak.quick.split('打开讲评').length === 2 && /本文 rose garden 这个词在这里 rose 打开讲评可看短语和单词的意思/u.test(lines(asBothLeak.quick)) && !/玫瑰[园花]/u.test(asBothLeak.quick), JSON.stringify({ asWordLeak, asBothLeak }))
 
     await page.goto(`http://127.0.0.1:${port}/dict`)
     await page.waitForSelector('#passage', { timeout: 8000 })

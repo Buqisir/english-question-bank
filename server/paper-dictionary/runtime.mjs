@@ -465,7 +465,14 @@ export function createPaperDictionaryRuntime({
     // lives、leaves 这类两个词条共用的词形：按前后的词先给一个，另一个放「也可能是」（BUB-595）。
     const shared = word && !short && !settled
       ? otter?.sharedForm?.(word.surface, neighbourWords(slice.stream.text, word.start, word.end)) ?? null : null
-    const listed = settled ?? (shared ? otter.entryById(shared.entryId) : null)
+    const looked = settled ?? (shared ? otter.entryById(shared.entryId) : null)
+    // 在判过的短语里、自己没判过：换成短语里的那个词（left behind 的 left 是 leave），并给第二行列哪个义（BUB-765）。
+    const option = slices.length === 1 && isClozeOption(slice.stream)
+    const inPhrase = word && !option && !short && !side?.name && looked && !match?.senseId
+      ? hits.filter(hit => hit.judged !== false && !hit.option)
+        .map(hit => ({ hit, headword: hit.entry.headword, inText: true, word: otter.wordInPhrase?.({ entryId: hit.entry.entryId, senseId: hit.sense.senseId }, looked, word.surface) ?? null })) : []
+    const ownWord = inPhrase[leadPhrase(inPhrase, { surface: word?.surface, headword: item => item.word?.entry.headword ?? looked?.headword })]?.word ?? null
+    const listed = ownWord?.entry ?? looked
     // 没有词条的词退到超纲词条（cognitive，BUB-595）：只给释义，没有本文义。
     const fallbackId = word && !short && !listed ? otter?.findFallbackId?.(word.surface, dictionary().db) ?? null : null
     const entry = listed ?? (fallbackId ? otter.entryById(fallbackId) : null)
@@ -484,7 +491,6 @@ export function createPaperDictionaryRuntime({
         inText: judged !== false && !option },
     ])).values()]
     const judgedSenseId = (primary ? (primary.judged === false ? null : primary.sense.senseId) : match?.senseId) ?? null
-    const option = slices.length === 1 && isClozeOption(slice.stream)
     // 小卡主行给什么（BUB-765）：点到的词在这里判过的短语里，一律先给短语，单词自己的本文义排第二行；
     // 会把旁边空的答案写出来的义、短语只给编号和记号，前端不列释义。选项卡不动。
     const plainWord = word && !option
@@ -523,10 +529,10 @@ export function createPaperDictionaryRuntime({
       ...(side?.name && !option && !judgedSenseId ? { nameMark: side.name } : {}),
       ...(phrases.length ? { phrases: phrases.map((phrase, at) => {
         const leak = phraseLeaks(place, phrase.glossZh, otter?.lemmas?.())
-        return { ...phrase, ...(at === leadAt ? { lead: true } : {}), ...(leak ? { leak } : {}) }
+        return { ...phrase, ...(at === leadAt ? { lead: true, ...(ownWord ? { word: { senseId: ownWord.senseId, known: ownWord.known } } : {}) } : {}), ...(leak ? { leak } : {}) }
       }) } : {}),
       ...(leaks.length ? { blankLeaks: leaks } : {}),
-      ...(shared ? { alternatives: shared.alternatives } : {}),
+      ...(shared && listed === looked ? { alternatives: shared.alternatives } : {}),
       ...(lookupSource ? { lookupSource } : {}),
       ...(side?.state && side.state !== 'ok' ? { lookupSideState: side.state } : {}),
     }))

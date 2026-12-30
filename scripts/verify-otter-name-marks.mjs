@@ -204,6 +204,10 @@ const TALK = ['M: Hi, Rose.', 'Did you meet Rose Hill in town? [6]', 'W: Yes.', 
     assert.deepEqual(phraseAt('bear', 'They ', ' a lot of fruit.'), { entryId: 'w:bear-fruit', senseId: 'w:bear-fruit#s1' })
     assert.deepEqual(phraseAt('fruit', 'bear a lot of ', '.'), { entryId: 'w:bear-fruit', senseId: 'w:bear-fruit#s1' })
     assert.equal(phraseAt('lot', 'They bear a ', ' of fruit.'), null, '夹在中间的词不给')
+    // 按词形挂在别的词条上的（bore 挂 w:bore，left 挂 w:left）：短语没夹别的词时也算短语自己的词。
+    index.db.exec("UPDATE entry SET headword = 'carry a lot of fruit' WHERE entry_id = 'w:bear-fruit'; UPDATE occurrence SET parts_json = NULL WHERE entry_id = 'w:bear-fruit'")
+    assert.deepEqual(phraseAt('bear', 'They ', ' a lot of fruit.'), { entryId: 'w:bear-fruit', senseId: 'w:bear-fruit#s1' })
+    index.db.exec("UPDATE entry SET headword = 'bear fruit' WHERE entry_id = 'w:bear-fruit'; UPDATE occurrence SET parts_json = '[[5,9],[19,24]]' WHERE entry_id = 'w:bear-fruit'")
     index.db.prepare(`INSERT INTO occurrence (paper_id, block_key, group_id, group_type, ordinal, sentence, sentence_start, start_cp, end_cp, surface, entry_id, sense_id, role)
       VALUES (?, ?, ?, 'listening', ?, 1, 0, 5, 9, 'bear', 'w:bear', 'w:bear#s2', 'transcript')`).run(PAPER, fruit.block_key, fruit.group_id, fruit.ordinal)
     assert.deepEqual(index.nameNear(PAPER, { groupId: G, word: 'bear', before: 'They ', after: ' a lot of fruit.' }, { viewer }),

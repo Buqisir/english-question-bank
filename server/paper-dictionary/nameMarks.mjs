@@ -121,7 +121,11 @@ export function nameNear(db, paperId, { groupId, word, before = '', after = '' }
       if (judged && name) return none
       const phrases = name ? [] : rows.filter(row => row.kind === 'phrase' && row.sense_id && phrasePartsOf(row.parts_json, row.start_cp, row.end_cp)
         .some(([start, end]) => row.sentence_start + start <= from && to <= row.sentence_start + end)).map(row => ({ ...row, inText: true }))
-      const phrase = phrases[leadPhrase(phrases, { surface: match[0], headword: words[0]?.headword })]
+      // 短语占的字数和词头一样多，中间没夹别的词：占着的每个词都是它自己的（left behind 的 left 按词形挂在「左边的」上，也算）。
+      const chars = [...block.text]
+      const allOwn = row => phrasePartsOf(row.parts_json, row.start_cp, row.end_cp)
+        .flatMap(([start, end]) => chars.slice(row.sentence_start + start, row.sentence_start + end).join('').split(/[\s-]+/u)).length === row.headword.split(/[\s-]+/u).length
+      const phrase = phrases[leadPhrase(phrases, { surface: match[0], headword: row => allOwn(row) ? row.headword.split(/[\s-]+/u)[0] : words[0]?.headword })]
       if (!name && !phrase) return none
       found.add(JSON.stringify(name ? { nameMark: { kind: name.kind, ...(name.text ? { text: name.text } : {}) }, phrase: null }
         : { nameMark: null, phrase: { entryId: phrase.entry_id, senseId: phrase.sense_id },

@@ -74,15 +74,17 @@ export function phraseLeaks(place, glossZh, lemmas) {
  * 主行先给哪条短语：在 phrases（回包里的那一列）里的下标，没有是 -1。
  * 只认这里判过本文义的，而且点到的词要是短语自己的词：take … into account 中间夹着的 cost 不算。
  * 几条都合格时给词最多的那条，其余照旧列在「本句短语」。
+ * headword 可以是函数：每条短语各算点到的是它的哪个词（left behind 的 left 是 leave）。
  */
 export function leadPhrase(phrases, { surface, headword }) {
-  const own = new Set([plain(surface).replace(/'s?$/u, ''), plain(surface), plain(headword)])
+  const own = new Set([plain(surface).replace(/'s?$/u, ''), plain(surface)])
+  const headwordOf = typeof headword === 'function' ? headword : () => headword
   let best = -1
   let size = 0
   for (const [at, phrase] of phrases.entries()) {
     if (!phrase.inText) continue
     const words = plain(phrase.headword).split(/[\s-]+/u)
-    if (words.length <= size || !words.some(item => own.has(item))) continue
+    if (words.length <= size || !words.some(item => own.has(item) || item === plain(headwordOf(phrase)))) continue
     best = at
     size = words.length
   }

@@ -24,7 +24,8 @@ import {
 } from '../../../services/paperTranslation.ts'
 import { BlankLeakNote, DictionaryFallback, SentencePhrases, dictionaryCopyText, type DictionarySenseState } from './DictionaryCard'
 import { isNameOnly, nameSurfaceOf } from '../../dictionary/nameCard'
-import { NAME_KIND_LABELS, WORD_HERE_LABEL, type BlankAnswerState } from '../../dictionary/otterLabels'
+import { usualSenseOf } from '../../dictionary/usualSense'
+import { NAME_KIND_LABELS, WORD_ALONE_LABEL, WORD_HERE_LABEL, type BlankAnswerState } from '../../dictionary/otterLabels'
 import { DictionaryEntry } from '../../dictionary/DictionaryEntry'
 import { breakdownContextOf, notFoundText, precedingWordOf } from '../../dictionary/breakdownContext'
 import { WordBreakdown } from '../../dictionary/WordBreakdown'
@@ -1262,16 +1263,16 @@ export function usePaperSelectionTranslation({
     if (!nos) return null
     const state = lectureGroupId ? blankAnswers(lectureGroupId, nos) : 'none'
     return state === 'shown' ? null
-      : <BlankLeakNote state={state} onOpenLecture={onShowBlankAnswer && lectureGroupId ? () => onShowBlankAnswer(lectureGroupId, nos) : undefined} />
+      : (about?: string) => <BlankLeakNote state={state} about={about} onOpenLecture={onShowBlankAnswer && lectureGroupId ? () => onShowBlankAnswer(lectureGroupId, nos) : undefined} />
   }
   const blankLeaks = new Map(dictionaryResult?.blankLeaks?.flatMap(({ senseId, nos }) => {
     const note = leakNote(nos)
     return note ? [[senseId, note] as const] : []
   }))
   const leadPhraseNote = leakNote(leadPhrase?.leak)
-  const leadLine = leadPhrase && { headword: leadPhrase.headword, glossZh: leadPhrase.glossZh, href: phraseHref(leadPhrase), leakNote: leadPhraseNote }
+  const leadLine = leadPhrase && { headword: leadPhrase.headword, glossZh: leadPhrase.glossZh, href: phraseHref(leadPhrase), leakNote: leadPhraseNote, word: leadPhrase.word }
   const otherPhrases = dictionaryResult?.phrases?.filter(phrase => phrase !== leadPhrase) ?? []
-  const sentencePhrases = otherPhrases.length ? <SentencePhrases phrases={otherPhrases} href={phraseHref} leakNote={phrase => leakNote(phrase.leak)} /> : null
+  const sentencePhrases = otherPhrases.length ? <SentencePhrases phrases={otherPhrases} href={phraseHref} leakNote={phrase => leakNote(phrase.leak)?.()} /> : null
   const useSheet = narrow && phase === 'dictionary'
   // 手机上点到靠下的词：卷面往上让，词露在面板上面。从小卡开了讲评，讲评面板更高，再让一次；
   // 查到以后、判出本句义以后面板也会变高，同样再让。老师已经拉高的面板不管，不然卷面会跟着跑。
@@ -1373,12 +1374,13 @@ export function usePaperSelectionTranslation({
                   return
                 }
                 const match = otter.senses.find(item => item.senseId === otterSenseId)
+                  ?? (leadPhrase ? usualSenseOf(otter, { leadSenseId, surface, before: precedingWordOf(snapshot.range), word: leadPhrase.word }) : undefined)
                 if (nameMark) {
                   void copy([nameSurface, `本文 ${NAME_KIND_LABELS[nameMark.kind]}${nameMark.text ? ` ${nameMark.text}` : ''}`].join('\n'))
                   return
                 }
                 void copy([otter.headword, leadPhrase && `本文义 ${leadPhrase.headword}${leadPhraseNote ? '' : ` ${leadPhrase.glossZh}`}`,
-                  match && !blankLeaks.has(match.senseId) && `${leadPhrase ? WORD_HERE_LABEL : '本文义'} ${match.pos} ${match.glossZh}`].filter(Boolean).join('\n'))
+                  match && !blankLeaks.has(match.senseId) && `${!leadPhrase ? '本文义' : match.senseId === otterSenseId ? WORD_HERE_LABEL : WORD_ALONE_LABEL} ${leadPhrase ? `${otter.headword} ` : ''}${match.pos} ${match.glossZh}`].filter(Boolean).join('\n'))
               } },
             ]} />}
           />
@@ -1448,7 +1450,7 @@ export function usePaperSelectionTranslation({
     <DockedSheet label="查词" snap={sheetSnap} onSnapChange={setSheetSnap} className="otter-sheet"
       hints={{ peek: '', half: '', full: '' }}
       peek={quickCard}>
-      {otter ? <DictionaryEntry density="full" headless={!nameOnly} entry={otter} verdict={verdict} senseId={otterSenseId} leadSenseId={leadSenseId} nameMark={nameMark} leadPhrase={leadLine} surface={surface} /> : null}
+      {otter ? <DictionaryEntry density="full" headless={!nameOnly} entry={otter} verdict={verdict} senseId={otterSenseId} leadSenseId={leadSenseId} nameMark={nameMark} leadPhrase={leadLine} blankLeaks={blankLeaks} surface={surface} before={precedingWordOf(snapshot.range)} /> : null}
     </DockedSheet>,
     document.body,
   ) : null
@@ -1456,7 +1458,7 @@ export function usePaperSelectionTranslation({
     overlay: <>{overlay}{sheet}{longSentenceMarks}{wishes.ui}</>,
     dictionaryPanel: fullEntryOpen && otter ? (
       <aside className="paper-browse-lecture-panel otter-panel" aria-label="完整词条">
-        <DictionaryEntry density="full" entry={otter} verdict={verdict} senseId={otterSenseId} leadSenseId={leadSenseId} nameMark={nameMark} leadPhrase={leadLine} surface={surface} onClose={() => {
+        <DictionaryEntry density="full" entry={otter} verdict={verdict} senseId={otterSenseId} leadSenseId={leadSenseId} nameMark={nameMark} leadPhrase={leadLine} blankLeaks={blankLeaks} surface={surface} before={snapshot ? precedingWordOf(snapshot.range) : undefined} onClose={() => {
           setRestoreQuickFocus(true)
           setFullEntryOpen(false)
         }} />

@@ -101,6 +101,8 @@ export type OtterPhraseHit = OtterEntryLink & {
   inText?: boolean
   /** 点到的词是这条短语的词，短语在这里判过：小卡主行先给它，单词自己的本文义排第二行（BUB-765）。 */
   lead?: boolean
+  /** 主行的短语里，点到的词自己没判过时第二行列哪个义；known：同一条短语里这个词在别处判过（BUB-765）。 */
+  word?: { senseId: string; known: boolean }
   /** 这条短语的释义会写出句里哪几个空的答案（题号）：那一题的讲评没开，小卡不列释义（BUB-765）。 */
   leak?: string[]
   source: { groupId: string | null; paragraphId?: string; questionId?: string }
@@ -245,7 +247,7 @@ export async function searchOtterEntry(query: string, signal: AbortSignal): Prom
 
 /** 听力原文里点的词是不是人名、地名（BUB-564），或在这里判过的短语里（BUB-765，只给编号，sense 是单词自己判过的义）：没有卷面坐标，给词和前后文，服务器在这个题组的录音稿里找。 */
 export async function fetchNameNear(place: { paperId: string; groupId: string; word: string; before: string; after: string },
-  signal: AbortSignal): Promise<{ nameMark: OtterNameMark | null; phrase: { entryId: string; senseId: string } | null; sense?: { entryId: string; senseId: string } }> {
+  signal: AbortSignal): Promise<{ nameMark: OtterNameMark | null; phrase: { entryId: string; senseId: string } | null; sense?: { entryId: string; senseId: string }; word?: { entryId: string; senseId: string; known: boolean } }> {
   const params = new URLSearchParams({ paper: place.paperId, group: place.groupId, w: place.word, before: place.before, after: place.after })
   const response = await apiFetch(`/api/paper-dictionary/name-near?${params}`, { signal })
   if (!response.ok) throw await apiErrorFromResponse(response)

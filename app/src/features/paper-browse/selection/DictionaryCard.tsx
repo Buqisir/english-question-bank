@@ -12,14 +12,14 @@ import type {
   PaperDictionarySense,
   OtterPhraseHit,
 } from '../../../services/paperDictionary'
-import { BLANK_LEAK_NOTES, type BlankAnswerState } from '../../dictionary/otterLabels'
+import { blankLeakText, type BlankAnswerState } from '../../dictionary/otterLabels'
 import { getDictionaryAudioSnapshot, playDictionaryAudio, subscribeDictionaryAudio } from './dictionaryAudio'
 
 /** 释义会写出旁边空的答案、那一空的讲评还没开时，占释义位置的一句。讲评能开就是键，点了打开这一篇的讲评。 */
-export function BlankLeakNote({ state, onOpenLecture }: { state: Exclude<BlankAnswerState, 'shown'>; onOpenLecture?: () => void }) {
+export function BlankLeakNote({ state, about, onOpenLecture }: { about?: string; state: Exclude<BlankAnswerState, 'shown'>; onOpenLecture?: () => void }) {
   return (state === 'closed' || state === 'hidden') && onOpenLecture
-    ? <Button size="sm" tone="strong" onClick={onOpenLecture}>{BLANK_LEAK_NOTES[state]}</Button>
-    : <span className="otter-leak-note">{BLANK_LEAK_NOTES[state]}</span>
+    ? <Button size="sm" tone="strong" onClick={onOpenLecture}>{blankLeakText(state, about)}</Button>
+    : <span className="otter-leak-note">{blankLeakText(state, about)}</span>
 }
 
 export function SentencePhrases({ phrases, href, leakNote }: {

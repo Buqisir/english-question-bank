@@ -56,15 +56,14 @@ export const NAME_KIND_LABELS: Record<OtterNameMark['kind'], string> = {
 
 /** 「本文」给了短语时，单词自己判好的那个义前面写什么（BUB-765）。 */
 export const WORD_HERE_LABEL = '这个词在这里'
+/** 「本文」给了短语、单词自己在这里没判过：列它平常的意思，前面写这个，不冒充本文义（BUB-765）。 */
+export const WORD_ALONE_LABEL = '单独用时'
 
 /** 释义会写出旁边那个空的答案时，小卡在释义的位置写哪一句（BUB-765，Owner 12-29 定跟着讲评走）。
  *  shown 这一空的答案已经在讲评里露出来了，照常列释义；closed 这一篇的讲评没打开，点了就打开；
  *  hidden 投屏里答案还藏着，点了打开并停在那一空；
+ *  about 写明是谁的意思：短语领头时分「短语的意思」「单词的意思」，平常写「这里的意思」。
  *  waiting 已经停在那一空、等显示答案，没有别的可点；none 这里没有讲评可开，不指一个点不开的地方。 */
 export type BlankAnswerState = 'shown' | 'closed' | 'hidden' | 'waiting' | 'none'
-export const BLANK_LEAK_NOTES: Record<Exclude<BlankAnswerState, 'shown'>, string> = {
-  closed: '打开讲评可看这里的意思',
-  hidden: '显示答案后可看这里的意思',
-  waiting: '显示答案后可看这里的意思',
-  none: '释义会提示旁边的空，这里先不列',
-}
+export const blankLeakText = (state: Exclude<BlankAnswerState, 'shown'>, about = '这里的意思') => state === 'closed' ? `打开讲评可看${about}`
+  : state === 'none' ? `${about === '这里的意思' ? '释义' : about}会提示旁边的空，这里先不列` : `显示答案后可看${about}`

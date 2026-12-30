@@ -370,7 +370,12 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
       }
       if (isHidden(paperId)) return send(response, 200, { nameMark: null, phrase: null })
       return insights.call(context.otterIndex, 'nameNear', { paperId, groupId, word, before, after, staff: viewer.staff })
-        .then(near => send(response, 200, near))
+        .then(near => {
+          // 单词自己没判过：第二行列它平常的义，按它在短语里的词性挑（BUB-765）。
+          const otter = near.phrase && !near.sense ? context.paperDictionary?.otterDictionary?.() : null
+          const own = otter?.wordInPhrase?.(near.phrase, otter.entryById(otter.findId(word)), word)
+          send(response, 200, own ? { ...near, word: { entryId: own.entry.entryId, senseId: own.senseId, known: own.known } } : near)
+        })
     }, { needsMeta: false })),
     defineRoute('GET', /^\/api\/paper-dictionary\/group-difficulty$/, guard(({ response, context, viewer }) => {
       const result = groupBands(context, viewer)
