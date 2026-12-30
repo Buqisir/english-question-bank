@@ -1,4 +1,5 @@
 // 发布队列的接口（BUB-755 第 2 步）。只收导题账号，和单独软发布同一条门；只发「仅管理可见」。
+import { setTimeout as sleep } from 'node:timers/promises'
 import { defineRoute } from '../router/index.mjs'
 import { withServerTiming } from '../serverTiming.mjs'
 import { readSheet } from '../../scripts/change-sheet/sheet.mjs'
@@ -10,6 +11,16 @@ const BATCH = /^[\p{L}\p{N}._-]{1,80}$/u
 const MAX_SHEET_BODY = 12 * 1024 ** 2 // 单子加附件，base64；重画的图一般几百 KB
 const JOB_ID = /^[a-f0-9-]{36}$/u
 const refuse = (code, message, status = 400) => { throw Object.assign(new Error(message), { code, status }) }
+
+/** 正在发的那份往记录里写的一瞬间，送审库读不了（网站读它不等锁）。交单和排队只是来查一下，等它写完再查，不让人重交（BUB-767）。 */
+export async function onceFree(look, { waitMs = 5_000, pollMs = 50 } = {}) {
+  for (const end = Date.now() + waitMs; ;) {
+    try { return look() } catch (error) {
+      if (error.code !== 'IMPORT_REVIEW_PROMOTION_BUSY' || Date.now() >= end) throw error
+      await sleep(pollMs)
+    }
+  }
+}
 
 /** 现在就看得出不能发的，入队时当场退回，不等排到才发现。返回原因，能排就是 null。 */
 export function refusedAtAdmission(store, { paperId, revisionId, bundleDigest }, actor) {
@@ -103,7 +114,7 @@ export function createPublishQueueRoutes({ getStore, getQueueStore, getQueue, ge
       const { batch, ...upload } = await body(input, MAX_SHEET_BODY) ?? {}
       if (typeof batch !== 'string' || !BATCH.test(batch)) refuse('CHANGE_SHEET_INPUT_INVALID', 'batch 要是 1 到 80 个字的名字')
       const { paperId, askedRevisionId, sheetDigest, sheet, attachments } = readSheetUpload(upload)
-      if (getStore().getRevision(askedRevisionId)?.paperId !== paperId) refuse('CHANGE_SHEET_REVISION_NOT_FOUND', '没有这份卷的这一版')
+      if ((await onceFree(() => getStore().getRevision(askedRevisionId)))?.paperId !== paperId) refuse('CHANGE_SHEET_REVISION_NOT_FOUND', '没有这份卷的这一版')
       const rows = getQueueStore().sheets
       // 先存盘再进表：表里有的单子，盘上一定有。已经在做的那张不去碰它的文件。
       const saved = !rows.isOpen(sheetDigest)
@@ -128,13 +139,14 @@ export function createPublishQueueRoutes({ getStore, getQueueStore, getQueue, ge
       const { batch, jobs } = await body(input, 64 * 1024) ?? {}
       if (typeof batch !== 'string' || !BATCH.test(batch)) refuse('PUBLISH_QUEUE_INPUT_INVALID', 'batch 要是 1 到 80 个字的名字')
       if (!Array.isArray(jobs) || !jobs.length || jobs.length > MAX_JOBS) refuse('PUBLISH_QUEUE_INPUT_INVALID', `一次排 1 到 ${MAX_JOBS} 份`)
-      const results = jobs.map(job => {
+      const results = []
+      for (const job of jobs) {
         const { paperId, revisionId, bundleDigest } = job ?? {}
-        const refused = refusedAtAdmission(getStore(), { paperId, revisionId, bundleDigest }, actor)
-        if (refused) return { paperId, revisionId, status: 'refused', code: refused[0], reason: refused[1] }
+        const refused = await onceFree(() => refusedAtAdmission(getStore(), { paperId, revisionId, bundleDigest }, actor))
+        if (refused) { results.push({ paperId, revisionId, status: 'refused', code: refused[0], reason: refused[1] }); continue }
         const { added, conflict, job: queued } = getQueueStore().add({ batch, target: { kind: 'paper', id: paperId }, revisionId, bundleDigest, actor })
-        return { paperId, revisionId, status: added ? 'queued' : conflict ? 'conflict' : 'already_queued', job: queued }
-      })
+        results.push({ paperId, revisionId, status: added ? 'queued' : conflict ? 'conflict' : 'already_queued', job: queued })
+      }
       input.context.sendJson(input.response, 200, { results, ...getQueue().status() })
     }),
     route('POST', /^\/api\/import-agent-reviews\/publish-queue\/(pause|resume)$/, async (input, actor) => {

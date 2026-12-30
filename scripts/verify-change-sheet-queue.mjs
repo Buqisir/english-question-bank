@@ -149,7 +149,11 @@ async function verify() {
 
     // One sheet, one new version; the same sheet again, before and after, is the same one.
     writeFileSync(switchFile, '')
-    const first = await submit(plain)
+    // At this very moment another paper's publication is being written down: the sheet waits for it instead of coming back.
+    const writing = new DatabaseSync(env.QUESTION_BANK_IMPORT_OPS_DB, { timeout: 5_000 })
+    writing.exec('BEGIN EXCLUSIVE')
+    const written = new Promise(resolve => setTimeout(() => { writing.exec('COMMIT'); writing.close(); resolve() }, 400))
+    const [first] = await Promise.all([submit(plain), written])
     assert.deepEqual([first.status, first.body.status], [200, 'queued'])
     const id = first.body.changeSheet.id
     assert.deepEqual([(await submit(plain)).body.status, (await submit(plain)).body.changeSheet.id], ['already_there', id])
