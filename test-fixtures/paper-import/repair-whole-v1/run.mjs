@@ -19,7 +19,7 @@ export const kindsOf = findings => Object.entries(classifyFindings(reportOf(find
 export const everyKind = Object.keys(classifyFindings(reportOf([]))).filter(kind => !['skipped', 'owner'].includes(kind))
 /** Which test file runs which kind of repair. */
 export const KINDS = {
-  written: ['answers', 'headings', 'labels', 'notes', 'options', 'spelling', 'structure', 'text', 'underlines'],
+  written: ['answers', 'headings', 'labels', 'marks', 'notes', 'options', 'spelling', 'structure', 'text'],
   source: ['answers', 'essays', 'lines', 'spelling', 'strays', 'textTables'],
   pictures: ['figures', 'images', 'pictures', 'promptGivens'],
   listening: ['listening', 'lostReadings', 'newClips', 'spelling', 'spliced', 'tails'],

@@ -9,6 +9,7 @@ import { repeatedPageTops } from '../../shared/paper-qa/dataText.mjs'
 import { dataQaIssues, isDecided, storedTextIssues } from './lib-paper-qa.mjs'
 import { overwrittenLines } from './lib-line-restore.mjs'
 import { blockItem } from './lib-structure-repair.mjs'
+import { missingUnderlines } from './lib-source-marks.mjs'
 import { strayUnderlines } from './lib-stray-underline.mjs'
 
 // The writing box (G1/G2) has its own stop with its own way out; an answer's capital letter (A1) is
@@ -25,7 +26,7 @@ export function textGateIssues({ paperDir, materialization, paragraphJoins = [],
   const lineWraps = lineWrapWalkRows(paperDir)
   const wanted = issue => !ELSEWHERE.test(issue.ruleId) && issue.level === 'fail'
   const issues = dataQaIssues(materialization, { ...(words ? { words } : {}), paragraphJoins, lineWraps, overwritten: overwrittenLines(sources),
-    pageMarks: repeatedPageTops(sources.confirmation), underlines: strayUnderlines(materialization, sources.confirmation) }).filter(wanted)
+    pageMarks: repeatedPageTops(sources.confirmation), underlines: strayUnderlines(materialization, sources.confirmation), unlined: missingUnderlines(materialization, sources.confirmation) }).filter(wanted)
   issues.push(...storedTextIssues(materialization).filter(issue => issue.level === 'fail' && AS_PRINTED.test(issue.ruleId)
     && !issues.some(({ key }) => key === issue.key)))
   return issues.filter(issue => !isDecided(issue, decisions)).map(issue => {

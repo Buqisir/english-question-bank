@@ -18,6 +18,7 @@
 | `import-pipeline/lib-heading-role.test.mjs` | BUB-640：捕获返修把篇名、小标题标到了别的行、别的题型或一篇的最后一段，改角色时动了文字或丢了绑定，或没有 OCR 确认稿的卷让整次返修中断 |
 | `import-pipeline/lib-figure-block.test.mjs` | BUB-619：捕获返修把题图换成图形块时没核过字、比例不对也放行，讲评指到图里没有的部分，或改动了讲评原话 |
 | `import-pipeline/lib-stray-underline.test.mjs` | BUB-664：捕获把题目要考的画线、通知里的链接、续写给定词当成多余下划线，漏掉通知里只误画了一次的小标签，或去掉画线时动了字、丢了绑定 |
+| `import-pipeline/lib-source-marks.test.mjs` | BUB-787：捕获题干说画线、文章没画线或只加粗的漏报或误报，或补线、补粗、去粗时标错字、盖掉已有标记，拿不准的行也照改 |
 | `import-pipeline/lib-unmarked-headings.test.mjs` | BUB-640：捕获像篇名、小标题的行没人说明就放过去，写了 titles、subtitles 或 notHeadings 仍反复停，或停下时没写怎么重跑 |
 | `import-pipeline/lib-stray-text.test.mjs` | BUB-612：捕获返修删题干、短文开头混进的中文提示时，删到了英文正文、已有更正的字，或删掉独占一段的提示后下面各段的位置没跟着挪 |
 | `import-pipeline/lib-misplaced-essay.test.mjs` | BUB-612：捕获返修把放重的参考范文换回原卷那篇时，换掉了不重的范文，或换上了和登记范文不一致的几行 |

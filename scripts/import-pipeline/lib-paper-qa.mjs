@@ -20,6 +20,7 @@ import { GOLDEN_TEXT_RULES_VERSION, checkBrackets, checkGoldenText, checkNearNam
 import { PDF_LAYOUT_RULES_VERSION, checkPdfLayout, parseBboxLayout } from '../../shared/paper-qa/pdfLayout.mjs'
 import { ANSWER_KEY_RULES_VERSION, checkGrammarAnswerCase } from '../../shared/paper-qa/answerKey.mjs'
 import { DATA_TEXT_RULES_VERSION, cutTurns, isLongParagraph, looksLikeTitle, optionPeriodsDiffer, pageMarksIn, sameSpeakerTwice, spacedDots, emptySpeakers, turnsInLines } from '../../shared/paper-qa/dataText.mjs'
+import { MISSING_UNDERLINE_RULE } from './lib-source-marks.mjs'
 import { STRAY_UNDERLINE_RULE } from './lib-stray-underline.mjs'
 import { WORD_SPLIT_OLD_IDS, WORD_SPLIT_RULES_VERSION, checkStopBeforeLowercase, checkWordSplits } from '../../shared/paper-qa/wordSplit.mjs'
 import { SPLICED_TEXT_RULES_VERSION, checkSplicedText } from '../../shared/paper-qa/splicedText.mjs'
@@ -177,7 +178,7 @@ function wordSplitIssues(materialization, words, isKnown) {
   return isKnown ? settleWords([...issues.values()], isKnown) : [...issues.values()]
 }
 
-export function dataQaIssues(materialization, { words = dictionaryWords(), sourceReferences = null, materialized = null, writingGivens = [], paragraphJoins = [], lineWraps = [], overwritten = [], listeningSegments = [], listeningAnalysis = null, pageMarks = new Set(), underlines = [], isKnown = openFullDictionary() } = {}) {
+export function dataQaIssues(materialization, { words = dictionaryWords(), sourceReferences = null, materialized = null, writingGivens = [], paragraphJoins = [], lineWraps = [], overwritten = [], listeningSegments = [], listeningAnalysis = null, pageMarks = new Set(), underlines = [], unlined = [], isKnown = openFullDictionary() } = {}) {
   const answers = new Map((materialization?.answers || []).map((answer) => [answer.questionId, answer.value]))
   const issues = []
   for (const group of materialization?.groups || []) {
@@ -204,7 +205,7 @@ export function dataQaIssues(materialization, { words = dictionaryWords(), sourc
   }
   return [...sourceEssayIssues(sourceReferences, materialized), ...issues, ...writingGivensIssues(materialization, writingGivens), ...wordSplitIssues(materialization, words, isKnown),
     ...paragraphSplitIssues(materialization, { paragraphJoins, lineWraps }), ...overwrittenLineIssues(overwritten),
-    ...splicedTextIssues(materialization, listeningSegments), ...pageMarkIssues(materialization, pageMarks), ...spacedDotIssues(materialization), ...speakerIssues(materialization, pageMarks), ...underlines.map(strayUnderlineIssue),
+    ...splicedTextIssues(materialization, listeningSegments), ...pageMarkIssues(materialization, pageMarks), ...spacedDotIssues(materialization), ...speakerIssues(materialization, pageMarks), ...underlines.map(strayUnderlineIssue), ...unlined.map(missingUnderlineIssue),
     ...nearNameIssues(materialization), ...bracketIssues(materialization), ...optionPeriodIssues(materialization), ...sevenChoiceIssues(materialization, answers), ...passageShapeIssues(materialization, paragraphJoins),
     ...checkListeningAnalysis(listeningAnalysis).map(({ ruleId, level, excerpt, message }) => dataIssue(ruleId, level, 'listening', excerpt, message))]
 }
@@ -264,6 +265,11 @@ function speakerIssues(materialization, pageMarks) {
 // M1: `underlines` are the lines under words of an ordinary passage that no question asks about (strayUnderlines).
 const strayUnderlineIssue = ({ itemId, text }) => dataIssue(STRAY_UNDERLINE_RULE, 'fail', itemId, text,
   `文章里画着线（${itemId}），却没有一题考它，多半是出卷时从网页带来的链接：去掉这处画线，字不动；文章本身是网页或通知、画的是链接的保留，记 source-as-is；同样的小标签只有这处画了线的是原卷误画，照样去掉`)
+
+// M3: `unlined` are the questions about words that carry no line (missingUnderlines).
+const missingUnderlineIssue = ({ questionId, number, text, itemId }) => dataIssue(MISSING_UNDERLINE_RULE, 'fail', questionId, `${itemId ?? ''}${itemId ? ' ' : ''}${text}`,
+  itemId ? `第 ${number} 题问的「${text}」只标了加粗（${itemId}）：猜词只画线、不加粗，把这处的标记改成 ["underline"]`
+    : `第 ${number} 题说有画线的词句，文章里却没有画线：对照原页，在文章里给${text ? `「${text}」` : '那几个字'}标 ["underline"]；原页没印出来的，按题干引用的词标`)
 
 // W4: the walk's rule, on the options as stored.
 function optionPeriodIssues(materialization) {

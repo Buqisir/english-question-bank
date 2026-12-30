@@ -8,7 +8,7 @@ import { IN_IMAGE_OPTION_LABELS_VERSION_V2 } from '../../shared/paper-canonical/
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { dataQaIssues } from './lib-paper-qa.mjs'
 import { STRAY_UNDERLINE_RULE, planStrayUnderline, strayUnderlines } from './lib-stray-underline.mjs'
-import { classifyFindings, cutUnderlines } from './repair-from-walk.mjs'
+import { classifyFindings, repairMarks } from './repair-from-walk.mjs'
 
 // `line` marks the underlined words as [words].
 const LINE = 'Self-acceptance is all about [accepting yourself] as you are.'
@@ -131,7 +131,7 @@ test('the repair rewrites the confirmation and rebinds what stands on it', () =>
       ['writing-givens-review-v1.json', { groups: ['kept'], materializationSha256: 'old' }]]) writeFileSync(at(file), JSON.stringify(value))
     const fixed = [], skipped = []
     const plan = classifyFindings({ findings: [finding()] })
-    const [cut] = cutUnderlines({ bundle: directory, plan, fixed, skipped })
+    const [cut] = repairMarks({ bundle: directory, plan, fixed, skipped })
     deepStrictEqual([fixed, skipped, cut.targets], [['k'], [], ['i1']])
     equal(read(confirmationFile).documents[0].pages[0].orderedItems[0].sourceEmphasis, undefined)
     deepStrictEqual(read(materializationFile).groups, materialization.groups)
@@ -139,16 +139,16 @@ test('the repair rewrites the confirmation and rebinds what stands on it', () =>
     // Option labels measured on the same printed page were judged with the line there: a person looks again.
     writeFileSync(at(confirmationFile), JSON.stringify(confirmation))
     writeFileSync(at(materializationFile), JSON.stringify({ ...materialization, inImageOptionLabels: [{ schemaVersion: IN_IMAGE_OPTION_LABELS_VERSION_V2, groupId: 'g', parentSource: { documentId: 'question-source-1' } }] }))
-    cutUnderlines({ bundle: directory, plan, fixed, skipped })
+    repairMarks({ bundle: directory, plan, fixed, skipped })
     match(skipped.pop().reason, /选项图所在那一页/u)
     writeFileSync(at(materializationFile), JSON.stringify(materialization))
     // A file that names the old confirmation is not rebound here: nothing is written.
     writeFileSync(at(confirmationFile), JSON.stringify(confirmation))
     writeFileSync(at('other.json'), JSON.stringify({ confirmationSha256: sha256(readFileSync(at(confirmationFile))) }))
-    cutUnderlines({ bundle: directory, plan, fixed, skipped })
+    repairMarks({ bundle: directory, plan, fixed, skipped })
     match(skipped[0].reason, /交人工/u)
     rmSync(at(confirmationFile))
-    cutUnderlines({ bundle: directory, plan, fixed, skipped })
+    repairMarks({ bundle: directory, plan, fixed, skipped })
     match(skipped[1].reason, /没有封存 OCR 确认稿/u)
   } finally { rmSync(directory, { recursive: true, force: true }) }
 })

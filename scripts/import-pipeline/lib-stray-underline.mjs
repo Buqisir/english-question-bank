@@ -8,46 +8,49 @@ export const STRAY_UNDERLINE_RULE = 'M1.stray-underline'
 
 const isText = value => typeof value === 'string' && value.trim().length > 0
 const bare = value => String(value ?? '').normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu, '').toLowerCase()
-const words = value => String(value ?? '').normalize('NFKC').toLowerCase().match(/[a-z]+(?:['’][a-z]+)*|\d+/gu) ?? []
+export const wordsOf = value => String(value ?? '').normalize('NFKC').toLowerCase().match(/[a-z]+(?:['’][a-z]+)*|\d+/gu) ?? []
 const ASKS_FOR_LINE = /underlin|[画划]线/iu
 const WEB_ADDRESS = /https?:|www\.|\b[a-z0-9-]+\.(?:com|org|net|edu|gov|uk|co|io|info)\b/iu
 const ANSWER_TEXT = /故选|答案|解析|详解|题。/u
 
-function* texts(value) {
+export function* texts(value) {
   if (value === null || typeof value !== 'object') return
   if (typeof value.text === 'string') yield value.text
   for (const [key, child] of Object.entries(value)) if (key !== 'source') yield* texts(child)
 }
-const stemOf = question => typeof question.stem === 'string' ? question.stem : [...texts(question.stem)].join('')
+export const stemOf = question => typeof question.stem === 'string' ? question.stem : [...texts(question.stem)].join('')
+
+export const asksForLine = stem => ASKS_FOR_LINE.test(stem)
+export const quotedIn = stem => [...stem.matchAll(/[“"「]([^”"」]+)[”"」]|‘([^’]+)’/gu)].map(match => match[1] ?? match[2]).filter(entry => wordsOf(entry).length)
 
 /** The group whose passage prints this range; null when it stands in a question or cannot be placed. */
-function groupOf(materialization, text, { start, end }) {
+export function groupOf(materialization, text, { start, end }) {
   const line = bare(text.slice(start, end))
   const near = bare(text.slice(0, start)).slice(-10) + line + bare(text.slice(end)).slice(0, 10)
   return materialization.groups.find(group => bare([...texts(group.blocks ?? [])].join('')).includes(near)) ?? null
 }
 
 // 「sidestep」 in the stem, 「sidesteps」 in the passage.
-const same = (a, b) => a === b || (Math.min(a.length, b.length) > 3 && (a.startsWith(b) || b.startsWith(a)))
+export const sameWord = (a, b) => a === b || (Math.min(a.length, b.length) > 3 && (a.startsWith(b) || b.startsWith(a)))
 
 /** The question that asks about these words: it says 「underlined」, or it repeats them (「the memorial pin」, 「take … up a notch」). */
 function askedBy(questions, text) {
-  const line = words(text)
+  const line = wordsOf(text)
   return questions.find(question => {
     const stem = stemOf(question)
-    const quoted = [...stem.matchAll(/[“"「]([^”"」]+)[”"」]|‘([^’]+)’/gu)].map(match => words(match[1] ?? match[2])).filter(entry => entry.length)
-    if (quoted.some(entry => entry.every(word => line.some(own => same(own, word))) || bare(entry.join('')).includes(bare(line.join(''))))) return true
-    if (ASKS_FOR_LINE.test(stem) && !quoted.length) return true
-    const asked = words(stem)
+    const quoted = quotedIn(stem).map(wordsOf)
+    if (quoted.some(entry => entry.every(word => line.some(own => sameWord(own, word))) || bare(entry.join('')).includes(bare(line.join(''))))) return true
+    if (asksForLine(stem) && !quoted.length) return true
+    const asked = wordsOf(stem)
     const run = Math.min(2, line.length)
     return line.some((_, at) => {
       const part = line.slice(at, at + run)
-      return part.length === run && part.some(word => word.length > 3) && asked.some((__, from) => part.every((word, step) => same(asked[from + step] ?? '', word)))
+      return part.length === run && part.some(word => word.length > 3) && asked.some((__, from) => part.every((word, step) => sameWord(asked[from + step] ?? '', word)))
     })
   }) ?? null
 }
 
-const underlined = item => (item.sourceEmphasis ?? []).filter(range => range.marks.includes('underline') && /\p{L}/u.test(item.text.slice(range.start, range.end)))
+export const underlined = item => (item.sourceEmphasis ?? []).filter(range => range.marks.includes('underline') && /\p{L}/u.test(item.text.slice(range.start, range.end)))
 
 const LABEL = /^\s*(\p{L}[\p{L}\p{N} &'’/-]{0,40}?)\s*[:：]/u
 const labelOf = text => LABEL.exec(text ?? '')?.[1].toLowerCase() ?? null
