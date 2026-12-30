@@ -144,6 +144,11 @@ for (const [name, value] of [
   ['dimension limit + 1', raster(png(4097, 1), 4097, 1)],
   ['pixel limit exceeded', raster(png(2000, 2001), 2000, 2001)],
 ]) assert.throws(() => decodeSourceReferencePng(value), { code: 'SOURCE_REFERENCES_FIGURE_PNG_INVALID' }, name)
+const undrawable = structuredClone(input.sourceReferences)
+figure(undrawable).raster = raster(png(1, 1, { brokenData: true }))
+assert(validate(undrawable).some(({ code }) => code === 'SOURCE_REFERENCES_FIGURE_PNG_INVALID'), 'a figure in the references is really decoded')
+figure(undrawable).raster = raster(tiny)
+assert(!validate(undrawable).some(({ code }) => code === 'SOURCE_REFERENCES_FIGURE_PNG_INVALID'))
 assert.doesNotThrow(() => decodeSourceReferencePng(raster(png(4096, 1), 4096, 1)))
 assert.doesNotThrow(() => decodeSourceReferencePng(raster(png(2000, 2000), 2000, 2000)))
 const padding = size => png(1, 1, { extra: pngChunk('tEXt', Buffer.concat([

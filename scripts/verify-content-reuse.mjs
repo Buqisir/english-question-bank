@@ -2,7 +2,7 @@
 // 所以算过一遍之后再改坏任何一样，结论或报错都必须和从头算的一字不差。
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { crc32 } from 'node:zlib'
@@ -25,6 +25,7 @@ import { admitCanonicalPaperImport } from '../server/paper-canonical/publication
 import { makeFixture } from './verify-nck1-source-materialization.mjs'
 import { BASE_ORIGIN } from './change-sheet/base-folder.mjs'
 import { prepareOne } from './change-sheet/prepare-one.mjs'
+import { listeningReviewSubject, readRetainedListeningReview } from '../server/paper-import/listeningReview.mjs'
 import { hydratedEvidenceBase } from './import-pipeline/review.mjs'
 
 const MB = 1024 * 1024
@@ -262,11 +263,14 @@ try {
     }
     // 有些东西变了，眼下算出来恰好一样；照样要重新算，不能靠运气。
     const signal = path.join(spoilt, 'signals/listening-base-v1.json'), noted = readFileSync(signal), extra = path.join(spoilt, 'products/extra.pdf')
+    const named = name => path.join(spoilt, `signals/named-${name}.json`)
     const next = { ...base, revision: { ...base.revision, finalizedAt: '2026-12-02T00:00:00.000Z' } }
     for (const [label, spoil, mend, again] of [
       ['signals 里改一个字节', () => writeFileSync(signal, Buffer.concat([noted, Buffer.from(' ')])), () => writeFileSync(signal, noted), () => outcome(spoilt)],
       ['signals 里多一个文件', () => writeFileSync(path.join(spoilt, 'signals/extra.json'), '{}'), () => rmSync(path.join(spoilt, 'signals/extra.json')), () => outcome(spoilt)],
       ['products 里多一个文件', () => writeFileSync(extra, 'x'), () => rmSync(extra), () => outcome(spoilt)],
+      ['只换了文件名', () => renameSync(named('1'), named('2')), () => rmSync(named('2')), () => outcome(spoilt), () => { writeFileSync(named('1'), '{}'); outcome(spoilt) }],
+      ['两个文件的内容对调', () => { writeFileSync(named('1'), '2'); writeFileSync(named('2'), '1') }, () => ['1', '2'].forEach(name => rmSync(named(name))), () => outcome(spoilt), () => { ['1', '2'].forEach(name => writeFileSync(named(name), name)); outcome(spoilt) }],
       ['底稿的记录差一个字段', () => {}, () => {}, () => outcome(spoilt, {}, next)],
       ['按封存过的卷来核', () => {}, () => {}, () => buildNck1SealedReviewProjection(spoilt, base.revision), () => buildNck1ReviewProjection(spoilt, { expectedCandidateDigest: base.revision.candidateDigest }, { ...base, directory: spoilt })],
     ].map(([label, spoil, mend, second, first = () => outcome(spoilt)]) => [label, spoil, mend, [first, second]])) {
@@ -286,6 +290,26 @@ try {
           assert.deepEqual(sealed(spoilt, elsewhere), both(true, true), `${whose}的${label}没动时`)
           writeFileSync(target, bad)
           try { assert.deepEqual(sealed(spoilt, elsewhere), expected, `${whose}的${label}坏了`) } finally { writeFileSync(target, intact) }
+        }
+        look()
+        await scoped(look)
+        broken += 1
+      }
+    }
+    // 听力旧复核带着的证据，底稿那一份坏了也不能借。这一版自己的证据没坏，后面的核对看不出来。
+    {
+      const loaded = loadNck1ReviewSource(spoilt), { transcript } = loaded.materialization.listening
+      const subject = listeningReviewSubject(loaded, importCanonicalCandidate(loaded.sourceInput).candidate)
+      const borrowed = () => withRetainedReviewEvidence(spoilt, elsewhere, retained => Boolean(readRetainedListeningReview(spoilt, subject, transcript, retained)))
+      const { evidence } = JSON.parse(readFileSync(path.join(spoilt, 'listening-review-v1.json'), 'utf8'))
+      assert.ok(evidence.length > 0)
+      for (const { path: file } of evidence) {
+        const target = path.join(elsewhere.directory, file), intact = readFileSync(target), bad = Buffer.from(intact)
+        bad[bad.length >> 1] ^= 1
+        const look = () => {
+          assert.equal(borrowed(), true)
+          writeFileSync(target, bad)
+          try { assert.equal(borrowed(), false, `底稿的 ${file} 坏了`) } finally { writeFileSync(target, intact) }
         }
         look()
         await scoped(look)
@@ -319,6 +343,10 @@ try {
       const { stats: both } = await scoped(() => { one(); two() })
       assert.deepEqual([both.candidate, both['ocr-evidence']], [{ made: 2, reused: 0 }, { made: 2, reused: 0 }], '借来的结论不能当成自己核过的')
     }
+    // 借的是哪一份封存原稿也算：原稿不同，合过的段能不能沿用旧判断就不同。
+    const fromSealed = sealed => withRetainedNck1OcrEvidence(PAPER_ID, bytes('evidence'), bytes('confirmation'), plain, sealed)
+    const { stats: sealedBoth } = await scoped(() => { fromSealed(bytes('evidence')); fromSealed(bytes('confirmation')); fromSealed(bytes('confirmation')) })
+    assert.deepEqual(sealedBoth.candidate, { made: 2, reused: 1 }, '封存原稿换了，候选要重新算')
     // 识别证据、确认稿、原卷、编号要不要留：差一样就另核一遍。
     const read = name => JSON.parse(bytes(name)), evidence = read('evidence'), confirmation = read('confirmation')
     const edited = (value, edit) => { const copy = structuredClone(value); edit(copy); return copy }
