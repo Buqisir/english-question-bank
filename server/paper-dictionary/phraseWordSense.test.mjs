@@ -46,6 +46,8 @@ test('点到的写法换成短语里的那个词：left behind 的 left 是 leav
   assert.equal(ownWordOf(phraseOf('leave behind'), find('left'), 'left', find).entryId, 'w:leave')
   assert.equal(ownWordOf(phraseOf('a bit'), find('bite'), 'Bit', find).entryId, 'w:bit')
   assert.equal(ownWordOf(phraseOf('bear fruit'), find('bear'), 'bore', find).entryId, 'w:bear')
+  // 词头里没有、变体里有：grow used to 的 grown（BUB-789）。
+  assert.equal(ownWordOf({ headword: 'be used to sth', variants: ['grow used to'] }, find('grown'), 'grown', find).entryId, 'w:grow')
   const phrases = [{ headword: 'leave behind', inText: true }]
   assert.equal(leadPhrase(phrases, { surface: 'left', headword: 'left' }), -1)
   assert.equal(leadPhrase(phrases, { surface: 'left', headword: () => 'leave' }), 0)

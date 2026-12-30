@@ -93,7 +93,8 @@ export function ownWordOf(phrase, entry, surface, find) {
   const list = words(phrase.headword)
   if (list.includes(entry.headword.toLowerCase())) return entry
   const form = String(surface).toLowerCase()
-  for (const item of list) {
+  // 词头里没有的再看变体：be used to 的 grow used to，点 grown 是 grow，不是「成年的」（BUB-789）。
+  for (const item of [...list, ...(phrase.variants ?? []).flatMap(words)]) {
     const found = find(item)
     if (found?.kind === 'word' && found.headword.toLowerCase() === item && (item === form || (found.forms ?? []).some(one => one.form.toLowerCase() === form))) return found
   }
