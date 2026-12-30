@@ -948,7 +948,7 @@ function boundToSource(bundle, { confirmationKept = false, groupsKept = confirma
 }
 
 // Given writing text points by id at paragraphs of the groups it names, so it follows a source in which those are untouched.
-function givensMoved(bundle, materialization) {
+function givensMoved(bundle, materialization, before = readJson(path.join(bundle, MATERIALIZATION_FILE))) {
   const file = path.join(bundle, WRITING_GIVENS_REVIEW_FILE)
   if (!existsSync(file)) return false
   // The answer book's essay is no part of the printed frame, so it may change under one (O6).
@@ -957,7 +957,6 @@ function givensMoved(bundle, materialization) {
   const all = !ids.length || ids.some(id => typeof id !== 'string')
   const framed = root => (root.groups ?? []).filter(group => all || ids.includes(group.groupId))
     .map(group => group.writingTask ? { ...group, writingTask: { ...group.writingTask, officialModelAnswer: null } } : group)
-  const before = readJson(path.join(bundle, MATERIALIZATION_FILE))
   return digestJson(framed(before)) !== digestJson(framed(materialization))
 }
 
@@ -981,7 +980,8 @@ export function writeSource(bundle, { materialization, confirmation, review, cut
   deepStrictEqual([materialization.listening, materialization.listeningSourceDecision, materialization.sourcePresentation],
     [before.listening, before.listeningSourceDecision, before.sourcePresentation], '改源稿不能动听力部分')
   const givens = existsSync(path.join(bundle, WRITING_GIVENS_REVIEW_FILE))
-  if (givensMoved(bundle, materialization)) fail('作文框给定内容绑着旧的正文，这几组的正文不能动')
+  // `before` already carries the one text `cut` allows to change.
+  if (givensMoved(bundle, materialization, before)) fail('作文框给定内容绑着旧的正文，这几组的正文不能动')
   if (confirmation) {
     const judged = judgedPartChanged(bundle, confirmation)
     if (judged) fail(judged)
