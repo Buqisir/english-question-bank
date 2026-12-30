@@ -172,6 +172,19 @@ if (moved.size) {
     }
     return `${JSON.stringify(head).slice(0, -1)},"senses":{${[...next].map(([id, value]) => `${JSON.stringify(id)}:${JSON.stringify(value)}`).join(',\n')}}}`
   })
+  // 词汇报告的生义表：旧编号的判断跟着 sense-moves 去变形那边，原形新立的义照抄旧的一份，不用重判。
+  rewrite(data('vocab-report/senses.json'), text => {
+    let out = text
+    for (const [id, { old }] of fresh) {
+      const [entryId, own] = id.split('#')
+      const [, was] = old.split('#')
+      const unfamiliar = new RegExp(`^    ${JSON.stringify(old)}: (.*?),?$`, 'mu').exec(out)
+      if (unfamiliar) out = out.replace(unfamiliar[0], () => `${unfamiliar[0].replace(/,?$/u, ',')}\n${unfamiliar[0].replace(old, id)}`)
+      else out = out.replace(new RegExp(`^(    ${JSON.stringify(entryId)}: \\[[^\\]\\n]*"${was}"[^\\]\\n]*)\\]`, 'mu'), (_, list) => `${list},${JSON.stringify(own)}]`)
+    }
+    JSON.parse(out)
+    return out
+  })
   rewrite(data('phrase-word-senses.json'), () => phraseText)
 }
 withdrawCovered(dataDir, created.flatMap(id => [entry(id).headword, ...entry(id).variants, ...entry(id).forms.map(({ form }) => form)]))

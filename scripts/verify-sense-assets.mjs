@@ -230,6 +230,16 @@ for (const item of derived.values()) {
     assert.equal(row.image.style, 'eqb-v3', `${row.senseId} 升上来的主图要是 v3`)
   }
 }
+{
+  // 从原形分出来的词条（heating，BUB-789）带着旧义项的图：图注里要写这个词，不能还写原形（The heat came on）。要改就在 primary-caption-review-v1.json 换句子。
+  const { words } = JSON.parse(readFileSync(new URL('./paper-dictionary/word-breakdown/form-splits.json', import.meta.url), 'utf8'))
+  const { rows } = JSON.parse(readFileSync(new URL('../server/paper-dictionary/otter-data/sense-assets-v2.json', import.meta.url), 'utf8'))
+  const spelled = new Map(Object.entries(words).map(([word, row]) => [row.entryId ?? `w:${word}`, [word, ...row.variants ?? [], ...row.plural ? [row.plural] : []]]))
+  const wrong = rows.flatMap((row) => !spelled.has(row.entryId) ? [] : [row.caption, ...(row.rotation ?? []).map((img) => img.caption)]
+    .filter((caption) => caption && !caption.english.toLowerCase().split(/[^\p{L}-]+/u).some((word) => spelled.get(row.entryId).includes(word)))
+    .map((caption) => `${row.senseId} ${caption.english}`))
+  assert.deepEqual(wrong, [], '图注没写这个词头')
+}
 console.log('sense assets ok')
 
 // 词图只能黑白；颜色词例外（Owner 12-18 PT）：color-word-fills-v1.json 里的图可以多一种填色，就是表里给它的那一种。
