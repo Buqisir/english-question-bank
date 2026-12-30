@@ -470,6 +470,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:draw#s-new-548d876119f05f54",
+      "pos": "v.",
+      "glossZh": "移动；靠近；（时间）临近",
+      "pronunciationId": "w:draw#p-main",
+      "note": "draw near、draw to a close。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -478,8 +492,8 @@
       "reason": "专业语境或俚语"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28",
+  "version": 6,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

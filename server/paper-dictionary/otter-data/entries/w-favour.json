@@ -371,6 +371,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:favour#s-new-7e4804ce7ea62598",
+      "pos": "n.",
+      "glossZh": "支持；赞同",
+      "pronunciationId": "w:favour#p-main",
+      "note": "in favour of。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -379,8 +393,8 @@
       "reason": "历史专门义"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-29",
+  "version": 6,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

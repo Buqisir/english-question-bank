@@ -310,6 +310,34 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:help#s-new-7fa49ece57aeb927",
+      "pos": "v.",
+      "glossZh": "忍住；避免（和 can't 连用）",
+      "pronunciationId": "w:help#p-main",
+      "note": "can't help doing sth。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:help#s-new-02eaee1638d93b65",
+      "pos": "v.",
+      "glossZh": "（给自己）取用（食物等）",
+      "pronunciationId": "w:help#p-main",
+      "note": "help yourself to some fruit。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -318,8 +346,8 @@
       "reason": "大写 HELP 是专门缩写"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -265,6 +265,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:about#s-new-beeac90bcf962b2c",
+      "pos": "adj.",
+      "glossZh": "即将；正要（后接 to do）",
+      "pronunciationId": "w:about#p-main",
+      "note": "be about to do sth。给短语小卡第二行用，文中的 be about to do 判到短语。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -273,8 +287,8 @@
       "reason": "专业或旧用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

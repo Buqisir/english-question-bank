@@ -1377,6 +1377,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:in#s-new-492c9cf5a80bdae4",
+      "pos": "adv.",
+      "glossZh": "在家；在屋里（不出去）",
+      "pronunciationId": "w:in#p-main",
+      "note": "stay in、sleep in。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -1389,8 +1403,8 @@
       "reason": "专业或情境限定用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-28",
+  "version": 4,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

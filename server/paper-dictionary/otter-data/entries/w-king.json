@@ -229,6 +229,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:king#s-new-ada3d1dc9be42249",
+      "pos": "adj.",
+      "glossZh": "特大号的（床、房间）",
+      "pronunciationId": "w:king#p-main",
+      "note": "king bed、king-size。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -241,8 +255,8 @@
       "reason": "专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-30",
   "relatedPhrases": [
     "w:fit-for-a-king"
   ]

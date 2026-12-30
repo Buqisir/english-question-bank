@@ -1402,6 +1402,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:run#s-new-b84a3383d3914237",
+      "pos": "v.",
+      "glossZh": "变得；处于（某种状态）",
+      "pronunciationId": "w:run#p-main",
+      "note": "run late、run dry。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -1414,8 +1428,8 @@
       "reason": "采矿专门义"
     }
   ],
-  "version": 7,
-  "updatedAt": "2026-12-29",
+  "version": 8,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

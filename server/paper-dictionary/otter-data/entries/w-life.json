@@ -417,6 +417,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:life#s-new-d74660a7539ba3ae",
+      "pos": "n.",
+      "glossZh": "（写生用的）真人；实物",
+      "pronunciationId": "w:life#p-main",
+      "note": "draw from life、life drawing。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -425,8 +439,8 @@
       "reason": "行业或专名用法"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28",
+  "version": 6,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -247,6 +247,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:moral#s-new-8d4ec1f45b3bae2a",
+      "pos": "adj.",
+      "glossZh": "精神上的；道义上的",
+      "pronunciationId": "w:moral#p-main",
+      "note": "moral support。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -255,8 +269,8 @@
       "reason": "历史、罕见用法或同形专名"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false
 }

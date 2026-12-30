@@ -1494,6 +1494,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:take#s-new-11aa0f4a50b9a4a4",
+      "pos": "v.",
+      "glossZh": "怀有；感到（兴趣、骄傲等）",
+      "pronunciationId": "w:take#p-main",
+      "note": "take an interest in、take pride in。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -1502,8 +1516,8 @@
       "reason": "专业用法"
     }
   ],
-  "version": 12,
-  "updatedAt": "2026-12-28",
+  "version": 13,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

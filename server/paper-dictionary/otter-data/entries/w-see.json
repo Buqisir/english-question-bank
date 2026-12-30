@@ -643,6 +643,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:see#s-new-0c3a36d80e8da8dc",
+      "pos": "v.",
+      "glossZh": "送（某人）；送行",
+      "pronunciationId": "w:see#p-main",
+      "note": "see sb off、see sb home。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -651,8 +665,8 @@
       "reason": "独立同形词"
     }
   ],
-  "version": 6,
-  "updatedAt": "2026-12-26",
+  "version": 7,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

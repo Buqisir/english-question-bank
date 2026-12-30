@@ -676,6 +676,62 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:off#s-new-a1eb0a3440ac7906",
+      "pos": "adv.",
+      "glossZh": "（付、做、消灭）完；干净",
+      "pronunciationId": "w:off#p-main",
+      "note": "pay off、finish off。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:off#s-new-dc284259433f8249",
+      "pos": "adj.",
+      "glossZh": "处于（某种经济、生活）境况的",
+      "pronunciationId": "w:off#p-main",
+      "note": "better off、well off。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:off#s-new-3b823014aaecf18c",
+      "pos": "adv.",
+      "glossZh": "减弱；下降",
+      "pronunciationId": "w:off#p-main",
+      "note": "cool off、drop off、taper off。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:off#s-new-2656f127b63ba339",
+      "pos": "adv.",
+      "glossZh": "（打盹、不知不觉）睡着",
+      "pronunciationId": "w:off#p-main",
+      "note": "doze off、nod off。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -684,8 +740,8 @@
       "reason": "缺上下文，无法在多个用法间判定"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28",
+  "version": 6,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

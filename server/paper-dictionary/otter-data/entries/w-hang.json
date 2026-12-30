@@ -294,6 +294,34 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:hang#s-new-a4525b90f21f3583",
+      "pos": "v.",
+      "glossZh": "闲待；逗留（和 around、about 等连用）",
+      "pronunciationId": "w:hang#p-main",
+      "note": "hang around、hang out。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:hang#s-new-3f97e951a6508795",
+      "pos": "n.",
+      "glossZh": "窍门；诀窍",
+      "pronunciationId": "w:hang#p-main",
+      "note": "get the hang of sth。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -302,8 +330,8 @@
       "reason": "专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

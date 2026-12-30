@@ -219,6 +219,20 @@
       },
       "folded": false,
       "examples": []
+    },
+    {
+      "senseId": "w:normal#s-new-a4e0f22015040c39",
+      "pos": "adj.",
+      "glossZh": "师范的",
+      "pronunciationId": "w:normal#p-main",
+      "note": "normal university、normal school。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -227,8 +241,8 @@
       "reason": "物理、数学或化学义"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-29",
+  "version": 6,
+  "updatedAt": "2026-12-30",
   "relatedPhrases": [
     "w:new-normal"
   ]

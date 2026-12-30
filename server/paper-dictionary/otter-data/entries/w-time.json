@@ -637,6 +637,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:time#s-new-ba0ad575ec39a197",
+      "pos": "n.",
+      "glossZh": "节拍；拍子",
+      "pronunciationId": "w:time#p-main",
+      "note": "keep time、in time with the music。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -645,8 +659,8 @@
       "reason": "特定场景用语"
     }
   ],
-  "version": 6,
-  "updatedAt": "2026-12-28",
+  "version": 7,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

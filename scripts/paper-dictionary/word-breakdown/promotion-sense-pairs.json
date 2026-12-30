@@ -1819,6 +1819,13 @@
      "w:cutting#s2": "He kept a newspaper cutting about the match."
     },
     "swap": "插枝是植物的一段，剪报是报纸上剪下的文章，互换后都读不通。"
+   },
+   "s3/s4": {
+    "examples": {
+     "w:cutting#s3": "He made a cutting remark about her work.",
+     "w:cutting#s4": "Keep your fingers away from the cutting edge."
+    },
+    "swap": "说话伤人的是话，切东西的是刃，互换读不通"
    }
   },
   "w:logger": {
@@ -2135,6 +2142,27 @@
      "w:pitch#s6": "She pitched her idea to the boss."
     },
     "swap": "前者说的是定在某个难度，后者说的是说服别人，互换后读不通。"
+   },
+   "s1/s7": {
+    "examples": {
+     "w:pitch#s1": "She sang at a high pitch.",
+     "w:pitch#s7": "The road was as black as pitch."
+    },
+    "swap": "音高没有颜色，沥青没有高低音，互换读不通"
+   },
+   "s2/s7": {
+    "examples": {
+     "w:pitch#s2": "The players walked onto the pitch.",
+     "w:pitch#s7": "The road was as black as pitch."
+    },
+    "swap": "球员走上的是球场，比作黑色的是沥青，互换读不通"
+   },
+   "s3/s7": {
+    "examples": {
+     "w:pitch#s3": "He gave a sales pitch to the investors.",
+     "w:pitch#s7": "The road was as black as pitch."
+    },
+    "swap": "推销是一段话，沥青是东西，互换读不通"
    }
   },
   "w:colony": {
@@ -2411,6 +2439,27 @@
      "w:snap#s3": "\"Go away!\" he snapped."
     },
     "swap": "前者说的是断开，后者说的是说话很凶，互换后读不通。"
+   },
+   "s1/s5": {
+    "examples": {
+     "w:snap#s1": "She snapped a photo of the bird.",
+     "w:snap#s5": "The soldiers snapped to attention."
+    },
+    "swap": "拍的是照片，后面接动作或状态的是猛地一动，互换读不通"
+   },
+   "s2/s5": {
+    "examples": {
+     "w:snap#s2": "The branch snapped in the wind.",
+     "w:snap#s5": "The soldiers snapped to attention."
+    },
+    "swap": "断的是树枝，士兵是猛地立正，没有断，互换读不通"
+   },
+   "s3/s5": {
+    "examples": {
+     "w:snap#s3": "\"Go away!\" he snapped.",
+     "w:snap#s5": "The soldiers snapped to attention."
+    },
+    "swap": "一个是说话凶，一个是动作快，互换读不通"
    }
   },
   "w:shrink": {

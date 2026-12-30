@@ -556,6 +556,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:host#s-new-559228f43fecc56d",
+      "pos": "n.",
+      "glossZh": "许多；一大批（a host of）",
+      "pronunciationId": "w:host#p-main",
+      "note": "a host of problems。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -564,8 +578,8 @@
       "reason": "宗教专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

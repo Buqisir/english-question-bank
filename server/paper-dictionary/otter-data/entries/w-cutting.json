@@ -117,9 +117,23 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:cutting#s4",
+      "pos": "adj.",
+      "glossZh": "切割用的；锋利的",
+      "pronunciationId": "w:cutting#p-main",
+      "note": "a cutting edge。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-24"
+  "version": 3,
+  "updatedAt": "2026-12-30"
 }

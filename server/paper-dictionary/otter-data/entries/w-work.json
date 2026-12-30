@@ -671,6 +671,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:work#s-new-8448278ebff1cf67",
+      "pos": "v.",
+      "glossZh": "创造（奇迹）；产生（效果）",
+      "pronunciationId": "w:work#p-main",
+      "note": "work wonders、work miracles。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -679,8 +693,8 @@
       "reason": "专名或专门用法"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28",
+  "version": 6,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

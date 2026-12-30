@@ -2525,5 +2525,558 @@
     "pos": "v.",
     "glossZh": "处于（某种状态）",
     "note": "后接形容词、过去分词或介词短语：lie broken、lie in pieces；过去式 lay。"
+  },
+  "w:about#s-new-beeac90bcf962b2c": {
+    "entryId": "w:about",
+    "senseId": "w:about#s-new-beeac90bcf962b2c",
+    "pos": "adj.",
+    "glossZh": "即将；正要（后接 to do）",
+    "note": "be about to do sth。给短语小卡第二行用，文中的 be about to do 判到短语。"
+  },
+  "w:bear#s-new-acd9975eb6ed00c2": {
+    "entryId": "w:bear",
+    "senseId": "w:bear#s-new-acd9975eb6ed00c2",
+    "pos": "v.",
+    "glossZh": "结（果实）；开（花）",
+    "note": "bear fruit。给短语小卡第二行用，文中的 bear fruit 判到短语。"
+  },
+  "w:around#s-new-93fc31635980f56f": {
+    "entryId": "w:around",
+    "senseId": "w:around#s-new-93fc31635980f56f",
+    "pos": "adv.",
+    "glossZh": "漫无目的地；闹着玩地",
+    "note": "play around、joke around。"
+  },
+  "w:attend#s-new-f5c8d23b5453e3df": {
+    "entryId": "w:attend",
+    "senseId": "w:attend#s-new-f5c8d23b5453e3df",
+    "pos": "v.",
+    "glossZh": "处理；留意（和 to 连用）",
+    "note": "attend to sth。"
+  },
+  "w:blow#s-new-b24801e07f140813": {
+    "entryId": "w:blow",
+    "senseId": "w:blow#s-new-b24801e07f140813",
+    "pos": "v.",
+    "glossZh": "（使）爆炸；炸开",
+    "note": "blow up a bridge。"
+  },
+  "w:call#s-new-64d1b53d48409e21": {
+    "entryId": "w:call",
+    "senseId": "w:call#s-new-64d1b53d48409e21",
+    "pos": "v.",
+    "glossZh": "号召；呼吁；请求（和 on、for 连用）",
+    "note": "call on sb to do sth、call for change。"
+  },
+  "w:call#s-new-c38895f2460303bd": {
+    "entryId": "w:call",
+    "senseId": "w:call#s-new-c38895f2460303bd",
+    "pos": "v.",
+    "glossZh": "短暂拜访；顺道看望",
+    "note": "call on a friend。"
+  },
+  "w:check#s-new-1ff12dc71cdb9775": {
+    "entryId": "w:check",
+    "senseId": "w:check#s-new-1ff12dc71cdb9775",
+    "pos": "n.",
+    "glossZh": "控制；抑制",
+    "note": "keep sth in check。"
+  },
+  "w:come#s-new-0d1f60214532f20e": {
+    "entryId": "w:come",
+    "senseId": "w:come#s-new-0d1f60214532f20e",
+    "pos": "v.",
+    "glossZh": "变得；成为",
+    "note": "come true、come alive。"
+  },
+  "w:control#s-new-1ee96399d1d4915d": {
+    "entryId": "w:control",
+    "senseId": "w:control#s-new-1ee96399d1d4915d",
+    "pos": "n.",
+    "glossZh": "检查处；检查站",
+    "note": "passport control。"
+  },
+  "w:cover#s-new-f98a53fada4e1a24": {
+    "entryId": "w:cover",
+    "senseId": "w:cover#s-new-f98a53fada4e1a24",
+    "pos": "n.",
+    "glossZh": "躲避处；掩蔽",
+    "note": "take cover。"
+  },
+  "w:critical#s-new-90d49f3d38b8a9cf": {
+    "entryId": "w:critical",
+    "senseId": "w:critical#s-new-90d49f3d38b8a9cf",
+    "pos": "adj.",
+    "glossZh": "（数量、温度等）临界的",
+    "note": "critical mass。"
+  },
+  "w:cut#s-new-fae6bf864daf68e4": {
+    "entryId": "w:cut",
+    "senseId": "w:cut#s-new-fae6bf864daf68e4",
+    "pos": "n.",
+    "glossZh": "发型；理发",
+    "note": "crew cut。"
+  },
+  "w:deal#s-new-0835bce609fe05b5": {
+    "entryId": "w:deal",
+    "senseId": "w:deal#s-new-0835bce609fe05b5",
+    "pos": "n.",
+    "glossZh": "量；许多（a great deal、a good deal）",
+    "note": "a great deal of time。"
+  },
+  "w:draw#s-new-548d876119f05f54": {
+    "entryId": "w:draw",
+    "senseId": "w:draw#s-new-548d876119f05f54",
+    "pos": "v.",
+    "glossZh": "移动；靠近；（时间）临近",
+    "note": "draw near、draw to a close。"
+  },
+  "w:drop#s-new-815aeea1ac96b8ea": {
+    "entryId": "w:drop",
+    "senseId": "w:drop#s-new-815aeea1ac96b8ea",
+    "pos": "v.",
+    "glossZh": "顺便去；顺便到访（和 by、in 连用）",
+    "note": "drop by、drop in on sb。"
+  },
+  "w:estate#s-new-e1d3f8e4ca2097a1": {
+    "entryId": "w:estate",
+    "senseId": "w:estate#s-new-e1d3f8e4ca2097a1",
+    "pos": "n.",
+    "glossZh": "房地产",
+    "note": "real estate、estate agent。"
+  },
+  "w:ever#s-new-1134b599f7e30b87": {
+    "entryId": "w:ever",
+    "senseId": "w:ever#s-new-1134b599f7e30b87",
+    "pos": "adv.",
+    "glossZh": "一直；总是",
+    "note": "as ever、ever since。"
+  },
+  "w:expense#s-new-ccd25c8f9e45baff": {
+    "entryId": "w:expense",
+    "senseId": "w:expense#s-new-ccd25c8f9e45baff",
+    "pos": "n.",
+    "glossZh": "代价；损失",
+    "note": "at the expense of。"
+  },
+  "w:favour#s-new-7e4804ce7ea62598": {
+    "entryId": "w:favour",
+    "senseId": "w:favour#s-new-7e4804ce7ea62598",
+    "pos": "n.",
+    "glossZh": "支持；赞同",
+    "note": "in favour of。"
+  },
+  "w:general#s-new-9258aa4c5087592b": {
+    "entryId": "w:general",
+    "senseId": "w:general#s-new-9258aa4c5087592b",
+    "pos": "adj.",
+    "glossZh": "综合的；不分专科的",
+    "note": "general hospital、general practitioner。"
+  },
+  "w:hang#s-new-a4525b90f21f3583": {
+    "entryId": "w:hang",
+    "senseId": "w:hang#s-new-a4525b90f21f3583",
+    "pos": "v.",
+    "glossZh": "闲待；逗留（和 around、about 等连用）",
+    "note": "hang around、hang out。"
+  },
+  "w:hang#s-new-3f97e951a6508795": {
+    "entryId": "w:hang",
+    "senseId": "w:hang#s-new-3f97e951a6508795",
+    "pos": "n.",
+    "glossZh": "窍门；诀窍",
+    "note": "get the hang of sth。"
+  },
+  "w:help#s-new-7fa49ece57aeb927": {
+    "entryId": "w:help",
+    "senseId": "w:help#s-new-7fa49ece57aeb927",
+    "pos": "v.",
+    "glossZh": "忍住；避免（和 can't 连用）",
+    "note": "can't help doing sth。"
+  },
+  "w:help#s-new-02eaee1638d93b65": {
+    "entryId": "w:help",
+    "senseId": "w:help#s-new-02eaee1638d93b65",
+    "pos": "v.",
+    "glossZh": "（给自己）取用（食物等）",
+    "note": "help yourself to some fruit。"
+  },
+  "w:high#s-new-6a95083be18a051b": {
+    "entryId": "w:high",
+    "senseId": "w:high#s-new-6a95083be18a051b",
+    "pos": "adj.",
+    "glossZh": "（街道、道路）主要的",
+    "note": "the high street。"
+  },
+  "w:host#s-new-559228f43fecc56d": {
+    "entryId": "w:host",
+    "senseId": "w:host#s-new-559228f43fecc56d",
+    "pos": "n.",
+    "glossZh": "许多；一大批（a host of）",
+    "note": "a host of problems。"
+  },
+  "w:hour#s-new-aac890658406c459": {
+    "entryId": "w:hour",
+    "senseId": "w:hour#s-new-aac890658406c459",
+    "pos": "n.",
+    "glossZh": "整点",
+    "note": "on the hour。"
+  },
+  "w:in#s-new-492c9cf5a80bdae4": {
+    "entryId": "w:in",
+    "senseId": "w:in#s-new-492c9cf5a80bdae4",
+    "pos": "adv.",
+    "glossZh": "在家；在屋里（不出去）",
+    "note": "stay in、sleep in。"
+  },
+  "w:junior#s-new-96d4eb61527464fd": {
+    "entryId": "w:junior",
+    "senseId": "w:junior#s-new-96d4eb61527464fd",
+    "pos": "adj.",
+    "glossZh": "初级的；低年级的",
+    "note": "junior high school。"
+  },
+  "w:key#s-new-679c30f922c531ef": {
+    "entryId": "w:key",
+    "senseId": "w:key#s-new-679c30f922c531ef",
+    "pos": "v.",
+    "glossZh": "（用键盘）输入",
+    "note": "key in a password。"
+  },
+  "w:king#s-new-ada3d1dc9be42249": {
+    "entryId": "w:king",
+    "senseId": "w:king#s-new-ada3d1dc9be42249",
+    "pos": "adj.",
+    "glossZh": "特大号的（床、房间）",
+    "note": "king bed、king-size。"
+  },
+  "w:life#s-new-d74660a7539ba3ae": {
+    "entryId": "w:life",
+    "senseId": "w:life#s-new-d74660a7539ba3ae",
+    "pos": "n.",
+    "glossZh": "（写生用的）真人；实物",
+    "note": "draw from life、life drawing。"
+  },
+  "w:like#s-new-49ff54f79a8a753d": {
+    "entryId": "w:like",
+    "senseId": "w:like#s-new-49ff54f79a8a753d",
+    "pos": "n.",
+    "glossZh": "类似的人或事物",
+    "note": "and the like、the likes of。"
+  },
+  "w:line#s-new-7a58cbea5876b339": {
+    "entryId": "w:line",
+    "senseId": "w:line#s-new-7a58cbea5876b339",
+    "pos": "n.",
+    "glossZh": "行业；（工作的）类型",
+    "note": "What line of work are you in?"
+  },
+  "w:log#s-new-77ea8dc50b13ca73": {
+    "entryId": "w:log",
+    "senseId": "w:log#s-new-77ea8dc50b13ca73",
+    "pos": "v.",
+    "glossZh": "登录（和 in、on、into 连用）",
+    "note": "log in、log on。"
+  },
+  "w:mean#s-new-09b411567a5b8470": {
+    "entryId": "w:mean",
+    "senseId": "w:mean#s-new-09b411567a5b8470",
+    "pos": "v.",
+    "glossZh": "注定；应该（be meant to）",
+    "note": "be meant to be。"
+  },
+  "w:mean#s-new-cd7af1596cce6f2d": {
+    "entryId": "w:mean",
+    "senseId": "w:mean#s-new-cd7af1596cce6f2d",
+    "pos": "n.",
+    "glossZh": "中间状态；折中；中庸",
+    "note": "the Doctrine of the Mean。"
+  },
+  "w:moral#s-new-8d4ec1f45b3bae2a": {
+    "entryId": "w:moral",
+    "senseId": "w:moral#s-new-8d4ec1f45b3bae2a",
+    "pos": "adj.",
+    "glossZh": "精神上的；道义上的",
+    "note": "moral support。"
+  },
+  "w:normal#s-new-a4e0f22015040c39": {
+    "entryId": "w:normal",
+    "senseId": "w:normal#s-new-a4e0f22015040c39",
+    "pos": "adj.",
+    "glossZh": "师范的",
+    "note": "normal university、normal school。"
+  },
+  "w:off#s-new-a1eb0a3440ac7906": {
+    "entryId": "w:off",
+    "senseId": "w:off#s-new-a1eb0a3440ac7906",
+    "pos": "adv.",
+    "glossZh": "（付、做、消灭）完；干净",
+    "note": "pay off、finish off。"
+  },
+  "w:off#s-new-dc284259433f8249": {
+    "entryId": "w:off",
+    "senseId": "w:off#s-new-dc284259433f8249",
+    "pos": "adj.",
+    "glossZh": "处于（某种经济、生活）境况的",
+    "note": "better off、well off。"
+  },
+  "w:off#s-new-3b823014aaecf18c": {
+    "entryId": "w:off",
+    "senseId": "w:off#s-new-3b823014aaecf18c",
+    "pos": "adv.",
+    "glossZh": "减弱；下降",
+    "note": "cool off、drop off、taper off。"
+  },
+  "w:off#s-new-2656f127b63ba339": {
+    "entryId": "w:off",
+    "senseId": "w:off#s-new-2656f127b63ba339",
+    "pos": "adv.",
+    "glossZh": "（打盹、不知不觉）睡着",
+    "note": "doze off、nod off。"
+  },
+  "w:on#s-new-36ad56f8f8e7189d": {
+    "entryId": "w:on",
+    "senseId": "w:on#s-new-36ad56f8f8e7189d",
+    "pos": "prep.",
+    "glossZh": "靠……（运转、为生）",
+    "note": "run on batteries、live on rice。"
+  },
+  "w:order#s-new-5886f5e29ed3fc58": {
+    "entryId": "w:order",
+    "senseId": "w:order#s-new-5886f5e29ed3fc58",
+    "pos": "n.",
+    "glossZh": "正常运转的状态",
+    "note": "out of order、in working order。"
+  },
+  "w:out#s-new-8df7c69fff65ad20": {
+    "entryId": "w:out",
+    "senseId": "w:out#s-new-8df7c69fff65ad20",
+    "pos": "adv.",
+    "glossZh": "（用、卖、烧得）一点不剩；（渐渐）消失",
+    "note": "run out、sell out、die out。"
+  },
+  "w:out#s-new-40f7577d4a8d51e4": {
+    "entryId": "w:out",
+    "senseId": "w:out#s-new-40f7577d4a8d51e4",
+    "pos": "adv.",
+    "glossZh": "（做、说、写得）完整详细；到底",
+    "note": "write out、hear sb out。"
+  },
+  "w:out#s-new-a0e19757b055e99d": {
+    "entryId": "w:out",
+    "senseId": "w:out#s-new-a0e19757b055e99d",
+    "pos": "adv.",
+    "glossZh": "不处于……；不再……（和 of 连用）",
+    "note": "out of order、out of date、out of business。"
+  },
+  "w:out#s-new-6203e1cb31370669": {
+    "entryId": "w:out",
+    "senseId": "w:out#s-new-6203e1cb31370669",
+    "pos": "adv.",
+    "glossZh": "昏过去；失去知觉",
+    "note": "pass out、knock out。"
+  },
+  "w:over#s-new-8888865ad58554a3": {
+    "entryId": "w:over",
+    "senseId": "w:over#s-new-8888865ad58554a3",
+    "pos": "adv.",
+    "glossZh": "从头到尾；仔细地（看、想、谈一遍）",
+    "note": "go over、think over、look over。"
+  },
+  "w:over#s-new-4d5ef5adea23a158": {
+    "entryId": "w:over",
+    "senseId": "w:over#s-new-4d5ef5adea23a158",
+    "pos": "adv.",
+    "glossZh": "再；重新",
+    "note": "start over、over again。"
+  },
+  "w:over#s-new-f30031ae7d3494bd": {
+    "entryId": "w:over",
+    "senseId": "w:over#s-new-f30031ae7d3494bd",
+    "pos": "adv.",
+    "glossZh": "剩下；余下",
+    "note": "leave over。"
+  },
+  "w:over#s-new-031909a7ca6dccf8": {
+    "entryId": "w:over",
+    "senseId": "w:over#s-new-031909a7ca6dccf8",
+    "pos": "adv.",
+    "glossZh": "遍及；到处",
+    "note": "all over the world。"
+  },
+  "w:part#s-new-a956cce315640d0e": {
+    "entryId": "w:part",
+    "senseId": "w:part#s-new-a956cce315640d0e",
+    "pos": "n.",
+    "glossZh": "（某人）一方",
+    "note": "on sb's part、for my part。"
+  },
+  "w:pass#s-new-13530d17d16581be": {
+    "entryId": "w:pass",
+    "senseId": "w:pass#s-new-13530d17d16581be",
+    "pos": "v.",
+    "glossZh": "（从体内）排出",
+    "note": "pass water。"
+  },
+  "w:play#s-new-e4d1ce30a0465a15": {
+    "entryId": "w:play",
+    "senseId": "w:play#s-new-e4d1ce30a0465a15",
+    "pos": "v.",
+    "glossZh": "耍（花招）；开（玩笑）；捉弄",
+    "note": "play a trick on sb、play a joke on sb。"
+  },
+  "w:play#s-new-0917793549b99a1f": {
+    "entryId": "w:play",
+    "senseId": "w:play#s-new-0917793549b99a1f",
+    "pos": "v.",
+    "glossZh": "（以某种方式）行事",
+    "note": "play it safe、play along。"
+  },
+  "w:play#s-new-353a9f8c0d8c5492": {
+    "entryId": "w:play",
+    "senseId": "w:play#s-new-353a9f8c0d8c5492",
+    "pos": "n.",
+    "glossZh": "作用；发挥",
+    "note": "come into play、give full play to。"
+  },
+  "w:pull#s-new-aaddaa2a09db5fb4": {
+    "entryId": "w:pull",
+    "senseId": "w:pull#s-new-aaddaa2a09db5fb4",
+    "pos": "v.",
+    "glossZh": "（车辆）驶向；开动；停靠",
+    "note": "pull into、pull over、pull away。"
+  },
+  "w:regard#s-new-7cc4b2d442466b53": {
+    "entryId": "w:regard",
+    "senseId": "w:regard#s-new-7cc4b2d442466b53",
+    "pos": "n.",
+    "glossZh": "方面",
+    "note": "in this regard。"
+  },
+  "w:right#s-new-2077cf2aaedc7c0a": {
+    "entryId": "w:right",
+    "senseId": "w:right#s-new-2077cf2aaedc7c0a",
+    "pos": "adj.",
+    "glossZh": "（身体、情况）正常的；良好的",
+    "note": "I don't feel right."
+  },
+  "w:roll#s-new-ee081c4d430386ac": {
+    "entryId": "w:roll",
+    "senseId": "w:roll#s-new-ee081c4d430386ac",
+    "pos": "v.",
+    "glossZh": "摇上、摇下（车窗）",
+    "note": "roll down the window。"
+  },
+  "w:run#s-new-b84a3383d3914237": {
+    "entryId": "w:run",
+    "senseId": "w:run#s-new-b84a3383d3914237",
+    "pos": "v.",
+    "glossZh": "变得；处于（某种状态）",
+    "note": "run late、run dry。"
+  },
+  "w:see#s-new-0c3a36d80e8da8dc": {
+    "entryId": "w:see",
+    "senseId": "w:see#s-new-0c3a36d80e8da8dc",
+    "pos": "v.",
+    "glossZh": "送（某人）；送行",
+    "note": "see sb off、see sb home。"
+  },
+  "w:short#s-new-9d40f52810adeab7": {
+    "entryId": "w:short",
+    "senseId": "w:short#s-new-9d40f52810adeab7",
+    "pos": "adj.",
+    "glossZh": "……的缩略形式（和 for 连用）",
+    "note": "Ben is short for Benjamin."
+  },
+  "w:short#s-new-a0fb6845f59b936c": {
+    "entryId": "w:short",
+    "senseId": "w:short#s-new-a0fb6845f59b936c",
+    "pos": "adv.",
+    "glossZh": "突然（停住）；没到……就（停下）",
+    "note": "stop short。"
+  },
+  "w:soft#s-new-f9fbef28cfcdc7d0": {
+    "entryId": "w:soft",
+    "senseId": "w:soft#s-new-f9fbef28cfcdc7d0",
+    "pos": "adj.",
+    "glossZh": "不含酒精的",
+    "note": "soft drink。"
+  },
+  "w:strike#s-new-26c01efcc4abc603": {
+    "entryId": "w:strike",
+    "senseId": "w:strike#s-new-26c01efcc4abc603",
+    "pos": "v.",
+    "glossZh": "达成（协议、平衡）",
+    "note": "strike a deal、strike a balance。"
+  },
+  "w:take#s-new-11aa0f4a50b9a4a4": {
+    "entryId": "w:take",
+    "senseId": "w:take#s-new-11aa0f4a50b9a4a4",
+    "pos": "v.",
+    "glossZh": "怀有；感到（兴趣、骄傲等）",
+    "note": "take an interest in、take pride in。"
+  },
+  "w:theatre#s-new-68fd9709676e8722": {
+    "entryId": "w:theatre",
+    "senseId": "w:theatre#s-new-68fd9709676e8722",
+    "pos": "n.",
+    "glossZh": "阶梯教室；讲堂",
+    "note": "lecture theatre。"
+  },
+  "w:time#s-new-ba0ad575ec39a197": {
+    "entryId": "w:time",
+    "senseId": "w:time#s-new-ba0ad575ec39a197",
+    "pos": "n.",
+    "glossZh": "节拍；拍子",
+    "note": "keep time、in time with the music。"
+  },
+  "w:train#s-new-8d500c84beef1e7b": {
+    "entryId": "w:train",
+    "senseId": "w:train#s-new-8d500c84beef1e7b",
+    "pos": "n.",
+    "glossZh": "一连串；一系列",
+    "note": "a train of thought、a train of events。"
+  },
+  "w:under#s-new-d610511938d7c98d": {
+    "entryId": "w:under",
+    "senseId": "w:under#s-new-d610511938d7c98d",
+    "pos": "prep.",
+    "glossZh": "遭受；受到（攻击、批评等）",
+    "note": "under attack、under fire。"
+  },
+  "w:up#s-new-d6e918832da9e6c2": {
+    "entryId": "w:up",
+    "senseId": "w:up#s-new-d6e918832da9e6c2",
+    "pos": "adv.",
+    "glossZh": "（合、聚、连）到一起",
+    "note": "team up、pair up、add up。"
+  },
+  "w:up#s-new-12016d662f0e3770": {
+    "entryId": "w:up",
+    "senseId": "w:up#s-new-12016d662f0e3770",
+    "pos": "adv.",
+    "glossZh": "（人、事情）出现；发生",
+    "note": "show up、turn up、What's up?"
+  },
+  "w:up#s-new-f6ce4353218b6186": {
+    "entryId": "w:up",
+    "senseId": "w:up#s-new-f6ce4353218b6186",
+    "pos": "adv.",
+    "glossZh": "（发动、运转）起来；开始",
+    "note": "start up、power up、fire up。"
+  },
+  "w:up#s-new-13d723792d7ceb5a": {
+    "entryId": "w:up",
+    "senseId": "w:up#s-new-13d723792d7ceb5a",
+    "pos": "adv.",
+    "glossZh": "（支撑、支持）住",
+    "note": "back up、prop up。"
+  },
+  "w:work#s-new-8448278ebff1cf67": {
+    "entryId": "w:work",
+    "senseId": "w:work#s-new-8448278ebff1cf67",
+    "pos": "v.",
+    "glossZh": "创造（奇迹）；产生（效果）",
+    "note": "work wonders、work miracles。"
   }
 }

@@ -819,6 +819,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:right#s-new-2077cf2aaedc7c0a",
+      "pos": "adj.",
+      "glossZh": "（身体、情况）正常的；良好的",
+      "pronunciationId": "w:right#p-main",
+      "note": "I don't feel right.",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -827,8 +841,8 @@
       "reason": "仅见专名 right whale 等"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28",
+  "version": 6,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

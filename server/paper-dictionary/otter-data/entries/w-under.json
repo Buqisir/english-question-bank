@@ -621,6 +621,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:under#s-new-d610511938d7c98d",
+      "pos": "prep.",
+      "glossZh": "遭受；受到（攻击、批评等）",
+      "pronunciationId": "w:under#p-main",
+      "note": "under attack、under fire。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -629,8 +643,8 @@
       "reason": "专门用法或特定词形的用法"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-29",
+  "version": 6,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -163,6 +163,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:estate#s-new-e1d3f8e4ca2097a1",
+      "pos": "n.",
+      "glossZh": "房地产",
+      "pronunciationId": "w:estate#p-main",
+      "note": "real estate、estate agent。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -171,8 +185,8 @@
       "reason": "仅用于 estate car 的英式汽车用语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

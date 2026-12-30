@@ -567,6 +567,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:like#s-new-49ff54f79a8a753d",
+      "pos": "n.",
+      "glossZh": "类似的人或事物",
+      "pronunciationId": "w:like#p-main",
+      "note": "and the like、the likes of。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -575,8 +589,8 @@
       "reason": "专门或古旧用法"
     }
   ],
-  "version": 6,
-  "updatedAt": "2026-12-28",
+  "version": 7,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [
