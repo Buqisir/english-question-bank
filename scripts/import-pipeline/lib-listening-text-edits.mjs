@@ -180,6 +180,17 @@ export function assertTranslationsKept(before, after) {
 const words = value => String(value).replace(/(?<!\d)[，。；、？！…—“”‘’（）《》,;!?"]|[，。；、？！…—“”‘’（）《》,;!?"](?!\d)/gu, '')
   .replace(/(?<![\p{Script=Latin}\d])\s+|\s+(?![\p{Script=Latin}\d])/gu, '')
 
+// A sentence stored without its Chinese takes what the whole translation says at its place, when both its neighbours are
+// there word for word and nothing else fits. Two missing side by side stay missing: no telling where one ends.
+function withWholesChinese({ sentences = [], translationZh }) {
+  const lacks = one => !text(one?.zh)
+  if (!sentences.some(lacks) || !text(translationZh) || sentences.some((one, index) => lacks(one) && lacks(sentences[index + 1] ?? { zh: '-' }))) return sentences
+  const [some, most] = ['+?', '+'].map(many =>
+    new RegExp(`^${sentences.map(one => lacks(one) ? `(.${many})` : RegExp.escape(flat(one.zh))).join('')}$`, 'su').exec(flat(translationZh))?.slice(1))
+  if (!some || some.some((zh, index) => zh !== most[index] || !/[。？！…”]$/u.test(zh))) return sentences
+  return sentences.map(one => lacks(one) ? { ...one, zh: some.shift() } : one)
+}
+
 /**
  * A corrected full stop or comma divides or joins sentences, so today's sentences differ from the stored ones (BUB-750).
  * `sentences` are today's, from mergeListeningSentenceAnalysis; the stored ones already have their places in the corrected
@@ -188,7 +199,7 @@ const words = value => String(value).replace(/(?<!\d)[，。；、？！…—�
  * word; only marks may differ, and those follow in the whole translation. Returns { problem } or the two new fields.
  */
 export function resplitSentences(material, sentences, given) {
-  const old = material.sentences ?? []
+  const old = withWholesChinese(material)
   if (!sentences?.length) return { problem: '改动后对不出逐句时间' }
   if (!old.length || old.some(({ zh }) => !text(zh))) return { problem: '原来的逐句译文就不全，先补齐' }
   // Sentences that share a place in the script belong together, whichever side they are on.

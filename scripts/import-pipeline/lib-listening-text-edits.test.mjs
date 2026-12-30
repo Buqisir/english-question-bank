@@ -318,6 +318,17 @@ test('divided or joined sentences take the Chinese that stood there, and nothing
   assert.equal(divide(old, { 's:0': '我来了，他走了，天很冷。' }, joined).translationZh, '我来了，他走了，天很冷。她笑了。')
   assert.match(divide(old, {}, null).problem, /对不出/u)
   assert.match(divide({ ...old, sentences: [at(0, 9, { zh: '好。' }), at(10, 19)] }, {}).problem, /不全/u)
+  // One stored without its Chinese takes it from the whole translation, when its neighbours fix the place.
+  const gap = (...missing) => ({ ...old, sentences: old.sentences.map((one, n) => missing.includes(n) ? { ...one, zh: undefined } : one) })
+  const split = { 's:0': '我来了。', 's:5': '他走了。' }
+  assert.deepEqual(divide(gap(1), split).sentences.map(({ zh }) => zh), ['我来了。', '他走了。', '天很冷。', '她笑了。'])
+  assert.equal(divide(gap(0), split).translationZh, '我来了。他走了。天很冷。她笑了。', 'the divided one itself')
+  assert.match(divide(gap(1, 2), split).problem, /不全/u, 'two side by side')
+  assert.match(divide({ ...gap(1), translationZh: '别的说法。' }, split).problem, /不全/u)
+  assert.match(divide({ ...gap(1), translationZh: '我来了，他走了。天很冷，她笑了。' }, split).problem, /不全/u, 'no whole sentence stands there')
+  const again = paper('好。', '甲。', '好。', '乙。')
+  again.sentences[1].zh = again.sentences[3].zh = undefined
+  assert.match(divide({ ...again, translationZh: '好。甲。好。丙。好。乙。' }, split).problem, /不全/u, 'more than one place')
   // The two copies already differed: the whole translation stays as it is.
   assert.equal(divide({ ...old, translationZh: '别的说法。' }, { 's:0': '我来了。', 's:5': '他走了。' }).translationZh, '别的说法。')
   assert.match(divide(paper('好。', '好。'), { 's:0': '好', 's:5': '。' }).problem, /译文要有字/u)
