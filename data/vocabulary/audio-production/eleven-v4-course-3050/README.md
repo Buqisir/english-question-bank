@@ -16,3 +16,12 @@
 - chat-review-receipts 保存原始反馈和修正记录。chat-review-progress.json、chat-review-policy.json 和 chat-review-batch-current.json 保留进度、判定规则和当前页清单。原记录中的绝对路径指向当时的工作区，试听请用上面的相对路径。nextStart 为本页之后的起点，当前页尚未审核。
 - qa.sqlite 是原审核库的一致性快照。需要继续写入时，将它和 audio 复制到独立工作目录，保留快照和已有进度。frozen-inventory.json 是生成时的词条表。
 - generation.jsonl 以编号关联 6,224 对生成请求与结果及 8 条试音复用来源。trials 下分别保留直接使用教学 IPA 的 A/B 试音及选择记录、record 名词与动词重音实验。28 个试音文件含拼接试听版和复用素材，不另计入 QA 总数。
+
+## 修复替换记录（2026-12-29）
+
+本分支已在保留原始快照提交 `b810d79f6`（供随时回溯/对比）的基础上，直接替换了 `audio/` 下 **1,371** 条重录/语境裁切修复后的 MP3（其余 4,861 条保持原样，全部 6,232 条仍按原文件名存放、非软链接）。
+
+- 逐条替换对照与前后 SHA-256：[qa-repair-2026-12-29/changes.csv](qa-repair-2026-12-29/changes.csv)
+- 全部 6,232 条最终清单：[qa-repair-2026-12-29/manifest_6232.csv](qa-repair-2026-12-29/manifest_6232.csv)
+- 修复与复检报告：[qa-repair-2026-12-29/final_report.md](qa-repair-2026-12-29/final_report.md)
+- 说明：`qa.sqlite`、`reviews.csv`、`events.jsonl` 仍保留 `b810d79f6` 时的原始审核快照未改写，避免破坏原审核日志；另 `supplement-2.csv` 中补本批缺漏/重录的 18 条 `OS0035–OS0048` 位于分支 `audio/otter-dictionary-batches-1-2`。
