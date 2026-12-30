@@ -16,7 +16,7 @@ export function checkStore(dir, rows) {
     const bytes = readFileSync(path.join(dir, name))
     if (bytes.length !== Number(row.bytes) || createHash('sha256').update(bytes).digest('hex') !== row.sha256) damaged.push(name)
   }
-  return { listed: listed.size, missing, damaged, extra: [...names].filter(name => !listed.has(name)) }
+  return { listed: listed.size, missing, damaged, extra: [...names].filter(name => !listed.has(name)).sort() }
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
