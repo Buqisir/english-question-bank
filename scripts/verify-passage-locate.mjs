@@ -163,7 +163,12 @@ try {
     assert.equal(found.kind, 'transcript')
     assert.equal(found.excerpt, null, 'no transcript text before answering')
     assert.equal(found.sources[0].groupId, 'group:listen:1')
+    // 录音稿以前挂到了短文改错下（BUB-779）的卷：重开时删掉它的行，等对账重建；挂对的不动。
+    store.replacePaper({ ...listening, paperId: 'paper-wrong-group' }, passageUnits(listening).map(unit => ({ ...unit, groupType: 'errorCorrection' })))
     store.close()
+    const reopened = openPassageLocateIndex({ filePath: path.join(directory, 'listening.sqlite') })
+    assert.deepEqual([...reopened.indexedPapers().keys()], [listening.paperId])
+    reopened.close()
     console.log('ok passage-locate listening: transcript found by its words, never quoted')
   }
 

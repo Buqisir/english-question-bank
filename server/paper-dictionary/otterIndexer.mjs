@@ -319,12 +319,15 @@ function blockParts(block) {
 export function transcriptBlocks(paper) {
   const materials = Object.entries(paper.listeningAnalysis?.materials ?? {})
   if (!materials.length) return []
+  // Only listening groups answer to `question:listening:N`: 短文改错 numbers its ten edits 1–10 too, and took texts 1–8 (BUB-779).
   const groupOfQuestion = new Map()
+  const register = (id, group) => { if (!groupOfQuestion.has(id)) groupOfQuestion.set(id, group) }
   for (const group of paper.groups) {
+    const listening = groupTypeOf(group) === 'listening'
     for (const question of group.questions ?? []) {
-      groupOfQuestion.set(question.questionId, group)
+      register(question.questionId, group)
       const number = question.number ?? question.questionNo
-      if (number !== undefined) groupOfQuestion.set(`question:listening:${number}`, group)
+      if (listening && number !== undefined) register(`question:listening:${number}`, group)
     }
   }
   const blocks = []

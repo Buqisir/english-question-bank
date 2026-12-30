@@ -93,7 +93,7 @@ CREATE TABLE IF NOT EXISTS place_move_log (
   id INTEGER PRIMARY KEY, at TEXT NOT NULL, kind TEXT NOT NULL, paper_id TEXT NOT NULL, group_id TEXT NOT NULL,
   entry_id TEXT NOT NULL, old_locator TEXT NOT NULL, old_sentence INTEGER NOT NULL, old_start INTEGER NOT NULL,
   old_end INTEGER NOT NULL, old_hash TEXT, new_locator TEXT, new_sentence INTEGER, new_start INTEGER, new_end INTEGER,
-  new_hash TEXT);
+  new_hash TEXT, new_group_id TEXT); -- new_group_id: only when the place went to another group (a transcript that hung on the wrong one)
 CREATE INDEX IF NOT EXISTS place_move_log_paper ON place_move_log (paper_id, id);
 -- The blocks of a paper that failed to index or was withdrawn while it holds judged places: the next build carries those
 -- places from here (movePlacesSteps) and clears it.
@@ -257,6 +257,8 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       for (const column of ['parts_json', 'sentence_rule']) {
         if (!blockColumns.has(column)) db.exec(`ALTER TABLE block ADD COLUMN ${column} TEXT`)
       }
+      // The group a carried place went to, when it is not its old one (BUB-779).
+      if (!db.prepare('PRAGMA table_info(place_move_log)').all().some(column => column.name === 'new_group_id')) db.exec('ALTER TABLE place_move_log ADD COLUMN new_group_id TEXT')
       // Each paper's occurrence count and how many still lack a sense, kept by every write of its rows, so the
       // sense queue's paper list reads ~300 rows instead of the whole occurrence table. NULL until the writer
       // fills it (fillPaperCountsSteps).
@@ -1100,8 +1102,8 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
         if (to === false) { lost.set(`${item.kind}${row.stored_rowid}`, item); continue }
         placed.add(`${item.kind}${row.stored_rowid}`)
         const hash = row.block_hash ? next.blockHash : null
-        if (to.locator === row.locator && to.sentence === row.sentence && to.start === row.start_cp && hash === row.block_hash) continue
-        writes.push({ ...item, to, hash })
+        if (next.groupId === row.group_id && to.locator === row.locator && to.sentence === row.sentence && to.start === row.start_cp && hash === row.block_hash) continue
+        writes.push({ ...item, to: { ...to, next }, hash })
       }
       if (heavy()) yield
     }
@@ -1146,15 +1148,18 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       }
     }
     const log = q(`INSERT INTO place_move_log (at, kind, paper_id, group_id, entry_id, old_locator, old_sentence, old_start, old_end,
-      old_hash, new_locator, new_sentence, new_start, new_end, new_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      old_hash, new_locator, new_sentence, new_start, new_end, new_hash, new_group_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+    const otherGroup = (from, to) => to && to !== from ? to : null
     const at = new Date(now()).toISOString()
     const record = ({ kind, row, to, hash }) => log.run(at, kind, row.paper_id, row.group_id, row.entry_id ?? '', row.locator, row.sentence,
-      row.start_cp, row.end_cp, row.block_hash, to?.locator ?? null, to?.sentence ?? null, to?.start ?? null, to?.end ?? null, hash ?? null)
+      row.start_cp, row.end_cp, row.block_hash, to?.locator ?? null, to?.sentence ?? null, to?.start ?? null, to?.end ?? null, hash ?? null,
+      otherGroup(row.group_id, to?.next?.groupId))
     for (const { old, next, from, to, shift } of changed) {
       const end = Math.min(to, [...old.text].length)
-      log.run(at, 'block', paper.paperId, old.groupId, '', old.locator, 0, from, end, old.blockHash, next.locator, 0, from + shift, end + shift, next.blockHash)
+      log.run(at, 'block', paper.paperId, old.groupId, '', old.locator, 0, from, end, old.blockHash, next.locator, 0, from + shift, end + shift, next.blockHash,
+        otherGroup(old.groupId, next.groupId))
     }
-    for (const old of reworded) log.run(at, 'block', paper.paperId, old.groupId, '', old.locator, 0, 0, [...old.text].length, old.blockHash, null, null, null, null, null)
+    for (const old of reworded) log.run(at, 'block', paper.paperId, old.groupId, '', old.locator, 0, 0, [...old.text].length, old.blockHash, null, null, null, null, null, null)
     for (const item of behind) {
       record(item)
       const left = item.kind.startsWith('name') ? 'namesBehind' : 'behind'
@@ -1177,7 +1182,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
       const columns = Object.keys(values)
       // Only a row that applied to nothing can still hold the place (another wording, a longer sentence): it gives way.
       const held = q(`SELECT * FROM ${tables[kind]} WHERE paper_id = ? AND group_id = ? AND locator = ? AND sentence = ? AND start_cp = ? AND end_cp = ?${kind === 'name' ? '' : ' AND entry_id = ?'}`)
-        .get(row.paper_id, row.group_id, to.locator, to.sentence, to.start, to.end, ...(kind === 'name' ? [] : [row.entry_id]))
+        .get(row.paper_id, values.group_id, to.locator, to.sentence, to.start, to.end, ...(kind === 'name' ? [] : [row.entry_id]))
       if (held) { record({ kind: `${kind}-replaced`, row: held }); moved.replaced++ }
       q(`INSERT OR REPLACE INTO ${tables[kind]} (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`).run(...Object.values(values))
       if (page()) yield

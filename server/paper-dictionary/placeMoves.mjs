@@ -21,6 +21,7 @@ export function sentenceSpans(text, rule = INDEX_SENTENCE_RULE) {
 
 const slice = (chars, start, end) => chars.slice(start, end).join('')
 const placeOf = (groupId, locator) => JSON.stringify([groupId, locator])
+const isTranscript = locator => String(locator).startsWith('listening:')
 
 /**
  * 听力原文相邻几句合回一句（Bus No. | 5 and get there，BUB-751）：新块沿用首句的定位，正文是这几句原样接起来，中间只多空白。
@@ -64,6 +65,12 @@ export function matchMovedBlocks(oldBlocks, newBlocks) {
       newRanges.set(placeOf(next.groupId, part.id), { next, start: part.start, text: slice(chars, part.start, part.end) })
     }
   }
+  // 听力原文的句号（listening:段:句）全卷唯一：题组挂错了改回来（BUB-779），原文没变的跟着换题组。别的块只在同一题组里对。
+  const transcripts = Map.groupBy(newBlocks.filter(block => isTranscript(block.locator)), block => block.locator)
+  const elsewhere = old => {
+    const found = isTranscript(old.locator) && !old.parts ? transcripts.get(old.locator) : null
+    return found?.length === 1 ? { next: found[0], start: 0, text: found[0].text } : undefined
+  }
   const byKey = new Map(newBlocks.map(block => [block.blockKey, block]))
   const joined = joinedBlocks(oldBlocks, newBlocks, byKey)
   const pairs = []
@@ -79,7 +86,7 @@ export function matchMovedBlocks(oldBlocks, newBlocks) {
     }
     const chars = [...old.text]
     for (const part of old.parts ?? [{ id: old.locator, start: 0, end: chars.length }]) {
-      const found = newRanges.get(placeOf(old.groupId, part.id))
+      const found = newRanges.get(placeOf(old.groupId, part.id)) ?? elsewhere(old)
       if (found && found.text === slice(chars, part.start, part.end)) {
         pairs.push({ old, next: found.next, from: part.start, to: part.end, shift: found.start - part.start })
       }
