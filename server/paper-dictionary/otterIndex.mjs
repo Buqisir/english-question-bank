@@ -8,6 +8,7 @@ import { withoutAccents } from '../../shared/paper-dictionary/spelledForms.mjs'
 import { applyNameMarks, blockNames, migrateNameMarks, nameNear as nameNearIn, namedPlaces, placeKey, planNameMarks, sensePlaces, sentenceHasName } from './nameMarks.mjs'
 import { applySenseSwitches, migrateSenseSwitch, planSenseSwitches } from './senseSwitch.mjs'
 import { indexRangeOf } from '../../shared/paper-selection/indexText.mjs'
+import { clozeBlank } from './clozeBlank.mjs'
 import { isCutAtTitle } from './exampleRules.mjs'
 import { knownTier } from '../../shared/paper-dictionary/strayWord.mjs'
 import { CURRICULUM_DERIVED_LIST, CURRICULUM_ROOT_LIST, fold, tokens } from './otterMatch.mjs'
@@ -2668,9 +2669,23 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
         .map(row => row.id)
       return { paperId: group.paper_id, groupId: group.group_id, groupType: group.group_type, source: group.tier_rank === 0 ? 'real' : 'mock',
         year: group.year ?? null, hits: group.hits, tested: Boolean(testedIn.get(entryId, group.paper_id, group.group_id)),
-        places: inOrder(ids, rowsById(ids)).map(row => placeOf(row)) }
+        places: withClozeBlanks(inOrder(ids, rowsById(ids))) }
     })
     return { total: kept.length, facets, groups }
+  }
+  // A cloze option is a word or two on its own: it also gets the sentence its blank is in. block_key is
+  // [group, kind, id] as JSON, so the range reads the paragraphs of this one group off the primary key.
+  function withClozeBlanks(rows) {
+    let texts = null
+    return rows.map(row => {
+      const place = placeOf(row)
+      if (row.group_type !== 'cloze' || row.block_kind !== 'option') return place
+      const key = JSON.stringify([row.group_id, 'paragraph']).slice(0, -1)
+      texts ??= q('SELECT text FROM block WHERE paper_id = ? AND block_key >= ? AND block_key < ?')
+        .all(row.paper_id, `${key},`, `${key}-`).map(block => block.text)
+      const blank = clozeBlank(texts, row.question_id)
+      return blank ? { ...place, blank } : place
+    })
   }
   // A place as the passages list shows it: its sentence and where the entry is in it (code point ranges of the
   // trimmed sentence, as the entry examples give them).
