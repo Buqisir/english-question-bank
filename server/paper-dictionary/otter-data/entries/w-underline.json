@@ -90,19 +90,6 @@
   },
   "senses": [
     {
-      "senseId": "w:underline#s1",
-      "pos": "n.",
-      "glossZh": "下划线",
-      "pronunciationId": "w:underline#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
-    },
-    {
       "senseId": "w:underline#s2",
       "pos": "v.",
       "glossZh": "在……下画线",
@@ -135,6 +122,19 @@
       ]
     },
     {
+      "senseId": "w:underline#s1",
+      "pos": "n.",
+      "glossZh": "下划线",
+      "pronunciationId": "w:underline#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
       "senseId": "w:underline#s3",
       "pos": "v.",
       "glossZh": "强调；突出",
@@ -149,6 +149,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-29"
+  "version": 4,
+  "updatedAt": "2026-12-30"
 }

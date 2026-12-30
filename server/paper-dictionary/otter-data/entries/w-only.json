@@ -43,77 +43,6 @@
   },
   "senses": [
     {
-      "senseId": "w:only#s1",
-      "pos": "adj.",
-      "glossZh": "唯一的",
-      "pronunciationId": "w:only#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 30,
-        "mock": 23
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:only#e-730e448e09c76ed5",
-          "text": "Yet, the only one who cares about any mistake is the one who is speaking.",
-          "source": {
-            "paperId": "paper-gaokao-2020-i",
-            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2020-i:seven-choices",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2020-i:seven-choices:4",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 9,
-            "end": 13
-          }
-        },
-        {
-          "exampleId": "w:only#e-31de9cc21da45057",
-          "text": "That is the only French phrase I mastered, and it’s a shame I don’t have much use for it.",
-          "source": {
-            "paperId": "paper-gaokao-2021-i",
-            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
-            "groupId": "group:paper-gaokao-2021-i:seven-choices",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2021-i:seven-choices:2",
-              "sentence": 4
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 12,
-            "end": 16
-          }
-        },
-        {
-          "exampleId": "w:only#e-cf96b36574cc1e86",
-          "text": "The only opportunity (机会) she could seize to __47__",
-          "source": {
-            "paperId": "paper-gaokao-2024-national-a",
-            "paperTitle": "2024 年普通高等学校招生全国统一考试英语（全国甲卷）",
-            "groupId": "group:paper-gaokao-2024-national-a:cloze",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2024-national-a:cloze:2",
-              "sentence": 4
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 4,
-            "end": 8
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:only#s2",
       "pos": "adv.",
       "glossZh": "只；仅仅",
@@ -184,11 +113,82 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:only#s1",
+      "pos": "adj.",
+      "glossZh": "唯一的",
+      "pronunciationId": "w:only#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 30,
+        "mock": 23
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:only#e-730e448e09c76ed5",
+          "text": "Yet, the only one who cares about any mistake is the one who is speaking.",
+          "source": {
+            "paperId": "paper-gaokao-2020-i",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2020-i:seven-choices",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-gaokao-2020-i:seven-choices:4",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 9,
+            "end": 13
+          }
+        },
+        {
+          "exampleId": "w:only#e-31de9cc21da45057",
+          "text": "That is the only French phrase I mastered, and it’s a shame I don’t have much use for it.",
+          "source": {
+            "paperId": "paper-gaokao-2021-i",
+            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2021-i:seven-choices",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-gaokao-2021-i:seven-choices:2",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 12,
+            "end": 16
+          }
+        },
+        {
+          "exampleId": "w:only#e-cf96b36574cc1e86",
+          "text": "The only opportunity (机会) she could seize to __47__",
+          "source": {
+            "paperId": "paper-gaokao-2024-national-a",
+            "paperTitle": "2024 年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2024-national-a:cloze",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-gaokao-2024-national-a:cloze:2",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 4,
+            "end": 8
+          }
+        }
+      ]
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [
