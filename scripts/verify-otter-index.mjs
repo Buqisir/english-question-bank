@@ -2048,6 +2048,38 @@ try {
   assert.equal(emptyOtterIndex('missing').listEntryOccurrencesFast('w:x').total, 0)
   console.log('ok otter index store: viewer and answer filters, annotations by anchor, ambiguity, incremental counts, withdrawal')
 
+  // ---- 完形的选项带上空所在的一句（BUB-786），正文里的词照旧 ----
+  {
+    const cloze = openOtterIndex({ filePath: path.join(directory, 'cloze.sqlite'), now: () => Date.UTC(2026, 11, 10) })
+    const id = 'paper-gaokao-2025-cloze'
+    const group = (name, sentence) => ({ groupId: `group:${id}:${name}`, groupType: name,
+      passage: { paragraphs: [{ paragraphId: `block:${id}:${name}:1`, text: 'Snow fell.' }, { paragraphId: `block:${id}:${name}:2`, text: sentence }] },
+      questions: [41, 42].map(number => ({ questionId: `question:${id}:${name}:${number}`, number, stem: '', answer: 'A',
+        options: [{ label: 'A', text: number === 41 ? 'address' : 'the' }, { label: 'B', text: 'observation' }] })) })
+    indexPaper(cloze, { ...paperFor(id), listeningAnalysis: undefined,
+      groups: [group('cloze', 'It was cold. They had to __41__ the problem and __42__ rest. We left.'), group('reading', 'A __41__ here.')] }, options)
+    const placesOf = (entryId, type) => cloze.entryPassageGroups(entryId, { viewer: {} }).groups.find(item => item.groupType === type).places
+    assert.deepEqual(placesOf('w:address', 'cloze').map(place => [place.sentenceText, place.blank]),
+      [['address', { text: 'They had to ____ the problem and ____ rest.', ranges: [[12, 16]] }]])
+    assert.deepEqual(placesOf('w:the', 'cloze').map(place => [place.role, place.blank?.ranges]), [['passage', undefined], ['option', [[33, 37]]]])
+    assert.equal(placesOf('w:address', 'reading')[0].blank, undefined, 'other options are read as they are')
+    assert.deepEqual(cloze.entryPassageGroups('w:address', { viewer: {}, groupType: 'cloze' }).bySource, { real: 1, mock: 0 }, 'the group counts follow the filters')
+    // 只读这一组的段落（BUB-653）：看真正跑的那条语句，不另抄一份。
+    const prepare = DatabaseSync.prototype.prepare
+    const reads = new Set()
+    const reopened = openOtterIndex({ filePath: path.join(directory, 'cloze.sqlite'), readOnly: true })
+    try {
+      DatabaseSync.prototype.prepare = function (sql) { reads.add(sql); return prepare.call(this, sql) }
+      reopened.entryPassageGroups('w:address', { viewer: {} })
+    } finally { DatabaseSync.prototype.prepare = prepare }
+    const blockReads = [...reads].filter(sql => /FROM block\b/.test(sql))
+    assert.equal(blockReads.length, 1, blockReads.join('\n'))
+    const plan = reopened.db.prepare(`EXPLAIN QUERY PLAN ${blockReads[0]}`).all('', '', '').map(row => row.detail).join()
+    assert.match(plan, /SEARCH block USING .*\(paper_id=\? AND block_key>\? AND block_key<\?\)/, 'only the paragraphs of the group are read')
+    reopened.close()
+    cloze.close()
+  }
+
   // ---- the same text in several papers counts once; papers still count each ----
   const dedupe = openOtterIndex({ filePath: path.join(directory, 'dedupe.sqlite'), now: () => Date.UTC(2026, 11, 10) })
   const statOf = (viewer) => dedupe.entryStats(['w:address'], { viewer })['w:address']

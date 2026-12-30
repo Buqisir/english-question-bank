@@ -1921,6 +1921,9 @@ async function verifyBrowser() {
     import { createRoot } from 'react-dom/client'
     import '/@fs/${rootDir}/app/src/index.css'
     import { DictionaryEntry } from '/@fs/${rootDir}/app/src/features/dictionary/DictionaryEntry.tsx'
+    import { DictionaryFallback, SentencePhrases } from '/@fs/${rootDir}/app/src/features/paper-browse/selection/DictionaryCard.tsx'
+    import { Notice } from '/@fs/${rootDir}/app/src/shared-ui/Notice.tsx'
+    import '/@fs/${rootDir}/app/src/features/paper-browse/selection/selectionOverlay.css'
     window.__entryCalls = []
     const sense = { senseId: 'w:base-on#s1', pos: '短语', glossZh: '以……为基础', origin: 'gaokao', folded: false,
       counts: { gaokao: 3, mock: 1 }, examples: [] }
@@ -1929,12 +1932,30 @@ async function verifyBrowser() {
       const body = String(url).includes('/entry?')
         ? { entryId: 'w:base-on', version: 1, headword: 'base sth on sth', lists: [], variants: [], forms: [], pronunciations: [],
           counts: { gaokao: 3, mock: 1 }, senses: [sense], kind: 'phrase', redirectedFrom: 'w:be-based-on', mergedHeadwords: ['be based on sth'] }
-        : { pending: true, examples: {} }
+        : mark === 'rich' ? richBody(new URL(String(url), location.href)) : { pending: true, examples: {} }
       return Promise.resolve(new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } }))
     }
     const word = new URLSearchParams(location.search).get('w')
     // ?mark=：同一个「超纲」词条，有判定行；mark=person 时这一处是人名（BUB-564）。
     const mark = new URLSearchParams(location.search).get('mark')
+    // mark=rich：各节都有内容的词条（BUB-786），量字号、看「在卷子里」的分组和完形的空。
+    const example = { paperId: 'p1', groupId: 'g1', label: '2025 新高考 I 卷 · 阅读 C', text: 'A wild rose grew there.', highlights: [[2, 11]] }
+    const place = (sentenceText, more) => ({ sentenceText, highlightRanges: null, senseId: 'w:rose#s1', glossZh: '玫瑰花', paragraphId: 'p', questionId: null, sentence: 1, ...more })
+    const option = place('rose', { questionId: 'q:41', blank: { text: 'He bought a ____ for her.', ranges: [[12, 16]] } })
+    const passage = (groupId, source, type, sentences) => ({ groupId, paperId: 'p1', source, year: 2025, type, hits: sentences.length, tested: type === 'cloze', paperLabel: '2025 新高考 I 卷', sectionLabel: '完形填空', sentences })
+    const richBody = url => {
+      if (url.pathname.endsWith('/passages')) {
+        const cloze = url.searchParams.get('type') === 'cloze'
+        const items = [passage('g1', 'real', 'cloze', [option]), passage('g2', 'mock', 'cloze', [place('The rose is red.'), option]),
+          ...(cloze ? [] : [passage('g3', 'mock', 'reading', [place('A rose is a rose.')])])]
+        return { entryId: 'w:rose', headword: 'rose', counts: {}, years: [2025], recentFrom: 2021, realPapers: 37, total: items.length, bySource: { real: 1, mock: cloze ? 1 : 2 },
+          facets: { source: { real: 1, mock: 2 }, type: { cloze: 2, reading: 1 }, years: {}, senses: { 'w:rose#s1': 3 } }, items }
+      }
+      if (url.pathname.endsWith('/heard')) return { items: [{ paperId: 'p1', groupId: 'g1', label: '2025 新高考 I 卷 · 听力', tier: 'gaokao', year: 2025, sentenceId: 's1', text: 'I like the rose.', target: [11, 15], start: 0, end: 1, audioUrl: '/a.mp3', marks: [{ type: 'linking', from: 7, to: 15, heard: 'ðə rəʊz' }] }] }
+      if (url.pathname.endsWith('/collocations')) return { before: [{ entryId: 'w:wild', form: 'wild rose', articles: 3, examples: [example] }], after: [] }
+      if (url.pathname.endsWith('/co-options')) return { items: [{ entryId: 'w:lily', headword: 'lily', times: 2 }] }
+      return { pending: false, examples: {} }
+    }
     const rose = { entryId: 'x:rose', version: 1, headword: 'rose', lists: [], variants: [], forms: [], pronunciations: [], offSyllabus: true,
       counts: { gaokao: 0, mock: 0 }, senses: [{ ...sense, senseId: 'x:rose#s1', pos: 'n.', glossZh: '玫瑰花' }] }
     const marked = { entry: rose, surface: 'Rose', verdict: { line: '超纲词：判定行', off: true }, nameMark: mark === 'person' ? { kind: 'person', text: 'Rose Hill' } : null,
@@ -1944,9 +1965,21 @@ async function verifyBrowser() {
       ...(/^phrase/.test(mark) ? { senseId: mark === 'phraseAlone' ? null : 'x:rose#s1', leadPhrase: { headword: 'rose garden', glossZh: '玫瑰园', href: '?w=rose-garden',
         ...(mark === 'phraseAlone' ? { word: { senseId: 'x:rose#s1', known: false } } : {}),
         leakNote: mark === 'phraseLeak' ? (about => '打开讲评可看' + about) : null } } : {}) }
+    if (mark === 'rich') {
+      Object.assign(marked, { verdict: undefined, entry: { ...rose, entryId: 'w:rose', offSyllabus: false, lists: ['3000'], variants: ['roses'],
+        pronunciations: [{ pronunciationId: 'p1', label: null, ipa: { uk: '/rəʊz/', us: '/roʊz/' }, audio: { uk: null, us: null } }],
+        senses: [{ ...rose.senses[0], senseId: 'w:rose#s1', counts: { gaokao: 1, mock: 2 }, examples: [{ exampleId: 'e1', text: 'The rose is red.', highlightRanges: [[4, 8]],
+          source: { paperId: 'p1', label: '2025 新高考 I 卷 · 阅读 C', groupId: 'g1', locator: {} } }] }] } })
+    }
+    const slots = mark === 'rich' ? {
+      phrases: React.createElement(SentencePhrases, { phrases: [{ entryId: 'w:rose-garden', headword: 'rose garden', glossZh: '玫瑰园' }], href: () => '?w=rose-garden', leakNote: () => null }),
+      notice: React.createElement(Notice, { kind: 'info' }, '该词暂未加入'),
+      fallback: React.createElement(DictionaryFallback, { surface: 'roses', playErrorId: '', sense: { status: 'ok', text: '玫瑰', matchKey: 'e' }, onRetrySense() {}, onPlayError() {},
+        result: { attribution: 'Wiktionary', truncated: true, entries: [{ entryId: 'e', headword: 'rose', posGroups: [{ posGroupIndex: 0, posLabel: 'n.', matchedForm: 'roses', morphologyLabels: ['复数'], pronunciations: [],
+          senses: [{ senseId: 'a', shortGloss: '玫瑰', learnerExplanation: '一种花', labels: [] }, { senseId: 'b', shortGloss: '粉红色', learnerExplanation: null, labels: [] }] }] }] } }) } : {}
     createRoot(document.getElementById('root')).render(mark
       ? React.createElement(React.Fragment, null,
-        React.createElement(DictionaryEntry, { ...marked, density: 'quick', pending: false, menu: null, actions: null }),
+        React.createElement(DictionaryEntry, { ...marked, density: 'quick', pending: false, menu: null, actions: null, ...slots }),
         React.createElement(DictionaryEntry, { ...marked, density: 'full' }))
       : React.createElement(DictionaryEntry, { word, density: 'full' }))
   `
@@ -2048,6 +2081,7 @@ async function verifyBrowser() {
       (await page.locator('.otter-alternatives').innerText()).includes('也写作：be based on sth'))
 
     // 名字不谈超纲（BUB-564）：有专名标记时小卡和完整词条都不出「超纲」标签和判定行；没有标记时照旧。
+    const lines = text => text.replace(/\s+/gu, ' ').trim()
     const markedText = async mark => {
       await page.goto(`http://127.0.0.1:${port}/entry?mark=${mark}`)
       await page.locator('.otter-entry--full').getByText('玫瑰花').first().waitFor({ timeout: 15000 })
@@ -2058,12 +2092,37 @@ async function verifyBrowser() {
     check('a name card says 人名 and never 超纲, in the quick card and the full entry; the same word unmarked still does',
       asName.quick.includes('人名') && asName.quick.includes('Rose Hill') && !/超纲/u.test(asName.quick + asName.full)
       && asWord.quick.includes('超纲词：判定行') && asWord.full.includes('超纲'), JSON.stringify({ asName, asWord }))
+    // 词条里只有三档字号（DESIGN.md「The Reading Ramp」，BUB-786）：28 词头、16 读的、13 辅助；共享组件带进来的别的号也算。
+    await markedText('rich')
+    for (const name of ['在卷子里', '听录音里怎么读', '常和它一起出现', '完形常同组选项']) await page.getByRole('region', { name }).getByRole('heading', { name }).waitFor({ timeout: 8000 })
+    const stray = await page.evaluate(() => [...document.querySelectorAll('.otter-entry')].flatMap(root => {
+      const found = []
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const size = getComputedStyle(node.parentElement).fontSize
+        if (node.data.trim() && node.parentElement.getClientRects().length && !['28px', '16px', '13px'].includes(size)) found.push(`${size} ${node.data.trim().slice(0, 20)}`)
+      }
+      return found
+    }))
+    check('the quick card and the full entry use only the three reading sizes, 28 / 16 / 13', stray.length === 0, JSON.stringify(stray))
+    // 「在卷子里」：分组的篇数跟着筛选走；完形的选项给空所在的原句，折在「本篇几处」里的也一样。
+    const corpus = page.getByRole('region', { name: '在卷子里' })
+    const groupHeads = async () => (await corpus.locator('.otter-occurrences-group').allInnerTexts()).map(lines).join('|')
+    const headsAll = await groupHeads()
+    await corpus.getByRole('button', { name: '题型' }).click()
+    await page.getByRole('menuitemcheckbox', { name: /完形/u }).click()
+    await page.waitForFunction(() => !document.querySelector('.otter-occurrences[data-stale]') && document.querySelector('.otter-occurrences-count')?.textContent.includes('2'))
+    const headsCloze = await groupHeads()
+    await corpus.getByRole('button', { name: /本篇 2 处/u }).click()
+    const clozeText = lines(await corpus.innerText())
+    check('the passages list counts its two groups after the filters', headsAll === '真题 1 篇|模拟卷 2 篇' && headsCloze === '真题 1 篇|模拟卷 1 篇', JSON.stringify({ headsAll, headsCloze }))
+    check('a cloze option shows the sentence its blank is in, also among the folded places',
+      clozeText.split('He bought a ____ for her.').length === 3 && clozeText.split('选项 rose').length === 3, clozeText)
     const asLeak = await markedText('leak')
     check('a sense that would give away the blank beside it is replaced by the note in the quick card; the full entry keeps it',
       asLeak.quick.includes('打开讲评可看这里的意思') && !asLeak.quick.includes('玫瑰花') && asLeak.full.includes('玫瑰花')
       && asWord.quick.includes('玫瑰花'), JSON.stringify(asLeak))
     // 点到的词在判过的短语里（BUB-765）：短语挂「本文」在前，单词自己的义写「这个词在这里」在后，小卡和完整词条一样。
-    const lines = text => text.replace(/\s+/gu, ' ')
     const asPhrase = await markedText('phrase')
     check('a judged phrase leads with 本文 and the word\'s own sense follows as 这个词在这里, in the quick card and the full entry',
       [asPhrase.quick, asPhrase.full].every(text => /本文 rose garden 玫瑰园.*这个词在这里 rose n\. 玫瑰花/u.test(lines(text)) && text.split('本文').length === 2), JSON.stringify(asPhrase))
@@ -2367,7 +2426,8 @@ async function verifyBrowser() {
     && passages.items.find(item => item.groupId.endsWith('reading-b'))?.hits === 2, JSON.stringify(passages.items.map(i => i.groupId)))
   check('passages filter by source and type keep facet counts',
     (await frequency.passages(adoptEntry, { source: 'real', type: 'reading' })).items.length === 2
-    && passages.facets.source.real === 4 && passages.facets.source.mock === 1)
+    && passages.facets.source.real === 4 && passages.facets.source.mock === 1
+    && JSON.stringify((await frequency.passages(adoptEntry, { type: 'reading' })).bySource) === JSON.stringify({ real: 2, mock: (await frequency.passages(adoptEntry, { source: 'mock', type: 'reading' })).total }))
   check('passages carry their sentences, sense facets and option (考点) flag',
     passages.items.find(item => item.groupId.endsWith('reading-b'))?.sentences.length === 2
     && passages.facets.senses['w:adopt#s2'] === 2 && passages.items.find(item => item.groupId.endsWith('cloze'))?.tested === true

@@ -19,7 +19,7 @@ import { showContextSense } from './showContextSense'
 import { usualSenseOf } from './usualSense'
 import { NAME_KIND_LABELS, WORD_ALONE_LABEL, WORD_HERE_LABEL } from './otterLabels'
 import { FrequencyBadge } from '../../shared-ui/FrequencyBadge'
-import { WordInsights } from './WordInsights'
+import { EntryHeard, WordPartners } from './WordInsights'
 import { BreakdownFormula, WordBreakdown } from './WordBreakdown'
 import './dictionaryEntry.css'
 import { errorText } from '../shared/errorCopy.ts'
@@ -314,7 +314,6 @@ export function DictionaryEntry(props: EntryProps) {
         {quick?.fallback && <Chip>通用词典</Chip>}
         {quick?.menu}
         {props.onClose && <Button size="sm" className="otter-close" label={full ? '关闭完整词条' : '关闭'} icon={<X size={16} />} onClick={props.onClose} />}
-        {!ownBadgeInBody && !baseFirst && !nameWord && badge}
       </header>}
       {/* 升了词条的派生词、合成词（BUB-518）：标题下留构词行；拆了看不出意思的（opaque）没有。 */}
       {full && entry?.morphology && <div className="otter-breakdown otter-breakdown--full">
@@ -340,6 +339,7 @@ export function DictionaryEntry(props: EntryProps) {
         : <Notice kind="info">该词暂未加入</Notice>)}
       {quick?.notice}
       {entry && !headless && !nameOnly && !(nameWord && nameMark?.kind === 'abbr') && pronunciations(full ? entry.pronunciations : quickPronunciations, full || quickPronunciations.length > 1)}
+      {!headless && !ownBadgeInBody && !baseFirst && !nameWord && badge}
       {audioError && <Notice kind="error">读音播放失败，请重试</Notice>}
       {nameLine}
       {!headless && leadLines}
@@ -354,6 +354,7 @@ export function DictionaryEntry(props: EntryProps) {
         {quick.phrases}
         {quick.actions && <div className="otter-actions">{quick.actions}</div>}
       </>}
+      {full && <div className="otter-entry-body"><div className="otter-entry-main">
       {baseLeads && baseSection}
       {sections.filter(section => section.senses.length).map(({ title, senses, folded }, index) => (
         <section key={title} aria-label={title} className="otter-senses">
@@ -366,7 +367,7 @@ export function DictionaryEntry(props: EntryProps) {
         </section>
       ))}
       {!baseLeads && baseSection}
-      {full && entry && !isExtraEntry(entry) && (props.density === 'full' && props.occurrences ? props.occurrences(entry) : <EntryOccurrences entry={entry} />)}
+      </div><div className="otter-entry-rail">
       {full && relatedPhrases.length > 0 && (
         <section aria-label={isPhrase ? '相关词条' : '相关短语'} className="otter-senses">
           <h3>{isPhrase ? '相关词条' : '相关短语'}</h3>
@@ -383,7 +384,11 @@ export function DictionaryEntry(props: EntryProps) {
           </Button>}
         </section>
       )}
-      {full && entry && !isPhrase && !isExtraEntry(entry) && <WordInsights entryId={entry.entryId} />}
+      {entry && !isPhrase && !isExtraEntry(entry) && <WordPartners entryId={entry.entryId} />}
+      </div><div className="otter-entry-corpus">
+      {entry && !isExtraEntry(entry) && (props.density === 'full' && props.occurrences ? props.occurrences(entry) : <EntryOccurrences entry={entry} />)}
+      {entry && !isPhrase && !isExtraEntry(entry) && <EntryHeard entryId={entry.entryId} />}
+      </div></div>}
     </div>
   )
 }

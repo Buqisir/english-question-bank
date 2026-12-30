@@ -774,7 +774,7 @@ export function createPaperDictionaryRuntime({
       entryId: found.entryId, headword: found.headword,
       counts: result.counts ?? { real: 0, recent: 0, mock: 0, papers: 0, options: 0, byYear: {}, byType: {} },
       years: result.years ?? [], recentFrom: result.recentFrom ?? null, realPapers: result.realPapers ?? 0,
-      total: result.total ?? 0, facets: result.facets ?? { source: { real: 0, mock: 0 }, type: {}, years: {}, senses: {} },
+      total: result.total ?? 0, bySource: result.bySource ?? { real: 0, mock: 0 }, facets: result.facets ?? { source: { real: 0, mock: 0 }, type: {}, years: {}, senses: {} },
       items, ...(result.pending ? { pending: true } : {}), ...(result.updating ? { updating: true } : {}),
     }
   }

@@ -4,12 +4,14 @@
  * 和词频线程的「含这个词的篇章」合成一节（2026-12-10 两线程与规划线程定）：界面在这里，数据接口
  * GET /entries/:id/passages 由词频线程写。一篇（题组）一行：第一处命中的对齐句、出处、本篇几处、加入草稿卷；
  * 同篇多处折在行里，展开逐句。每句点出处都回到卷子并标出那个词（focusWord.ts）。
- * 筛选三排：来源、题型、义项，开关上带篇数，0 篇的不出（CQPweb 的按文本类别分布、Datasette 的分面）。
+ * 筛选一排：来源摊开，题型、意思各一个下拉，都带篇数，0 篇的不出（CQPweb 的按文本类别分布、Datasette 的分面）。
  */
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { DisclosureIcon } from '../../icons/MotionIcons'
 import { Button, ButtonLink } from '../../shared-ui/Button'
 import { Chip, ChipToggle } from '../../shared-ui/Chip'
+import { Menu } from '../../shared-ui/Menu'
+import { ChevronDown } from '../../icons'
 import { DraftAddButton } from '../../shared-ui/DraftAddButton'
 import { Notice } from '../../shared-ui/Notice'
 import { SkeletonOver } from '../../shared-ui/Skeleton'
@@ -34,6 +36,11 @@ function formsOf(entry: OtterEntry) {
 function sentenceSpan(sentence: OtterPassageSentence, forms: string[]) {
   return exampleWordSpan({ exampleId: '', text: sentence.sentenceText, highlightRanges: sentence.highlightRanges ?? undefined,
     source: { paperId: '', label: '', groupId: '', locator: {} } }, forms)
+}
+
+/** 完形的选项：句子给的是空所在的原句，选项本身写在后面。 */
+function OptionWord({ sentence }: { sentence: OtterPassageSentence }) {
+  return <span className="otter-occurrence-option">选项 <span lang="en">{sentence.sentenceText}</span></span>
 }
 
 type Source = 'all' | 'real' | 'mock'
@@ -61,9 +68,7 @@ function OccurrencesSkeleton({ entry }: { entry: OtterEntry }) {
       data-reserved={phase === 'waiting' ? undefined : ''}>
       <span className="visually-hidden">正在找这个词的出处</span>
       <div aria-hidden="true" className="otter-occurrences">
-        {chips(['全部 00', '真题 00', '模拟 00'])}
-        {typeRow && chips(['全部题型', '阅读 00', '完形 00', '七选五 0'])}
-        {senseRow && chips(['全部意思', '提高 00', '改进 00'])}
+        {chips(['全部 00', '真题 00', '模拟 00', ...(typeRow ? ['题型'] : []), ...(senseRow ? ['意思'] : [])])}
         {rows > 0 && <div className="eqb-source-lines">
           {Array.from({ length: rows }, (_, index) => <div key={index} className="eqb-source-line" data-layout="kwic">
             <p className="eqb-source-line-text"><SkeletonOver>{SKELETON_SENTENCES[index % SKELETON_SENTENCES.length]}</SkeletonOver></p>
@@ -151,6 +156,10 @@ export function EntryOccurrences({ entry, groupById }: {
   const reset = () => { setMore(false); setExpanded(new Set()) }
   const types = GROUP_TYPE_ORDER.filter(key => (data.facets.type[key] ?? 0) > 0 || key === type)
   const senses = entry.senses.filter(sense => (data.facets.senses[sense.senseId] ?? 0) > 0 || sense.senseId === senseId)
+  // 下拉里只写第一个意思；有重名的写全，免得分不出是哪个。
+  const brief = (sense: OtterEntry['senses'][number]) => sense.glossZh.split(/[，,；;]/)[0]
+  const senseName = (sense: OtterEntry['senses'][number]) => senses.filter(other => brief(other) === brief(sense)).length > 1
+    ? `${sense.pos} ${sense.glossZh}` : brief(sense)
   const shown = more ? data.items : data.items.slice(0, FIRST_PAGE)
   const toggle = (groupId: string) => {
     const next = new Set(expanded)
@@ -158,51 +167,51 @@ export function EntryOccurrences({ entry, groupById }: {
     else next.add(groupId)
     setExpanded(next)
   }
-  const filterRow = (label: string, chips: ReactNode) => (
-    <ScrollRow className="otter-occurrence-filters" role="group" aria-label={label}>{chips}</ScrollRow>
+  // 来源常用，摊开；题型、意思各收成一个下拉，免得三排键把第一句挤到下面去（BUB-786）。
+  const picker = (label: string, all: string, current: string | null, options: { key: string; text: string; count: number }[], pick: (key: string | null) => void) => (
+    <Menu label={label} align="start" focusChecked triggerText={options.find(option => option.key === current)?.text ?? label}
+      triggerIcon={<ChevronDown size={12} aria-hidden />} triggerTone={current === null ? 'subtle' : 'strong'} triggerClassName="otter-occurrence-picker"
+      items={[{ key: 'all', label: all, checked: current === null, onSelect: () => { pick(null); reset() } },
+        ...options.map(option => ({ key: option.key, label: `${option.text} ${option.count}`, checked: option.key === current,
+          onSelect: () => { pick(option.key); reset() } }))]} />
   )
 
   return (
     <section aria-label="在卷子里" className="otter-senses otter-occurrences" aria-busy={stale || undefined} data-stale={stale || undefined}>
       {heading}
-      {filterRow('来源', (['all', 'real', 'mock'] as const).map(key => {
-        const count = key === 'all' ? data.facets.source.real + data.facets.source.mock : data.facets.source[key]
-        if (key !== 'all' && !count && source !== key) return null
-        return <ChipToggle key={key} pressed={source === key} onClick={() => { setSource(key); reset() }}>
-          {{ all: '全部', real: '真题', mock: '模拟' }[key]} {count}
-        </ChipToggle>
-      }))}
-      {types.length > 1 && filterRow('题型', <>
-        <ChipToggle pressed={type === null} onClick={() => { setType(null); reset() }}>全部题型</ChipToggle>
-        {types.map(key => <ChipToggle key={key} pressed={type === key} onClick={() => { setType(type === key ? null : key); reset() }}>
-          {GROUP_TYPE_LABELS[key]} {data.facets.type[key] ?? 0}
-        </ChipToggle>)}
-      </>)}
-      {senses.length > 1 && filterRow('义项', <>
-        <ChipToggle pressed={senseId === null} onClick={() => { setSenseId(null); reset() }}>全部意思</ChipToggle>
-        {senses.map(sense => <ChipToggle key={sense.senseId} pressed={senseId === sense.senseId}
-          title={`${sense.pos} ${sense.glossZh}`}
-          onClick={() => { setSenseId(senseId === sense.senseId ? null : sense.senseId); reset() }}>
-          {sense.glossZh.split(/[，,；;]/)[0]} {data.facets.senses[sense.senseId] ?? 0}
-        </ChipToggle>)}
-      </>)}
+      <ScrollRow className="otter-occurrence-filters" role="group" aria-label="筛选出处">
+        {(['all', 'real', 'mock'] as const).map(key => {
+          const count = key === 'all' ? data.facets.source.real + data.facets.source.mock : data.facets.source[key]
+          if (key !== 'all' && !count && source !== key) return null
+          return <ChipToggle key={key} pressed={source === key} onClick={() => { setSource(key); reset() }}>
+            {{ all: '全部', real: '真题', mock: '模拟' }[key]} {count}
+          </ChipToggle>
+        })}
+        {types.length > 1 && picker('题型', '全部题型', type, types.map(key => ({ key, text: GROUP_TYPE_LABELS[key], count: data.facets.type[key] ?? 0 })),
+          key => setType(key as OtterGroupType | null))}
+        {senses.length > 1 && picker('意思', '全部意思', senseId, senses.map(sense => ({ key: sense.senseId, text: senseName(sense), count: data.facets.senses[sense.senseId] ?? 0 })),
+          setSenseId)}
+      </ScrollRow>
       {data.items.length === 0 ? <p className="otter-occurrences-empty">这个筛选下没有出处</p> : (
         <SourceLineList label="出处">
-          {shown.flatMap(item => {
+          {shown.flatMap((item, index) => {
             const [first, ...rest] = item.sentences
             if (!first) return []
             const open = expanded.has(item.groupId)
             const card = groupById?.get(item.groupId)
             const label = [item.paperLabel, item.sectionLabel].filter(Boolean).join(' · ')
             const firstSpan = sentenceSpan(first, forms)
+            // 真题在前、模拟在后：各起一个小标题，不在每一条上重复（BUB-786）。筛过来源就不用分了。
+            const starts = source === 'all' && item.source !== shown[index - 1]?.source
             const rows = [
-              <SourceLine key={item.groupId} text={first.sentenceText} span={firstSpan} label={label}
+              ...(starts ? [<div key={item.source} role="listitem" className="otter-occurrences-group"><h4>
+                {item.source === 'real' ? '真题' : '模拟卷'} <span className="otter-occurrences-count">{data.bySource[item.source]} 篇</span>
+              </h4></div>] : []),
+              <SourceLine key={item.groupId} text={first.blank?.text ?? first.sentenceText} span={first.blank ? first.blank.ranges[0] : firstSpan} label={label}
                 href={item.linkable === false ? null : passageSentenceHref(item, first, firstSpan)}
-                tag={<>
-                  <Chip>{item.source === 'real' ? '真题' : '模拟'}</Chip>
-                  {item.tested && <Chip>考点</Chip>}
-                </>}
                 actions={<>
+                  {first.blank ? <OptionWord sentence={first} />
+                    : item.tested && <Chip>考点</Chip>}
                   {item.hits > 1 && <Button size="sm" aria-expanded={open} onClick={() => toggle(item.groupId)}
                     icon={<DisclosureIcon size={12} expanded={open} />}>本篇 {item.hits} 处</Button>}
                   {card && <DraftAddButton target={card} compact size="sm" />}
@@ -211,8 +220,8 @@ export function EntryOccurrences({ entry, groupById }: {
             if (open) {
               for (const [index, sentence] of rest.entries()) {
                 const span = sentenceSpan(sentence, forms)
-                rows.push(<SourceLine key={`${item.groupId}:${index}`} text={sentence.sentenceText} span={span}
-                  layout="sentence" label="回到原句"
+                rows.push(<SourceLine key={`${item.groupId}:${index}`} text={sentence.blank?.text ?? sentence.sentenceText} span={sentence.blank ? sentence.blank.ranges[0] : span}
+                  layout="sentence" label="回到原句" actions={sentence.blank ? <OptionWord sentence={sentence} /> : undefined}
                   href={item.linkable === false ? null : passageSentenceHref(item, sentence, span)} />)
               }
             }
