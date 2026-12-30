@@ -1,0 +1,125 @@
+diff --git a/shared/deck/generate.mjs b/shared/deck/generate.mjs
+index ca1ecfa00..12298e44c 100644
+--- a/shared/deck/generate.mjs
++++ b/shared/deck/generate.mjs
+@@ -216,7 +216,47 @@ function countBy(values) {
+ 
+ // —— 各类页面 ——
+ 
++/** 阅读的封面：标题下面直接摆这几道题的题干，先读题再看文章。大意不在这里说破，放到语篇结构页最后一下。 */
++function readingCover(ctx, source) {
++  if (source.kind !== 'reading' || !source.questions.length) return null
++  const kicker = fitText(ctx, 'kicker', 1, { left: MARGIN, top: 24, width: CONTENT_WIDTH, paragraphs: [[run(`${source.paperTitle} · 试卷讲评`)]], size: 17, lineHeight: 1.3, color: C.muted })
++  const title = fitText(ctx, 'title', 1, { left: MARGIN, top: kicker.top + kicker.height - 8, width: CONTENT_WIDTH, paragraphs: [[run(source.groupTitle, { bold: true })]], size: [40, 34, 28], lineHeight: 1.25, maxHeight: 130 })
++  const meta = [source.genre, source.wordCount ? `${source.wordCount} 词` : null, `${source.questions.length} 道题`].filter(Boolean).join(' · ')
++  const lead = fitText(ctx, 'lead', 1, { left: MARGIN, top: title.top + title.height - 4, width: CONTENT_WIDTH, paragraphs: [[run('先读题，带着问题看文章', { bold: true, color: C.slate }), run(`　${meta}`, { color: C.muted })]], size: 20, lineHeight: 1.3 })
++  const from = lead.top + lead.height + 6
++  const TAG = 150
++  const gap = 10
++  for (const size of [26, 24, 22, 20, 18, 16]) {
++    const rows = source.questions.map((question, index) => fitText(ctx, 'ask', index + 1, {
++      left: MARGIN, top: 0, width: CONTENT_WIDTH - TAG, paragraphs: [[run(`${question.no}. ${question.stem}`, { bold: true })]], size, lineHeight: 1.25, fill: C.white,
++    }))
++    const spare = CONTENT_BOTTOM - from - rows.reduce((sum, row) => sum + row.height, 0) - gap * (rows.length - 1)
++    if (spare < 0) continue
++    const elements = [rect('bar', 1, 0, 0, DECK_CANVAS.width, 6, C.slate), kicker, title, lead]
++    const pad = Math.min(12, Math.floor(spare / rows.length / 2))
++    let y = from
++    rows.forEach((row, index) => {
++      const height = row.height + pad * 2
++      elements.push(rect('ask-bg', index + 1, MARGIN, y, CONTENT_WIDTH, height, C.white), rect('ask-edge', index + 1, MARGIN, y, 5, height, C.slate))
++      const { fill: _fill, ...plain } = row
++      elements.push({ ...plain, left: MARGIN + 10, width: CONTENT_WIDTH - TAG - 10, top: y + pad })
++      const skill = source.questions[index].skill
++      if (skill) {
++        const tag = fitText(ctx, 'skill', index + 1, { left: DECK_CANVAS.width - MARGIN - TAG, top: 0, width: TAG, paragraphs: [[run(skill, { color: C.muted })]], size: 17, lineHeight: 1.3, align: 'right' })
++        elements.push({ ...tag, top: y + (height - tag.height) / 2 })
++      }
++      y += height + gap
++    })
++    const stats = countBy(source.questions.map(question => question.skill))
++    const notes = [`开场：${source.paperTitle}${source.groupTitle}，${rangeLabel(source)}。先让学生读题干、划关键词，再看文章。`, stats ? `本组设问：${stats}。` : '', source.overview ?? ''].filter(Boolean).join('\n')
++    return [makePage(ctx, source, { kind: 'cover' }, elements, [], notes)]
++  }
++  return null
++}
++
+ function coverPage(ctx, source) {
++  const reading = readingCover(ctx, source)
++  if (reading) return reading
+   const elements = [rect('bar', 1, 0, 0, DECK_CANVAS.width, 6, C.slate)]
+   const kicker = fitText(ctx, 'kicker', 1, { left: 70, top: 112, width: 860, paragraphs: [[run(`${source.paperTitle} · 试卷讲评`)]], size: 16, lineHeight: 1.3, color: C.muted })
+   const title = fitText(ctx, 'title', 1, { left: 70, top: kicker.top + kicker.height, width: 860, paragraphs: [[run(source.groupTitle, { bold: true })]], size: [40, 34, 28], lineHeight: 1.25, maxHeight: 130 })
+@@ -295,6 +335,63 @@ function structureTablePages(ctx, source) {
+   })
+ }
+ 
++/**
++ * 文章地图：一段一行 = 段号 → 这段在干什么（大字一句）→ 这段考了哪几题；最后一行是全文大意。
++ * 一开始只有段号，点一下亮一段，学生先说老师再亮；各段大意放备注。放不下返回 null。
++ */
++function passageMap(ctx, source, questionsOf) {
++  const title = fitText(ctx, 'title', 1, { left: MARGIN, top: 18, width: CONTENT_WIDTH, paragraphs: [[run('先看文章怎么走', { bold: true })]], size: 30, lineHeight: 1.25 })
++  const from = title.top + title.height + 2
++  if (source.structure.some(entry => !entry.function)) return null
++  const CHIP = 100
++  const BADGE = 172
++  // 文本框自带上下空边，行高里扣掉一截，字就能大一号。
++  const TIGHT = 12
++  const left = MARGIN + CHIP + 14
++  const n = source.structure.length
++  const gist = source.overview ? [20, 18, 17, 16].map(size => fitText(ctx, 'overview', n + 1, {
++    left: MARGIN, top: 0, width: CONTENT_WIDTH, paragraphs: [[run('全文大意　', { bold: true, color: C.slate }), run(source.overview)]], size, lineHeight: 1.35, fill: C.answerBg,
++  })) : [null]
++  // 先找每段一行放得下的字号，免得第二行只剩一个字；都不行才许折行。
++  for (const [size, wraps] of [[26, false], [24, false], [22, false], [26, true], [24, true], [22, true], [20, true], [18, true]]) for (const last of gist) {
++    const bottom = CONTENT_BOTTOM - (last ? last.height + 14 : 0)
++    const rows = source.structure.map((entry, index) => {
++      const nos = questionsOf(entry.paragraphId)
++      const skills = [...new Set(source.questions.filter(question => nos.includes(question.no)).map(question => question.skill).filter(Boolean))]
++      const label = nos.length ? `第 ${nos.join('、')} 题${nos.length === 1 && skills.length === 1 ? ` ${skills[0]}` : ''}` : null
++      return {
++        chip: fitText(ctx, 'chip', index + 1, { left: MARGIN, top: 0, width: CHIP, paragraphs: [[run(entry.place, { bold: true, color: C.white })]], size: Math.min(size, 20), lineHeight: 1.25, fill: C.slate, align: 'center' }),
++        box: fitText(ctx, 'para', index + 1, { left, top: 0, width: CONTENT_WIDTH - CHIP - 14 - BADGE, paragraphs: [[run(entry.function, { bold: true })]], size, lineHeight: 1.25 }),
++        badge: label ? fitText(ctx, 'qno', index + 1, { left: DECK_CANVAS.width - MARGIN - BADGE, top: 0, width: BADGE, paragraphs: [[run(label, { bold: true, color: C.answer })]], size: Math.min(size, 18), lineHeight: 1.25, align: 'right' }) : null,
++      }
++    })
++    if (!wraps && rows.some(row => row.box.height > size * 1.25 * 1.5 + DECK_TEXT_PADDING * 2)) continue
++    const need = rows.map(row => Math.max(row.chip.height, row.box.height, row.badge?.height ?? 0) - TIGHT)
++    const gap = n <= 6 ? 14 : 6
++    const spare = bottom - from - need.reduce((sum, height) => sum + height, 0) - gap * (n - 1)
++    if (spare < 0) continue
++    const extra = Math.min(22, Math.floor(spare / n))
++    const elements = [rect('bar', 1, 0, 0, DECK_CANVAS.width, 6, C.slate), title]
++    const answers = []
++    let y = from
++    rows.forEach(({ chip, box, badge }, index) => {
++      const height = need[index] + extra
++      const middle = element => ({ ...element, top: y + (height - element.height) / 2 + 2 })
++      elements.push(rect('row', index + 1, MARGIN, y, CONTENT_WIDTH, height, C.white), rect('chip-bg', index + 1, MARGIN, y, CHIP, height, C.slate))
++      const { fill: _fill, ...plainChip } = chip
++      elements.push(middle(plainChip), middle(box))
++      answers.push(box.id)
++      if (badge) { elements.push(middle(badge)); answers.push(badge.id) }
++      if (index < n - 1 && gap >= 14) elements.push(lineEl('down', index + 1, [MARGIN + CHIP / 2, y + height + 1], [MARGIN + CHIP / 2, y + height + gap - 1], C.slate))
++      y += height + gap
++    })
++    if (last) { elements.push({ ...last, top: y + (gap >= 14 ? 0 : 8) }); answers.push(last.id) }
++    const notes = ['先让学生看段号说每段在干什么，点一下亮一段；最后一下出全文大意。', ...source.structure.map(entry => `${entry.place}：${entry.function} ${entry.summary}`)].join('\n')
++    return [makePage(ctx, source, { kind: 'structure', part: 0 }, elements, answers, notes)]
++  }
++  return null
++}
++
+ /**
+  * 语篇结构图（样张第八版）：每段一行 = 段号块 → 作用（粗）+ 大意（小）→ 这一段出了哪几题；段号块之间画向下箭头。
+  * 题号块第 1 下点击才出（先让学生猜每题考哪段）。放不下时先去掉大意，再不行退回表格。
+@@ -304,6 +401,8 @@ function structurePages(ctx, source) {
+   const top = header(ctx, `${source.groupTitle} · 语篇结构`, '先看文章怎么走')
+   const questionsOf = paragraphId => source.questions.filter(question => question.evidence.some(entry => entry.paragraphId === paragraphId)).map(question => question.no)
+   const n = source.structure.length
++  const map = passageMap(ctx, source, questionsOf)
++  if (map) return map
+   if (n <= 6) {
+     // 段落不多：横排成一条流程（段号 → 作用 → 大意 → 题号），段与段之间画向右箭头。
+     const ARROW = 22
