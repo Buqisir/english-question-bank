@@ -1796,6 +1796,11 @@ function summaryCandidate(paperDir) {
   return { loaded, candidate: imported.candidate }
 }
 
+const answersOfGroup = ({ answers }, group) => {
+  const ids = new Set((group.questions ?? []).map(({ questionId }) => questionId))
+  return answers.filter(({ questionId }) => ids.has(questionId))
+}
+
 function prepareSummaries(paperId) {
   const paperDir = paperDirectory(paperId)
   const output = option('--output')
@@ -1818,7 +1823,8 @@ function prepareSummaries(paperId) {
       .map((group) => ({
         groupId: group.groupId,
         sourceGroup: structuredClone(group),
-        authoritativeAnswers: structuredClone(loaded.materialization.answers),
+        // Only this group's: the whole key, repeated for every group, was half of the request (BUB-783).
+        authoritativeAnswers: structuredClone(answersOfGroup(loaded.materialization, group)),
         targets: targets.filter((target) => target.groupId === group.groupId),
       })),
   }

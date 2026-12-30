@@ -896,7 +896,7 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `import-pipeline/lib-pdf-upgrade-pack.test.mjs` | 捕获自动出的新三款 PDF 核查没过或没跑成却留在线上，停用不成没说明，别的版本的包被停用，或判过的包又重出 |
 | `import-pipeline/pdf-follow.test.mjs` | BUB-766：补落后的旧款 PDF 的命令；捕获线上不是最新一版也开做、除 PDF 外还有内容变了仍送出、多一页没等点头就送，或做失败、等点头没告诉服务器 |
 | `paper-walk/look.test.mjs` | 捕获走查截图没看、只看了一部分、看的是上一次的图，仍算「Agent 看截图」跑成 |
-| `import-pipeline/lib-lecture-review.test.mjs` | 捕获真题少一位复核、意见没有结论、采纳了没改或没写明改了哪句就放行，或复核后又改过的草稿没有重看 |
+| `import-pipeline/lib-lecture-review.test.mjs` | 捕获给复核人的阅读稿漏了题面或讲解的字、真题少一位复核、意见没有结论、采纳了没改或没写明改了哪句就放行，或复核后又改过的草稿没有重看 |
 | `import-pipeline/lib-listening-lecture-review.test.mjs` | 捕获听力讲解没复核或少一位复核就建预览、采纳的意见没改或改了没重新装回就放行，或只改推荐标签也被要求重看 |
 | `import-pipeline/ocr-reference-continuation.test.mjs` | 捕获参考答案跨页续行用错页边距，或缩写、人名处接错行 |
 | `import-pipeline/ocr-reference-figures.test.mjs` | 捕获参考范文认错标题、多篇范文混成一篇，或缺图片字节仍截图 |

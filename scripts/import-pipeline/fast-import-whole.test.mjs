@@ -31,6 +31,12 @@ test('a paper goes from its proofread pages to a finished done sheet', async t =
   await shop.pass('after-proofread')
   at('校对之后')
 
+  const summaries = JSON.parse(readFileSync(path.join(shop.fast, 'summaries-request.json'), 'utf8')).groups
+  for (const { sourceGroup, authoritativeAnswers } of summaries) {
+    deepStrictEqual(authoritativeAnswers.map(({ questionId }) => questionId).sort(), (sourceGroup.questions ?? []).map(({ questionId }) => questionId).sort(), '写大意的人只拿到本组的答案')
+  }
+  match(String(summaries.reduce((sum, { authoritativeAnswers }) => sum + authoritativeAnswers.length, 0)), /^[1-9]/u)
+
   people.writeRoundTwo(shop)
   await shop.pass('finish')
   people.writeSearchPhrases(shop)
