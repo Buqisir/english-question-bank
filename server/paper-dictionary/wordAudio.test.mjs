@@ -66,10 +66,10 @@ test('the vocabulary lists play the new recordings, and keep the old one only fo
   // 万唯词表原来没有英音地址。
   const wanwei = Object.keys(table).find(key => key.startsWith('wanwei-') && table[key].every(Boolean))
   assert.equal(applyVocabularyAudio({ id: wanwei, audio: old('us') }).audioVariants.british.path, wordAudioUrl(table[wanwei][0]))
-  const half = 'gaokao-frequency-0029-from'
-  assert.equal(table[half]?.[1], null, 'from has no new American recording yet; pick another word here once it has')
-  const mixed = applyVocabularyAudio({ id: half, audio: old('us'), audioVariants: { american: old('us'), british: old('uk') } })
-  assert.deepEqual([mixed.audio.path, mixed.audioVariants.british.path], ['/old-us.mp3', wordAudioUrl(table[half][0])])
+  // 只录了英音的：词表里现在没有这样的词，用造的。
+  const half = { british: '/new-uk.mp3', american: null }
+  const mixed = applyVocabularyAudio({ id: both, audio: old('us'), audioVariants: { american: old('us'), british: old('uk') } }, () => half)
+  assert.deepEqual([mixed.audio.path, mixed.audioVariants.british.path], ['/old-us.mp3', '/new-uk.mp3'])
   const untouched = { id: 'unknown', audio: old('us') }
   assert.equal(applyVocabularyAudio(untouched), untouched)
 })

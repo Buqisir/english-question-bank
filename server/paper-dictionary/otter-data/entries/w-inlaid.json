@@ -6,8 +6,8 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/ˈɪnleɪd/",
-    "us": "/ˈɪnleɪd/"
+    "uk": "/ˌɪnˈleɪd/",
+    "us": "/ˌɪnˈleɪd/"
   },
   "audio": {
     "uk": null,
@@ -17,17 +17,14 @@
     {
       "pronunciationId": "w:inlaid#p-main",
       "ipa": {
-        "uk": "/ˈɪnleɪd/",
-        "us": "/ˈɪnleɪd/"
+        "uk": "/ˌɪnˈleɪd/",
+        "us": "/ˌɪnˈleɪd/"
       },
-      "ipaSource": "离线词典",
+      "ipaSource": "人工核定（对过《牛津高阶》在线版）",
       "audio": {
         "uk": null,
         "us": null
-      },
-      "needsCheck": [
-        "us"
-      ]
+      }
     }
   ],
   "forms": [],
@@ -55,6 +52,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-30"
 }

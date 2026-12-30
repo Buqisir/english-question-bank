@@ -23,8 +23,8 @@
     "school-aged"
   ],
   "ipa": {
-    "uk": "/ˌskuːl ˈeɪdʒ/",
-    "us": "/ˌskuːl ˈeɪdʒ/"
+    "uk": "/ˈskuːl eɪdʒ/",
+    "us": "/ˈskuːl eɪdʒ/"
   },
   "audio": {
     "uk": null,
@@ -34,10 +34,10 @@
     {
       "pronunciationId": "w:school-age#p-main",
       "ipa": {
-        "uk": "/ˌskuːl ˈeɪdʒ/",
-        "us": "/ˌskuːl ˈeɪdʒ/"
+        "uk": "/ˈskuːl eɪdʒ/",
+        "us": "/ˈskuːl eɪdʒ/"
       },
-      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "ipaSource": "人工核定（对过《牛津高阶》在线版）",
       "audio": {
         "uk": null,
         "us": null
@@ -69,6 +69,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-30"
 }
