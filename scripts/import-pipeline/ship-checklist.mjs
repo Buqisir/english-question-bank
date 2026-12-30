@@ -557,9 +557,8 @@ async function main(argv = process.argv.slice(2)) {
   process.exit(1)
 }
 
-const cliSubs = new Set(['check', 'record-shipped', 'record-failed', '--help', '-h'])
-const entryBase = process.argv[1] ? path.basename(process.argv[1]) : ''
-if (cliSubs.has(process.argv[2]) || (entryBase === 'ship-checklist.mjs' && !process.argv[2])) {
+// Only as the command itself: a command that imports this file may well have a `check` of its own.
+if (import.meta.main) {
   main().catch((error) => {
     console.error(`拒绝 push：${error.message}`)
     process.exitCode = 1

@@ -5,7 +5,6 @@ import { deepStrictEqual, equal, match, ok, throws } from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import test, { after } from 'node:test'
-import { lectureContent } from './lib-lecture-short.mjs'
 import * as people from '../../test-fixtures/paper-import/import-whole-v1/authors.mjs'
 import { FLAGS, PAPER_ID } from '../../test-fixtures/paper-import/import-whole-v1/paper.mjs'
 import { preparePaper } from '../../test-fixtures/paper-import/import-whole-v1/prep.mjs'
@@ -73,13 +72,13 @@ test('a paper goes from its proofread pages to a finished done sheet', async t =
   shop.localReview(localSite.origin, TOKEN)
   await shop.pass('lecture', '--short-lectures', 'on')
   equal(shop.state().data.shortLectures, true)
-  match(shop.next().queue.find(({ label }) => label === '讲评 cloze').prompt, /lecture\/short\/cloze\.md[^]*lecture-short\.mjs check \S+ cloze/u)
+  match(shop.next().queue.find(({ label }) => label === '讲评 grammar').prompt, /lecture\/short\/grammar\.md[^]*lecture-short\.mjs check \S+ grammar/u)
   people.writeLectures(shop)
-  const cloze = people.writeLectureShort(shop, 'cloze')
+  const grammarOverview = people.writeGrammarShort(shop)
   const quoteThePaper = people.spoilLecture(shop, 'seven', ({ questions }) => { Object.values(questions)[0].topicClues = ['words it never had'] })
   const finishTheLetter = people.spoilLecture(shop, 'application', draft => { draft.reviewCard = {} })
   match(await shop.stop(/讲评草稿不合格（application）/u, 'lecture'), /交回写该组的 worker 改草稿/u)
-  deepStrictEqual(lectureContent('cloze', cloze.full()), lectureContent('cloze', cloze.before), '短稿补齐后和原来的全稿一样')
+  equal(grammarOverview(), '短稿写的简介。', '短稿由程序补成全稿，再合稿')
   finishTheLetter()
   match(await shop.stop(/讲评和卷面对不上/u, 'lecture'), /^- seven（.*「words it never had」/mu)
   quoteThePaper()
