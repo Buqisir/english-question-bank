@@ -356,6 +356,22 @@ export function moveListeningEdits({ listeningEdits, listeningInsertions }, segm
   return true
 }
 
+// Where the edited words are in the lecture text: by the words on both sides, or, when a listening edit sits right
+// beside them (Ye → Yeah, It), by the words on the other side alone. One side must be found once in both texts.
+function placeInLecture(text, oldText, start, length) {
+  if (text === oldText) return start
+  const once = (value, words) => value.indexOf(words) >= 0 && value.indexOf(words) === value.lastIndexOf(words)
+  const both = oldText.slice(Math.max(0, start - 12), start + length + 12)
+  if (once(text, both)) return text.indexOf(both) + Math.min(12, start)
+  // Words put in (length 0) could go on either side of the listening edit, so one side cannot place them.
+  if (text.includes(both) || !length) return null
+  for (const from of [start, Math.max(0, start - 24)]) {
+    const side = oldText.slice(from, from === start ? start + length + 24 : start + length)
+    if (side.length >= length + 12 && once(text, side) && once(oldText, side)) return text.indexOf(side) + start - from
+  }
+  return null
+}
+
 // One mark changed in a listening transcript: the listening lecture keeps the transcript, each sentence's
 // text and UTF-16 range, and the quoted evidence. All of them follow the same splice, translations stay.
 // The lecture text also carries the listening edits (sport → sports), so offsets may differ from the
@@ -364,11 +380,8 @@ export function syncListeningText(analysis, segmentId, { start, before, after, o
   const material = analysis?.materials?.[segmentId]
   if (!material) return []
   const text = material.transcript
-  const contextStart = Math.max(0, start - 12)
-  const context = oldText.slice(contextStart, start + before.length + 12)
-  const found = text === oldText ? contextStart : text.indexOf(context)
-  if (found < 0 || text !== oldText && text.indexOf(context, found + 1) >= 0) return [`${segmentId} 的讲评原文里找不到唯一的改动处`]
-  const at = found + start - contextStart
+  const at = placeInLecture(text, oldText, start, before.length)
+  if (at === null) return [`${segmentId} 的讲评原文里找不到唯一的改动处`]
   const end = at + before.length
   const next = text.slice(0, at) + after + text.slice(end)
   const shift = after.length - before.length

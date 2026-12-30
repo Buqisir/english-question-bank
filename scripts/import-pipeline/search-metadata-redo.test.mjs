@@ -186,6 +186,27 @@ test('the page-wide mark rules set a script only when asked, and only one its le
   equal(follows('words the script does not have'), false, 'that script waits, the rest of the paper is repaired')
 })
 
+test('a mark right beside a listening edit is placed by the words on its other side', () => {
+  const lecture = transcript => ({ materials: { t1: { transcript, questionIds: [], sentences: [] } }, questions: {} })
+  const follow = (oldText, heard, newText) => {
+    const analysis = lecture(heard)
+    const unresolved = syncListeningText(analysis, 't1', textSplice(oldText, newText))
+    return unresolved.length ? null : analysis.materials.t1.transcript
+  }
+  // Heard 「Yeah」 where the script prints 「Ye」 (2024 全国甲卷).
+  equal(follow('Not smart. Ye, It can be scary. Did you', 'Not smart. Yeah, It can be scary. Did you', 'Not smart. Ye, it can be scary. Did you'),
+    'Not smart. Yeah, it can be scary. Did you')
+  // A heard 「and 」 behind the full stop, and in front of 「My」.
+  const [printed, heard] = ['It is probably my top one. My sons love blue earth.', 'It is probably my top one. and My sons love blue earth.']
+  equal(follow(printed, heard, printed.replace('one.', 'one,')), heard.replace('one.', 'one,'))
+  equal(follow(printed, heard, printed.replace('My sons', 'my sons')), heard.replace('My sons', 'my sons'))
+  // The other side stands twice: nothing says which one was meant.
+  const [twice, twiceHeard] = ['Ye, It can be a scary thing now. No, It can be a scary thing now.', 'Yeah, It can be a scary thing now. No, It can be a scary thing now.']
+  equal(follow(twice, twiceHeard, twice.replace('Ye, It', 'Ye, it')), null)
+  // Words put in could go before or after the heard 「and 」.
+  equal(follow(printed, heard, printed.replace('one. My', 'one. All my').replace('All my', 'All My')), null)
+})
+
 test('two marks in one transcript follow step by step', () => {
   const steps = ['We came-the rain stopped-it was late.', 'We came – the rain stopped-it was late.', 'We came – the rain stopped – it was late.']
   const lecture = { materials: { t1: { transcript: steps[0], questionIds: [], sentences: [{ id: 't1:1', en: steps[0], utf16Start: 0, utf16End: steps[0].length }] } }, questions: {} }
