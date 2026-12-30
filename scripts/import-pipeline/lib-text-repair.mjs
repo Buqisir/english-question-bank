@@ -343,11 +343,17 @@ export function rebindDigests(text, replacements) {
   return out
 }
 
-// Listening edits (sport → sports) are anchored by offset in the reviewed transcript. A mark edit before one
-// moves its place, and an insertion there would land wrong without any other check noticing.
-export function listeningEditMoved(listeningEdits, segmentId, { start, before, after }) {
-  return before.length !== after.length && (listeningEdits ?? []).some(edit =>
-    edit.segmentId === segmentId && !edit.scope && edit.start >= start)
+// Listening edits (sport → sports) are anchored by offset in the reviewed transcript, so one behind a mark edit moves
+// with its words; applySpellingReview then checks each again, against its words and against what was heard (BUB-750).
+// One that meets the edited words has no exact new place: returns false and moves none. So does a segment with a whole
+// sentence put back (listeningInsertions): its edits count that sentence, the mark edit does not.
+export function moveListeningEdits({ listeningEdits, listeningInsertions }, segmentId, { start, before, after }) {
+  if (before.length === after.length) return true
+  if (listeningInsertions?.some(entry => entry.segmentId === segmentId) && listeningEdits?.some(edit => edit.segmentId === segmentId && !edit.scope)) return false
+  const behind = (listeningEdits ?? []).filter(edit => edit.segmentId === segmentId && !edit.scope && edit.start + edit.before.length >= start)
+  if (behind.some(edit => edit.start <= start + before.length)) return false
+  for (const edit of behind) edit.start += after.length - before.length
+  return true
 }
 
 // One mark changed in a listening transcript: the listening lecture keeps the transcript, each sentence's

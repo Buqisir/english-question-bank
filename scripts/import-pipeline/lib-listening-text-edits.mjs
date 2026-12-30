@@ -176,8 +176,8 @@ export function assertTranslationsKept(before, after) {
   if (lost.length) throw new Error(`这 ${lost.length} 处原来有逐句译文，改完没有了，补好再合：\n${lost.map(({ segment, id, en }) => `${segment} ${id} ${en}`).join('\n')}`)
 }
 
-// A translation without the marks that only divide it. A mark between two digits (8：30), and any other sign (5%, $20, 3.5), is part of what it says.
-const words = value => String(value).replace(/(?<!\d)[，。；：、？！…—“”‘’（）《》,;!?"]|[，。；：、？！…—“”‘’（）《》,;!?"](?!\d)/gu, '')
+// A translation without the marks that only divide it. A colon, a mark between two digits (3，5) and any other sign (5%, $20, 3.5), is part of what it says.
+const words = value => String(value).replace(/(?<!\d)[，。；、？！…—“”‘’（）《》,;!?"]|[，。；、？！…—“”‘’（）《》,;!?"](?!\d)/gu, '')
   .replace(/(?<![\p{Script=Latin}\d])\s+|\s+(?![\p{Script=Latin}\d])/gu, '')
 
 /**
@@ -210,7 +210,8 @@ export function resplitSentences(material, sentences, given) {
     const missing = now.filter(({ id }) => !text(zhOf.get(id)))
     if (missing.length) return { problem: `sentencesZh 还差 ${missing.map(({ id, en }) => `${id} ${en}`).join('；')}` }
     const next = now.map(({ id }) => zhOf.get(id).trim())
-    if (next.some(zh => !words(zh) || labels(zh).length)) return { problem: 'sentencesZh 的每一句都要有字，也不带「男：」「女：」' }
+    const odd = next.findIndex(zh => !/[\p{L}\p{N}]/u.test(zh) || labels(zh).length)
+    if (odd >= 0) return { problem: `${now[odd].id} 的译文要有字，也不带「男：」「女：」` }
     if (words(next.join('')) !== words(was.map(({ zh }) => zh).join(''))) return { problem: `「${was.map(({ zh }) => zh).join('')}」拆并以后要用原来的字，只能改标点和断句` }
     now.forEach(({ id }, index) => zhOf.set(id, next[index]))
     changed.push([was.map(({ zh }) => zh.trim()), next, now.map(({ id }) => id)])
@@ -220,14 +221,14 @@ export function resplitSentences(material, sentences, given) {
   const next = sentences.map(sentence => ({ ...sentence, zh: zhOf.get(sentence.id) }))
   let { translationZh } = material
   const same = list => flat(list.map(({ zh }) => zh).join('')) === flat(translationZh)
-  const agreed = same(old)
+  // Two copies that were already worded differently: no telling which words of the whole are this sentence's, so it stays.
+  if (!same(old)) return { sentences: next, translationZh }
   for (const [was, now] of changed) {
     const place = new RegExp(was.map(zh => RegExp.escape(zh)).join('\\s*'), 'gu')
-    if ([...translationZh.matchAll(place)].length === 1) translationZh = translationZh.replace(place, () => now.join(''))
-    // Two copies that were already worded differently stay so.
-    else if (agreed) return { problem: `整段译文里「${was.join('')}」不是正好一处` }
+    if ([...translationZh.matchAll(place)].length !== 1) return { problem: `整段译文里「${was.join('')}」不是正好一处` }
+    translationZh = translationZh.replace(place, () => now.join(''))
   }
-  return agreed && !same(next) ? { problem: '整段译文和新的逐句译文对不上' } : { sentences: next, translationZh }
+  return !same(next) ? { problem: '整段译文和新的逐句译文对不上' } : { sentences: next, translationZh }
 }
 
 // Chinese given to a sentence that had none is what the whole translation says at its place, right beside its neighbours.

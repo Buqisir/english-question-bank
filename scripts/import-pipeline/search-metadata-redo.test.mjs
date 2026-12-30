@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
-import { lectureMentions, listeningEditMoved, planReviewTextEdits, reviewedTextEdits, syncListeningText } from './lib-text-repair.mjs'
+import { lectureMentions, moveListeningEdits, planReviewTextEdits, reviewedTextEdits, syncListeningText } from './lib-text-repair.mjs'
 import { lectureFollows, textSplice } from './repair-from-walk.mjs'
 import { storageAuditIssues, reboundProductManifestBytes } from './review.mjs'
 import { productInputDigest } from '../../server/paper-import/frozenProducts.mjs'
@@ -201,12 +201,16 @@ test('page-wide mark rules leave listening transcripts alone', () => {
   deepStrictEqual(changes.map(change => change.jsonPointer), ['/groups/0/blocks/0/content/0/text'])
 })
 
-test('a mark edit before a listening edit in the same segment stops the repair', () => {
+test('a listening edit behind a mark edit in the same segment moves with its words; one beside it stops the repair', () => {
   const splice = textSplice('It is a fast- moving world and I like it.', 'It is a fast-moving world and I like it.')
-  const inserted = start => [{ segmentId: 't1', start, before: '', after: ' really' }]
-  equal(listeningEditMoved(inserted(32), 't1', splice), true)
-  equal(listeningEditMoved(inserted(splice.start), 't1', splice), true)
-  equal(listeningEditMoved(inserted(5), 't1', splice), false)
-  equal(listeningEditMoved(inserted(32), 't2', splice), false)
-  equal(listeningEditMoved(undefined, 't1', splice), false)
+  const moved = (start, more, listeningInsertions) => { const edits = [{ segmentId: 't1', start, before: '', after: ' really', ...more }]; return [moveListeningEdits({ listeningEdits: edits, listeningInsertions }, 't1', splice), edits[0].start] }
+  deepStrictEqual(moved(32), [true, 31])
+  deepStrictEqual(moved(5), [true, 5])
+  deepStrictEqual(moved(32, { segmentId: 't2' }), [true, 32])
+  deepStrictEqual(moved(32, { scope: 'turn' }), [true, 32])
+  deepStrictEqual(moved(splice.start), [false, splice.start])
+  deepStrictEqual(moved(splice.start - 4, { before: 'fast' }), [false, splice.start - 4])
+  deepStrictEqual(moved(32, {}, [{ segmentId: 't1' }]), [false, 32], '补过整句的段，更正的位置把那一句也算在内')
+  deepStrictEqual(moved(32, {}, [{ segmentId: 't2' }]), [true, 31])
+  equal(moveListeningEdits({}, 't1', splice), true)
 })

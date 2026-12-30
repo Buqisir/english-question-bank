@@ -301,10 +301,10 @@ test('divided or joined sentences take the Chinese that stood there, and nothing
   const done = divide(old, { 's:0': '我来了。', 's:5': '他走了。' })
   assert.deepEqual([done.sentences.map(({ zh }) => zh), done.translationZh], [['我来了。', '他走了。', '天很冷。', '她笑了。'], '我来了。他走了。天很冷。她笑了。'])
   for (const [given, why] of [[{ 's:0': '我来了。' }, /还差 s:5/u], [{ 's:0': '我来了。', 's:5': '她走了。' }, /原来的字/u], [{ 's:0': '我来了。', 's:5': '他走。' }, /原来的字/u],
-    [{ 's:0': '。', 's:5': '我来了，他走了。' }, /都要有字/u], [{ 's:0': '女：我来了。', 's:5': '他走了。' }, /都要有字/u], [{ 's:0': '我来了。', 's:5': '他走了，天很冷。' }, /原来的字/u],
+    [{ 's:0': '。', 's:5': '我来了，他走了。' }, /s:0 的译文要有字/u], [{ 's:0': '...', 's:5': '我来了，他走了。' }, /译文要有字/u], [{ 's:0': '女：我来了。', 's:5': '他走了。' }, /译文要有字/u], [{ 's:0': '我来了。', 's:5': '他走了，天很冷。' }, /原来的字/u],
     [{ 's:0': '我来了。', 's:5': '他走了。', 's:10': '天很冷。' }, /不是这次拆开/u], [{ 's:0': '我来了。', 's:5': '他走了。', 'x:1': '多的。' }, /不是这次拆开/u]]) assert.match(divide(old, given).problem, why)
   // Signs of a number are words, not marks.
-  for (const [zh, wrong] of [['给你3.5美元，走吧。', '给你35美元。'], ['打5%的折，走吧。', '打5的折。'], ['8:30见，走吧。', '830见。'], ['8：30见，走吧。', '830见。'], ['有-5℃，走吧。', '有5。'], ['在New York，走吧。', '在NewYork。']]) {
+  for (const [zh, wrong] of [['给你3.5美元，走吧。', '给你35美元。'], ['打5%的折，走吧。', '打5的折。'], ['8:30见，走吧。', '830见。'], ['8：30见，走吧。', '830见。'], ['有-5℃，走吧。', '有5。'], ['比分三：二，走吧。', '比分三二。'], ['在New York，走吧。', '在NewYork。']]) {
     assert.match(divide(paper(zh), { 's:0': wrong, 's:5': '走吧。' }).problem, /原来的字/u, zh)
     assert.equal(divide(paper(zh), { 's:0': `${zh.split('，')[0]}。`, 's:5': '走吧。' }).problem, undefined, zh)
   }
@@ -320,6 +320,6 @@ test('divided or joined sentences take the Chinese that stood there, and nothing
   assert.match(divide({ ...old, sentences: [at(0, 9, { zh: '好。' }), at(10, 19)] }, {}).problem, /不全/u)
   // The two copies already differed: the whole translation stays as it is.
   assert.equal(divide({ ...old, translationZh: '别的说法。' }, { 's:0': '我来了。', 's:5': '他走了。' }).translationZh, '别的说法。')
-  assert.match(divide(paper('好。', '好。'), { 's:0': '好', 's:5': '。' }).problem, /都要有字/u)
+  assert.match(divide(paper('好。', '好。'), { 's:0': '好', 's:5': '。' }).problem, /译文要有字/u)
   assert.match(divide(paper('好，来。', '好，来。'), { 's:0': '好。', 's:5': '来。' }).problem, /不是正好一处/u)
 })
