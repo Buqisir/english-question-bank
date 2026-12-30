@@ -106,9 +106,9 @@ function onlyAnchor(source, card) {
   return hits.length === 1 ? hits[0] : null
 }
 
-/** 说明是不是在讲原卷印错（「文中写的是 1993 年，实际是 1992 年」）。只看字，宁可多认：认错了只是多请人看一眼。 */
+/** 说明是不是在讲原卷印错（「文中写的是 1993 年，实际是 1992 年」），或在讲括号里的旧注释（「括号里注的是……」，注释改对后就过时）。只看字，宁可多认：认错了只是多请人看一眼。 */
 export function tellsMisprint({ concept, here, questionLine }) {
-  return /应是|应为|应当是|应该是|印成|印的是|印错|误印|之误|笔误|实际|写的是|写成/u.test([concept, here, questionLine].join('\n'))
+  return /应是|应为|应当是|应该是|印成|印的是|印错|误印|之误|笔误|实际|写的是|写成|注的是|括号里[注写印]|卷面/u.test([concept, here, questionLine].join('\n'))
 }
 
 /** 一个叶子能拿来对指纹的几块文字：整段；印刷折行合成的段再加合之前的各半段（导完卡以后才合段的卷也对得上）。 */

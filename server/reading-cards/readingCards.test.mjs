@@ -122,6 +122,9 @@ test('when its sentence was reworded too, a card goes back to the only place its
   assert.deepEqual(seen([text], { ...own, leafKind: 'option' }), [])
   assert.deepEqual(seen([text], { ...own, groupId: 'group:other' }), [])
   for (const field of ['here', 'concept', 'questionLine']) assert.deepEqual(seen([text], { ...own, [field]: '文中写的是 1993 年，实际是 1992 年。' }), [], `${field} tells of a misprint`)
+  // 注释改对以后，讲旧注释的说明也过时了；只是提到括号的不算。
+  for (const here of ['原文括号里注的“磁铁”只是其中一种。', '卷子括号里注的是 Magnet Oil。']) assert.deepEqual(seen([text], { ...own, here }), [], here)
+  assert.equal(seen([text], { ...own, here: '括号里说它和磁场有关。' }).length, 1)
   assert.deepEqual(seen([text], own, { ...own, id: 'c-2', nth: 1 }), [], 'two cards for one remaining place')
   const kept = { ...own, id: 'c-2', textHash: passageFingerprint(text) }
   assert.deepEqual(seen([text], own, kept), [['block:0', 'ferrofluid', undefined]], 'the place already has its card')
