@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˌlɒŋ ˈrʌnɪŋ/",
-    "us": "/ˌlɔːŋ ˈrʌnɪŋ/"
+    "uk": "/ˈlɒŋ rʌnɪŋ/",
+    "us": "/ˈlɔːŋ rʌnɪŋ/"
   },
   "audio": {
     "uk": null,
@@ -32,10 +32,10 @@
     {
       "pronunciationId": "w:long-running#p-main",
       "ipa": {
-        "uk": "/ˌlɒŋ ˈrʌnɪŋ/",
-        "us": "/ˌlɔːŋ ˈrʌnɪŋ/"
+        "uk": "/ˈlɒŋ rʌnɪŋ/",
+        "us": "/ˈlɔːŋ rʌnɪŋ/"
       },
-      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "ipaSource": "人工核定（对过《牛津高阶》在线版）",
       "audio": {
         "uk": null,
         "us": null
@@ -67,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-23"
+  "version": 3,
+  "updatedAt": "2026-12-30"
 }

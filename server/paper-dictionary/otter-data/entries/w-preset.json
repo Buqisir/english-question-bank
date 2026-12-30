@@ -21,8 +21,8 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈpriːset/",
-    "us": "/ˈpriːset/"
+    "uk": "/ˌpriːˈset/",
+    "us": "/ˌpriːˈset/"
   },
   "audio": {
     "uk": null,
@@ -32,10 +32,10 @@
     {
       "pronunciationId": "w:preset#p-main",
       "ipa": {
-        "uk": "/ˈpriːset/",
-        "us": "/ˈpriːset/"
+        "uk": "/ˌpriːˈset/",
+        "us": "/ˌpriːˈset/"
       },
-      "ipaSource": "离线词典",
+      "ipaSource": "人工核定（对过《牛津高阶》在线版）",
       "audio": {
         "uk": null,
         "us": null
@@ -67,6 +67,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-12-23"
+  "version": 2,
+  "updatedAt": "2026-12-30"
 }
