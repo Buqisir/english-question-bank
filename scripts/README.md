@@ -916,6 +916,7 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `import-pipeline/source-reference-roles.test.mjs` | 捕获源参考的角色声明没逐字引用原文，样文标题下没抓到正文仍通过，或「【答案】」同一行的正文没拆出来 |
 | `import-pipeline/timing-report.test.mjs` | 捕获导题耗时报告遇到旧回执或半行日志就报错 |
 | `import-pipeline/publish-queue.test.mjs` | 捕获排队命令放进录音没念的句子还印着的卷，或发后几项没做成、搜法还没写好也勾掉（BUB-755） |
+| `import-pipeline/dual-answers.test.mjs` | 捕获两套识别读得不一样的答案行没交给人核，同一题印了两个答案却自己挑一个，或核好的行没按页序拼回、漏词重词（BUB-784） |
 | `publishQueue.test.mjs` | 捕获发卷队列把没弄清结果的卷重发，连着失败、弄没进程或内存超限后还接着发，或在备份、部署、判义写库时照发（BUB-755） |
 | `changeSheets.test.mjs` | 捕获改动单和卷子不按先后做，同一张重复做，单子的毛病算成服务器的失败，连着做不成还接着做，别人刚定稿的版本被盖掉，附件缺了或被换过还收，备卷进程拿到密钥，或没等到出 PDF 要的内存就出 PDF（BUB-767） |
 | `startMemoryAccounting.test.mjs` | 捕获网站进程启动时没有定下「堆涨四成就回收」、写错的设置把它关掉、设成 0 退不回去，或之后建的工作线程不跟着走，内存又一路涨着不还（BUB-774） |
