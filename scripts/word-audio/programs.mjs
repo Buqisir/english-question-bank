@@ -19,6 +19,8 @@ const READING_OF = {
 }
 const plain = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[’‘]/gu, "'").replace(/[. ]/gu, '')
 
+const bare = text => text.replace(/\(to\)/u, 'to').replace(/\s*\(.*$/u, '')
+
 /** 两本词表的词：{ id, texts（先试前面的写法）, ipa: { uk, us } }。 */
 export function programWords() {
   const vocabulary = name => read(`server/vocabulary-data/${name}`).entries
@@ -30,14 +32,16 @@ export function programWords() {
   })
   const wanwei = vocabulary('wanwei-american-phonetics-v1.json').map(({ entryId, headword, sourcePhonetic, phonetic }) => ({
     id: entryId,
-    // 「leaf (pl. leaves)」念 leaf；「actor / actress」是两个词，没有一条新录音两个都念，不换。
-    texts: headword.includes(' / ') ? [] : [headword.replace(/\(to\)/u, 'to').replace(/\s*\(.*$/u, '')],
+    // 「leaf (pl. leaves)」念 leaf；「actor / actress」是两个词，两条新录音接成一条（pairs.mjs）。
+    texts: headword.includes(' / ') ? [] : [bare(headword)],
+    pair: headword.includes(' / ') ? bare(headword).split(' / ') : null,
     ipa: { uk: sourcePhonetic, us: phonetic },
   }))
   return [...gaokao, ...wanwei]
 }
 
-/** → { table: { 词表编号: [英, 美] }, missing: [没有新录音的] }。一侧没有新录音是 null，那一侧还放旧的。 */
+/** 一条里有两个词的，编号写成「头一个-第二个」。
+ * → { table: { 词表编号: [英, 美] }, missing: [没有新录音的] }。一侧没有新录音是 null，那一侧还放旧的。 */
 export function buildProgramAudio({ words, entries, table, rows }) {
   const byText = new Map(), byVariant = new Map(), recorded = new Map()
   const put = (map, text, value) => map.set(text, [...(map.get(text) ?? []), value])
@@ -47,14 +51,27 @@ export function buildProgramAudio({ words, entries, table, rows }) {
   }
   for (const row of rows) if (row.review !== 'held') recorded.set(`${row.text} ${sideOf(row.accent)}`, audioIdOf(row.sha256))
   const out = {}, missing = []
-  for (const { id, texts, ipa } of words) {
+  for (const { id, texts, ipa, pair } of words) {
+    if (pair) {
+      // an 归在 a 下面，只能用念 an 的录音，不能拿 a 的顶；有几种读音的（a）分不清该放哪种，不接。
+      const parts = pair.map(text => {
+        const found = byText.get(plain(text))
+        if (!found) return SIDES.map(side => recorded.get(`${text} ${side}`) ?? null)
+        const keys = found.flatMap(entry => (entry.pronunciations ?? []).map(item => item.pronunciationId))
+        return (keys.length === 1 && table[keys[0]]) || [null, null]
+      })
+      const ids = SIDES.map((_, at) => (parts.every(part => part[at]) ? parts.map(part => part[at]).join('-') : null))
+      if (ids.some(Boolean)) out[id] = ids
+      if (!ids.every(Boolean)) missing.push({ id, text: pair.join(' / '), key: null, why: `两个词没录全：${pair.filter((_, at) => !parts[at].every(Boolean)).join('、')}` })
+      continue
+    }
     const names = texts.map(text => ENTRY_OF[text] ?? text)
     const find = map => names.map(name => map.get(plain(name))).find(Boolean)
     let found = find(byText)
     // US 和 us、AD 和 ad：大小写也一样的优先。
     if (found?.some(({ headword }) => headword === names[0])) found = found.filter(({ headword }) => headword === names[0])
     // 词典里没有自己词条的写法（TV 归在 television 下），用念这个写法的录音。
-    const direct = !found && texts.length ? SIDES.map(side => recorded.get(`${texts[0]} ${side}`) ?? null) : []
+    const direct = !found ? SIDES.map(side => recorded.get(`${texts[0]} ${side}`) ?? null) : []
     const readings = (found ?? find(byVariant) ?? []).flatMap(entry => (entry.pronunciations?.length
       ? entry.pronunciations.map(item => ({ key: item.pronunciationId, ipa: item.ipa })) : [{ key: entry.entryId, ipa: null }]))
     // 词表一个词印了几种音标的，按头一种。
@@ -65,7 +82,7 @@ export function buildProgramAudio({ words, entries, table, rows }) {
     const certain = best && (named || readings.length === 1 || score(best) > 0)
     const ids = direct.some(Boolean) ? direct : certain ? table[best.key] ?? [null, null] : [null, null]
     if (ids.some(Boolean)) out[id] = ids
-    if (!ids.every(Boolean)) missing.push({ id, text: texts[0] ?? '', key: best?.key ?? null, why: !texts.length ? '一条里有两个词' : !best ? '词典里没有' : !certain ? '分不清是哪种读音' : '这种读音还没录' })
+    if (!ids.every(Boolean)) missing.push({ id, text: texts[0] ?? '', key: best?.key ?? null, why: !best ? '词典里没有' : !certain ? '分不清是哪种读音' : '这种读音还没录' })
   }
   return { table: out, missing }
 }

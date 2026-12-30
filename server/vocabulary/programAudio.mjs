@@ -6,12 +6,16 @@ import { wordAudioUrl } from '../../shared/paper-dictionary/audioUrl.mjs'
 const VERSION = 'word-audio-v1'
 const VOICES = { american: 'Jessica', british: 'George' }
 
+// 一张卡两个词（actor / actress）：两条录音接成的一条，随代码发布，由 scripts/word-audio/pairs.mjs 生成。
+export const PAIR_AUDIO_ROOT = '/vocabulary-assets/word-pairs-v1'
+const urlOf = id => (id?.includes('-') ? `${PAIR_AUDIO_ROOT}/${id}.mp3` : wordAudioUrl(id))
+
 let table = null
 /** 词表编号 → { british, american } 地址，没有新录音的一侧是 null；都没有返回 null。 */
 export function programAudioOf(entryId) {
   table ??= new Map(Object.entries(JSON.parse(readFileSync(new URL('./program-audio.json', import.meta.url), 'utf8'))))
   const ids = table.get(String(entryId ?? ''))
-  return ids ? { british: wordAudioUrl(ids[0]), american: wordAudioUrl(ids[1]) } : null
+  return ids ? { british: urlOf(ids[0]), american: urlOf(ids[1]) } : null
 }
 
 /** 换掉词条的录音地址，key 不动。一侧没有新录音，那一侧还放旧的。 */

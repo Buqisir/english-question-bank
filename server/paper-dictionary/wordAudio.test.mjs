@@ -9,7 +9,8 @@ import { ACCEPTED_FILE, buildTable, readEntries, readJson, readLedger, TABLE_FIL
 import { PROGRAM_FILE, buildProgramAudio, programWords } from '../../scripts/word-audio/programs.mjs'
 import { checkStore } from '../../scripts/word-audio/check-store.mjs'
 import { allowedAudioUrl, wordAudioUrl } from '../../shared/paper-dictionary/audioUrl.mjs'
-import { applyVocabularyAudio } from '../vocabulary/programAudio.mjs'
+import { applyVocabularyAudio, programAudioOf } from '../vocabulary/programAudio.mjs'
+import { framesOf, joinWords, stalePairs } from '../../scripts/word-audio/pairs.mjs'
 import { handleWordAudio, withWordAudio, wordAudioOf } from './wordAudio.mjs'
 
 const hash = text => createHash('sha256').update(text).digest('hex')
@@ -133,4 +134,23 @@ test('the committed table is what the ledger and today\'s dictionary give', () =
   assert.ok(readFileSync(TABLE_FILE, 'utf8') === tableText(table), 'word-audio.json 过时了，重跑 build-word-audio.mjs')
   const programs = buildProgramAudio({ words: programWords(), entries, table, rows })
   assert.ok(readFileSync(PROGRAM_FILE, 'utf8') === tableText(programs.table), 'program-audio.json 过时了，重跑 build-word-audio.mjs')
+  assert.deepEqual(stalePairs(programs.table), [], '两个词接成的录音过时了，重跑 build-word-audio.mjs')
+})
+
+test('a card with two words plays both recordings, one after the other', () => {
+  const { british, american } = programAudioOf('wanwei-basic-0487-actor---actress')
+  for (const url of [british, american]) {
+    const [, first, second] = /^\/vocabulary-assets\/word-pairs-v1\/([0-9a-f]{32})-([0-9a-f]{32})\.mp3$/.exec(url)
+    assert.notEqual(first, second)
+    framesOf(readFileSync(new URL(`../../app/public${url}`, import.meta.url)))
+  }
+  const frame = mark => Buffer.concat([Buffer.from([0xff, 0xfb, 0x90, 0xc0]), Buffer.alloc(413, mark)])
+  const info = frame(0)
+  info.write('Info', 21, 'latin1')
+  // 记总长的那一帧要去掉：留着的话播放器只放头一个词。
+  const marks = framesOf(joinWords(Buffer.concat([info, frame(1)]), Buffer.concat([info, frame(2)]))).map(item => item[9])
+  assert.deepEqual([marks[0], marks.at(-1), marks.slice(1, -1).every(mark => mark === 0), marks.length > 4], [1, 2, true, true])
+  assert.throws(() => framesOf(Buffer.from('not an mp3')))
+  // a 有两种读音，分不清放哪种就不接，照旧放旧录音。
+  assert.equal(programAudioOf('wanwei-core-0001-a---an'), null)
 })
