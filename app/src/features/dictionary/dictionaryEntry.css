@@ -296,7 +296,8 @@
 .otter-occurrences .eqb-source-line-source a.eqb-button { max-width: 19em; }
 .otter-occurrence-option { color: var(--eqb-color-text-muted); font-size: var(--otter-size-aux); line-height: normal; white-space: nowrap; }
 .otter-occurrence-option [lang='en'] { color: var(--eqb-color-text); font-family: var(--otter-serif); font-weight: 600; }
-.otter-occurrences-mock { grid-column: 1 / -1; margin: 0; padding-block-start: var(--eqb-space-3); color: var(--eqb-color-text-muted); font-size: var(--otter-size-aux); }
+.otter-occurrences-group { grid-column: 1 / -1; margin: 0; font-size: var(--otter-size-aux); font-weight: 600; line-height: 1.55; color: var(--eqb-color-text); }
+.eqb-source-line + .otter-occurrences-group { padding-block-start: var(--eqb-space-4); }
 /* 搭配：窄时「前面 / 后面」和词排在同一行，少占一行。 */
 @container otter-entry (max-width: 899px) {
   .otter-colloc { grid-template-columns: minmax(0, 1fr); gap: var(--eqb-space-1); }
@@ -304,3 +305,15 @@
   .otter-colloc-col > .eqb-source-lines { grid-column: 1 / -1; }
 }
 .otter-occurrence-picker[data-tone='strong'] { font-weight: 600; }
+/* 三层：节标题 → 真题 / 模拟卷 → 一条一条缩进、前面一个点；出处退成淡墨，能点的靠小箭头认（BUB-786）。 */
+.otter-entry .eqb-source-line-source a.eqb-button { color: var(--eqb-color-text-muted); font-weight: 400; }
+@container eqb-source-lines (max-width: 680px) {
+  .otter-entry :is(.otter-occurrences, .otter-heard-item) .eqb-source-lines > .eqb-source-line { position: relative; padding-inline-start: 20px; }
+  .otter-entry :is(.otter-occurrences, .otter-heard-item) .eqb-source-line::before {
+    content: ''; position: absolute; inset-inline-start: 4px; top: .6rem; width: 5px; height: 5px; border-radius: 50%; background: var(--eqb-color-text-muted);
+  }
+  /* 考点、选项、加入草稿卷靠右成一列，扫一眼就找得到。 */
+  .otter-occurrences .eqb-source-line-source { justify-self: stretch; justify-content: flex-start; }
+  .otter-occurrences .eqb-source-line-source > a + :not(a) { margin-inline-start: auto; }
+}
+@container otter-entry (max-width: 719px) { .otter-heard-marks { padding-inline-start: 20px; } }

@@ -192,10 +192,12 @@ export function EntryOccurrences({ entry, groupById }: {
             const card = groupById?.get(item.groupId)
             const label = [item.paperLabel, item.sectionLabel].filter(Boolean).join(' · ')
             const firstSpan = sentenceSpan(first, forms)
-            // 真题在前、模拟在后，只在换到模拟的地方说一声，不在每一条上重复（BUB-786）。
-            const mockStarts = item.source === 'mock' && shown[index - 1]?.source === 'real'
+            // 真题在前、模拟在后：各起一个小标题，不在每一条上重复（BUB-786）。筛过来源就不用分了。
+            const starts = source === 'all' && item.source !== shown[index - 1]?.source
             const rows = [
-              ...(mockStarts ? [<p key="mock" role="presentation" className="otter-occurrences-mock">以下是模拟卷</p>] : []),
+              ...(starts ? [<h4 key={item.source} className="otter-occurrences-group">
+                {item.source === 'real' ? '真题' : '模拟卷'} <span className="otter-occurrences-count">{data.facets.source[item.source]} 篇</span>
+              </h4>] : []),
               <SourceLine key={item.groupId} text={first.blank?.text ?? first.sentenceText} span={first.blank ? first.blank.ranges[0] : firstSpan} label={label}
                 href={item.linkable === false ? null : passageSentenceHref(item, first, firstSpan)}
                 actions={<>
