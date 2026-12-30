@@ -17,7 +17,7 @@
 | `plain_retry` | 5 | 单次重录或连字符引导（`OD0555-us bio-diversity`、`OD1766-us passerby` 等） |
 | `silence_gated` | 2 | `OD1257` 英美停顿槽静音门限处理，彻底消除中间吸气/叹气声 |
 | `homophone_override` | 1 | `OD0022-american`（`sigh`）用中性同音词 `"Sy."`（`stability=0.85`）彻底消除叹气情绪 |
-| **合计** | **4,244** | **4,238 `pass` · 6 `recheck`** |
+| **合计** | **4,244** | **4,244 `pass` · 0 `recheck`（已全部通过 Owner 人耳终审）** |
 
 ## 二、本次 `7c800ea33` 补录与替换（99 / 99 全量亲耳复听）
 
@@ -32,10 +32,10 @@
 ### 已通过的 5 条原待审条目
 `OD0133-british`（`tunnel`）、`OD0176-british` / `OD0176-american`（`essay` 正式动词）、`OD1818-british`（`paw`）、`OD1437-british`（`make sense of`）均已标为 `pass`。
 
-### 按 Owner 反馈重修的 6 条（当前标为 `recheck`，待复听拍板）
+### 按 Owner 反馈重修的条目（已全部通过终审）
 | 文件 | 词条 | 修复方式 |
 | --- | --- | --- |
-| `audio/OD0166-british.mp3` | `second`（借调义 `/sɪˈkɒnd/`） | 从 `"secondment."`（`stability=0.80`）裁掉 `ment`，保留清辅音 `/k/` 与第二音节自然重音（消除“西贡”感） |
+| `audio/OD0166-british.mp3` | `second`（借调义 `/sɪˈkɒnd/`） | 终版为完整自然收尾的 `"sih-KAWND."`（`stab=0.85`, `1.28s`, `w2v=sikɔnd`），清辅音 `/k/` 与尾音 `/d/` 清晰 |
 | `audio/OD0166-american.mp3` | `second`（借调义 `/sɪˈkɑːnd/`） | 冷静重录 `"sih-KAHND."`（`stability=0.85`），清辅音 `/k/` 清晰 |
 | `audio/OD1257-british.mp3` | `as … as possible` | 对中间停顿（`0.540–1.010s`）做静音门限 + 18ms 淡入淡出，彻底消除吸气/叹气声 |
 | `audio/OD1257-american.mp3` | `as … as possible` | 对中间停顿（`0.520–0.880s`）做静音门限 + 18ms 淡入淡出，彻底消除吸气/叹气声 |
@@ -50,3 +50,8 @@
 - **全量 4,162 条原 `OD`**：已通过 Round-1（`faster-whisper base.en` + Praat）+ Round-2（`wav2vec2-lv-60-espeak-cv-ft` 全量音素对比 + 经典易错词表 + 英美音互串检查 + 情绪词与声学离群复查）。两轮共修复 32 条原问题 + 16 条人耳反馈与去情绪化升级。
 - **本次 99 条 `7c800ea33` 补录/替换**：100% 完成 `wav2vec2` + `whisper-small.en` + `read_file` 逐条亲耳听检。
 - **累计 `read_file` 亲耳试听**：共审听 **444** 个唯一 `OD`/`OS` MP3 文件（含重录/裁切候选），直接覆盖 **247** 个最终 `audio/` 文件及全部 **99** 条新补录/替换终稿。
+
+## 五、最终终审闭环（2026-12-29）
+
+- `OD0166` 英美、`OD1257` 英美、`OD0022-american`、`OD0013-american`、`OD1865-american`、`OD0200-american`、`OD1069` 英美、`OD0275-american` 均已由 Owner 人耳确认通过。
+- 全量 **4,244 / 4,244**（4,162 `OD` + 82 `OS`）现为 `qa_status=pass`，待复核条目为 **0**。
