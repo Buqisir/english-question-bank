@@ -85,7 +85,7 @@
   ],
   "counts": {
     "gaokao": 10,
-    "mock": 70
+    "mock": 69
   },
   "unassignedCounts": {
     "gaokao": 0,
@@ -338,41 +338,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:graduate#s5",
-      "pos": "adj.",
-      "form": "graduated",
-      "glossZh": "分阶段的；逐级的",
-      "pronunciationId": "w:graduate#p-verb",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:graduate#e-58c4d6d500b04e92",
-          "text": "Joint pain has diverse causes and a graduated way to treat.",
-          "source": {
-            "paperId": "paper-mock-t8-joint-2026-04-joint-assessment",
-            "paperTitle": "2026届T8高三部分重点中学4月联合测评英语试卷",
-            "groupId": "group:paper-mock-t8-joint-2026-04-joint-assessment:reading-c",
-            "locator": {
-              "question": 31,
-              "questionId": "question:paper-mock-t8-joint-2026-04-joint-assessment:31",
-              "option": "B",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 36,
-            "end": 45
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -381,6 +346,6 @@
       "reason": "技术专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

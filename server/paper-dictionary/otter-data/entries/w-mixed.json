@@ -1,0 +1,183 @@
+{
+  "entryId": "w:mixed",
+  "headword": "mixed",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:mix",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "mix",
+        "kind": "base",
+        "entryId": "w:mix"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/mɪkst/",
+    "us": "/mɪkst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:mixed#p-main",
+      "ipa": {
+        "uk": "/mɪkst/",
+        "us": "/mɪkst/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 2,
+    "mock": 33
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:mixed#s1",
+      "pos": "adj.",
+      "glossZh": "（情绪或反应）有好有坏的",
+      "pronunciationId": "w:mixed#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 1,
+        "mock": 21
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:mixed#e-fb0abc9978a1e45c",
+          "text": "They cause mixed feelings in people.",
+          "source": {
+            "paperId": "paper-gaokao-2023-national-a",
+            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2023-national-a:reading-d",
+            "locator": {
+              "question": 32,
+              "questionId": "question:paper-gaokao-2023-national-a:32",
+              "option": "A",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 11,
+            "end": 16
+          }
+        },
+        {
+          "exampleId": "w:mixed#e-5c3f0256af681864",
+          "text": "He mailed the letter with mixed feelings, not sure whether his request would be approved.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-05-ninth-quality-test",
+            "paperTitle": "重庆市高2026届高三年级第九次质量检测 英语学科试题卷",
+            "groupId": "group:paper-mock-cq-nankai-2026-05-ninth-quality-test:writing-continuation",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-mock-cq-nankai-2026-05-ninth-quality-test:writing-continuation:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 26,
+            "end": 31
+          }
+        },
+        {
+          "exampleId": "w:mixed#e-0e9187ba8302c146",
+          "text": "The reaction was mixed: ten-year-old Mike asked if this was one of those “fun chores,” while Emma simply sighed.",
+          "source": {
+            "paperId": "paper-mock-fujian-quanzhou-2026-03-first-simulation-exam",
+            "paperTitle": "泉州市2026届高中毕业班模拟考试（一）高三英语",
+            "groupId": "group:paper-mock-fujian-quanzhou-2026-03-first-simulation-exam:writing-continuation",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-mock-fujian-quanzhou-2026-03-first-simulation-exam:writing-continuation:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 17,
+            "end": 22
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:mixed#s2",
+      "pos": "adj.",
+      "glossZh": "混合的；多种成分组成的",
+      "pronunciationId": "w:mixed#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 1,
+        "mock": 12
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:mixed#e-9c8f199b13bc7912",
+          "text": "Mesa Arts Center is hosting an eight-week youth arts course on Saturdays to teach artistic skills and knowledge through fun and challenging art classes in a wide variety of art materials, including painting, drawing, mixed media and sculpture, ensuring mentally stimulating sessions for all.",
+          "source": {
+            "paperId": "paper-gaokao-2023-four-provinces-feb",
+            "paperTitle": "2023年2月四省联考英语",
+            "groupId": "group:paper-gaokao-2023-four-provinces-feb:reading-a",
+            "locator": {
+              "paragraph": 12,
+              "paragraphId": "block:paper-gaokao-2023-four-provinces-feb:reading-a:12",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 217,
+            "end": 222
+          }
+        },
+        {
+          "exampleId": "w:mixed#e-6cedf050b111ee10",
+          "text": "He learned Spanish and raised five children in a mixed German-Mexican household, but he didn’t teach them German, and the language was lost in one generation.",
+          "source": {
+            "paperId": "paper-mock-fujian-2026-04-provincial-quality-test-a2",
+            "paperTitle": "福建省2026届高中毕业班适应性考试英语（A2 组合版）",
+            "groupId": "group:paper-mock-fujian-2026-04-provincial-quality-test-a2:reading.c",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a2:question-source-1:item-88",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 49,
+            "end": 54
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

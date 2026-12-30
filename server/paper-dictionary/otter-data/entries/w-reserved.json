@@ -1,0 +1,106 @@
+{
+  "entryId": "w:reserved",
+  "headword": "reserved",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:reserve",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "reserve",
+        "kind": "base",
+        "entryId": "w:reserve"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈzɜːvd/",
+    "us": "/rɪˈzɜːrvd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:reserved#p-main",
+      "ipa": {
+        "uk": "/rɪˈzɜːvd/",
+        "us": "/rɪˈzɜːrvd/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 11
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:reserved#s1",
+      "pos": "adj.",
+      "glossZh": "寡言拘谨的",
+      "pronunciationId": "w:reserved#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 11
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:reserved#e-647190bcbebb8b73",
+          "text": "Confident and reserved.",
+          "source": {
+            "paperId": "paper-mock-guangdong-shantou-2026-01-final",
+            "paperTitle": "汕头市2025-2026学年度普通高中毕业班教学质量监测英语",
+            "groupId": "group:paper-mock-guangdong-shantou-2026-01-final:reading-b",
+            "locator": {
+              "question": 26,
+              "questionId": "question:paper-mock-guangdong-shantou-2026-01-final:26",
+              "option": "C",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 14,
+            "end": 22
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:reserved#s2",
+      "pos": "adj.",
+      "glossZh": "（对看法、计划）持保留态度的",
+      "pronunciationId": "w:reserved#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

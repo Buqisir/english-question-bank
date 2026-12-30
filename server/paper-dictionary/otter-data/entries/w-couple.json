@@ -59,7 +59,7 @@
   ],
   "counts": {
     "gaokao": 18,
-    "mock": 98
+    "mock": 97
   },
   "unassignedCounts": {
     "gaokao": 12,
@@ -191,39 +191,6 @@
       ]
     },
     {
-      "senseId": "w:couple#s4",
-      "pos": "n.",
-      "glossZh": "耦合；相互连接（coupling）",
-      "pronunciationId": "w:couple#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:couple#e-9c970558c8e0a9f9",
-          "text": "All the movement emerges from the tight coupling between body and environment.",
-          "source": {
-            "paperId": "paper-mock-fj-2026-m1-v2",
-            "paperTitle": "全国名校联盟2026届高三联合开学摸底考试",
-            "groupId": "group:paper-mock-fj-2026-m1-v2:reading-d",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-fj-2026-m1-v2:reading-d:3",
-              "sentence": 10
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 40,
-            "end": 48
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:couple#s-new-08387af7331cdb40",
       "pos": "n.",
       "glossZh": "两个；几个",
@@ -281,7 +248,7 @@
       "reason": "物理或行业术语"
     }
   ],
-  "version": 6,
+  "version": 7,
   "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,

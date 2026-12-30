@@ -57,8 +57,8 @@
     }
   ],
   "counts": {
-    "gaokao": 62,
-    "mock": 410
+    "gaokao": 34,
+    "mock": 338
   },
   "unassignedCounts": {
     "gaokao": 1,
@@ -135,79 +135,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:include#s3",
-      "pos": "prep.",
-      "glossZh": "包括（用来列举）",
-      "pronunciationId": "w:include#p-main",
-      "note": "使用 including 直接引出例项。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 28,
-        "mock": 72
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:include#e-6c4786ea6cbb786e",
-          "text": "Bring your medical history, including a list of your current medicines.",
-          "source": {
-            "paperId": "paper-gaokao-2020-ii",
-            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
-            "groupId": "group:paper-gaokao-2020-ii:seven-choices",
-            "locator": {
-              "question": 36,
-              "questionId": "question:paper-gaokao-2020-ii:36",
-              "option": "F",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 28,
-            "end": 37
-          }
-        },
-        {
-          "exampleId": "w:include#e-07085631490fe98c",
-          "text": "It presents live entertainment, including pop, rock, folk, jazz, musicals, dance, world music, films and classical music.",
-          "source": {
-            "paperId": "paper-gaokao-2022-national-a",
-            "paperTitle": "2022年普通高等学校招生全国统一考试英语（全国甲卷）",
-            "groupId": "group:paper-gaokao-2022-national-a:reading-a",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2022-national-a:reading-a:3",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 32,
-            "end": 41
-          }
-        },
-        {
-          "exampleId": "w:include#e-24e8a82b3ac39716",
-          "text": "Current students, teachers (including retired) and staff can request items through ILL.",
-          "source": {
-            "paperId": "paper-gaokao-2025-zhejiang-jan",
-            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
-            "groupId": "group:paper-gaokao-2025-zhejiang-jan:reading-a",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2025-zhejiang-jan:reading-a:3",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 28,
-            "end": 37
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -216,6 +143,6 @@
       "reason": "旧义或技术用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-26"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

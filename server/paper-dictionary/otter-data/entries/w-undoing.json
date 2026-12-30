@@ -1,0 +1,73 @@
+{
+  "entryId": "w:undoing",
+  "headword": "undoing",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:undo",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "undo",
+        "kind": "base",
+        "entryId": "w:undo"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnˈduːɪŋ/",
+    "us": "/ˌʌnˈduːɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:undoing#p-main",
+      "ipa": {
+        "uk": "/ˌʌnˈduːɪŋ/",
+        "us": "/ˌʌnˈduːɪŋ/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:undoing#s1",
+      "pos": "n.",
+      "glossZh": "毁灭；失败的原因",
+      "pronunciationId": "w:undoing#p-main",
+      "note": "lead to sb’s undoing。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

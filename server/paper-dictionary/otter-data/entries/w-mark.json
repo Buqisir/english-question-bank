@@ -59,7 +59,7 @@
   ],
   "counts": {
     "gaokao": 20,
-    "mock": 220
+    "mock": 219
   },
   "unassignedCounts": {
     "gaokao": 14,
@@ -407,40 +407,6 @@
       },
       "folded": false,
       "examples": []
-    },
-    {
-      "senseId": "w:mark#s11",
-      "pos": "adj.",
-      "form": "marked",
-      "glossZh": "明显的；显著的",
-      "pronunciationId": "w:mark#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:mark#e-05e4f73af9eb661e",
-          "text": "When Lila Martinez moved to Maple Street, she was struck by a marked contrast.",
-          "source": {
-            "paperId": "paper-mock-fujian-nanping-2026-05-second-adaptability-exam-v2",
-            "paperTitle": "南平市2026届高三年级第二次适应性练习卷 英语试题",
-            "groupId": "group:paper-mock-fujian-nanping-2026-05-second-adaptability-exam-v2:reading-b",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-fujian-nanping-2026-05-second-adaptability-exam-v2:reading-b:1",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 62,
-            "end": 68
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -449,8 +415,8 @@
       "reason": "真题人名留空，货币为历史义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -64,7 +64,7 @@
   {"conceptId": "c066", "label": "妈妈", "members": ["w:mom#s1", "w:mum#s1"]},
   {"conceptId": "c067", "label": "聪明", "members": ["w:clever#s1", "w:intelligent#s1", "w:smart#s1"]},
   {"conceptId": "c070", "label": "扮演", "members": ["w:act#s1", "w:play#s6"]},
-  {"conceptId": "c071", "label": "害怕", "members": ["w:afraid#s1", "w:frightened#s1", "w:scare#s2"], "note": "scare#s2 在词典里是形容词义，卡片词头显示 scared（义项资产表 form），和 afraid、frightened 同一个害怕的画面", "borrowable": [{"image": "w:frightened#s1", "members": ["w:afraid#s1"], "reason": "规划 12-16 PT 批", "decidedBy": "规划线程 2026-12-16 PT", "file": "gaokao-frequency-2128-frightened--scared.svg"}]}
+  {"conceptId": "c071", "label": "害怕", "members": ["w:afraid#s1", "w:frightened#s1", "w:scared#s1"], "note": "scared 和 afraid、frightened 同一个害怕的画面", "borrowable": [{"image": "w:frightened#s1", "members": ["w:afraid#s1"], "reason": "规划 12-16 PT 批", "decidedBy": "规划线程 2026-12-16 PT", "file": "gaokao-frequency-2128-frightened--scared.svg"}]}
  ],
  "dropped": [
   {"conceptId": "c004", "members": ["w:family#s1", "w:home#s2"], "reason": "family 是一家人、home 是住房，不是同一个画面（规划验收）"},

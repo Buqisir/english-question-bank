@@ -56,7 +56,7 @@
   ],
   "counts": {
     "gaokao": 0,
-    "mock": 60
+    "mock": 39
   },
   "unassignedCounts": {
     "gaokao": 0,
@@ -207,60 +207,6 @@
       ]
     },
     {
-      "senseId": "w:polish#s3",
-      "pos": "adj.",
-      "form": "polished",
-      "glossZh": "精致的；经过打磨的",
-      "pronunciationId": "w:polish#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 21
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:polish#e-055f40b61685cc57",
-          "text": "You may smooth rough edges with sandpaper for a polished look.",
-          "source": {
-            "paperId": "paper-mock-anhui-hefei-2026-02-first",
-            "paperTitle": "2026年合肥市高三第一次教学质量检测英语",
-            "groupId": "group:paper-mock-anhui-hefei-2026-02-first:seven-choices",
-            "locator": {
-              "question": 36,
-              "questionId": "question:paper-mock-anhui-hefei-2026-02-first:36",
-              "option": "F",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 48,
-            "end": 56
-          }
-        },
-        {
-          "exampleId": "w:polish#e-386dbfb331d97166",
-          "text": "Within thirty seconds, a polished text appeared: Newton, Lincoln, Tesla...",
-          "source": {
-            "paperId": "paper-mock-hubei-wuhan-2026-05-senior-three-may-survey-exam",
-            "paperTitle": "2026届武汉市高三五月调研考试英语试题卷",
-            "groupId": "group:paper-mock-hubei-wuhan-2026-05-senior-three-may-survey-exam:writing-continuation",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-hubei-wuhan-2026-05-senior-three-may-survey-exam:writing-continuation:3",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 25,
-            "end": 33
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:polish#s4",
       "pos": "n.",
       "glossZh": "抛光剂；亮光剂",
@@ -368,6 +314,6 @@
       "reason": "大小写和读音不同的独立词头"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

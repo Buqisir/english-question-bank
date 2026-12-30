@@ -1,0 +1,72 @@
+{
+  "entryId": "w:defining",
+  "headword": "defining",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:define",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "define",
+        "kind": "base",
+        "entryId": "w:define"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪˈfaɪnɪŋ/",
+    "us": "/dɪˈfaɪnɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:defining#p-main",
+      "ipa": {
+        "uk": "/dɪˈfaɪnɪŋ/",
+        "us": "/dɪˈfaɪnɪŋ/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:defining#s1",
+      "pos": "adj.",
+      "glossZh": "决定性的",
+      "pronunciationId": "w:defining#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

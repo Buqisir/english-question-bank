@@ -1,0 +1,111 @@
+{
+  "entryId": "w:telling",
+  "headword": "telling",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:tell",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "tell",
+        "kind": "base",
+        "entryId": "w:tell"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtelɪŋ/",
+    "us": "/ˈtelɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:telling#p-main",
+      "ipa": {
+        "uk": "/ˈtelɪŋ/",
+        "us": "/ˈtelɪŋ/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 2
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:telling#s1",
+      "pos": "adj.",
+      "glossZh": "能说明问题的；揭示实情的",
+      "pronunciationId": "w:telling#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 2
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:telling#e-5dbbba1f0d66402e",
+          "text": "“I’ve observed something telling,” he said, glancing at their chosen cups.",
+          "source": {
+            "paperId": "paper-mock-hunan-huaihua-2026-03-nine-school-alliance-second-joint-exam-first-gaokao-mock",
+            "paperTitle": "湖南省2026届高三九校联盟第二次联考&怀化第一次高考模拟考英语试题",
+            "groupId": "group:paper-mock-hunan-huaihua-2026-03-nine-school-alliance-second-joint-exam-first-gaokao-mock:cloze",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-mock-hunan-huaihua-2026-03-nine-school-alliance-second-joint-exam-first-gaokao-mock:cloze:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 25,
+            "end": 32
+          }
+        },
+        {
+          "exampleId": "w:telling#e-a23a077ec8c113f6",
+          "text": "In Shakespeare’s The Winter’s Tale, he announced the emergence of the daffodil (水仙花) as the telling sign that we had reached “the sweet o’ the year,” that the winds of March’s beauty had arrived, and that a brighter season had begun.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-nanjing-2026-05-second-mock-exam",
+            "paperTitle": "南京市2026届高三年级第二次模拟考试英语试题",
+            "groupId": "group:paper-mock-jiangsu-nanjing-2026-05-second-mock-exam:seven-choices",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-mock-jiangsu-nanjing-2026-05-second-mock-exam:seven-choices:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 92,
+            "end": 99
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

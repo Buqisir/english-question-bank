@@ -130,20 +130,6 @@
       ]
     },
     {
-      "senseId": "w:accommodate#s3",
-      "pos": "adj.",
-      "form": "accommodating",
-      "glossZh": "乐于通融的；肯迁就人的",
-      "pronunciationId": "w:accommodate#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
-    },
-    {
       "senseId": "w:accommodate#s4",
       "pos": "v.",
       "glossZh": "满足；照顾到（需要、请求）",
@@ -158,6 +144,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 5,
+  "version": 6,
   "updatedAt": "2026-12-29"
 }

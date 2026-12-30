@@ -62,7 +62,7 @@
   ],
   "counts": {
     "gaokao": 33,
-    "mock": 228
+    "mock": 227
   },
   "unassignedCounts": {
     "gaokao": 3,
@@ -374,40 +374,6 @@
       },
       "folded": false,
       "examples": []
-    },
-    {
-      "senseId": "w:finish#s7",
-      "pos": "adj.",
-      "form": "finished",
-      "glossZh": "筋疲力尽的",
-      "pronunciationId": "w:finish#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:finish#e-dc472394d3e450b7",
-          "text": "An hour into the climb, I was finished – physically broken, mentally defeated.",
-          "source": {
-            "paperId": "paper-mock-cq-nankai-2025-11-third-quality-test",
-            "paperTitle": "重庆市高2026届高三第三次质量检测 英语",
-            "groupId": "group:paper-mock-cq-nankai-2025-11-third-quality-test:writing-continuation",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-cq-nankai-2025-11-third-quality-test:writing-continuation:3",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 30,
-            "end": 38
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -416,8 +382,8 @@
       "reason": "养殖专业义"
     }
   ],
-  "version": 6,
-  "updatedAt": "2026-12-28",
+  "version": 7,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:finish-off",
     "w:finish-up",

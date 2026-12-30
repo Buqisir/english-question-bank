@@ -1,0 +1,109 @@
+{
+  "entryId": "w:structured",
+  "headword": "structured",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:structure",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "structure",
+        "kind": "base",
+        "entryId": "w:structure"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈstrʌktʃəd/",
+    "us": "/ˈstrʌktʃərd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:structured#p-main",
+      "ipa": {
+        "uk": "/ˈstrʌktʃəd/",
+        "us": "/ˈstrʌktʃərd/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:structured#s1",
+      "pos": "adj.",
+      "glossZh": "有条理的；结构化的",
+      "pronunciationId": "w:structured#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:structured#e-6c71855d33165882",
+          "text": "Such structured thinking, followed by global regulation, will enable us to achieve greatness rather than our downfall.",
+          "source": {
+            "paperId": "paper-gaokao-2024-ii",
+            "paperTitle": "2024年普通高等学校招生全国统一考试英语（新课标II卷）",
+            "groupId": "group:paper-gaokao-2024-ii:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-ii:reading-d:4",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 5,
+            "end": 15
+          }
+        },
+        {
+          "exampleId": "w:structured#e-9eb919ec7e1b4235",
+          "text": "At the core of deliberate practice is a carefully structured learning cycle.",
+          "source": {
+            "paperId": "paper-mock-fujian-2026-01-first-quality-test",
+            "paperTitle": "福建省厦门市、龙岩市、三明市、南平市、宁德市、福州市部分学校2026届高中毕业班第一次质量检测英语",
+            "groupId": "group:paper-mock-fujian-2026-01-first-quality-test:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-2026-01-first-quality-test:seven-choices:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 50,
+            "end": 60
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

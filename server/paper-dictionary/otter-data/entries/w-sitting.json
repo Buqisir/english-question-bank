@@ -1,0 +1,109 @@
+{
+  "entryId": "w:sitting",
+  "headword": "sitting",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:sit",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "sit",
+        "kind": "base",
+        "entryId": "w:sit"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsɪtɪŋ/",
+    "us": "/ˈsɪtɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sitting#p-main",
+      "ipa": {
+        "uk": "/ˈsɪtɪŋ/",
+        "us": "/ˈsɪtɪŋ/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 1
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:sitting#s1",
+      "pos": "n.",
+      "glossZh": "代为照看宠物（pet sitting）",
+      "pronunciationId": "w:sitting#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 0,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:sitting#e-c5d9bf2593b1fbb7",
+          "text": "Karla’s Pet Care has been a trusted name in the Elk Grove, CA area for over 20 years, providing first-rate pet sitting and dog walking services.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-xuzhou-2025-11-zero-mock",
+            "paperTitle": "江苏省徐州市2026届高三零模考试 英语",
+            "groupId": "group:paper-mock-jiangsu-xuzhou-2025-11-zero-mock:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-xuzhou-2025-11-zero-mock:reading-a:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 111,
+            "end": 118
+          }
+        },
+        {
+          "exampleId": "w:sitting#e-33bdaabdd85fdbc0",
+          "text": "But house sitting also offers a level of __49__ they can’t find in a hotel.",
+          "source": {
+            "paperId": "paper-gaokao-2022-ii",
+            "paperTitle": "2022年普通高等学校招生全国统一考试（新高考全国Ⅱ卷）英语",
+            "groupId": "group:paper-gaokao-2022-ii:cloze",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-ii:cloze:3",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 10,
+            "end": 17
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

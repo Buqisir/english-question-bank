@@ -62,7 +62,7 @@
   ],
   "counts": {
     "gaokao": 51,
-    "mock": 186
+    "mock": 184
   },
   "unassignedCounts": {
     "gaokao": 23,
@@ -440,59 +440,6 @@
       ]
     },
     {
-      "senseId": "w:order#s10",
-      "pos": "adj.",
-      "form": "ordered",
-      "glossZh": "有条理的；井然有序的（ordered）",
-      "pronunciationId": "w:order#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:order#e-5f6f73d411b6dc9e",
-          "text": "It thrives on a kind of wonderful mess that makes perfectly ordered cities seem boring.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-zhenhai-2026-05-31-gaokao-mock-test",
-            "paperTitle": "浙江省镇海中学2026年5月高三高考模拟测试英语试题（5月31日卷）",
-            "groupId": "group:paper-mock-zhejiang-zhenhai-2026-05-31-gaokao-mock-test:reading-b",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-zhejiang-zhenhai-2026-05-31-gaokao-mock-test:reading-b:5",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 60,
-            "end": 67
-          }
-        },
-        {
-          "exampleId": "w:order#e-48804d684b65735b",
-          "text": "To Mrs. Henderson’s ordered mind, their home was a symphony of cheerful chaos: brightly colored plastic toys spreading across the yard, a tricycle lying on its side by the walkway, and the constant energetic screams of children at play.",
-          "source": {
-            "paperId": "paper-mock-hebei-shijiazhuang-2026-03-first-teaching-quality-test",
-            "paperTitle": "2026届石家庄市普通高中学校毕业年级教学质量检测（一）英语试题",
-            "groupId": "group:paper-mock-hebei-shijiazhuang-2026-03-first-teaching-quality-test:writing-continuation",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-hebei-shijiazhuang-2026-03-first-teaching-quality-test:writing-continuation:3",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 20,
-            "end": 27
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:order#s-new-5886f5e29ed3fc58",
       "pos": "n.",
       "glossZh": "正常运转的状态",
@@ -513,8 +460,8 @@
       "reason": "缺语境"
     }
   ],
-  "version": 6,
-  "updatedAt": "2026-12-30",
+  "version": 7,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

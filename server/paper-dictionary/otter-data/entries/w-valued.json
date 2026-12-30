@@ -1,0 +1,109 @@
+{
+  "entryId": "w:valued",
+  "headword": "valued",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:value",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "value",
+        "kind": "base",
+        "entryId": "w:value"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈvæljuːd/",
+    "us": "/ˈvæljuːd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:valued#p-main",
+      "ipa": {
+        "uk": "/ˈvæljuːd/",
+        "us": "/ˈvæljuːd/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:valued#s1",
+      "pos": "adj.",
+      "glossZh": "受重视的",
+      "pronunciationId": "w:valued#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:valued#e-6a6d8f977979828d",
+          "text": "The stereotypes commonly associated with men, such as competitiveness and dominance, are more valued than those associated with women.",
+          "source": {
+            "paperId": "paper-gaokao-2025-zhejiang-jan",
+            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2025-zhejiang-jan:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-zhejiang-jan:reading-d:3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 94,
+            "end": 100
+          }
+        },
+        {
+          "exampleId": "w:valued#e-7cbd11c3727698fd",
+          "text": "They make me feel valued and respected, no matter my level of artistic ability.",
+          "source": {
+            "paperId": "paper-gaokao-2023-ii",
+            "paperTitle": "2023年普通高等学校招生全国统一考试英语（新课标Ⅱ卷）",
+            "groupId": "group:paper-gaokao-2023-ii:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-ii:seven-choices:5",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 18,
+            "end": 24
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

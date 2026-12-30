@@ -1,0 +1,73 @@
+{
+  "entryId": "w:layered",
+  "headword": "layered",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "derivedFrom": "w:layer",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "layer",
+        "kind": "base",
+        "entryId": "w:layer"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈleɪəd/",
+    "us": "/ˈleɪərd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:layered#p-main",
+      "ipa": {
+        "uk": "/ˈleɪəd/",
+        "us": "/ˈleɪərd/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:layered#s1",
+      "pos": "adj.",
+      "glossZh": "分层的；有层次的",
+      "pronunciationId": "w:layered#p-main",
+      "note": "a layered cake。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

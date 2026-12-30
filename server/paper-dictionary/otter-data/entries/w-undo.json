@@ -78,39 +78,9 @@
       },
       "folded": true,
       "examples": []
-    },
-    {
-      "senseId": "w:undo#s2",
-      "pos": "adj.",
-      "form": "undone",
-      "glossZh": "没做的；没做完的",
-      "pronunciationId": "w:undo#p-main",
-      "note": "用 undone：leave sth undone。",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
-    },
-    {
-      "senseId": "w:undo#s3",
-      "pos": "n.",
-      "form": "undoing",
-      "glossZh": "毁灭；失败的原因",
-      "pronunciationId": "w:undo#p-main",
-      "note": "lead to sb’s undoing。",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 4,
+  "version": 5,
   "updatedAt": "2026-12-29"
 }

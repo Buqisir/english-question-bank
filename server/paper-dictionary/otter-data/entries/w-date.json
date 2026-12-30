@@ -59,7 +59,7 @@
   ],
   "counts": {
     "gaokao": 37,
-    "mock": 115
+    "mock": 114
   },
   "unassignedCounts": {
     "gaokao": 3,
@@ -300,40 +300,6 @@
       },
       "folded": false,
       "examples": []
-    },
-    {
-      "senseId": "w:date#s9",
-      "pos": "adj.",
-      "form": "dated",
-      "glossZh": "过时的；陈旧的",
-      "pronunciationId": "w:date#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:date#e-6c1311e8a5bff7d0",
-          "text": "Settled on the floor, I presented my hand-me-down doll – a figure with unbending legs, dated hair, faded fabrics, and mismatched shoes.",
-          "source": {
-            "paperId": "paper-mock-shandong-weifang-2026-02-first",
-            "paperTitle": "潍坊市2026届高考第一次模拟考试 英语",
-            "groupId": "group:paper-mock-shandong-weifang-2026-02-first:writing-continuation",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-shandong-weifang-2026-02-first:writing-continuation:3",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 87,
-            "end": 92
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -342,8 +308,8 @@
       "reason": "专名、古义或地域俚语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -71,8 +71,8 @@
     }
   ],
   "counts": {
-    "gaokao": 19,
-    "mock": 129
+    "gaokao": 16,
+    "mock": 122
   },
   "unassignedCounts": {
     "gaokao": 0,
@@ -327,78 +327,6 @@
       ]
     },
     {
-      "senseId": "w:welcome#s5",
-      "pos": "adj.",
-      "form": "welcoming",
-      "glossZh": "热情待客的",
-      "pronunciationId": "w:welcome#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 3,
-        "mock": 7
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:welcome#e-3b7d28fd7ca782c6",
-          "text": "I tried skateboarding there, but the locals were far less welcoming.",
-          "source": {
-            "paperId": "paper-gaokao-2021-national-a",
-            "paperTitle": "2021年普通高等学校招生全国统一考试（全国甲卷）",
-            "groupId": "group:paper-gaokao-2021-national-a:reading-c",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2021-national-a:reading-c:3",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 58,
-            "end": 67
-          }
-        },
-        {
-          "exampleId": "w:welcome#e-be4887dff4e4c568",
-          "text": "Breathtaking views of the lowlands of Carlow can be enjoyed in the presence of welcoming guides from local walking clubs.",
-          "source": {
-            "paperId": "paper-gaokao-2024-ii",
-            "paperTitle": "2024年普通高等学校招生全国统一考试英语（新课标II卷）",
-            "groupId": "group:paper-gaokao-2024-ii:reading-a",
-            "locator": {
-              "paragraph": 14,
-              "paragraphId": "block:paper-gaokao-2024-ii:reading-a:14",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 79,
-            "end": 88
-          }
-        },
-        {
-          "exampleId": "w:welcome#e-a3631f2c50c28a32",
-          "text": "By joining the Friends, you help to guarantee that the Museum remains a welcoming place of shared enrichment for all visitors to experience, to enjoy, and to love.",
-          "source": {
-            "paperId": "paper-gaokao-2025-eight-provinces-jan",
-            "paperTitle": "2025年高考综合改革适应性演练英语",
-            "groupId": "group:paper-gaokao-2025-eight-provinces-jan:seven-choices",
-            "locator": {
-              "paragraph": 6,
-              "paragraphId": "block:paper-gaokao-2025-eight-provinces-jan:seven-choices:6",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 72,
-            "end": 81
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:welcome#s6",
       "pos": "感叹词",
       "glossZh": "欢迎！",
@@ -543,8 +471,8 @@
       "reason": "专名"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

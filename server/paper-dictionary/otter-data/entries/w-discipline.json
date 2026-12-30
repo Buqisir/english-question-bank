@@ -56,7 +56,7 @@
   ],
   "counts": {
     "gaokao": 2,
-    "mock": 37
+    "mock": 28
   },
   "unassignedCounts": {
     "gaokao": 0,
@@ -221,61 +221,6 @@
       "examples": []
     },
     {
-      "senseId": "w:discipline#s4",
-      "pos": "adj.",
-      "form": "disciplined",
-      "glossZh": "守纪律的；有条理的",
-      "pronunciationId": "w:discipline#p-main",
-      "note": "disciplined。",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 9
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:discipline#e-f0d3751b04f0da0a",
-          "text": "Disciplined and ambitious.",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
-            "paperTitle": "巴蜀中学2026届高考适应性月考卷（四）英语",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-11-fourth:reading-b",
-            "locator": {
-              "question": 26,
-              "questionId": "question:paper-mock-chongqing-bashu-2026-11-fourth:26",
-              "option": "D",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 0,
-            "end": 11
-          }
-        },
-        {
-          "exampleId": "w:discipline#e-a440cfcdcf48735c",
-          "text": "The technique may seem effortless, but it is the result of more than 50 years of disciplined practice.",
-          "source": {
-            "paperId": "paper-mock-hubei-yunxue-2025-10-senior-three-joint-exam",
-            "paperTitle": "2025年湖北云学部分重点高中联盟高三年级10月联考 英语学科试题卷",
-            "groupId": "group:paper-mock-hubei-yunxue-2025-10-senior-three-joint-exam:reading-b",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-hubei-yunxue-2025-10-senior-three-joint-exam:reading-b:1",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 81,
-            "end": 92
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:discipline#s5",
       "pos": "n.",
       "glossZh": "训练；管教",
@@ -290,6 +235,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-27"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

@@ -1,0 +1,94 @@
+{
+  "entryId": "w:neighbouring",
+  "headword": "neighbouring",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:neighbour",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "neighbour",
+        "kind": "base",
+        "entryId": "w:neighbour"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [
+    "neighboring"
+  ],
+  "ipa": {
+    "uk": "/ˈneɪbərɪŋ/",
+    "us": "/ˈneɪbərɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:neighbouring#p-main",
+      "ipa": {
+        "uk": "/ˈneɪbərɪŋ/",
+        "us": "/ˈneɪbərɪŋ/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 1,
+    "mock": 4
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:neighbouring#s1",
+      "pos": "adj.",
+      "glossZh": "邻近的",
+      "pronunciationId": "w:neighbouring#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 1,
+        "mock": 4
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:neighbouring#e-dca46e3c26fc2107",
+          "text": "The summer before my eighth grade I was one of a group of boys that a neighboring farmer hired to work in his field.",
+          "source": {
+            "paperId": "paper-gaokao-2021-zhejiang-jun",
+            "paperTitle": "2021 年 6 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2021-zhejiang-jun:writing-continuation",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-gaokao-2021-zhejiang-jun:writing-continuation:5",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 70,
+            "end": 81
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

@@ -57,8 +57,8 @@
     }
   ],
   "counts": {
-    "gaokao": 8,
-    "mock": 154
+    "gaokao": 4,
+    "mock": 91
   },
   "unassignedCounts": {
     "gaokao": 0,
@@ -139,80 +139,6 @@
       ]
     },
     {
-      "senseId": "w:exist#s2",
-      "pos": "adj.",
-      "form": "existing",
-      "glossZh": "现有的",
-      "pronunciationId": "w:exist#p-main",
-      "note": "用 existing。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 4,
-        "mock": 63
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:exist#e-ae12d1f2e25b1746",
-          "text": "And contrary to existing research that says you should avoid eating with heavier people who order large portions（份）, it's the beanpoles with big appetites you really need to avoid.",
-          "source": {
-            "paperId": "paper-gaokao-2020-i",
-            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2020-i:reading-d",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2020-i:reading-d:1",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 16,
-            "end": 24
-          }
-        },
-        {
-          "exampleId": "w:exist#e-25b8199cfdeba6ef",
-          "text": "Observe existing regulations on it.",
-          "source": {
-            "paperId": "paper-gaokao-2024-ii",
-            "paperTitle": "2024年普通高等学校招生全国统一考试英语（新课标II卷）",
-            "groupId": "group:paper-gaokao-2024-ii:reading-d",
-            "locator": {
-              "question": 34,
-              "questionId": "question:paper-gaokao-2024-ii:34",
-              "option": "A",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 8,
-            "end": 16
-          }
-        },
-        {
-          "exampleId": "w:exist#e-b26c2e071df8c63d",
-          "text": "Submissions may be from existing or newly created work.",
-          "source": {
-            "paperId": "paper-gaokao-2026-zhejiang-jan",
-            "paperTitle": "2026年1月普通高等学校招生全国统一考试英语试卷",
-            "groupId": "group:paper-gaokao-2026-zhejiang-jan:reading-a",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2026-zhejiang-jan:reading-a:1",
-              "sentence": 5
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 24,
-            "end": 32
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:exist#s3",
       "pos": "v.",
       "glossZh": "勉强维持生计",
@@ -228,8 +154,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:there-exist"
   ]

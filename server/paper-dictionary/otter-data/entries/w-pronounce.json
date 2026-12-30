@@ -58,7 +58,7 @@
   ],
   "counts": {
     "gaokao": 5,
-    "mock": 13
+    "mock": 5
   },
   "unassignedCounts": {
     "gaokao": 1,
@@ -168,61 +168,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:pronounce#s3",
-      "pos": "adj.",
-      "form": "pronounced",
-      "glossZh": "显著的",
-      "pronunciationId": "w:pronounce#p-main",
-      "note": "只用 pronounced。",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 8
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:pronounce#e-b4f35bc79ee7c96e",
-          "text": "But this drop was less pronounced in expert birders, suggesting that birding may help build cognitive reserve, the brain’s ability to defend itself against ageing and adapt to damage.",
-          "source": {
-            "paperId": "paper-mock-shandong-qingdao-2026-05-second-adaptability",
-            "paperTitle": "青岛市2026年高三年级第二次适应性检测英语试题",
-            "groupId": "group:paper-mock-shandong-qingdao-2026-05-second-adaptability:reading-c",
-            "locator": {
-              "paragraph": 6,
-              "paragraphId": "block:paper-mock-shandong-qingdao-2026-05-second-adaptability:reading-c:6",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 23,
-            "end": 33
-          }
-        },
-        {
-          "exampleId": "w:pronounce#e-36fbed52801f68e8",
-          "text": "And the effect is especially pronounced in team sports.",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-03-seventh",
-            "paperTitle": "巴蜀中学2026届高考适应性月考卷（七）",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-03-seventh:seven-choices",
-            "locator": {
-              "question": 36,
-              "questionId": "question:paper-mock-chongqing-bashu-2026-03-seventh:36",
-              "option": "D",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 29,
-            "end": 39
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -231,6 +176,6 @@
       "reason": "与本词无关的误写"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

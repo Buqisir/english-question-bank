@@ -54,8 +54,8 @@
     }
   ],
   "counts": {
-    "gaokao": 13,
-    "mock": 60
+    "gaokao": 11,
+    "mock": 50
   },
   "unassignedCounts": {
     "gaokao": 4,
@@ -184,128 +184,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:convince#s3",
-      "pos": "adj.",
-      "form": "convincing",
-      "glossZh": "令人信服的（convincing）",
-      "pronunciationId": "w:convince#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 2,
-        "mock": 10
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:convince#e-c6e8b752f9a0fa0b",
-          "text": "Dirty shorts and old shoes gave him the __46__ of a real beggar and his convincing dialect soon won him the __47__ of the beggars.",
-          "source": {
-            "paperId": "paper-gaokao-2021-ii",
-            "paperTitle": "2021年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
-            "groupId": "group:paper-gaokao-2021-ii:cloze",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2021-ii:cloze:3",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 72,
-            "end": 82
-          }
-        },
-        {
-          "exampleId": "w:convince#e-134c0218598f8134",
-          "text": "The man’s words sounded pretty convincing.",
-          "source": {
-            "paperId": "paper-gaokao-2025-zhejiang-jan",
-            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
-            "groupId": "group:paper-gaokao-2025-zhejiang-jan:writing-continuation",
-            "locator": {
-              "paragraph": 7,
-              "paragraphId": "block:paper-gaokao-2025-zhejiang-jan:writing-continuation:7",
-              "sentence": 5
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 31,
-            "end": 41
-          }
-        },
-        {
-          "exampleId": "w:convince#e-ed4fdd3230b07cc1",
-          "text": "However, a new working paper by Dr. Alp Sungu of the University of Pennsylvania offers convincing evidence from a large-scale randomized controlled trial (RCT) – the gold standard in social science.",
-          "source": {
-            "paperId": "paper-mock-guangdong-guangzhou-2025-12-survey",
-            "paperTitle": "2026届广州市高三年级调研测试英语",
-            "groupId": "group:paper-mock-guangdong-guangzhou-2025-12-survey:reading-c",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-guangdong-guangzhou-2025-12-survey:reading-c:2",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 87,
-            "end": 97
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:convince#s-new-a56bb3a8cf62f081",
-      "pos": "adj.",
-      "form": "convinced",
-      "glossZh": "确信的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:convince#e-3707e5ce9269e9cd",
-          "text": "“There are so many things in parenting that are good to talk through, but I’m not convinced that food is one of them,” she says.",
-          "source": {
-            "paperId": "paper-gaokao-2025-zhejiang-jan",
-            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
-            "groupId": "group:paper-gaokao-2025-zhejiang-jan:reading-b",
-            "locator": {
-              "paragraphId": "block:paper-gaokao-2025-zhejiang-jan:reading-b:2",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 82,
-            "end": 91
-          }
-        },
-        {
-          "exampleId": "w:convince#e-423ed4bad01693db",
-          "text": "But I’m convinced my parents love having me back.",
-          "source": {
-            "paperId": "paper-gaokao-2023-zhejiang-jan",
-            "paperTitle": "2023年1月浙江高考英语",
-            "groupId": "group:paper-gaokao-2023-zhejiang-jan:listening.long-form",
-            "locator": {
-              "paragraphId": "listening-text-8",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 8,
-            "end": 17
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -314,6 +192,6 @@
       "reason": "古旧义"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-28"
+  "version": 5,
+  "updatedAt": "2026-12-29"
 }

@@ -515,56 +515,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:stress#s-new-fe6bc8a9c1b6c69e",
-      "pos": "adj.",
-      "form": "stressed",
-      "glossZh": "有压力的；紧张的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:stress#e-3f6b360ec446df39",
-          "text": "Thankfulness has a lot of benefits: Research shows it makes us happier, less stressed and even more optimistic.",
-          "source": {
-            "paperId": "paper-gaokao-2023-national-a",
-            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国甲卷）",
-            "groupId": "group:paper-gaokao-2023-national-a:seven-choices",
-            "locator": {
-              "paragraphId": "block:paper-gaokao-2023-national-a:seven-choices:4",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 77,
-            "end": 85
-          }
-        },
-        {
-          "exampleId": "w:stress#e-c96d9351733ee7c0",
-          "text": "Hi, I'm feeling really stressed this holiday season.",
-          "source": {
-            "paperId": "paper-hz-2026-apr-gaosan-quality",
-            "paperTitle": "2025学年第二学期杭州市高三年级教学质量检测",
-            "groupId": "group:paper-hz-2026-apr-gaosan-quality:listening.long-form",
-            "locator": {
-              "paragraphId": "listening-text-9",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 23,
-            "end": 31
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -573,8 +523,8 @@
       "reason": "地区法律专义"
     }
   ],
-  "version": 6,
-  "updatedAt": "2026-12-28",
+  "version": 7,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:stress-out"
   ]

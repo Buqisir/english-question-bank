@@ -1,0 +1,91 @@
+{
+  "entryId": "w:divided",
+  "headword": "divided",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:divide",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "divide",
+        "kind": "base",
+        "entryId": "w:divide"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪˈvaɪdɪd/",
+    "us": "/dɪˈvaɪdɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:divided#p-main",
+      "ipa": {
+        "uk": "/dɪˈvaɪdɪd/",
+        "us": "/dɪˈvaɪdɪd/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:divided#s1",
+      "pos": "adj.",
+      "glossZh": "分裂的；有分歧的",
+      "pronunciationId": "w:divided#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:divided#e-5c16c9927cf4d760",
+          "text": "Like countless real female veterans (退伍老兵), she returns to a divided America that refuses to honor her service – facing indifference, skepticism, and even hostility from a society that insists “there were no women in Vietnam”.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-04-seventh-quality-test",
+            "paperTitle": "重庆市高2026届高三第七次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 61,
+            "end": 68
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

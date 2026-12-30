@@ -58,8 +58,8 @@
     }
   ],
   "counts": {
-    "gaokao": 11,
-    "mock": 77
+    "gaokao": 8,
+    "mock": 51
   },
   "unassignedCounts": {
     "gaokao": 1,
@@ -141,54 +141,15 @@
     {
       "senseId": "w:hunt#s2",
       "pos": "n.",
-      "glossZh": "打猎（这一活动）",
+      "glossZh": "打猎；捕猎行动",
       "pronunciationId": "w:hunt#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 3,
-        "mock": 30
+        "gaokao": 0,
+        "mock": 4
       },
       "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:hunt#e-ee8eab0b1ac45b5c",
-          "text": "By the early 1970s, after centuries of cruel and continuous hunting by settlers, 600 to 800 grizzlies remained on a mere 2 percent of their former range in the Northern Rockies.",
-          "source": {
-            "paperId": "paper-gaokao-2023-national-a",
-            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国甲卷）",
-            "groupId": "group:paper-gaokao-2023-national-a:reading-d",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2023-national-a:reading-d:4",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 60,
-            "end": 67
-          }
-        },
-        {
-          "exampleId": "w:hunt#e-fac78edd6dba4144",
-          "text": "Fossey’s battle against illegal hunting consumed her life.",
-          "source": {
-            "paperId": "paper-mock-cq-nankai-2026-03-sixth-quality-test",
-            "paperTitle": "重庆市高2026届高三第六次质量检测",
-            "groupId": "group:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:7",
-              "sentence": 6
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 32,
-            "end": 39
-          }
-        }
-      ]
+      "examples": []
     },
     {
       "senseId": "w:hunt#s3",
@@ -321,6 +282,6 @@
       "reason": "同形专名或行业术语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

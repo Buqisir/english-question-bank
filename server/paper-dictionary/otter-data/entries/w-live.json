@@ -661,58 +661,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:live#s-new-173b07a97edee238",
-      "pos": "adj.",
-      "form": "lived",
-      "glossZh": "亲身经历的",
-      "pronunciationId": "w:live#p-main",
-      "note": "lived experience。",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:live#e-ab04644c0bb02a72",
-          "text": "It’s a region where conservation feels like a lived value.",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
-            "paperTitle": "巴蜀中学2026届高考适应性月考卷（四）英语",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-11-fourth:reading-b",
-            "locator": {
-              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:3",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 46,
-            "end": 51
-          }
-        },
-        {
-          "exampleId": "w:live#e-a8371f398955caa1",
-          "text": "In those unplanned moments, understanding becomes lived rather than recorded.",
-          "source": {
-            "paperId": "paper-mock-guangdong-shenzhen-2026-03-first",
-            "paperTitle": "2026年深圳市高三年级第一次调研考试英语",
-            "groupId": "group:paper-mock-guangdong-shenzhen-2026-03-first:seven-choices",
-            "locator": {
-              "paragraphId": "block:paper-mock-guangdong-shenzhen-2026-03-first:seven-choices:4",
-              "sentence": 4
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 57,
-            "end": 62
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -725,8 +673,8 @@
       "reason": "按相关领域释义"
     }
   ],
-  "version": 6,
-  "updatedAt": "2026-12-28",
+  "version": 7,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

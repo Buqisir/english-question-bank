@@ -71,8 +71,8 @@
     }
   ],
   "counts": {
-    "gaokao": 47,
-    "mock": 266
+    "gaokao": 46,
+    "mock": 239
   },
   "unassignedCounts": {
     "gaokao": 9,
@@ -282,8 +282,8 @@
       "pronunciationId": "w:clean#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 1,
-        "mock": 29
+        "gaokao": 0,
+        "mock": 2
       },
       "folded": false,
       "examples": [
@@ -441,8 +441,8 @@
       "reason": "运动或音乐术语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:clean-break",
     "w:clean-down",

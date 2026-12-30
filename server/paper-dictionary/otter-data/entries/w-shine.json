@@ -474,56 +474,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:shine#s-new-754ec67134233bef",
-      "pos": "adj.",
-      "form": "shining",
-      "glossZh": "闪亮的；出色的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:shine#e-f7c516b883ee6164",
-          "text": "Leslie Nielsen’s childhood was a difficult one, but he had one particular shining star in his life – his uncle, who was a well-known actor.",
-          "source": {
-            "paperId": "paper-gaokao-2021-zhejiang-jun",
-            "paperTitle": "2021 年 6 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2021-zhejiang-jun:reading-a",
-            "locator": {
-              "paragraphId": "block:paper-gaokao-2021-zhejiang-jun:reading-a:1",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 74,
-            "end": 81
-          }
-        },
-        {
-          "exampleId": "w:shine#e-244e30ac88235511",
-          "text": "Occupying a 1920s theatre in the city’s downtown, this bookstore has kept the original furnishings – balconies, painted ceilings, shining carvings, and deep red stage curtains.",
-          "source": {
-            "paperId": "paper-mock-cq-nankai-2026-04-seventh-quality-test",
-            "paperTitle": "重庆市高2026届高三第七次质量检测",
-            "groupId": "group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a",
-            "locator": {
-              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:6",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 130,
-            "end": 137
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -532,8 +482,8 @@
       "reason": "moonshine 的低频省称"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28",
+  "version": 6,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

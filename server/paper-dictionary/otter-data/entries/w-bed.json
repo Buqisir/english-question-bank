@@ -66,7 +66,7 @@
   ],
   "counts": {
     "gaokao": 22,
-    "mock": 91
+    "mock": 90
   },
   "unassignedCounts": {
     "gaokao": 4,
@@ -260,39 +260,6 @@
       },
       "folded": true,
       "examples": []
-    },
-    {
-      "senseId": "w:bed#s6",
-      "pos": "n.",
-      "glossZh": "床上用品；铺盖",
-      "pronunciationId": "w:bed#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:bed#e-91bfacc683eef922",
-          "text": "If they could pick their own bedding and their own blankets, they would create a room that said, “This is who I am.”",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-05-tenth",
-            "paperTitle": "巴蜀中学2026届高考适应性月考卷（十）",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-05-tenth:reading-b",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-b:5",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 29,
-            "end": 36
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -301,8 +268,8 @@
       "reason": "历史、专业或同形用法。"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

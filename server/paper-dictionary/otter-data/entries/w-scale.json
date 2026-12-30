@@ -55,7 +55,7 @@
   ],
   "counts": {
     "gaokao": 1,
-    "mock": 68
+    "mock": 66
   },
   "unassignedCounts": {
     "gaokao": 0,
@@ -449,39 +449,6 @@
       },
       "folded": true,
       "examples": []
-    },
-    {
-      "senseId": "w:scale#s13",
-      "pos": "n.",
-      "glossZh": "标度关系",
-      "pronunciationId": "w:scale#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:scale#e-f37fe6334ed318d6",
-          "text": "The patterns in The Starry Night correspond to two important principles in fluid dynamics: Kolmogorov’s law and Batchelor’s scaling.",
-          "source": {
-            "paperId": "paper-mock-shandong-jining-2026-01-senior-three-first-semester-quality-test",
-            "paperTitle": "济宁市2025—2026学年度第一学期高三质量检测英语试题",
-            "groupId": "group:paper-mock-shandong-jining-2026-01-senior-three-first-semester-quality-test:reading-c",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-shandong-jining-2026-01-senior-three-first-semester-quality-test:reading-c:2",
-              "sentence": 4
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 124,
-            "end": 131
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -490,8 +457,8 @@
       "reason": "劳资专门用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-28",
+  "version": 5,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:scale-up"
   ]

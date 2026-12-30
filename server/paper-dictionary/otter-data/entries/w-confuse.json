@@ -159,60 +159,9 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:confuse#s3",
-      "pos": "adj.",
-      "form": "confusing",
-      "glossZh": "令人困惑的",
-      "pronunciationId": "w:confuse#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:confuse#e-8d2e6e28aeb78c1f",
-          "text": "Also, people aren’t willing to change their views about food and nutrition as there is so much confusing information online.",
-          "source": {
-            "paperId": "paper-gaokao-2022-i",
-            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
-            "groupId": "group:paper-gaokao-2022-i:listening.long-form",
-            "locator": {
-              "paragraphId": "listening-text-10",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 95,
-            "end": 104
-          }
-        },
-        {
-          "exampleId": "w:confuse#e-3a474d83eda247e6",
-          "text": "In today's world, everything from medical records to phone bills is moving online, which can be confusing for people with no computer skills.",
-          "source": {
-            "paperId": "paper-mock-hunan-zhuzhou-2026-01-first",
-            "paperTitle": "株洲市2026届高三年级教学质量统一检测",
-            "groupId": "group:paper-mock-hunan-zhuzhou-2026-01-first:listening.long-form",
-            "locator": {
-              "paragraphId": "listening-text-9",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 96,
-            "end": 105
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-28"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

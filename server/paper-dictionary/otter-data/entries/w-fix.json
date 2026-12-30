@@ -67,8 +67,8 @@
     }
   ],
   "counts": {
-    "gaokao": 21,
-    "mock": 213
+    "gaokao": 13,
+    "mock": 164
   },
   "unassignedCounts": {
     "gaokao": 2,
@@ -273,79 +273,6 @@
       ]
     },
     {
-      "senseId": "w:fix#s4",
-      "pos": "adj.",
-      "form": "fixed",
-      "glossZh": "固定的",
-      "pronunciationId": "w:fix#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 8,
-        "mock": 49
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:fix#e-835298a0fe48fc10",
-          "text": "Whatever the mistake, remember it isn’t a fixed aspect of your personality.",
-          "source": {
-            "paperId": "paper-gaokao-2023-i",
-            "paperTitle": "2023年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2023-i:seven-choices",
-            "locator": {
-              "question": 36,
-              "questionId": "question:paper-gaokao-2023-i:36",
-              "option": "G",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 42,
-            "end": 47
-          }
-        },
-        {
-          "exampleId": "w:fix#e-a87b30fd7a0b9689",
-          "text": "Instead, she recommends applying a well-known concept among nutrition experts called the “Division of Responsibility,” where parents provide a variety of mostly healthy foods to their kids at fixed times, and the kids themselves decide what and how much they want to consume – even if that means occasionally eating more cookies than carrots.",
-          "source": {
-            "paperId": "paper-gaokao-2025-zhejiang-jan",
-            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
-            "groupId": "group:paper-gaokao-2025-zhejiang-jan:reading-b",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2025-zhejiang-jan:reading-b:3",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 192,
-            "end": 197
-          }
-        },
-        {
-          "exampleId": "w:fix#e-2d06005dc0e21ac9",
-          "text": "Building a structured daily routine is also advised: individuals can begin by measuring their current focus duration, then set realistic goals and stick to a fixed schedule for important tasks.",
-          "source": {
-            "paperId": "paper-mock-guangdong-shantou-2026-01-final",
-            "paperTitle": "汕头市2025-2026学年度普通高中毕业班教学质量监测英语",
-            "groupId": "group:paper-mock-guangdong-shantou-2026-01-final:reading-c",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-guangdong-shantou-2026-01-final:reading-c:5",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 158,
-            "end": 163
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:fix#s5",
       "pos": "v.",
       "glossZh": "准备（食物或饮料）",
@@ -475,8 +402,8 @@
       "reason": "专业缩写 FIX"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28",
+  "version": 6,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:fix-on",
     "w:fix-up",

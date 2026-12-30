@@ -64,8 +64,8 @@
     }
   ],
   "counts": {
-    "gaokao": 16,
-    "mock": 117
+    "gaokao": 14,
+    "mock": 114
   },
   "unassignedCounts": {
     "gaokao": 1,
@@ -228,40 +228,6 @@
       ]
     },
     {
-      "senseId": "w:seat#s4",
-      "pos": "n.",
-      "glossZh": "入座",
-      "pronunciationId": "w:seat#p-main",
-      "note": "用 seating。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 2,
-        "mock": 3
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:seat#e-f093b62d38018d04",
-          "text": "Dinner hours: Tuesday through Thursday 5: 30 pm - 9: 00 pm (last seating); Friday and Saturday 5: 00 pm - 9:30pm (last seating).",
-          "source": {
-            "paperId": "paper-gaokao-2026-ii",
-            "paperTitle": "2026年普通高等学校招生全国统一考试（全国II卷）英语学科试题卷",
-            "groupId": "group:paper-gaokao-2026-ii:reading-a",
-            "locator": {
-              "paragraph": 13,
-              "paragraphId": "block:paper-gaokao-2026-ii:reading-a:13",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 65,
-            "end": 72
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:seat#s5",
       "pos": "n.",
       "glossZh": "职位席位",
@@ -294,8 +260,8 @@
       "reason": "马术专门义"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-28",
+  "version": 5,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:have-a-seat",
     "w:take-a-seat"

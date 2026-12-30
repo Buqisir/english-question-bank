@@ -78,7 +78,7 @@
   ],
   "counts": {
     "gaokao": 26,
-    "mock": 283
+    "mock": 282
   },
   "unassignedCounts": {
     "gaokao": 11,
@@ -475,39 +475,6 @@
       },
       "folded": true,
       "examples": []
-    },
-    {
-      "senseId": "w:green#s13",
-      "pos": "n.",
-      "glossZh": "变绿；绿色加深",
-      "pronunciationId": "w:green#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:green#e-3a913b8f7071750e",
-          "text": "Moreover, over the past 20 years, there has been a significant greening of the oceans, according to the study.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-shaoxing-2025-11-gaokao-subject-diagnostic-v2",
-            "paperTitle": "2025年11月绍兴市高考科目诊断性考试 英语学科试题卷",
-            "groupId": "group:paper-mock-zhejiang-shaoxing-2025-11-gaokao-subject-diagnostic-v2:reading-d",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-zhejiang-shaoxing-2025-11-gaokao-subject-diagnostic-v2:reading-d:3",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 63,
-            "end": 71
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -516,8 +483,8 @@
       "reason": "人物专名"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-28",
+  "version": 5,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -28,6 +28,7 @@
 //                sensitive-senses.json 说明为什么留。对全部词条、超纲词表、拆词卡查
 // 确实例外的写进 EXCEPTIONS，带理由；义项对的例外写进 promotion-sense-pairs.json。
 
+import { locateTarget } from '../../../server/paper-dictionary/exampleMark.mjs'
 import { houseIpa } from '../../../shared/paper-dictionary/ipaNotation.mjs'
 
 const JUNK = /[()?@;\\]|ːː|əj|ɒː|auː/u
@@ -148,14 +149,23 @@ export function ipaDerivedProblems(entries, roots = {}) {
     }))).map(side => `${entry.headword}/${root} ${side} ${entry.pronunciations[0].ipa[side]} ← ${words.get(root).pronunciations[0].ipa[side]}`)))
 }
 
-/** 形容词义的例句全是分词写法（addicted、celebrated），却没标 form：页面会拿原形当词头，学生以为 addict 也能这么用。 */
-export function participleSenseProblems(entry) {
+/**
+ * 名词、形容词、介词等义只用某个分词写法（heated 激烈的、farming 农业生产）：原形自己没有这个意思，变形要单独立词条，
+ * 不挂在原形下（Owner 12-29，BUB-789）。加进 form-splits.json 再跑 split-form-entries.mjs；
+ * 原形自己也说得出的，写进它的 stay，带理由。动词义是单纯屈折，不算。
+ */
+export function participleSenseProblems(entry, stay = {}) {
   const own = new Set([entry.headword, ...entry.variants ?? []].map(text => text.toLowerCase()))
   const participles = new Set((entry.forms ?? []).filter(({ form, tags }) => tags?.includes('participle') && !own.has(form.toLowerCase())).map(({ form }) => form.toLowerCase()))
   return (entry.senses ?? []).flatMap(sense => {
-    if (sense.form || !sense.pos.startsWith('adj')) return []
-    const marked = (sense.examples ?? []).filter(({ target }) => target).map(({ text, target }) => text.slice(target.start, target.end).toLowerCase())
-    return marked.length && marked.every(word => participles.has(word)) ? [`${sense.senseId} 只用 ${[...new Set(marked)].join('、')}，没标 form`] : []
+    if (stay[sense.senseId]) return []
+    if (sense.form) return [`${sense.senseId} 标了 form「${sense.form}」：给它单独立词条，或写进 form-splits.json 的 stay`]
+    if (/^(?:v\.|aux|modal|短语)/u.test(sense.pos)) return []
+    const marked = (sense.examples ?? []).filter(({ target }) => target).map(({ text, target }) => {
+      const [start, end] = locateTarget(text, target, entry) ?? [target.start, target.end]
+      return text.slice(start, end).toLowerCase()
+    })
+    return marked.length && marked.every(word => participles.has(word)) ? [`${sense.senseId} 只用 ${[...new Set(marked)].join('、')}：给它单独立词条，或写进 form-splits.json 的 stay`] : []
   })
 }
 

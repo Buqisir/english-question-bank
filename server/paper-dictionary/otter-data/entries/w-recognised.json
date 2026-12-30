@@ -1,0 +1,111 @@
+{
+  "entryId": "w:recognised",
+  "headword": "recognised",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:recognise",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "recognise",
+        "kind": "base",
+        "entryId": "w:recognise"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [
+    "recognized"
+  ],
+  "ipa": {
+    "uk": "/ˈrekəɡnaɪzd/",
+    "us": "/ˈrekəɡnaɪzd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:recognised#p-main",
+      "ipa": {
+        "uk": "/ˈrekəɡnaɪzd/",
+        "us": "/ˈrekəɡnaɪzd/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:recognised#s1",
+      "pos": "adj.",
+      "glossZh": "公认的；受认可的",
+      "pronunciationId": "w:recognised#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:recognised#e-56ce95860dfb4324",
+          "text": "Shared mobility is widely recognized as a key contributor to sustainable urban development, offering a greener alternative to people’s travel.",
+          "source": {
+            "paperId": "paper-mock-2026-01-shandong-jinan-gaosan-first",
+            "paperTitle": "济南市2026届高三第一次模拟考试",
+            "groupId": "group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-a:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 26,
+            "end": 36
+          }
+        },
+        {
+          "exampleId": "w:recognised#e-77e94d19aea6ab10",
+          "text": "BMI is an internationally recognized measurement tool __57__ gives an indication of whether someone is a healthy weight.",
+          "source": {
+            "paperId": "paper-gaokao-2021-zhejiang-jan",
+            "paperTitle": "2021 年 1 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2021-zhejiang-jan:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-zhejiang-jan:grammar-fill:2",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 26,
+            "end": 36
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

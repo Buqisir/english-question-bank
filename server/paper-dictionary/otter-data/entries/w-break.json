@@ -74,8 +74,8 @@
     }
   ],
   "counts": {
-    "gaokao": 41,
-    "mock": 505
+    "gaokao": 40,
+    "mock": 503
   },
   "unassignedCounts": {
     "gaokao": 15,
@@ -331,41 +331,6 @@
       ]
     },
     {
-      "senseId": "w:break#s5",
-      "pos": "adj.",
-      "form": "broke",
-      "glossZh": "破产；身无分文",
-      "pronunciationId": "w:break#p-main",
-      "note": "只用在 broke 这一形态。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 0
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:break#e-ab58e0e050cb7bb6",
-          "text": "The firm went broke and left her looking for a new job.",
-          "source": {
-            "paperId": "paper-gaokao-2022-zhejiang-jan",
-            "paperTitle": "2022年1月浙江高考英语",
-            "groupId": "group:paper-gaokao-2022-zhejiang-jan:reading-a",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2022-zhejiang-jan:reading-a:1",
-              "sentence": 4
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 14,
-            "end": 19
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:break#s6",
       "pos": "v.",
       "glossZh": "（使）心碎；（使）垮掉",
@@ -615,40 +580,6 @@
       ]
     },
     {
-      "senseId": "w:break#s21",
-      "pos": "adj.",
-      "form": "broken",
-      "glossZh": "（语言）说得不流利的；蹩脚的",
-      "pronunciationId": "w:break#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:break#e-f3aedc5b17a28eef",
-          "text": "My broken English made it hard to keep up with colleagues.",
-          "source": {
-            "paperId": "paper-mock-zj-huliqu-2026-apr-m2",
-            "paperTitle": "湖州、衢州、丽水2026年4月三地市高三教学质量检测",
-            "groupId": "group:paper-mock-zj-huliqu-2026-apr-m2:reading-b",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-zj-huliqu-2026-apr-m2:reading-b:1",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 3,
-            "end": 9
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:break#s22",
       "pos": "n.",
       "glossZh": "骨折；断裂处",
@@ -721,8 +652,8 @@
       "reason": "行业、运动或历史专门用法"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28",
+  "version": 6,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

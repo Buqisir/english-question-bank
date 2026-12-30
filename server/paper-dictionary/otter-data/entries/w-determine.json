@@ -54,8 +54,8 @@
     }
   ],
   "counts": {
-    "gaokao": 17,
-    "mock": 177
+    "gaokao": 14,
+    "mock": 100
   },
   "unassignedCounts": {
     "gaokao": 0,
@@ -205,80 +205,6 @@
       ]
     },
     {
-      "senseId": "w:determine#s3",
-      "pos": "adj.",
-      "form": "determined",
-      "glossZh": "坚决的；下定决心的",
-      "pronunciationId": "w:determine#p-main",
-      "note": "determined；be determined to do sth。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 3,
-        "mock": 77
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:determine#e-5a0d6ca6e57e50e6",
-          "text": "Unfortunately we forgot to weigh them before taking out their insides, but I was determined to prove my point.",
-          "source": {
-            "paperId": "paper-gaokao-2021-zhejiang-jan",
-            "paperTitle": "2021 年 1 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2021-zhejiang-jan:writing-continuation",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2021-zhejiang-jan:writing-continuation:3",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 81,
-            "end": 91
-          }
-        },
-        {
-          "exampleId": "w:determine#e-6df94ae09fc0c7d3",
-          "text": "She is a determined person.",
-          "source": {
-            "paperId": "paper-gaokao-2023-zhejiang-jan",
-            "paperTitle": "2023年1月浙江高考英语",
-            "groupId": "group:paper-gaokao-2023-zhejiang-jan:reading-b",
-            "locator": {
-              "question": 26,
-              "questionId": "question:paper-gaokao-2023-zhejiang-jan:26",
-              "option": "D",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 9,
-            "end": 19
-          }
-        },
-        {
-          "exampleId": "w:determine#e-263e3c0f195976cf",
-          "text": "Determined to turn her life around, Ms Donohue began to work out and follow a __45__ lifestyle, before discovering a __46__ for weightlifting.",
-          "source": {
-            "paperId": "paper-gaokao-2025-ii",
-            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅱ）英语试题",
-            "groupId": "group:paper-gaokao-2025-ii:cloze",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2025-ii:cloze:1",
-              "sentence": 5
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 0,
-            "end": 10
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:determine#s4",
       "pos": "v.",
       "glossZh": "作出决定；裁定",
@@ -335,6 +261,6 @@
       "reason": "正式法律专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-28"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

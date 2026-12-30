@@ -54,8 +54,8 @@
     }
   ],
   "counts": {
-    "gaokao": 13,
-    "mock": 105
+    "gaokao": 10,
+    "mock": 96
   },
   "unassignedCounts": {
     "gaokao": 0,
@@ -343,93 +343,6 @@
       ]
     },
     {
-      "senseId": "w:establish#s6",
-      "pos": "adj.",
-      "form": "established",
-      "glossZh": "公认的",
-      "pronunciationId": "w:establish#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:establish#e-a36e82b3287f03b7",
-          "text": "The Downtown Mesa Festival of the Arts features the work of established and emerging artists, including those who create woodwork, metal crafts, food items, art, photography and gifts.",
-          "source": {
-            "paperId": "paper-gaokao-2023-four-provinces-feb",
-            "paperTitle": "2023年2月四省联考英语",
-            "groupId": "group:paper-gaokao-2023-four-provinces-feb:reading-a",
-            "locator": {
-              "paragraph": 6,
-              "paragraphId": "block:paper-gaokao-2023-four-provinces-feb:reading-a:6",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 60,
-            "end": 71
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:establish#s7",
-      "pos": "adj.",
-      "form": "established",
-      "glossZh": "已形成并稳定的",
-      "pronunciationId": "w:establish#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 2,
-        "mock": 8
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:establish#e-deccc766f40b4d1d",
-          "text": "These include encountering wildlife, walking along the edge of water, and following an established trail.",
-          "source": {
-            "paperId": "paper-gaokao-2023-ii",
-            "paperTitle": "2023年普通高等学校招生全国统一考试英语（新课标Ⅱ卷）",
-            "groupId": "group:paper-gaokao-2023-ii:reading-d",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2023-ii:reading-d:4",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 87,
-            "end": 98
-          }
-        },
-        {
-          "exampleId": "w:establish#e-ed1e7b3978870726",
-          "text": "Established matrix gardens should not need the life support we give most gardens: fertilizer, dividing, regular watering.",
-          "source": {
-            "paperId": "paper-gaokao-2025-zhejiang-jan",
-            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
-            "groupId": "group:paper-gaokao-2025-zhejiang-jan:reading-c",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-gaokao-2025-zhejiang-jan:reading-c:5",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 0,
-            "end": 11
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:establish#s9",
       "pos": "v.",
       "glossZh": "确立（身份或地位）",
@@ -536,6 +449,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-26"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

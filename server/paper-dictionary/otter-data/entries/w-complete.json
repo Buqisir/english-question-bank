@@ -84,8 +84,8 @@
     }
   ],
   "counts": {
-    "gaokao": 27,
-    "mock": 198
+    "gaokao": 24,
+    "mock": 194
   },
   "unassignedCounts": {
     "gaokao": 3,
@@ -218,35 +218,15 @@
     {
       "senseId": "w:complete#s3",
       "pos": "adj.",
-      "form": "completed",
       "glossZh": "已完成的；结束的",
       "pronunciationId": "w:complete#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 3,
-        "mock": 7
+        "gaokao": 0,
+        "mock": 3
       },
       "folded": false,
       "examples": [
-        {
-          "exampleId": "w:complete#e-23896a772aa4a6c9",
-          "text": "This can be a work in progress rather than a completed piece.",
-          "source": {
-            "paperId": "paper-gaokao-2026-zhejiang-jan",
-            "paperTitle": "2026年1月普通高等学校招生全国统一考试英语试卷",
-            "groupId": "group:paper-gaokao-2026-zhejiang-jan:reading-a",
-            "locator": {
-              "paragraph": 15,
-              "paragraphId": "block:paper-gaokao-2026-zhejiang-jan:reading-a:8",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 45,
-            "end": 54
-          }
-        },
         {
           "exampleId": "w:complete#e-bacf1b72da4e0c8c",
           "text": "However, Strava only shows the full image after the run is complete.",
@@ -449,8 +429,8 @@
       "reason": "学科或牌戏术语"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-28",
+  "version": 5,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

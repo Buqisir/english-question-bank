@@ -55,8 +55,8 @@
     }
   ],
   "counts": {
-    "gaokao": 9,
-    "mock": 93
+    "gaokao": 7,
+    "mock": 91
   },
   "unassignedCounts": {
     "gaokao": 0,
@@ -260,41 +260,6 @@
       ]
     },
     {
-      "senseId": "w:network#s4",
-      "pos": "adj.",
-      "form": "networked",
-      "glossZh": "联网的",
-      "pronunciationId": "w:network#p-main",
-      "note": "networked。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 2,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:network#e-20e4d4789b919a69",
-          "text": "And in contrast to our increasingly networked lives where the information we consume is monitored and tracked, a printed book still offers the chance of a wholly private, “off-line” activity.",
-          "source": {
-            "paperId": "paper-gaokao-2023-ii",
-            "paperTitle": "2023年普通高等学校招生全国统一考试英语（新课标Ⅱ卷）",
-            "groupId": "group:paper-gaokao-2023-ii:reading-c",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2023-ii:reading-c:4",
-              "sentence": 4
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 36,
-            "end": 45
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:network#s5",
       "pos": "v.",
       "glossZh": "建立人脉",
@@ -381,6 +346,6 @@
       "reason": "广播专门义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

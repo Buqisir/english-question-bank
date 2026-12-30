@@ -1,0 +1,109 @@
+{
+  "entryId": "w:applied",
+  "headword": "applied",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:apply",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "apply",
+        "kind": "base",
+        "entryId": "w:apply"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈplaɪd/",
+    "us": "/əˈplaɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:applied#p-main",
+      "ipa": {
+        "uk": "/əˈplaɪd/",
+        "us": "/əˈplaɪd/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:applied#s1",
+      "pos": "adj.",
+      "glossZh": "应用的",
+      "pronunciationId": "w:applied#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:applied#e-5fd6497f6ff9d944",
+          "text": "It ranks in the top three Dutch multidisciplinary (多学科的) universities of applied sciences.",
+          "source": {
+            "paperId": "paper-mock-fujian-putian-2026-01-first-quality-test",
+            "paperTitle": "莆田市2026届高中毕业班第一次质量检测 英语",
+            "groupId": "group:paper-mock-fujian-putian-2026-01-first-quality-test:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-putian-2026-01-first-quality-test:reading-a:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 73,
+            "end": 80
+          }
+        },
+        {
+          "exampleId": "w:applied#e-dc9fba344e14d47c",
+          "text": "The summer camp shifts away from conventional teaching and dedicates more than 75% of its agenda to hands-on activities, applied projects, and industrial or societal problem-solving.",
+          "source": {
+            "paperId": "paper-mock-shandong-dezhou-2026-01-senior-three-first-semester-final-survey-test",
+            "paperTitle": "山东省德州市2025-2026学年第一学期高三年级期末调研测试英语",
+            "groupId": "group:paper-mock-shandong-dezhou-2026-01-senior-three-first-semester-final-survey-test:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-dezhou-2026-01-senior-three-first-semester-final-survey-test:reading-a:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 121,
+            "end": 128
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

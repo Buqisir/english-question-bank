@@ -196,6 +196,8 @@ for (const item of derived.values()) {
 // 升上来的主图必须是 v3、就是那张标记、而且已经画好（在该批 done.json 里，不是还没画完的重画）。
 {
   const promptsDir = `${root}/data/vocabulary/word-books/image-prompts`
+  // 批次里记的是当时的义项编号；义项搬走后（inquire → inquiring）标记跟着义项走，和生成器一样。
+  const senseMoves = JSON.parse(readFileSync(`${root}/server/paper-dictionary/otter-data/sense-moves.json`, 'utf8')).moves
   const marks = new Map()
   for (const name of readdirSync(promptsDir).filter((f) => /^batch-\d{3}\.json$/.test(f))) {
     const batch = JSON.parse(readFileSync(`${promptsDir}/${name}`, 'utf8'))
@@ -205,8 +207,11 @@ for (const item of derived.values()) {
       if (!item.promotesToPrimary) continue
       const file = item.draw?.outputFile ?? item.outputFile
       assert.ok(item.slot === 'rotation' && item.styleVersion === 3, `${name} seq ${item.seq} 升主图标记只能标在 v3 轮换条目上`)
-      assert.ok(!marks.has(item.otterSenseId), `${item.otterSenseId} 有不止一张升主图标记（${marks.get(item.otterSenseId)?.file}、${file}）`)
-      marks.set(item.otterSenseId, { file, drawn: done.has(file), replaces: item.draw?.replaces ?? null })
+      const to = senseMoves[item.otterSenseId]
+      // 同一词条里合并的不跟（生成器也不升那张）。
+      const senseId = to && to.split('#')[0] !== item.otterSenseId.split('#')[0] ? to : item.otterSenseId
+      assert.ok(!marks.has(senseId), `${senseId} 有不止一张升主图标记（${marks.get(senseId)?.file}、${file}）`)
+      marks.set(senseId, { file, drawn: done.has(file), replaces: item.draw?.replaces ?? null })
     }
   }
   // 原主图挪给兄弟义项后，用 primary-caption-review-v1.json 的 promote 指定的那张轮换图顶上，同样要是画好的 v3。

@@ -246,56 +246,6 @@
       },
       "folded": true,
       "examples": []
-    },
-    {
-      "senseId": "w:hide#s-new-2b074ea30a9adc0a",
-      "pos": "adj.",
-      "form": "hidden",
-      "glossZh": "隐藏的；不易察觉的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:hide#e-8bdf62746c19a7f1",
-          "text": "By using machine learning and advanced algorithms (算法), these institutions are creating personalized visitor journeys, protecting delicate collections, and revealing hidden stories.",
-          "source": {
-            "paperId": "paper-gaokao-2026-i",
-            "paperTitle": "2026年普通高等学校招生全国统一考试（全国I卷）英语学科试题卷",
-            "groupId": "group:paper-gaokao-2026-i:seven-choices",
-            "locator": {
-              "paragraphId": "block:paper-gaokao-2026-i:seven-choices:1",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 166,
-            "end": 172
-          }
-        },
-        {
-          "exampleId": "w:hide#e-3eb1e75c79f8825b",
-          "text": "A new exhibition in Halifax uses everyday activities to explain the hidden math principles we all use on a regular basis.",
-          "source": {
-            "paperId": "paper-gaokao-2021-ii",
-            "paperTitle": "2021年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
-            "groupId": "group:paper-gaokao-2021-ii:reading-a",
-            "locator": {
-              "paragraphId": "block:paper-gaokao-2021-ii:reading-a:17",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 68,
-            "end": 74
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -304,8 +254,8 @@
       "reason": "罕见或历史用法"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28",
+  "version": 6,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

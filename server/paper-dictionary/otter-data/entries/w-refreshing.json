@@ -1,0 +1,132 @@
+{
+  "entryId": "w:refreshing",
+  "headword": "refreshing",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:refresh",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "refresh",
+        "kind": "base",
+        "entryId": "w:refresh"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈfreʃɪŋ/",
+    "us": "/rɪˈfreʃɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:refreshing#p-main",
+      "ipa": {
+        "uk": "/rɪˈfreʃɪŋ/",
+        "us": "/rɪˈfreʃɪŋ/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 9
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:refreshing#s1",
+      "pos": "adj.",
+      "glossZh": "让人耳目一新的",
+      "pronunciationId": "w:refreshing#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 9
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:refreshing#e-240bc43ed64a021c",
+          "text": "The youngest volunteer of the day, Mariella Hafalla, 16, finds the frankness of the older generation refreshing.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-04-eighth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（八）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 101,
+            "end": 111
+          }
+        },
+        {
+          "exampleId": "w:refreshing#e-5aca5cc35c994b13",
+          "text": "A refreshing comfort.",
+          "source": {
+            "paperId": "paper-mock-shandong-jining-2026-05-third-mock",
+            "paperTitle": "济宁市2026年高考第三次模拟考试英语学科试题卷",
+            "groupId": "group:paper-mock-shandong-jining-2026-05-third-mock:reading-b",
+            "locator": {
+              "question": 24,
+              "questionId": "question:paper-mock-shandong-jining-2026-05-third-mock:24",
+              "option": "C",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 2,
+            "end": 12
+          }
+        },
+        {
+          "exampleId": "w:refreshing#e-dc005e7853393316",
+          "text": "A refreshing discovery.",
+          "source": {
+            "paperId": "paper-mock-shandong-yantai-2026-03-first-diagnostic-test",
+            "paperTitle": "烟台市2026年高考第一次诊断性测试英语试题卷",
+            "groupId": "group:paper-mock-shandong-yantai-2026-03-first-diagnostic-test:reading-b",
+            "locator": {
+              "question": 25,
+              "questionId": "question:paper-mock-shandong-yantai-2026-03-first-diagnostic-test:25",
+              "option": "D",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 2,
+            "end": 12
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

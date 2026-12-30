@@ -1,0 +1,73 @@
+{
+  "entryId": "w:troubled",
+  "headword": "troubled",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:trouble",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "trouble",
+        "kind": "base",
+        "entryId": "w:trouble"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtrʌbəld/",
+    "us": "/ˈtrʌbəld/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:troubled#p-main",
+      "ipa": {
+        "uk": "/ˈtrʌbəld/",
+        "us": "/ˈtrʌbəld/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:troubled#s1",
+      "pos": "adj.",
+      "glossZh": "陷入困境的；（地区）动荡不安的；（内心、睡眠）不安稳的",
+      "pronunciationId": "w:troubled#p-main",
+      "note": "a troubled area。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

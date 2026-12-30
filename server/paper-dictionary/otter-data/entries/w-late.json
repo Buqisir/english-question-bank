@@ -48,8 +48,8 @@
     }
   ],
   "counts": {
-    "gaokao": 26,
-    "mock": 202
+    "gaokao": 19,
+    "mock": 155
   },
   "unassignedCounts": {
     "gaokao": 1,
@@ -372,79 +372,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:late#s6",
-      "pos": "adj.",
-      "glossZh": "最新的",
-      "pronunciationId": "w:late#p-main",
-      "note": "用 latest。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 7,
-        "mock": 47
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:late#e-6cdb6e3b36be0c42",
-          "text": "By using the latest technologies, drones could also start providing higher-value services for railways, detecting faults in the rail or switches, before they can cause any safety problems.",
-          "source": {
-            "paperId": "paper-gaokao-2022-national-b",
-            "paperTitle": "2022 年普通高等学校招生全国统一考试英语（全国乙卷）",
-            "groupId": "group:paper-gaokao-2022-national-b:reading-c",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2022-national-b:reading-c:4",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 13,
-            "end": 19
-          }
-        },
-        {
-          "exampleId": "w:late#e-b505363ab6b608b2",
-          "text": "Earning first place on the latest “Asia’s 50 best restaurants” list, progressive Indian restaurant Gaggan is one of the most exciting venues(场所) to arrive in Bangkok in recent years.",
-          "source": {
-            "paperId": "paper-gaokao-2023-national-a",
-            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国甲卷）",
-            "groupId": "group:paper-gaokao-2023-national-a:reading-a",
-            "locator": {
-              "paragraph": 10,
-              "paragraphId": "block:paper-gaokao-2023-national-a:reading-a:10",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 27,
-            "end": 33
-          }
-        },
-        {
-          "exampleId": "w:late#e-c9902e1a926e0da6",
-          "text": "He needs the latest news.",
-          "source": {
-            "paperId": "paper-gaokao-2026-zhejiang-jan",
-            "paperTitle": "2026年1月普通高等学校招生全国统一考试英语试卷",
-            "groupId": "group:paper-gaokao-2026-zhejiang-jan:listening.long-form",
-            "locator": {
-              "question": 12,
-              "questionId": "question:listening:12",
-              "option": "C",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 13,
-            "end": 19
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -453,8 +380,8 @@
       "reason": "较少用或专业术语"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-28",
+  "version": 5,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:better-late-than-never",
     "w:late-in-the-day",

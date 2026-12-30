@@ -55,7 +55,7 @@
   ],
   "counts": {
     "gaokao": 5,
-    "mock": 55
+    "mock": 45
   },
   "unassignedCounts": {
     "gaokao": 4,
@@ -145,63 +145,9 @@
       },
       "folded": true,
       "examples": []
-    },
-    {
-      "senseId": "w:disturb#s3",
-      "pos": "adj.",
-      "form": "disturbing",
-      "glossZh": "令人不安的",
-      "pronunciationId": "w:disturb#p-main",
-      "note": "disturbing。",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 10
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:disturb#e-a8347515949e09b4",
-          "text": "They believe it could lead to non-invasive（无创的）tests, which would be particularly transformative for illnesses, where people often delay checks due to embarrassment until they experience disturbing symptoms.",
-          "source": {
-            "paperId": "paper-mock-fujian-putian-2026-03-second-quality-test",
-            "paperTitle": "莆田市2026届高中毕业班第二次质量调研测试试卷 英语试题卷",
-            "groupId": "group:paper-mock-fujian-putian-2026-03-second-quality-test:reading-c",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-fujian-putian-2026-03-second-quality-test:reading-c:4",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 187,
-            "end": 197
-          }
-        },
-        {
-          "exampleId": "w:disturb#e-a134b80ea26014e9",
-          "text": "We can also use breath to move our attention from disturbing thoughts back to ourselves.",
-          "source": {
-            "paperId": "paper-mock-henan-zhengzhou-2026-01-first",
-            "paperTitle": "郑州市2026年高中毕业年级第一次质量预测高三英语适应性试题",
-            "groupId": "group:paper-mock-henan-zhengzhou-2026-01-first:seven-choices",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-henan-zhengzhou-2026-01-first:seven-choices:2",
-              "sentence": 5
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 50,
-            "end": 60
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

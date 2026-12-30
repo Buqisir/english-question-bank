@@ -1,0 +1,109 @@
+{
+  "entryId": "w:gendered",
+  "headword": "gendered",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:gender",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "gender",
+        "kind": "base",
+        "entryId": "w:gender"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdʒendəd/",
+    "us": "/ˈdʒendərd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:gendered#p-main",
+      "ipa": {
+        "uk": "/ˈdʒendəd/",
+        "us": "/ˈdʒendərd/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:gendered#s1",
+      "pos": "adj.",
+      "glossZh": "性别化的",
+      "pronunciationId": "w:gendered#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:gendered#e-9131ce20c4812b8d",
+          "text": "“People are stereotyping（形成刻板印象）their gendered objects in very traditional ways,” says Ashley Martin, a Stanford associate professor of organizational behavior.",
+          "source": {
+            "paperId": "paper-gaokao-2025-zhejiang-jan",
+            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2025-zhejiang-jan:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-zhejiang-jan:reading-d:1",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 38,
+            "end": 46
+          }
+        },
+        {
+          "exampleId": "w:gendered#e-fb9527bde3c567ac",
+          "text": "Gendered toys credit certain types of skills and strengths to one gender or the other.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n085",
+            "paperTitle": "苏北七市（南通 泰州 扬州 淮安 徐州 宿迁 连云港）2026届高三第二次调研测试 英语试题卷",
+            "groupId": "group:paper-mock-import-20261026-n085:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-import-20261026-n085:reading-d:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 0,
+            "end": 8
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

@@ -62,7 +62,7 @@
   ],
   "counts": {
     "gaokao": 7,
-    "mock": 101
+    "mock": 89
   },
   "unassignedCounts": {
     "gaokao": 3,
@@ -343,79 +343,6 @@
       "examples": []
     },
     {
-      "senseId": "w:press#s9",
-      "pos": "adj.",
-      "form": "pressing",
-      "glossZh": "紧迫的",
-      "pronunciationId": "w:press#p-main",
-      "note": "通常用 pressing。",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 12
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:press#e-5ec2714b4fe47dc4",
-          "text": "One morning last month, I decided to try artificial intelligence on a pressing problem: my inbox.",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-10-sixth",
-            "paperTitle": "重庆市巴蜀中学校高2026届第六次质量检测",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-10-sixth:reading-d",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:reading-d:1",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 70,
-            "end": 78
-          }
-        },
-        {
-          "exampleId": "w:press#e-eea5ea421471d0a2",
-          "text": "This advancement responds directly to two pressing challenges.",
-          "source": {
-            "paperId": "paper-mock-fujian-putian-2026-05-adaptability-exam",
-            "paperTitle": "莆田市2026届高中毕业班适应性练习 英语试题",
-            "groupId": "group:paper-mock-fujian-putian-2026-05-adaptability-exam:reading-d",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-fujian-putian-2026-05-adaptability-exam:reading-d:2",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 42,
-            "end": 50
-          }
-        },
-        {
-          "exampleId": "w:press#e-4b85baff901c745e",
-          "text": "Hanley-Dafoe never shies away from the pressing issues that can arouse hopelessness, such as the climate crisis, and she demonstrates how hope has always fueled movements for change.",
-          "source": {
-            "paperId": "paper-mock-fujian-xiamen-2026-03-senior-three-mock-test",
-            "paperTitle": "厦门市2026届高中毕业班模拟测试",
-            "groupId": "group:paper-mock-fujian-xiamen-2026-03-senior-three-mock-test:reading-b",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-fujian-xiamen-2026-03-senior-three-mock-test:reading-b:3",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 39,
-            "end": 47
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:press#s10",
       "pos": "n.",
       "glossZh": "印刷机",
@@ -623,8 +550,8 @@
       "reason": "高尔夫专门用法"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28",
+  "version": 6,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

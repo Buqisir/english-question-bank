@@ -10,29 +10,29 @@
   {
    "bookId": "gaokao-core",
    "words": 1499,
-   "cards": 2538
+   "cards": 2537
   },
   {
    "bookId": "junior-screen",
    "words": 1501,
-   "cards": 3826
+   "cards": 3824
   }
  ],
  "cards": {
-  "total": 6362,
+  "total": 6358,
   "withoutStoredExample": [
    "w:hope#s4",
    "w:theatre#s6",
    "w:sight#s5"
   ],
-  "sharedByMoreThanOneWord": 15
+  "sharedByMoreThanOneWord": 16
  },
  "alignment": {
   "teachingSenses": 4293,
   "byMethod": {
-   "review": 1327,
-   "rule": 2323,
-   "single-sense": 643
+   "review": 1329,
+   "rule": 2312,
+   "single-sense": 652
   },
   "unaligned": [
    "take【抱】",
@@ -59,8 +59,8 @@
  },
  "distractors": {
   "byMethod": {
-   "form-near": 11495,
-   "same-pos-band": 1188,
+   "form-near": 11470,
+   "same-pos-band": 1205,
    "same-pos": 39,
    "any": 2
   },
@@ -68,9 +68,9 @@
  },
  "images": {
   "gaokaoCore": {
-   "cards": 2538,
-   "cardsWithImage": 2477,
-   "cardsWithDisplayableImage": 2474,
+   "cards": 2537,
+   "cardsWithImage": 2476,
+   "cardsWithDisplayableImage": 2473,
    "primaryCards": 1499,
    "primaryWithImage": 1490,
    "primaryWithDisplayableImage": 1490,
@@ -425,9 +425,9 @@
    }
   },
   "juniorScreen": {
-   "cards": 3826,
-   "cardsWithImage": 3236,
-   "cardsWithDisplayableImage": 3228,
+   "cards": 3824,
+   "cardsWithImage": 3234,
+   "cardsWithDisplayableImage": 3226,
    "primaryCards": 1501,
    "primaryWithImage": 1443,
    "primaryWithDisplayableImage": 1443,
@@ -505,13 +505,13 @@
     "include: 图=包含 / 常考=包括（用来列举）(28)",
     "exercise: 图=锻炼 / 常考=体育锻炼(39)",
     "here: 图=这里 / 常考=这就是；这儿有(28)",
-    "spend: 图=花(钱) / 常考=花（时间、精力）(52)",
     "interest: 图=兴趣 / 常考=感兴趣的(25)",
-    "lead: 图=带路 / 常考=造成；使某种变化发生(33)",
+    "spend: 图=花(钱) / 常考=花（时间、精力）(52)",
     "develop: 图=发展 / 常考=培养；养成(30)",
     "test: 图=测验 / 常考=测试(28)",
     "remember: 图=记住 / 常考=记住；牢记(39)",
     "program(me ): 图=程序 / 常考=计划；项目(32)",
+    "lead: 图=带路 / 常考=造成；使某种变化发生(33)",
     "both: 图=两者 / 常考=……和……都；既……又……(22)",
     "project: 图=项目 / 常考=项目(47)",
     "great: 图=伟大的 / 常考=程度大的(23)",
@@ -536,9 +536,9 @@
     "across: 图=穿越 / 常考=遍及；涉及(18)",
     "sound: 图=声音 / 常考=听起来(16)",
     "present: 图=礼物 / 常考=展示；说明或出示给别人看(19)",
-    "clean: 图=打扫 / 常考=干净的；洁净的(24)",
     "level: 图=水平 / 常考=程度；数量水平(28)",
     "short: 图=短的 / 常考=（篇幅）短的(24)",
+    "clean: 图=打扫 / 常考=干净的；洁净的(24)",
     "increase: 图=增长 / 常考=（使）增加；提高(30)",
     "English: 图=英语的 / 常考=英语(15)",
     "tour: 图=旅行 / 常考=游览(32)",
@@ -580,7 +580,6 @@
     "late: 图=晚 / 常考=最新的(7)",
     "sense: 图=感官 / 常考=感觉(13)",
     "accept: 图=接受 / 常考=承认或接受事实；处境(15)",
-    "complete: 图=完成 / 常考=完成；做完(11)",
     "common: 图=共同的 / 常考=常见的；普遍的(18)",
     "print: 图=印刷 / 常考=纸质印行的(10)",
     "influence: 图=影响 / 常考=影响；左右(11)",
@@ -594,6 +593,7 @@
     "post: 图=邮寄 / 常考=在网上发布(14)",
     "prepare: 图=准备 / 常考=准备；作准备(12)",
     "allow: 图=允许 / 常考=使可能；给……留出空间或机会(10)",
+    "complete: 图=完成 / 常考=完成；做完(11)",
     "industry: 图=工业 / 常考=行业；产业(20)",
     "deal: 图=交易 / 常考=处理；应对(11)",
     "today: 图=今天 / 常考=如今(12)",

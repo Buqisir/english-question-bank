@@ -197,60 +197,9 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:associate#s-new-9c1a4e974d27d3a2",
-      "pos": "adj.",
-      "form": "associated",
-      "glossZh": "相关的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:associate#e-4c4f8f6e9d4dc375",
-          "text": "The stereotypes commonly associated with men, such as competitiveness and dominance, are more valued than those associated with women.",
-          "source": {
-            "paperId": "paper-gaokao-2025-zhejiang-jan",
-            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
-            "groupId": "group:paper-gaokao-2025-zhejiang-jan:reading-d",
-            "locator": {
-              "paragraphId": "block:paper-gaokao-2025-zhejiang-jan:reading-d:3",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 25,
-            "end": 35
-          }
-        },
-        {
-          "exampleId": "w:associate#e-62bee8211b467983",
-          "text": "What’s more, tracking these physical root system characteristics helps scientists find genes (基因) associated with those characteristics, as well as whether multiple root characteristics are determined by the same genes or independently.",
-          "source": {
-            "paperId": "paper-gaokao-2026-zhejiang-jan",
-            "paperTitle": "2026年1月普通高等学校招生全国统一考试英语试卷",
-            "groupId": "group:paper-gaokao-2026-zhejiang-jan:reading-d",
-            "locator": {
-              "paragraphId": "block:paper-gaokao-2026-zhejiang-jan:reading-d:4",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 98,
-            "end": 108
-          }
-        }
-      ],
-      "pronunciationId": "w:associate#p-main"
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-28"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

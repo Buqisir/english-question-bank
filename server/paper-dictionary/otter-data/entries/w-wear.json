@@ -303,56 +303,6 @@
       ]
     },
     {
-      "senseId": "w:wear#s-new-46db3a661c33c187",
-      "pos": "adj.",
-      "form": "worn",
-      "glossZh": "磨旧的；破旧的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:wear#e-fe067a9e1372eda6",
-          "text": "Lily had always loved her grandpa’s old camera – a black model in a worn leather case, scented with pine and time.",
-          "source": {
-            "paperId": "paper-mock-anhui-jiangnan-ten-schools-2026-march-senior-three-comprehensive-quality-test",
-            "paperTitle": "「江南十校」2026届高三综合素质检测英语试题卷",
-            "groupId": "group:paper-mock-anhui-jiangnan-ten-schools-2026-march-senior-three-comprehensive-quality-test:writing-continuation",
-            "locator": {
-              "paragraphId": "block:paper-mock-anhui-jiangnan-ten-schools-2026-march-senior-three-comprehensive-quality-test:writing-continuation:2",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 68,
-            "end": 72
-          }
-        },
-        {
-          "exampleId": "w:wear#e-47f5189abb9082a2",
-          "text": "Though old and a bit worn, it meant a lot to him.",
-          "source": {
-            "paperId": "paper-mock-fujian-2026-04-provincial-quality-test-a3",
-            "paperTitle": "福建省2026届高中毕业班适应性考试英语（A3 组合版）",
-            "groupId": "group:paper-mock-fujian-2026-04-provincial-quality-test-a3:writing-continuation",
-            "locator": {
-              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:writing-continuation:3",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 21,
-            "end": 25
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:wear#s-new-db07d31ffb854cff",
       "pos": "v.",
       "glossZh": "面带（某种表情）",
@@ -373,7 +323,7 @@
       "reason": "旧拼法、航海用法或专名"
     }
   ],
-  "version": 8,
+  "version": 9,
   "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:wear-down",

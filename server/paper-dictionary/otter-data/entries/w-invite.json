@@ -73,7 +73,7 @@
   ],
   "counts": {
     "gaokao": 21,
-    "mock": 134
+    "mock": 132
   },
   "unassignedCounts": {
     "gaokao": 4,
@@ -229,43 +229,9 @@
       },
       "folded": false,
       "examples": []
-    },
-    {
-      "senseId": "w:invite#s5",
-      "pos": "adj.",
-      "form": "inviting",
-      "glossZh": "吸引人的；诱人的（inviting）",
-      "pronunciationId": "w:invite#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:invite#e-207e6df6ca5ef6ae",
-          "text": "He couldn’t imagine the street without its warm, inviting light.",
-          "source": {
-            "paperId": "paper-mock-t8-2025-12-senior-three-joint-assessment",
-            "paperTitle": "2026届T8高三部分重点中学12月联合测评 高三年级英语试题卷",
-            "groupId": "group:paper-mock-t8-2025-12-senior-three-joint-assessment:writing-continuation",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-t8-2025-12-senior-three-joint-assessment:writing-continuation:3",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 49,
-            "end": 57
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

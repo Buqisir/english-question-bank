@@ -83,8 +83,8 @@
     }
   ],
   "counts": {
-    "gaokao": 14,
-    "mock": 160
+    "gaokao": 13,
+    "mock": 134
   },
   "unassignedCounts": {
     "gaokao": 3,
@@ -235,62 +235,9 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:organise#s3",
-      "pos": "adj.",
-      "form": "organised",
-      "glossZh": "有组织的",
-      "pronunciationId": "w:organise#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 26
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:organise#e-1e665d01e9e19351",
-          "text": "A special low entrance charge of £2 per person is available to all in full-time education, up to and including those at first degree level, in organised groups with teachers.",
-          "source": {
-            "paperId": "paper-gaokao-2022-national-b",
-            "paperTitle": "2022 年普通高等学校招生全国统一考试英语（全国乙卷）",
-            "groupId": "group:paper-gaokao-2022-national-b:reading-a",
-            "locator": {
-              "paragraph": 17,
-              "paragraphId": "block:paper-gaokao-2022-national-b:reading-a:14",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 143,
-            "end": 152
-          }
-        },
-        {
-          "exampleId": "w:organise#e-832701cb40c5c223",
-          "text": "Matt Moore was a captain because he was faster and stronger than the rest of us and actually had experience playing organized football.",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-10-sixth",
-            "paperTitle": "重庆市巴蜀中学校高2026届第六次质量检测",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-10-sixth:writing-continuation",
-            "locator": {
-              "paragraph": 6,
-              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:writing-continuation:12",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 116,
-            "end": 125
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

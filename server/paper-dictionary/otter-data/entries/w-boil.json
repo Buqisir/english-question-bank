@@ -59,7 +59,7 @@
   ],
   "counts": {
     "gaokao": 13,
-    "mock": 35
+    "mock": 34
   },
   "unassignedCounts": {
     "gaokao": 3,
@@ -210,41 +210,6 @@
       ]
     },
     {
-      "senseId": "w:boil#s5",
-      "pos": "adj.",
-      "form": "boiling",
-      "glossZh": "酷热的；热得难受的",
-      "pronunciationId": "w:boil#p-main",
-      "note": "boiling。",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:boil#e-750e76d12cef2e1e",
-          "text": "One boiling summer Sunday, Mason sat with his friends at the ice-cream shop.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-tianyu-2025-first-semester-joint-exam",
-            "paperTitle": "2025-2026学年第一学期天域全国名校协作体联考",
-            "groupId": "group:paper-mock-zhejiang-tianyu-2025-first-semester-joint-exam:writing-continuation",
-            "locator": {
-              "paragraph": 6,
-              "paragraphId": "block:paper-mock-zhejiang-tianyu-2025-first-semester-joint-exam:writing-continuation:6",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 4,
-            "end": 11
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:boil#s6",
       "pos": "n.",
       "glossZh": "沸腾状态",
@@ -278,8 +243,8 @@
       "reason": "罕见或地域用法。"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-21",
+  "version": 5,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

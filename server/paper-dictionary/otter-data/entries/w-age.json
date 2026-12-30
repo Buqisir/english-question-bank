@@ -80,8 +80,8 @@
     }
   ],
   "counts": {
-    "gaokao": 107,
-    "mock": 439
+    "gaokao": 106,
+    "mock": 411
   },
   "unassignedCounts": {
     "gaokao": 2,
@@ -357,41 +357,6 @@
       ]
     },
     {
-      "senseId": "w:age#s5",
-      "pos": "adj.",
-      "form": "aged",
-      "glossZh": "年老的；老年人（the aged）",
-      "pronunciationId": "w:age#p-aged",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:age#e-3086e04b82381bbc",
-          "text": "To provide part-time jobs for the aged.",
-          "source": {
-            "paperId": "paper-gaokao-2022-i",
-            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
-            "groupId": "group:paper-gaokao-2022-i:reading-c",
-            "locator": {
-              "question": 28,
-              "questionId": "question:paper-gaokao-2022-i:28",
-              "option": "B",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 34,
-            "end": 38
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:age#s6",
       "pos": "v.",
       "glossZh": "使陈化；使成熟（酒、奶酪等）",
@@ -403,135 +368,11 @@
       },
       "folded": true,
       "examples": []
-    },
-    {
-      "senseId": "w:age#s7",
-      "pos": "adj.",
-      "form": "aged",
-      "glossZh": "年龄为……的（aged）",
-      "pronunciationId": "w:age#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 27
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:age#e-e9d2b656112e6263",
-          "text": "The program is open to anyone aged 18 or above.",
-          "source": {
-            "paperId": "paper-mock-2026-01-shandong-jinan-gaosan-first",
-            "paperTitle": "济南市2026届高三第一次模拟考试",
-            "groupId": "group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-a",
-            "locator": {
-              "paragraph": 27,
-              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-a:12",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 30,
-            "end": 34
-          }
-        },
-        {
-          "exampleId": "w:age#e-6f4045503a1fb86f",
-          "text": "Adult learners aged 18 and above.",
-          "source": {
-            "paperId": "paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam",
-            "paperTitle": "天一大联考·皖豫名校联盟2025-2026学年高三10月联考英语学科试题卷",
-            "groupId": "group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-a",
-            "locator": {
-              "question": 23,
-              "questionId": "question:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:23",
-              "option": "D",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 15,
-            "end": 19
-          }
-        },
-        {
-          "exampleId": "w:age#e-19f3cf6740be5fd6",
-          "text": "The school's year 5 children – aged nine and 10 – were struggling to sit still in a tight space so she removed all the furniture.",
-          "source": {
-            "paperId": "paper-mock-fujian-fuzhou-2025-08-senior-three-first-quality-test",
-            "paperTitle": "2025-2026学年福州市高三年级第一次质量检测 高三英语试题",
-            "groupId": "group:paper-mock-fujian-fuzhou-2025-08-senior-three-first-quality-test:reading-b",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-fujian-fuzhou-2025-08-senior-three-first-quality-test:reading-b:4",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 31,
-            "end": 35
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:age#s-new-6cea09078169ad65",
-      "pos": "adj.",
-      "form": "aging",
-      "glossZh": "变老的；老龄化的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:age#e-ccffbee34c049b9b",
-          "text": "The findings are also important in the context of aging populations.",
-          "source": {
-            "paperId": "paper-mock-shandong-dongying-2026-04-adaptability",
-            "paperTitle": "东营市2026年高三年级4月份适应性测试英语试题",
-            "groupId": "group:paper-mock-shandong-dongying-2026-04-adaptability:reading-c",
-            "locator": {
-              "paragraphId": "block:paper-mock-shandong-dongying-2026-04-adaptability:reading-c:5",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 50,
-            "end": 55
-          }
-        },
-        {
-          "exampleId": "w:age#e-8a31eafc10662da9",
-          "text": "There is currently a shortage of people able to care for our aging population.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-six-school-alliance-2026-05-may-joint-exam",
-            "paperTitle": "2026年浙江省六校联盟高三5月联考英语试题卷",
-            "groupId": "group:paper-mock-zhejiang-six-school-alliance-2026-05-may-joint-exam:listening.long-form",
-            "locator": {
-              "paragraphId": "listening-text-9",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 61,
-            "end": 66
-          }
-        }
-      ],
-      "pronunciationId": "w:age#p-main"
     }
   ],
   "droppedSenses": [],
-  "version": 5,
-  "updatedAt": "2026-12-28",
+  "version": 6,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:age-in-place",
     "w:day-and-age",

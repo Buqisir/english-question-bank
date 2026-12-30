@@ -222,20 +222,6 @@
       "examples": []
     },
     {
-      "senseId": "w:sort#s-new-6c457ab50578725d",
-      "pos": "adj.",
-      "form": "sorted",
-      "glossZh": "安排妥当的；解决了的",
-      "pronunciationId": "w:sort#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
-    },
-    {
       "senseId": "w:sort#s-new-86b1298723668265",
       "pos": "v.",
       "glossZh": "安排好；解决好（和 out 连用）",
@@ -256,8 +242,8 @@
       "reason": "历史义、专门义或地区用法"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-26",
+  "version": 6,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

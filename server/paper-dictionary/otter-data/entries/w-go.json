@@ -970,56 +970,6 @@
       ]
     },
     {
-      "senseId": "w:go#s-new-653cc1cc4c0ce4eb",
-      "pos": "adj.",
-      "form": "gone",
-      "glossZh": "不在了的；消失了的；用完了的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:go#e-523c64d44c5269cf",
-          "text": "Even soccer fans tend to have a seat each; gone are the days of thousands standing to watch the match.",
-          "source": {
-            "paperId": "paper-gaokao-2021-national-b",
-            "paperTitle": "2021年普通高等学校招生全国统一考试（全国乙卷）",
-            "groupId": "group:paper-gaokao-2021-national-b:reading-a",
-            "locator": {
-              "paragraphId": "block:paper-gaokao-2021-national-b:reading-a:3",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 43,
-            "end": 47
-          }
-        },
-        {
-          "exampleId": "w:go#e-0268dfd205d8394f",
-          "text": "My credit card is gone as well.",
-          "source": {
-            "paperId": "paper-gaokao-2020-zhejiang-jan",
-            "paperTitle": "2020 年 1 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2020-zhejiang-jan:listening.long-form",
-            "locator": {
-              "paragraphId": "listening-text-8",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 18,
-            "end": 22
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:go#s-new-112c6951d266f86e",
       "pos": "v.",
       "glossZh": "以（某速度）行驶",
@@ -1053,8 +1003,8 @@
       "reason": "化学缩写 GO"
     }
   ],
-  "version": 7,
-  "updatedAt": "2026-12-28",
+  "version": 8,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

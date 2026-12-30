@@ -1,0 +1,130 @@
+{
+  "entryId": "w:packaging",
+  "headword": "packaging",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:package",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "package",
+        "kind": "base",
+        "entryId": "w:package"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpækɪdʒɪŋ/",
+    "us": "/ˈpækɪdʒɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:packaging#p-main",
+      "ipa": {
+        "uk": "/ˈpækɪdʒɪŋ/",
+        "us": "/ˈpækɪdʒɪŋ/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 34
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:packaging#s1",
+      "pos": "n.",
+      "glossZh": "包装材料",
+      "pronunciationId": "w:packaging#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 34
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:packaging#e-9e8c7656c57cb634",
+          "text": "The researchers note that further studies are needed to understand whether the liquid affects the taste and texture of the beef, and how it might be combined with modern packaging for even better results.",
+          "source": {
+            "paperId": "paper-hz-2026-apr-gaosan-quality",
+            "paperTitle": "2025学年第二学期杭州市高三年级教学质量检测",
+            "groupId": "group:paper-hz-2026-apr-gaosan-quality:reading-c",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-hz-2026-apr-gaosan-quality:reading-c:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 170,
+            "end": 179
+          }
+        },
+        {
+          "exampleId": "w:packaging#e-f6fa8f9779667fc5",
+          "text": "Getting rid of stuff you don’t need means you need fewer boxes and fewer packaging materials.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-10-sixth",
+            "paperTitle": "重庆市巴蜀中学校高2026届第六次质量检测",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-sixth:seven-choices:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 73,
+            "end": 82
+          }
+        },
+        {
+          "exampleId": "w:packaging#e-e8fe1de175feee4f",
+          "text": "• Return conditions: items must be in the same condition as received, with labels, in original packaging, and with a receipt of purchase.",
+          "source": {
+            "paperId": "paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test",
+            "paperTitle": "2025-2026学年福州市高三年级五月质量检测英语试题",
+            "groupId": "group:paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test:reading-a",
+            "locator": {
+              "paragraph": 19,
+              "paragraphId": "block:paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test:reading-a:14",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 95,
+            "end": 104
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

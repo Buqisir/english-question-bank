@@ -59,7 +59,7 @@
   ],
   "counts": {
     "gaokao": 1,
-    "mock": 35
+    "mock": 25
   },
   "unassignedCounts": {
     "gaokao": 0,
@@ -222,74 +222,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:tower#s4",
-      "pos": "adj.",
-      "form": "towering",
-      "glossZh": "高耸的",
-      "pronunciationId": "w:tower#p-main",
-      "note": "用形式 towering。",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 10
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:tower#e-4da0954d612faa36",
-          "text": "Shanghai, known for its towering skyscrapers and busy streets, might seem an unlikely place for beekeeping.",
-          "source": {
-            "paperId": "paper-mock-fj-2026-m1-v2",
-            "paperTitle": "全国名校联盟2026届高三联合开学摸底考试",
-            "groupId": "group:paper-mock-fj-2026-m1-v2:seven-choices",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-fj-2026-m1-v2:seven-choices:1",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 24,
-            "end": 32
-          }
-        },
-        {
-          "exampleId": "w:tower#e-a4604b0954140296",
-          "text": "His gaze, often directed out the window at a towering pine tree, seemed distant.",
-          "source": {
-            "paperId": "paper-mock-shandong-zibo-2026-01-senior-three-first-semester-baseline-quality-test",
-            "paperTitle": "淄博市2025-2026学年度第一学期高三摸底质量检测 英语试卷",
-            "groupId": "group:paper-mock-shandong-zibo-2026-01-senior-three-first-semester-baseline-quality-test:reading-b",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-shandong-zibo-2026-01-senior-three-first-semester-baseline-quality-test:reading-b:1",
-              "sentence": 4
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 45,
-            "end": 53
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:tower#s-new-f76946bcd0cf1b4b",
-      "pos": "adj.",
-      "form": "towering",
-      "glossZh": "（人物、成就）杰出的",
-      "pronunciationId": "w:tower#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
     }
   ],
   "droppedSenses": [
@@ -298,6 +230,6 @@
       "reason": "专称或专名"
     }
   ],
-  "version": 4,
+  "version": 5,
   "updatedAt": "2026-12-29"
 }

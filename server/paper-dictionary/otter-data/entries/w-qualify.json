@@ -54,8 +54,8 @@
     }
   ],
   "counts": {
-    "gaokao": 3,
-    "mock": 42
+    "gaokao": 1,
+    "mock": 16
   },
   "unassignedCounts": {
     "gaokao": 0,
@@ -130,81 +130,6 @@
           "target": {
             "start": 49,
             "end": 58
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:qualify#s2",
-      "pos": "adj.",
-      "form": "qualified",
-      "glossZh": "具备资格的",
-      "pronunciationId": "w:qualify#p-main",
-      "note": "用 qualified。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 2,
-        "mock": 26
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:qualify#e-961dd7c446fb4c2c",
-          "text": "Come and work out with our qualified personal trainer, Jodie McGregor, on the grounds of the Middleton Lodge estate.",
-          "source": {
-            "paperId": "paper-gaokao-2021-ii",
-            "paperTitle": "2021年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
-            "groupId": "group:paper-gaokao-2021-ii:reading-a",
-            "locator": {
-              "paragraph": 7,
-              "paragraphId": "block:paper-gaokao-2021-ii:reading-a:7",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 27,
-            "end": 36
-          }
-        },
-        {
-          "exampleId": "w:qualify#e-a27dce80b66156e4",
-          "text": "Hire qualified workers.",
-          "source": {
-            "paperId": "paper-gaokao-2023-four-provinces-feb",
-            "paperTitle": "2023年2月四省联考英语",
-            "groupId": "group:paper-gaokao-2023-four-provinces-feb:reading-c",
-            "locator": {
-              "question": 28,
-              "questionId": "question:paper-gaokao-2023-four-provinces-feb:28",
-              "option": "B",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 5,
-            "end": 14
-          }
-        },
-        {
-          "exampleId": "w:qualify#e-7853effae8a0f987",
-          "text": "They were homeschooled by qualified educators.",
-          "source": {
-            "paperId": "paper-mock-hubei-mingxiao-2025-09",
-            "paperTitle": "湖北省部分名校2025-2026学年度上学期高三9月月考",
-            "groupId": "group:paper-mock-hubei-mingxiao-2025-09:reading-b",
-            "locator": {
-              "question": 24,
-              "questionId": "question:paper-mock-hubei-mingxiao-2025-09:24",
-              "option": "A",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 26,
-            "end": 35
           }
         }
       ]
@@ -327,6 +252,6 @@
       "reason": "杂耍专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-26"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

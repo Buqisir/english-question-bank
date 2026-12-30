@@ -279,56 +279,6 @@
       },
       "folded": true,
       "examples": []
-    },
-    {
-      "senseId": "w:suit#s-new-111b098d24020809",
-      "pos": "adj.",
-      "form": "suited",
-      "glossZh": "适合的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:suit#e-24957fad35e0b7a0",
-          "text": "Many of these species (物种) are not ideally suited to growing outside in the UK, especially in the winter.",
-          "source": {
-            "paperId": "paper-gaokao-2023-national-b",
-            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国乙卷）",
-            "groupId": "group:paper-gaokao-2023-national-b:seven-choices",
-            "locator": {
-              "paragraphId": "block:paper-gaokao-2023-national-b:seven-choices:3",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 43,
-            "end": 49
-          }
-        },
-        {
-          "exampleId": "w:suit#e-ce458976f3bb6620",
-          "text": "According to this theory, people approach digital texts with a mindset suited to social media, which are often not so serious, and devote less mental effort than when they are reading print.",
-          "source": {
-            "paperId": "paper-gaokao-2024-i",
-            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2024-i:reading-c",
-            "locator": {
-              "paragraphId": "block:paper-gaokao-2024-i:reading-c:4",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 71,
-            "end": 77
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -337,8 +287,8 @@
       "reason": "航海专义、历史用法或专名"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28",
+  "version": 6,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

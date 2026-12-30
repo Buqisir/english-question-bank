@@ -65,8 +65,8 @@
     }
   ],
   "counts": {
-    "gaokao": 9,
-    "mock": 119
+    "gaokao": 8,
+    "mock": 103
   },
   "unassignedCounts": {
     "gaokao": 1,
@@ -140,60 +140,6 @@
           "target": {
             "start": 26,
             "end": 31
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:freeze#s2",
-      "pos": "adj.",
-      "form": "freezing",
-      "glossZh": "极冷的",
-      "pronunciationId": "w:freeze#p-main",
-      "note": "freezing。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 16
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:freeze#e-0db99f03b2354c9a",
-          "text": "It was an extremely cold winter’s evening and freezing fog hung in the air.",
-          "source": {
-            "paperId": "paper-gaokao-2021-national-a",
-            "paperTitle": "2021年普通高等学校招生全国统一考试（全国甲卷）",
-            "groupId": "group:paper-gaokao-2021-national-a:reading-a",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2021-national-a:reading-a:figure-8f50d0ac5d38cb0b:cell-1-2",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 46,
-            "end": 54
-          }
-        },
-        {
-          "exampleId": "w:freeze#e-5acb72acf6b99f88",
-          "text": "You’ve seen this on a winter road – salt on ice causes it to melt, even in freezing temperatures.",
-          "source": {
-            "paperId": "paper-mock-fujian-2026-04-provincial-quality-test-a1",
-            "paperTitle": "福建省2026届高中毕业班适应性考试英语（A1 组合版）",
-            "groupId": "group:paper-mock-fujian-2026-04-provincial-quality-test-a1:reading-d",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a1:reading-d:2",
-              "sentence": 4
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 75,
-            "end": 83
           }
         }
       ]
@@ -478,56 +424,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:freeze#s-new-fedd09d42b5a12a0",
-      "pos": "adj.",
-      "form": "frozen",
-      "glossZh": "冷冻的；冰冻的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:freeze#e-f15be567995d1bfb",
-          "text": "We began preparing the food, from mixing salad dressing to separating frozen meat.",
-          "source": {
-            "paperId": "paper-gaokao-2022-zhejiang-jun",
-            "paperTitle": "2022 年 6 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2022-zhejiang-jun:writing-continuation",
-            "locator": {
-              "paragraphId": "block:paper-gaokao-2022-zhejiang-jun:writing-continuation:3",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 70,
-            "end": 76
-          }
-        },
-        {
-          "exampleId": "w:freeze#e-6b9c91d5b2849d40",
-          "text": "After they die, they will, in a manner of speaking, live on – one last hope, suspended in a frozen cloud.",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-10-second",
-            "paperTitle": "重庆市巴蜀中学校高2026届第二次质量检测",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-10-second:reading-d",
-            "locator": {
-              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-second:reading-d:19",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 92,
-            "end": 98
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -536,6 +432,6 @@
       "reason": "体育术语"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-28"
+  "version": 5,
+  "updatedAt": "2026-12-29"
 }

@@ -178,56 +178,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:anticipate#s-new-54217514a078400b",
-      "pos": "adj.",
-      "form": "anticipated",
-      "glossZh": "预期的；期待已久的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:anticipate#e-8c39c128fc1ea5ec",
-          "text": "“However, with the anticipated effects unfolding over a few decades, it should be possible to find ways to protect biodiversity while safeguarding human interests and wellbeing.",
-          "source": {
-            "paperId": "paper-mock-hubei-tengyun-2025-08",
-            "paperTitle": "湖北省「腾·云」联盟2025-2026年度上学期八月联考高三英语试题",
-            "groupId": "group:paper-mock-hubei-tengyun-2025-08:reading-c",
-            "locator": {
-              "paragraphId": "block:paper-mock-hubei-tengyun-2025-08:reading-c:4",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 19,
-            "end": 30
-          }
-        },
-        {
-          "exampleId": "w:anticipate#e-fe8f7e18fd06967b",
-          "text": "Perhaps the most anticipated event is the Beale Street Birthday Bash on 14 September, a night of music on the legendary street.",
-          "source": {
-            "paperId": "paper-mock-t8-2025-12-senior-three-joint-assessment",
-            "paperTitle": "2026届T8高三部分重点中学12月联合测评 高三年级英语试题卷",
-            "groupId": "group:paper-mock-t8-2025-12-senior-three-joint-assessment:reading-a",
-            "locator": {
-              "paragraphId": "block:paper-mock-t8-2025-12-senior-three-joint-assessment:reading-a:9",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 17,
-            "end": 28
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -236,6 +186,6 @@
       "reason": "旧式金融义"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-28"
+  "version": 5,
+  "updatedAt": "2026-12-29"
 }

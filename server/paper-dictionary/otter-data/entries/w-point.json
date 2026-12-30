@@ -58,8 +58,8 @@
     }
   ],
   "counts": {
-    "gaokao": 54,
-    "mock": 385
+    "gaokao": 53,
+    "mock": 384
   },
   "unassignedCounts": {
     "gaokao": 18,
@@ -646,61 +646,6 @@
       ]
     },
     {
-      "senseId": "w:point#s11",
-      "pos": "adj.",
-      "form": "pointed",
-      "glossZh": "尖的",
-      "pronunciationId": "w:point#p-main",
-      "note": "pointed。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:point#e-76dedeae8744c923",
-          "text": "It has a pointed roof.",
-          "source": {
-            "paperId": "paper-gaokao-2026-ii",
-            "paperTitle": "2026年普通高等学校招生全国统一考试（全国II卷）英语学科试题卷",
-            "groupId": "group:paper-gaokao-2026-ii:reading-b",
-            "locator": {
-              "question": 26,
-              "questionId": "question:paper-gaokao-2026-ii:26",
-              "option": "C",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 9,
-            "end": 16
-          }
-        },
-        {
-          "exampleId": "w:point#e-e493a8785488bdad",
-          "text": "You might go for a classic straight marker with a pointed end to stick directly into the soil, or perhaps you’re feeling a bit more adventurous and want to create a round or heart shape with a hole to hang from a metal post.",
-          "source": {
-            "paperId": "paper-mock-anhui-hefei-2026-02-first",
-            "paperTitle": "2026年合肥市高三第一次教学质量检测英语",
-            "groupId": "group:paper-mock-anhui-hefei-2026-02-first:seven-choices",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-anhui-hefei-2026-02-first:seven-choices:3",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 57,
-            "end": 64
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:point#s15",
       "pos": "n.",
       "glossZh": "数据点；单条观测值",
@@ -804,8 +749,8 @@
       "reason": "固定地名"
     }
   ],
-  "version": 6,
-  "updatedAt": "2026-12-28",
+  "version": 7,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

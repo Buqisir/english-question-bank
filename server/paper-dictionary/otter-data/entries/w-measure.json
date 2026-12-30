@@ -56,7 +56,7 @@
   ],
   "counts": {
     "gaokao": 21,
-    "mock": 169
+    "mock": 168
   },
   "unassignedCounts": {
     "gaokao": 2,
@@ -423,40 +423,6 @@
       },
       "folded": true,
       "examples": []
-    },
-    {
-      "senseId": "w:measure#s8",
-      "pos": "adj.",
-      "form": "measured",
-      "glossZh": "审慎的；有分寸的",
-      "pronunciationId": "w:measure#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:measure#e-8478e7445b0f2851",
-          "text": "“If we want to equip students for an uncertain future and prepare them for meaningful careers, while also ensuring the survival of thoughtful, measured journalism in the age of AI, then the skills developed through these extracurriculars and courses really matter,” says Ed Glassman, executive director of the CEL.",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-03-seventh",
-            "paperTitle": "巴蜀中学2026届高考适应性月考卷（七）",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:4",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 143,
-            "end": 151
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -469,6 +435,6 @@
       "reason": "独立形容词用法，本批仅一条模拟例证"
     }
   ],
-  "version": 4,
+  "version": 5,
   "updatedAt": "2026-12-29"
 }

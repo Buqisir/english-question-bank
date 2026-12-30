@@ -367,56 +367,6 @@
       ]
     },
     {
-      "senseId": "w:control#s-new-216ced852f48e826",
-      "pos": "adj.",
-      "form": "controlled",
-      "glossZh": "受控的；有节制的；（实验）有对照的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:control#e-be578a42b41e38ea",
-          "text": "Using a set of controlled audio clips (录音片段), Hilton surveyed 5,000 American English speakers to better understand what affects people’s perceptions of interruptions.",
-          "source": {
-            "paperId": "paper-gaokao-2023-four-provinces-feb",
-            "paperTitle": "2023年2月四省联考英语",
-            "groupId": "group:paper-gaokao-2023-four-provinces-feb:reading-d",
-            "locator": {
-              "paragraphId": "block:paper-gaokao-2023-four-provinces-feb:reading-d:2",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 15,
-            "end": 25
-          }
-        },
-        {
-          "exampleId": "w:control#e-8973c064dcc5e43b",
-          "text": "Proper controlled small stress can help us prepare for greater pressure.",
-          "source": {
-            "paperId": "paper-mock-chongqing-kangde-2026-05-may-survey-r3",
-            "paperTitle": "重庆市康德2026年普通高等学校招生全国统一考试5月调研英语试题",
-            "groupId": "group:paper-mock-chongqing-kangde-2026-05-may-survey-r3:seven-choices",
-            "locator": {
-              "paragraphId": "block:paper-mock-chongqing-kangde-2026-05-may-survey-r3:seven-choices:8",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 7,
-            "end": 17
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:control#s-new-1ee96399d1d4915d",
       "pos": "n.",
       "glossZh": "检查处；检查站",
@@ -437,8 +387,8 @@
       "reason": "超出通用学习范围的专业用法"
     }
   ],
-  "version": 6,
-  "updatedAt": "2026-12-30",
+  "version": 7,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:lose-control",
     "w:take-control"

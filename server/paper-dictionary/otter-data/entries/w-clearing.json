@@ -1,0 +1,79 @@
+{
+  "entryId": "w:clearing",
+  "headword": "clearing",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:clear",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "clear",
+        "kind": "base",
+        "entryId": "w:clear"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈklɪərɪŋ/",
+    "us": "/ˈklɪrɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:clearing#p-main",
+      "ipa": {
+        "uk": "/ˈklɪərɪŋ/",
+        "us": "/ˈklɪrɪŋ/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "clearings",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:clearing#s1",
+      "pos": "n.",
+      "glossZh": "林中空地",
+      "pronunciationId": "w:clearing#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

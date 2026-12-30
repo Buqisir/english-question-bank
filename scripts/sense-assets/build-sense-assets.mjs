@@ -500,7 +500,9 @@ for (const item of derivedTable.rows) {
   const fromId = resolveSense(item.from).senseId ?? item.from
   const source = rows.get(fromId)
   if (!source?.image?.display || source.image.conceptFrom || source.image.derivedFrom || source.image.sharedFrom) { problems.push({ kind: 'derived-source-without-own-image', senseId: item.senseId, from: item.from }); continue }
-  if (senseById.get(item.senseId).entry.derivedFrom !== fromId.split('#')[0]) { problems.push({ kind: 'derived-root-mismatch', senseId: item.senseId, from: item.from }); continue }
+  // 词根的这个意思分成单独的词条（determined）后，determination 和它同一个词根，照样能借。
+  const root = senseById.get(item.senseId).entry.derivedFrom
+  if (root !== fromId.split('#')[0] && root !== senseById.get(fromId)?.entry.derivedFrom) { problems.push({ kind: 'derived-root-mismatch', senseId: item.senseId, from: item.from }); continue }
   if (!item.reason) problems.push({ kind: 'derived-borrow-without-reason', senseId: item.senseId })
   const row = rowFor(item.senseId)
   if (row.image) row.otherImages.push({ ...row.image, caption: row.caption })

@@ -134,7 +134,8 @@ export function buildFormBases(rootDir) {
       if (senses.length === 1 && !hasOwn(senses[0])) senses = []
     }
     out[form] = { ownId, entryId: base.id, label: formLabel(tags), judged: { own: total(ownId), base: base.n },
-      ...sole.has(form) ? { sole: true } : {}, ...newOwn && !baseFirst.includes(form) ? { newOwn: true } : {}, senses,
+      ...sole.has(form) ? { sole: true } : {}, // 从原形分出来的词头（heated）旧判跟着搬过来，已经数得到，按次数排；一次都没数到的才算新立。
+      ...newOwn && !total(ownId) && !baseFirst.includes(form) ? { newOwn: true } : {}, senses,
       // 次数只数写成这个词形的原形，不是整个原形（being 页不写 be 的次数）。
       ...(counts[base.id] && { counts: counts[base.id] }),
       examples: Object.fromEntries(Object.entries(chosen).map(([senseId, { paper, title, group, paragraph, sentence, start, end, text }]) =>

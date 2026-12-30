@@ -83,7 +83,7 @@
   ],
   "counts": {
     "gaokao": 5,
-    "mock": 111
+    "mock": 110
   },
   "unassignedCounts": {
     "gaokao": 1,
@@ -318,40 +318,6 @@
       ]
     },
     {
-      "senseId": "w:tear#s7",
-      "pos": "adj.",
-      "form": "torn",
-      "glossZh": "左右为难的",
-      "pronunciationId": "w:tear#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:tear#e-e0e030d44433d9bf",
-          "text": "Stacey was torn.",
-          "source": {
-            "paperId": "paper-mock-jiangsu-zhenjiang-2025-12-senior-three-first-semester-midterm-quality-monitoring",
-            "paperTitle": "2025~2026学年第一学期镇江市高三期中质量监测英语试题",
-            "groupId": "group:paper-mock-jiangsu-zhenjiang-2025-12-senior-three-first-semester-midterm-quality-monitoring:writing-continuation",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-jiangsu-zhenjiang-2025-12-senior-three-first-semester-midterm-quality-monitoring:writing-continuation:4",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 11,
-            "end": 15
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:tear#s8",
       "pos": "v.",
       "glossZh": "费力移开（tear ... away）",
@@ -391,7 +357,7 @@
       "reason": "制造业或旧用法"
     }
   ],
-  "version": 4,
+  "version": 5,
   "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,

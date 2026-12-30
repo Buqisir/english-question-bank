@@ -1,0 +1,111 @@
+{
+  "entryId": "w:disturbing",
+  "headword": "disturbing",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:disturb",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "disturb",
+        "kind": "base",
+        "entryId": "w:disturb"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪˈstɜːbɪŋ/",
+    "us": "/dɪˈstɜːrbɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:disturbing#p-main",
+      "ipa": {
+        "uk": "/dɪˈstɜːbɪŋ/",
+        "us": "/dɪˈstɜːrbɪŋ/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 10
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:disturbing#s1",
+      "pos": "adj.",
+      "glossZh": "令人不安的",
+      "pronunciationId": "w:disturbing#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 10
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:disturbing#e-a8347515949e09b4",
+          "text": "They believe it could lead to non-invasive（无创的）tests, which would be particularly transformative for illnesses, where people often delay checks due to embarrassment until they experience disturbing symptoms.",
+          "source": {
+            "paperId": "paper-mock-fujian-putian-2026-03-second-quality-test",
+            "paperTitle": "莆田市2026届高中毕业班第二次质量调研测试试卷 英语试题卷",
+            "groupId": "group:paper-mock-fujian-putian-2026-03-second-quality-test:reading-c",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-mock-fujian-putian-2026-03-second-quality-test:reading-c:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 187,
+            "end": 197
+          }
+        },
+        {
+          "exampleId": "w:disturbing#e-a134b80ea26014e9",
+          "text": "We can also use breath to move our attention from disturbing thoughts back to ourselves.",
+          "source": {
+            "paperId": "paper-mock-henan-zhengzhou-2026-01-first",
+            "paperTitle": "郑州市2026年高中毕业年级第一次质量预测高三英语适应性试题",
+            "groupId": "group:paper-mock-henan-zhengzhou-2026-01-first:seven-choices",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-mock-henan-zhengzhou-2026-01-first:seven-choices:2",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 50,
+            "end": 60
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

@@ -60,8 +60,8 @@
     }
   ],
   "counts": {
-    "gaokao": 25,
-    "mock": 155
+    "gaokao": 24,
+    "mock": 151
   },
   "unassignedCounts": {
     "gaokao": 8,
@@ -276,111 +276,6 @@
       },
       "folded": true,
       "examples": []
-    },
-    {
-      "senseId": "w:foot#s7",
-      "pos": "n.",
-      "glossZh": "地位",
-      "pronunciationId": "w:foot#p-main",
-      "note": "命中派生词 footing。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:foot#e-194ba2f7066c31ee",
-          "text": "“We’re not just ‘borrowing’ from different disciplines – we’re really putting them on equal footing in order to create something greater than the sum of its parts.”",
-          "source": {
-            "paperId": "paper-gaokao-2026-zhejiang-jan",
-            "paperTitle": "2026年1月普通高等学校招生全国统一考试英语试卷",
-            "groupId": "group:paper-gaokao-2026-zhejiang-jan:reading-d",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-gaokao-2026-zhejiang-jan:reading-d:5",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 92,
-            "end": 99
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:foot#s8",
-      "pos": "n.",
-      "glossZh": "立足点；脚下的稳固程度",
-      "pronunciationId": "w:foot#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 3
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:foot#e-6b8c07c9e652700a",
-          "text": "Then trail running, where roots and rocks demand full attention to footing rather than speed, became my new pursuit.",
-          "source": {
-            "paperId": "paper-mock-shandong-yantai-2026-03-first-diagnostic-test",
-            "paperTitle": "烟台市2026年高考第一次诊断性测试英语试题卷",
-            "groupId": "group:paper-mock-shandong-yantai-2026-03-first-diagnostic-test:reading-b",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-shandong-yantai-2026-03-first-diagnostic-test:reading-b:3",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 67,
-            "end": 74
-          }
-        },
-        {
-          "exampleId": "w:foot#e-675dd406100166ab",
-          "text": "Screaming, Martha and Sarah struggled to find footing on rocks underwater.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-school-consortium-2025-09-senior-three-joint-exam",
-            "paperTitle": "2025-2026学年第一学期浙江省名校协作体试题 高三英语试题",
-            "groupId": "group:paper-mock-zhejiang-school-consortium-2025-09-senior-three-joint-exam:writing-continuation",
-            "locator": {
-              "paragraph": 7,
-              "paragraphId": "block:paper-mock-zhejiang-school-consortium-2025-09-senior-three-joint-exam:writing-continuation:7",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 46,
-            "end": 53
-          }
-        },
-        {
-          "exampleId": "w:foot#e-743e106ff959fe92",
-          "text": "Mr. Thompson, our outdoor education teacher, kept reminding us: “Drink water, watch your footing, and remember – every scratch here could become a life lesson.”",
-          "source": {
-            "paperId": "paper-mock-shandong-2026-04-core-literacy-assessment",
-            "paperTitle": "山东省2026年4月高三核心素养评估英语试题",
-            "groupId": "group:paper-mock-shandong-2026-04-core-literacy-assessment:writing-continuation",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-shandong-2026-04-core-literacy-assessment:writing-continuation:2",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 89,
-            "end": 96
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -389,8 +284,8 @@
       "reason": "韵律术语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

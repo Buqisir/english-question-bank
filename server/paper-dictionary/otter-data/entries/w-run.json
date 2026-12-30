@@ -61,7 +61,7 @@
     }
   ],
   "counts": {
-    "gaokao": 109,
+    "gaokao": 107,
     "mock": 504
   },
   "unassignedCounts": {
@@ -557,59 +557,6 @@
           "target": {
             "start": 7,
             "end": 14
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:run#s9",
-      "pos": "n.",
-      "glossZh": "管理工作",
-      "pronunciationId": "w:run#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 2,
-        "mock": 0
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:run#e-7ec7d8c336845d2d",
-          "text": "To reduce its running costs.",
-          "source": {
-            "paperId": "paper-gaokao-2024-ii",
-            "paperTitle": "2024年普通高等学校招生全国统一考试英语（新课标II卷）",
-            "groupId": "group:paper-gaokao-2024-ii:reading-b",
-            "locator": {
-              "question": 24,
-              "questionId": "question:paper-gaokao-2024-ii:24",
-              "option": "D",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 14,
-            "end": 21
-          }
-        },
-        {
-          "exampleId": "w:run#e-548beb519ac8d98a",
-          "text": "Involve your child in the daily running of the house: tidying toys, feeding the dog, watering the plants.",
-          "source": {
-            "paperId": "paper-gaokao-2026-ii",
-            "paperTitle": "2026年普通高等学校招生全国统一考试（全国II卷）英语学科试题卷",
-            "groupId": "group:paper-gaokao-2026-ii:seven-choices",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2026-ii:seven-choices:4",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 32,
-            "end": 39
           }
         }
       ]
@@ -1428,8 +1375,8 @@
       "reason": "采矿专门义"
     }
   ],
-  "version": 8,
-  "updatedAt": "2026-12-30",
+  "version": 9,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

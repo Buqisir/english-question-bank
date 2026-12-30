@@ -1,0 +1,109 @@
+{
+  "entryId": "w:processed",
+  "headword": "processed",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:process",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "process",
+        "kind": "base",
+        "entryId": "w:process"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈprəʊsest/",
+    "us": "/ˈprɑːsest/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:processed#p-main",
+      "ipa": {
+        "uk": "/ˈprəʊsest/",
+        "us": "/ˈprɑːsest/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:processed#s1",
+      "pos": "adj.",
+      "glossZh": "加工过的",
+      "pronunciationId": "w:processed#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:processed#e-308b484a6fc81357",
+          "text": "Do they know that nearly 70% of what’s on the shelves is overly processed?",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n093",
+            "paperTitle": "2026年普通高等学校招生全国统一考试(临沂市模拟)英语",
+            "groupId": "group:paper-mock-import-20261026-n093:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-import-20261026-n093:reading-c:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 64,
+            "end": 73
+          }
+        },
+        {
+          "exampleId": "w:processed#e-2efddb89f9e0cb48",
+          "text": "In general, participants assumed that meat and dairy products, as well as highly processed foods, are worse for the environment.",
+          "source": {
+            "paperId": "paper-mock-shandong-jiuwu-2026-final",
+            "paperTitle": "九五高中协作体2026届高考最后一卷 英语",
+            "groupId": "group:paper-mock-shandong-jiuwu-2026-final:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jiuwu-2026-final:reading-d:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 81,
+            "end": 90
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

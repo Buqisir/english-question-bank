@@ -63,7 +63,7 @@
   ],
   "counts": {
     "gaokao": 3,
-    "mock": 29
+    "mock": 27
   },
   "unassignedCounts": {
     "gaokao": 0,
@@ -365,41 +365,6 @@
       ]
     },
     {
-      "senseId": "w:bite#s7",
-      "pos": "adj.",
-      "form": "biting",
-      "glossZh": "刺骨的；尖刻的",
-      "pronunciationId": "w:bite#p-main",
-      "note": "biting。",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:bite#e-fcbbd95affcdf700",
-          "text": "Yet as she ran, the morning’s cold wind turned her hands numb, and her cotton coat proved useless against the biting cold.",
-          "source": {
-            "paperId": "paper-mock-cq-nankai-2026-01-fifth-quality-test",
-            "paperTitle": "重庆市高2026届高三第五次质量检测",
-            "groupId": "group:paper-mock-cq-nankai-2026-01-fifth-quality-test:writing-continuation",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-cq-nankai-2026-01-fifth-quality-test:writing-continuation:4",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 110,
-            "end": 116
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:bite#s9",
       "pos": "短语",
       "glossZh": "简短的音频片段（sound bite）",
@@ -472,8 +437,8 @@
       "reason": "俚语或专业义。"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-28",
+  "version": 5,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

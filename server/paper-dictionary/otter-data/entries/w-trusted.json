@@ -1,0 +1,109 @@
+{
+  "entryId": "w:trusted",
+  "headword": "trusted",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:trust",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "trust",
+        "kind": "base",
+        "entryId": "w:trust"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtrʌstɪd/",
+    "us": "/ˈtrʌstɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:trusted#p-main",
+      "ipa": {
+        "uk": "/ˈtrʌstɪd/",
+        "us": "/ˈtrʌstɪd/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:trusted#s1",
+      "pos": "adj.",
+      "glossZh": "信得过的",
+      "pronunciationId": "w:trusted#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:trusted#e-62e41e53f2f35bcd",
+          "text": "An account could belong to a famous brand, represent hard-won fame like Emily Mariko’s on TikTok, or be a trusted expert source like economist Adam Tooze.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bayi-2026-01-fifth-monthly",
+            "paperTitle": "重庆八中高2026届1月适应性月考（五）",
+            "groupId": "group:paper-mock-chongqing-bayi-2026-01-fifth-monthly:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bayi-2026-01-fifth-monthly:reading-c:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 106,
+            "end": 113
+          }
+        },
+        {
+          "exampleId": "w:trusted#e-36c733428abd75cf",
+          "text": "While many of your trusted relatives and peers (同龄人) may have very __57__ (value) advice that can help you to make the decision, finally the choice is yours and yours alone.",
+          "source": {
+            "paperId": "paper-gaokao-2021-eight-provinces-jan",
+            "paperTitle": "2021年1月八省联考英语",
+            "groupId": "group:paper-gaokao-2021-eight-provinces-jan:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-eight-provinces-jan:grammar-fill:3",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 19,
+            "end": 26
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

@@ -1,0 +1,93 @@
+{
+  "entryId": "w:loaded",
+  "headword": "loaded",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:load",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "load",
+        "kind": "base",
+        "entryId": "w:load"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈləʊdɪd/",
+    "us": "/ˈloʊdɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:loaded#p-main",
+      "ipa": {
+        "uk": "/ˈləʊdɪd/",
+        "us": "/ˈloʊdɪd/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 1
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:loaded#s1",
+      "pos": "adj.",
+      "glossZh": "带有强烈感情色彩或偏见的",
+      "pronunciationId": "w:loaded#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:loaded#e-828a26d3be854fd9",
+          "text": "To avoid judgment based on loaded terms.",
+          "source": {
+            "paperId": "paper-mock-tianyu-2026-m4",
+            "paperTitle": "2025-2026学年第二学期天域全国名校协作体联考",
+            "groupId": "group:paper-mock-tianyu-2026-m4:reading-d",
+            "locator": {
+              "question": 34,
+              "questionId": "question:paper-mock-tianyu-2026-m4:34",
+              "option": "C",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 27,
+            "end": 33
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

@@ -1,0 +1,109 @@
+{
+  "entryId": "w:embarrassing",
+  "headword": "embarrassing",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:embarrass",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "embarrass",
+        "kind": "base",
+        "entryId": "w:embarrass"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪmˈbærəsɪŋ/",
+    "us": "/ɪmˈbærəsɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:embarrassing#p-main",
+      "ipa": {
+        "uk": "/ɪmˈbærəsɪŋ/",
+        "us": "/ɪmˈbærəsɪŋ/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:embarrassing#s1",
+      "pos": "adj.",
+      "glossZh": "令人尴尬的",
+      "pronunciationId": "w:embarrassing#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:embarrassing#e-b5e0ffe8d0446a3e",
+          "text": "In contrast, ours looked embarrassing; some were misshapen, the icing had melted, and the chocolate chips were scattered everywhere.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-05-ninth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（九）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-05-ninth:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:writing-continuation:5",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 25,
+            "end": 37
+          }
+        },
+        {
+          "exampleId": "w:embarrassing#e-c928e2f1a4a1244f",
+          "text": "After a particularly embarrassing presentation, a senior lab member pulled me aside and said, “You are not here because of your English.",
+          "source": {
+            "paperId": "paper-mock-zj-huliqu-2026-apr-m2",
+            "paperTitle": "湖州、衢州、丽水2026年4月三地市高三教学质量检测",
+            "groupId": "group:paper-mock-zj-huliqu-2026-apr-m2:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-huliqu-2026-apr-m2:reading-b:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 21,
+            "end": 33
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

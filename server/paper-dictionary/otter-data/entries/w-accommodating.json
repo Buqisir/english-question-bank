@@ -1,0 +1,72 @@
+{
+  "entryId": "w:accommodating",
+  "headword": "accommodating",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:accommodate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "accommodate",
+        "kind": "base",
+        "entryId": "w:accommodate"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈkɒmədeɪtɪŋ/",
+    "us": "/əˈkɑːmədeɪtɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:accommodating#p-main",
+      "ipa": {
+        "uk": "/əˈkɒmədeɪtɪŋ/",
+        "us": "/əˈkɑːmədeɪtɪŋ/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:accommodating#s1",
+      "pos": "adj.",
+      "glossZh": "乐于通融的；肯迁就人的",
+      "pronunciationId": "w:accommodating#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

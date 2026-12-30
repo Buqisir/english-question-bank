@@ -145,56 +145,6 @@
       },
       "folded": true,
       "examples": []
-    },
-    {
-      "senseId": "w:impress#s-new-acabc90e02229d98",
-      "pos": "adj.",
-      "form": "impressed",
-      "glossZh": "印象深刻的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:impress#e-a5941499d99fe045",
-          "text": "“I was very impressed by the doctors and their assistants working and living in such little space but still staying focused and very concerned,” says Ducke.",
-          "source": {
-            "paperId": "paper-gaokao-2024-national-a",
-            "paperTitle": "2024 年普通高等学校招生全国统一考试英语（全国甲卷）",
-            "groupId": "group:paper-gaokao-2024-national-a:reading-c",
-            "locator": {
-              "paragraphId": "block:paper-gaokao-2024-national-a:reading-c:6",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 12,
-            "end": 21
-          }
-        },
-        {
-          "exampleId": "w:impress#e-722830b6474ac874",
-          "text": "At school, he had once watched a computer demonstration and was deeply impressed.",
-          "source": {
-            "paperId": "paper-mock-anhui-hefei-2026-04-second-teaching-quality-test",
-            "paperTitle": "2026年合肥市高三第二次教学质量检测英语试卷",
-            "groupId": "group:paper-mock-anhui-hefei-2026-04-second-teaching-quality-test:writing-continuation",
-            "locator": {
-              "paragraphId": "block:paper-mock-anhui-hefei-2026-04-second-teaching-quality-test:writing-continuation:2",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 71,
-            "end": 80
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -203,8 +153,8 @@
       "reason": "历史或专门用法"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28",
+  "version": 6,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

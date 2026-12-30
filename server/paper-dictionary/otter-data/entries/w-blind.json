@@ -70,8 +70,8 @@
     }
   ],
   "counts": {
-    "gaokao": 4,
-    "mock": 90
+    "gaokao": 2,
+    "mock": 88
   },
   "unassignedCounts": {
     "gaokao": 1,
@@ -254,60 +254,6 @@
       ]
     },
     {
-      "senseId": "w:blind#s4",
-      "pos": "adj.",
-      "form": "blinding",
-      "glossZh": "令人看不清的；刺眼的",
-      "pronunciationId": "w:blind#p-main",
-      "note": "blinding。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 2,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:blind#e-c8882505619e1e4a",
-          "text": "A hair-raising section concerns the building of the railroads, which entailed（牵涉）drilling through the Rockies, often in blinding snowstorms.",
-          "source": {
-            "paperId": "paper-gaokao-2022-national-b",
-            "paperTitle": "2022 年普通高等学校招生全国统一考试英语（全国乙卷）",
-            "groupId": "group:paper-gaokao-2022-national-b:reading-b",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2022-national-b:reading-b:4",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 120,
-            "end": 128
-          }
-        },
-        {
-          "exampleId": "w:blind#e-56172b6fac659eda",
-          "text": "The blinding whiteout made driving nearly impossible.",
-          "source": {
-            "paperId": "paper-gaokao-2026-i",
-            "paperTitle": "2026年普通高等学校招生全国统一考试（全国I卷）英语学科试题卷",
-            "groupId": "group:paper-gaokao-2026-i:writing-continuation",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2026-i:writing-continuation:3",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 4,
-            "end": 12
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:blind#s5",
       "pos": "n.",
       "glossZh": "百叶窗；遮光帘",
@@ -427,8 +373,8 @@
       "reason": "行业用法或专名。"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-22",
+  "version": 5,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

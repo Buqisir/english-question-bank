@@ -1,0 +1,72 @@
+{
+  "entryId": "w:raised",
+  "headword": "raised",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:raise",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "raise",
+        "kind": "base",
+        "entryId": "w:raise"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/reɪzd/",
+    "us": "/reɪzd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:raised#p-main",
+      "ipa": {
+        "uk": "/reɪzd/",
+        "us": "/reɪzd/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 1
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:raised#s1",
+      "pos": "adj.",
+      "glossZh": "隆起的；凸起的",
+      "pronunciationId": "w:raised#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

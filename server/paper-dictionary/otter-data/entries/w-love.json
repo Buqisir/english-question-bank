@@ -62,8 +62,8 @@
     }
   ],
   "counts": {
-    "gaokao": 90,
-    "mock": 488
+    "gaokao": 89,
+    "mock": 487
   },
   "unassignedCounts": {
     "gaokao": 1,
@@ -209,40 +209,6 @@
           "target": {
             "start": 72,
             "end": 77
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:love#s3",
-      "pos": "adj.",
-      "form": "loving",
-      "glossZh": "充满关爱的",
-      "pronunciationId": "w:love#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:love#e-8a0223b137db6a95",
-          "text": "This was a loving home for sure, but 1,600 miles away.",
-          "source": {
-            "paperId": "paper-gaokao-2022-zhejiang-jan",
-            "paperTitle": "2022年1月浙江高考英语",
-            "groupId": "group:paper-gaokao-2022-zhejiang-jan:reading-a",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2022-zhejiang-jan:reading-a:1",
-              "sentence": 7
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 11,
-            "end": 17
           }
         }
       ]
@@ -549,8 +515,8 @@
       "reason": "专门用法或专名"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-23",
+  "version": 5,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

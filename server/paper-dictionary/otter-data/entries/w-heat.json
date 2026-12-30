@@ -58,8 +58,8 @@
     }
   ],
   "counts": {
-    "gaokao": 12,
-    "mock": 221
+    "gaokao": 11,
+    "mock": 199
   },
   "unassignedCounts": {
     "gaokao": 4,
@@ -209,40 +209,6 @@
       ]
     },
     {
-      "senseId": "w:heat#s3",
-      "pos": "n.",
-      "glossZh": "供暖",
-      "pronunciationId": "w:heat#p-main",
-      "note": "central heating 指集中供暖。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 11
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:heat#e-2a0c581bb635c1d5",
-          "text": "Now most homes have central heating and don’t use fires to keep warm.",
-          "source": {
-            "paperId": "paper-gaokao-2020-national-iii",
-            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅲ卷）",
-            "groupId": "group:paper-gaokao-2020-national-iii:seven-choices",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2020-national-iii:seven-choices:4",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 35,
-            "end": 42
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:heat#s4",
       "pos": "v.",
       "glossZh": "加热",
@@ -360,79 +326,6 @@
       },
       "folded": true,
       "examples": []
-    },
-    {
-      "senseId": "w:heat#s8",
-      "pos": "adj.",
-      "form": "heated",
-      "glossZh": "激烈的（争论等）",
-      "pronunciationId": "w:heat#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 11
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:heat#e-f21eabc32499ae04",
-          "text": "Once, I saw her shout at a teen whose bike blocked her driveway – the fight got so heated the police were called.",
-          "source": {
-            "paperId": "paper-mock-fujian-fuzhou-2026-03-quality-test",
-            "paperTitle": "2025-2026学年福州市高三年级三月质量检测英语试题卷",
-            "groupId": "group:paper-mock-fujian-fuzhou-2026-03-quality-test:writing-continuation",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-fujian-fuzhou-2026-03-quality-test:writing-continuation:3",
-              "sentence": 5
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 83,
-            "end": 89
-          }
-        },
-        {
-          "exampleId": "w:heat#e-e29f63fa7310a66e",
-          "text": "During lunch, two kids got into a heated quarrel over a single slice of dessert.",
-          "source": {
-            "paperId": "paper-mock-guangdong-foshan-2026-01-first",
-            "paperTitle": "2025~2026学年佛山市普通高中教学质量检测（一）英语试题",
-            "groupId": "group:paper-mock-guangdong-foshan-2026-01-first:writing-continuation",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-guangdong-foshan-2026-01-first:writing-continuation:5",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 34,
-            "end": 40
-          }
-        },
-        {
-          "exampleId": "w:heat#e-ab3694ebe19adba0",
-          "text": "But a total ban on minors sparks heated debate.",
-          "source": {
-            "paperId": "paper-mock-import-20261026-n093",
-            "paperTitle": "2026年普通高等学校招生全国统一考试(临沂市模拟)英语",
-            "groupId": "group:paper-mock-import-20261026-n093:seven-choices",
-            "locator": {
-              "question": 36,
-              "questionId": "question:paper-mock-import-20261026-n093:36",
-              "option": "B",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 33,
-            "end": 39
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -445,8 +338,8 @@
       "reason": "俚语或体育术语"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-22",
+  "version": 5,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

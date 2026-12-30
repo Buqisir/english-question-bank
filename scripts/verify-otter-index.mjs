@@ -829,7 +829,7 @@ import { createInsightsWorkerClient, shareInsightsClient } from '../server/paper
       ['HOW IT WORKS and who it helps', ['w:it=IT', 'w:who=who', 'w:it=it'], []],
       ['STEM subjects', ['w:stem=STEM'], []],
       ['Wool gloves, she felt, were warm.', ['w:feel=felt'], ['w:felt=felt']],
-      ['He spoke of her writings in a cafe\u0301.', ['w:speak=spoke', 'w:write=writings', 'w:caf\u00e9=cafe\u0301'], ['w:spoke=spoke']],
+      ['He spoke of her writings in a cafe\u0301.', ['w:speak=spoke', 'w:writing=writings', 'w:caf\u00e9=cafe\u0301'], ['w:spoke=spoke']],
       ['Her r\u00e9sum\u00e9 is at the cafe\u2019s door; the spokes broke.', ['w:resume=r\u00e9sum\u00e9', 'w:caf\u00e9=cafe', 'w:spoke=spokes'], []],
       ['Its meaning is clear.', ['w:meaning=meaning', 'w:mean=meaning'], []],
     ]) {

@@ -59,7 +59,7 @@
   ],
   "counts": {
     "gaokao": 53,
-    "mock": 254
+    "mock": 252
   },
   "unassignedCounts": {
     "gaokao": 7,
@@ -537,40 +537,6 @@
       ]
     },
     {
-      "senseId": "w:serve#s12",
-      "pos": "n.",
-      "glossZh": "一份食物",
-      "pronunciationId": "w:serve#p-main",
-      "note": "用 serving。",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:serve#e-60fead46c0743a46",
-          "text": "After an in-depth analysis, the researchers Nicholas’ team used a statistical model to estimate that, compared with the bottom 5 percent of participants with the least healthy lifestyles, those who slept for about 5 minutes more each day, engaged in exercise for about 2 minutes longer and ate an extra half serving of vegetables daily lived for a year longer, on average.",
-          "source": {
-            "paperId": "paper-mock-fujian-nanping-2026-05-second-adaptability-exam-v2",
-            "paperTitle": "南平市2026届高三年级第二次适应性练习卷 英语试题",
-            "groupId": "group:paper-mock-fujian-nanping-2026-05-second-adaptability-exam-v2:reading-c",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-fujian-nanping-2026-05-second-adaptability-exam-v2:reading-c:3",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 308,
-            "end": 315
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:serve#s13",
       "pos": "v.",
       "glossZh": "发球",
@@ -640,8 +606,8 @@
       "reason": "工艺专门义"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28",
+  "version": 6,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

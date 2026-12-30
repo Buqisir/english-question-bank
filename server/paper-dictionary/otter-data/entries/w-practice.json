@@ -543,20 +543,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:practice#s-new-1e2275bd016c45a4",
-      "pos": "adj.",
-      "form": "practiced",
-      "glossZh": "熟练的",
-      "pronunciationId": "w:practice#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
     }
   ],
   "droppedSenses": [
@@ -569,8 +555,8 @@
       "reason": "历史专门用法"
     }
   ],
-  "version": 6,
-  "updatedAt": "2026-12-26",
+  "version": 7,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:in-practice",
     "w:practice-makes-perfect",

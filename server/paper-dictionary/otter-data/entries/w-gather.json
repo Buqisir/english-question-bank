@@ -55,8 +55,8 @@
     }
   ],
   "counts": {
-    "gaokao": 10,
-    "mock": 131
+    "gaokao": 9,
+    "mock": 120
   },
   "unassignedCounts": {
     "gaokao": 2,
@@ -258,60 +258,6 @@
       ]
     },
     {
-      "senseId": "w:gather#s4",
-      "pos": "n.",
-      "glossZh": "聚会",
-      "pronunciationId": "w:gather#p-main",
-      "note": "派生名词 gathering。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 11
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:gather#e-355fadaa60698467",
-          "text": "My wife and I wanted to share our new home with family and friends by hosting a small gathering in the early summer.",
-          "source": {
-            "paperId": "paper-gaokao-2025-i",
-            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2025-i:writing-continuation",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2025-i:writing-continuation:2",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 86,
-            "end": 95
-          }
-        },
-        {
-          "exampleId": "w:gather#e-3df06abe1055e814",
-          "text": "Hold a gathering.",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-04-eighth",
-            "paperTitle": "巴蜀中学2026届高考适应性月考卷（八）",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-04-eighth:listening.short-dialogue",
-            "locator": {
-              "question": 5,
-              "questionId": "question:listening:5",
-              "option": "A",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 7,
-            "end": 16
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:gather#s5",
       "pos": "v.",
       "glossZh": "推断",
@@ -344,7 +290,7 @@
       "reason": "机械术语"
     }
   ],
-  "version": 4,
+  "version": 5,
   "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:gather-up"

@@ -1,0 +1,109 @@
+{
+  "entryId": "w:anticipated",
+  "headword": "anticipated",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:anticipate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "anticipate",
+        "kind": "base",
+        "entryId": "w:anticipate"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ænˈtɪsɪpeɪtɪd/",
+    "us": "/ænˈtɪsɪpeɪtɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:anticipated#p-main",
+      "ipa": {
+        "uk": "/ænˈtɪsɪpeɪtɪd/",
+        "us": "/ænˈtɪsɪpeɪtɪd/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:anticipated#s1",
+      "pos": "adj.",
+      "glossZh": "预期的；期待已久的",
+      "pronunciationId": "w:anticipated#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:anticipated#e-8c39c128fc1ea5ec",
+          "text": "“However, with the anticipated effects unfolding over a few decades, it should be possible to find ways to protect biodiversity while safeguarding human interests and wellbeing.",
+          "source": {
+            "paperId": "paper-mock-hubei-tengyun-2025-08",
+            "paperTitle": "湖北省「腾·云」联盟2025-2026年度上学期八月联考高三英语试题",
+            "groupId": "group:paper-mock-hubei-tengyun-2025-08:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-tengyun-2025-08:reading-c:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 19,
+            "end": 30
+          }
+        },
+        {
+          "exampleId": "w:anticipated#e-fe8f7e18fd06967b",
+          "text": "Perhaps the most anticipated event is the Beale Street Birthday Bash on 14 September, a night of music on the legendary street.",
+          "source": {
+            "paperId": "paper-mock-t8-2025-12-senior-three-joint-assessment",
+            "paperTitle": "2026届T8高三部分重点中学12月联合测评 高三年级英语试题卷",
+            "groupId": "group:paper-mock-t8-2025-12-senior-three-joint-assessment:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-t8-2025-12-senior-three-joint-assessment:reading-a:9",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 17,
+            "end": 28
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

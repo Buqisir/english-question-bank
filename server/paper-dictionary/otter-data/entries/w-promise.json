@@ -58,8 +58,8 @@
     }
   ],
   "counts": {
-    "gaokao": 24,
-    "mock": 234
+    "gaokao": 23,
+    "mock": 180
   },
   "unassignedCounts": {
     "gaokao": 11,
@@ -331,61 +331,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:promise#s5",
-      "pos": "adj.",
-      "form": "promising",
-      "glossZh": "有前途的",
-      "pronunciationId": "w:promise#p-main",
-      "note": "用 promising。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 54
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:promise#e-be66939530b91951",
-          "text": "Look for promising soccer players.",
-          "source": {
-            "paperId": "paper-gaokao-2025-eight-provinces-jan",
-            "paperTitle": "2025年高考综合改革适应性演练英语",
-            "groupId": "group:paper-gaokao-2025-eight-provinces-jan:listening.long-form",
-            "locator": {
-              "question": 16,
-              "questionId": "question:listening:16",
-              "option": "C",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 9,
-            "end": 18
-          }
-        },
-        {
-          "exampleId": "w:promise#e-eb5e9c96d7e62b71",
-          "text": "It partners with community groups to engage promising talent, solidify their interest in the water field, raise their awareness of career opportunities, and enhance their long-term career prospects.",
-          "source": {
-            "paperId": "paper-mock-fujian-nanping-2026-05-second-adaptability-exam-v2",
-            "paperTitle": "南平市2026届高三年级第二次适应性练习卷 英语试题",
-            "groupId": "group:paper-mock-fujian-nanping-2026-05-second-adaptability-exam-v2:reading-a",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-fujian-nanping-2026-05-second-adaptability-exam-v2:reading-a:1",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 44,
-            "end": 53
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -394,6 +339,6 @@
       "reason": "编程术语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

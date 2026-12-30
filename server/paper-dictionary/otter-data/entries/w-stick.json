@@ -395,56 +395,6 @@
       ]
     },
     {
-      "senseId": "w:stick#s-new-f191dd9087197319",
-      "pos": "adj.",
-      "form": "stuck",
-      "glossZh": "卡住的；困住的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:stick#e-219bb30e302981cc",
-          "text": "At one point, Emily’s car got stuck.",
-          "source": {
-            "paperId": "paper-gaokao-2026-i",
-            "paperTitle": "2026年普通高等学校招生全国统一考试（全国I卷）英语学科试题卷",
-            "groupId": "group:paper-gaokao-2026-i:writing-continuation",
-            "locator": {
-              "paragraphId": "block:paper-gaokao-2026-i:writing-continuation:3",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 30,
-            "end": 35
-          }
-        },
-        {
-          "exampleId": "w:stick#e-e9c28bbb6132c630",
-          "text": "We were stuck in the middle of the lake with a dead motor.",
-          "source": {
-            "paperId": "paper-gaokao-2022-i",
-            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
-            "groupId": "group:paper-gaokao-2022-i:cloze",
-            "locator": {
-              "paragraphId": "cloze-3",
-              "sentence": 8
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 8,
-            "end": 13
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:stick#s-new-e202bf6d7819d7ed",
       "pos": "v.",
       "glossZh": "伸出；露出（常和 out 连用）",
@@ -479,8 +429,8 @@
       "reason": "旧行业义或游戏专义"
     }
   ],
-  "version": 8,
-  "updatedAt": "2026-12-28",
+  "version": 9,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

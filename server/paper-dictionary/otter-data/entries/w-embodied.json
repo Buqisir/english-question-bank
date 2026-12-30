@@ -1,0 +1,73 @@
+{
+  "entryId": "w:embodied",
+  "headword": "embodied",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:embody",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "embody",
+        "kind": "base",
+        "entryId": "w:embody"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪmˈbɒdid/",
+    "us": "/ɪmˈbɑːdid/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:embodied#p-main",
+      "ipa": {
+        "uk": "/ɪmˈbɒdid/",
+        "us": "/ɪmˈbɑːdid/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:embodied#s1",
+      "pos": "adj.",
+      "glossZh": "具身的；以身体为载体的",
+      "pronunciationId": "w:embodied#p-main",
+      "note": "embodied cognition、embodied memory。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

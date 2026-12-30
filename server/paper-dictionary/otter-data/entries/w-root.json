@@ -414,56 +414,6 @@
       },
       "folded": true,
       "examples": []
-    },
-    {
-      "senseId": "w:root#s-new-0bb9626397a163ce",
-      "pos": "adj.",
-      "form": "rooted",
-      "glossZh": "扎根的；根深蒂固的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:root#e-4c4189e0a1523367",
-          "text": "Stories like that are more common in parts of the world where multigenerational living is more firmly rooted.",
-          "source": {
-            "paperId": "paper-gaokao-2020-national-iii",
-            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅲ卷）",
-            "groupId": "group:paper-gaokao-2020-national-iii:reading-c",
-            "locator": {
-              "paragraphId": "block:paper-gaokao-2020-national-iii:reading-c:8",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 102,
-            "end": 108
-          }
-        },
-        {
-          "exampleId": "w:root#e-ed6740d9b247ba69",
-          "text": "Often, it’s rooted in our own insecurity or desire for control.",
-          "source": {
-            "paperId": "paper-mock-cq-nankai-2026-03-sixth-quality-test",
-            "paperTitle": "重庆市高2026届高三第六次质量检测",
-            "groupId": "group:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d",
-            "locator": {
-              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:5",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 12,
-            "end": 18
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -476,8 +426,8 @@
       "reason": "计算机专门义"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28",
+  "version": 6,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

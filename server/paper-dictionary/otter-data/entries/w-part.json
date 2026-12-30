@@ -58,8 +58,8 @@
     }
   ],
   "counts": {
-    "gaokao": 93,
-    "mock": 529
+    "gaokao": 92,
+    "mock": 528
   },
   "unassignedCounts": {
     "gaokao": 16,
@@ -438,41 +438,6 @@
       ]
     },
     {
-      "senseId": "w:part#s7",
-      "pos": "adj.",
-      "form": "parting",
-      "glossZh": "告别时的",
-      "pronunciationId": "w:part#p-main",
-      "note": "parting。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:part#e-18196fec4d7e5631",
-          "text": "At every stop, Jim accepted the parting good wishes of families that had become his own.",
-          "source": {
-            "paperId": "paper-gaokao-2025-eight-provinces-jan",
-            "paperTitle": "2025年高考综合改革适应性演练英语",
-            "groupId": "group:paper-gaokao-2025-eight-provinces-jan:reading-b",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2025-eight-provinces-jan:reading-b:3",
-              "sentence": 7
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 32,
-            "end": 39
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:part#s12",
       "pos": "adv.",
       "glossZh": "部分地；在一定程度上",
@@ -543,8 +508,8 @@
       "reason": "专名"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-30",
+  "version": 6,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

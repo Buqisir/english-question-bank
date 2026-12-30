@@ -262,56 +262,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:dress#s-new-5b6b5f150f03472d",
-      "pos": "adj.",
-      "form": "dressed",
-      "glossZh": "穿着……的；穿好衣服的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:dress#e-2a69e3b558240f22",
-          "text": "Those who are dressed inappropriately will be refused permission to participate.",
-          "source": {
-            "paperId": "paper-gaokao-2024-ii",
-            "paperTitle": "2024年普通高等学校招生全国统一考试英语（新课标II卷）",
-            "groupId": "group:paper-gaokao-2024-ii:reading-a",
-            "locator": {
-              "paragraphId": "block:paper-gaokao-2024-ii:reading-a:14",
-              "sentence": 4
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 14,
-            "end": 21
-          }
-        },
-        {
-          "exampleId": "w:dress#e-89a041e2cb9d50d2",
-          "text": "Parents and friends may also join in the march if they are dressed in appropriate clothes.",
-          "source": {
-            "paperId": "paper-gaokao-2024-national-a",
-            "paperTitle": "2024 年普通高等学校招生全国统一考试英语（全国甲卷）",
-            "groupId": "group:paper-gaokao-2024-national-a:listening.long-form",
-            "locator": {
-              "paragraphId": "listening-text-10",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 59,
-            "end": 66
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -320,8 +270,8 @@
       "reason": "前者为独立名词 dressing，其余为缩写或专门义"
     }
   ],
-  "version": 7,
-  "updatedAt": "2026-12-28",
+  "version": 8,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

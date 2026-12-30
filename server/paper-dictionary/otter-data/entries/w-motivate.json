@@ -134,59 +134,9 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:motivate#s-new-2c65808a73006e7c",
-      "pos": "adj.",
-      "form": "motivated",
-      "glossZh": "有动力的；积极主动的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:motivate#e-8cfa46ee42296c23",
-          "text": "Initially, I used the online platform as a diary, something to look back on, giving me a sense of achievement and keeping me motivated and moving forward.",
-          "source": {
-            "paperId": "paper-gaokao-2024-i",
-            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2024-i:listening.long-form",
-            "locator": {
-              "paragraphId": "listening-text-9",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 125,
-            "end": 134
-          }
-        },
-        {
-          "exampleId": "w:motivate#e-d7e4d86247fbc529",
-          "text": "Just watching him run got me motivated.",
-          "source": {
-            "paperId": "paper-gaokao-2022-national-a",
-            "paperTitle": "2022年普通高等学校招生全国统一考试英语（全国甲卷）",
-            "groupId": "group:paper-gaokao-2022-national-a:listening.long-form",
-            "locator": {
-              "paragraphId": "listening-text-10",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 29,
-            "end": 38
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-28"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

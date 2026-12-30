@@ -109,59 +109,9 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:educate#s-new-9d629dbbdf6e365a",
-      "pos": "adj.",
-      "form": "educated",
-      "glossZh": "受过教育的；有根据的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:educate#e-0f6f16bb49ed3e67",
-          "text": "My mother was illiterate; my father, slightly educated, was too busy for encouragement.",
-          "source": {
-            "paperId": "paper-mock-t8-2025-12-senior-three-joint-assessment",
-            "paperTitle": "2026届T8高三部分重点中学12月联合测评 高三年级英语试题卷",
-            "groupId": "group:paper-mock-t8-2025-12-senior-three-joint-assessment:reading-b",
-            "locator": {
-              "paragraphId": "block:paper-mock-t8-2025-12-senior-three-joint-assessment:reading-b:2",
-              "sentence": 5
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 46,
-            "end": 54
-          }
-        },
-        {
-          "exampleId": "w:educate#e-0cfedb9073e7c19a",
-          "text": "We rely on life experience and context to make educated guesses when faced with ambiguous（含糊的）or partial information.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-jingcheng-alliance-2025-12-senior-three-adaptability-joint-exam",
-            "paperTitle": "2025学年第一学期浙江省精诚联盟适应性联考 高三英语",
-            "groupId": "group:paper-mock-zhejiang-jingcheng-alliance-2025-12-senior-three-adaptability-joint-exam:reading-c",
-            "locator": {
-              "paragraphId": "block:paper-mock-zhejiang-jingcheng-alliance-2025-12-senior-three-adaptability-joint-exam:reading-c:4",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 47,
-            "end": 55
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-28"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

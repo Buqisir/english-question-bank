@@ -83,7 +83,7 @@
   ],
   "counts": {
     "gaokao": 6,
-    "mock": 122
+    "mock": 120
   },
   "unassignedCounts": {
     "gaokao": 2,
@@ -186,53 +186,6 @@
       },
       "folded": true,
       "examples": []
-    },
-    {
-      "senseId": "w:ice#s5",
-      "pos": "n.",
-      "glossZh": "糖霜（icing）",
-      "pronunciationId": "w:ice#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:ice#e-f98f5009080527a4",
-          "text": "After letting them cool, we tried decorating the cookies with icing.",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-05-ninth",
-            "paperTitle": "巴蜀中学2026届高考适应性月考卷（九）",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-05-ninth:writing-continuation",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:writing-continuation:4",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 62,
-            "end": 67
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:ice#s-new-480ebc5ac1b71d19",
-      "pos": "adj.",
-      "form": "iced",
-      "glossZh": "冰镇的；加冰的",
-      "pronunciationId": "w:ice#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
     }
   ],
   "droppedSenses": [
@@ -249,8 +202,8 @@
       "reason": "俚语"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-23",
+  "version": 5,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

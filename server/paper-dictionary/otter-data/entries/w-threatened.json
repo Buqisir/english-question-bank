@@ -1,0 +1,109 @@
+{
+  "entryId": "w:threatened",
+  "headword": "threatened",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:threaten",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "threaten",
+        "kind": "base",
+        "entryId": "w:threaten"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈθretənd/",
+    "us": "/ˈθretənd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:threatened#p-main",
+      "ipa": {
+        "uk": "/ˈθretənd/",
+        "us": "/ˈθretənd/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:threatened#s1",
+      "pos": "adj.",
+      "glossZh": "受威胁的；濒危的",
+      "pronunciationId": "w:threatened#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:threatened#e-d37cc125920b167b",
+          "text": "As bioacoustics improve, they’ll be vital for the effective conservation of lions and other threatened species.”",
+          "source": {
+            "paperId": "paper-mock-shandong-qingdao-2026-01-senior-three-partial-student-survey",
+            "paperTitle": "青岛市2026年1月高三年级部分学生调研检测 高三英语 适应性试题",
+            "groupId": "group:paper-mock-shandong-qingdao-2026-01-senior-three-partial-student-survey:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-qingdao-2026-01-senior-three-partial-student-survey:reading-c:4",
+              "sentence": 6
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 92,
+            "end": 102
+          }
+        },
+        {
+          "exampleId": "w:threatened#e-ed0ee9eef5aed550",
+          "text": "Gardens, however, face severe challenges: biodiversity is threatened, public biosecurity awareness is insufficient, and many households have no equal access to gardens.",
+          "source": {
+            "paperId": "paper-mock-shanxi-taiyuan-2026-04-second",
+            "paperTitle": "太原市2026年高三年级模拟考试（二）",
+            "groupId": "group:paper-mock-shanxi-taiyuan-2026-04-second:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-shanxi-taiyuan-2026-04-second:reading-a:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 58,
+            "end": 68
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

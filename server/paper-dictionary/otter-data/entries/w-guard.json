@@ -59,7 +59,7 @@
   ],
   "counts": {
     "gaokao": 3,
-    "mock": 40
+    "mock": 38
   },
   "unassignedCounts": {
     "gaokao": 3,
@@ -272,41 +272,6 @@
       "examples": []
     },
     {
-      "senseId": "w:guard#s9",
-      "pos": "adj.",
-      "form": "guarded",
-      "glossZh": "有戒心的；谨慎的",
-      "pronunciationId": "w:guard#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:guard#e-3ec49e175805f3d0",
-          "text": "It is guarded about seabed mining.",
-          "source": {
-            "paperId": "paper-mock-shandong-jinan-2025-09-senior-three-opening-baseline",
-            "paperTitle": "济南市2025—2026学年高中三年级上学期开学摸底考试 英语试题",
-            "groupId": "group:paper-mock-shandong-jinan-2025-09-senior-three-opening-baseline:reading-c",
-            "locator": {
-              "question": 29,
-              "questionId": "question:paper-mock-shandong-jinan-2025-09-senior-three-opening-baseline:29",
-              "option": "B",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 6,
-            "end": 13
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:guard#s10",
       "pos": "n.",
       "glossZh": "海岸警卫队",
@@ -361,7 +326,7 @@
       "reason": "格斗专门义"
     }
   ],
-  "version": 4,
+  "version": 5,
   "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,

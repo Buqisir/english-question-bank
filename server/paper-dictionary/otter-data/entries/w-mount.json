@@ -341,19 +341,6 @@
       },
       "folded": true,
       "examples": []
-    },
-    {
-      "senseId": "w:mount#s-new-d18b794a54dcae39",
-      "pos": "adj.",
-      "form": "mounting",
-      "glossZh": "不断增加的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": []
     }
   ],
   "droppedSenses": [
@@ -362,6 +349,6 @@
       "reason": "领域专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-20"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

@@ -1,0 +1,92 @@
+{
+  "entryId": "w:measured",
+  "headword": "measured",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:measure",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "measure",
+        "kind": "base",
+        "entryId": "w:measure"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmeʒəd/",
+    "us": "/ˈmeʒərd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:measured#p-main",
+      "ipa": {
+        "uk": "/ˈmeʒəd/",
+        "us": "/ˈmeʒərd/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 1
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:measured#s1",
+      "pos": "adj.",
+      "glossZh": "审慎的；有分寸的",
+      "pronunciationId": "w:measured#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:measured#e-8478e7445b0f2851",
+          "text": "“If we want to equip students for an uncertain future and prepare them for meaningful careers, while also ensuring the survival of thoughtful, measured journalism in the age of AI, then the skills developed through these extracurriculars and courses really matter,” says Ed Glassman, executive director of the CEL.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-03-seventh",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（七）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 143,
+            "end": 151
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

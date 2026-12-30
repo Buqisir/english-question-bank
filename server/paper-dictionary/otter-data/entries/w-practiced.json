@@ -1,0 +1,74 @@
+{
+  "entryId": "w:practiced",
+  "headword": "practiced",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:practice",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "practice",
+        "kind": "base",
+        "entryId": "w:practice"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [
+    "practised"
+  ],
+  "ipa": {
+    "uk": "/ˈpræktɪst/",
+    "us": "/ˈpræktɪst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:practiced#p-main",
+      "ipa": {
+        "uk": "/ˈpræktɪst/",
+        "us": "/ˈpræktɪst/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:practiced#s1",
+      "pos": "adj.",
+      "glossZh": "熟练的",
+      "pronunciationId": "w:practiced#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

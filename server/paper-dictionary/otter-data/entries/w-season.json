@@ -59,8 +59,8 @@
     }
   ],
   "counts": {
-    "gaokao": 11,
-    "mock": 108
+    "gaokao": 9,
+    "mock": 102
   },
   "unassignedCounts": {
     "gaokao": 1,
@@ -350,79 +350,6 @@
       ]
     },
     {
-      "senseId": "w:season#s5",
-      "pos": "adj.",
-      "form": "seasoned",
-      "glossZh": "经验丰富的",
-      "pronunciationId": "w:season#p-main",
-      "note": "用 seasoned。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 5
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:season#e-3077b9e203c0c6ae",
-          "text": "Any seasoned language learner will tell you that the beauty of mastering a foreign language is the world which it opens up to you.",
-          "source": {
-            "paperId": "paper-gaokao-2021-eight-provinces-jan",
-            "paperTitle": "2021年1月八省联考英语",
-            "groupId": "group:paper-gaokao-2021-eight-provinces-jan:seven-choices",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2021-eight-provinces-jan:seven-choices:3",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 4,
-            "end": 12
-          }
-        },
-        {
-          "exampleId": "w:season#e-71ce426c81b936c7",
-          "text": "A seasoned volunteer, he has been singing in care homes since he was six.",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-04-eighth",
-            "paperTitle": "巴蜀中学2026届高考适应性月考卷（八）",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:1",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 2,
-            "end": 10
-          }
-        },
-        {
-          "exampleId": "w:season#e-3b7d472a52ac41cd",
-          "text": "But the warmth of the members there disarmed me, particularly Max, a retired professor and a seasoned instructor in the club.",
-          "source": {
-            "paperId": "paper-mock-fujian-quanzhou-2026-01-second-quality-monitoring",
-            "paperTitle": "泉州市2026届高中毕业班质量监测（二）英语",
-            "groupId": "group:paper-mock-fujian-quanzhou-2026-01-second-quality-monitoring:writing-continuation",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-fujian-quanzhou-2026-01-second-quality-monitoring:writing-continuation:4",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 93,
-            "end": 101
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:season#s6",
       "pos": "v.",
       "glossZh": "调味",
@@ -434,40 +361,6 @@
       },
       "folded": false,
       "examples": []
-    },
-    {
-      "senseId": "w:season#s7",
-      "pos": "n.",
-      "glossZh": "调味",
-      "pronunciationId": "w:season#p-main",
-      "note": "用 seasoning。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:season#e-d2b34bc318331adf",
-          "text": "In Portugal, this would be a serious mistake, because it shows the chef that you don’t like their seasoning skills.",
-          "source": {
-            "paperId": "paper-gaokao-2022-national-a",
-            "paperTitle": "2022年普通高等学校招生全国统一考试英语（全国甲卷）",
-            "groupId": "group:paper-gaokao-2022-national-a:seven-choices",
-            "locator": {
-              "paragraph": 8,
-              "paragraphId": "block:paper-gaokao-2022-national-a:seven-choices:8",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 98,
-            "end": 107
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -476,7 +369,7 @@
       "reason": "行业特定用法"
     }
   ],
-  "version": 5,
+  "version": 6,
   "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,

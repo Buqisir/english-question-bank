@@ -55,8 +55,8 @@
     }
   ],
   "counts": {
-    "gaokao": 34,
-    "mock": 256
+    "gaokao": 23,
+    "mock": 202
   },
   "unassignedCounts": {
     "gaokao": 2,
@@ -208,75 +208,16 @@
     },
     {
       "senseId": "w:concern#s3",
-      "pos": "v. / adj.",
-      "form": "concerned",
-      "glossZh": "使担心；担心的；关切的",
+      "pos": "v.",
+      "glossZh": "使担心",
       "pronunciationId": "w:concern#p-main",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 6,
-        "mock": 46
+        "gaokao": 0,
+        "mock": 10
       },
       "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:concern#e-b2223c062657398c",
-          "text": "Scientists in Louisiana were so concerned that they decided to pay hunters $5 a tail.",
-          "source": {
-            "paperId": "paper-gaokao-2020-national-ii",
-            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅱ卷）",
-            "groupId": "group:paper-gaokao-2020-national-ii:reading-c",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2020-national-ii:reading-c:3",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 32,
-            "end": 41
-          }
-        },
-        {
-          "exampleId": "w:concern#e-dc7ce6fd116f8656",
-          "text": "In 1934, with the passage of the Migratory Bird Hunting Stamp Act (Act), an increasingly concerned nation took firm action to stop the destruction of migratory (迁徙的) waterfowl and the wetlands so vital to their survival.",
-          "source": {
-            "paperId": "paper-gaokao-2021-i",
-            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
-            "groupId": "group:paper-gaokao-2021-i:reading-c",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2021-i:reading-c:3",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 89,
-            "end": 98
-          }
-        },
-        {
-          "exampleId": "w:concern#e-383611a09e06173a",
-          "text": "Why is Ethan concerned about his parents living on their own?",
-          "source": {
-            "paperId": "paper-gaokao-2023-zhejiang-jan",
-            "paperTitle": "2023年1月浙江高考英语",
-            "groupId": "group:paper-gaokao-2023-zhejiang-jan:listening.long-form",
-            "locator": {
-              "question": 13,
-              "questionId": "question:listening:13",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 13,
-            "end": 22
-          }
-        }
-      ]
+      "examples": []
     },
     {
       "senseId": "w:concern#s4",
@@ -312,58 +253,6 @@
       ]
     },
     {
-      "senseId": "w:concern#s5",
-      "pos": "prep.",
-      "glossZh": "关于；涉及（concerning）",
-      "pronunciationId": "w:concern#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 5,
-        "mock": 18
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:concern#e-c0fab8ef858e9776",
-          "text": "What does the last paragraph mainly talk about concerning emotional intelligence?",
-          "source": {
-            "paperId": "paper-gaokao-2021-i",
-            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
-            "groupId": "group:paper-gaokao-2021-i:reading-d",
-            "locator": {
-              "question": 35,
-              "questionId": "question:paper-gaokao-2021-i:35",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 47,
-            "end": 57
-          }
-        },
-        {
-          "exampleId": "w:concern#e-d45bcad392065727",
-          "text": "Due to the lack of scientific proof concerning their impacts, no one has succeeded in winning a lawsuit against cloud-seeding companies.",
-          "source": {
-            "paperId": "paper-gaokao-2024-zhejiang-jan",
-            "paperTitle": "2024年1月浙江高考英语",
-            "groupId": "group:paper-gaokao-2024-zhejiang-jan:reading-c",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-gaokao-2024-zhejiang-jan:reading-c:5",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 36,
-            "end": 46
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:concern#s6",
       "pos": "n.",
       "glossZh": "企业；公司",
@@ -375,58 +264,6 @@
       },
       "folded": true,
       "examples": []
-    },
-    {
-      "senseId": "w:concern#s-new-22ba386f04b2116c",
-      "pos": "adj.",
-      "form": "concerning",
-      "glossZh": "令人担忧的",
-      "pronunciationId": "w:concern#p-main",
-      "note": "用 concerning：something concerning。",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:concern#e-527cf86c22008cba",
-          "text": "Dr Romanello said, “The most concerning finding is the declining of climate change commitments and actions from world leaders.",
-          "source": {
-            "paperId": "paper-mock-shandong-qingdao-2026-02-first-semester-final-academic-proficiency-test",
-            "paperTitle": "青岛市2025-2026学年度第一学期期末学业水平检测 高三英语",
-            "groupId": "group:paper-mock-shandong-qingdao-2026-02-first-semester-final-academic-proficiency-test:reading-d",
-            "locator": {
-              "paragraphId": "block:paper-mock-shandong-qingdao-2026-02-first-semester-final-academic-proficiency-test:reading-d:3",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 29,
-            "end": 39
-          }
-        },
-        {
-          "exampleId": "w:concern#e-d188f31f0a24e0aa",
-          "text": "Actually, I thought of her, but our neighbors mentioned something concerning.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-nine-plus-one-alliance-2025-11-senior-three-midterm-exam",
-            "paperTitle": "2025学年第一学期浙江省9+1高中联盟高三年级期中考试 英语试题",
-            "groupId": "group:paper-mock-zhejiang-nine-plus-one-alliance-2025-11-senior-three-midterm-exam:listening.long-form",
-            "locator": {
-              "paragraphId": "listening-text-8",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 66,
-            "end": 76
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -435,6 +272,6 @@
       "reason": "编程专门义"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-28"
+  "version": 5,
+  "updatedAt": "2026-12-29"
 }

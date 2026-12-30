@@ -84,8 +84,8 @@
     }
   ],
   "counts": {
-    "gaokao": 62,
-    "mock": 542
+    "gaokao": 60,
+    "mock": 500
   },
   "unassignedCounts": {
     "gaokao": 3,
@@ -273,31 +273,15 @@
     {
       "senseId": "w:lead#s4",
       "pos": "adj.",
-      "form": "leading",
       "glossZh": "主要的；处于领先地位的",
       "pronunciationId": "w:lead#p-guide",
       "origin": "gaokao",
       "counts": {
-        "gaokao": 4,
-        "mock": 82
+        "gaokao": 2,
+        "mock": 40
       },
       "folded": false,
       "examples": [
-        {
-          "exampleId": "w:lead#e-3cf7ba3a4106bcbc",
-          "text": "Students will experience college-level courses given by some of our college’s leading experts and will receive written feedback（反馈）on their work at the end of the course.",
-          "source": {
-            "paperId": "paper-gaokao-2021-eight-provinces-jan",
-            "paperTitle": "2021年1月八省联考英语",
-            "groupId": "group:paper-gaokao-2021-eight-provinces-jan:reading-a",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2021-eight-provinces-jan:reading-a:2",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao"
-        },
         {
           "exampleId": "w:lead#e-80a5b172b09b28b8",
           "text": "Lead researcher Dr. Helena Horder, of the University of Gothenburg in Sweden, said: “These findings are exciting because it’s possible that improving people’s cardiovascular(心血管的) fitness in middle age could delay or even prevent them from developing dementia.”",
@@ -309,21 +293,6 @@
               "paragraph": 2,
               "paragraphId": "block:paper-gaokao-2022-zhejiang-jan:reading-c:2",
               "sentence": 1
-            }
-          },
-          "tier": "gaokao"
-        },
-        {
-          "exampleId": "w:lead#e-2adfbbae8b43b96d",
-          "text": "He is a star actor of Children’s Theatre, having played leading roles in “The Legend of Sleepy Hollow” and “The Wizard of Oz,” and is fresh from Jersey Production “Ragtime.”",
-          "source": {
-            "paperId": "paper-gaokao-2024-zhejiang-jan",
-            "paperTitle": "2024年1月浙江高考英语",
-            "groupId": "group:paper-gaokao-2024-zhejiang-jan:reading-a",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-gaokao-2024-zhejiang-jan:reading-a:5",
-              "sentence": 2
             }
           },
           "tier": "gaokao"
@@ -569,8 +538,8 @@
       "reason": "印刷和机械专门用语"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:lead-by-example",
     "w:lead-in",

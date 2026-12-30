@@ -500,108 +500,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:speak#s-new-658c7af5fa42a090",
-      "pos": "adj.",
-      "form": "spoken",
-      "glossZh": "口头的；口语的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:speak#e-2c2df53f6dbcf3d5",
-          "text": "Language researchers say pronunciation and fluency are the biggest barriers, followed by grammar, in effective spoken English.",
-          "source": {
-            "paperId": "paper-gaokao-2021-i",
-            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
-            "groupId": "group:paper-gaokao-2021-i:listening.long-form",
-            "locator": {
-              "paragraphId": "listening-text-10",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 111,
-            "end": 117
-          }
-        },
-        {
-          "exampleId": "w:speak#e-238b752adc6a35ab",
-          "text": "There’s no value in delivering any kind of communication, whether written, spoken, formal, or informal, if the message doesn’t come across clearly.",
-          "source": {
-            "paperId": "paper-gaokao-2025-zhejiang-jan",
-            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
-            "groupId": "group:paper-gaokao-2025-zhejiang-jan:seven-choices",
-            "locator": {
-              "paragraphId": "block:paper-gaokao-2025-zhejiang-jan:seven-choices:1",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 82,
-            "end": 88
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:speak#s-new-95b9e868d4eb8376",
-      "pos": "n.",
-      "form": "speaking",
-      "glossZh": "说话；口语；演讲",
-      "pronunciationId": "w:speak#p-main",
-      "note": "public speaking。",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:speak#e-cedb40d247535c76",
-          "text": "This experience taught me that fear of public speaking can be overcome with practice and support.",
-          "source": {
-            "paperId": "paper-mock-anhui-hefei-2026-04-second-teaching-quality-test",
-            "paperTitle": "2026年合肥市高三第二次教学质量检测英语试卷",
-            "groupId": "group:paper-mock-anhui-hefei-2026-04-second-teaching-quality-test:cloze",
-            "locator": {
-              "paragraphId": "block:paper-mock-anhui-hefei-2026-04-second-teaching-quality-test:cloze:5",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 46,
-            "end": 54
-          }
-        },
-        {
-          "exampleId": "w:speak#e-71b11300e6ff5fc3",
-          "text": "Well, it’s a great self-study tool covering all four language skills: listening, speaking, reading, and writing.",
-          "source": {
-            "paperId": "paper-mock-cq-nankai-2026-03-sixth-quality-test",
-            "paperTitle": "重庆市高2026届高三第六次质量检测",
-            "groupId": "group:paper-mock-cq-nankai-2026-03-sixth-quality-test:listening.long-form",
-            "locator": {
-              "paragraphId": "listening-text-8",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 81,
-            "end": 89
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -610,8 +508,8 @@
       "reason": "罕见同形名词义"
     }
   ],
-  "version": 6,
-  "updatedAt": "2026-12-28",
+  "version": 7,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

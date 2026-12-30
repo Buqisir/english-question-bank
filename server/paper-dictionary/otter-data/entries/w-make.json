@@ -72,7 +72,7 @@
     }
   ],
   "counts": {
-    "gaokao": 500,
+    "gaokao": 499,
     "mock": 2697
   },
   "unassignedCounts": {
@@ -593,40 +593,6 @@
       ]
     },
     {
-      "senseId": "w:make#s27",
-      "pos": "n.",
-      "glossZh": "制作（这一过程）",
-      "pronunciationId": "w:make#p-main",
-      "note": "the making of。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 0
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:make#e-c2db5b0cc8bf0dcc",
-          "text": "The main concern here is the amount of energy that goes into the making of new products and whether or not that extra carbon is worth the footprint the product will make once it gets to you.",
-          "source": {
-            "paperId": "paper-gaokao-2021-eight-provinces-jan",
-            "paperTitle": "2021年1月八省联考英语",
-            "groupId": "group:paper-gaokao-2021-eight-provinces-jan:reading-b",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2021-eight-provinces-jan:reading-b:4",
-              "sentence": 6
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 65,
-            "end": 71
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:make#s28",
       "pos": "v.",
       "glossZh": "产生；形成",
@@ -789,8 +755,8 @@
       "reason": "俚语或专门用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-28",
+  "version": 5,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

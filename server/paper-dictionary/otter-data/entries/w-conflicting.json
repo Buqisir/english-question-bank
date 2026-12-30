@@ -1,0 +1,109 @@
+{
+  "entryId": "w:conflicting",
+  "headword": "conflicting",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:conflict",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "conflict",
+        "kind": "base",
+        "entryId": "w:conflict"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kənˈflɪktɪŋ/",
+    "us": "/kənˈflɪktɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:conflicting#p-main",
+      "ipa": {
+        "uk": "/kənˈflɪktɪŋ/",
+        "us": "/kənˈflɪktɪŋ/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:conflicting#s1",
+      "pos": "adj.",
+      "glossZh": "相互矛盾的",
+      "pronunciationId": "w:conflicting#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:conflicting#e-1bc72563f5290716",
+          "text": "She doesn’t offer a simple answer – instead, she teaches readers to weigh conflicting values, a skill she calls “ethical reasoning for the digital age”.",
+          "source": {
+            "paperId": "paper-mock-shandong-heze-2026-03-first",
+            "paperTitle": "菏泽市2026年高三一模考试英语试题",
+            "groupId": "group:paper-mock-shandong-heze-2026-03-first:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-heze-2026-03-first:reading-c:2",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 74,
+            "end": 85
+          }
+        },
+        {
+          "exampleId": "w:conflicting#e-44794e34bca00fb1",
+          "text": "Previous studies on cloud cover yielded conflicting results: some reported reductions after deforestation, while others reported increases.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-beidouxing-alliance-2026-05-second-semester-stage-exam",
+            "paperTitle": "2025-2026学年第二学期浙江北斗星盟阶段性考试 高三年级英语学科试题",
+            "groupId": "group:paper-mock-zhejiang-beidouxing-alliance-2026-05-second-semester-stage-exam:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-beidouxing-alliance-2026-05-second-semester-stage-exam:reading-c:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 40,
+            "end": 51
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

@@ -262,56 +262,6 @@
       },
       "folded": true,
       "examples": []
-    },
-    {
-      "senseId": "w:sustain#s-new-a9673d3b3370aaa0",
-      "pos": "adj.",
-      "form": "sustained",
-      "glossZh": "持续的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:sustain#e-e76b6ac3b4ce0148",
-          "text": "So I decided to travel to Finland myself to explore what lies behind this sustained happiness.",
-          "source": {
-            "paperId": "paper-mock-guangdong-huizhou-2026-01-second-survey",
-            "paperTitle": "惠州市2026届高三第二次调研考试英语",
-            "groupId": "group:paper-mock-guangdong-huizhou-2026-01-second-survey:reading-b",
-            "locator": {
-              "paragraphId": "block:paper-mock-guangdong-huizhou-2026-01-second-survey:reading-b:1",
-              "sentence": 5
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 74,
-            "end": 83
-          }
-        },
-        {
-          "exampleId": "w:sustain#e-4917dc310ce97ce3",
-          "text": "Their sustained engagement is essential for these farms to fulfill their ecological conservation function.",
-          "source": {
-            "paperId": "paper-mock-jiangsu-yangzhou-2026-01-senior-three-first-semester-quality-test",
-            "paperTitle": "扬州市2025-2026学年度第一学期高三摸底质量检测英语试卷",
-            "groupId": "group:paper-mock-jiangsu-yangzhou-2026-01-senior-three-first-semester-quality-test:reading-c",
-            "locator": {
-              "paragraphId": "block:paper-mock-jiangsu-yangzhou-2026-01-senior-three-first-semester-quality-test:reading-c:5",
-              "sentence": 4
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 6,
-            "end": 15
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -320,6 +270,6 @@
       "reason": "专业用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-28"
+  "version": 5,
+  "updatedAt": "2026-12-29"
 }

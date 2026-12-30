@@ -1,0 +1,72 @@
+{
+  "entryId": "w:visiting",
+  "headword": "visiting",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:visit",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "visit",
+        "kind": "base",
+        "entryId": "w:visit"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈvɪzɪtɪŋ/",
+    "us": "/ˈvɪzɪtɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:visiting#p-main",
+      "ipa": {
+        "uk": "/ˈvɪzɪtɪŋ/",
+        "us": "/ˈvɪzɪtɪŋ/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:visiting#s1",
+      "pos": "adj.",
+      "glossZh": "来访的；（球队）客队的",
+      "pronunciationId": "w:visiting#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

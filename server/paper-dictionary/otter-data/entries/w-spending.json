@@ -1,0 +1,72 @@
+{
+  "entryId": "w:spending",
+  "headword": "spending",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:spend",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "spend",
+        "kind": "base",
+        "entryId": "w:spend"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈspendɪŋ/",
+    "us": "/ˈspendɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:spending#p-main",
+      "ipa": {
+        "uk": "/ˈspendɪŋ/",
+        "us": "/ˈspendɪŋ/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 1,
+    "mock": 6
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:spending#s1",
+      "pos": "n.",
+      "glossZh": "支出金额",
+      "pronunciationId": "w:spending#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 1,
+        "mock": 6
+      },
+      "folded": false,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

@@ -55,7 +55,7 @@
   ],
   "counts": {
     "gaokao": 13,
-    "mock": 109
+    "mock": 108
   },
   "unassignedCounts": {
     "gaokao": 4,
@@ -218,41 +218,6 @@
       },
       "folded": false,
       "examples": []
-    },
-    {
-      "senseId": "w:confirm#s4",
-      "pos": "adj.",
-      "form": "confirmed",
-      "glossZh": "（信念或立场）坚定的",
-      "pronunciationId": "w:confirm#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:confirm#e-703a636dafc6acfa",
-          "text": "Nelly Voskuijl was a confirmed Nazi sympathizer.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-a9-alliance-2025-08-senior-three-return-school-exam",
-            "paperTitle": "2026届浙江省A9协作体暑假返校联考 高三英语试题",
-            "groupId": "group:paper-mock-zhejiang-a9-alliance-2025-08-senior-three-return-school-exam:reading-b",
-            "locator": {
-              "question": 25,
-              "questionId": "question:paper-mock-zhejiang-a9-alliance-2025-08-senior-three-return-school-exam:25",
-              "option": "B",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 21,
-            "end": 30
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -261,6 +226,6 @@
       "reason": "宗教专门义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

@@ -54,8 +54,8 @@
     }
   ],
   "counts": {
-    "gaokao": 1,
-    "mock": 16
+    "gaokao": 0,
+    "mock": 14
   },
   "unassignedCounts": {
     "gaokao": 0,
@@ -135,62 +135,6 @@
       ]
     },
     {
-      "senseId": "w:inquire#s2",
-      "pos": "adj.",
-      "form": "inquiring",
-      "glossZh": "好问的；求知欲强的",
-      "pronunciationId": "w:inquire#p-main",
-      "note": "用现在分词 inquiring 修饰 mind 等名词。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:inquire#e-44d27fe419d8da86",
-          "text": "He had an inquiring mind.",
-          "source": {
-            "paperId": "paper-gaokao-2023-i",
-            "paperTitle": "2023年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2023-i:reading-b",
-            "locator": {
-              "question": 24,
-              "questionId": "question:paper-gaokao-2023-i:24",
-              "option": "C",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 10,
-            "end": 19
-          }
-        },
-        {
-          "exampleId": "w:inquire#e-fc21d6f3284fc557",
-          "text": "Seek stories with an inquiring mind.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-hangzhou-2025-11-first-semester-teaching-quality-test",
-            "paperTitle": "2025-2026学年第一学期杭州市高三年级教学质量检测英语学科试题卷",
-            "groupId": "group:paper-mock-zhejiang-hangzhou-2025-11-first-semester-teaching-quality-test:reading-b",
-            "locator": {
-              "question": 27,
-              "questionId": "question:paper-mock-zhejiang-hangzhou-2025-11-first-semester-teaching-quality-test:27",
-              "option": "A",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 21,
-            "end": 30
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:inquire#s3",
       "pos": "v.",
       "glossZh": "调查",
@@ -211,6 +155,6 @@
       "reason": "罕见旧义"
     }
   ],
-  "version": 3,
+  "version": 4,
   "updatedAt": "2026-12-29"
 }

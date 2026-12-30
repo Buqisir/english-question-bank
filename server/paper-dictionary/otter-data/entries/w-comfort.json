@@ -256,56 +256,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:comfort#s-new-d36e3bcb9895bf50",
-      "pos": "adj.",
-      "form": "comforting",
-      "glossZh": "令人安慰的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:comfort#e-51ed1546640e019b",
-          "text": "She smiled at me and said if I needed help, she’d be right there, which I found quite comforting.",
-          "source": {
-            "paperId": "paper-gaokao-2022-zhejiang-jun",
-            "paperTitle": "2022 年 6 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2022-zhejiang-jun:writing-continuation",
-            "locator": {
-              "paragraphId": "block:paper-gaokao-2022-zhejiang-jun:writing-continuation:4",
-              "sentence": 8
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 86,
-            "end": 96
-          }
-        },
-        {
-          "exampleId": "w:comfort#e-2140a317ec8920ea",
-          "text": "The internet of today, however, speaks in comforting statements and offers a smooth experience with constant praise.",
-          "source": {
-            "paperId": "paper-mock-hubei-wuhan-2026-04-senior-three-april-survey-exam",
-            "paperTitle": "2026届武汉市高三四月调研考试 英语试题卷",
-            "groupId": "group:paper-mock-hubei-wuhan-2026-04-senior-three-april-survey-exam:reading-c",
-            "locator": {
-              "paragraphId": "block:paper-mock-hubei-wuhan-2026-04-senior-three-april-survey-exam:reading-c:1",
-              "sentence": 4
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 42,
-            "end": 52
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -314,8 +264,8 @@
       "reason": "古旧义或专名"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28",
+  "version": 6,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

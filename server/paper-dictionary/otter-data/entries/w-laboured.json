@@ -1,0 +1,94 @@
+{
+  "entryId": "w:laboured",
+  "headword": "laboured",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:labour",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "labour",
+        "kind": "base",
+        "entryId": "w:labour"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [
+    "labored"
+  ],
+  "ipa": {
+    "uk": "/ˈleɪbəd/",
+    "us": "/ˈleɪbərd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:laboured#p-main",
+      "ipa": {
+        "uk": "/ˈleɪbəd/",
+        "us": "/ˈleɪbərd/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 1
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:laboured#s1",
+      "pos": "adj.",
+      "glossZh": "（呼吸等）费力的",
+      "pronunciationId": "w:laboured#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:laboured#e-2386aec5d094dd4d",
+          "text": "Negative thoughts crowded my mind, echoing with every labored breath: You’re too fat, too unfit – a fool for even trying this.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2025-11-third-quality-test",
+            "paperTitle": "重庆市高2026届高三第三次质量检测 英语",
+            "groupId": "group:paper-mock-cq-nankai-2025-11-third-quality-test:writing-continuation",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-mock-cq-nankai-2025-11-third-quality-test:writing-continuation:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 54,
+            "end": 61
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

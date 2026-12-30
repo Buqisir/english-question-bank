@@ -3,15 +3,15 @@
  "note": "过生词 3000 词条的配图覆盖：服务端读词条（含已冻结的单词纸快照）时把 visual 换成这里的图；带 example 的是 sentence-scene 图，卡上例句一并换成图绑定的那句。withOwnExample=图配卡上自己的例句（direct-sense），withBoundExample=图配绑定例句，unchanged 不在表里（原图已是 direct-sense 好图），vocabOnlyKept=过生词保图例外（词典和背词撤图、单词纸照旧用撤图前的图，批次 withdrawn scope vocab-only），captionReviewKept=主图例句复核只改词典和背词、单词纸照旧（primary-caption-review-v1.json 的 vocabKeep）。由 scripts/word-books/build-vocabulary-visuals.mjs 从词书生成，不要手改。",
  "stats": {
   "words": 3000,
-  "withOwnExample": 513,
-  "withBoundExample": 2483,
-  "unchanged": 502,
+  "withOwnExample": 514,
+  "withBoundExample": 2482,
+  "unchanged": 503,
   "sceneSkipped": 0,
   "missing": 4,
   "vocabOnlyKept": 13,
   "captionReviewKept": 63,
   "otherSense": 2,
-  "firstMeaning": 382,
+  "firstMeaning": 388,
   "offMeaning": 9
  },
  "missing": [
@@ -381,22 +381,6 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
-  "gaokao-frequency-0630-concern": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-0630-concern--parents-concerned-late--v3.svg",
-   "alt": "配图：她回家晚了，父母很担心。",
-   "version": "word-books-eqb-original-svg-v2",
-   "example": {
-    "candidateId": "v",
-    "english": "Her parents were concerned because she came home late.",
-    "chinese": "她回家晚了，父母很担心。",
-    "highlight": "concerned"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-v",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
   "gaokao-frequency-0389-view": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-view--s3--b015r1r--v3.svg",
    "alt": "配图：在我看来，带车筐的那辆自行车更好。",
@@ -650,6 +634,22 @@
    "binding": {
     "mode": "sentence-scene",
     "sentenceId": "candidate-a",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
+  "gaokao-frequency-0630-concern": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-0630-concern--parents-concerned-late--v3.svg",
+   "alt": "配图：她回家晚了，父母很担心。",
+   "version": "word-books-eqb-original-svg-v2",
+   "example": {
+    "candidateId": "v",
+    "english": "Her parents were concerned because she came home late.",
+    "chinese": "她回家晚了，父母很担心。",
+    "highlight": "concerned"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-v",
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
@@ -4550,22 +4550,6 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
-  "gaokao-frequency-1144-hunt": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v1/gaokao-frequency-1144-hunt.svg",
-   "alt": "弯月下，一只猫头鹰朝地上奔跑的老鼠俯冲。",
-   "version": "word-books-eqb-original-svg-v1",
-   "example": {
-    "candidateId": "a",
-    "english": "Owls hunt mice at night.",
-    "chinese": "猫头鹰夜间捕猎老鼠。",
-    "highlight": "hunt"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-a",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
   "gaokao-frequency-1452-surround": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-surround--s1--b018r1--v3.svg",
    "alt": "配图：人群围住了她，但保持着礼貌的距离。",
@@ -6927,6 +6911,22 @@
     "english": "They took out a loan to buy a house.",
     "chinese": "他们贷款买房。",
     "highlight": "loan"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-a",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
+  "gaokao-frequency-1144-hunt": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v1/gaokao-frequency-1144-hunt.svg",
+   "alt": "弯月下，一只猫头鹰朝地上奔跑的老鼠俯冲。",
+   "version": "word-books-eqb-original-svg-v1",
+   "example": {
+    "candidateId": "a",
+    "english": "Owls hunt mice at night.",
+    "chinese": "猫头鹰夜间捕猎老鼠。",
+    "highlight": "hunt"
    },
    "binding": {
     "mode": "sentence-scene",
@@ -12279,13 +12279,13 @@
    }
   },
   "gaokao-frequency-1526-scare": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-scare--s2--b052r1--v3.svg",
-   "alt": "配图：他太害怕了，不敢从玻璃桥上往下看。",
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-scare--s3--b034--v3.svg",
+   "alt": "配图：吵闹的玩具机器人吓到了小狗。",
    "version": "word-books-eqb-original-svg-v2",
    "example": {
     "candidateId": "v",
-    "english": "He was too scared to look down from the glass bridge.",
-    "chinese": "他太害怕了，不敢从玻璃桥上往下看。",
+    "english": "The noisy toy robot scared the puppy.",
+    "chinese": "吵闹的玩具机器人吓到了小狗。",
     "highlight": "scared"
    },
    "binding": {
@@ -26273,31 +26273,15 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
-  "gaokao-frequency-0311-spend": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v1/gaokao-frequency-0311-spend.svg",
-   "alt": "顾客拿钞票在柜台付款，桌上书堆和长收据、墙上月历同时可见",
-   "version": "word-books-eqb-original-svg-v1",
-   "example": {
-    "candidateId": "a",
-    "english": "She spends a lot of money on books every month.",
-    "chinese": "她每个月花很多钱买书。",
-    "highlight": "spends"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-a",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
   "gaokao-frequency-0198-interest": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-interest--s5--b007--v3.svg",
-   "alt": "配图：汤姆对昆虫感兴趣。",
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-interest--s7--b038--v3.svg",
+   "alt": "配图：银行为她的存款付了一点利息。",
    "version": "word-books-eqb-original-svg-v2",
    "example": {
     "candidateId": "v",
-    "english": "Tom is interested in insects.",
-    "chinese": "汤姆对昆虫感兴趣。",
-    "highlight": "interested"
+    "english": "The bank paid her a little interest on her savings.",
+    "chinese": "银行为她的存款付了一点利息。",
+    "highlight": "interest"
    },
    "binding": {
     "mode": "sentence-scene",
@@ -26353,19 +26337,19 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
-  "gaokao-frequency-0245-lead": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-lead--s1--b007--v3.svg",
-   "alt": "配图：吃太多糖会导致坏牙。",
-   "version": "word-books-eqb-original-svg-v2",
+  "gaokao-frequency-0311-spend": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v1/gaokao-frequency-0311-spend.svg",
+   "alt": "顾客拿钞票在柜台付款，桌上书堆和长收据、墙上月历同时可见",
+   "version": "word-books-eqb-original-svg-v1",
    "example": {
-    "candidateId": "v",
-    "english": "Too much sugar can lead to bad teeth.",
-    "chinese": "吃太多糖会导致坏牙。",
-    "highlight": "lead"
+    "candidateId": "a",
+    "english": "She spends a lot of money on books every month.",
+    "chinese": "她每个月花很多钱买书。",
+    "highlight": "spends"
    },
    "binding": {
     "mode": "sentence-scene",
-    "sentenceId": "candidate-v",
+    "sentenceId": "candidate-a",
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
@@ -26490,6 +26474,22 @@
     "english": "The school has a programme to help new students.",
     "chinese": "学校有一个帮助新生的计划。",
     "highlight": "programme"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-v",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
+  "gaokao-frequency-0245-lead": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-lead--s1--b007--v3.svg",
+   "alt": "配图：吃太多糖会导致坏牙。",
+   "version": "word-books-eqb-original-svg-v2",
+   "example": {
+    "candidateId": "v",
+    "english": "Too much sugar can lead to bad teeth.",
+    "chinese": "吃太多糖会导致坏牙。",
+    "highlight": "lead"
    },
    "binding": {
     "mode": "sentence-scene",
@@ -27660,22 +27660,6 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
-  "gaokao-frequency-0510-clean": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-clean--s1--b007--v3.svg",
-   "alt": "配图：请换上干净的衣服。",
-   "version": "word-books-eqb-original-svg-v2",
-   "example": {
-    "candidateId": "v",
-    "english": "Please put on clean clothes.",
-    "chinese": "请换上干净的衣服。",
-    "highlight": "clean"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-v",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
   "gaokao-frequency-0383-level": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v1/gaokao-frequency-0383-level.svg",
    "alt": "同一桥墩并排出现，左图露出的几层砖在右图已被河水淹没",
@@ -27801,6 +27785,22 @@
    "binding": {
     "mode": "sentence-scene",
     "sentenceId": "candidate-a",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
+  "gaokao-frequency-0510-clean": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-clean--s1--b007--v3.svg",
+   "alt": "配图：请换上干净的衣服。",
+   "version": "word-books-eqb-original-svg-v2",
+   "example": {
+    "candidateId": "v",
+    "english": "Please put on clean clothes.",
+    "chinese": "请换上干净的衣服。",
+    "highlight": "clean"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-v",
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
@@ -28557,13 +28557,13 @@
    }
   },
   "gaokao-frequency-0424-surprise": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-surprise--s4--b007--v3.svg",
-   "alt": "配图：四月看到下雪，她很惊讶。",
-   "version": "word-books-eqb-original-svg-v2",
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v1/gaokao-frequency-0424-surprise.svg",
+   "alt": "女子在生日蛋糕前转身捂嘴，目光落向刚从门口挥手的男子，聚会中的意外相见清楚",
+   "version": "word-books-eqb-original-svg-v1",
    "example": {
     "candidateId": "v",
-    "english": "She was surprised to see snow in April.",
-    "chinese": "四月看到下雪，她很惊讶。",
+    "english": "His visit surprised her on her birthday.",
+    "chinese": "她生日那天，他的到来让她很惊喜。",
     "highlight": "surprised"
    },
    "binding": {
@@ -29461,6 +29461,22 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
+  "gaokao-frequency-0286-far": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v1/gaokao-frequency-0286-far.svg",
+   "alt": "背书包的孩子站在家门前，弯路穿过大片空地通往远处有钟和旗杆的学校，距离关系清楚",
+   "version": "word-books-eqb-original-svg-v1",
+   "example": {
+    "candidateId": "a",
+    "english": "The school is far from my home.",
+    "chinese": "学校离我家很远。",
+    "highlight": "far"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-a",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
   "gaokao-frequency-0371-future": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-future--s2--b008--v3.svg",
    "alt": "配图：将来，汽车也许能自己开。",
@@ -29826,22 +29842,6 @@
    "binding": {
     "mode": "sentence-scene",
     "sentenceId": "candidate-a",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
-  "gaokao-frequency-0552-complete": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v1/gaokao-frequency-0552-complete.svg",
-   "alt": "带着行李的旅客在柜台前落笔填写表格，接待员在旁等候",
-   "version": "word-books-eqb-original-svg-v1",
-   "example": {
-    "candidateId": "b",
-    "english": "Please complete the form before you leave.",
-    "chinese": "离开前请填写完表格。",
-    "highlight": "complete"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-b",
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
@@ -30478,6 +30478,22 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
+  "gaokao-frequency-0552-complete": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v1/gaokao-frequency-0552-complete.svg",
+   "alt": "带着行李的旅客在柜台前落笔填写表格，接待员在旁等候",
+   "version": "word-books-eqb-original-svg-v1",
+   "example": {
+    "candidateId": "b",
+    "english": "Please complete the form before you leave.",
+    "chinese": "离开前请填写完表格。",
+    "highlight": "complete"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-b",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
   "gaokao-frequency-0698-weather": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/koboyo-full-v1/gaokao-frequency-0698-weather--clear-sun.svg",
    "alt": "一个明亮的太阳，背景是清晰的天空。",
@@ -30735,13 +30751,13 @@
    }
   },
   "gaokao-frequency-0578-worry": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-worry--s3--b007--v3.svg",
-   "alt": "配图：我回家晚了，妈妈看上去很担心。",
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-worry--s2--b034--v3.svg",
+   "alt": "配图：他的咳嗽让妈妈担心。",
    "version": "word-books-eqb-original-svg-v2",
    "example": {
     "candidateId": "v",
-    "english": "Mom looked worried when I came home late.",
-    "chinese": "我回家晚了，妈妈看上去很担心。",
+    "english": "His cough worried his mother.",
+    "chinese": "他的咳嗽让妈妈担心。",
     "highlight": "worried"
    },
    "binding": {
@@ -31086,22 +31102,6 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
-  "gaokao-frequency-0286-far": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v1/gaokao-frequency-0286-far.svg",
-   "alt": "背书包的孩子站在家门前，弯路穿过大片空地通往远处有钟和旗杆的学校，距离关系清楚",
-   "version": "word-books-eqb-original-svg-v1",
-   "example": {
-    "candidateId": "a",
-    "english": "The school is far from my home.",
-    "chinese": "学校离我家很远。",
-    "highlight": "far"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-a",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
   "gaokao-frequency-0498-miss": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v1/gaokao-frequency-0498-miss.svg",
    "alt": "孩子仍在站牌下低头看表，远处只有驶离的车尾，晨阳交代时间",
@@ -31295,18 +31295,18 @@
    }
   },
   "gaokao-frequency-1692-spell": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-1692-spell--b004r--v3.svg",
-   "alt": "配图：她检查了作文里每个词的拼写。",
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-spell--s1--b008--v3.svg",
+   "alt": "配图：你能为我拼写你的名字吗？",
    "version": "word-books-eqb-original-svg-v2",
    "example": {
-    "candidateId": "v",
-    "english": "She checked the spelling of every word in her essay.",
-    "chinese": "她检查了作文里每个词的拼写。",
-    "highlight": "spelling"
+    "candidateId": "a",
+    "english": "Can you spell your name for me?",
+    "chinese": "你能为我拼写你的名字吗？",
+    "highlight": "spell"
    },
    "binding": {
     "mode": "sentence-scene",
-    "sentenceId": "candidate-v",
+    "sentenceId": "candidate-a",
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
@@ -35312,22 +35312,6 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
-  "gaokao-frequency-0782-relax": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-relax--s2--b010--v3.svg",
-   "alt": "配图：“来这里让我平静下来，感觉很放松，”安伯说。",
-   "version": "word-books-eqb-original-svg-v2",
-   "example": {
-    "candidateId": "v",
-    "english": "“Coming here calms me down and makes me feel relaxed,” Amber says.",
-    "chinese": "“来这里让我平静下来，感觉很放松，”安伯说。",
-    "highlight": "relaxed"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-v",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
   "gaokao-frequency-0727-society": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/gaokao-frequency-0727-society--b004--v3.svg",
    "alt": "配图：教育在社会中扮演重要角色。",
@@ -35776,22 +35760,6 @@
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },
-  "gaokao-frequency-1271-repeat": {
-   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-repeat--s1--b011--v3.svg",
-   "alt": "配图：老师让他把实验再做一次。",
-   "version": "word-books-eqb-original-svg-v2",
-   "example": {
-    "candidateId": "v",
-    "english": "The teacher asked him to repeat the experiment.",
-    "chinese": "老师让他把实验再做一次。",
-    "highlight": "repeat"
-   },
-   "binding": {
-    "mode": "sentence-scene",
-    "sentenceId": "candidate-v",
-    "displayContract": "image_and_exact_sentence_with_target_highlight"
-   }
-  },
   "gaokao-frequency-1705-nod": {
    "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/koboyo-full-v1/gaokao-frequency-1705-nod--face-nodding.svg",
    "alt": "人物头部上下摆动并露出赞同神情。",
@@ -35805,6 +35773,22 @@
    "binding": {
     "mode": "sentence-scene",
     "sentenceId": "candidate-a",
+    "displayContract": "image_and_exact_sentence_with_target_highlight"
+   }
+  },
+  "gaokao-frequency-1271-repeat": {
+   "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/eqb-original-svg-v2/otter-repeat--s1--b011--v3.svg",
+   "alt": "配图：老师让他把实验再做一次。",
+   "version": "word-books-eqb-original-svg-v2",
+   "example": {
+    "candidateId": "v",
+    "english": "The teacher asked him to repeat the experiment.",
+    "chinese": "老师让他把实验再做一次。",
+    "highlight": "repeat"
+   },
+   "binding": {
+    "mode": "sentence-scene",
+    "sentenceId": "candidate-v",
     "displayContract": "image_and_exact_sentence_with_target_highlight"
    }
   },

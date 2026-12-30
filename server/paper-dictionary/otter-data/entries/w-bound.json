@@ -68,7 +68,7 @@
   ],
   "counts": {
     "gaokao": 1,
-    "mock": 24
+    "mock": 19
   },
   "unassignedCounts": {
     "gaokao": 0,
@@ -253,60 +253,6 @@
       ]
     },
     {
-      "senseId": "w:bound#s4",
-      "pos": "adj.",
-      "form": "bounded",
-      "glossZh": "受到束缚的；受限的",
-      "pronunciationId": "w:bound#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 5
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:bound#e-4b970288658070ce",
-          "text": "Expansive framing is the counterpart to bounded framing.",
-          "source": {
-            "paperId": "paper-mock-cq-nankai-2025-09-first-quality-test",
-            "paperTitle": "重庆市高2026届高三第一次质量检测",
-            "groupId": "group:paper-mock-cq-nankai-2025-09-first-quality-test:reading-d",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-cq-nankai-2025-09-first-quality-test:reading-d:1",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 40,
-            "end": 47
-          }
-        },
-        {
-          "exampleId": "w:bound#e-80d11cfcebc5b881",
-          "text": "AI’s development is bounded.",
-          "source": {
-            "paperId": "paper-mock-hunan-changjun-2025-08-yande-yingcai-monthly-exam-1",
-            "paperTitle": "炎德·英才大联考长郡中学2026届高三月考试卷（一）高三英语试题",
-            "groupId": "group:paper-mock-hunan-changjun-2025-08-yande-yingcai-monthly-exam-1:reading-d",
-            "locator": {
-              "question": 32,
-              "questionId": "question:paper-mock-hunan-changjun-2025-08-yande-yingcai-monthly-exam-1:32",
-              "option": "A",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 20,
-            "end": 27
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:bound#s5",
       "pos": "n.",
       "glossZh": "界限；范围",
@@ -446,6 +392,6 @@
       "reason": "偏义或专业义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

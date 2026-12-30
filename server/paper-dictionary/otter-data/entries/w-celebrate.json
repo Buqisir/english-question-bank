@@ -60,8 +60,8 @@
     }
   ],
   "counts": {
-    "gaokao": 10,
-    "mock": 126
+    "gaokao": 9,
+    "mock": 121
   },
   "unassignedCounts": {
     "gaokao": 3,
@@ -211,60 +211,6 @@
       ]
     },
     {
-      "senseId": "w:celebrate#s3",
-      "pos": "adj.",
-      "form": "celebrated",
-      "glossZh": "著名的；广受赞誉的",
-      "pronunciationId": "w:celebrate#p-main",
-      "note": "celebrated",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 5
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:celebrate#e-ad830d0d6315211b",
-          "text": "Discover and enjoy 4 centuries of history, 5 acres of celebrated and award-winning gardens with parkland walk.",
-          "source": {
-            "paperId": "paper-gaokao-2020-national-ii",
-            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅱ卷）",
-            "groupId": "group:paper-gaokao-2020-national-ii:reading-a",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2020-national-ii:reading-a:3",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 54,
-            "end": 64
-          }
-        },
-        {
-          "exampleId": "w:celebrate#e-66023bbff28c2273",
-          "text": "“Everyone has a child inside,” says Cai Gao, the celebrated 79-year-old picture book artist who has spent decades nurturing her inner child and her work.",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-05-tenth",
-            "paperTitle": "巴蜀中学2026届高考适应性月考卷（十）",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:grammar-fill:1",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 49,
-            "end": 59
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:celebrate#s4",
       "pos": "v.",
       "glossZh": "举行（宗教仪式）",
@@ -279,6 +225,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

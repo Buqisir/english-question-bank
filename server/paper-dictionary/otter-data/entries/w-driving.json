@@ -1,0 +1,72 @@
+{
+  "entryId": "w:driving",
+  "headword": "driving",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:drive",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "drive",
+        "kind": "base",
+        "entryId": "w:drive"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdraɪvɪŋ/",
+    "us": "/ˈdraɪvɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:driving#p-main",
+      "ipa": {
+        "uk": "/ˈdraɪvɪŋ/",
+        "us": "/ˈdraɪvɪŋ/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:driving#s1",
+      "pos": "adj.",
+      "glossZh": "推动的",
+      "pronunciationId": "w:driving#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

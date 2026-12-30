@@ -267,20 +267,6 @@
       ]
     },
     {
-      "senseId": "w:express#s5",
-      "pos": "adj.",
-      "form": "expressed",
-      "glossZh": "明确说出的",
-      "pronunciationId": "w:express#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
-    },
-    {
       "senseId": "w:express#s6",
       "pos": "v.",
       "glossZh": "挤出（液体）",
@@ -333,6 +319,6 @@
       "reason": "生物学术语"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-28"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

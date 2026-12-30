@@ -56,7 +56,7 @@
   ],
   "counts": {
     "gaokao": 7,
-    "mock": 37
+    "mock": 36
   },
   "unassignedCounts": {
     "gaokao": 1,
@@ -486,41 +486,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:load#s8",
-      "pos": "adj.",
-      "form": "loaded",
-      "glossZh": "带有强烈感情色彩或偏见的",
-      "pronunciationId": "w:load#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:load#e-828a26d3be854fd9",
-          "text": "To avoid judgment based on loaded terms.",
-          "source": {
-            "paperId": "paper-mock-tianyu-2026-m4",
-            "paperTitle": "2025-2026学年第二学期天域全国名校协作体联考",
-            "groupId": "group:paper-mock-tianyu-2026-m4:reading-d",
-            "locator": {
-              "question": 34,
-              "questionId": "question:paper-mock-tianyu-2026-m4:34",
-              "option": "C",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 27,
-            "end": 33
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -529,8 +494,8 @@
       "reason": "专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:load-up"
   ]

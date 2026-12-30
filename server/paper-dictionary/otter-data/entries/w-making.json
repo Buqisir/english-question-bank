@@ -1,0 +1,93 @@
+{
+  "entryId": "w:making",
+  "headword": "making",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:make",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "make",
+        "kind": "base",
+        "entryId": "w:make"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmeɪkɪŋ/",
+    "us": "/ˈmeɪkɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:making#p-main",
+      "ipa": {
+        "uk": "/ˈmeɪkɪŋ/",
+        "us": "/ˈmeɪkɪŋ/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 1,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:making#s1",
+      "pos": "n.",
+      "glossZh": "制作（这一过程）",
+      "pronunciationId": "w:making#p-main",
+      "note": "the making of。",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 1,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:making#e-c2db5b0cc8bf0dcc",
+          "text": "The main concern here is the amount of energy that goes into the making of new products and whether or not that extra carbon is worth the footprint the product will make once it gets to you.",
+          "source": {
+            "paperId": "paper-gaokao-2021-eight-provinces-jan",
+            "paperTitle": "2021年1月八省联考英语",
+            "groupId": "group:paper-gaokao-2021-eight-provinces-jan:reading-b",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-gaokao-2021-eight-provinces-jan:reading-b:4",
+              "sentence": 6
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 65,
+            "end": 71
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

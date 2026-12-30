@@ -7958,6 +7958,18 @@
    "teachingSense": "保存",
    "pick": "s1",
    "note": "近义合并后重判：文物保护"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-0668-market",
+   "teachingSense": "营销",
+   "pick": "w:marketing#s1",
+   "note": "BUB-789 marketing 单独立词条"
+  },
+  {
+   "gaokaoEntryId": "gaokao-frequency-1030-further",
+   "teachingSense": "更进一步",
+   "pick": "s3",
+   "note": "discuss this further 是副词"
   }
  ]
 }

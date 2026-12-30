@@ -62,7 +62,7 @@
   ],
   "counts": {
     "gaokao": 42,
-    "mock": 189
+    "mock": 188
   },
   "unassignedCounts": {
     "gaokao": 2,
@@ -641,20 +641,6 @@
       ]
     },
     {
-      "senseId": "w:raise#s10",
-      "pos": "adj.",
-      "form": "raised",
-      "glossZh": "隆起的；凸起的",
-      "pronunciationId": "w:raise#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": []
-    },
-    {
       "senseId": "w:raise#s11",
       "pos": "n.",
       "glossZh": "抬举（身体部位）的练习动作",
@@ -698,6 +684,6 @@
       "reason": "金融法律专门义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

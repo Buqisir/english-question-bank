@@ -1,0 +1,93 @@
+{
+  "entryId": "w:confirmed",
+  "headword": "confirmed",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:confirm",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "confirm",
+        "kind": "base",
+        "entryId": "w:confirm"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kənˈfɜːmd/",
+    "us": "/kənˈfɜːrmd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:confirmed#p-main",
+      "ipa": {
+        "uk": "/kənˈfɜːmd/",
+        "us": "/kənˈfɜːrmd/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 1
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:confirmed#s1",
+      "pos": "adj.",
+      "glossZh": "（信念或立场）坚定的",
+      "pronunciationId": "w:confirmed#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:confirmed#e-703a636dafc6acfa",
+          "text": "Nelly Voskuijl was a confirmed Nazi sympathizer.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-a9-alliance-2025-08-senior-three-return-school-exam",
+            "paperTitle": "2026届浙江省A9协作体暑假返校联考 高三英语试题",
+            "groupId": "group:paper-mock-zhejiang-a9-alliance-2025-08-senior-three-return-school-exam:reading-b",
+            "locator": {
+              "question": 25,
+              "questionId": "question:paper-mock-zhejiang-a9-alliance-2025-08-senior-three-return-school-exam:25",
+              "option": "B",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 21,
+            "end": 30
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

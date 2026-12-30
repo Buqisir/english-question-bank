@@ -58,8 +58,8 @@
     }
   ],
   "counts": {
-    "gaokao": 48,
-    "mock": 694
+    "gaokao": 36,
+    "mock": 652
   },
   "unassignedCounts": {
     "gaokao": 4,
@@ -190,78 +190,6 @@
       ]
     },
     {
-      "senseId": "w:challenge#s3",
-      "pos": "adj.",
-      "form": "challenging",
-      "glossZh": "有挑战性的；难办的",
-      "pronunciationId": "w:challenge#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 11,
-        "mock": 42
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:challenge#e-96c0c2f787ae5d6c",
-          "text": "Challenging work that requires lots of analytical thinking, planning and other managerial skills might help your brain stay sharp as you age, a study published Wednesday in the journal Neurology suggests.",
-          "source": {
-            "paperId": "paper-gaokao-2020-zhejiang-jul",
-            "paperTitle": "2020 年 7 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2020-zhejiang-jul:reading-c",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2020-zhejiang-jul:reading-c:1",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 0,
-            "end": 11
-          }
-        },
-        {
-          "exampleId": "w:challenge#e-7bb44563550eab46",
-          "text": "Mesa Arts Center is hosting an eight-week youth arts course on Saturdays to teach artistic skills and knowledge through fun and challenging art classes in a wide variety of art materials, including painting, drawing, mixed media and sculpture, ensuring mentally stimulating sessions for all.",
-          "source": {
-            "paperId": "paper-gaokao-2023-four-provinces-feb",
-            "paperTitle": "2023年2月四省联考英语",
-            "groupId": "group:paper-gaokao-2023-four-provinces-feb:reading-a",
-            "locator": {
-              "paragraph": 12,
-              "paragraphId": "block:paper-gaokao-2023-four-provinces-feb:reading-a:12",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 128,
-            "end": 139
-          }
-        },
-        {
-          "exampleId": "w:challenge#e-c2d9b085c9adcef4",
-          "text": "Getting to Shrewsbury Town Center from London is challenging but worth the anxiety.",
-          "source": {
-            "paperId": "paper-gaokao-2025-ii",
-            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅱ）英语试题",
-            "groupId": "group:paper-gaokao-2025-ii:reading-a",
-            "locator": {
-              "paragraph": 8,
-              "paragraphId": "block:paper-gaokao-2025-ii:reading-a:8",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 49,
-            "end": 60
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:challenge#s4",
       "pos": "v.",
       "glossZh": "使……接受挑战；考验；激励",
@@ -328,41 +256,6 @@
           "target": {
             "start": 100,
             "end": 110
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:challenge#s5",
-      "pos": "adj.",
-      "form": "challenged",
-      "glossZh": "（在某方面）有困难的",
-      "pronunciationId": "w:challenge#p-main",
-      "note": "常用副词说明困难所在，例句为幽默用法。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 0
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:challenge#e-cfcfea7755810602",
-          "text": "Well, I may be old, but I’m not hopelessly challenged, digitally speaking.",
-          "source": {
-            "paperId": "paper-gaokao-2022-ii",
-            "paperTitle": "2022年普通高等学校招生全国统一考试（新高考全国Ⅱ卷）英语",
-            "groupId": "group:paper-gaokao-2022-ii:reading-b",
-            "locator": {
-              "paragraph": 6,
-              "paragraphId": "block:paper-gaokao-2022-ii:reading-b:6",
-              "sentence": 5
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 43,
-            "end": 53
           }
         }
       ]
@@ -474,8 +367,8 @@
       "reason": "法律、军事或狩猎专门用法"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28",
+  "version": 6,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:rise-to-the-challenge",
     "w:take-up-a-challenge"

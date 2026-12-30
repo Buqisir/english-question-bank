@@ -1,0 +1,93 @@
+{
+  "entryId": "w:graduated",
+  "headword": "graduated",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:graduate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "graduate",
+        "kind": "base",
+        "entryId": "w:graduate"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɡrædʒueɪtɪd/",
+    "us": "/ˈɡrædʒueɪtɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:graduated#p-main",
+      "ipa": {
+        "uk": "/ˈɡrædʒueɪtɪd/",
+        "us": "/ˈɡrædʒueɪtɪd/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 1
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:graduated#s1",
+      "pos": "adj.",
+      "glossZh": "分阶段的；逐级的",
+      "pronunciationId": "w:graduated#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:graduated#e-58c4d6d500b04e92",
+          "text": "Joint pain has diverse causes and a graduated way to treat.",
+          "source": {
+            "paperId": "paper-mock-t8-joint-2026-04-joint-assessment",
+            "paperTitle": "2026届T8高三部分重点中学4月联合测评英语试卷",
+            "groupId": "group:paper-mock-t8-joint-2026-04-joint-assessment:reading-c",
+            "locator": {
+              "question": 31,
+              "questionId": "question:paper-mock-t8-joint-2026-04-joint-assessment:31",
+              "option": "B",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 36,
+            "end": 45
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

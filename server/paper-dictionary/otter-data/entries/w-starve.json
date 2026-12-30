@@ -269,56 +269,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:starve#s-new-14c864a96fbf91c7",
-      "pos": "adj.",
-      "form": "starving",
-      "glossZh": "挨饿的；饿极了的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:starve#e-59b456a2716a9b5e",
-          "text": "A request framed simply and intuitively will likely activate System 1 like appealing to people to donate by featuring a heartbreaking photo of a single starving child.",
-          "source": {
-            "paperId": "paper-mock-hubei-wuchang-2026-01-senior-three-january-survey-exam",
-            "paperTitle": "武汉市武昌区2026届高三年级元月调研考试 英语试题",
-            "groupId": "group:paper-mock-hubei-wuchang-2026-01-senior-three-january-survey-exam:reading-d",
-            "locator": {
-              "paragraphId": "block:paper-mock-hubei-wuchang-2026-01-senior-three-january-survey-exam:reading-d:7",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 152,
-            "end": 160
-          }
-        },
-        {
-          "exampleId": "w:starve#e-cb3059ec683e303b",
-          "text": "These strays often arrived in poor condition – starving or sick.",
-          "source": {
-            "paperId": "paper-mock-zhuji-2026-05-gaosan-adaptability-exam",
-            "paperTitle": "诸暨市2026年5月高三适应性考试试题（英语）",
-            "groupId": "group:paper-mock-zhuji-2026-05-gaosan-adaptability-exam:reading-b",
-            "locator": {
-              "paragraphId": "block:paper-mock-zhuji-2026-05-gaosan-adaptability-exam:reading-b:1",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 47,
-            "end": 55
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -327,6 +277,6 @@
       "reason": "旧式或地区用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-28"
+  "version": 5,
+  "updatedAt": "2026-12-29"
 }

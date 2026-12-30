@@ -70,87 +70,14 @@
     }
   ],
   "counts": {
-    "gaokao": 9,
-    "mock": 26
+    "gaokao": 6,
+    "mock": 10
   },
   "unassignedCounts": {
     "gaokao": 6,
     "mock": 1
   },
   "senses": [
-    {
-      "senseId": "w:scare#s2",
-      "pos": "adj.",
-      "form": "scared",
-      "glossZh": "害怕的",
-      "pronunciationId": "w:scare#p-main",
-      "note": "用 scared。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 3,
-        "mock": 16
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:scare#e-a8b80f5dc1d8b272",
-          "text": "As the line of people came toward me, I got a little scared.",
-          "source": {
-            "paperId": "paper-gaokao-2022-zhejiang-jun",
-            "paperTitle": "2022 年 6 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2022-zhejiang-jun:writing-continuation",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2022-zhejiang-jun:writing-continuation:4",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 53,
-            "end": 59
-          }
-        },
-        {
-          "exampleId": "w:scare#e-b76d026a597da461",
-          "text": "Though some are initially scared of the insects and turned off by the dirt, most are eager to try something new.",
-          "source": {
-            "paperId": "paper-gaokao-2023-ii",
-            "paperTitle": "2023年普通高等学校招生全国统一考试英语（新课标Ⅱ卷）",
-            "groupId": "group:paper-gaokao-2023-ii:reading-b",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2023-ii:reading-b:2",
-              "sentence": 4
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 26,
-            "end": 32
-          }
-        },
-        {
-          "exampleId": "w:scare#e-77155c3bca3d5c79",
-          "text": "“If you’re scared about something and thinking only about that, there’s no way you’re going to be able to learn,” Ho says.",
-          "source": {
-            "paperId": "paper-gaokao-2025-ii",
-            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅱ）英语试题",
-            "groupId": "group:paper-gaokao-2025-ii:reading-b",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2025-ii:reading-b:3",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 11,
-            "end": 17
-          }
-        }
-      ]
-    },
     {
       "senseId": "w:scare#s3",
       "pos": "v.",
@@ -288,7 +215,7 @@
       "reason": "罕见旧义"
     }
   ],
-  "version": 4,
+  "version": 5,
   "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,

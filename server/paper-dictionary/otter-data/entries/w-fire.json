@@ -63,7 +63,7 @@
   ],
   "counts": {
     "gaokao": 13,
-    "mock": 144
+    "mock": 143
   },
   "unassignedCounts": {
     "gaokao": 3,
@@ -490,39 +490,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:fire#s16",
-      "pos": "n.",
-      "glossZh": "神经冲动的发放",
-      "pronunciationId": "w:fire#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:fire#e-f84866fe143c65b9",
-          "text": "It is this firing activity that lifts the “learning brakes”, allowing Purkinje cells to generate strong signals for long-lasting learning.",
-          "source": {
-            "paperId": "paper-mock-shandong-jinan-2026-05-third",
-            "paperTitle": "济南市2026届高三针对性训练英语试题",
-            "groupId": "group:paper-mock-shandong-jinan-2026-05-third:reading-d",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-shandong-jinan-2026-05-third:reading-d:4",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 11,
-            "end": 17
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -531,7 +498,7 @@
       "reason": "大写缩写 FIRE"
     }
   ],
-  "version": 4,
+  "version": 5,
   "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,

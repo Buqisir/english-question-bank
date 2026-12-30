@@ -4394,6 +4394,260 @@
     },
     "swap": "一个是引起行动，一个是给提示、输入提示词，互换读不通"
    }
+  },
+  "w:advanced": {
+   "s1/s2": {
+    "examples": {
+     "w:advanced#s1": "The lab uses advanced technology.",
+     "w:advanced#s2": "She was diagnosed with advanced cancer."
+    },
+    "swap": "技术说的是先进；病说的是到了晚期，不是先进"
+   }
+  },
+  "w:aged": {
+   "s1/s2": {
+    "examples": {
+     "w:aged#s1": "The club is for children aged 8 to 12.",
+     "w:aged#s2": "He looks after his aged parents."
+    },
+    "swap": "后面跟具体岁数的只是「多少岁」，8 岁不算年老；aged parents 后面没有岁数，说的是年老"
+   }
+  },
+  "w:crossing": {
+   "s1/s2": {
+    "examples": {
+     "w:crossing#s1": "Wait for the green light at the crossing.",
+     "w:crossing#s2": "The crossing took six hours in rough seas."
+    },
+    "swap": "等红绿灯的是过街的地方；六小时的是横渡这一趟，不是地方"
+   }
+  },
+  "w:dedicated": {
+   "s1/s2": {
+    "examples": {
+     "w:dedicated#s1": "The city built dedicated cycle lanes.",
+     "w:dedicated#s2": "She is a dedicated teacher."
+    },
+    "swap": "车道是专用的，谈不上尽心；老师是尽心尽力，不是专供某用"
+   }
+  },
+  "w:engaged": {
+   "s1/s2": {
+    "examples": {
+     "w:engaged#s1": "Pupils stay engaged when lessons are fun.",
+     "w:engaged#s2": "They got engaged last spring."
+    },
+    "swap": "学生专心投入，不是订了婚"
+   },
+   "s1/s3": {
+    "examples": {
+     "w:engaged#s1": "Pupils stay engaged when lessons are fun.",
+     "w:engaged#s3": "He is engaged in a new project at the moment."
+    },
+    "swap": "前句说的是注意力投入，后句说的是手上正忙着某事"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:engaged#s2": "They got engaged last spring.",
+     "w:engaged#s3": "He is engaged in a new project at the moment."
+    },
+    "swap": "订婚是婚约，忙着做项目和婚约无关"
+   }
+  },
+  "w:established": {
+   "s1/s2": {
+    "examples": {
+     "w:established#s1": "An established routine helps children feel safe.",
+     "w:established#s2": "It is an established fact that smoking harms health."
+    },
+    "swap": "作息是已经形成并稳定下来；事实是大家公认，不是慢慢稳定下来的"
+   }
+  },
+  "w:following": {
+   "s2/s3": {
+    "examples": {
+     "w:following#s2": "Answer the following questions.",
+     "w:following#s3": "They left the following day."
+    },
+    "swap": "下列的问题就列在后面；the following day 是第二天，不是列出来的哪一天"
+   }
+  },
+  "w:footing": {
+   "s1/s2": {
+    "examples": {
+     "w:footing#s1": "He lost his footing on the icy path.",
+     "w:footing#s2": "The two teams compete on an equal footing."
+    },
+    "swap": "冰上失去的是脚下的立足点；平等的是地位，和脚下站不站得稳无关"
+   }
+  },
+  "w:grounded": {
+   "s1/s2": {
+    "examples": {
+     "w:grounded#s1": "Family dinners help me stay grounded when life is busy.",
+     "w:grounded#s2": "The plan is grounded and easy to carry out."
+    },
+    "swap": "前句说人的心态安稳；后句说计划切合实际，计划没有心态"
+   }
+  },
+  "w:mixed": {
+   "s1/s2": {
+    "examples": {
+     "w:mixed#s1": "The film received mixed reviews.",
+     "w:mixed#s2": "Serve the fish with a mixed salad."
+    },
+    "swap": "评价是有好有坏；沙拉是几种菜拌在一起，没有好坏之分"
+   }
+  },
+  "w:reading": {
+   "s1/s2": {
+    "examples": {
+     "w:reading#s1": "Reading helps children build vocabulary.",
+     "w:reading#s2": "Take a reading from the meter every hour."
+    },
+    "swap": "前句是读书这件事；后句是仪表上的数，不是读书"
+   }
+  },
+  "w:relaxed": {
+   "s1/s2": {
+    "examples": {
+     "w:relaxed#s1": "He felt relaxed after the bath.",
+     "w:relaxed#s2": "The cafe has a relaxed atmosphere."
+    },
+    "swap": "人洗完澡身心放松；咖啡馆是气氛随意，不拘束"
+   },
+   "s1/s3": {
+    "examples": {
+     "w:relaxed#s1": "He felt relaxed after the bath.",
+     "w:relaxed#s3": "Keep your shoulders relaxed and your back straight."
+    },
+    "swap": "前句是心情松下来；后句是肩膀舒展、不绷着的姿势"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:relaxed#s2": "The cafe has a relaxed atmosphere.",
+     "w:relaxed#s3": "Keep your shoulders relaxed and your back straight."
+    },
+    "swap": "气氛随意和肩膀不绷着是两回事"
+   }
+  },
+  "w:reserved": {
+   "s1/s2": {
+    "examples": {
+     "w:reserved#s1": "He is a quiet, reserved man.",
+     "w:reserved#s2": "She was reserved about the new plan."
+    },
+    "swap": "前句说人的性格寡言；后句说对计划不完全赞成，和话多话少无关"
+   }
+  },
+  "w:rising": {
+   "s1/s2": {
+    "examples": {
+     "w:rising#s1": "She is a rising star in tennis.",
+     "w:rising#s2": "He is a rising senior at the local high school."
+    },
+    "swap": "新星是名气渐起；rising senior 是暑假后要升入毕业班，和出名无关"
+   }
+  },
+  "w:rolling": {
+   "s1/s2": {
+    "examples": {
+     "w:rolling#s1": "The road runs through rolling hills.",
+     "w:rolling#s2": "The channel offers rolling news all day."
+    },
+    "swap": "山是起伏相连；新闻是不断更新播出，没有起伏的样子"
+   }
+  },
+  "w:satisfied": {
+   "s1/s2": {
+    "examples": {
+     "w:satisfied#s1": "The customers were satisfied with the service.",
+     "w:satisfied#s2": "I am satisfied that he is telling the truth."
+    },
+    "swap": "顾客对服务满意；后句是查过以后确信他说的是真话，不是感到满足"
+   }
+  },
+  "w:sweeping": {
+   "s1/s2": {
+    "examples": {
+     "w:sweeping#s1": "The hilltop offers sweeping views of the bay.",
+     "w:sweeping#s2": "The new boss made sweeping changes."
+    },
+    "swap": "景色是一眼望尽；改革是范围很大，不能用眼看尽"
+   }
+  },
+  "w:towering": {
+   "s1/s2": {
+    "examples": {
+     "w:towering#s1": "Towering trees lined the path.",
+     "w:towering#s2": "He was a towering figure in modern science."
+    },
+    "swap": "树是真的高；科学家是成就杰出，不是个子高"
+   }
+  },
+  "w:opening": {
+   "s2/s3": {
+    "examples": {
+     "w:opening#s2": "Smoke came out through an opening in the roof.",
+     "w:opening#s3": "There is an opening for a sales assistant."
+    },
+    "swap": "屋顶上的是个缺口；店里缺的是人手，不是洞"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:opening#s2": "Smoke came out through an opening in the roof.",
+     "w:opening#s4": "Hundreds of people came to the opening of the museum."
+    },
+    "swap": "烟从缺口出来；博物馆的是开馆这件事，不是洞"
+   },
+   "s3/s4": {
+    "examples": {
+     "w:opening#s3": "There is an opening for a sales assistant.",
+     "w:opening#s4": "Hundreds of people came to the opening of the museum."
+    },
+    "swap": "前者是招人的空位；后者是开馆仪式"
+   }
+  },
+  "w:understanding": {
+   "s1/s3": {
+    "examples": {
+     "w:understanding#s1": "The course gives you a better understanding of history.",
+     "w:understanding#s3": "Thank you for your patience and understanding."
+    },
+    "swap": "对历史是弄懂；感谢对方的是体谅，不是弄懂了什么知识"
+   }
+  },
+  "w:writing": {
+   "s1/s2": {
+    "examples": {
+     "w:writing#s1": "Her writing has improved since she joined the class.",
+     "w:writing#s2": "His writings were published after his death."
+    },
+    "swap": "前句是写作水平；出版的是写成的作品，不是写作这项能力"
+   },
+   "s1/s3": {
+    "examples": {
+     "w:writing#s1": "Her writing has improved since she joined the class.",
+     "w:writing#s3": "The writing on the wall was hard to read."
+    },
+    "swap": "前句是写作水平；墙上看不清的是字迹"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:writing#s2": "His writings were published after his death.",
+     "w:writing#s3": "The writing on the wall was hard to read."
+    },
+    "swap": "出版的是作品；墙上的是字，不是文章"
+   }
+  },
+  "w:killing": {
+   "s1/s2": {
+    "examples": {
+     "w:killing#s1": "The film shows the cruel killing of elephants.",
+     "w:killing#s2": "The final was a one-sided killing, 9–0."
+    },
+    "swap": "前句真的杀了大象；后句只是说比分悬殊，没有谁被杀"
+   }
   }
  },
  "pending": {

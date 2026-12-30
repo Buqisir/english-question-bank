@@ -58,8 +58,8 @@
     }
   ],
   "counts": {
-    "gaokao": 109,
-    "mock": 700
+    "gaokao": 108,
+    "mock": 684
   },
   "unassignedCounts": {
     "gaokao": 5,
@@ -452,80 +452,6 @@
       ]
     },
     {
-      "senseId": "w:last#s8",
-      "pos": "adj.",
-      "form": "lasting",
-      "glossZh": "持久的",
-      "pronunciationId": "w:last#p-main",
-      "note": "用 lasting。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 16
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:last#e-644eab9e84ec6669",
-          "text": "It has lasting artistic value.",
-          "source": {
-            "paperId": "paper-gaokao-2024-zhejiang-jan",
-            "paperTitle": "2024年1月浙江高考英语",
-            "groupId": "group:paper-gaokao-2024-zhejiang-jan:listening.long-form",
-            "locator": {
-              "question": 14,
-              "questionId": "question:listening:14",
-              "option": "A",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 7,
-            "end": 14
-          }
-        },
-        {
-          "exampleId": "w:last#e-10156bb6c66cba34",
-          "text": "This Schneider Award-winning book celebrates pushing past your comfort zone, finding beauty, and the lasting joy of art.",
-          "source": {
-            "paperId": "paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan",
-            "paperTitle": "A10联盟2026届高三上学期9月学情诊断高三英语试题",
-            "groupId": "group:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-anhui-a10-lianmeng-2025-09-xueqing-zhenduan:reading-a:3",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 101,
-            "end": 108
-          }
-        },
-        {
-          "exampleId": "w:last#e-f7a472b9b1800cea",
-          "text": "But Eby said that around 2002, when she began to teach writing to college students, she __50__ that her teacher’s small act of caring had left a lasting __51__.",
-          "source": {
-            "paperId": "paper-mock-chongqing-kangde-2025-11-senior-three-survey-test",
-            "paperTitle": "2026年普通高等学校招生全国统一考试11月调研测试卷 英语试题卷",
-            "groupId": "group:paper-mock-chongqing-kangde-2025-11-senior-three-survey-test:cloze",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-chongqing-kangde-2025-11-senior-three-survey-test:cloze:4",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 145,
-            "end": 152
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:last#s-new-b242f064ae77d404",
       "pos": "adj.",
       "glossZh": "最不可能的；最不愿意的",
@@ -546,8 +472,8 @@
       "reason": "专业用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-27",
+  "version": 5,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

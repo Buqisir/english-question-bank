@@ -71,7 +71,7 @@
   ],
   "counts": {
     "gaokao": 8,
-    "mock": 60
+    "mock": 58
   },
   "unassignedCounts": {
     "gaokao": 3,
@@ -380,40 +380,6 @@
       "examples": []
     },
     {
-      "senseId": "w:beat#s11",
-      "pos": "adj.",
-      "form": "beaten",
-      "glossZh": "常走的；惯常的",
-      "pronunciationId": "w:beat#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:beat#e-d81b2500fdd314a4",
-          "text": "Step off the beaten path and discover Boston’s nightlife through the eyes of a local.",
-          "source": {
-            "paperId": "paper-mock-cq-nankai-2025-09-first-quality-test",
-            "paperTitle": "重庆市高2026届高三第一次质量检测",
-            "groupId": "group:paper-mock-cq-nankai-2025-09-first-quality-test:reading-a",
-            "locator": {
-              "paragraph": 13,
-              "paragraphId": "block:paper-mock-cq-nankai-2025-09-first-quality-test:reading-a:13",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 13,
-            "end": 19
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:beat#s12",
       "pos": "v.",
       "glossZh": "避开（排队、拥堵等）",
@@ -433,8 +399,8 @@
       "reason": "专业、历史或俚语用法。"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

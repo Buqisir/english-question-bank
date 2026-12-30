@@ -424,56 +424,6 @@
       "examples": []
     },
     {
-      "senseId": "w:rush#s-new-d6698d0ed6f1ef28",
-      "pos": "adj.",
-      "form": "rushed",
-      "glossZh": "匆忙的；仓促的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:rush#e-5082bdca8e45ffbd",
-          "text": "These dreams often come from anxiety – about being unprepared, rushed, or judged in real life.",
-          "source": {
-            "paperId": "paper-mock-zj-2026-xinzhendi-2",
-            "paperTitle": "浙江省新阵地教育联盟2026届第二次联考",
-            "groupId": "group:paper-mock-zj-2026-xinzhendi-2:seven-choices",
-            "locator": {
-              "paragraphId": "block:paper-mock-zj-2026-xinzhendi-2:seven-choices:5",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 63,
-            "end": 69
-          }
-        },
-        {
-          "exampleId": "w:rush#e-80aee93cb88c6235",
-          "text": "Because I generally hate feeling rushed, and waking up early prevents that.",
-          "source": {
-            "paperId": "paper-mock-zj-jinliqu-2026-mar-m2",
-            "paperTitle": "金丽衢十二校2025-2026学年高三第二次联考",
-            "groupId": "group:paper-mock-zj-jinliqu-2026-mar-m2:listening.long-form",
-            "locator": {
-              "paragraphId": "listening-text-9",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 33,
-            "end": 39
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:rush#s-new-558858499693c3f7",
       "pos": "n.",
       "glossZh": "（上下班等的）高峰时段",
@@ -545,8 +495,8 @@
       "reason": "体育专门义"
     }
   ],
-  "version": 9,
-  "updatedAt": "2026-12-28",
+  "version": 10,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

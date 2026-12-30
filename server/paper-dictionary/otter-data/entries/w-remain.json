@@ -437,61 +437,11 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:remain#s-new-bd996c664b7c044d",
-      "pos": "adj.",
-      "form": "remaining",
-      "glossZh": "剩下的；其余的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:remain#e-d77e0e31722559a8",
-          "text": "He co-founded the Frank Lloyd Wright Building Conservancy, an organization engaged in the preservation of all of Wright’s remaining buildings.",
-          "source": {
-            "paperId": "paper-gaokao-2026-ii",
-            "paperTitle": "2026年普通高等学校招生全国统一考试（全国II卷）英语学科试题卷",
-            "groupId": "group:paper-gaokao-2026-ii:reading-b",
-            "locator": {
-              "paragraphId": "block:paper-gaokao-2026-ii:reading-b:4",
-              "sentence": 6
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 122,
-            "end": 131
-          }
-        },
-        {
-          "exampleId": "w:remain#e-77f447a76335ce69",
-          "text": "And your final photo collection counts for the remaining forty percent.",
-          "source": {
-            "paperId": "paper-mock-chongqing-kangde-2026-05-may-survey-r3",
-            "paperTitle": "重庆市康德2026年普通高等学校招生全国统一考试5月调研英语试题",
-            "groupId": "group:paper-mock-chongqing-kangde-2026-05-may-survey-r3:listening.long-form",
-            "locator": {
-              "paragraphId": "listening-text-9",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 47,
-            "end": 56
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [],
-  "version": 6,
-  "updatedAt": "2026-12-28",
+  "version": 7,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:remain-to-be-seen"
   ]

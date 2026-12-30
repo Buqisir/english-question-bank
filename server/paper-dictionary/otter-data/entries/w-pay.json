@@ -327,56 +327,6 @@
       ]
     },
     {
-      "senseId": "w:pay#s-new-44a367da733a5c29",
-      "pos": "adj.",
-      "form": "paid",
-      "glossZh": "带薪的；付费的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:pay#e-332d20b006c27004",
-          "text": "No, just the paid trips to Paris on top of the salary.",
-          "source": {
-            "paperId": "paper-gaokao-2020-i",
-            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2020-i:listening.long-form",
-            "locator": {
-              "paragraphId": "listening-text-8",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 13,
-            "end": 17
-          }
-        },
-        {
-          "exampleId": "w:pay#e-3c23fed7f87ae4fe",
-          "text": "It's not just corporate jobs, or even paid work that can help keep your brain fit, Then points out.",
-          "source": {
-            "paperId": "paper-gaokao-2020-zhejiang-jul",
-            "paperTitle": "2020 年 7 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2020-zhejiang-jul:reading-c",
-            "locator": {
-              "paragraphId": "block:paper-gaokao-2020-zhejiang-jul:reading-c:5",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 38,
-            "end": 42
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:pay#s-new-c7a6b40b790ea493",
       "pos": "v.",
       "glossZh": "给予（注意、尊重等）；进行（拜访）",
@@ -442,8 +392,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 8,
-  "updatedAt": "2026-12-28",
+  "version": 9,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

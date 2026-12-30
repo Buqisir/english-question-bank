@@ -65,7 +65,7 @@
   ],
   "counts": {
     "gaokao": 58,
-    "mock": 247
+    "mock": 245
   },
   "unassignedCounts": {
     "gaokao": 5,
@@ -595,58 +595,6 @@
       ]
     },
     {
-      "senseId": "w:line#s14",
-      "pos": "n.",
-      "glossZh": "内衬；内壁",
-      "pronunciationId": "w:line#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:line#e-9ac280d1359219a4",
-          "text": "I used to love my nonstick pans, marveling at the ease of cleanup, until I learned that the plastic lining may release toxins (毒素) when heated.",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-04-eighth",
-            "paperTitle": "巴蜀中学2026届高考适应性月考卷（八）",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:1",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 100,
-            "end": 106
-          }
-        },
-        {
-          "exampleId": "w:line#e-666b540c70103178",
-          "text": "Maria Marco, a professor at the University of California, found in lab that sauerkraut contains more compounds that protect the lining of the gut than raw cabbage does.",
-          "source": {
-            "paperId": "paper-mock-jiangsu-xuzhou-huaian-suqian-lianyungang-2026-01-senior-three-first-survey-test",
-            "paperTitle": "江苏省徐州、淮安、宿迁、连云港四地市2026届高三年级第一次调研测试英语试卷",
-            "groupId": "group:paper-mock-jiangsu-xuzhou-huaian-suqian-lianyungang-2026-01-senior-three-first-survey-test:reading-d",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-jiangsu-xuzhou-huaian-suqian-lianyungang-2026-01-senior-three-first-survey-test:reading-d:2",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 128,
-            "end": 134
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:line#s15",
       "pos": "n.",
       "glossZh": "思路；推理脉络",
@@ -1040,8 +988,8 @@
       "reason": "行业用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-30",
+  "version": 5,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

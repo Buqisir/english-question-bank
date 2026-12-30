@@ -59,7 +59,7 @@
   ],
   "counts": {
     "gaokao": 7,
-    "mock": 74
+    "mock": 66
   },
   "unassignedCounts": {
     "gaokao": 0,
@@ -242,79 +242,6 @@
       ]
     },
     {
-      "senseId": "w:shock#s4",
-      "pos": "adj.",
-      "form": "shocking",
-      "glossZh": "令人震惊的",
-      "pronunciationId": "w:shock#p-main",
-      "note": "用 shocking。",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 8
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:shock#e-30bdba4e7fe74052",
-          "text": "To better understand these risks, an institute has analyzed 5.6 billion online activities over the past decade, revealing shocking facts about teens’ unsafe online interactions.",
-          "source": {
-            "paperId": "paper-mock-anhui-hefei-2026-02-first",
-            "paperTitle": "2026年合肥市高三第一次教学质量检测英语",
-            "groupId": "group:paper-mock-anhui-hefei-2026-02-first:reading-a",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-anhui-hefei-2026-02-first:reading-a:1",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 122,
-            "end": 130
-          }
-        },
-        {
-          "exampleId": "w:shock#e-40665f8ad3df6821",
-          "text": "These statistics were shocking to me too, but in entirely the opposite way: so few?",
-          "source": {
-            "paperId": "paper-mock-guangxi-nanning-2026-04-senior-three-teaching-quality-survey",
-            "paperTitle": "南宁市2026年4月高中毕业班教学质量调研英语试卷",
-            "groupId": "group:paper-mock-guangxi-nanning-2026-04-senior-three-teaching-quality-survey:reading-d",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-guangxi-nanning-2026-04-senior-three-teaching-quality-survey:reading-d:2",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 22,
-            "end": 30
-          }
-        },
-        {
-          "exampleId": "w:shock#e-cc95386f830bcd39",
-          "text": "For decades, it lay forgotten in a dusty basement until a shocking discovery in 2017 by an art appraiser (评估人) and a city arts commissioner.",
-          "source": {
-            "paperId": "paper-mock-hubei-huanggang-2026-03-senior-three-second-mock",
-            "paperTitle": "黄冈市2026年3月高三年级模拟考试英语试题",
-            "groupId": "group:paper-mock-hubei-huanggang-2026-03-senior-three-second-mock:reading-c",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-hubei-huanggang-2026-03-senior-three-second-mock:reading-c:3",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 58,
-            "end": 66
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:shock#s5",
       "pos": "n.",
       "glossZh": "触电",
@@ -472,56 +399,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:shock#s-new-e69e87da35154b9e",
-      "pos": "adj.",
-      "form": "shocked",
-      "glossZh": "震惊的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:shock#e-824746779f93ae11",
-          "text": "In her first PE class, Eva was shocked when Coach Pitt announced that everyone had to run one mile around the track outside.",
-          "source": {
-            "paperId": "paper-gaokao-2024-zhejiang-jan",
-            "paperTitle": "2024年1月浙江高考英语",
-            "groupId": "group:paper-gaokao-2024-zhejiang-jan:writing-continuation",
-            "locator": {
-              "paragraphId": "block:paper-gaokao-2024-zhejiang-jan:writing-continuation:5",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 31,
-            "end": 38
-          }
-        },
-        {
-          "exampleId": "w:shock#e-1fe3e9787d81dbe8",
-          "text": "“People from cultures that value relationships more than ours does are shocked by the thought of eating alone in front of a computer”, says Art Markman, a professor of psychology at the University of Texas, Austin.",
-          "source": {
-            "paperId": "paper-gaokao-2022-zhejiang-jun",
-            "paperTitle": "2022 年 6 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2022-zhejiang-jun:reading-c",
-            "locator": {
-              "paragraphId": "block:paper-gaokao-2022-zhejiang-jun:reading-c:4",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 71,
-            "end": 78
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -530,6 +407,6 @@
       "reason": "传统农业专门义"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28"
+  "version": 6,
+  "updatedAt": "2026-12-29"
 }

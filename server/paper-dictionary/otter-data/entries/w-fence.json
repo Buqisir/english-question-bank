@@ -56,7 +56,7 @@
   ],
   "counts": {
     "gaokao": 13,
-    "mock": 49
+    "mock": 42
   },
   "unassignedCounts": {
     "gaokao": 1,
@@ -168,40 +168,6 @@
       ]
     },
     {
-      "senseId": "w:fence#s3",
-      "pos": "n.",
-      "glossZh": "击剑运动",
-      "pronunciationId": "w:fence#p-main",
-      "note": "用 fencing。",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 7
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:fence#e-b17b06e666c5cd02",
-          "text": "However, they are over-represented in certain one-on-one sports like fencing (击剑) and table tennis.",
-          "source": {
-            "paperId": "paper-mock-hubei-eleven-schools-2026-03-senior-three-march-monthly-exam",
-            "paperTitle": "湖北十一校2026届高三三月月考英语试题",
-            "groupId": "group:paper-mock-hubei-eleven-schools-2026-03-senior-three-march-monthly-exam:reading-d",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-hubei-eleven-schools-2026-03-senior-three-march-monthly-exam:reading-d:1",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 69,
-            "end": 76
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:fence#s4",
       "pos": "v.",
       "glossZh": "参加击剑",
@@ -234,8 +200,8 @@
       "reason": "专业用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

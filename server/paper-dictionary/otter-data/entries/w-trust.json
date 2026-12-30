@@ -289,56 +289,6 @@
       },
       "folded": false,
       "examples": []
-    },
-    {
-      "senseId": "w:trust#s-new-df4b6a750332701d",
-      "pos": "adj.",
-      "form": "trusted",
-      "glossZh": "信得过的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:trust#e-62e41e53f2f35bcd",
-          "text": "An account could belong to a famous brand, represent hard-won fame like Emily Mariko’s on TikTok, or be a trusted expert source like economist Adam Tooze.",
-          "source": {
-            "paperId": "paper-mock-chongqing-bayi-2026-01-fifth-monthly",
-            "paperTitle": "重庆八中高2026届1月适应性月考（五）",
-            "groupId": "group:paper-mock-chongqing-bayi-2026-01-fifth-monthly:reading-c",
-            "locator": {
-              "paragraphId": "block:paper-mock-chongqing-bayi-2026-01-fifth-monthly:reading-c:1",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 106,
-            "end": 113
-          }
-        },
-        {
-          "exampleId": "w:trust#e-36c733428abd75cf",
-          "text": "While many of your trusted relatives and peers (同龄人) may have very __57__ (value) advice that can help you to make the decision, finally the choice is yours and yours alone.",
-          "source": {
-            "paperId": "paper-gaokao-2021-eight-provinces-jan",
-            "paperTitle": "2021年1月八省联考英语",
-            "groupId": "group:paper-gaokao-2021-eight-provinces-jan:grammar-fill",
-            "locator": {
-              "paragraphId": "block:paper-gaokao-2021-eight-provinces-jan:grammar-fill:3",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 19,
-            "end": 26
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -347,6 +297,6 @@
       "reason": "旧义或专门用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-28"
+  "version": 5,
+  "updatedAt": "2026-12-29"
 }

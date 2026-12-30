@@ -56,7 +56,7 @@
   ],
   "counts": {
     "gaokao": 28,
-    "mock": 200
+    "mock": 198
   },
   "unassignedCounts": {
     "gaokao": 6,
@@ -390,60 +390,6 @@
       "examples": []
     },
     {
-      "senseId": "w:spot#s13",
-      "pos": "adj.",
-      "form": "spotted",
-      "glossZh": "有斑点的",
-      "pronunciationId": "w:spot#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:spot#e-b61ff3170018f287",
-          "text": "The spotted patterns on their bodies.",
-          "source": {
-            "paperId": "paper-mock-shandong-zibo-2026-03-first",
-            "paperTitle": "淄博市2025-2026学年度高三模拟考试英语试题",
-            "groupId": "group:paper-mock-shandong-zibo-2026-03-first:listening.long-form",
-            "locator": {
-              "question": 20,
-              "questionId": "question:listening:20",
-              "option": "B",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 4,
-            "end": 11
-          }
-        },
-        {
-          "exampleId": "w:spot#e-91de4c79d3f0543b",
-          "text": "The scientists began by training an AI language model – DolphinGemma, which used 40 years of data from Atlantic spotted dolphins in the Bahamas.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-beidouxing-alliance-2025-12-senior-three-stage-exam",
-            "paperTitle": "2025-2026学年第一学期浙江北斗星盟阶段性考试 高三年级 英语学科试题",
-            "groupId": "group:paper-mock-zhejiang-beidouxing-alliance-2025-12-senior-three-stage-exam:reading-c",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-zhejiang-beidouxing-alliance-2025-12-senior-three-stage-exam:reading-c:2",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 112,
-            "end": 119
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:spot#s15",
       "pos": "n.",
       "glossZh": "处境；境况",
@@ -549,8 +495,8 @@
       "reason": "专名或技术义"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28",
+  "version": 6,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

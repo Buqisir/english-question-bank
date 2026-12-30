@@ -60,7 +60,7 @@
   ],
   "counts": {
     "gaokao": 50,
-    "mock": 443
+    "mock": 442
   },
   "unassignedCounts": {
     "gaokao": 1,
@@ -558,39 +558,6 @@
       ]
     },
     {
-      "senseId": "w:space#s11",
-      "pos": "n.",
-      "glossZh": "间距",
-      "pronunciationId": "w:space#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:space#e-84a5026fdb856a8f",
-          "text": "Scientists and companies are discussing wider spacing between panels and avoiding construction during waterbirds’ sensitive periods, such as migration and nesting.",
-          "source": {
-            "paperId": "paper-mock-hubei-yuanchuang-2025-12-senior-three-first-joint-exam",
-            "paperTitle": "26届湖北圆创第一次联考 英语",
-            "groupId": "group:paper-mock-hubei-yuanchuang-2025-12-senior-three-first-joint-exam:reading-d",
-            "locator": {
-              "paragraph": 7,
-              "paragraphId": "block:paper-mock-hubei-yuanchuang-2025-12-senior-three-first-joint-exam:reading-d:7",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 46,
-            "end": 53
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:space#s-new-0d7a7b8f347ee773",
       "pos": "n.",
       "glossZh": "（棋盘上的）格子",
@@ -675,8 +642,8 @@
       "reason": "专名或罕见用法"
     }
   ],
-  "version": 7,
-  "updatedAt": "2026-12-28",
+  "version": 8,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

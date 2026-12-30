@@ -55,7 +55,7 @@
   ],
   "counts": {
     "gaokao": 0,
-    "mock": 26
+    "mock": 3
   },
   "unassignedCounts": {
     "gaokao": 0,
@@ -96,152 +96,6 @@
       ]
     },
     {
-      "senseId": "w:depress#s2",
-      "pos": "adj.",
-      "form": "depressed",
-      "glossZh": "沮丧的；抑郁的",
-      "pronunciationId": "w:depress#p-main",
-      "note": "depressed。",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 12
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:depress#e-3b6c2a1dec8471a0",
-          "text": "We did our best for him but he started to get depressed and fed up with life.",
-          "source": {
-            "paperId": "paper-mock-anhui-hefei-2026-02-first",
-            "paperTitle": "2026年合肥市高三第一次教学质量检测英语",
-            "groupId": "group:paper-mock-anhui-hefei-2026-02-first:writing-continuation",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-anhui-hefei-2026-02-first:writing-continuation:4",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 46,
-            "end": 55
-          }
-        },
-        {
-          "exampleId": "w:depress#e-c02a14a90b070df5",
-          "text": "Thinking of the stairs I’d have to handle during my graduation, I felt depressed.",
-          "source": {
-            "paperId": "paper-mock-jiangnan-shixiao-2025-10-first-comprehensive-quality-test",
-            "paperTitle": "2025年10月「江南十校」新高三第一次综合素质检测英语学科试题卷",
-            "groupId": "group:paper-mock-jiangnan-shixiao-2025-10-first-comprehensive-quality-test:writing-continuation",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-jiangnan-shixiao-2025-10-first-comprehensive-quality-test:writing-continuation:2",
-              "sentence": 7
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 71,
-            "end": 80
-          }
-        },
-        {
-          "exampleId": "w:depress#e-521a18059795a883",
-          "text": "For example, some studies show that pet owners are less likely to be depressed, while others show the opposite.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-jiyang-alliance-2025-11-senior-three-joint-exam",
-            "paperTitle": "2025年11月稽阳联谊学校高三联考 英语学科 试题卷",
-            "groupId": "group:paper-mock-zhejiang-jiyang-alliance-2025-11-senior-three-joint-exam:reading-d",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-zhejiang-jiyang-alliance-2025-11-senior-three-joint-exam:reading-d:2",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 69,
-            "end": 78
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:depress#s3",
-      "pos": "adj.",
-      "form": "depressing",
-      "glossZh": "令人沮丧的",
-      "pronunciationId": "w:depress#p-main",
-      "note": "depressing。",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 11
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:depress#e-1ef7ac50f0534927",
-          "text": "In the spring of 2022, after a depressing 58-loss season, the Oklahoma City Thunder sat near the bottom of the NBA standings.",
-          "source": {
-            "paperId": "paper-mock-fujian-xiamen-2026-05-third-adaptability-exam",
-            "paperTitle": "厦门市2026届高中毕业班适应性练习 英语试题",
-            "groupId": "group:paper-mock-fujian-xiamen-2026-05-third-adaptability-exam:seven-choices",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-fujian-xiamen-2026-05-third-adaptability-exam:seven-choices:1",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 31,
-            "end": 41
-          }
-        },
-        {
-          "exampleId": "w:depress#e-c82ed42d742f5a90",
-          "text": "Despite her depressing situation, Emily found strength in her sister’s love and her own __55__.",
-          "source": {
-            "paperId": "paper-mock-shandong-yantai-2026-05-second-adaptability",
-            "paperTitle": "烟台市2026年高考第二次适应性测试英语试题",
-            "groupId": "group:paper-mock-shandong-yantai-2026-05-second-adaptability:cloze",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-shandong-yantai-2026-05-second-adaptability:cloze:5",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 12,
-            "end": 22
-          }
-        },
-        {
-          "exampleId": "w:depress#e-d52f52fa432255d5",
-          "text": "This is depressing: people are using AI to solve escape room puzzles and cheat at trivia nights.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-2026-02-gaosan-fanxiao-liankao",
-            "paperTitle": "2025-2026学年第二学期浙南名校、七彩阳光、精诚联盟、金兰教育高三返校联考英语学科试题卷",
-            "groupId": "group:paper-mock-zhejiang-2026-02-gaosan-fanxiao-liankao:reading-b",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-zhejiang-2026-02-gaosan-fanxiao-liankao:reading-b:1",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 8,
-            "end": 18
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:depress#s4",
       "pos": "v.",
       "glossZh": "压下；按下；使降低",
@@ -275,6 +129,6 @@
       "reason": "数学专门用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-22"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

@@ -1,0 +1,93 @@
+{
+  "entryId": "w:guarded",
+  "headword": "guarded",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:guard",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "guard",
+        "kind": "base",
+        "entryId": "w:guard"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɡɑːdɪd/",
+    "us": "/ˈɡɑːrdɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:guarded#p-main",
+      "ipa": {
+        "uk": "/ˈɡɑːdɪd/",
+        "us": "/ˈɡɑːrdɪd/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 2
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:guarded#s1",
+      "pos": "adj.",
+      "glossZh": "有戒心的；谨慎的",
+      "pronunciationId": "w:guarded#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 2
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:guarded#e-3ec49e175805f3d0",
+          "text": "It is guarded about seabed mining.",
+          "source": {
+            "paperId": "paper-mock-shandong-jinan-2025-09-senior-three-opening-baseline",
+            "paperTitle": "济南市2025—2026学年高中三年级上学期开学摸底考试 英语试题",
+            "groupId": "group:paper-mock-shandong-jinan-2025-09-senior-three-opening-baseline:reading-c",
+            "locator": {
+              "question": 29,
+              "questionId": "question:paper-mock-shandong-jinan-2025-09-senior-three-opening-baseline:29",
+              "option": "B",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 6,
+            "end": 13
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

@@ -59,7 +59,7 @@
   ],
   "counts": {
     "gaokao": 18,
-    "mock": 172
+    "mock": 156
   },
   "unassignedCounts": {
     "gaokao": 6,
@@ -431,134 +431,6 @@
       "examples": []
     },
     {
-      "senseId": "w:ground#s17",
-      "pos": "adj.",
-      "form": "grounded",
-      "glossZh": "心态踏实稳定的",
-      "pronunciationId": "w:ground#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 9
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:ground#e-f18b6af8993aadcb",
-          "text": "I have found it valuable to surround myself with people who share my values to keep me grounded.",
-          "source": {
-            "paperId": "paper-mock-hubei-wuhan-2025-09-senior-three-september-survey-exam",
-            "paperTitle": "2025~2026学年度武汉市部分学校高三年级九月调研考试",
-            "groupId": "group:paper-mock-hubei-wuhan-2025-09-senior-three-september-survey-exam:seven-choices",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-hubei-wuhan-2025-09-senior-three-september-survey-exam:seven-choices:4",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 87,
-            "end": 95
-          }
-        },
-        {
-          "exampleId": "w:ground#e-97a86ce23340825f",
-          "text": "By being more present, you can feel more grounded and satisfied.",
-          "source": {
-            "paperId": "paper-mock-shandong-weifang-2026-04-second-mock",
-            "paperTitle": "2026届山东省潍坊市高考第二次模拟考试英语试卷",
-            "groupId": "group:paper-mock-shandong-weifang-2026-04-second-mock:seven-choices",
-            "locator": {
-              "question": 36,
-              "questionId": "question:paper-mock-shandong-weifang-2026-04-second-mock:36",
-              "option": "G",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 41,
-            "end": 49
-          }
-        },
-        {
-          "exampleId": "w:ground#e-2b88910b3d293f11",
-          "text": "Even when life feels unpredictable, reflecting on our past helps us feel more grounded and secure.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-qiangji-alliance-2025-10-senior-three-joint-exam",
-            "paperTitle": "浙江强基联盟2025年10月高三联考 英语",
-            "groupId": "group:paper-mock-zhejiang-qiangji-alliance-2025-10-senior-three-joint-exam:seven-choices",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-zhejiang-qiangji-alliance-2025-10-senior-three-joint-exam:seven-choices:3",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 78,
-            "end": 86
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:ground#s18",
-      "pos": "adj.",
-      "form": "grounded",
-      "glossZh": "脚踏实地的；切合实际的",
-      "pronunciationId": "w:ground#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 7
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:ground#e-ddf2a57731431930",
-          "text": "Humble and grounded.",
-          "source": {
-            "paperId": "paper-mock-hunan-changjun-2025-10-monthly-exam-2",
-            "paperTitle": "长郡中学2026届高三月考试卷（二）英语学科试题卷",
-            "groupId": "group:paper-mock-hunan-changjun-2025-10-monthly-exam-2:reading-b",
-            "locator": {
-              "question": 26,
-              "questionId": "question:paper-mock-hunan-changjun-2025-10-monthly-exam-2:26",
-              "option": "C",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 11,
-            "end": 19
-          }
-        },
-        {
-          "exampleId": "w:ground#e-6e7000dcf7d00721",
-          "text": "They can be useful tools if they feel genuine and grounded.",
-          "source": {
-            "paperId": "paper-mock-shandong-binzhou-2026-03-first",
-            "paperTitle": "滨州市2026年高考第一次模拟考试英语试题",
-            "groupId": "group:paper-mock-shandong-binzhou-2026-03-first:seven-choices",
-            "locator": {
-              "question": 36,
-              "questionId": "question:paper-mock-shandong-binzhou-2026-03-first:36",
-              "option": "D",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 50,
-            "end": 58
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:ground#s19",
       "pos": "v.",
       "glossZh": "使镇定；使心态稳定",
@@ -598,8 +470,8 @@
       "reason": "历史计量术语"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28",
+  "version": 6,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

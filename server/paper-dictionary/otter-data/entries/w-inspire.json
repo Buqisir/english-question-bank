@@ -54,8 +54,8 @@
     }
   ],
   "counts": {
-    "gaokao": 35,
-    "mock": 276
+    "gaokao": 33,
+    "mock": 260
   },
   "unassignedCounts": {
     "gaokao": 6,
@@ -206,130 +206,6 @@
       ]
     },
     {
-      "senseId": "w:inspire#s3",
-      "pos": "adj.",
-      "form": "inspiring",
-      "glossZh": "鼓舞人心的",
-      "pronunciationId": "w:inspire#p-main",
-      "note": "使用 inspiring。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 2,
-        "mock": 16
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:inspire#e-7bd6af5cf3d1a55c",
-          "text": "It was inspiring but the evidence was unreliable.",
-          "source": {
-            "paperId": "paper-gaokao-2021-zhejiang-jan",
-            "paperTitle": "2021 年 1 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2021-zhejiang-jan:reading-c",
-            "locator": {
-              "question": 28,
-              "questionId": "question:paper-gaokao-2021-zhejiang-jan:28",
-              "option": "C",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 7,
-            "end": 16
-          }
-        },
-        {
-          "exampleId": "w:inspire#e-0e52ada729872886",
-          "text": "Leslie Nielsen’s devotion to acting is wonderfully inspiring.",
-          "source": {
-            "paperId": "paper-gaokao-2021-zhejiang-jun",
-            "paperTitle": "2021 年 6 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2021-zhejiang-jun:reading-a",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2021-zhejiang-jun:reading-a:4",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 51,
-            "end": 60
-          }
-        },
-        {
-          "exampleId": "w:inspire#e-4117ecaad5d0db2d",
-          "text": "Left in a Reno motel at age nine, Stephen Jon Thompson recounts his journey from foster care to tech success in this inspiring, redemptive (救赎的) memoir.",
-          "source": {
-            "paperId": "paper-mock-chongqing-nankai-2026-m2",
-            "paperTitle": "重庆市高2026届高三第二次质量检测",
-            "groupId": "group:paper-mock-chongqing-nankai-2026-m2:reading-a",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:3",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 117,
-            "end": 126
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:inspire#s-new-840ec8cb4a0356b2",
-      "pos": "adj.",
-      "form": "inspired",
-      "glossZh": "受到鼓舞的；受到启发的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:inspire#e-9b2ea8fbefcaacbd",
-          "text": "Across all participants, those in the beauty group reported an average of 23% higher levels of “transformative and self-transcendent feelings” – such as feeling moved, enlightened and inspired – than the control group.",
-          "source": {
-            "paperId": "paper-gaokao-2026-i",
-            "paperTitle": "2026年普通高等学校招生全国统一考试（全国I卷）英语学科试题卷",
-            "groupId": "group:paper-gaokao-2026-i:reading-d",
-            "locator": {
-              "paragraphId": "block:paper-gaokao-2026-i:reading-d:4",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 184,
-            "end": 192
-          }
-        },
-        {
-          "exampleId": "w:inspire#e-5966555795d7b6ea",
-          "text": "Paragraph 1: Inspired, Adam decided to seize the opportunity.",
-          "source": {
-            "paperId": "paper-mock-hubei-wuhan-2026-04-senior-three-april-survey-exam",
-            "paperTitle": "2026届武汉市高三四月调研考试 英语试题卷",
-            "groupId": "group:paper-mock-hubei-wuhan-2026-04-senior-three-april-survey-exam:writing-continuation",
-            "locator": {
-              "paragraphId": "block:paper-mock-hubei-wuhan-2026-04-senior-three-april-survey-exam:writing-continuation:11",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 13,
-            "end": 21
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:inspire#s-new-e22338184aa8dd81",
       "pos": "v.",
       "glossZh": "激起，唤起（感情、兴趣等）",
@@ -391,6 +267,6 @@
       "reason": "罕见或旧式用法"
     }
   ],
-  "version": 7,
+  "version": 8,
   "updatedAt": "2026-12-29"
 }

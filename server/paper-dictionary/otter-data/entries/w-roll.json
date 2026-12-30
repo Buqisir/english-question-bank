@@ -58,68 +58,14 @@
     }
   ],
   "counts": {
-    "gaokao": 10,
-    "mock": 88
+    "gaokao": 8,
+    "mock": 86
   },
   "unassignedCounts": {
     "gaokao": 4,
     "mock": 25
   },
   "senses": [
-    {
-      "senseId": "w:roll#s1",
-      "pos": "adj.",
-      "form": "rolling",
-      "glossZh": "连绵起伏的",
-      "pronunciationId": "w:roll#p-main",
-      "note": "用 rolling。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 2,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:roll#e-2f2bbaf313097475",
-          "text": "Highlights(精彩之处)include China’s most sacred peaks at Mount Tai and Hangzhou’s rolling hills, waterways and peaceful temples.",
-          "source": {
-            "paperId": "paper-gaokao-2020-national-iii",
-            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅲ卷）",
-            "groupId": "group:paper-gaokao-2020-national-iii:reading-a",
-            "locator": {
-              "paragraph": 7,
-              "paragraphId": "block:paper-gaokao-2020-national-iii:reading-a:7",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 78,
-            "end": 85
-          }
-        },
-        {
-          "exampleId": "w:roll#e-27aa864b43bebfbb",
-          "text": "After five days of driving across rolling prairie, we see mountaintops on the horizon.",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-10-second",
-            "paperTitle": "重庆市巴蜀中学校高2026届第二次质量检测",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-10-second:writing-continuation",
-            "locator": {
-              "paragraph": 12,
-              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-second:writing-continuation:12",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 34,
-            "end": 41
-          }
-        }
-      ]
-    },
     {
       "senseId": "w:roll#s2",
       "pos": "v.",
@@ -641,40 +587,6 @@
       ]
     },
     {
-      "senseId": "w:roll#s19",
-      "pos": "adj.",
-      "form": "rolling",
-      "glossZh": "滚动进行的",
-      "pronunciationId": "w:roll#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:roll#e-fa6ab681d3e51e10",
-          "text": "Applications will be reviewed on a rolling basis.",
-          "source": {
-            "paperId": "paper-mock-zj-jinhua-2026-apr-m2",
-            "paperTitle": "金华十校2026年4月高三模拟考试",
-            "groupId": "group:paper-mock-zj-jinhua-2026-apr-m2:reading-a",
-            "locator": {
-              "paragraph": 17,
-              "paragraphId": "block:paper-mock-zj-jinhua-2026-apr-m2:reading-a:17",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 35,
-            "end": 42
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:roll#s-new-ee081c4d430386ac",
       "pos": "v.",
       "glossZh": "摇上、摇下（车窗）",
@@ -695,8 +607,8 @@
       "reason": "金融专门义"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-30",
+  "version": 6,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

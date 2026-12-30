@@ -220,22 +220,9 @@
       },
       "folded": true,
       "examples": []
-    },
-    {
-      "senseId": "w:define#s-new-7e02ddaed40a9f95",
-      "pos": "adj.",
-      "form": "defining",
-      "glossZh": "决定性的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 4,
-  "updatedAt": "2026-12-28"
+  "version": 5,
+  "updatedAt": "2026-12-29"
 }

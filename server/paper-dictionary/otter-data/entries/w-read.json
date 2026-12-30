@@ -69,7 +69,7 @@
     }
   ],
   "counts": {
-    "gaokao": 151,
+    "gaokao": 149,
     "mock": 685
   },
   "unassignedCounts": {
@@ -459,105 +459,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:read#s11",
-      "pos": "n.",
-      "glossZh": "一次阅读",
-      "pronunciationId": "w:read#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 2,
-        "mock": 0
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:read#e-17c37ffe7188a43f",
-          "text": "During your initial reading of material, do you ever go back and reread sentences or paragraphs?",
-          "source": {
-            "paperId": "paper-gaokao-2026-zhejiang-jan",
-            "paperTitle": "2026年1月普通高等学校招生全国统一考试英语试卷",
-            "groupId": "group:paper-gaokao-2026-zhejiang-jan:seven-choices",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2026-zhejiang-jan:seven-choices:1",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 20,
-            "end": 27
-          }
-        },
-        {
-          "exampleId": "w:read#e-8e07d3fc0a6b6fc5",
-          "text": "Is it because the material is too difficult to comprehend on the first reading or because you are asleep?",
-          "source": {
-            "paperId": "paper-gaokao-2026-zhejiang-jan",
-            "paperTitle": "2026年1月普通高等学校招生全国统一考试英语试卷",
-            "groupId": "group:paper-gaokao-2026-zhejiang-jan:seven-choices",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2026-zhejiang-jan:seven-choices:1",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 71,
-            "end": 78
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:read#s-new-7ce7d9383c48206d",
-      "pos": "n.",
-      "form": "reading",
-      "glossZh": "阅读；读书",
-      "pronunciationId": "w:read#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
-    },
-    {
-      "senseId": "w:read#s-new-f59ae642a7848b0a",
-      "pos": "n.",
-      "form": "reading",
-      "glossZh": "（仪表的）读数",
-      "pronunciationId": "w:read#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:read#e-2d6ec06ccbcf0789",
-          "text": "Once the elevator reaches a steady speed, acceleration stops and the reading returns to normal.",
-          "source": {
-            "paperId": "paper-mock-hubei-new-eight-school-2026-04-senior-three-joint-exam",
-            "paperTitle": "2026年湖北省新八校协作体高三4月联考 高三英语试题卷",
-            "groupId": "group:paper-mock-hubei-new-eight-school-2026-04-senior-three-joint-exam:seven-choices",
-            "locator": {
-              "paragraphId": "block:paper-mock-hubei-new-eight-school-2026-04-senior-three-joint-exam:seven-choices:4",
-              "sentence": 5
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 69,
-            "end": 76
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -570,8 +471,8 @@
       "reason": "俚语"
     }
   ],
-  "version": 6,
-  "updatedAt": "2026-12-28",
+  "version": 7,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:read-between-the-lines",
     "w:read-in",

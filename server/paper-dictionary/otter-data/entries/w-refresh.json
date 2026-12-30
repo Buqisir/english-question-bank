@@ -55,7 +55,7 @@
   ],
   "counts": {
     "gaokao": 3,
-    "mock": 41
+    "mock": 32
   },
   "unassignedCounts": {
     "gaokao": 2,
@@ -130,81 +130,6 @@
           "target": {
             "start": 58,
             "end": 65
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:refresh#s2",
-      "pos": "adj.",
-      "form": "refreshing",
-      "glossZh": "让人耳目一新的",
-      "pronunciationId": "w:refresh#p-main",
-      "note": "用 refreshing。",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 9
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:refresh#e-240bc43ed64a021c",
-          "text": "The youngest volunteer of the day, Mariella Hafalla, 16, finds the frankness of the older generation refreshing.",
-          "source": {
-            "paperId": "paper-mock-chongqing-bashu-2026-04-eighth",
-            "paperTitle": "巴蜀中学2026届高考适应性月考卷（八）",
-            "groupId": "group:paper-mock-chongqing-bashu-2026-04-eighth:reading-b",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-b:5",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 101,
-            "end": 111
-          }
-        },
-        {
-          "exampleId": "w:refresh#e-5aca5cc35c994b13",
-          "text": "A refreshing comfort.",
-          "source": {
-            "paperId": "paper-mock-shandong-jining-2026-05-third-mock",
-            "paperTitle": "济宁市2026年高考第三次模拟考试英语学科试题卷",
-            "groupId": "group:paper-mock-shandong-jining-2026-05-third-mock:reading-b",
-            "locator": {
-              "question": 24,
-              "questionId": "question:paper-mock-shandong-jining-2026-05-third-mock:24",
-              "option": "C",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 2,
-            "end": 12
-          }
-        },
-        {
-          "exampleId": "w:refresh#e-dc005e7853393316",
-          "text": "A refreshing discovery.",
-          "source": {
-            "paperId": "paper-mock-shandong-yantai-2026-03-first-diagnostic-test",
-            "paperTitle": "烟台市2026年高考第一次诊断性测试英语试题卷",
-            "groupId": "group:paper-mock-shandong-yantai-2026-03-first-diagnostic-test:reading-b",
-            "locator": {
-              "question": 25,
-              "questionId": "question:paper-mock-shandong-yantai-2026-03-first-diagnostic-test:25",
-              "option": "D",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 2,
-            "end": 12
           }
         }
       ]
@@ -344,8 +269,8 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -33,6 +33,8 @@ const TRADED = [
   ['w:step-in', 'You’ll step in the celebrated stadium'], ['w:kind-of', '“I am not interested in being some weak sauce'],
   // breathe in and out 是吸气、呼气，不是「进进出出」（BUB-760）
   ['w:in-and-out', 'They also checked whether the woodpeckers'],
+  // clearing 单独立了词条（林中空地），a 后面的 clearing up 按名词看，和 the first step in 同一条护栏（BUB-789）
+  ['w:clear-up', 'Ultimately, Faizan correctly spelled'],
 ]
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dir = path.join(rootDir, 'server/paper-dictionary/otter-data/occurrences')

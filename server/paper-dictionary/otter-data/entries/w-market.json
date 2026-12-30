@@ -58,8 +58,8 @@
     }
   ],
   "counts": {
-    "gaokao": 26,
-    "mock": 231
+    "gaokao": 22,
+    "mock": 200
   },
   "unassignedCounts": {
     "gaokao": 2,
@@ -280,78 +280,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:market#s4",
-      "pos": "n.",
-      "glossZh": "营销",
-      "pronunciationId": "w:market#p-main",
-      "note": "marketing 作名词。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 4,
-        "mock": 31
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:market#e-f7a77f53a817cf6c",
-          "text": "He realised that something needed to change, and, being a London media type, appointed himself “marketing director for Nature”.",
-          "source": {
-            "paperId": "paper-gaokao-2021-zhejiang-jun",
-            "paperTitle": "2021 年 6 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2021-zhejiang-jun:reading-b",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2021-zhejiang-jun:reading-b:2",
-              "sentence": 3
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 96,
-            "end": 105
-          }
-        },
-        {
-          "exampleId": "w:market#e-acd2a04b7c351952",
-          "text": "While gendering a product may be good marketing, it may also strengthen outdated or harmful ideas about power and identity.",
-          "source": {
-            "paperId": "paper-gaokao-2025-zhejiang-jan",
-            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
-            "groupId": "group:paper-gaokao-2025-zhejiang-jan:reading-d",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2025-zhejiang-jan:reading-d:3",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 38,
-            "end": 47
-          }
-        },
-        {
-          "exampleId": "w:market#e-b85b66a2df5c788c",
-          "text": "Human beings have always loved reviews: word of mouth has long been regarded as one of the most valuable marketing tools available to a company.",
-          "source": {
-            "paperId": "paper-gaokao-2026-zhejiang-jan",
-            "paperTitle": "2026年1月普通高等学校招生全国统一考试英语试卷",
-            "groupId": "group:paper-gaokao-2026-zhejiang-jan:reading-c",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2026-zhejiang-jan:reading-c:1",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 105,
-            "end": 114
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -360,6 +288,6 @@
       "reason": "真题和模拟无证"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

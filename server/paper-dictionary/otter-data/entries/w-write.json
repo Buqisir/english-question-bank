@@ -68,8 +68,8 @@
     }
   ],
   "counts": {
-    "gaokao": 190,
-    "mock": 754
+    "gaokao": 172,
+    "mock": 736
   },
   "unassignedCounts": {
     "gaokao": 2,
@@ -363,203 +363,9 @@
       ]
     },
     {
-      "senseId": "w:write#s5",
-      "pos": "adj.",
-      "form": "written",
-      "glossZh": "书面的；写成的",
-      "pronunciationId": "w:write#p-main",
-      "note": "形式为 written。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 12,
-        "mock": 9
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:write#e-e49286dab8df0799",
-          "text": "Written communications can often read as cold and dull.",
-          "source": {
-            "paperId": "paper-gaokao-2020-national-ii",
-            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅱ卷）",
-            "groupId": "group:paper-gaokao-2020-national-ii:seven-choices",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2020-national-ii:seven-choices:4",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 0,
-            "end": 7
-          }
-        },
-        {
-          "exampleId": "w:write#e-6c87b62bb9b550f1",
-          "text": "Students will experience college-level courses given by some of our college’s leading experts and will receive written feedback（反馈）on their work at the end of the course.",
-          "source": {
-            "paperId": "paper-gaokao-2021-eight-provinces-jan",
-            "paperTitle": "2021年1月八省联考英语",
-            "groupId": "group:paper-gaokao-2021-eight-provinces-jan:reading-a",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2021-eight-provinces-jan:reading-a:2",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 111,
-            "end": 118
-          }
-        },
-        {
-          "exampleId": "w:write#e-a48805b854e27364",
-          "text": "Written communication will give your audience more time to review it, think it over, and follow up with questions.",
-          "source": {
-            "paperId": "paper-gaokao-2025-zhejiang-jan",
-            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
-            "groupId": "group:paper-gaokao-2025-zhejiang-jan:seven-choices",
-            "locator": {
-              "paragraph": 10,
-              "paragraphId": "block:paper-gaokao-2025-zhejiang-jan:seven-choices:10",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 0,
-            "end": 7
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:write#s6",
-      "pos": "n.",
-      "glossZh": "书写文字",
-      "pronunciationId": "w:write#p-main",
-      "note": "形式为 writing。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 5
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:write#e-e1fd4cb7d8d76783",
-          "text": "Writing is one of humanity’s later achievements, and until fairly recently even many literate (有文字的) societies recorded their concerns not only in writing but in things.",
-          "source": {
-            "paperId": "paper-gaokao-2023-national-b",
-            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国乙卷）",
-            "groupId": "group:paper-gaokao-2023-national-b:reading-d",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2023-national-b:reading-d:1",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 147,
-            "end": 154
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:write#s7",
-      "pos": "n.",
-      "glossZh": "写出的文章或作品",
-      "pronunciationId": "w:write#p-main",
-      "note": "形式为 writing。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 5,
-        "mock": 4
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:write#e-90f541d0e421d4b2",
-          "text": "The sweep of the land and the stoicism（坚忍）of the people move her to some beautiful writing.",
-          "source": {
-            "paperId": "paper-gaokao-2022-national-b",
-            "paperTitle": "2022 年普通高等学校招生全国统一考试英语（全国乙卷）",
-            "groupId": "group:paper-gaokao-2022-national-b:reading-b",
-            "locator": {
-              "paragraph": 6,
-              "paragraphId": "block:paper-gaokao-2022-national-b:reading-b:6",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 83,
-            "end": 90
-          }
-        },
-        {
-          "exampleId": "w:write#e-b64a506727381e14",
-          "text": "Which part of Wickenden’s writing is hair-raising?",
-          "source": {
-            "paperId": "paper-gaokao-2022-national-b",
-            "paperTitle": "2022 年普通高等学校招生全国统一考试英语（全国乙卷）",
-            "groupId": "group:paper-gaokao-2022-national-b:reading-b",
-            "locator": {
-              "question": 26,
-              "questionId": "question:paper-gaokao-2022-national-b:26",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 26,
-            "end": 33
-          }
-        },
-        {
-          "exampleId": "w:write#e-701305b4f4be6595",
-          "text": "His humorous writing.",
-          "source": {
-            "paperId": "paper-gaokao-2024-i",
-            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2024-i:listening.long-form",
-            "locator": {
-              "question": 19,
-              "questionId": "question:listening:19",
-              "option": "B",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 13,
-            "end": 20
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:write#s8",
       "pos": "v.",
       "glossZh": "将数据写入存储介质",
-      "pronunciationId": "w:write#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
-    },
-    {
-      "senseId": "w:write#s-new-4b71b6e6b1cada83",
-      "pos": "n.",
-      "form": "writing",
-      "glossZh": "写作；写作技能",
       "pronunciationId": "w:write#p-main",
       "origin": "dictionary",
       "counts": {
@@ -576,8 +382,8 @@
       "reason": "专门用法"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-26",
+  "version": 6,
+  "updatedAt": "2026-12-29",
   "relatedPhrases": [
     "w:write-down",
     "w:write-off",

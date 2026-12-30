@@ -56,7 +56,7 @@
   ],
   "counts": {
     "gaokao": 12,
-    "mock": 178
+    "mock": 177
   },
   "unassignedCounts": {
     "gaokao": 3,
@@ -555,40 +555,6 @@
       ]
     },
     {
-      "senseId": "w:charge#s14",
-      "pos": "adj.",
-      "form": "charged",
-      "glossZh": "带有强烈情感或政治意味的",
-      "pronunciationId": "w:charge#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:charge#e-7ce85ff5c950c7a3",
-          "text": "His most remarkable and politically charged work was “Guernica”, produced in response to the Spanish Civil War when the town suffered a horrifying bombing.",
-          "source": {
-            "paperId": "paper-mock-fujian-putian-2026-03-second-quality-test",
-            "paperTitle": "莆田市2026届高中毕业班第二次质量调研测试试卷 英语试题卷",
-            "groupId": "group:paper-mock-fujian-putian-2026-03-second-quality-test:reading-b",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-fujian-putian-2026-03-second-quality-test:reading-b:4",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 36,
-            "end": 43
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:charge#s-new-f40458c6ca408b62",
       "pos": "n.",
       "glossZh": "负责；掌管",
@@ -609,8 +575,8 @@
       "reason": "行业或历史专门用法"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28",
+  "version": 6,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

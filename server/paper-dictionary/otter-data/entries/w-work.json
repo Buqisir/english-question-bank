@@ -645,20 +645,6 @@
       ]
     },
     {
-      "senseId": "w:work#s-new-aa37237d046aa443",
-      "pos": "adj.",
-      "form": "working",
-      "glossZh": "工作的；有工作的",
-      "pronunciationId": "w:work#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
-    },
-    {
       "senseId": "w:work#s-new-e229bc3699919c86",
       "pos": "v.",
       "glossZh": "耕种（土地）；锻炼（肌肉）；推行（计划）",
@@ -693,8 +679,8 @@
       "reason": "专名或专门用法"
     }
   ],
-  "version": 6,
-  "updatedAt": "2026-12-30",
+  "version": 7,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:corresponding",
+  "headword": "corresponding",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:correspond",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "correspond",
+        "kind": "base",
+        "entryId": "w:correspond"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌkɒrəˈspɒndɪŋ/",
+    "us": "/ˌkɔːrəˈspɑːndɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:corresponding#p-main",
+      "ipa": {
+        "uk": "/ˌkɒrəˈspɒndɪŋ/",
+        "us": "/ˌkɔːrəˈspɑːndɪŋ/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:corresponding#s1",
+      "pos": "adj.",
+      "glossZh": "相应的",
+      "pronunciationId": "w:corresponding#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

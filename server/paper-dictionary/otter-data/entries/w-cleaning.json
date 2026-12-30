@@ -1,0 +1,72 @@
+{
+  "entryId": "w:cleaning",
+  "headword": "cleaning",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:clean",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "clean",
+        "kind": "base",
+        "entryId": "w:clean"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkliːnɪŋ/",
+    "us": "/ˈkliːnɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:cleaning#p-main",
+      "ipa": {
+        "uk": "/ˈkliːnɪŋ/",
+        "us": "/ˈkliːnɪŋ/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 1,
+    "mock": 27
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:cleaning#s1",
+      "pos": "n.",
+      "glossZh": "打扫；清洁",
+      "pronunciationId": "w:cleaning#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 1,
+        "mock": 27
+      },
+      "folded": false,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

@@ -206,59 +206,9 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:require#s-new-bd37d85ae2cbced4",
-      "pos": "adj.",
-      "form": "required",
-      "glossZh": "必需的；必修的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:require#e-28f0e1067d00ed9f",
-          "text": "This mountain walk provides an insight into the skills required for hillwalking to ensure you get the most from future walking trips.",
-          "source": {
-            "paperId": "paper-gaokao-2024-ii",
-            "paperTitle": "2024年普通高等学校招生全国统一考试英语（新课标II卷）",
-            "groupId": "group:paper-gaokao-2024-ii:reading-a",
-            "locator": {
-              "paragraphId": "block:paper-gaokao-2024-ii:reading-a:9",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 55,
-            "end": 63
-          }
-        },
-        {
-          "exampleId": "w:require#e-60110103160467cc",
-          "text": "So a common language is required and in postcrossing that’s English since it’s widely spoken.",
-          "source": {
-            "paperId": "paper-gaokao-2021-zhejiang-jun",
-            "paperTitle": "2021 年 6 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2021-zhejiang-jun:seven-choices",
-            "locator": {
-              "paragraphId": "block:paper-gaokao-2021-zhejiang-jun:seven-choices:5",
-              "sentence": 4
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 31,
-            "end": 39
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [],
-  "version": 5,
+  "version": 6,
   "updatedAt": "2026-12-29"
 }

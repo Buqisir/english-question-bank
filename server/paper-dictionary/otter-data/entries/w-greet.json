@@ -58,7 +58,7 @@
   ],
   "counts": {
     "gaokao": 5,
-    "mock": 47
+    "mock": 43
   },
   "unassignedCounts": {
     "gaokao": 2,
@@ -242,59 +242,6 @@
       ]
     },
     {
-      "senseId": "w:greet#s4",
-      "pos": "n.",
-      "glossZh": "问候",
-      "pronunciationId": "w:greet#p-main",
-      "note": "派生词 greeting。",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 4
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:greet#e-b936df8c591cb9ee",
-          "text": "On school grounds, I walked past her without a greeting – paying a thousand euros as punishment would do!",
-          "source": {
-            "paperId": "paper-mock-hebei-shijiazhuang-2026-04-second-teaching-quality-test",
-            "paperTitle": "石家庄市2026届普通高中学校毕业年级教学质量检测（二）英语试卷",
-            "groupId": "group:paper-mock-hebei-shijiazhuang-2026-04-second-teaching-quality-test:reading-b",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-hebei-shijiazhuang-2026-04-second-teaching-quality-test:reading-b:5",
-              "sentence": 4
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 47,
-            "end": 55
-          }
-        },
-        {
-          "exampleId": "w:greet#e-259f3d58ddd39497",
-          "text": "Yet as the day went on, it seemed his special day would still receive no care at all – no cupcakes, no party favors, nothing but a simple greeting from me.",
-          "source": {
-            "paperId": "paper-mock-import-20261026-n093",
-            "paperTitle": "2026年普通高等学校招生全国统一考试(临沂市模拟)英语",
-            "groupId": "group:paper-mock-import-20261026-n093:writing-continuation",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-import-20261026-n093:writing-continuation:5",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 138,
-            "end": 146
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:greet#s6",
       "pos": "v.",
       "glossZh": "对……作出反应",
@@ -334,8 +281,8 @@
       "reason": "方言，语料未见"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-22",
+  "version": 5,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false
 }

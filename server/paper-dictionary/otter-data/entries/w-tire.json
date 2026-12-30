@@ -146,60 +146,9 @@
       },
       "folded": true,
       "examples": []
-    },
-    {
-      "senseId": "w:tire#s4",
-      "pos": "adj.",
-      "form": "tiring",
-      "glossZh": "累人的",
-      "pronunciationId": "w:tire#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:tire#e-7ede96e00be85918",
-          "text": "Air travel's more tiring than driving, I’m sure.",
-          "source": {
-            "paperId": "paper-gaokao-2024-zhejiang-jan",
-            "paperTitle": "2024年1月浙江高考英语",
-            "groupId": "group:paper-gaokao-2024-zhejiang-jan:listening.short-dialogue",
-            "locator": {
-              "paragraphId": "listening-text-3",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 18,
-            "end": 24
-          }
-        },
-        {
-          "exampleId": "w:tire#e-0d9ef3f41c2243da",
-          "text": "It was tiring work, but I looked forward to the pay, even though I wasn’t sure how much it would amount to.",
-          "source": {
-            "paperId": "paper-gaokao-2021-zhejiang-jun",
-            "paperTitle": "2021 年 6 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2021-zhejiang-jun:writing-continuation",
-            "locator": {
-              "paragraphId": "block:paper-gaokao-2021-zhejiang-jun:writing-continuation:5",
-              "sentence": 6
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 7,
-            "end": 13
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

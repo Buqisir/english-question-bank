@@ -56,7 +56,7 @@
   ],
   "counts": {
     "gaokao": 12,
-    "mock": 91
+    "mock": 80
   },
   "unassignedCounts": {
     "gaokao": 3,
@@ -345,42 +345,6 @@
       "examples": []
     },
     {
-      "senseId": "w:reserve#s6",
-      "pos": "adj.",
-      "form": "reserved",
-      "glossZh": "寡言拘谨的",
-      "pronunciationId": "w:reserve#p-main",
-      "note": "用 reserved。",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 11
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:reserve#e-647190bcbebb8b73",
-          "text": "Confident and reserved.",
-          "source": {
-            "paperId": "paper-mock-guangdong-shantou-2026-01-final",
-            "paperTitle": "汕头市2025-2026学年度普通高中毕业班教学质量监测英语",
-            "groupId": "group:paper-mock-guangdong-shantou-2026-01-final:reading-b",
-            "locator": {
-              "question": 26,
-              "questionId": "question:paper-mock-guangdong-shantou-2026-01-final:26",
-              "option": "C",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 14,
-            "end": 22
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:reserve#s7",
       "pos": "n.",
       "glossZh": "图书馆为课程保留的资料",
@@ -412,20 +376,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:reserve#s-new-e84e19f1c162dd57",
-      "pos": "adj.",
-      "form": "reserved",
-      "glossZh": "（对看法、计划）持保留态度的",
-      "pronunciationId": "w:reserve#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
     }
   ],
   "droppedSenses": [
@@ -434,6 +384,6 @@
       "reason": "印花专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-23"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

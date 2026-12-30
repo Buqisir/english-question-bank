@@ -154,13 +154,25 @@ test('a spaced spelling on a word entry needs its own phrase entry, linked both 
   assert.deepEqual(spacedSpellingProblems(liveEntries()), [])
 })
 
-test('an adjective sense used only as a participle must name that form', () => {
-  const entry = sense => ({ headword: 'addict', forms: [{ form: 'addicted', tags: ['participle', 'past'] }], senses: [{ senseId: 'w:addict#s9', pos: 'adj.', ...sense }] })
-  const examples = [{ text: 'She is addicted to games.', target: { start: 7, end: 15 } }]
+test('a sense only one participle has gets its own headword (heated 激烈的), not a line under the base', () => {
+  const entry = sense => ({ headword: 'heat', forms: [{ form: 'heated', tags: ['participle', 'past'] }], senses: [{ senseId: 'w:heat#s8', pos: 'adj.', ...sense }] })
+  const examples = [{ text: 'A heated debate.', target: { start: 2, end: 8 } }]
   assert.equal(participleSenseProblems(entry({ examples })).length, 1)
-  assert.deepEqual(participleSenseProblems(entry({ examples, form: 'addicted' })), [])
-  assert.deepEqual(participleSenseProblems(entry({ examples: [...examples, { text: 'An addict brain.', target: { start: 3, end: 9 } }] })), [])
-  assert.deepEqual(liveEntries().flatMap(participleSenseProblems), [])
+  assert.equal(participleSenseProblems(entry({ examples, form: 'heated' })).length, 1)
+  assert.equal(participleSenseProblems(entry({ examples, pos: 'n.' })).length, 1)
+  assert.deepEqual(participleSenseProblems(entry({ examples, form: 'heated' }), { 'w:heat#s8': '理由' }), [])
+  assert.deepEqual(participleSenseProblems(entry({ examples: [...examples, { text: 'A heat wave.', target: { start: 2, end: 6 } }] })), [])
+  // heated water 是单纯屈折，动词义留在原形。
+  assert.deepEqual(participleSenseProblems(entry({ examples, pos: 'v.' })), [])
+
+  const { words, stay } = JSON.parse(readFileSync(path.join(root, 'scripts/paper-dictionary/word-breakdown/form-splits.json'), 'utf8'))
+  const live = liveEntries()
+  assert.deepEqual(live.flatMap(item => participleSenseProblems(item, stay)), [])
+  const byId = new Map(live.map(item => [item.entryId, item]))
+  const senses = new Set(live.flatMap(item => item.senses.map(sense => sense.senseId)))
+  assert.deepEqual(Object.keys(stay).filter(id => !senses.has(id)), [], 'stay 里登记的义项已经不在了，删掉这一行')
+  // 分出来的词条都在，旧义项没有回到原形下。
+  assert.deepEqual(Object.entries(words).filter(([word, row]) => byId.get(row.entryId ?? `w:${word}`)?.headword !== word || row.senses.some(sense => !sense.keep && sense.from.some(id => senses.has(id)))).map(([word]) => word), [])
 })
 
 test('one phrase does not get two entries: 去掉 sb、冠词、开头的 be 后一样的要合并或写明理由', () => {

@@ -55,7 +55,7 @@
   ],
   "counts": {
     "gaokao": 20,
-    "mock": 81
+    "mock": 65
   },
   "unassignedCounts": {
     "gaokao": 5,
@@ -238,133 +238,6 @@
       ]
     },
     {
-      "senseId": "w:puzzle#s5",
-      "pos": "adj.",
-      "form": "puzzling",
-      "glossZh": "令人费解的",
-      "pronunciationId": "w:puzzle#p-main",
-      "note": "用 puzzling。",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 6
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:puzzle#e-a939ee7b17226c7b",
-          "text": "Ticklishness (怕痒), a universal yet puzzling human response characterized by laughter or squirming upon light touch, has long intrigued scientists.",
-          "source": {
-            "paperId": "paper-mock-cq-nankai-2026-04-seventh-quality-test",
-            "paperTitle": "重庆市高2026届高三第七次质量检测",
-            "groupId": "group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:1",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 35,
-            "end": 43
-          }
-        },
-        {
-          "exampleId": "w:puzzle#e-a46ec23aa6efe5fe",
-          "text": "However, some puzzling autoimmune reactions pointed to the existence of another, more complex regulator.",
-          "source": {
-            "paperId": "paper-mock-guangdong-2025-12-second-joint-survey",
-            "paperTitle": "广东省2026届普通高中毕业班第二次调研考试英语",
-            "groupId": "group:paper-mock-guangdong-2025-12-second-joint-survey:reading-d",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-guangdong-2025-12-second-joint-survey:reading-d:3",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 14,
-            "end": 22
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:puzzle#s6",
-      "pos": "adj.",
-      "form": "puzzled",
-      "glossZh": "困惑的；显出困惑的",
-      "pronunciationId": "w:puzzle#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 6
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:puzzle#e-d27c3ec9cad0f6b7",
-          "text": "Make people puzzled.",
-          "source": {
-            "paperId": "paper-mock-guangdong-2025-12-second-joint-survey",
-            "paperTitle": "广东省2026届普通高中毕业班第二次调研考试英语",
-            "groupId": "group:paper-mock-guangdong-2025-12-second-joint-survey:reading-b",
-            "locator": {
-              "question": 27,
-              "questionId": "question:paper-mock-guangdong-2025-12-second-joint-survey:27",
-              "option": "D",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 12,
-            "end": 19
-          }
-        },
-        {
-          "exampleId": "w:puzzle#e-a60ff246d7c54af5",
-          "text": "At first, neighbors were puzzled.",
-          "source": {
-            "paperId": "paper-mock-hubei-huanggang-2026-03-senior-three-second-mock",
-            "paperTitle": "黄冈市2026年3月高三年级模拟考试英语试题",
-            "groupId": "group:paper-mock-hubei-huanggang-2026-03-senior-three-second-mock:reading-b",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-hubei-huanggang-2026-03-senior-three-second-mock:reading-b:3",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 25,
-            "end": 32
-          }
-        },
-        {
-          "exampleId": "w:puzzle#e-7449b1ae594e79e3",
-          "text": "Players were puzzled: What did this mean for the rest of their tournament?",
-          "source": {
-            "paperId": "paper-mock-hubei-huazhong-normal-university-first-affiliated-high-school-2026-05-adaptability-test-v2",
-            "paperTitle": "华中师范大学第一附属中学2026届高三年级五月适应性检测 高三英语试题",
-            "groupId": "group:paper-mock-hubei-huazhong-normal-university-first-affiliated-high-school-2026-05-adaptability-test-v2:reading-b",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-mock-hubei-huazhong-normal-university-first-affiliated-high-school-2026-05-adaptability-test-v2:reading-b:1",
-              "sentence": 5
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 13,
-            "end": 20
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:puzzle#s7",
       "pos": "v.",
       "glossZh": "苦思；琢磨",
@@ -396,39 +269,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:puzzle#s8",
-      "pos": "n.",
-      "glossZh": "玩拼图的活动",
-      "pronunciationId": "w:puzzle#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 4
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:puzzle#e-6725d086ad54b88a",
-          "text": "And I’ve come to realize puzzling is not just for kids after all.",
-          "source": {
-            "paperId": "paper-mock-shandong-jining-2026-05-third-mock",
-            "paperTitle": "济宁市2026年高考第三次模拟考试英语学科试题卷",
-            "groupId": "group:paper-mock-shandong-jining-2026-05-third-mock:reading-b",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-shandong-jining-2026-05-third-mock:reading-b:5",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 25,
-            "end": 33
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -437,7 +277,7 @@
       "reason": "少见旧义"
     }
   ],
-  "version": 4,
+  "version": 5,
   "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false

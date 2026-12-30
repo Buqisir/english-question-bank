@@ -1,0 +1,109 @@
+{
+  "entryId": "w:confusing",
+  "headword": "confusing",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:confuse",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "confuse",
+        "kind": "base",
+        "entryId": "w:confuse"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kənˈfjuːzɪŋ/",
+    "us": "/kənˈfjuːzɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:confusing#p-main",
+      "ipa": {
+        "uk": "/kənˈfjuːzɪŋ/",
+        "us": "/kənˈfjuːzɪŋ/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:confusing#s1",
+      "pos": "adj.",
+      "glossZh": "令人困惑的",
+      "pronunciationId": "w:confusing#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:confusing#e-8d2e6e28aeb78c1f",
+          "text": "Also, people aren’t willing to change their views about food and nutrition as there is so much confusing information online.",
+          "source": {
+            "paperId": "paper-gaokao-2022-i",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
+            "groupId": "group:paper-gaokao-2022-i:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 95,
+            "end": 104
+          }
+        },
+        {
+          "exampleId": "w:confusing#e-3a474d83eda247e6",
+          "text": "In today's world, everything from medical records to phone bills is moving online, which can be confusing for people with no computer skills.",
+          "source": {
+            "paperId": "paper-mock-hunan-zhuzhou-2026-01-first",
+            "paperTitle": "株洲市2026届高三年级教学质量统一检测",
+            "groupId": "group:paper-mock-hunan-zhuzhou-2026-01-first:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 96,
+            "end": 105
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

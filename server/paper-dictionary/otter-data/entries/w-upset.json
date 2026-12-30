@@ -285,57 +285,6 @@
       "examples": []
     },
     {
-      "senseId": "w:upset#s-new-46cf1f20fd1eac47",
-      "pos": "adj.",
-      "form": "upsetting",
-      "glossZh": "令人难过的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:upset#e-6f8c88c152605ffb",
-          "text": "This gap between past and present can be upsetting.",
-          "source": {
-            "paperId": "paper-mock-anhui-jiangnan-ten-schools-2026-march-senior-three-comprehensive-quality-test",
-            "paperTitle": "「江南十校」2026届高三综合素质检测英语试题卷",
-            "groupId": "group:paper-mock-anhui-jiangnan-ten-schools-2026-march-senior-three-comprehensive-quality-test:seven-choices",
-            "locator": {
-              "paragraphId": "block:paper-mock-anhui-jiangnan-ten-schools-2026-march-senior-three-comprehensive-quality-test:seven-choices:1",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 41,
-            "end": 50
-          }
-        },
-        {
-          "exampleId": "w:upset#e-e0ccb3af2ba0b382",
-          "text": "He described his experience as upsetting, saying, “Everyone in the café was staring at me.",
-          "source": {
-            "paperId": "paper-mock-jiangsu-xuzhou-huaian-suqian-lianyungang-2026-01-senior-three-first-survey-test",
-            "paperTitle": "江苏省徐州、淮安、宿迁、连云港四地市2026届高三年级第一次调研测试英语试卷",
-            "groupId": "group:paper-mock-jiangsu-xuzhou-huaian-suqian-lianyungang-2026-01-senior-three-first-survey-test:reading-b",
-            "locator": {
-              "paragraphId": "block:paper-mock-jiangsu-xuzhou-huaian-suqian-lianyungang-2026-01-senior-three-first-survey-test:reading-b:1",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 31,
-            "end": 40
-          }
-        }
-      ],
-      "pronunciationId": "w:upset#p-main"
-    },
-    {
       "senseId": "w:upset#s-new-2500cb9155c527bd",
       "pos": "adj.",
       "glossZh": "（肠胃）不舒服的",
@@ -356,6 +305,6 @@
       "reason": "专门用法"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28"
+  "version": 6,
+  "updatedAt": "2026-12-29"
 }

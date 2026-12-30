@@ -59,7 +59,7 @@
   ],
   "counts": {
     "gaokao": 4,
-    "mock": 168
+    "mock": 167
   },
   "unassignedCounts": {
     "gaokao": 1,
@@ -375,40 +375,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:block#s11",
-      "pos": "adj.",
-      "form": "blocked",
-      "glossZh": "按主题分组集中进行的",
-      "pronunciationId": "w:block#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:block#e-d2e478e0b8d00130",
-          "text": "Recently, I learnt from a journal that my previous reading method is known as “Blocked Practice”, which involves studying one topic thoroughly before moving on to another.",
-          "source": {
-            "paperId": "paper-mock-hunan-yali-2026-first",
-            "paperTitle": "雅礼中学2026届高三月考试卷（一）英语",
-            "groupId": "group:paper-mock-hunan-yali-2026-first:seven-choices",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-hunan-yali-2026-first:seven-choices:4",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 79,
-            "end": 86
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -417,8 +383,8 @@
       "reason": "俚语、行业用法或专名。"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-28",
+  "version": 5,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

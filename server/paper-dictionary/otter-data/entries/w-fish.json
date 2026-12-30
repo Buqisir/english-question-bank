@@ -59,8 +59,8 @@
     }
   ],
   "counts": {
-    "gaokao": 51,
-    "mock": 145
+    "gaokao": 37,
+    "mock": 93
   },
   "unassignedCounts": {
     "gaokao": 2,
@@ -213,78 +213,6 @@
       ]
     },
     {
-      "senseId": "w:fish#s3",
-      "pos": "n.",
-      "glossZh": "捕鱼",
-      "pronunciationId": "w:fish#p-main",
-      "note": "fishing。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 14,
-        "mock": 52
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:fish#e-78f4d9b385efa3bf",
-          "text": "And in Karakalpakstan, he is saddened by the dust storms, diseases and fishing boats stuck miles from the sea.",
-          "source": {
-            "paperId": "paper-gaokao-2020-i",
-            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2020-i:reading-c",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-gaokao-2020-i:reading-c:4",
-              "sentence": 4
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 71,
-            "end": 78
-          }
-        },
-        {
-          "exampleId": "w:fish#e-dc4747f5321c960a",
-          "text": "Millions of people make a living in the fishing industry.",
-          "source": {
-            "paperId": "paper-gaokao-2023-four-provinces-feb",
-            "paperTitle": "2023年2月四省联考英语",
-            "groupId": "group:paper-gaokao-2023-four-provinces-feb:seven-choices",
-            "locator": {
-              "paragraph": 6,
-              "paragraphId": "block:paper-gaokao-2023-four-provinces-feb:seven-choices:6",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 40,
-            "end": 47
-          }
-        },
-        {
-          "exampleId": "w:fish#e-586ac3a378fe7777",
-          "text": "Even if you haven’t been to the small fishing village Mevagissey, you’ve probably seen it in a movie or British TV show.",
-          "source": {
-            "paperId": "paper-gaokao-2025-ii",
-            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅱ）英语试题",
-            "groupId": "group:paper-gaokao-2025-ii:reading-a",
-            "locator": {
-              "paragraph": 10,
-              "paragraphId": "block:paper-gaokao-2025-ii:reading-a:10",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 38,
-            "end": 45
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:fish#s4",
       "pos": "v.",
       "glossZh": "钓鱼",
@@ -368,8 +296,8 @@
       "reason": "航海专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

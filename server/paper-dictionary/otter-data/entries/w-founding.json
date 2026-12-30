@@ -1,0 +1,72 @@
+{
+  "entryId": "w:founding",
+  "headword": "founding",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:found",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "found",
+        "kind": "base",
+        "entryId": "w:found"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfaʊndɪŋ/",
+    "us": "/ˈfaʊndɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:founding#p-main",
+      "ipa": {
+        "uk": "/ˈfaʊndɪŋ/",
+        "us": "/ˈfaʊndɪŋ/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:founding#s1",
+      "pos": "adj.",
+      "glossZh": "创始的",
+      "pronunciationId": "w:founding#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

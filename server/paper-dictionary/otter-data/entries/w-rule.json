@@ -62,7 +62,7 @@
   ],
   "counts": {
     "gaokao": 27,
-    "mock": 239
+    "mock": 238
   },
   "unassignedCounts": {
     "gaokao": 4,
@@ -336,39 +336,6 @@
       },
       "folded": true,
       "examples": []
-    },
-    {
-      "senseId": "w:rule#s9",
-      "pos": "n.",
-      "glossZh": "裁定；决定",
-      "pronunciationId": "w:rule#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:rule#e-53eb60c8a1b3ce9b",
-          "text": "My official ruling?",
-          "source": {
-            "paperId": "paper-mock-zj-qiangji-2026-mar",
-            "paperTitle": "浙江强基联盟2026年3月高三联考",
-            "groupId": "group:paper-mock-zj-qiangji-2026-mar:reading-c",
-            "locator": {
-              "paragraph": 6,
-              "paragraphId": "block:paper-mock-zj-qiangji-2026-mar:reading-c:6",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 12,
-            "end": 18
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -377,8 +344,8 @@
       "reason": "印刷专门义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

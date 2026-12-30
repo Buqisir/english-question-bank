@@ -188,56 +188,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:treasure#s-new-09904b4cf2f9363b",
-      "pos": "adj.",
-      "form": "treasured",
-      "glossZh": "珍爱的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:treasure#e-54a2bc4b2cd4d200",
-          "text": "Before the wide use of the printing press, books were treasured objects and could be works of art in their own right.",
-          "source": {
-            "paperId": "paper-gaokao-2023-ii",
-            "paperTitle": "2023年普通高等学校招生全国统一考试英语（新课标Ⅱ卷）",
-            "groupId": "group:paper-gaokao-2023-ii:reading-c",
-            "locator": {
-              "paragraphId": "block:paper-gaokao-2023-ii:reading-c:3",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 54,
-            "end": 63
-          }
-        },
-        {
-          "exampleId": "w:treasure#e-efe9da2e40efa2ea",
-          "text": "A digital space for sharing treasured memories has also been created.",
-          "source": {
-            "paperId": "paper-mock-jiangxi-nanchang-2026-03-senior-three-monthly-test",
-            "paperTitle": "南昌市2026届高三年级三月测试英语试题",
-            "groupId": "group:paper-mock-jiangxi-nanchang-2026-03-senior-three-monthly-test:listening.long-form",
-            "locator": {
-              "paragraphId": "listening-text-10",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 28,
-            "end": 37
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -246,6 +196,6 @@
       "reason": "专名或过时用法"
     }
   ],
-  "version": 6,
+  "version": 7,
   "updatedAt": "2026-12-29"
 }

@@ -56,7 +56,7 @@
   ],
   "counts": {
     "gaokao": 4,
-    "mock": 47
+    "mock": 46
   },
   "unassignedCounts": {
     "gaokao": 1,
@@ -321,89 +321,6 @@
       },
       "folded": true,
       "examples": []
-    },
-    {
-      "senseId": "w:stuff#s7",
-      "pos": "n.",
-      "glossZh": "食物的填馅",
-      "pronunciationId": "w:stuff#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:stuff#e-d29c121fb7d817d5",
-          "text": "These were carefully prepared baskets with all necessities for a traditional holiday meal: golden stuffing mix, green beans, sweet potatoes, jellied cranberry sauce, flour, butter, onions, and dessert items, and even turkeys and hams.",
-          "source": {
-            "paperId": "paper-mock-zj-2026-03-m171",
-            "paperTitle": "2025-2026学年第二学期浙江省名校协作体高三英语试题卷",
-            "groupId": "group:paper-mock-zj-2026-03-m171:writing-continuation",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-zj-2026-03-m171:writing-continuation:4",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 98,
-            "end": 106
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:stuff#s-new-837850e26fca0f3e",
-      "pos": "adj.",
-      "form": "stuffed",
-      "glossZh": "塞满的；填充了棉絮的（stuffed animal 毛绒玩具）",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:stuff#e-fd6445d652fd1e75",
-          "text": "He brought her small comforts – books, crayons, stuffed animals – and encouraged her to talk about her mother and brother when she was ready.",
-          "source": {
-            "paperId": "paper-mock-jiangsu-2026-03-senior-three-march-survey",
-            "paperTitle": "江苏省部分学校 2025-2026 学年高三年级 3 月调研考试",
-            "groupId": "group:paper-mock-jiangsu-2026-03-senior-three-march-survey:reading-b",
-            "locator": {
-              "paragraphId": "block:paper-mock-jiangsu-2026-03-senior-three-march-survey:reading-b:4",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 48,
-            "end": 55
-          }
-        },
-        {
-          "exampleId": "w:stuff#e-2eeb47b2598fcc8c",
-          "text": "The toy industry is pushing forward with AI chatbots built into stuffed animals and mini robots.",
-          "source": {
-            "paperId": "paper-mock-jiangsu-suzhou-wuxi-changzhou-zhenjiang-2026-03-first",
-            "paperTitle": "2025～2026学年度苏锡常镇四市高三教学情况调研（一）英语试题",
-            "groupId": "group:paper-mock-jiangsu-suzhou-wuxi-changzhou-zhenjiang-2026-03-first:reading-d",
-            "locator": {
-              "paragraphId": "block:paper-mock-jiangsu-suzhou-wuxi-changzhou-zhenjiang-2026-03-first:reading-d:1",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 64,
-            "end": 71
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -412,8 +329,8 @@
       "reason": "行业用法"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28",
+  "version": 6,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

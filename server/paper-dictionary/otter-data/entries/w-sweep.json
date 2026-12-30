@@ -60,7 +60,7 @@
   ],
   "counts": {
     "gaokao": 5,
-    "mock": 32
+    "mock": 31
   },
   "unassignedCounts": {
     "gaokao": 2,
@@ -295,41 +295,6 @@
       ]
     },
     {
-      "senseId": "w:sweep#s7",
-      "pos": "adj.",
-      "form": "sweeping",
-      "glossZh": "一览无余的",
-      "pronunciationId": "w:sweep#p-main",
-      "note": "形容词用 sweeping。",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:sweep#e-c7f6d30ac8d0d270",
-          "text": "—Spacious, all-suite（套房）accommodation with sweeping ocean views",
-          "source": {
-            "paperId": "paper-mock-guangdong-guangzhou-2025-08-stage-training",
-            "paperTitle": "2026届广州市高三年级8月阶段训练英语",
-            "groupId": "group:paper-mock-guangdong-guangzhou-2025-08-stage-training:reading-a",
-            "locator": {
-              "paragraph": 6,
-              "paragraphId": "block:paper-mock-guangdong-guangzhou-2025-08-stage-training:reading-a:7",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 43,
-            "end": 51
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:sweep#s8",
       "pos": "v.",
       "glossZh": "挥动",
@@ -380,20 +345,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:sweep#s-new-b765b31bf96794d2",
-      "pos": "adj.",
-      "form": "sweeping",
-      "glossZh": "影响广泛的；大规模的",
-      "pronunciationId": "w:sweep#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
     }
   ],
   "droppedSenses": [
@@ -402,8 +353,8 @@
       "reason": "专门义或固定用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-23",
+  "version": 5,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

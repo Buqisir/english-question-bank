@@ -61,8 +61,8 @@
     }
   ],
   "counts": {
-    "gaokao": 50,
-    "mock": 377
+    "gaokao": 49,
+    "mock": 362
   },
   "unassignedCounts": {
     "gaokao": 15,
@@ -336,60 +336,6 @@
       ]
     },
     {
-      "senseId": "w:care#s6",
-      "pos": "adj.",
-      "form": "caring",
-      "glossZh": "关心他人的；体贴的",
-      "pronunciationId": "w:care#p-main",
-      "note": "caring",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 15
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:care#e-cbe080e6544c39a5",
-          "text": "Are you caring?",
-          "source": {
-            "paperId": "paper-gaokao-2023-i",
-            "paperTitle": "2023年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
-            "groupId": "group:paper-gaokao-2023-i:seven-choices",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2023-i:seven-choices:3",
-              "sentence": 2
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 15,
-            "end": 21
-          }
-        },
-        {
-          "exampleId": "w:care#e-1779e7080acc2308",
-          "text": "of the woman’s caring eyes watching him.",
-          "source": {
-            "paperId": "paper-mock-cq-nankai-2026-03-sixth-quality-test",
-            "paperTitle": "重庆市高2026届高三第六次质量检测",
-            "groupId": "group:paper-mock-cq-nankai-2026-03-sixth-quality-test:writing-continuation",
-            "locator": {
-              "paragraph": 19,
-              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:writing-continuation:19",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 15,
-            "end": 21
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:care#s7",
       "pos": "v.",
       "glossZh": "愿意；想要",
@@ -423,7 +369,7 @@
       "reason": "专名或旧式用法"
     }
   ],
-  "version": 4,
+  "version": 5,
   "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,

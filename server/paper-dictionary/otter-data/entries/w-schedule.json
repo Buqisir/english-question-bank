@@ -60,8 +60,8 @@
     }
   ],
   "counts": {
-    "gaokao": 17,
-    "mock": 217
+    "gaokao": 16,
+    "mock": 212
   },
   "unassignedCounts": {
     "gaokao": 1,
@@ -187,50 +187,6 @@
       ]
     },
     {
-      "senseId": "w:schedule#s3",
-      "pos": "n.",
-      "glossZh": "时间安排这件事（scheduling）",
-      "pronunciationId": "w:schedule#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 5
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:schedule#e-0deeacb8de2f3709",
-          "text": "The UK’s obsession (痴迷) with food is reflected through television scheduling.",
-          "source": {
-            "paperId": "paper-gaokao-2023-national-b",
-            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国乙卷）",
-            "groupId": "group:paper-gaokao-2023-national-b:reading-c",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2023-national-b:reading-c:3",
-              "sentence": 4
-            }
-          },
-          "tier": "gaokao"
-        },
-        {
-          "exampleId": "w:schedule#e-a5290f52858a64e8",
-          "text": "One common obstacle is managing scheduling conflicts.",
-          "source": {
-            "paperId": "paper-mock-fujian-fuzhou-2026-03-quality-test",
-            "paperTitle": "2025-2026学年福州市高三年级三月质量检测英语试题卷",
-            "groupId": "group:paper-mock-fujian-fuzhou-2026-03-quality-test:seven-choices",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-mock-fujian-fuzhou-2026-03-quality-test:seven-choices:5",
-              "sentence": 1
-            }
-          },
-          "tier": "mock"
-        }
-      ]
-    },
-    {
       "senseId": "w:schedule#s4",
       "pos": "n.",
       "glossZh": "进度；规定的完成时间（on/ahead of schedule）",
@@ -295,6 +251,6 @@
       "reason": "医药法规专门用语"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

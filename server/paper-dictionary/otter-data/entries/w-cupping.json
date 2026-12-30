@@ -1,0 +1,92 @@
+{
+  "entryId": "w:cupping",
+  "headword": "cupping",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:cup",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "cup",
+        "kind": "base",
+        "entryId": "w:cup"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkʌpɪŋ/",
+    "us": "/ˈkʌpɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:cupping#p-main",
+      "ipa": {
+        "uk": "/ˈkʌpɪŋ/",
+        "us": "/ˈkʌpɪŋ/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 1
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:cupping#s1",
+      "pos": "n.",
+      "glossZh": "拔罐疗法",
+      "pronunciationId": "w:cupping#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:cupping#e-ada72c95cc8f8dd3",
+          "text": "Spas and bathhouses in China often serve as wellness retreats, with therapies such as gua sha – a traditional Chinese medicine treatment that uses smooth-edged tools to boost circulation, help reduce swelling and release tension – and cupping adding another dimension to the experience.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-beidouxing-alliance-2026-05-second-semester-stage-exam",
+            "paperTitle": "2025-2026学年第二学期浙江北斗星盟阶段性考试 高三年级英语学科试题",
+            "groupId": "group:paper-mock-zhejiang-beidouxing-alliance-2026-05-second-semester-stage-exam:reading-b",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-mock-zhejiang-beidouxing-alliance-2026-05-second-semester-stage-exam:reading-b:3",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 235,
+            "end": 242
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

@@ -257,19 +257,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:tax#s-new-d01f2d10dd071e68",
-      "pos": "adj.",
-      "form": "taxing",
-      "glossZh": "费力的；累人的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": []
     }
   ],
   "droppedSenses": [
@@ -278,6 +265,6 @@
       "reason": "旧义或专业义"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-12-20"
+  "version": 4,
+  "updatedAt": "2026-12-29"
 }

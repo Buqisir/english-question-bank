@@ -347,56 +347,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:apply#s-new-0ef5c9edc43d8614",
-      "pos": "adj.",
-      "form": "applied",
-      "glossZh": "应用的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:apply#e-5fd6497f6ff9d944",
-          "text": "It ranks in the top three Dutch multidisciplinary (多学科的) universities of applied sciences.",
-          "source": {
-            "paperId": "paper-mock-fujian-putian-2026-01-first-quality-test",
-            "paperTitle": "莆田市2026届高中毕业班第一次质量检测 英语",
-            "groupId": "group:paper-mock-fujian-putian-2026-01-first-quality-test:reading-a",
-            "locator": {
-              "paragraphId": "block:paper-mock-fujian-putian-2026-01-first-quality-test:reading-a:2",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 73,
-            "end": 80
-          }
-        },
-        {
-          "exampleId": "w:apply#e-dc9fba344e14d47c",
-          "text": "The summer camp shifts away from conventional teaching and dedicates more than 75% of its agenda to hands-on activities, applied projects, and industrial or societal problem-solving.",
-          "source": {
-            "paperId": "paper-mock-shandong-dezhou-2026-01-senior-three-first-semester-final-survey-test",
-            "paperTitle": "山东省德州市2025-2026学年第一学期高三年级期末调研测试英语",
-            "groupId": "group:paper-mock-shandong-dezhou-2026-01-senior-three-first-semester-final-survey-test:reading-a",
-            "locator": {
-              "paragraphId": "block:paper-mock-shandong-dezhou-2026-01-senior-three-first-semester-final-survey-test:reading-a:4",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 121,
-            "end": 128
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -405,8 +355,8 @@
       "reason": "过时或罕见用法。"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28",
+  "version": 6,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

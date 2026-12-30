@@ -1,0 +1,72 @@
+{
+  "entryId": "w:sorted",
+  "headword": "sorted",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:sort",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "sort",
+        "kind": "base",
+        "entryId": "w:sort"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsɔːtɪd/",
+    "us": "/ˈsɔːrtɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sorted#p-main",
+      "ipa": {
+        "uk": "/ˈsɔːtɪd/",
+        "us": "/ˈsɔːrtɪd/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:sorted#s1",
+      "pos": "adj.",
+      "glossZh": "安排妥当的；解决了的",
+      "pronunciationId": "w:sorted#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

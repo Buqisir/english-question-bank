@@ -83,8 +83,8 @@
     }
   ],
   "counts": {
-    "gaokao": 25,
-    "mock": 198
+    "gaokao": 24,
+    "mock": 194
   },
   "unassignedCounts": {
     "gaokao": 0,
@@ -175,41 +175,6 @@
       },
       "folded": true,
       "examples": []
-    },
-    {
-      "senseId": "w:neighbour#s3",
-      "pos": "adj.",
-      "form": "neighbouring",
-      "glossZh": "邻近的",
-      "pronunciationId": "w:neighbour#p-main",
-      "note": "neighboring / neighbouring。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 1,
-        "mock": 4
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:neighbour#e-dca46e3c26fc2107",
-          "text": "The summer before my eighth grade I was one of a group of boys that a neighboring farmer hired to work in his field.",
-          "source": {
-            "paperId": "paper-gaokao-2021-zhejiang-jun",
-            "paperTitle": "2021 年 6 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2021-zhejiang-jun:writing-continuation",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-gaokao-2021-zhejiang-jun:writing-continuation:5",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 70,
-            "end": 81
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -218,6 +183,6 @@
       "reason": "罕见动词义"
     }
   ],
-  "version": 3,
+  "version": 4,
   "updatedAt": "2026-12-29"
 }

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:matching",
+  "headword": "matching",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:match",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "match",
+        "kind": "base",
+        "entryId": "w:match"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmætʃɪŋ/",
+    "us": "/ˈmætʃɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:matching#p-main",
+      "ipa": {
+        "uk": "/ˈmætʃɪŋ/",
+        "us": "/ˈmætʃɪŋ/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:matching#s1",
+      "pos": "adj.",
+      "glossZh": "相配的",
+      "pronunciationId": "w:matching#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

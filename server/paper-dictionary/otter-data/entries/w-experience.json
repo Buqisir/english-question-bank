@@ -58,8 +58,8 @@
     }
   ],
   "counts": {
-    "gaokao": 92,
-    "mock": 1085
+    "gaokao": 87,
+    "mock": 1068
   },
   "unassignedCounts": {
     "gaokao": 6,
@@ -278,80 +278,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:experience#s4",
-      "pos": "adj.",
-      "form": "experienced",
-      "glossZh": "有经验的",
-      "pronunciationId": "w:experience#p-main",
-      "note": "用 experienced。",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 5,
-        "mock": 17
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:experience#e-d59fba3334304292",
-          "text": "Choice of Walks for Beginner and Experienced Walkers",
-          "source": {
-            "paperId": "paper-gaokao-2024-ii",
-            "paperTitle": "2024年普通高等学校招生全国统一考试英语（新课标II卷）",
-            "groupId": "group:paper-gaokao-2024-ii:reading-a",
-            "locator": {
-              "paragraph": 1,
-              "paragraphId": "block:paper-gaokao-2024-ii:reading-a:1",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 33,
-            "end": 44
-          }
-        },
-        {
-          "exampleId": "w:experience#e-b8a6f84ce201b329",
-          "text": "Emmanuel Chappard, an experienced guide, has a passion for making the great outdoors accessible to all.",
-          "source": {
-            "paperId": "paper-gaokao-2024-ii",
-            "paperTitle": "2024年普通高等学校招生全国统一考试英语（新课标II卷）",
-            "groupId": "group:paper-gaokao-2024-ii:reading-a",
-            "locator": {
-              "paragraph": 9,
-              "paragraphId": "block:paper-gaokao-2024-ii:reading-a:9",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 22,
-            "end": 33
-          }
-        },
-        {
-          "exampleId": "w:experience#e-f846a62298b75ea7",
-          "text": "They are experienced on stage.",
-          "source": {
-            "paperId": "paper-gaokao-2024-zhejiang-jan",
-            "paperTitle": "2024年1月浙江高考英语",
-            "groupId": "group:paper-gaokao-2024-zhejiang-jan:reading-a",
-            "locator": {
-              "question": 22,
-              "questionId": "question:paper-gaokao-2024-zhejiang-jan:22",
-              "option": "C",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 9,
-            "end": 20
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -360,6 +286,6 @@
       "reason": "游戏专门用法"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-29"
 }

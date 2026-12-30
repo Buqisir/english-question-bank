@@ -388,20 +388,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:try#s-new-a6ac902d5c8f93a8",
-      "pos": "adj.",
-      "form": "trying",
-      "glossZh": "难熬的；使人厌烦的",
-      "pronunciationId": "w:try#p-main",
-      "origin": "dictionary",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "folded": true,
-      "examples": []
     }
   ],
   "droppedSenses": [
@@ -410,8 +396,8 @@
       "reason": "体育、器具或计算机专门用法"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28",
+  "version": 6,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

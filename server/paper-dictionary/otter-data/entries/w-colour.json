@@ -86,8 +86,8 @@
     }
   ],
   "counts": {
-    "gaokao": 28,
-    "mock": 228
+    "gaokao": 20,
+    "mock": 221
   },
   "unassignedCounts": {
     "gaokao": 2,
@@ -147,66 +147,6 @@
               "paragraph": 3,
               "paragraphId": "block:paper-gaokao-2021-eight-provinces-jan:reading-c:3",
               "sentence": 4
-            }
-          },
-          "tier": "gaokao"
-        }
-      ]
-    },
-    {
-      "senseId": "w:colour#s2",
-      "pos": "adj.",
-      "form": "coloured",
-      "glossZh": "带颜色的；有色的（coloured/colored）",
-      "pronunciationId": "w:colour#p-main",
-      "origin": "gaokao",
-      "counts": {
-        "gaokao": 8,
-        "mock": 7
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:colour#e-1b2f7f87431d7495",
-          "text": "While doing this he talks to the audience and waves a brightly coloured cloth with one hand.",
-          "source": {
-            "paperId": "paper-gaokao-2021-eight-provinces-jan",
-            "paperTitle": "2021年1月八省联考英语",
-            "groupId": "group:paper-gaokao-2021-eight-provinces-jan:reading-c",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-gaokao-2021-eight-provinces-jan:reading-c:3",
-              "sentence": 6
-            }
-          },
-          "tier": "gaokao"
-        },
-        {
-          "exampleId": "w:colour#e-f3d6184b09f7257b",
-          "text": "Paulo Magalhaes, a 34-year-old Portuguese computer engineer, loves to open his mailbox and find a brightly colored picture of Rome’s Colosseum.",
-          "source": {
-            "paperId": "paper-gaokao-2021-zhejiang-jun",
-            "paperTitle": "2021 年 6 月浙江高考英语",
-            "groupId": "group:paper-gaokao-2021-zhejiang-jun:seven-choices",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-gaokao-2021-zhejiang-jun:seven-choices:2",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao"
-        },
-        {
-          "exampleId": "w:colour#e-607a9fe95afcc8b9",
-          "text": "He seemed to be counting mobile dots even when the scientists tried to mislead him by moving the total coloured area of the dots at the same time.",
-          "source": {
-            "paperId": "paper-gaokao-2021-eight-provinces-jan",
-            "paperTitle": "2021年1月八省联考英语",
-            "groupId": "group:paper-gaokao-2021-eight-provinces-jan:reading-d",
-            "locator": {
-              "paragraph": 5,
-              "paragraphId": "block:paper-gaokao-2021-eight-provinces-jan:reading-d:5",
-              "sentence": 3
             }
           },
           "tier": "gaokao"
@@ -443,6 +383,6 @@
       "reason": "物理和金融专门用语"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-29"
 }

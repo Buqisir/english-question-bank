@@ -74,7 +74,7 @@
   ],
   "counts": {
     "gaokao": 13,
-    "mock": 95
+    "mock": 92
   },
   "unassignedCounts": {
     "gaokao": 4,
@@ -337,91 +337,6 @@
       "examples": []
     },
     {
-      "senseId": "w:cross#s9",
-      "pos": "n.",
-      "glossZh": "横渡；穿越（crossing）",
-      "pronunciationId": "w:cross#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:cross#e-59455cdd466af4c0",
-          "text": "There’s no place to rest and refuel on the water, so birds may wait for ideal atmospheric conditions, such as favorable winds, before making an offshore crossing.”",
-          "source": {
-            "paperId": "paper-mock-zhejiang-taizhou-2025-11-first-teaching-quality-assessment",
-            "paperTitle": "台州市2026届高三第一次教学质量评估试题 英语学科试题卷",
-            "groupId": "group:paper-mock-zhejiang-taizhou-2025-11-first-teaching-quality-assessment:reading-c",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-zhejiang-taizhou-2025-11-first-teaching-quality-assessment:reading-c:2",
-              "sentence": 4
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 153,
-            "end": 161
-          }
-        }
-      ]
-    },
-    {
-      "senseId": "w:cross#s10",
-      "pos": "n.",
-      "glossZh": "供人或动物穿越道路等的通道（crossing）",
-      "pronunciationId": "w:cross#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 2
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:cross#e-3eb4c4cdffd644df",
-          "text": "I had quite a time locating him, but I eventually found him standing on a traffic island, tears coursing down his cheeks because he couldn’t figure out how to navigate the crossing.",
-          "source": {
-            "paperId": "paper-mock-zhejiang-zhenhai-2026-05-gaokao-mock-test",
-            "paperTitle": "浙江省镇海中学2026年5月高三高考模拟测试英语试题（5月卷）",
-            "groupId": "group:paper-mock-zhejiang-zhenhai-2026-05-gaokao-mock-test:reading-b",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-zhejiang-zhenhai-2026-05-gaokao-mock-test:reading-b:4",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 172,
-            "end": 180
-          }
-        },
-        {
-          "exampleId": "w:cross#e-b9bc8a48b7e05c74",
-          "text": "In 2022, a wildlife crossing in Washington State was used more than 5,000 times by animals such as deer and coyotes.",
-          "source": {
-            "paperId": "paper-mock-nb-2026-m2",
-            "paperTitle": "宁波市2025学年第二学期高考模拟考试",
-            "groupId": "group:paper-mock-nb-2026-m2:reading-d",
-            "locator": {
-              "paragraph": 3,
-              "paragraphId": "block:paper-mock-nb-2026-m2:reading-d:3",
-              "sentence": 3
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 20,
-            "end": 28
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:cross#s-new-3e2bfb8616a72307",
       "pos": "v.",
       "glossZh": "划掉（和 out、off 连用）",
@@ -442,8 +357,8 @@
       "reason": "数理、体育或纸牌专门义"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-23",
+  "version": 5,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

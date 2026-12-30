@@ -60,7 +60,7 @@
   ],
   "counts": {
     "gaokao": 45,
-    "mock": 336
+    "mock": 335
   },
   "unassignedCounts": {
     "gaokao": 2,
@@ -258,41 +258,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:shop#s4",
-      "pos": "n.",
-      "glossZh": "买回来的东西",
-      "pronunciationId": "w:shop#p-main",
-      "note": "英国英语常用 the shopping。",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 1
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:shop#e-f600e1450f259cc9",
-          "text": "Carry the shopping.",
-          "source": {
-            "paperId": "paper-mock-cq-nankai-2025-11-third-quality-test",
-            "paperTitle": "重庆市高2026届高三第三次质量检测 英语",
-            "groupId": "group:paper-mock-cq-nankai-2025-11-third-quality-test:listening.short-dialogue",
-            "locator": {
-              "question": 5,
-              "questionId": "question:listening:5",
-              "option": "C",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 10,
-            "end": 18
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -309,8 +274,8 @@
       "reason": "网络俚语、旧式喊语或专名"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-28",
+  "version": 5,
+  "updatedAt": "2026-12-29",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

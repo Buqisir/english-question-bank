@@ -1,0 +1,73 @@
+{
+  "entryId": "w:masked",
+  "headword": "masked",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "derivedFrom": "w:mask",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "mask",
+        "kind": "base",
+        "entryId": "w:mask"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/mɑːskt/",
+    "us": "/mæskt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:masked#p-main",
+      "ipa": {
+        "uk": "/mɑːskt/",
+        "us": "/mæskt/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:masked#s1",
+      "pos": "adj.",
+      "glossZh": "戴面具的；蒙面的",
+      "pronunciationId": "w:masked#p-main",
+      "note": "a masked man。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

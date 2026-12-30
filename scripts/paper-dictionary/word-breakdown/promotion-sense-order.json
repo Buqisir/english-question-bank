@@ -1,5 +1,5 @@
 {
- "note": "已升词条的义项显示顺序例外（BUB-518，规划线程 12-21 定）。senseId 不动（已判行挂在 id 上），只改 senses 数组的先后：order 列出要排在最前面的义项，其余保持原顺序接在后面；gloss 按 senseId 改释义文字；add 在末尾补折叠新义（id 接着编号；form 写明只管哪个词形，note 写常见搭配；课标主库词条的新义 id 用 #s-new-摘要）。由 apply-entry-fixes.mjs 落到词条上，entry-lint 的 senseOrder 规则只放过这里登记的词。同一词性里义项按来源词典顺序排，这里的都是来源顺序和高中实际常用义不一致、规划逐个定过的。",
+ "note": "已升词条的义项显示顺序例外（BUB-518，规划线程 12-21 定）。senseId 不动（已判行挂在 id 上），只改 senses 数组的先后：order 列出要排在最前面的义项，其余保持原顺序接在后面；gloss 按 senseId 改释义文字；add 在末尾补折叠新义（id 接着编号；form 写明只管哪个词形，只用于 form-splits.json 的 stay 里登记过的，别的变形要单独立词条，note 写常见搭配；课标主库词条的新义 id 用 #s-new-摘要）。由 apply-entry-fixes.mjs 落到词条上，entry-lint 的 senseOrder 规则只放过这里登记的词。同一词性里义项按来源词典顺序排，这里的都是来源顺序和高中实际常用义不一致、规划逐个定过的。",
  "words": {
   "empower": {
    "order": [
@@ -547,34 +547,6 @@
    ],
    "reason": "BUB-569：试卷里用到、词条缺的意思（规划 12-21 验收）"
   },
-  "undo": {
-   "add": [
-    {
-     "pos": "adj.",
-     "zh": "没做的；没做完的",
-     "form": "undone",
-     "note": "用 undone：leave sth undone。"
-    },
-    {
-     "pos": "n.",
-     "zh": "毁灭；失败的原因",
-     "note": "lead to sb’s undoing。",
-     "form": "undoing"
-    }
-   ],
-   "reason": "BUB-569：试卷里用到、词条缺的意思（规划 12-21 验收）；338 份卷里另找到不同材料，或基础词典排在前两个义（判义空位复核，BUB-596 12-27）"
-  },
-  "embody": {
-   "add": [
-    {
-     "pos": "adj.",
-     "zh": "具身的；以身体为载体的",
-     "form": "embodied",
-     "note": "用 embodied：embodied cognition、embodied memory。"
-    }
-   ],
-   "reason": "BUB-569：试卷里用到、词条缺的意思（规划 12-21 验收）"
-  },
   "instruct": {
    "add": [
     {
@@ -636,12 +608,6 @@
      "pos": "v.",
      "zh": "做出、给予（某个动作，与动作名词连用）",
      "note": "give a smile、give sb a hug、give it a try。"
-    },
-    {
-     "pos": "n.",
-     "zh": "理所当然的事",
-     "form": "given",
-     "note": "用 given：It is a given。"
     }
    ],
    "reason": "BUB-569：试卷里用到、词条缺的意思（规划 12-21 验收）；缺义项第四批：试卷里用到、词条缺的意思（规划 12-23）"
@@ -1389,17 +1355,6 @@
    ],
    "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
   },
-  "speak": {
-   "add": [
-    {
-     "pos": "n.",
-     "zh": "说话；口语；演讲",
-     "form": "speaking",
-     "note": "public speaking。"
-    }
-   ],
-   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
-  },
   "hopefully": {
    "add": [
     {
@@ -1833,17 +1788,6 @@
    ],
    "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
   },
-  "far": {
-   "add": [
-    {
-     "pos": "adj.",
-     "zh": "更多的；进一步的（further）",
-     "form": "further",
-     "note": "further research。"
-    }
-   ],
-   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
-  },
   "punishment": {
    "add": [
     {
@@ -1982,28 +1926,6 @@
    ],
    "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
   },
-  "live": {
-   "add": [
-    {
-     "pos": "adj.",
-     "zh": "亲身经历的",
-     "form": "lived",
-     "note": "lived experience。"
-    }
-   ],
-   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
-  },
-  "drive": {
-   "add": [
-    {
-     "pos": "adj.",
-     "zh": "干劲十足的；一心要成功的",
-     "form": "driven",
-     "note": "She is highly driven."
-    }
-   ],
-   "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
-  },
   "critically": {
    "add": [
     {
@@ -2022,126 +1944,11 @@
    ],
    "reason": "BUB-608：试卷里用到、词条缺的意思（规划 12-22 定）"
   },
-  "learn": {
-   "add": [
-    {
-     "pos": "adj.",
-     "zh": "博学的",
-     "form": "learned"
-    }
-   ],
-   "reason": "BUB-608：词形归错那一节，词形和原形意思隔得远的，挂在原形下并写明只管哪个词形（规划 12-22）"
-  },
-  "try": {
-   "add": [
-    {
-     "pos": "adj.",
-     "zh": "难熬的；使人厌烦的",
-     "form": "trying"
-    }
-   ],
-   "reason": "BUB-608：词形归错那一节，词形和原形意思隔得远的，挂在原形下并写明只管哪个词形（规划 12-22）"
-  },
-  "burn": {
-   "add": [
-    {
-     "pos": "adj.",
-     "zh": "（愿望、问题等）强烈的；急切的",
-     "form": "burning"
-    }
-   ],
-   "reason": "BUB-608：词形归错那一节，词形和原形意思隔得远的，挂在原形下并写明只管哪个词形（规划 12-22）"
-  },
-  "visit": {
-   "add": [
-    {
-     "pos": "adj.",
-     "zh": "来访的；（球队）客队的",
-     "form": "visiting"
-    }
-   ],
-   "reason": "BUB-608：词形归错那一节，词形和原形意思隔得远的，挂在原形下并写明只管哪个词形（规划 12-22）"
-  },
-  "lose": {
-   "add": [
-    {
-     "pos": "adj.",
-     "zh": "（战斗、比赛）注定失败的；失败一方的",
-     "form": "losing"
-    }
-   ],
-   "reason": "BUB-608：词形归错那一节，词形和原形意思隔得远的，挂在原形下并写明只管哪个词形（规划 12-22）"
-  },
-  "clear": {
-   "add": [
-    {
-     "pos": "n.",
-     "zh": "林中空地",
-     "form": "clearing"
-    }
-   ],
-   "reason": "BUB-608：词形归错那一节，词形和原形意思隔得远的，挂在原形下并写明只管哪个词形（规划 12-22）"
-  },
-  "tower": {
-   "add": [
-    {
-     "pos": "adj.",
-     "zh": "（人物、成就）杰出的",
-     "form": "towering"
-    }
-   ],
-   "reason": "BUB-608：词形归错那一节，词形和原形意思隔得远的，挂在原形下并写明只管哪个词形（规划 12-22）"
-  },
-  "reserve": {
-   "add": [
-    {
-     "pos": "adj.",
-     "zh": "（对看法、计划）持保留态度的",
-     "form": "reserved"
-    }
-   ],
-   "reason": "BUB-608：词形归错那一节，词形和原形意思隔得远的，挂在原形下并写明只管哪个词形（规划 12-22）"
-  },
-  "sweep": {
-   "add": [
-    {
-     "pos": "adj.",
-     "zh": "影响广泛的；大规模的",
-     "form": "sweeping"
-    }
-   ],
-   "reason": "BUB-608：词形归错那一节，词形和原形意思隔得远的，挂在原形下并写明只管哪个词形（规划 12-22）"
-  },
-  "resign": {
-   "add": [
-    {
-     "pos": "adj.",
-     "zh": "无可奈何的；顺从的",
-     "form": "resigned"
-    }
-   ],
-   "reason": "BUB-608：词形归错那一节，词形和原形意思隔得远的，挂在原形下并写明只管哪个词形（规划 12-22）"
-  },
   "accommodate": {
    "add": [
     {
-     "pos": "adj.",
-     "zh": "乐于通融的；肯迁就人的",
-     "form": "accommodating"
-    },
-    {
      "pos": "v.",
      "zh": "满足；照顾到（需要、请求）"
-    }
-   ],
-   "reason": "BUB-608：词形归错那一节，词形和原形意思隔得远的，挂在原形下并写明只管哪个词形（规划 12-22）"
-  },
-  "ice": {
-   "add": [
-    {
-     "pos": "adj.",
-     "zh": "冰镇的；加冰的",
-     "form": "iced"
     }
    ],
    "reason": "BUB-608：词形归错那一节，词形和原形意思隔得远的，挂在原形下并写明只管哪个词形（规划 12-22）"
@@ -2159,32 +1966,12 @@
   "strike": {
    "add": [
     {
-     "pos": "adj.",
-     "zh": "受（疾病、贫困、灾难）折磨的",
-     "form": "stricken"
-    },
-    {
      "pos": "v.",
      "zh": "达成（协议、平衡）",
      "note": "strike a deal、strike a balance。"
     }
    ],
    "reason": "BUB-608：词形归错那一节，词形和原形意思隔得远的，挂在原形下并写明只管哪个词形（规划 12-22）；BUB-765：短语小卡要列的单词义（内容线程、词典指导 12-29）"
-  },
-  "open": {
-   "add": [
-    {
-     "pos": "n.",
-     "zh": "（职位、名额的）空缺；机会",
-     "form": "opening"
-    },
-    {
-     "pos": "n.",
-     "zh": "开幕；开业；开头",
-     "form": "opening"
-    }
-   ],
-   "reason": "BUB-608：词形归错那一节，词形和原形意思隔得远的，挂在原形下并写明只管哪个词形（规划 12-22）"
   },
   "go": {
    "add": [
@@ -2450,51 +2237,11 @@
    ],
    "reason": "缺义项第三批：试卷里用到、词条缺的意思（规划 12-22）"
   },
-  "position": {
-   "add": [
-    {
-     "pos": "n.",
-     "zh": "定位；确定位置",
-     "form": "positioning"
-    }
-   ],
-   "reason": "缺义项第三批：试卷里用到、词条缺的意思（规划 12-22）"
-  },
-  "glue": {
-   "add": [
-    {
-     "pos": "adj.",
-     "zh": "（眼睛）紧盯着的；离不开的",
-     "form": "glued"
-    }
-   ],
-   "reason": "缺义项第三批：试卷里用到、词条缺的意思（规划 12-22）"
-  },
   "reference": {
    "add": [
     {
      "pos": "n.",
      "zh": "（预订等的）编号；查询号"
-    }
-   ],
-   "reason": "缺义项第三批：试卷里用到、词条缺的意思（规划 12-22）"
-  },
-  "proceed": {
-   "add": [
-    {
-     "pos": "n.",
-     "zh": "收益；所得款项",
-     "form": "proceeds"
-    }
-   ],
-   "reason": "缺义项第三批：试卷里用到、词条缺的意思（规划 12-22）"
-  },
-  "say": {
-   "add": [
-    {
-     "pos": "adj.",
-     "zh": "上述的；刚提到的",
-     "form": "said"
     }
    ],
    "reason": "缺义项第三批：试卷里用到、词条缺的意思（规划 12-22）"
@@ -2607,11 +2354,6 @@
   "sort": {
    "add": [
     {
-     "pos": "adj.",
-     "zh": "安排妥当的；解决了的",
-     "form": "sorted"
-    },
-    {
      "pos": "v.",
      "zh": "安排好；解决好（和 out 连用）",
      "note": "sort out the details。"
@@ -2642,16 +2384,6 @@
     {
      "pos": "v.",
      "zh": "留意；控制（饮食、体重）"
-    }
-   ],
-   "reason": "缺义项第三批：试卷里用到、词条缺的意思（规划 12-22）"
-  },
-  "practice": {
-   "add": [
-    {
-     "pos": "adj.",
-     "zh": "熟练的",
-     "form": "practiced"
     }
    ],
    "reason": "缺义项第三批：试卷里用到、词条缺的意思（规划 12-22）"
@@ -2717,38 +2449,8 @@
    },
    "reason": "两种拼写并成一个词条，义项取并集（BUB-596，指导 12-23 验收）"
   },
-  "read": {
-   "add": [
-    {
-     "pos": "n.",
-     "zh": "阅读；读书",
-     "form": "reading"
-    },
-    {
-     "pos": "n.",
-     "zh": "（仪表的）读数",
-     "form": "reading"
-    }
-   ],
-   "reason": "BUB-596：-ing 名词、形容词用法挂在原形下，和 opening 一样不另立词条"
-  },
-  "write": {
-   "add": [
-    {
-     "pos": "n.",
-     "zh": "写作；写作技能",
-     "form": "writing"
-    }
-   ],
-   "reason": "BUB-596：-ing 名词、形容词用法挂在原形下，和 opening 一样不另立词条"
-  },
   "work": {
    "add": [
-    {
-     "pos": "adj.",
-     "zh": "工作的；有工作的",
-     "form": "working"
-    },
     {
      "pos": "v.",
      "zh": "耕种（土地）；锻炼（肌肉）；推行（计划）",
@@ -2773,17 +2475,6 @@
     "w:offence#s1": "冒犯；违法行为；（比赛中的）进攻"
    },
    "reason": "BUB-596：offense 是 offence 的美式写法，并进来；补比赛里的「进攻」"
-  },
-  "concern": {
-   "add": [
-    {
-     "pos": "adj.",
-     "zh": "令人担忧的",
-     "form": "concerning",
-     "note": "用 concerning：something concerning。"
-    }
-   ],
-   "reason": "缺义项第四批：试卷里用到、词条缺的意思（规划 12-23）"
   },
   "pass": {
    "add": [
@@ -3688,17 +3379,6 @@
    ],
    "reason": "判义清单里试卷用到、词条缺的意思（内容线程 12-26 定稿）"
   },
-  "banana": {
-   "add": [
-    {
-     "pos": "adj.",
-     "zh": "疯狂的；发疯的（口语，用 bananas）",
-     "note": "go bananas。",
-     "form": "bananas"
-    }
-   ],
-   "reason": "判义清单里试卷用到、词条缺的意思（内容线程 12-26 定稿）"
-  },
   "dash": {
    "add": [
     {
@@ -3989,39 +3669,6 @@
     "w:enter#s3": "报名参加；提交（作品）参赛"
    }
   },
-  "trouble": {
-   "add": [
-    {
-     "pos": "adj.",
-     "zh": "陷入困境的；（地区）动荡不安的；（内心、睡眠）不安稳的",
-     "form": "troubled",
-     "note": "用 troubled：a troubled area。"
-    }
-   ],
-   "reason": "BUB-596：判义找出的缺义、窄义（内容线程 12-28 定稿）"
-  },
-  "layer": {
-   "add": [
-    {
-     "pos": "adj.",
-     "zh": "分层的；有层次的",
-     "form": "layered",
-     "note": "用 layered：a layered cake。"
-    }
-   ],
-   "reason": "BUB-596：判义找出的缺义、窄义（内容线程 12-28 定稿）"
-  },
-  "privilege": {
-   "add": [
-    {
-     "pos": "adj.",
-     "zh": "荣幸的；有特权的",
-     "form": "privileged",
-     "note": "用 privileged：be privileged to do sth。"
-    }
-   ],
-   "reason": "BUB-596：判义找出的缺义、窄义（内容线程 12-28 定稿）"
-  },
   "prompt": {
    "add": [
     {
@@ -4037,17 +3684,6 @@
      "pos": "v.",
      "zh": "准许（病人）出院",
      "note": "常用 be discharged from hospital。"
-    }
-   ],
-   "reason": "BUB-596：判义找出的缺义、窄义（内容线程 12-28 定稿）"
-  },
-  "mask": {
-   "add": [
-    {
-     "pos": "adj.",
-     "zh": "戴面具的；蒙面的",
-     "form": "masked",
-     "note": "用 masked：a masked man。"
     }
    ],
    "reason": "BUB-596：判义找出的缺义、窄义（内容线程 12-28 定稿）"

@@ -1,0 +1,99 @@
+{
+  "entryId": "w:serving",
+  "headword": "serving",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:serve",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "serve",
+        "kind": "base",
+        "entryId": "w:serve"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsɜːvɪŋ/",
+    "us": "/ˈsɜːrvɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:serving#p-main",
+      "ipa": {
+        "uk": "/ˈsɜːvɪŋ/",
+        "us": "/ˈsɜːrvɪŋ/"
+      },
+      "ipaSource": "原形读音加词尾拼出（《牛津高阶》记音），不规则的人工写",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "servings",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 2
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:serving#s1",
+      "pos": "n.",
+      "glossZh": "一份食物",
+      "pronunciationId": "w:serving#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 2
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:serving#e-60fead46c0743a46",
+          "text": "After an in-depth analysis, the researchers Nicholas’ team used a statistical model to estimate that, compared with the bottom 5 percent of participants with the least healthy lifestyles, those who slept for about 5 minutes more each day, engaged in exercise for about 2 minutes longer and ate an extra half serving of vegetables daily lived for a year longer, on average.",
+          "source": {
+            "paperId": "paper-mock-fujian-nanping-2026-05-second-adaptability-exam-v2",
+            "paperTitle": "南平市2026届高三年级第二次适应性练习卷 英语试题",
+            "groupId": "group:paper-mock-fujian-nanping-2026-05-second-adaptability-exam-v2:reading-c",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-mock-fujian-nanping-2026-05-second-adaptability-exam-v2:reading-c:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 308,
+            "end": 315
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-29"
+}

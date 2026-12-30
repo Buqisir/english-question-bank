@@ -55,7 +55,7 @@
   ],
   "counts": {
     "gaokao": 1,
-    "mock": 66
+    "mock": 46
   },
   "unassignedCounts": {
     "gaokao": 0,
@@ -167,59 +167,6 @@
       ]
     },
     {
-      "senseId": "w:exhaust#s3",
-      "pos": "adj.",
-      "form": "exhausting",
-      "glossZh": "令人疲惫不堪的",
-      "pronunciationId": "w:exhaust#p-main",
-      "origin": "mock",
-      "counts": {
-        "gaokao": 0,
-        "mock": 20
-      },
-      "folded": false,
-      "examples": [
-        {
-          "exampleId": "w:exhaust#e-cffb29e485c921d7",
-          "text": "In fact, some people find the way to the destination even more exhausting.",
-          "source": {
-            "paperId": "paper-mock-chongqing-nankai-2026-m2",
-            "paperTitle": "重庆市高2026届高三第二次质量检测",
-            "groupId": "group:paper-mock-chongqing-nankai-2026-m2:reading-c",
-            "locator": {
-              "paragraph": 4,
-              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-c:4",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 63,
-            "end": 73
-          }
-        },
-        {
-          "exampleId": "w:exhaust#e-5c3fd9abc4825381",
-          "text": "We took a course with written tests and did two exhausting pool practices.",
-          "source": {
-            "paperId": "paper-mock-fujian-prestigious-schools-2026-02-entrance-exam",
-            "paperTitle": "福建名校联盟全国优质校2026届高三二月大联考英语试题",
-            "groupId": "group:paper-mock-fujian-prestigious-schools-2026-02-entrance-exam:reading-b",
-            "locator": {
-              "paragraph": 2,
-              "paragraphId": "block:paper-mock-fujian-prestigious-schools-2026-02-entrance-exam:reading-b:2",
-              "sentence": 2
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 48,
-            "end": 58
-          }
-        }
-      ]
-    },
-    {
       "senseId": "w:exhaust#s4",
       "pos": "n.",
       "glossZh": "废气",
@@ -290,56 +237,6 @@
           }
         }
       ]
-    },
-    {
-      "senseId": "w:exhaust#s-new-081a4c344a28c62c",
-      "pos": "adj.",
-      "form": "exhausted",
-      "glossZh": "筋疲力尽的",
-      "counts": {
-        "gaokao": 0,
-        "mock": 0
-      },
-      "origin": "dictionary",
-      "folded": true,
-      "examples": [
-        {
-          "exampleId": "w:exhaust#e-a5603da63b02a49b",
-          "text": "For the study, 191 women with an average age of 50 took a bicycle exercise test until they were exhausted to measure their peak（最大值的） cardiovascular capacity.",
-          "source": {
-            "paperId": "paper-gaokao-2022-zhejiang-jan",
-            "paperTitle": "2022年1月浙江高考英语",
-            "groupId": "group:paper-gaokao-2022-zhejiang-jan:reading-c",
-            "locator": {
-              "paragraphId": "block:paper-gaokao-2022-zhejiang-jan:reading-c:3",
-              "sentence": 1
-            }
-          },
-          "tier": "gaokao",
-          "target": {
-            "start": 96,
-            "end": 105
-          }
-        },
-        {
-          "exampleId": "w:exhaust#e-3a469c0ec3e44b40",
-          "text": "Well, I'm trying to spend time with my family preparing meals, but I feel completely exhausted.",
-          "source": {
-            "paperId": "paper-hz-2026-apr-gaosan-quality",
-            "paperTitle": "2025学年第二学期杭州市高三年级教学质量检测",
-            "groupId": "group:paper-hz-2026-apr-gaosan-quality:listening.long-form",
-            "locator": {
-              "paragraphId": "listening-text-9",
-              "sentence": 1
-            }
-          },
-          "tier": "mock",
-          "target": {
-            "start": 85,
-            "end": 94
-          }
-        }
-      ]
     }
   ],
   "droppedSenses": [
@@ -348,6 +245,6 @@
       "reason": "化学专门用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-28"
+  "version": 5,
+  "updatedAt": "2026-12-29"
 }
