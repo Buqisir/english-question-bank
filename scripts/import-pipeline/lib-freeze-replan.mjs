@@ -1,6 +1,6 @@
 // Freezes a repaired bundle's PDFs, dropping an explicit page plan that no longer fits (BUB-551, BUB-682).
 import { spawnSync } from 'node:child_process'
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { PAPER_PAGINATION_PLAN_FILE_NAME, productPlanAuthorization, productPlanVersion } from '../../server/paper-import/paginationPlan.mjs'
 
@@ -70,6 +70,9 @@ export function freezeWithReplan(bundle, pageLimits = {}, freeze = freezeProduct
       if (wider.status !== 0) fail(`${edition} 加到 ${limit} 页没有成功：${lastLine(wider.stderr)}`)
       extraPages.push({ ...lastJson(wider.stdout), reason: `默认页数排不下：${/未在有界搜索内找到合格的.*/u.exec(run.stderr.slice(run.stderr.indexOf(`${edition}: `)))[0]}` })
     }
-    rmSync(path.join(bundle, 'products'), { recursive: true, force: true })
+    // A failed freeze keeps the PDFs it had in .products-<id>: printed again, they would be files nobody listed.
+    for (const name of readdirSync(bundle)) {
+      if (name === 'products' || name.startsWith('.products-')) rmSync(path.join(bundle, name), { recursive: true, force: true })
+    }
   }
 }

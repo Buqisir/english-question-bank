@@ -2676,7 +2676,11 @@ export async function verifyPublicPaperTeachingAnalyses() {
     assert.match(buildCompanionAnalysisHtml({ paperAsset: lectureProjection.paperAsset,
       analyses: { reading } }), new RegExp(sentinel))
     for (const edition of ['largeComplete', 'largeNoListening', 'economy8', 'answerOnly']) {
-      const result = await renderReviewPdfProduct(lectureProjection, edition, buildPrintHtml)
+      const result = await renderReviewPdfProduct(lectureProjection, edition, buildPrintHtml, (html, options) => {
+        // BUB-767: planning holds several layouts at once, each of them 62 MB with the fonts inside.
+        if (edition !== 'answerOnly') assert.doesNotMatch(html, /data:font\/otf;base64/u)
+        return renderPaginatedPaper(html, options)
+      })
       const text = execFileSync('pdftotext', ['-', '-'], { input: result.pdfBytes, encoding: 'utf8' })
       assert.doesNotMatch(text, new RegExp(sentinel), `${edition} must exclude teaching prose`)
     }

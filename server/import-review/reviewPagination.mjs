@@ -17,10 +17,11 @@ import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { assertCanonicalConsumptionVisibleStructure } from '../../shared/paper-canonical/visibleStructure.mjs'
 import { requirePaperPdfEdition } from '../../shared/paperPdfProducts.mjs'
 import { buildAnswerOnlyHtml } from '../answer-renderer.mjs'
+import { rendererPaperFontCss } from '../paper-fonts.mjs'
 import { frozenProductResult } from '../paper-import/frozenProducts.mjs'
 import { sourceProductEditions } from '../paper-import/pdfProductSet.mjs'
 
-export function reviewPrintHtml(projection, versionType, buildPrintHtml, { includeListening = true } = {}) {
+export function reviewPrintHtml(projection, versionType, buildPrintHtml, { includeListening = true, paperFontCss = null } = {}) {
   if (!['student', 'teacher'].includes(versionType)) {
     const error = new Error('version must be student or teacher')
     error.code = 'IMPORT_REVIEW_VERSION_INVALID'
@@ -68,6 +69,7 @@ export function reviewPrintHtml(projection, versionType, buildPrintHtml, { inclu
     blocks,
     questionNumberStart: payload.questionNumberStart,
     canonicalConsumption: consumption,
+    ...(paperFontCss ? { paperFontCss } : {}),
   })
 }
 
@@ -124,7 +126,9 @@ export async function renderReviewFixedEdition(projection, edition, buildPrintHt
   headingFigure = true,
   // Optional (includeListening) => student print HTML built elsewhere, e.g. in
   // the Review projection worker; defaults to building it here.
-  studentHtml = includeListening => reviewPrintHtml(projection, 'student', buildPrintHtml, { includeListening }),
+  // Fonts by name, not ~32 MB of base64 in every candidate layout (BUB-767): the renderer swaps the two anyway,
+  // and planning keeps several copies of this HTML at once.
+  studentHtml = includeListening => reviewPrintHtml(projection, 'student', buildPrintHtml, { includeListening, paperFontCss: rendererPaperFontCss() }),
 } = {}) {
   const listeningCount = projection.paginationSlotBindings.filter((entry) =>
     entry.familyContractId === 'listening').length

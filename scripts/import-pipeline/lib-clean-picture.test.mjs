@@ -1,6 +1,6 @@
 import { deepStrictEqual, equal, match, throws } from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
@@ -358,8 +358,10 @@ test('the default page count is tried first; an extra page needs a declaration, 
     throws(attempt({ largeCompletePageLimit: 13 }, tooLong, { status: 1, stdout: '', stderr: '浏览器没有响应\n' }).run, /没有成功：浏览器没有响应/u)
     // A stale saved layout goes first; the only one leaves no plan behind.
     writeFileSync(planFile, JSON.stringify({ schemaVersion: 'paper-pagination-plan-v4', editions: { largeComplete: { targetPages: 12 } } }))
+    // So do the PDFs the failed freeze kept aside: nobody lists them, and the paper would not come apart any more (BUB-767).
+    mkdirSync(path.join(directory, '.products-1/products'), { recursive: true })
     deepStrictEqual(attempt({}, tooLong, done).run().replanned, ['largeComplete'])
-    equal(existsSync(planFile), false)
+    deepStrictEqual(readdirSync(directory), [])
   } finally { rmSync(directory, { recursive: true, force: true }) }
 })
 
