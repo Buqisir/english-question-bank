@@ -606,6 +606,8 @@ export function DockedSheet({ label, snap, onSnapChange, peek, hints, className,
   }
   function onKeyDown(event: KeyboardEvent<HTMLElement>) {
     if (event.key !== 'Escape' || event.defaultPrevented) return
+    // 面板里打开的菜单挂在 body 上，按键照样冒到这里：这一下只关菜单。
+    if (event.target instanceof Element && event.target.closest('.eqb-menu')) return
     // 能拖走的面板，Esc 和拖走一样：交给调用处关。
     if (onDismiss) {
       event.preventDefault()

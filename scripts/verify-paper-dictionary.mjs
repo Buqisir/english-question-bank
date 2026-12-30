@@ -2321,6 +2321,35 @@ async function verifyBrowser() {
     check('on a phone 看 full 的词条 goes away once the entry is open, and focus moves to its headword',
       offered === 1 && await openWord.count() === 0 && await page.evaluate(() => document.activeElement?.textContent) === 'full',
       JSON.stringify({ offered, left: await openWord.count(), focus: await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 200)) }))
+    // 「在卷子里」的题型、意思是挂在 body 上的菜单：选一项、按 Esc 都只动菜单，查词卡留着（BUB-786）。
+    const places = [['g1', 'cloze'], ['g2', 'reading']].map(([groupId, type]) => ({ groupId, paperId: 'p1', source: 'real', year: 2025, type, hits: 1, tested: false, paperLabel: '2025 新高考 I 卷', sectionLabel: type,
+      sentences: [{ sentenceText: 'The bus is full.', highlightRanges: [[11, 15]], senseId: 'w:full#s1', glossZh: '满的', paragraphId: 'p', questionId: null, sentence: 1 }] }))
+    await page.route(/\/entries\/[^/]+\/passages/, route => {
+      const type = new URL(route.request().url()).searchParams.get('type')
+      const items = places.filter(place => !type || place.type === type)
+      return route.fulfill({ json: { entryId: 'w:full', headword: 'full', counts: {}, years: [2025], recentFrom: 2021, realPapers: 37, total: items.length, bySource: { real: items.length, mock: 0 },
+        facets: { source: { real: 2, mock: 0 }, type: { cloze: 1, reading: 1 }, years: {}, senses: { 'w:full#s1': 2 } }, items } })
+    })
+    await page.goto('about:blank')
+    await optionCard('Fuller', { ...experience, entryId: 'w:full', headword: 'full', counts: { gaokao: 1, mock: 0 }, senses: [
+      { senseId: 'w:full#s1', pos: 'adj.', glossZh: '满的', origin: 'gaokao', counts: { gaokao: 1, mock: 0 }, examples: [] }] }, null, { otterSenseId: 'w:full#s1' })
+    const sheet = page.locator('.otter-sheet')
+    await sheet.getByRole('button', { name: '完整词条' }).click()
+    const typePicker = sheet.locator('.otter-occurrence-picker').first()
+    await typePicker.click()
+    await page.getByRole('menu').waitFor({ timeout: 5000 })
+    await page.keyboard.press('Escape')
+    await page.getByRole('menu').waitFor({ state: 'detached', timeout: 5000 })
+    await page.waitForTimeout(400)
+    const afterEscape = await sheet.count() ? await sheet.getAttribute('data-snap') : 'peek'
+    if (afterEscape !== 'peek') {
+      await typePicker.click()
+      await page.getByRole('menuitemcheckbox', { name: /完形/u }).click()
+      await page.waitForTimeout(800)
+    }
+    const picked = await sheet.count() ? await sheet.locator('.otter-occurrences h3').innerText() : '卡关掉了'
+    check('on a phone picking a filter or Escape in its menu leaves the word card open', afterEscape !== 'peek' && /1 篇/u.test(picked), JSON.stringify({ afterEscape, picked }))
+    await page.unroute(/\/entries\/[^/]+\/passages/)
     await page.setViewportSize({ width: 1280, height: 800 })
 
     await page.goto(`http://127.0.0.1:${port}/dict?translation=off`)

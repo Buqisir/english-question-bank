@@ -197,11 +197,11 @@ export function useTextWordLookup({ hostRef, enabled: wanted = true, source, lit
     const onDown = (event: PointerEvent) => {
       if (insideRef.current) return
       const target = event.target instanceof Element ? event.target : null
-      if (target?.closest('.otter-sheet, .eqb-tooltip')) return
+      if (target?.closest('.otter-sheet, .eqb-menu, .eqb-tooltip')) return
       close()
     }
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !event.defaultPrevented) close()
+      if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('.eqb-menu')) close()
     }
     document.addEventListener('pointerdown', onDown)
     document.addEventListener('keydown', onKey)

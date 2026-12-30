@@ -1040,7 +1040,7 @@ export function usePaperSelectionTranslation({
     const onMove = (event: PointerEvent) => gate.pointerMove(event)
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        if (document.querySelector('[role="menu"].otter-menu')) return
+        if (document.querySelector('.eqb-menu')) return
         if (fullEntryOpen) {
           event.stopPropagation()
           setFullEntryOpen(false)
@@ -1119,8 +1119,8 @@ export function usePaperSelectionTranslation({
     }
     const onPointerDown = (event: PointerEvent) => {
       const overlay = document.querySelector('.paper-selection-overlay')
-      // 译文卡里 ⓘ 和「第一次用到」提示的弹层挂在 body 上（eqb-info-popover），点它不算点外面。
-      if (event.target instanceof Element && (overlay?.contains(event.target) || event.target.closest('.otter-menu, .eqb-info-popover, .otter-sheet'))) return
+      // 卡里的菜单（⋯、「在卷子里」的题型和意思）和 ⓘ 的弹层都挂在 body 上，点它们不算点外面。
+      if (event.target instanceof Element && (overlay?.contains(event.target) || event.target.closest('.eqb-menu, .eqb-info-popover, .otter-sheet'))) return
       closedByPressRef.current = true
       dismissSelection()
     }
