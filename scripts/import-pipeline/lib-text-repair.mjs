@@ -404,7 +404,10 @@ export function syncListeningText(analysis, segmentId, { start, before, after, o
   const shift = after.length - before.length
   const unresolved = []
   // A quote or sentence that starts or ends inside the edited words has no exact new range.
-  const move = (from, to) => to <= at ? [from, to] : from >= end ? [from + shift, to + shift]
+  // A mark put in at the edge of a sentence, with a space or nothing beyond it, is that sentence's own (experiment → experiment.).
+  const mark = !before && /^\S+$/u.test(after), edge = character => /^\s?$/u.test(character ?? '')
+  const move = (from, to) => mark && (to === at && edge(text[at]) || from === at && edge(text[at - 1])) ? [from, to + shift]
+    : to <= at ? [from, to] : from >= end ? [from + shift, to + shift]
     : from <= at && to >= end ? [from, to + shift] : null
   for (const sentence of material.sentences ?? []) {
     const moved = text.slice(sentence.utf16Start, sentence.utf16End) === sentence.en

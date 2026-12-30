@@ -166,6 +166,24 @@ test('a mark edit in a transcript moves sentence ranges and quotes with it', () 
   equal(edited.materials.t2.transcript, newText.replace('Come', 'Comes'))
 })
 
+test('a mark put in at the edge of a sentence belongs to that sentence (BUB-750)', () => {
+  const oldText = 'W: No more chaos\nM: I know,” he said. Try to experiment'
+  const lecture = () => ({ materials: { t5: { transcript: oldText, questionIds: ['q5'], sentences: [
+    { id: 't5:1', en: 'No more chaos', utf16Start: 3, utf16End: 16 }, { id: 't5:2', en: 'I know,” he said.', utf16Start: 20, utf16End: 37 },
+    { id: 't5:3', en: 'Try to experiment', utf16Start: 38, utf16End: 55 }] } }, questions: { q5: { evidence: { quote: 'to experiment' } } } })
+  const said = (at, after) => {
+    const moved = lecture()
+    deepStrictEqual(syncListeningText(moved, 't5', { start: at, before: '', after, oldText }), [])
+    const { transcript, sentences } = moved.materials.t5
+    for (const { en, utf16Start, utf16End } of sentences) equal(transcript.slice(utf16Start, utf16End), en)
+    return sentences.map(({ en }) => en)
+  }
+  deepStrictEqual(said(oldText.length, '.'), ['No more chaos', 'I know,” he said.', 'Try to experiment.'], 'the end of the script')
+  deepStrictEqual(said(16, '.'), ['No more chaos.', 'I know,” he said.', 'Try to experiment'], 'the end of a turn')
+  deepStrictEqual(said(20, '“'), ['No more chaos', '“I know,” he said.', 'Try to experiment'], 'the start of a sentence')
+  deepStrictEqual(said(37, ' '), ['No more chaos', 'I know,” he said.', 'Try to experiment'], 'a space is nobody’s')
+})
+
 test('the page-wide mark rules set a script only when asked, and only one its lecture can follow (BUB-679)', () => {
   const rules = new Set(['T1.straight-apostrophe', 'T3.time-colon-spacing', 'T3.no-space-after-punctuation'])
   const before = "W: I'm late,sorry. M: It's at 8 : 30. W: I'm off."
