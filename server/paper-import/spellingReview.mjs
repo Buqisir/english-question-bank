@@ -45,14 +45,29 @@ export function isSourceMarkCorrection(before, after) {
 const isBracketSpace = (before, after) => !/_/u.test(before)
   && after === before.replace(/(?<=[A-Za-z]{2}[,.!?]?)\((?=[A-Za-z0-9])/gu, ' (')
 
-// A closing bracket misread after the printed name that signs a letter (原卷 Li Hua，识别成 Li Hua)) is the only
-// bracket a mark fix may take away (BUB-655): the whole line is that name, and it opens its paragraph,
+// A closing bracket misread after the printed name that signs a letter (原卷 Li Hua，识别成 Li Hua)) may be
+// taken away by a mark fix (BUB-655): the whole line is that name, and it opens its paragraph,
 // so no earlier run can hold the partner.
 export function isStrayBracketRemoval({ jsonPointer, before: text }, { start, before, after }) {
   return /^\/groups\/\d+\/(?:blocks\/\d+\/content\/0|writingTask\/givenSkeleton\/\d+)\/text$/u.test(jsonPointer)
     && /^(?:[A-Z][a-z]+ )+[A-Z][a-z]+[)）\]]$/u.test(text)
     && /^[A-Z][a-z]+[)）\]]$/u.test(before) && after === before.slice(0, -1)
     && start + before.length === text.length && text.endsWith(` ${before}`)
+}
+
+// A closing bracket left standing on its own inside a sentence, 「the same corner ） — the one」 (厦门 2026-05 三适, BUB-767):
+// a space on both sides, a word of letters before it, and no opening bracket earlier in the paragraph that it could close.
+// A label (「A ) word」, 「2 ) word」, 「Part two ) word」) is refused; a blank 「( )」 opens its own bracket.
+// Each paragraph is judged alone: a bracket opened in an earlier paragraph is for the person who writes the edit to see.
+export function isLoneBracketRemoval({ jsonPointer, before: text }, { start, before, after }) {
+  if (!/^\/groups\/\d+\/(?:blocks\/\d+\/content\/0\/text|writingTask\/material\/\d+)$/u.test(jsonPointer)) return false
+  if (!/^[A-Za-z]{2,} [)）\]]$/u.test(before) || after !== before.slice(0, -2)) return false
+  const end = start + before.length, head = text.slice(0, end - 1)
+  if (text.slice(start, end) !== before || text[end] !== ' ' || !/[A-Za-z]{2,} $/u.test(text.slice(0, start))
+    || /\b(?:part|section|step|unit|chapter|question|paragraph|item|no\.?) $/iu.test(text.slice(0, start))) return false
+  let open = 0
+  for (const mark of head.match(/[(（[【［{)）\]】］}]/gu) ?? []) open = /[(（[【［{]/u.test(mark) ? open + 1 : Math.max(0, open - 1)
+  return open === 0
 }
 
 // The paper, or its printed model essay (BUB-655), has a wrong word and the Owner allowed this exact change
@@ -786,7 +801,7 @@ export function applySpellingReview(materializationBytes, reportBytes, listening
         || typeof correction.before !== 'string' || typeof correction.after !== 'string'
         || (terminalWhitespace ? false
           : golden ? !goldenValid
-          : sourceMark ? !(isSourceMarkCorrection(correction.before, correction.after) || isStrayBracketRemoval(target, correction)) || !/\p{Script=Han}/u.test(correction.reason)
+          : sourceMark ? !(isSourceMarkCorrection(correction.before, correction.after) || isStrayBracketRemoval(target, correction) || isLoneBracketRemoval(target, correction)) || !/\p{Script=Han}/u.test(correction.reason)
           : punctuation ? !correction.before.length
             // Retained reports keep the exact typography accepted before apostrophe normalization.
             || normalizeReviewedPunctuation(correction.before, false) !== correction.after

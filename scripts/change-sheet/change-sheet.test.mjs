@@ -273,12 +273,19 @@ test('原卷、录音和证据不许变，跟着卷走的校验值不许换存�
   deepStrictEqual(spoil(({ kept }) => { kept.delete(file); kept.set('listening-review-evidence/new.json', { digest: 'n', computed: [], older: [] }) }), [], '旧证据可以撤，新的可以加')
   const flip = ({ kept }) => kept.set(file, { digest: 'x', computed: [], older: ['/subject/sourceDigest'] })
   match(spoil(flip).join(), /换了存法/u)
-  // 三样都有才许换：本来就是沿用的旧复核，这次真改了听力原文，文件一个字节没动。
+  // 三样都有才许换：改完的听力记成沿用旧复核，这次真改了听力原文，文件一个字节没动。
   const retained = structuredClone(sound); retained.listening.method = 'retained_navigation'
   const changed = structuredClone(retained); changed.listening.transcript = 'x'; flip(changed)
   deepStrictEqual(wronglyChanged(retained, changed, () => true), [])
   match(wronglyChanged(retained, changed, () => false).join(), /换了存法/u)
   match(wronglyChanged(sound, changed, () => true).join(), /换了存法/u)
+  // 头一次复核的卷，改原文后才记成沿用（南宁 2026-04）。
+  const first = structuredClone(sound); first.listening.method = 'asr_source_comparison'
+  deepStrictEqual(wronglyChanged(first, changed, () => true), [])
+  match(wronglyChanged(first, changed, () => false).join(), /换了存法/u)
+  const unmarked = structuredClone(changed); unmarked.listening.method = 'asr_source_comparison'
+  match(wronglyChanged(first, unmarked, () => true).join(), /换了存法/u, '改了原文却没记成沿用')
+  match(wronglyChanged(first, { ...changed, listening: { ...changed.listening, transcript: first.listening.transcript } }, () => true).join(), /换了存法/u, '原文没变')
   match(wronglyChanged(changed, retained, () => true).join(), /换了存法/u)
   const page = '原卷 questions 第 1 页'
   match(spoil(({ places, confirmedText }) => { places.set(page, 'x'); confirmedText.set(page, 'x') }).join(), /没有改到的题组/u)

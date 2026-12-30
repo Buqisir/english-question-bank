@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { findSourceFlagTargets } from './text-review-parts.mjs'
-import { applySpellingReview, isSourceMarkCorrection, isStrayBracketRemoval, listeningEditTurns, listeningEditWords, prepareSpellingReview, SPELLING_REVIEW_POLICY, TEXT_REVIEW_POLICY_V2, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5, verifyListeningEditOccurrences, verifyListeningInsertionOccurrences } from '../../server/paper-import/spellingReview.mjs'
+import { applySpellingReview, isLoneBracketRemoval, isSourceMarkCorrection, isStrayBracketRemoval, listeningEditTurns, listeningEditWords, prepareSpellingReview, SPELLING_REVIEW_POLICY, TEXT_REVIEW_POLICY_V2, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5, verifyListeningEditOccurrences, verifyListeningInsertionOccurrences } from '../../server/paper-import/spellingReview.mjs'
 import { mapSourceEmphasisEdits } from '../../server/paper-canonical/sourceEmphasis.mjs'
 import { printedOfficialEssays, reviewedEssays } from '../../server/paper-import/sourceReferences.mjs'
 import { reviewedTextEdits } from './lib-text-repair.mjs'
@@ -699,6 +699,29 @@ test('a mark fix may take away the bracket misread after a signature, nothing el
     ['Li Hua)', 'Hua)', { pointer: '/groups/7/blocks/6/content/2/text' }], ['Li Hua)', 'Hua)', { pointer: '/answers/0/value' }],
     ['Li Hua)', 'Hua)', { pointer: '/listening/transcript/0/text' }], ['Li Hua)', 'Hua)', { pointer: '/groups/7/writingTask/officialModelAnswer' }],
   ]) assert.equal(removal(text, before, options), false, text)
+})
+
+test('a closing bracket standing alone in a sentence may go; one with a partner, a label or a blank stays', () => {
+  const removal = (text, before, { pointer = '/groups/8/blocks/4/content/0/text', after = before.slice(0, -2), start = text.lastIndexOf(before) } = {}) =>
+    isLoneBracketRemoval({ jsonPointer: pointer, before: text }, { start, before, after })
+  const printed = 'His finger traced (追踪) the lines. They sat in the same corner ） — the one by the window.'
+  assert.equal(removal(printed, 'corner ）'), true)
+  assert.equal(removal(printed, 'corner ）', { pointer: '/groups/8/writingTask/material/3' }), true)
+  for (const [text, before, options] of [
+    ['They sat (in the same corner ) — the one', 'corner )'], ['They sat （in [the] same corner ） — the one', 'corner ）'],
+    ['He chose the ( ) one', '( )'], ['He chose A ) word', 'A )'], ['Part two ) word', 'two )'], ['They read the 【note here ) and more', 'here )'], ['They read the ［note here ) and more', 'here )'], ['two ) word', 'two )'],
+    ['They sat in the corner ）— the one', 'corner ）'], ['They sat in the corner ）', 'corner ）'], ['They sat in the corner） — the one', 'corner）'],
+    [printed, 'corner ）', { after: 'corners' }], [printed, 'corner ）', { start: 3 }],
+    [printed, 'corner ）', { pointer: '/groups/8/blocks/4/content/2/text' }], [printed, 'corner ）', { pointer: '/listening/transcript/0/text' }],
+    [printed, 'corner ）', { pointer: '/groups/8/writingTask/officialModelAnswer' }], [printed, 'corner ）', { pointer: '/answers/0/value' }],
+  ]) assert.equal(removal(text, before, options), false, text)
+  const bytes = Buffer.from(JSON.stringify({ groups: [{ groupId: 'g', blocks: [{ kind: 'paragraph', content: [{ kind: 'text', text: printed }] }] }], answers: [] }))
+  const report = prepareSpellingReview(bytes, TEXT_REVIEW_POLICY_V5)
+  Object.assign(report, { reviewedBy: 'import_agent', reviewedAt: '2026-12-30T00:00:00Z' })
+  Object.assign(report.targets.find(target => target.before === printed), { decision: 'correct',
+    corrections: [{ start: printed.indexOf('corner'), before: 'corner ）', after: 'corner', category: 'source_mark', certainty: 'unambiguous', reason: '多印了一个右括号' }] })
+  for (const target of report.targets) target.decision ||= 'unchanged'
+  assert.match(JSON.stringify(applySpellingReview(bytes, Buffer.from(JSON.stringify(report)))), /same corner — the one/u)
 })
 
 test('the bracket misread after a signature leaves the sealed review only there', () => {

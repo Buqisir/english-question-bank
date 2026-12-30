@@ -76,13 +76,14 @@ export function conflictOf(then, now, after) {
 /**
  * 改完以后不该变的：原卷扫描、录音、识别证据；同名的听力证据（只许加新的、撤旧的）；没动到的题组在原卷上的确认稿。
  * 只差画线的不算：没有题目用到的画线只记在确认稿里，撤掉它哪个题组也不动。
- * 证据里跟着卷走的校验值，只有听力原文真改了、听力本来就是沿用的旧复核，才许从现算变成原样存。
+ * 证据里跟着卷走的校验值，只有听力原文真改了、改完的听力记成沿用旧复核，才许从现算变成原样存。
+ * 头一次复核的卷改了原文，返修收尾会把它记成沿用（retainListeningReview），所以看改完的，不看改前的；底稿没有听力复核的不算。
  * @param sameBytes 这个文件改前改后是不是逐字节相同
  * @returns 每一处不对的，一句话
  */
 export function wronglyChanged(before, after, sameBytes) {
   const wrong = []
-  const retained = before.listening.method === RETAINED_LISTENING_NAVIGATION && before.listening.transcript !== after.listening.transcript
+  const retained = before.listening.method !== null && after.listening.method === RETAINED_LISTENING_NAVIGATION && before.listening.transcript !== after.listening.transcript
   for (const [file, old] of before.kept) {
     const now = after.kept.get(file)
     if (!now) { if (!file.startsWith('listening-review-evidence/')) wrong.push(`${file} 没了`); continue }
