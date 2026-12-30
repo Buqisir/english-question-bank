@@ -14,6 +14,7 @@
 - `items.csv`：一行一条读音。`gaokao_count` 是真题次数，`paper_count` 是出现的卷数。
 - `recording-tasks.csv`：一行一条音频，已按重要程度排好，从上往下录。`voice_name` 沿用上一批：英音 George，美音 Jessica。
 - `rerecord-since-8e260005a.csv`：按提交 8e260005a 录过的，只需补录这几条。
+- `supplement-1.csv`：加录的 34 个单词读音，共 64 条音频，格式和录法同单词。多数是同一拼写的另一种读音，必须按 `ipa` 录，用 `item_id`（OS 开头）和 `pronunciation_id` 对应，不能按单词对应。上面的合计不含这些。
 
 ## 单词怎么录
 
