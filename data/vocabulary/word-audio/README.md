@@ -3,7 +3,8 @@
 - `recordings.csv`：登记，一条录音一行，只追加。`review` 是 `held` 的不挂，原因在 `note`。
 - `accepted-ipa.json`：录音用的音标和词典写法不同、但逐条认过是同一个念法的。
 - 音频不在这里：服务器 `/opt/eqb/shared/data/word-audio/<SHA-256 前 32 位>.mp3`，只加不改不删。
-- 网站读的是 `server/paper-dictionary/word-audio.json`，由脚本生成，不手改。
+- 网站读的是 `server/paper-dictionary/word-audio.json`；过生词两本词表（高考 3000 词、万唯）读 `server/vocabulary/program-audio.json`。都由 `build-word-audio.mjs` 生成，不手改。
+- 短语没有自己的录音时，借同拼写连字符单词的（present day 借 present-day）；km 借 kilometre。
 
 发音对不对由录音方（Gemini）检查，这边只核文件、音标和读音编号，不再用机器听（Owner 2026-12-29 定）。
 

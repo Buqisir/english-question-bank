@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { learnerIpa } from '../../shared/paper-dictionary/ipa.mjs'
 import { posLabel } from '../../shared/paper-dictionary/morphology.mjs'
+import { programAudioOf } from '../vocabulary/programAudio.mjs'
 
 const PROGRAM_ID = 'gaokao-curriculum-3000-frequency-v1'
 const STAGES = { high_frequency: 'high', mid_frequency: 'mid', low_frequency: 'low' }
@@ -57,7 +58,7 @@ export function buildGaokaoVocabulary({
   const overrideByOrder = new Map(overrides.entries.map((entry) => [entry.sourceOrder, entry.headword]))
   const audioBy = (manifest) => new Map(manifest.entries.map((entry) => [
     entry.entryId,
-    { url: `${manifest.publicBasePath}/${entry.path}`, text: String(entry.text || '').toLowerCase() },
+    { url: programAudioOf(entry.entryId)?.[manifest.accent] ?? `${manifest.publicBasePath}/${entry.path}`, text: String(entry.text || '').toLowerCase() },
   ]))
   const audio = { american: audioBy(american), british: audioBy(british) }
 

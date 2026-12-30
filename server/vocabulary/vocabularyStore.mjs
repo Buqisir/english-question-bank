@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { getVocabularyDictationAnswer } from '../../shared/vocabulary/wordForms.mjs'
 import { applyAmericanVocabularyPhonetics } from './americanPhonetics.mjs'
+import { applyVocabularyAudio } from './programAudio.mjs'
 import { applyVocabularyVisualOverride } from './visualOverrides.mjs'
 
 const REVIEW_WORD_LIMIT = 120
@@ -324,7 +325,7 @@ function projectPublicVocabularyEntry(snapshot) {
   const invalid = () => {
     throw new VocabularyStoreError('这份听写单的冻结快照已损坏。', 500, 'vocabulary_share_snapshot_invalid')
   }
-  return applyVocabularyVisualOverride(projectVocabularySnapshot(snapshot, invalid))
+  return applyVocabularyAudio(applyVocabularyVisualOverride(projectVocabularySnapshot(snapshot, invalid)))
 }
 
 function projectFrozenAnswerMeanings(snapshot, entry) {
@@ -378,7 +379,7 @@ function projectFrozenVocabularyEntry(snapshot) {
   const exampleTextMismatch = binding?.mode === 'sentence-scene'
     && binding.sentenceId === `candidate-${exampleSelection?.candidateId}`
     && createHash('sha256').update(english).digest('hex') !== binding.sentenceTextSha256
-  return applyVocabularyVisualOverride({
+  return applyVocabularyAudio(applyVocabularyVisualOverride({
     ...entry,
     ...(exampleTextMismatch ? { visual: { ...entry.visual, exampleTextMismatch: true } } : {}),
     ...projectFrozenAnswerMeanings(snapshot, entry),
@@ -390,7 +391,7 @@ function projectFrozenVocabularyEntry(snapshot) {
       reviewStatus: 'approved',
     },
     ...(exampleSelection ? { exampleSelection } : {}),
-  })
+  }))
 }
 
 function normalizeTarget(value, fallback = 15, maximum = REVIEW_WORD_LIMIT) {
@@ -1577,8 +1578,8 @@ function rowToEntry(row, sourceTitle, sourceEdition, includeExampleCandidates = 
   if (includeExampleCandidates) {
     entry.exampleCandidates = storedExampleCandidates
   }
-  // 建生词集快照时（includeExampleCandidates）存原样，读的时候再换图：快照里不出现覆盖表的东西，撤表即回原样。
-  return includeExampleCandidates ? entry : applyVocabularyVisualOverride(entry)
+  // 建生词集快照时（includeExampleCandidates）存原样，读的时候再换图、换录音：快照里不出现覆盖表的东西，撤表即回原样。
+  return includeExampleCandidates ? entry : applyVocabularyAudio(applyVocabularyVisualOverride(entry))
 }
 
 /** 词表除词条外的部分。source：拼词条时要用的书名、版本。 */

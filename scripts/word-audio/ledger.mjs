@@ -69,6 +69,9 @@ export function sameReading({ key, side, text, recorded, dictionary, accepted })
   return accepted.some(item => item.key === key && item.side === side && item.recorded === recorded && item.dictionary === dictionary)
 }
 
+// 缩写和全写念法相同的：[借的, 被借的]。两边音标不再一样就自动不借。
+const SAME_SOUND = [['w:km#p-main', 'w:kilometre#p-main']]
+
 export const sideOf = accent => ({ british: 'uk', american: 'us', uk: 'uk', us: 'us' })[accent]
 export const audioIdOf = sha256 => sha256.slice(0, WORD_AUDIO_ID_LENGTH)
 
@@ -86,6 +89,7 @@ export function buildTable({ rows, entries, accepted, formIpa, formRows }) {
     const side = sideOf(row.accent)
     if (!side || !/^[0-9a-f]{64}$/u.test(row.sha256)) throw new Error(`登记写错了：${row.batch} ${row.item}`)
     if (row.review === 'held') continue
+    if (!row.keys.trim()) dropped.push({ key: '（没有读音编号）', side, item: row.item, text: row.text, why: `登记时没对上读音，录音 ${row.ipa}` })
     for (const key of row.keys.split(' ').filter(Boolean)) {
       const now = target(key)
       const why = !now ? '词典里没有这个编号'
@@ -102,6 +106,12 @@ export function buildTable({ rows, entries, accepted, formIpa, formRows }) {
       }
     }
   }
+  // 同一个念法、分成两个词条的，借已有的录音：km 借 kilometre；present day 这种短语借连字符单词 present-day。自己有录音的不借。
+  const words = new Map([...entries.values()].filter(entry => entry.kind !== 'phrase' && entry.headword.includes('-') && entry.pronunciations?.length === 1)
+    .map(entry => [entry.headword.toLowerCase().replaceAll('-', ' '), entry.pronunciations[0].pronunciationId]))
+  const lenders = [...SAME_SOUND.filter(([key, from]) => SIDES.every(side => target(key) && target(key).ipa[side] === target(from)?.ipa?.[side])),
+    ...[...entries.values()].filter(entry => entry.kind === 'phrase').map(entry => [entry.entryId, words.get(entry.headword.toLowerCase())])]
+  for (const [key, from] of lenders) if (table.has(from)) table.set(key, { ...table.get(from), ...table.get(key) })
   return {
     table: Object.fromEntries([...table].sort(([a], [b]) => (a < b ? -1 : 1)).map(([key, item]) => [key, SIDES.map(side => item[side] ?? null)])),
     dropped,

@@ -35,6 +35,7 @@ import { isClozeOption } from '../shared/paper-selection/clozeOption.mjs'
 import { selectionSpans } from '../server/paper-dictionary/sideLookup.mjs'
 import { extraIpa } from '../server/paper-dictionary/extraEntryCards.mjs'
 import { isStemExample } from '../server/paper-dictionary/exampleRules.mjs'
+import { withWordAudio } from '../server/paper-dictionary/wordAudio.mjs'
 import { openOtterDictionary, openOtterDictionaryAsync, OTTER_OCCURRENCE_CACHE_SIZE } from '../server/paper-dictionary/otter.mjs'
 import { createOtterFrequency, groupTypeOf, levelOf } from '../server/paper-dictionary/frequency.mjs'
 import { shareInsightsClient } from '../server/paper-dictionary/otterInsightsClient.mjs'
@@ -1558,7 +1559,7 @@ evilRuntime.close()
   const dict = openOtterDictionary(rootDir)
   const overrides = JSON.parse(readFileSync(path.join(rootDir, 'server/paper-dictionary/otter-entry-overrides.json'), 'utf8'))
   check('local rebuild overrides agree with the shipped entries',
-    overrides.entries.every(entry => JSON.stringify(entry) === JSON.stringify(dict.entryById(entry.entryId)))
+    overrides.entries.every(entry => JSON.stringify(withWordAudio(entry)) === JSON.stringify(dict.entryById(entry.entryId)))
     && Object.entries(overrides.excludedForms).every(([id, forms]) =>
       !dict.entryById(id).forms.some(({ form }) => forms.includes(form))))
   for (const [phrase, tail] of [['as soon as', 'you arrive'], ['as well as', 'she could'], ['as long as', 'it works']]) {

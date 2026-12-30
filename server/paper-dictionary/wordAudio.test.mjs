@@ -6,8 +6,10 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { ACCEPTED_FILE, buildTable, readEntries, readJson, readLedger, TABLE_FILE, tableText } from '../../scripts/word-audio/ledger.mjs'
+import { PROGRAM_FILE, buildProgramAudio, programWords } from '../../scripts/word-audio/programs.mjs'
 import { checkStore } from '../../scripts/word-audio/check-store.mjs'
 import { allowedAudioUrl, wordAudioUrl } from '../../shared/paper-dictionary/audioUrl.mjs'
+import { applyVocabularyAudio } from '../vocabulary/programAudio.mjs'
 import { handleWordAudio, withWordAudio, wordAudioOf } from './wordAudio.mjs'
 
 const hash = text => createHash('sha256').update(text).digest('hex')
@@ -35,6 +37,40 @@ test('the table hangs a recording on its reading, never on another reading or a 
   assert.deepEqual(first.dropped.map(({ item }) => item), ['row-us-wrong', 'drag-uk', 'drag-us'])
   // 重录追加在后面，用后一份。
   assert.deepEqual(built([row('row-uk-2', 'british', 'row', '/rəʊ/', 'w:row#p', { batch: 'two' })]).table['w:row#p'], [id('row-uk-2'), null])
+})
+
+test('a phrase borrows the recording of the hyphenated word it spells, km borrows kilometre, and an own recording wins', () => {
+  const word = (key, headword, uk) => [key, { entryId: key, kind: 'word', headword, pronunciations: [{ pronunciationId: `${key}#p-main`, ipa: { uk, us: uk } }] }]
+  const phrase = (key, headword) => [key, { entryId: key, kind: 'phrase', headword }]
+  const entries = [word('w:present-day', 'present-day', '/a/'), phrase('p:present', 'present day'), phrase('p:other', 'other day'), phrase('p:own', 'own goal'), word('w:own-goal', 'own-goal', '/b/'),
+    word('w:kilometre', 'kilometre', '/k/'), word('w:km', 'km', '/k/')]
+  const row = (name, text, ipa, keys) => ({ sha256: hash(name), batch: 'one', item: name, accent: 'british', text, ipa, review: 'machine', keys, headword: text })
+  const rows = [row('pd', 'present-day', '/a/', 'w:present-day#p-main'), row('og', 'own-goal', '/b/', 'w:own-goal#p-main'), row('own', 'own goal', '', 'p:own'), row('k', 'kilometre', '/k/', 'w:kilometre#p-main'), row('lost', 'an', '/c/', '')]
+  const build = map => buildTable({ rows, entries: new Map(map), accepted: [], formIpa: {}, formRows: [] })
+  const { table, dropped } = build(entries)
+  assert.deepEqual(table['p:present'], [id('pd'), null])
+  assert.deepEqual(table['p:own'], [id('own'), null])
+  assert.equal(table['p:other'], undefined)
+  assert.deepEqual(table['w:km#p-main'], [id('k'), null])
+  assert.deepEqual(dropped.map(({ item }) => item), ['lost'], 'a recording without a reading is listed, not lost')
+  assert.equal(build([...entries.slice(0, -1), word('w:km', 'km', '/other/')]).table['w:km#p-main'], undefined)
+})
+
+test('the vocabulary lists play the new recordings, and keep the old one only for a side without', () => {
+  const old = accent => ({ key: 'k', version: 'google', path: `/old-${accent}.mp3`, voice: 'v' })
+  const table = readJson(PROGRAM_FILE)
+  const both = 'gaokao-frequency-0002-be'
+  const renewed = applyVocabularyAudio({ id: both, audio: old('us'), audioVariants: { american: old('us'), british: old('uk') } })
+  assert.deepEqual([renewed.audio.path, renewed.audioVariants.american.path, renewed.audioVariants.british.path, renewed.audio.key], [wordAudioUrl(table[both][1]), wordAudioUrl(table[both][1]), wordAudioUrl(table[both][0]), 'k'])
+  // 万唯词表原来没有英音地址。
+  const wanwei = Object.keys(table).find(key => key.startsWith('wanwei-') && table[key].every(Boolean))
+  assert.equal(applyVocabularyAudio({ id: wanwei, audio: old('us') }).audioVariants.british.path, wordAudioUrl(table[wanwei][0]))
+  const half = 'gaokao-frequency-0029-from'
+  assert.equal(table[half]?.[1], null, 'from has no new American recording yet; pick another word here once it has')
+  const mixed = applyVocabularyAudio({ id: half, audio: old('us'), audioVariants: { american: old('us'), british: old('uk') } })
+  assert.deepEqual([mixed.audio.path, mixed.audioVariants.british.path], ['/old-us.mp3', wordAudioUrl(table[half][0])])
+  const untouched = { id: 'unknown', audio: old('us') }
+  assert.equal(applyVocabularyAudio(untouched), untouched)
 })
 
 test('entries get the new recording per accent and keep an older one for the missing side', () => {
@@ -92,6 +128,9 @@ test('the route serves whole files and ranges, and nothing outside the folder', 
 
 test('the committed table is what the ledger and today\'s dictionary give', () => {
   // 改了词典的音标、编号或短语写法，要重跑 node scripts/word-audio/build-word-audio.mjs，不然会放错音。
-  const { table } = buildTable({ rows: readLedger(), entries: readEntries(), accepted: readJson(ACCEPTED_FILE).items })
+  const rows = readLedger(), entries = readEntries()
+  const { table } = buildTable({ rows, entries, accepted: readJson(ACCEPTED_FILE).items })
   assert.ok(readFileSync(TABLE_FILE, 'utf8') === tableText(table), 'word-audio.json 过时了，重跑 build-word-audio.mjs')
+  const programs = buildProgramAudio({ words: programWords(), entries, table, rows })
+  assert.ok(readFileSync(PROGRAM_FILE, 'utf8') === tableText(programs.table), 'program-audio.json 过时了，重跑 build-word-audio.mjs')
 })
