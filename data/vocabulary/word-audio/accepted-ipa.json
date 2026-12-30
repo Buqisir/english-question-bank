@@ -140,6 +140,21 @@
 {"key":"w:vehicle#p-main","side":"uk","recorded":"/ˈviːɪkəl/","dictionary":"/ˈviːəkəl/","why":"只差写法或弱读，12-29 线程自判"},
 {"key":"w:vehicle#p-main","side":"us","recorded":"/ˈviːɪkəl/","dictionary":"/ˈviːəkəl/","why":"只差写法或弱读，12-29 线程自判"},
 {"key":"w:what#p-main","side":"us","recorded":"/wʌt/","dictionary":"/wɑːt/","why":"12-29 逐条判过"},
-{"key":"w:whatever#p-main","side":"us","recorded":"/wʌtˈevər/","dictionary":"/wɑːtˈevər/","why":"12-29 逐条判过"}
+{"key":"w:whatever#p-main","side":"us","recorded":"/wʌtˈevər/","dictionary":"/wɑːtˈevər/","why":"12-29 逐条判过"},
+{"key":"w:mischief#p-main","side":"uk","recorded":"/ˈmɪstʃiːf/","dictionary":"/ˈmɪstʃɪf/","why":"词典改了写法，两种念法很接近，录音照用（没重听），12-29 查同类"},
+{"key":"w:babysit#p-main","side":"uk","recorded":"/ˈbeɪbiːsɪt/","dictionary":"/ˈbeɪbisɪt/","why":"词典改了写法，两种念法很接近，录音照用（没重听），12-29 查同类"},
+{"key":"w:babysit#p-main","side":"us","recorded":"/ˈbeɪbiːsɪt/","dictionary":"/ˈbeɪbisɪt/","why":"词典改了写法，两种念法很接近，录音照用（没重听），12-29 查同类"},
+{"key":"w:honeymoon#p-main","side":"uk","recorded":"/ˈhʌniːmuːn/","dictionary":"/ˈhʌnimuːn/","why":"词典改了写法，两种念法很接近，录音照用（没重听），12-29 查同类"},
+{"key":"w:honeymoon#p-main","side":"us","recorded":"/ˈhʌniːmuːn/","dictionary":"/ˈhʌnimuːn/","why":"词典改了写法，两种念法很接近，录音照用（没重听），12-29 查同类"},
+{"key":"w:honeycomb#p-main","side":"uk","recorded":"/ˈhʌniːkəʊm/","dictionary":"/ˈhʌnikəʊm/","why":"词典改了写法，两种念法很接近，录音照用（没重听），12-29 查同类"},
+{"key":"w:honeycomb#p-main","side":"us","recorded":"/ˈhʌniːkoʊm/","dictionary":"/ˈhʌnikoʊm/","why":"词典改了写法，两种念法很接近，录音照用（没重听），12-29 查同类"},
+{"key":"w:livelihood#p-main","side":"uk","recorded":"/ˈlaɪvlɪhʊd/","dictionary":"/ˈlaɪvlihʊd/","why":"词典改了写法，两种念法很接近，录音照用（没重听），12-29 查同类"},
+{"key":"w:livelihood#p-main","side":"us","recorded":"/ˈlaɪvliːhʊd/","dictionary":"/ˈlaɪvlihʊd/","why":"词典改了写法，两种念法很接近，录音照用（没重听），12-29 查同类"},
+{"key":"w:likelihood#p-main","side":"uk","recorded":"/ˈlaɪkliːhʊd/","dictionary":"/ˈlaɪklihʊd/","why":"词典改了写法，两种念法很接近，录音照用（没重听），12-29 查同类"},
+{"key":"w:likelihood#p-main","side":"us","recorded":"/ˈlaɪkliːhʊd/","dictionary":"/ˈlaɪklihʊd/","why":"词典改了写法，两种念法很接近，录音照用（没重听），12-29 查同类"},
+{"key":"w:regression#p-main","side":"us","recorded":"/riːˈɡreʃən/","dictionary":"/rɪˈɡreʃən/","why":"词典改了写法，两种念法很接近，录音照用（没重听），12-29 查同类"},
+{"key":"w:precaution#p-main","side":"uk","recorded":"/priːˈkɔːʃən/","dictionary":"/prɪˈkɔːʃən/","why":"词典改了写法，两种念法很接近，录音照用（没重听），12-29 查同类"},
+{"key":"w:precaution#p-main","side":"us","recorded":"/priːˈkɔːʃən/","dictionary":"/prɪˈkɔːʃən/","why":"词典改了写法，两种念法很接近，录音照用（没重听），12-29 查同类"},
+{"key":"w:marshmallow#p-main","side":"uk","recorded":"/mɑːʃˈmæləʊ/","dictionary":"/ˌmɑːʃˈmæləʊ/","why":"词典改了写法，两种念法很接近，录音照用（没重听），12-29 查同类"}
 ]
 }
