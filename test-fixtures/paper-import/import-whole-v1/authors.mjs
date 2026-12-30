@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import path from 'node:path'
 import { loadNck1ReviewSource } from '../../../server/import-review/revisionProjection.mjs'
 import { WALK_PARTS } from '../../../shared/paper-qa/walkFindings.mjs'
+import { compactLecture } from '../../../scripts/import-pipeline/lib-lecture-short.mjs'
 import { SCRIPTS } from '../repair-whole-v1/spoken.mjs'
 
 process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY ??= '1'
@@ -97,6 +98,16 @@ export function writeLectures(shop) {
     mkdirSync(path.dirname(path.join(shop.root, file)), { recursive: true })
     writeFileSync(path.join(shop.root, file), json(draft))
   }
+}
+
+/** Hands in one lecture the short way: its full draft is taken away and the program has to fill it in again. */
+export function writeLectureShort(shop, group) {
+  const work = path.join(shop.fast, 'lecture')
+  const request = read(path.join(work, `requests/${group}.request.json`))
+  const full = read(request.draftPath)
+  writeFileSync(path.join(work, `short/${group}.json`), json(compactLecture(request, full)))
+  rmSync(request.draftPath)
+  return { full: () => read(request.draftPath), before: full }
 }
 
 /** One handed-in draft with something wrong in it. @returns puts it right again */

@@ -6,12 +6,12 @@
 // existing CLI gates in dependency order, overlaps independent machine work, and stops where an
 // agent judgement is required. Finished steps are skipped on rerun.
 //
-//   prep <paperId> [--audio <file>] [--proofreaders 7] [--general-workers [校对|讲评]] [--dual-answers on|check] [-- <universal-nck1 init args>]
+//   prep <paperId> [--audio <file>] [--proofreaders 7] [--general-workers [校对|讲评]] [--dual-answers on|check] [--short-lectures on|off] [-- <universal-nck1 init args>]
 //   after-proofread <paperId> [--audio-transcript <review.json>] [--issues-resolved] [--figures-checked] [--drawings-checked] [--redo-from materialize --profile-version 17]
 //   finish <paperId> [--large-complete-page-limit 13] [--large-no-listening-page-limit 11] [--economy-page-limit 9] through frozen PDFs and their contact sheets
 //   reopen <paperId>                 archive a sealed local preview so it can be edited
 //   listening-redo <paperId> --feedback-fix <issueId>   hydrated Candidate, listening only
-//   lecture <paperId>                local Review: write, review and install the lectures (before a production submit)
+//   lecture <paperId> [--short-lectures on|off]   local Review: write, review and install the lectures (before a production submit)
 //   submit <paperId>                 after PDF QA: push the Candidate, then Screen tiles
 //   report <paperId> --screen "<what was checked>" --pdf "<what was checked>"
 //   status <paperId>
@@ -112,6 +112,7 @@ import { FINDING_DECISION_FORMAT, advanceLectureReview, findingLines, lectureRev
 import { CANNOT_TAKE_APART, readTakesApart, takesApartText } from './lib-takes-apart.mjs'
 import { LISTENING_LECTURE_GROUP, advanceListeningLectureReview, listeningDraftDigest, listeningLectureReviewers, listeningLectureStop, repairsOnlineVersion } from './lib-listening-lecture-review.mjs'
 import { overwrittenLines } from './lib-line-restore.mjs'
+import { askedShortLectures, lectureSource, refreshDraft, writeShortBrief } from './lecture-short.mjs'
 import { againstDrafts, answersFile, askedDualAnswers, dualAnswersProblem, leftoverProblems, leftoverWorker, prepareDualAnswers, settleDualAnswers } from './dual-answers.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
@@ -505,6 +506,7 @@ async function prep(ctx, args) {
   declareFastListening({}, declaration, audio)
   const workers = Number(option(own, '--proofreaders') || 7)
   const askedDual = askedDualAnswers(own)
+  recordShortLectures(ctx, own)
   // Recorded so a compacted or replaced session keeps dispatching this paper the same way (BUB-678).
   const roles = resolveWorkerRoles({ recorded: ctx.state.data.workerRoles, asked: askedWorkerRoles(own),
     initialized: Boolean(ctx.state.steps.init?.finishedAt), dispatched: Boolean(ctx.state.steps['round1-plan']?.finishedAt) })
@@ -2982,14 +2984,25 @@ export async function finishSubmissionHandoff(ctx, pushed, localPreview, capture
 // step covers the other groups.
 const LECTURE_SKIPPED = new Set([LISTENING_LECTURE_GROUP])
 
-export function lecturePrompt(request, draft, missed = []) {
+// Kept in the state file so a replaced session writes the paper's lectures the same way. Absent means off.
+function recordShortLectures(ctx, args) {
+  const asked = askedShortLectures(args)
+  if (!asked || (asked === 'on') === Boolean(ctx.state.data.shortLectures)) return
+  ctx.state.data.shortLectures = asked === 'on'
+  save(ctx)
+}
+
+// `short`: { brief, file, check } when the writer hands in a short draft and the program fills in the full one (BUB-784).
+export function lecturePrompt(request, draft, missed = [], short = null) {
   return [
     '先读 .agents/worker.md。你为这套卷的一个题组写讲评草稿。',
-    `1. 读请求 ${request}：sourceGroup 是题面材料，authoritativeAnswers 是权威答案（只能据此讲，不改答案、不另解），`
+    short ? `1. 读 ${short.brief}（分几次读完）：题面、权威答案（只能据此讲，不改答案、不另解）、短稿写法和生产写法说明都在里面。严格按它写。列了题图就逐张打开看过再写。`
+      : `1. 读请求 ${request}：sourceGroup 是题面材料，authoritativeAnswers 是权威答案（只能据此讲，不改答案、不另解），`
       + 'outputContract 是生产提示词和输出合同。严格按 outputContract 写。pictureFiles 是本组题图的文件，有就逐张打开看过再写。',
     '2. 读 docs/agents/lecture-review-standard.md 的「写稿参考」：讲解推出权威答案，引文是原话，先讲人话再给名字；文风、措辞和详略由你取舍。',
     ...(missed.length ? [`   两位独立做题的人都没选官方答案、核对后官方没错的题，学生也容易错。这些题要讲清为什么不选那个答案：${missedText(missed)}。`] : []),
-    `3. 只把讲评 JSON 写到 ${draft}（UTF-8，合法 JSON）。临时脚本放你自己的 ${draft}.tmp/，别的地方不写文件；不联网，不跑 git。`,
+    ...(short ? [`3. 只把短稿 JSON 写到 ${short.file}（UTF-8，合法 JSON），再跑 ${short.check}。它补齐全稿并跑全部检查，报错就照着改短稿再跑，到 ✓ 为止；不用自己写检查脚本，不直接改全稿。别的地方不写文件；不联网，不跑 git。`]
+      : [`3. 只把讲评 JSON 写到 ${draft}（UTF-8，合法 JSON）。临时脚本放你自己的 ${draft}.tmp/，别的地方不写文件；不联网，不跑 git。`]),
     '4. 用中文简短回报：覆盖哪些题、自检做了什么、拿不准之处。',
   ].join('\n')
 }
@@ -3010,7 +3023,8 @@ export const groupsSolversMissed = document => byGroup(document && document.comm
 // Each run does the next missing piece: prepare the requests and queue the writers, merge the drafts,
 // queue the independent review, settle its findings, queue the analysis PDF check, upload to the local
 // Review, then install the result into the paper directory for the one production submit (BUB-625).
-async function lecture(ctx) {
+async function lecture(ctx, args = []) {
+  recordShortLectures(ctx, args)
   if (!target.local) fail('讲评在本机写好、复核、装回之后才送生产（BUB-625）。先换回本机绑定再跑 lecture；已上线的卷改讲评用 lecture-redo.mjs')
   const candidate = ctx.state.steps['local-preview']?.result?.revisionId
   if (!ctx.state.steps['local-preview']?.finishedAt || !candidate) fail('先完成 preview-local 再写讲评')
@@ -3067,12 +3081,17 @@ async function lecture(ctx) {
       const { draftPath: draft, sourceGroup } = readJson(group.request)
       return { ...group, draft, missed: solversMissed?.get(sourceGroup.material.group?.groupId) ?? [], held: waitingOwner?.get(sourceGroup.material.group?.groupId) ?? [] }
     })
+  const behind = groups.map(({ key }) => refreshDraft(work, key)).filter(Boolean)
+  if (behind.length) throw new Stop(`讲评短稿补不成全稿。交回写该组的 worker 改短稿，再运行 ${resume}\n${behind.join('\n')}`, { resume })
+  const source = ({ key, draft }) => rel(lectureSource(work, key, draft))
   const missing = groups.filter(({ draft, held }) => !held.length && !existsSync(draft))
   if (missing.length) {
     say(`讲评：${missing.length} 个题组待写（tier strong）。草稿全部写好后运行：${resume}`)
     for (const { key, request, draft, missed } of missing) {
+      const written = ctx.state.data.shortLectures ? writeShortBrief(work, key) : null
+      const short = written && { brief: rel(written.brief), file: rel(written.short), check: `PATH="${path.dirname(process.execPath)}:$PATH" node scripts/import-pipeline/lecture-short.mjs check ${rel(work)} ${key}` }
       enqueue(nextFeed, { kind: 'lecture', label: `讲评 ${key}`, tier: 'strong', outputs: [rel(draft)],
-        prompt: lecturePrompt(rel(request), rel(draft), missed) })
+        prompt: lecturePrompt(rel(request), rel(draft), missed, short) })
     }
     setNext(nextFeed, resume)
     return
@@ -3094,14 +3113,14 @@ async function lecture(ctx) {
       await run(ctx, 'lecture-merge', cli('lecture-redo.mjs', 'merge', '--work', work, '--only', groups.map(({ key }) => key).join(',')), { review: true })
     } catch (error) {
       if (error.exitCode !== LECTURE_DRAFT_REJECTED_EXIT) throw error
-      throw new Stop(`讲评合稿校验未过。把报错交回写该组的 worker 改草稿（只改它的 draft），再运行 ${resume}\n${error.message}`,
-        { resume, log: logFromMessage(error.message), drafts: groups.map(({ draft }) => rel(draft)) })
+      throw new Stop(`讲评合稿校验未过。把报错交回写该组的 worker 改草稿（只改 drafts 里它那一份），再运行 ${resume}\n${error.message}`,
+        { resume, log: logFromMessage(error.message), drafts: groups.map(source) })
     }
     // The submit check asks the same, but by then the lectures are reviewed and installed.
     const wording = mergedLectureProblems(work)
     if (wording.length) {
-      throw new Stop(`讲评和卷面对不上。交回写该组的 worker 改草稿（只改它的 draft），再运行 ${resume}\n${lectureProblemText(wording)}`,
-        { resume, drafts: groups.filter(({ key }) => wording.some(problem => problem.key === key)).map(({ draft }) => rel(draft)) })
+      throw new Stop(`讲评和卷面对不上。交回写该组的 worker 改草稿（只改 drafts 里它那一份），再运行 ${resume}\n${lectureProblemText(wording)}`,
+        { resume, drafts: groups.filter(({ key }) => wording.some(problem => problem.key === key)).map(source) })
     }
     mkdirSync(qa, { recursive: true })
     contactSheet(pdf, path.join(qa, 'contact-analysis.png'), path.join(qa, 'analysis.txt'))
@@ -3127,7 +3146,7 @@ async function lecture(ctx) {
     throw new Stop(`复核意见要逐条定采纳或不采纳，都写理由：\n${listed}`, { resume, writeTo: rel(review.file),
       format: FINDING_DECISION_FORMAT })
   }
-  if (review.action === 'fix') throw new Stop(`采纳的意见还没改进草稿，或没在 ${rel(review.file)} 该条的 changed 写明改了哪句、改成什么：\n${listed}`, { resume, writeTo: rel(review.file), drafts: groups.map(({ draft }) => rel(draft)) })
+  if (review.action === 'fix') throw new Stop(`采纳的意见还没改进草稿，或没在 ${rel(review.file)} 该条的 changed 写明改了哪句、改成什么：\n${listed}`, { resume, writeTo: rel(review.file), drafts: groups.map(source) })
   const { bundleDigest } = readJson(path.join(ready, 'merge-receipt.json'))
   if (ctx.state.data.lectureInspected !== bundleDigest) {
     ctx.state.data.lectureInspected = bundleDigest
@@ -4424,7 +4443,7 @@ async function runCommandBody(ctx, command, args) {
     if (!await doneCheck(ctx, { fix: !args.includes('--no-fix') })) fail('完工单有缺或过期的项，这份卷不算导完')
     paperDone = true
   }
-  else if (command === 'lecture') await lecture(ctx)
+  else if (command === 'lecture') await lecture(ctx, args)
   else if (command === 'cards') await cards(ctx)
   else if (command === 'status') status(ctx)
   else if (command === 'asr-extra') await asrExtra(ctx, args)
