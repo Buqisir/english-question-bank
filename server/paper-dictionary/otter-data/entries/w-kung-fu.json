@@ -10,8 +10,8 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˌkʊŋ ˈfuː/",
-    "us": "/ˌkʊŋ ˈfuː/"
+    "uk": "/ˌkʌŋ ˈfuː/",
+    "us": "/ˌkʌŋ ˈfuː/"
   },
   "audio": {
     "uk": null,
@@ -21,14 +21,14 @@
     {
       "pronunciationId": "w:kung-fu#p-main",
       "ipa": {
-        "uk": "/ˌkʊŋ ˈfuː/",
-        "us": "/ˌkʊŋ ˈfuː/"
+        "uk": "/ˌkʌŋ ˈfuː/",
+        "us": "/ˌkʌŋ ˈfuː/"
       },
       "audio": {
         "uk": null,
         "us": null
       },
-      "ipaSource": "编辑校订（《牛津高阶》记音）"
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）"
     }
   ],
   "forms": [],
@@ -133,6 +133,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-30"
 }

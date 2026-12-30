@@ -9,7 +9,7 @@
   "variants": [],
   "ipa": {
     "uk": "/ˈtʊənəmənt/",
-    "us": "/ˈtʊrnəmənt/"
+    "us": "/ˈtɜːrnəmənt/"
   },
   "audio": {
     "uk": null,
@@ -20,13 +20,13 @@
       "pronunciationId": "w:tournament#p-main",
       "ipa": {
         "uk": "/ˈtʊənəmənt/",
-        "us": "/ˈtʊrnəmənt/"
+        "us": "/ˈtɜːrnəmənt/"
       },
       "audio": {
         "uk": null,
         "us": null
       },
-      "ipaSource": "编辑校订（《牛津高阶》记音）"
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）"
     }
   ],
   "forms": [
@@ -137,6 +137,6 @@
       "reason": "数学义"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-30"
 }

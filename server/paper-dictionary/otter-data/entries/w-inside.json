@@ -29,7 +29,21 @@
         "uk": null,
         "us": null
       },
-      "ipaSource": "编辑校订（《牛津高阶》记音）"
+      "ipaSource": "编辑校订（《牛津高阶》记音）",
+      "label": "介词、副词、名词"
+    },
+    {
+      "pronunciationId": "w:inside#p-adj",
+      "ipa": {
+        "uk": "/ˈɪnsaɪd/",
+        "us": "/ˈɪnsaɪd/"
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "形容词"
     }
   ],
   "forms": [
@@ -263,7 +277,7 @@
       "senseId": "w:inside#s7",
       "pos": "adj.",
       "glossZh": "里面的；内侧的",
-      "pronunciationId": "w:inside#p-main",
+      "pronunciationId": "w:inside#p-adj",
       "origin": "mock",
       "counts": {
         "gaokao": 0,
@@ -276,7 +290,7 @@
       "senseId": "w:inside#s8",
       "pos": "adj.",
       "glossZh": "内部人士才知道的",
-      "pronunciationId": "w:inside#p-main",
+      "pronunciationId": "w:inside#p-adj",
       "note": "如 inside information。",
       "origin": "dictionary",
       "counts": {

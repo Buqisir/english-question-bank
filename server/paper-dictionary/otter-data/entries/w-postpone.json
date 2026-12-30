@@ -9,7 +9,7 @@
   "variants": [],
   "ipa": {
     "uk": "/pəˈspəʊn/",
-    "us": "/poʊˈspoʊn/"
+    "us": "/poʊstˈpoʊn/"
   },
   "audio": {
     "uk": null,
@@ -20,13 +20,13 @@
       "pronunciationId": "w:postpone#p-main",
       "ipa": {
         "uk": "/pəˈspəʊn/",
-        "us": "/poʊˈspoʊn/"
+        "us": "/poʊstˈpoʊn/"
       },
       "audio": {
         "uk": null,
         "us": null
       },
-      "ipaSource": "编辑校订（《牛津高阶》记音）"
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）"
     }
   ],
   "forms": [
@@ -141,6 +141,6 @@
       "reason": "罕见用法"
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-30"
 }
