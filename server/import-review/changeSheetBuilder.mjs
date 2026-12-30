@@ -47,6 +47,9 @@ export function createChangeSheetFiles(root) {
     sheetFile: digest => path.join(at(digest), 'sheet.json'),
     attachments: digest => path.join(at(digest), 'files'),
     work: digest => path.join(at(digest), 'build'),
+    // 临时文件夹不放在单子自己的目录里：Chromium 在里面建套接字，整条路径超过 107 个字节就起不来，PDF 一份也出不了。
+    // 一次只备一份，做完就清。
+    tmp: path.join(root, 'tmp'),
   }
 }
 
@@ -174,7 +177,7 @@ export function createChangeSheetBuilder({
 
   async function prepareAndInstall(sheet, { rows, base, asked, work, pdf }) {
     const store = getStore(), digest = sheet.sheetDigest
-    const { result, unspoken, peakMb } = await run({ work, base: sealed(base), asked: asked && sealed(asked), pdf, sheetFile: files.sheetFile(digest),
+    const { result, unspoken, peakMb } = await run({ work, tmp: files.tmp, base: sealed(base), asked: asked && sealed(asked), pdf, sheetFile: files.sheetFile(digest),
       attachmentsDirectory: existsSync(files.attachments(digest)) ? files.attachments(digest) : null, programs }, { ocrReceipt, onStep: step => rows.step(sheet.id, step) })
     const items = { applied: result.applied ?? [], returned: result.returned ?? [], pdfBehind: Boolean(result.pdfBehind),
       ...(mustPrint.has(digest) ? { pdfNow: mustPrint.get(digest) } : {}),

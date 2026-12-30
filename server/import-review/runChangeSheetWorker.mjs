@@ -1,7 +1,6 @@
 // 带起备卷的子进程（BUB-767），量它一家的内存峰值，超时、超内存或网站停下时整组杀掉。
 import { fork } from 'node:child_process'
-import { mkdirSync } from 'node:fs'
-import path from 'node:path'
+import { mkdirSync, rmSync } from 'node:fs'
 import { killReviewProcessTree, readReviewProcessTree } from './reviewProcessTree.mjs'
 
 // 按进程加起来算，几个 Chromium 共用的部分会重复计，本机 A9 真卷是 2.2 GB（真占的约 1.3 GB）。等在服务器上量过再收紧。
@@ -13,16 +12,17 @@ const LEAN = { EQB_FREEZE_PARALLEL: '1', NODE_OPTIONS: '--max-old-space-size=320
   MALLOC_ARENA_MAX: '2', MALLOC_TRIM_THRESHOLD_: '131072', MALLOC_MMAP_THRESHOLD_: '131072' }
 const PASSED = ['PATH', 'HOME', 'LANG', 'LC_ALL', 'TZ', 'NODE_ENV', 'PLAYWRIGHT_BROWSERS_PATH', 'QUESTION_BANK_BUILD_ID', 'EQB_PDF_FOLLOWS', 'EQB_CONTENT_REUSE']
 
-export function changeSheetWorkerEnv(work, env = process.env) {
-  return { ...Object.fromEntries(PASSED.filter(name => env[name] !== undefined).map(name => [name, env[name]])), TMPDIR: path.join(work, 'tmp'), ...LEAN }
+export function changeSheetWorkerEnv(tmp, env = process.env) {
+  return { ...Object.fromEntries(PASSED.filter(name => env[name] !== undefined).map(name => [name, env[name]])), TMPDIR: tmp, ...LEAN }
 }
 
 const failure = (code, message) => Object.assign(new Error(message), { code })
 
-/** `job.work` 是空的工作目录；`ocrReceipt(revisionId)` 从库里取识别确认的回执。还回 { result, unspoken, peakMb }。 */
+/** `job.work` 是空的工作目录，`job.tmp` 是临时文件夹（每次清空，路径要短）；`ocrReceipt(revisionId)` 从库里取识别确认的回执。还回 { result, unspoken, peakMb }。 */
 export async function runChangeSheetWorker(job, { ocrReceipt, onStep = () => {}, limits = CHANGE_SHEET_WORKER_LIMITS } = {}) {
-  mkdirSync(path.join(job.work, 'tmp'), { recursive: true })
-  const worker = fork(new URL('./changeSheetWorker.mjs', import.meta.url), [], { detached: true, env: changeSheetWorkerEnv(job.work),
+  rmSync(job.tmp, { recursive: true, force: true })
+  for (const directory of [job.work, job.tmp]) mkdirSync(directory, { recursive: true })
+  const worker = fork(new URL('./changeSheetWorker.mjs', import.meta.url), [], { detached: true, env: changeSheetWorkerEnv(job.tmp),
     execArgv: [], stdio: ['ignore', 'inherit', 'inherit', 'ipc'] })
   const exited = new Promise(resolve => { worker.once('exit', resolve); worker.once('error', resolve) })
   const killOnExit = () => { try { process.kill(-worker.pid, 'SIGKILL') } catch { /* gone already */ } }
@@ -57,6 +57,9 @@ export async function runChangeSheetWorker(job, { ocrReceipt, onStep = () => {},
   } finally {
     clearTimeout(timeout)
     clearInterval(sampler)
-    try { if (worker.pid) { await killReviewProcessTree(worker, pids); await exited } } finally { process.off('exit', killOnExit) }
+    try { if (worker.pid) { await killReviewProcessTree(worker, pids); await exited } } finally {
+      process.off('exit', killOnExit)
+      rmSync(job.tmp, { recursive: true, force: true })
+    }
   }
 }

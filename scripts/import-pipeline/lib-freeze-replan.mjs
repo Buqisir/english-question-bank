@@ -6,6 +6,11 @@ import { PAPER_PAGINATION_PLAN_FILE_NAME, productPlanAuthorization, productPlanV
 
 const jsonText = value => `${JSON.stringify(value, null, 2)}\n`
 const fail = message => { throw Object.assign(new Error(`返修停下：${message}`), { code: 'REPAIR_STOPPED' }) }
+/** 出 PDF 停下的原因，一行：Chromium 起不来时，它自己写的 FATAL 那行比第一行有用。 */
+export function freezeReason(stderr) {
+  const lines = (stderr ?? '').split('\n').map(line => line.trim()).filter(Boolean)
+  return (lines.find(line => /\bFATAL\b/u.test(line)) ?? lines[0] ?? '没有写原因').slice(0, 300)
+}
 const lastLine = text => (text ?? '').trim().split('\n').pop()
 export const lastJson = stdout => JSON.parse(stdout.trim().split('\n').pop())
 
@@ -53,7 +58,7 @@ export function freezeWithReplan(bundle, pageLimits = {}, freeze = freezeProduct
     const plan = edition && existsSync(planFile) ? JSON.parse(readFileSync(planFile, 'utf8')) : null
     const stale = plan?.editions?.[edition] && !replanned.includes(edition)
     const limit = pageLimits[`${edition}PageLimit`]
-    if (!stale && (!limit || extraPages.some(entry => entry.edition === edition))) fail(`重冻 PDF 失败（freeze-products 退出 ${run.status}）`)
+    if (!stale && (!limit || extraPages.some(entry => entry.edition === edition))) fail(`重冻 PDF 失败（freeze-products 退出 ${run.status}）：${freezeReason(run.stderr)}`)
     if (stale) {
       const kept = planWithoutEdition(plan, edition)
       if (kept) writeFileSync(planFile, jsonText(kept))

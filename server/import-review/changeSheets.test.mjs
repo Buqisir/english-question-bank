@@ -6,6 +6,7 @@ import path from 'node:path'
 import test from 'node:test'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { createChangeSheetBuilder, createChangeSheetFiles } from './changeSheetBuilder.mjs'
+import { freezeReason } from '../../scripts/import-pipeline/lib-freeze-replan.mjs'
 import { createPublishQueue } from './publishQueue.mjs'
 import { createPublishQueueRoutes, readSheetUpload } from './publishQueueRoutes.mjs'
 import { createPublishQueueStore } from './publishQueueStore.mjs'
@@ -393,8 +394,8 @@ test('the routes: off means off, taken once, cancelled while it waits; the disk 
 })
 
 test('the build process is handed no secret and no database', () => {
-  const env = changeSheetWorkerEnv('/work', { PATH: '/bin', PLAYWRIGHT_BROWSERS_PATH: '/browsers', QUESTION_BANK_DB: '/db', QUESTION_BANK_IMPORT_OPS_SHIP_TOKEN: 'secret', AWS_SECRET_ACCESS_KEY: 'secret' })
-  assert.deepEqual(env, { PATH: '/bin', PLAYWRIGHT_BROWSERS_PATH: '/browsers', TMPDIR: '/work/tmp', EQB_FREEZE_PARALLEL: '1', NODE_OPTIONS: '--max-old-space-size=320 --max-semi-space-size=8',
+  const env = changeSheetWorkerEnv('/sheets/tmp', { PATH: '/bin', PLAYWRIGHT_BROWSERS_PATH: '/browsers', QUESTION_BANK_DB: '/db', QUESTION_BANK_IMPORT_OPS_SHIP_TOKEN: 'secret', AWS_SECRET_ACCESS_KEY: 'secret' })
+  assert.deepEqual(env, { PATH: '/bin', PLAYWRIGHT_BROWSERS_PATH: '/browsers', TMPDIR: '/sheets/tmp', EQB_FREEZE_PARALLEL: '1', NODE_OPTIONS: '--max-old-space-size=320 --max-semi-space-size=8',
     MALLOC_ARENA_MAX: '2', MALLOC_TRIM_THRESHOLD_: '131072', MALLOC_MMAP_THRESHOLD_: '131072' })
 })
 
@@ -411,9 +412,10 @@ const child = spawn('sleep', ['300'], { stdio: 'ignore' })
 writeFileSync(${JSON.stringify(path.join(dir, 'pids'))}, [process.pid, child.pid].join(' '))
 ${program}`)
   const started = Date.now()
-  const outcome = await runChangeSheetWorker({ work: path.join(dir, 'build'), base: { directory: dir, revision: { id: REV(1), manifest: { files: [] } } }, asked: null,
+  const outcome = await runChangeSheetWorker({ work: path.join(dir, 'build'), tmp: path.join(dir, 'tmp'), base: { directory: dir, revision: { id: REV(1), manifest: { files: [] } } }, asked: null,
     sheetFile: 'sheet', attachmentsDirectory: null, programs: { baseFolder: path.join(dir, 'base-folder.mjs'), prepare: path.join(dir, 'prepare.mjs') }, ...more },
   { ocrReceipt: () => null, limits: { treeRssMb: 4_000, sampleMs: 100, timeoutMs: 30_000, ...limits } }).catch(error => ({ code: error.code }))
+  assert.equal(existsSync(path.join(dir, 'tmp')), false, 'the temporary folder goes with the build')
   const left = () => readFileSync(path.join(dir, 'pids'), 'utf8').split(' ').filter(pid => { try { return !/^State:\s+Z/mu.test(readFileSync(`/proc/${pid}/status`, 'utf8')) } catch { return false } })
   // Killed is not gone yet: a large process takes a moment to hand its memory back.
   let alive = left()
@@ -429,6 +431,14 @@ test('the build process: its answer, its peak, and nobody left behind however it
   assert.deepEqual([late.code, late.alive, late.ms < 24_000], ['CHANGE_SHEET_TIMEOUT', [], true])
   const big = await work(t, 'const held = Buffer.alloc(400e6, 1); setTimeout(() => process.exit(held.length && 0), 25_000)', { treeRssMb: 450 })
   assert.deepEqual([big.code, big.alive], ['CHANGE_SHEET_MEMORY_LIMIT', []])
+})
+
+test('on the server the browser that prints the PDFs has room for its socket', () => {
+  const { tmp } = createChangeSheetFiles('/opt/eqb/shared/data/change-sheets')
+  // org.chromium.Chromium.XXXXXX/SingletonSocket: a longer path and Chromium ends at once (107 bytes on Linux).
+  assert.ok(Buffer.byteLength(path.join(tmp, 'org.chromium.Chromium.XXXXXX/SingletonSocket')) <= 107)
+  assert.equal(freezeReason('largeComplete: browserType.launch: closed\n[err] FATAL:x.cc Socket path too long\n'), '[err] FATAL:x.cc Socket path too long')
+  assert.equal(freezeReason('economy8: 字体缺字\nmore'), 'economy8: 字体缺字')
 })
 
 test('on the server: off until the switch file is there; a start drops the sheets nobody needs any more', async t => {

@@ -24,7 +24,7 @@ import { importCanonicalCandidate } from '../../shared/paper-canonical/compiler.
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { carryAbsenceReview } from './lib-absence-review.mjs'
 import { analysisPdfDigest } from './lib-fast-products.mjs'
-import { freezeProducts, freezeWithReplan, lastJson } from './lib-freeze-replan.mjs'
+import { freezeProducts, freezeReason, freezeWithReplan, lastJson } from './lib-freeze-replan.mjs'
 import { rebindDigests } from './lib-text-repair.mjs'
 import { importLocalReviewCandidate, prepareReviewPush, withLocalReviewEvidence } from './review.mjs'
 
@@ -262,8 +262,8 @@ function outgrownPlan({ replanned }, bundle, base) {
 }
 
 function printOnce(freeze, args) {
-  const { status } = freeze(args)
-  if (status !== 0) fail(`重冻 PDF 失败（freeze-products 退出 ${status}）`)
+  const { status, stderr } = freeze(args)
+  if (status !== 0) fail(`重冻 PDF 失败（freeze-products 退出 ${status}）：${freezeReason(stderr)}`)
 }
 
 // --- compared with the sealed paper ---------------------------------------------------------------
