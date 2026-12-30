@@ -305,13 +305,10 @@
   .otter-colloc-col > .eqb-source-lines { grid-column: 1 / -1; }
 }
 .otter-occurrence-picker[data-tone='strong'] { font-weight: 600; }
-/* 三层：节标题 → 真题 / 模拟卷 → 一条一条缩进、前面一个点；出处退成淡墨，能点的靠小箭头认（BUB-786）。 */
+/* 三层：节标题 → 真题 / 模拟卷 → 一条一条缩进（不加圆点，站上没有这种写法）；出处退成淡墨，能点的靠小箭头认（BUB-786）。 */
 .otter-entry .eqb-source-line-source a.eqb-button { color: var(--eqb-color-text-muted); font-weight: 400; }
 @container eqb-source-lines (max-width: 680px) {
-  .otter-entry :is(.otter-occurrences, .otter-heard-item) .eqb-source-lines > .eqb-source-line { position: relative; padding-inline-start: 20px; }
-  .otter-entry :is(.otter-occurrences, .otter-heard-item) .eqb-source-line::before {
-    content: ''; position: absolute; inset-inline-start: 4px; top: .6rem; width: 5px; height: 5px; border-radius: 50%; background: var(--eqb-color-text-muted);
-  }
+  .otter-entry :is(.otter-occurrences, .otter-heard-item) .eqb-source-lines > .eqb-source-line { padding-inline-start: 20px; }
   /* 考点、选项、加入草稿卷靠右成一列，扫一眼就找得到。 */
   .otter-occurrences .eqb-source-line-source { justify-self: stretch; justify-content: flex-start; }
   .otter-occurrences .eqb-source-line-source > a + :not(a) { margin-inline-start: auto; }
