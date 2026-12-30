@@ -571,13 +571,14 @@ export function* heardSteps(index, entryId, { viewer, listeningFor, limit = 5, p
   const db = index?.db
   if (!db || !index.ready) return null
   // 列表索引里就有 role、group_type：先在索引里挑出听力的行，不为每一处阅读、完形去翻正文。索引还没建好时照旧。
+  // 录音稿也可能挂在改错题组下：2021–2024 全国甲、乙 7 份旧真题的前几段（380 行，BUB-779 搬回），只认 listening 会漏掉它们。
   const listed = index.tablesReady?.()
   const rows = []
   for (const row of db.prepare(`SELECT o.paper_id, o.sentence_start, o.start_cp, o.end_cp, b.text, b.source_sentence_id,
       b.source_text_sha, b.group_id, p.tier, p.year, p.title, p.version_name
     FROM occurrence o ${listed ? 'INDEXED BY occurrence_list_all' : ''} CROSS JOIN paper_index p ON p.paper_id = o.paper_id
     CROSS JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
-    WHERE o.entry_id = ? ${listed ? "AND o.rep_all IN (0, 1) AND o.group_type = 'listening' AND o.role = 'passage'" : ''}
+    WHERE o.entry_id = ? ${listed ? "AND o.rep_all IN (0, 1) AND o.group_type IN ('listening', 'errorCorrection') AND o.role = 'passage'" : ''}
       AND b.block_kind = 'transcript' AND o.ambiguous = 0 AND ${visibleSql(viewer)}`).iterate(entryId)) {
     rows.push(row)
     yield 'heard:rows'
