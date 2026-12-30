@@ -137,6 +137,11 @@ Materialization digest 封存，旧 revision 不变。修改后运行既有
 `taskType`、中文 `reason`，写法和导题的 `source-reference-roles.json` 一样，要对过原页）、`reason`，和 `ownerRef` 或 `coordinatorRef`。命令用封存的识别文字重放参考范文这一步：
 照原样重放必须和封存的一致，补完还有写作内容没归处的也拒收。已有的范文更正跟着原来的段落走。`sourceKept: true` 只补 `source-references-v1.json`、源稿不动，
 只给源稿一动就会让旧合段重审不过的卷用。补了范文常会加页，和改字的条目分两轮：先补范文和合段，再改字。
+收多了的也走这条（BUB-597）：答案册把同一篇印了两遍、两遍都收了的，把重复那遍的行声明成 `commentary`，再加 `duplicates: true`，只许少掉重复的那篇；
+页面标记被认进范文末尾的（南开 2026-01「…the cold air. LAI English」），写 `tails: [{ paragraphId, remove }]`，源稿存的范文必须正好不带这几个字，否则拒收；只去标记时可以不写 `declarations`。
+
+校对写错了行、OCR 其实读对的，规则号写 `O1.line-overwritten`，`detail` 写 `lines: [{ itemId, before, after }]`（整行的字）和中文 `reason`，改后必须就是 OCR 读到的字。
+只是一个词被校对改错的（2021 全国乙短文改错，原卷印 more thinking，存成 more thing），加 `misread: true`：别的字一个不能差。短文改错正文不进文字复核，只有这条能改它（BUB-597）。
 
 一行正文存到了别处的（BUB-693），规则号写 `O7.misplaced-line`，`detail` 写
 `blockId`（挪的那段）、`afterBlockId`（放到它后面）和中文 `reason`。原页上两段要在同一印刷行才收；确认稿的次序、段意、复核记录一起跟着动。
@@ -182,6 +187,9 @@ Owner 看过前后对照、同意用的重画图，也走这条规则：`detail`
 只有两种括号能改，都不用 `ownerRef`。一种是写作题落款整行就是一个人名，识别时名字后多出一个右括号（原卷 Li Hua，存成 `Li Hua)`），`before` 写 `Hua)`、`after` 写 `Hua`。
 另一种是阅读正文段首那一截或写作材料里，一句话中间孤零零多出来的右括号：两边都是空格，前面整段没有等它的左括号
 （「the same corner ） — the one」），`before` 写 `corner ）`、`after` 写 `corner`（BUB-767）。题号标签、空位和有配对的照旧拒收；左括号开在上一段的，程序看不到，写之前自己看原卷。
+英文词后面的中文注释印错了，可以带着括号整个写：`venue（宴会）` 改 `venue（场地）`，英文和括号不能动，要 `ownerRef`；`(wo) man’s` 这类词头括号后的空格也收（BUB-597）。
+整行没有英文的中文（「（2）询求建议。」）平时不在文字复核里，`jsonPointer` 写明这一行才会加进去，要 `ownerRef`。
+同一处以前已经改过、要换个改法的，加 `replaces: true`：`before` 写原卷的字，要把旧更正整个包住（`mirror—We` 改 `mirror – we`）；听力原文不收，用 `withdraw`。
 听力原文改了断句，一句变两句或两句并一句的，`detail` 加 `sentencesZh`：`{ "listening-text-9:3": "这一句的译文" }`，编号按改后的顺序；
 拆开的每一句都要写，没拆没并的不许写，只并句的写 `{}` 就照原来的接起来。译文只能拆、并原来的字，断句的标点可以改；整段译文跟着改（两份本来就写得不同的，整段不动）。改动尽量写小（`,` 改 `.`、`in` 改 `In` 分成两条），引文才跟得上。
 这一段有句子缺逐句译文的，前后两句在整段译文里都对得上就自动补上；连着缺两句的停下，先补齐（BUB-750）。

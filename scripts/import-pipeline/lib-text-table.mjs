@@ -7,7 +7,7 @@ import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { buildOcrTextLineTable, cutsWord, textLineTableTarget } from '../../server/paper-import/ocrTextLineTable.mjs'
 import { semanticTableGrid } from '../../server/paper-import/nck1OcrContentVisuals.mjs'
 import { unionRegion } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
-import { enumerateSpellingTargets } from '../../server/paper-import/spellingReview.mjs'
+import { chineseLinesOf, enumerateSpellingTargets } from '../../server/paper-import/spellingReview.mjs'
 import { BLOCK_POINTER } from './lib-table-image.mjs'
 
 export const TEXT_TABLE_RULE = 'V3.table-text'
@@ -230,7 +230,7 @@ export function planTextTables({ materialization, review, report = null, summari
   if (!tables.length) return { next: null, tables, refused }
   for (const table of tables) table.pointer = `/groups/${table.groupIndex}/blocks/${next.materialization.groups[table.groupIndex].blocks.findIndex(block => block.blockId === table.blockId)}`
   const reviewed = new Map(next.review.targets.map(target => [target.jsonPointer, target]))
-  next.review.targets = enumerateSpellingTargets(next.materialization).map(target => {
+  next.review.targets = enumerateSpellingTargets(next.materialization, { named: chineseLinesOf(next.review) }).map(target => {
     const known = reviewed.get(target.jsonPointer)
     return known?.before === target.before ? { ...target, ...known } : { ...target, decision: 'unchanged', note: '', corrections: [] }
   })

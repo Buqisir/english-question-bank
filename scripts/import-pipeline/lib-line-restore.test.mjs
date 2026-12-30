@@ -93,6 +93,32 @@ test('a line that cannot be proved from the OCR evidence is refused', () => {
   match(planLineRestore(paper(), finding(shifted, 'shifted')).reason, /中文理由/u)
 })
 
+test('misread: one word proofreading got wrong goes back to what OCR read, also in 短文改错 (BUB-597)', () => {
+  const wrong = printed[3].replace('moving', 'movie')
+  const sources = (family, change = () => {}) => {
+    const value = paper([...printed.slice(0, 3), wrong])
+    value.materialization.groups[0].family = family
+    change(value)
+    return value
+  }
+  const one = (more = {}, line = {}) => ({ key: 'k', detail: { reason: '原卷印的是 moving，校对改错了', misread: true, lines: [{ itemId: id(3), before: wrong, after: printed[3], ...line }], ...more } })
+  const planned = planLineRestore(sources('reading'), one())
+  equal(planned.reason, undefined)
+  deepStrictEqual(planned.materialization.groups[0].blocks.at(-1).content[0].text, printed[3])
+  match(planned.report.entries.at(-1).reason, /^校对改错一个词/u)
+  // The review leaves 短文改错 out, its errors being the question; a line missing from any other review is refused.
+  const unlisted = value => { value.review.targets = []; delete value.materialization.groups[0].writingTask }
+  const exercise = planLineRestore(sources('error-correction', unlisted), one())
+  deepStrictEqual([exercise.reason, exercise.review.targets, exercise.materialization.groups[0].blocks.at(-1).content[0].text], [undefined, [], printed[3]])
+  match(planLineRestore(sources('reading', unlisted), one()).reason, /原文和写明的不同/u)
+  match(planLineRestore(sources('reading'), one({ misread: undefined })).reason, /不是整行错位/u)
+  match(planLineRestore(sources('reading'), one({ misread: 'yes' })).reason, /只写 true/u)
+  // What OCR did not read stays out, and two words are no slip of one.
+  match(planLineRestore(sources('reading'), one({}, { after: printed[3].replace('moving', 'leaving') })).reason, /OCR 在这一行读到的不同/u)
+  const two = wrong.replace('going', 'gone')
+  match(planLineRestore(paper([...printed.slice(0, 3), two]), one({}, { before: two })).reason, /不是只差一个词/u)
+})
+
 test('the import check finds a lost line and two that changed places (BUB-607)', () => {
   const rows = overwrittenLines(paper())
   deepStrictEqual(rows.map(row => [row.kind, row.itemId]), [['lost', id(2)]])
@@ -135,7 +161,13 @@ test('the repair writes and rebinds the sealed files, and skips a paper with oth
       match(skipped[0].reason, new RegExp(file, 'u'))
       rmSync(at(file))
     }
+    // The given writing text of a group the lines are in holds them; that of another group follows (2021 全国乙, BUB-597).
+    sources.materialization.groups[0].groupId = 'group:held'
+    write(materializationFile, sources.materialization)
+    write('writing-givens-review-v1.json', { groups: [{ groupId: 'group:held' }] })
+    match(run().skipped[0].reason, /writing-givens-review-v1\.json/u)
     deepStrictEqual(read(materializationFile), sources.materialization, 'a skipped finding writes nothing')
+    write('writing-givens-review-v1.json', { groups: [{ groupId: 'group:elsewhere' }] })
     // The listening records judge text this repair does not touch: they follow the new bytes.
     write('listening-instruction-correction-v1.json', { materializationSha256: 'old', transcriptDigest: 't' })
     // So do corrected answers: this repair never touches the answers they quote.
@@ -147,6 +179,7 @@ test('the repair writes and rebinds the sealed files, and skips a paper with oth
     deepStrictEqual(read('answer-corrections.json'), { sourceDigest: digest(materializationFile), corrections: ['kept'] })
     deepStrictEqual(read(materializationFile).listeningSourceDecision, { documentId: 'a', confirmationSha256: digest(confirmationFile) })
     equal(read('spelling-review-v1.json').materializationSha256, digest(materializationFile))
+    deepStrictEqual(read('writing-givens-review-v1.json'), { groups: [{ groupId: 'group:elsewhere' }], materializationSha256: digest(materializationFile) })
     const joins = read('paragraph-join-review-v1.json')
     deepStrictEqual([joins.materializationSha256, joins.confirmationSha256], [digest(materializationFile), digest(confirmationFile)])
   } finally { rmSync(directory, { recursive: true, force: true }) }

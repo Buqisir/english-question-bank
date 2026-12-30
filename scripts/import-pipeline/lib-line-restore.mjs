@@ -3,6 +3,9 @@
 // evidence in the sealed Candidate still holds what the page prints, so the line goes back to it.
 // This is not a way to reword: the new text must carry exactly the words OCR read on that line,
 // and the old text must not. Han glosses and marks OCR cannot read come from the page image.
+//
+// `misread: true` (BUB-597) is for one word: OCR read it right and proofreading wrote another (2021 全国乙, 短文改错: the
+// page prints 「more thinking」, the confirmed text said 「more thing」). The rest of the line must already say what OCR read.
 import { blockItem } from './lib-structure-repair.mjs'
 
 export const LINE_RESTORE_RULE = 'O1.line-overwritten'
@@ -23,6 +26,12 @@ const share = (part, whole) => {
 }
 const longWords = text => text.split(' ').filter(word => word.length > 2).length
 
+// The two lines differ in exactly one word.
+const oneWord = (before, after) => {
+  const [old, next] = [before, after].map(text => words(text).split(' '))
+  return old.length === next.length && old.filter((word, index) => word !== next[index]).length === 1
+}
+
 const NEAR = [-3, -2, -1, 1, 2, 3]
 const soleText = block => (block?.kind === 'paragraph' && block.content.length === 1 && block.content[0].kind === 'text'
   ? block.content[0].text : null)
@@ -33,11 +42,12 @@ const soleText = block => (block?.kind === 'paragraph' && block.content.length =
  * changed pointers. All lines of a finding go together: half a shifted paragraph is no repair.
  */
 export function planLineRestore({ materialization, evidence, confirmation, review, report, documents, joins = [], summaries = null }, finding) {
-  const { lines, reason } = finding.detail ?? {}
+  const { lines, reason, misread } = finding.detail ?? {}
   if (!Array.isArray(lines) || !lines.length || lines.some(line => ![line?.itemId, line?.before, line?.after]
     .every(value => typeof value === 'string' && value.trim() === value && value))) return { reason: '没给出要改回的行（itemId、before、after）' }
   if (new Set(lines.map(line => line.itemId)).size !== lines.length) return { reason: '同一行写了两次' }
   if (typeof reason !== 'string' || !/\p{Script=Han}/u.test(reason)) return { reason: '改动要写中文理由' }
+  if (misread !== undefined && misread !== true) return { reason: 'misread 只写 true' }
   const next = structuredClone({ materialization, confirmation, review, report })
   const items = next.confirmation.documents.flatMap(document => document.pages.flatMap(page => page.orderedItems))
   const targets = new Map(next.review.targets.map(target => [target.jsonPointer, target]))
@@ -46,10 +56,12 @@ export function planLineRestore({ materialization, evidence, confirmation, revie
   if (!next.report) return { reason: '这份卷没有 OCR 更正记录文件，改回的行没处留痕' }
   const setText = (holder, key, pointer, line) => {
     const target = targets.get(pointer)
-    if (holder[key] !== line.before || target?.before !== line.before) return `${pointer} 的原文和写明的不同`
-    if (target.corrections.length) return `${pointer} 已有更正`
+    // 短文改错 is outside the text review, its errors being the question itself: the line stands in the paper alone.
+    const unreviewed = !target && next.materialization.groups[Number(pointer.split('/')[2])].family === 'error-correction'
+    if (holder[key] !== line.before || !unreviewed && target?.before !== line.before) return `${pointer} 的原文和写明的不同`
+    if (target?.corrections.length) return `${pointer} 已有更正`
     holder[key] = line.after
-    target.before = line.after
+    if (target) target.before = line.after
     changed.push(pointer)
     return null
   }
@@ -76,7 +88,8 @@ export function planLineRestore({ materialization, evidence, confirmation, revie
     const wrong = plainWords(line.before)
     const fromNeighbour = NEAR.map(step => page.orderedItems[at + step]).filter(Boolean)
       .some(near => share(wrong, readWords(near.observationIds.map(id => byId.get(id)))) >= 0.8)
-    if (share(wrong, plainWords(read)) >= 0.5 || !fromNeighbour) return { reason: `${line.itemId} 现在的字不是旁边一行的，不是整行错位` }
+    if (misread && !oneWord(line.before, line.after)) return { reason: `${line.itemId} 不是只差一个词` }
+    if (!misread && (share(wrong, plainWords(read)) >= 0.5 || !fromNeighbour)) return { reason: `${line.itemId} 现在的字不是旁边一行的，不是整行错位` }
     const group = next.materialization.groups[groupIndex]
     const jsonPointer = `/groups/${groupIndex}/blocks/${blockIndex}/content/0/text`
     homes.set(line.itemId, { documentId: block.source.documentId, page: block.source.page, jsonPointer })
@@ -106,7 +119,7 @@ export function planLineRestore({ materialization, evidence, confirmation, revie
     ...lines.map(line => {
       const { jsonPointer, ...sourceLocator } = homes.get(line.itemId)
       return { ocrItemId: line.itemId, category: 'source_layout_error', before: line.before, after: line.after,
-        reason: `校对写错行，改回 OCR 读到的字：${reason}`, sourceLocator,
+        reason: `${misread ? '校对改错一个词' : '校对写错行'}，改回 OCR 读到的字：${reason}`, sourceLocator,
         materializationTarget: { jsonPointer } }
     })]
   return { ...next, changed }

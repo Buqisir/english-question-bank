@@ -9,7 +9,7 @@
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { buildOcrVisualTable } from '../../server/paper-import/ocrVisualTableReclassification.mjs'
 import { unionRegion } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
-import { enumerateSpellingTargets } from '../../server/paper-import/spellingReview.mjs'
+import { chineseLinesOf, enumerateSpellingTargets } from '../../server/paper-import/spellingReview.mjs'
 
 export const TABLE_IMAGE_RULE = 'V1.table-image'
 
@@ -168,7 +168,7 @@ export function planTableImages({ materialization, confirmation, review, report 
   }
   // Cells are new review targets; every other target keeps its decision.
   const reviewed = new Map(next.review.targets.map(target => [target.jsonPointer, target]))
-  next.review.targets = enumerateSpellingTargets(next.materialization).map(target => {
+  next.review.targets = enumerateSpellingTargets(next.materialization, { named: chineseLinesOf(next.review) }).map(target => {
     const known = reviewed.get(target.jsonPointer)
     return known?.before === target.before ? known : { ...target, decision: 'unchanged', note: '', corrections: [] }
   })

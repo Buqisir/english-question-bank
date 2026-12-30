@@ -4,7 +4,7 @@
 // 2. rebind the candidate-bound sidecars to the new digests.
 // The lectures follow those edits through lib-lecture-quotes.mjs.
 // Anything these functions cannot do exactly is returned as skipped, never guessed.
-import { isLoneBracketRemoval, isSourceMarkCorrection, isSpellingTokenCorrection, isStrayBracketRemoval, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5, isOwnerEdit } from '../../server/paper-import/spellingReview.mjs'
+import { chineseLinesOf, isLoneBracketRemoval, isSourceMarkCorrection, isSpellingTokenCorrection, isStrayBracketRemoval, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5, isOwnerEdit } from '../../server/paper-import/spellingReview.mjs'
 import { BRACKET_WITHOUT_SPACE, SPACED_CLOCK_TIME, addressSpans, insideAddress } from '../../shared/paper-qa/goldenText.mjs'
 import { proposeGoldenTypography } from '../../shared/paper-qa/goldenTypography.mjs'
 import { markEditClearOfEmphasis } from './spelling-source-emphasis.mjs'
@@ -116,7 +116,7 @@ export function planReviewTextEdits(review, rules, extraEdits = new Map(), empha
     const kept = []
     const earlier = target.corrections.filter(({ start }) => !taken.some(edit => edit.start === start))
     for (const edit of proposed.filter(item => !item.withdraws)) {
-      if ([...target.corrections, ...kept].some(existing => overlaps(edit, existing))) continue
+      if ([...earlier, ...kept].some(existing => overlaps(edit, existing))) continue
       kept.push(edit)
     }
     if (!kept.length && !taken.length) continue
@@ -140,6 +140,9 @@ export function planReviewTextEdits(review, rules, extraEdits = new Map(), empha
     if (taken.length) target.note = [target.note, ...taken.map(({ reason }) => reason)].filter(Boolean).join('；')
     changes.push({ jsonPointer: target.jsonPointer, oldText, newText: effectiveText(target), steps, edits: [...taken, ...kept] })
   }
+  // A Chinese line is listed only while it is corrected (coverChineseLine).
+  const lines = chineseLinesOf(next)
+  next.targets = next.targets.filter(({ jsonPointer, corrections }) => corrections.length || !lines.has(jsonPointer))
   return { review: next, changes }
 }
 
@@ -245,6 +248,8 @@ export function spellingEdit(review, finding) {
 // detail.withdraw takes back an earlier correction, so the text reads as the paper prints it again: `before` is
 // what the site shows, `after` and detail.context are the print (2023 新高考Ⅱ 第 18 题 Hokinson, BUB-682). Owner only.
 // In a transcript it takes back a listening edit (withdrawListeningEdit).
+// detail.replaces changes a place that already has a correction: `before` is the print and covers the whole of the old
+// correction, which gives way (莆田 2026-05: 「mirror—We」 reads 「mirror – We」 today and becomes 「mirror – we」, BUB-597).
 // Any wording change in a transcript goes through repair-listening-transcript.mjs with ASR evidence.
 export const REVIEWED_EDIT_RULE = 'X1.reviewed-text-edit'
 
@@ -297,7 +302,7 @@ function indexOfWhole(text, needle, from) {
 }
 
 export function reviewedTextEdits(review, finding) {
-  const { context, edits, reason, jsonPointer, ownerRef, withdraw } = finding.detail ?? {}
+  const { context, edits, reason, jsonPointer, ownerRef, withdraw, replaces } = finding.detail ?? {}
   if (typeof context !== 'string' || !context || !Array.isArray(edits) || !edits.length) return { reason: '没给出原文片段和改法' }
   if (typeof reason !== 'string' || !/\p{Script=Han}/u.test(reason)) return { reason: '改动要写中文理由' }
   const approved = typeof ownerRef === 'string' && ownerRef.trim() !== ''
@@ -339,8 +344,13 @@ export function reviewedTextEdits(review, finding) {
       reason: approved ? `${reason}（Owner 批准：${ownerRef}）` : reason, ...(category === 'owner_edit' ? { ownerRef } : {}) })
     cursor = offset + before.length
   }
-  if (planned.some(edit => target.corrections.some(existing => overlaps(edit, existing)))) return { reason: '这一处已有更正' }
-  return { pointer: target.jsonPointer, edits: planned }
+  const met = target.corrections.filter(existing => planned.some(edit => overlaps(edit, existing)))
+  if (replaces === undefined) return met.length ? { reason: '这一处已有更正' } : { pointer: target.jsonPointer, edits: planned }
+  if (replaces !== true || /^\/listening\//u.test(target.jsonPointer)) return { reason: '换掉以前的更正写 replaces: true，听力原文用 withdraw' }
+  const whole = existing => planned.some(edit => edit.start <= existing.start && existing.start + existing.before.length <= edit.start + edit.before.length)
+  if (!met.length || !met.every(whole)) return { reason: met.length ? '新改法要把以前那处更正整个包住' : '这一处没有以前的更正可换' }
+  return { pointer: target.jsonPointer, edits: [...met.map(({ start, before, after, category }) => ({ ruleId: REVIEWED_EDIT_RULE, withdraws: true, start, before: after, after: before,
+    category, certainty: 'unambiguous', reason: `换成新的改法：${reason}` })), ...planned] }
 }
 
 // Notes and translations a person wrote about a corrected word do not follow by themselves; where the old

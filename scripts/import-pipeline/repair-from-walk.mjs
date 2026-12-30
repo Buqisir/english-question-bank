@@ -14,7 +14,7 @@ import { buildNck1SealedReviewProjection, loadNck1ReviewSource, sourceEssays } f
 import { RETAINED_LISTENING_NAVIGATION, listeningReviewSubject, validateListeningReview } from '../../server/paper-import/listeningReview.mjs'
 import { SOURCE_REFERENCES_FILE } from '../../server/paper-import/sourceReferences.mjs'
 import { ANSWER_CORRECTIONS_FILE, validateAnswerCorrections } from '../../server/paper-import/answerCorrections.mjs'
-import { applySpellingReview, coverSignGaps } from '../../server/paper-import/spellingReview.mjs'
+import { applySpellingReview, coverChineseLine, coverSignGaps } from '../../server/paper-import/spellingReview.mjs'
 import { LISTENING_STAGED_ANALYSIS_FILE_NAME, mergeListeningSentenceAnalysis, sentencesFollowAlignment } from '../../server/paper-import-ai/analyzeListening.mjs'
 import { alignReviewedListeningSentences } from './listening-sentence-align.mjs'
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
@@ -529,8 +529,13 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   // The option 「$ 60.」 is no target of an older review. It joins only for a finding about it.
   const covered = coverSignGaps(sealedReview, materialization)
   const added = covered === sealedReview ? [] : covered.targets.filter(({ jsonPointer }) => !sealedReview.targets.some(target => target.jsonPointer === jsonPointer))
-  const review = added.some(({ before }) => [...plan.text.map(({ excerpt }) => excerpt), ...plan.spelling.map(({ detail }) => detail?.context)].some(said => typeof said === 'string' && normalize(said).includes(normalize(before)) || before.includes(said)))
+  let review = added.some(({ before }) => [...plan.text.map(({ excerpt }) => excerpt), ...plan.spelling.map(({ detail }) => detail?.context)].some(said => typeof said === 'string' && normalize(said).includes(normalize(before)) || before.includes(said)))
     ? covered : sealedReview
+  // A line with no English is no target either; the edit that names it brings it in.
+  for (const { ruleId, detail } of plan.spelling) {
+    if (ruleId !== REVIEWED_EDIT_RULE || typeof detail?.jsonPointer !== 'string' || review.targets.some(target => target.jsonPointer === detail.jsonPointer)) continue
+    review = coverChineseLine(review, materialization, detail.jsonPointer) ?? review
+  }
   const extra = new Map()
   for (const finding of plan.options) {
     const prefix = optionsPointer(materialization, findingQuestionNo(finding), findingQuestionId(finding))
@@ -942,6 +947,20 @@ function boundToSource(bundle, { confirmationKept = false, groupsKept = confirma
   return bound.length ? `${bound.join('、')} 绑着旧的源稿，这条返修还不会跟着改，交人工` : null
 }
 
+// Given writing text points by id at paragraphs of the groups it names, so it follows a source in which those are untouched.
+function givensMoved(bundle, materialization) {
+  const file = path.join(bundle, WRITING_GIVENS_REVIEW_FILE)
+  if (!existsSync(file)) return false
+  // The answer book's essay is no part of the printed frame, so it may change under one (O6).
+  const ids = (readJson(file).groups ?? []).map(entry => entry.groupId)
+  // A record that does not say which groups holds all of them.
+  const all = !ids.length || ids.some(id => typeof id !== 'string')
+  const framed = root => (root.groups ?? []).filter(group => all || ids.includes(group.groupId))
+    .map(group => group.writingTask ? { ...group, writingTask: { ...group.writingTask, officialModelAnswer: null } } : group)
+  const before = readJson(path.join(bundle, MATERIALIZATION_FILE))
+  return digestJson(framed(before)) !== digestJson(framed(materialization))
+}
+
 // `confirmation: null` keeps the confirmed text byte for byte.
 // Writes a changed source with the two overlays that name its bytes. `cut`: the one text a cut shortened;
 // everything else is held to the same guards.
@@ -961,11 +980,8 @@ export function writeSource(bundle, { materialization, confirmation, review, cut
   }
   deepStrictEqual([materialization.listening, materialization.listeningSourceDecision, materialization.sourcePresentation],
     [before.listening, before.listeningSourceDecision, before.sourcePresentation], '改源稿不能动听力部分')
-  // Given writing text points at paragraphs of the groups, so it follows a source whose groups are untouched.
   const givens = existsSync(path.join(bundle, WRITING_GIVENS_REVIEW_FILE))
-  // The answer book's essay is no part of the printed frame, so it may change under one (O6).
-  const framed = (groups = []) => groups.map(group => group.writingTask ? { ...group, writingTask: { ...group.writingTask, officialModelAnswer: null } } : group)
-  if (givens) deepStrictEqual(framed(materialization.groups), framed(before.groups), '作文框给定内容绑着旧的正文，正文不能动')
+  if (givensMoved(bundle, materialization)) fail('作文框给定内容绑着旧的正文，这几组的正文不能动')
   if (confirmation) {
     const judged = judgedPartChanged(bundle, confirmation)
     if (judged) fail(judged)
@@ -1340,7 +1356,7 @@ export function restoreLines({ bundle, plan, documents, fixed, skipped }) {
       skipped.push({ key: finding.key, reason: '这份卷没有封存 OCR 证据，证明不了这一行原来读到什么' })
       continue
     }
-    const bound = boundToSource(bundle)
+    const bound = boundToSource(bundle, { groupsKept: true })
     if (bound) { skipped.push({ key: finding.key, reason: bound }); continue }
     const planner = finding.ruleId === MISPLACED_LINE_RULE ? planMisplacedLine : planLineRestore
     const planned = planner({ materialization: readJson(at(MATERIALIZATION_FILE)), evidence: readJson(at(EVIDENCE_FILE)),
@@ -1348,6 +1364,7 @@ export function restoreLines({ bundle, plan, documents, fixed, skipped }) {
       report: existsSync(at(OCR_REPORT_FILE)) ? readJson(at(OCR_REPORT_FILE)) : null, documents,
       joins: joinedBlocks(bundle), summaries: existsSync(at(SUMMARIES_FILE)) ? readJson(at(SUMMARIES_FILE)) : null }, finding)
     const refused = planned.reason ?? (planned.confirmation && judgedPartChanged(bundle, planned.confirmation))
+      ?? (givensMoved(bundle, planned.materialization) ? `${WRITING_GIVENS_REVIEW_FILE} 绑着这一组旧的正文，交人工` : null)
     if (refused) { skipped.push({ key: finding.key, reason: refused }); continue }
     if (planned.moved) {
       writeSource(bundle, planned)

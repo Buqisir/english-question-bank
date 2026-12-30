@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { findSourceFlagTargets } from './text-review-parts.mjs'
-import { applySpellingReview, isLoneBracketRemoval, isSourceMarkCorrection, isStrayBracketRemoval, listeningEditTurns, listeningEditWords, prepareSpellingReview, SPELLING_REVIEW_POLICY, TEXT_REVIEW_POLICY_V2, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5, verifyListeningEditOccurrences, verifyListeningInsertionOccurrences } from '../../server/paper-import/spellingReview.mjs'
+import { applySpellingReview, coverChineseLine, isLoneBracketRemoval, isOwnerEdit, isSourceMarkCorrection, isStrayBracketRemoval, listeningEditTurns, listeningEditWords, prepareSpellingReview, SPELLING_REVIEW_POLICY, TEXT_REVIEW_POLICY_V2, TEXT_REVIEW_POLICY, TEXT_REVIEW_POLICY_V4, TEXT_REVIEW_POLICY_V5, verifyListeningEditOccurrences, verifyListeningInsertionOccurrences } from '../../server/paper-import/spellingReview.mjs'
 import { mapSourceEmphasisEdits } from '../../server/paper-canonical/sourceEmphasis.mjs'
 import { printedOfficialEssays, reviewedEssays } from '../../server/paper-import/sourceReferences.mjs'
 import { reviewedTextEdits } from './lib-text-repair.mjs'
@@ -722,6 +722,28 @@ test('a closing bracket standing alone in a sentence may go; one with a partner,
     corrections: [{ start: printed.indexOf('corner'), before: 'corner ）', after: 'corner', category: 'source_mark', certainty: 'unambiguous', reason: '多印了一个右括号' }] })
   for (const target of report.targets) target.decision ||= 'unchanged'
   assert.match(JSON.stringify(applySpellingReview(bytes, Buffer.from(JSON.stringify(report)))), /same corner — the one/u)
+})
+
+test('a word split behind its bracket closes up, and only a Chinese gloss may change inside brackets (BUB-597)', () => {
+  assert.equal(isSourceMarkCorrection('(wo) man’s', '(wo)man’s'), true)
+  for (const [before, after] of [['(wo) man’s', '(wo)men’s'], ['(two) men', '(two)men'], ['(s) he (s) he', '(s)he (s)he'], ['A (wo) man', 'A(wo)man']]) assert.equal(isSourceMarkCorrection(before, after), false, before)
+  assert.equal(isOwnerEdit('venue（宴会）', 'venue（场地）'), true)
+  for (const [before, after] of [['venue（宴会）', 'hall（场地）'], ['venue（宴会）', 'venue(场地)'], ['venue（宴会）', 'venue（place）'], ['venue（宴会）', 'venue'], ['（宴会）', '（场地）'], ['57（宴会）', '58（场地）']]) assert.equal(isOwnerEdit(before, after), false, `${before} ${after}`)
+})
+
+test('a line with no English is listed in a review only while it is corrected (BUB-597)', () => {
+  const material = { groups: [{ groupId: 'g', blocks: ['Write to Chris.', '（2）询求建议。', '注意：'].map(text => ({ kind: 'paragraph', content: [{ kind: 'text', text }] })) }], answers: [] }
+  const bytes = Buffer.from(JSON.stringify(material)), at = '/groups/0/blocks/1/content/0/text'
+  const sealed = { ...prepareSpellingReview(bytes, TEXT_REVIEW_POLICY_V5), reviewedBy: 'import_agent', reviewedAt: '2026-12-30T00:00:00Z' }
+  for (const target of sealed.targets) target.decision = 'unchanged'
+  assert.equal(sealed.targets.length, 1)
+  const report = coverChineseLine(sealed, material, at)
+  assert.equal(coverChineseLine(sealed, material, '/groups/0/blocks/9/content/0/text'), null)
+  assert.equal(coverChineseLine(sealed, material, '/groups/0/blocks/0/content/0/text'), null)
+  assert.throws(() => applySpellingReview(bytes, Buffer.from(JSON.stringify(report))), /incomplete coverage/)
+  Object.assign(report.targets.find(({ jsonPointer }) => jsonPointer === at), { decision: 'correct',
+    corrections: [{ start: 3, before: '询求', after: '寻求', category: 'owner_edit', certainty: 'unambiguous', reason: '同音错字', ownerRef: '合成依据' }] })
+  assert.deepEqual(applySpellingReview(bytes, Buffer.from(JSON.stringify(report))).groups[0].blocks.map(({ content }) => content[0].text), ['Write to Chris.', '（2）寻求建议。', '注意：'])
 })
 
 test('the bracket misread after a signature leaves the sealed review only there', () => {

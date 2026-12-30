@@ -37,13 +37,16 @@ export function isSourceMarkCorrection(before, after) {
     && (/[A-Za-z]/u.test(before) || after === closeSignGaps(before))
     // Blanks and bracketed labels are never touched; numeric values are also
     // rechecked on the whole corrected target in applySpellingReview.
-    && (!/[_()[\]（）]/u.test(before + after) || isBracketSpace(before, after))
+    && (!/[_()[\]（）]/u.test(before + after) || isBracketSpace(before, after) || isWordPartSpace(before, after))
     && sameNumbers(before, after)
 }
 
 // The one change beside a bracket: the space an English word lacks before it, 「Reality(AR)」 (BUB-679).
 const isBracketSpace = (before, after) => !/_/u.test(before)
   && after === before.replace(/(?<=[A-Za-z]{2}[,.!?]?)\((?=[A-Za-z0-9])/gu, ' (')
+
+// The bracket holds the front of the very word behind it: 「(wo) man’s」 → 「(wo)man’s」 (黄冈 2026-03, BUB-597).
+const isWordPartSpace = (before, after) => /^\((?:wo|fe|s)\) [a-z]+(?:['’][a-z]+)?$/u.test(before) && after === before.replace(') ', ')')
 
 // A closing bracket misread after the printed name that signs a letter (原卷 Li Hua，识别成 Li Hua)) may be
 // taken away by a mark fix (BUB-655): the whole line is that name, and it opens its paragraph,
@@ -73,6 +76,13 @@ export function isLoneBracketRemoval({ jsonPointer, before: text }, { start, bef
 // The paper, or its printed model essay (BUB-655), has a wrong word and the Owner allowed this exact change
 // (BUB-612): any wording inside one short stretch, blanks and brackets untouched. The approval travels with the correction as `ownerRef`.
 const OWNER_EDIT_LENGTH = 60
+// The Chinese gloss a paper prints behind an English word may be the wrong one: 「venue（宴会）」 → 「venue（场地）」 (BUB-597).
+// The word and the brackets stay as they are; only the Chinese inside changes.
+const GLOSS = /^([A-Za-z][A-Za-z'’-]* ?[(（])\p{Script=Han}+([)）])$/u
+function isGlossEdit(before, after) {
+  const [old, next] = [before, after].map(text => GLOSS.exec(text))
+  return Boolean(old && next) && old[1] === next[1] && old[2] === next[2]
+}
 export function isOwnerEdit(before, after, jsonPointer = '') {
   const spokenNote = /^\/listening\/transcript\/\d+\/text$/u.test(jsonPointer)
     && /^\([A-Za-z]{3,}\) [^\s()]+$/u.test(before) && after === before.slice(before.indexOf(' ') + 1)
@@ -80,7 +90,7 @@ export function isOwnerEdit(before, after, jsonPointer = '') {
     && before.trim() !== '' && after.trim() !== '' && before !== after
     && before.length <= OWNER_EDIT_LENGTH && after.length <= OWNER_EDIT_LENGTH
     // In a listening script a note in brackets before a word, printed and never spoken, may go whole (BUB-750): 「(Instagram) famous」→「famous」.
-    && !/[_()[\]（）\r\n\u2028\u2029]/u.test((spokenNote ? '' : before) + after)
+    && (!/[_()[\]（）\r\n\u2028\u2029]/u.test((spokenNote ? '' : before) + after) || isGlossEdit(before, after))
     && !/ {2}/u.test(after)
     && before.trim() === before && after.trim() === after
 }
@@ -211,14 +221,18 @@ const stringArrays = new Set(['material', 'starters'])
 // A price, a time or a share with a stray space is worth a look even with no word beside it: the option 「$ 60.」 (BUB-679).
 const SIGN_GAP = /[$£€¥] +\d|\d +%|\d(?: +: *|: +)\d/u
 const hasWord = text => /[A-Za-z]{2}/.test(text)
+const isChineseLine = text => !hasWord(text) && !SIGN_GAP.test(text) && /\p{Script=Han}/u.test(text)
+/** The Chinese lines a review corrects, by pointer. */
+export const chineseLinesOf = ({ targets }) => new Set(targets.filter(({ before }) => typeof before === 'string' && isChineseLine(before)).map(({ jsonPointer }) => jsonPointer))
 
-// `signGaps: false` lists what reviews sealed before 2026-12-29 cover.
-export function enumerateSpellingTargets(materialization, { signGaps = true } = {}) {
+// `signGaps: false` lists what reviews sealed before 2026-12-29 cover. A line with no English in it (「（2）询求建议。」)
+// is listed only when `named` holds its pointer: a review names one when it corrects it (BUB-597).
+export function enumerateSpellingTargets(materialization, { signGaps = true, named = new Set() } = {}) {
   const targets = []
   const correctionIds = new Set(materialization.groups?.filter(group => group.family === 'error-correction')
     .flatMap(group => group.questions?.map(question => question.questionId) ?? []))
   function add(text, jsonPointer, sourceLocator) {
-    if (typeof text === 'string' && (hasWord(text) || signGaps && SIGN_GAP.test(text))) {
+    if (typeof text === 'string' && (hasWord(text) || signGaps && SIGN_GAP.test(text) || named.has(jsonPointer) && isChineseLine(text))) {
       targets.push({ jsonPointer, before: text, sourceLocator: sourceLocator ?? null })
     }
   }
@@ -253,8 +267,18 @@ export function enumerateSpellingTargets(materialization, { signGaps = true } = 
 /** An older sealed review takes in the wordless prices and times it does not list yet, undecided nowhere: they read as printed. */
 export function coverSignGaps(review, materialization) {
   const known = new Map(review.targets.map(target => [target.jsonPointer, target]))
-  const targets = enumerateSpellingTargets(materialization)
+  const targets = enumerateSpellingTargets(materialization, { named: chineseLinesOf(review) })
   if (targets.length === review.targets.length) return review
+  return { ...review, targets: targets.map(target => known.get(target.jsonPointer) ?? { ...target, decision: 'unchanged', note: '', corrections: [] }) }
+}
+
+/** The review with one more Chinese line in it, for the edit that corrects that line; null when the paper has no such line. */
+export function coverChineseLine(review, materialization, jsonPointer) {
+  const known = new Map(review.targets.map(target => [target.jsonPointer, target]))
+  const named = chineseLinesOf(review).add(jsonPointer)
+  const plain = enumerateSpellingTargets(materialization, { named: chineseLinesOf(review) }).length
+  const targets = enumerateSpellingTargets(materialization, { named, signGaps: plain === review.targets.length })
+  if (targets.length !== review.targets.length + 1 || !targets.some(target => target.jsonPointer === jsonPointer)) return null
   return { ...review, targets: targets.map(target => known.get(target.jsonPointer) ?? { ...target, decision: 'unchanged', note: '', corrections: [] }) }
 }
 
@@ -716,8 +740,9 @@ export function applySpellingReview(materializationBytes, reportBytes, listening
     return match && original.groups?.[Number(match[1])]?.family === 'error-correction'
       || answer && correctionIds.has(original.answers?.[Number(answer[1])]?.questionId)
   })) fail('error-correction source text is immutable')
-  let targets = enumerateSpellingTargets(original)
-  if (report.targets?.length !== targets.length) targets = enumerateSpellingTargets(original, { signGaps: false })
+  const named = Array.isArray(report.targets) ? chineseLinesOf(report) : new Set()
+  let targets = enumerateSpellingTargets(original, { named })
+  if (report.targets?.length !== targets.length) targets = enumerateSpellingTargets(original, { signGaps: false, named })
   const reportKeys = ['schemaVersion', 'materializationSha256', 'reviewedBy', 'reviewedAt', 'targets']
   const hasInsertions = Object.hasOwn(report, 'listeningInsertions')
   const hasEdits = Object.hasOwn(report, 'listeningEdits')
@@ -742,7 +767,8 @@ export function applySpellingReview(materializationBytes, reportBytes, listening
       || !['unchanged', 'correct', 'uncertain'].includes(target.decision) || !Array.isArray(target.corrections)
       || typeof target.note !== 'string' || (target.decision === 'uncertain' && !target.note.trim())
       || (target.decision === 'correct' && target.corrections.length === 0)
-      || (target.decision === 'unchanged' && target.corrections.length > 0)) {
+      || (target.decision === 'unchanged' && target.corrections.length > 0)
+      || named.has(target.jsonPointer) && target.decision !== 'correct') {
       fail(`incomplete coverage or target drift at ${expected.jsonPointer}`)
     }
     let end = 0

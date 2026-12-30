@@ -1,6 +1,9 @@
 // O6 (BUB-683, BUB-691): model essays the answer book prints but the sealed paper lost — a first line kept
 // inside its label, one essay stored as two, or a whole essay given up as "not supplied". The capture runs
 // again on the sealed page text with the declarations the finding adds; nothing is typed in by hand.
+// It also takes off what was captured too much (BUB-597): `duplicates: true` when the answer book prints one essay
+// twice and both were kept (2021 新高考Ⅱ), and `tails` for a page mark read into the last line of an essay
+// (南开 2026-01 「…the cold air. LAI English」).
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
@@ -9,7 +12,7 @@ import { missingEssays } from './lib-essay-absence.mjs'
 import { NCK1_OCR_CONFIRMATION_FILE_NAME, NCK1_OCR_EVIDENCE_FILE_NAME } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
 import { sourceReferenceBlocks, sourceReferenceSourceView } from '../../server/paper-import/sourceReferences.mjs'
 import { readWritingRoleEntries, validateWritingRoleDeclarations } from '../../server/paper-import/sourceReferenceRoleDeclarations.mjs'
-import { enumerateSpellingTargets } from '../../server/paper-import/spellingReview.mjs'
+import { chineseLinesOf, enumerateSpellingTargets } from '../../server/paper-import/spellingReview.mjs'
 import { checkSourceEssays } from '../../shared/paper-qa/sourceEssays.mjs'
 
 export const RECAPTURE_ESSAYS_RULE = 'O6.recapture-essays'
@@ -26,6 +29,31 @@ const essaysOf = group => (group?.essays.entries ?? []).filter(own).map(entry =>
 // Labels and scoring count too: a line may move from a label into the essay, but none may vanish.
 const printedIn = group => flat(['essays', 'scoring'].flatMap(kind => (group?.[kind].entries ?? [])
   .flatMap(entry => [entry.sourceLabel ?? '', ...sourceReferenceBlocks(entry).flatMap(textOf)])).join(''))
+const kept = group => new Set(essaysOf(group).map(flat))
+// `group` holds every essay `before` held, once each, and nothing was in the essays that went but repeats.
+const onlyRepeatsGone = (before, group) => {
+  const [old, now] = [before, group].map(kept)
+  return old.size === now.size && [...old].every(essay => now.has(essay)) && essaysOf(group).length === now.size && essaysOf(before).length > now.size
+}
+
+/** Corrections that take the page marks named in `tails` off the end of a printed essay; or { reason }. */
+export function tailCorrections(tails, sourceReferences, materialization) {
+  if (!Array.isArray(tails) || !tails.length) return { reason: 'tails 要写 paragraphId 和 remove' }
+  const corrections = []
+  for (const { paragraphId, remove } of tails) {
+    const holder = sourceReferences.groups.flatMap(group => group.essays.entries.filter(own).map(entry => ({ group, paragraphs: sourceReferenceBlocks(entry).filter(block => block.kind === 'paragraph').map(block => block.paragraph) })))
+      .find(({ paragraphs }) => paragraphs.some(entry => entry.paragraphId === paragraphId))
+    const text = holder?.paragraphs.at(-1)?.paragraphId === paragraphId ? holder.paragraphs.at(-1).text : null
+    if (!text || !given(remove) || !text.endsWith(` ${remove}`)) return { reason: `${paragraphId} 不是范文最后一段，或末尾不是「${remove}」` }
+    const rest = text.slice(0, -remove.length).trimEnd()
+    const stored = materialization.groups.find(entry => entry.groupId === holder.group.groupId)?.writingTask?.officialModelAnswer
+    // The stored essay, read without the mark, is the proof that the mark is no part of it.
+    if (!/[.!?”"]$/u.test(rest) || !flat(stored ?? '').endsWith(flat(rest)) || flat(stored).includes(flat(remove))) return { reason: `「${remove}」去掉后和源稿存的范文对不上，交人工` }
+    const word = rest.split(/\s/u).at(-1)
+    corrections.push({ paragraphId, before: `${word} ${remove}`, after: word, reason: `「${remove}」是页面上的标记，不是范文` })
+  }
+  return { corrections }
+}
 const letters = text => [...text.toLowerCase()].filter(char => /[a-z]/u.test(char)).length
 
 /** The declared lines of one finding on the sealed page text; a declaration replaces an earlier one for its line. */
@@ -67,13 +95,13 @@ export function restoreOfficialEssay(stored, corrections, essay) {
 }
 
 /**
- * Plans one finding (detail: { declarations, reason, ownerRef? | coordinatorRef? }). Returns { reason } when it
+ * Plans one finding (detail: { declarations?, tails?, duplicates?, reason, ownerRef? | coordinatorRef? }). Returns { reason } when it
  * cannot be proved, else new copies of the documents it changes and the tasks whose essays changed.
  */
 export function planRecapture({ materialization, confirmation, evidence, review, report, sourceReferences: sealed, sourceInput, manifest }, finding,
   { capture = buildSourceReferences } = {}) {
-  const { declarations: added, reason, ownerRef, coordinatorRef } = finding.detail ?? {}
-  if (!Array.isArray(added) || !added.length) return { reason: '没给出要声明的行（declarations）' }
+  const { declarations: added = [], tails, duplicates, reason, ownerRef, coordinatorRef } = finding.detail ?? {}
+  if (!Array.isArray(added) || !added.length && tails === undefined) return { reason: '没给出要声明的行（declarations）' }
   if (typeof reason !== 'string' || !/\p{Script=Han}/u.test(reason)) return { reason: '改动要写中文理由' }
   if (!given(ownerRef) && !given(coordinatorRef)) return { reason: '范文算答案，要写明谁批准（detail.ownerRef，或协调安排的 detail.coordinatorRef）' }
   if (!sealed?.groups) return { reason: '这份卷没有封存的参考范文文件' }
@@ -92,17 +120,25 @@ export function planRecapture({ materialization, confirmation, evidence, review,
   if (merged.reason) return merged
   let captured, corrections = sourceReferences.essayTextCorrections ?? []
   try {
-    readWritingRoleEntries({ entries: merged.declarations })
-    const declarations = validateWritingRoleDeclarations(merged.declarations, { materialization, confirmation })
+    if (merged.declarations.length) readWritingRoleEntries({ entries: merged.declarations })
+    const declarations = !merged.declarations.length ? [] : validateWritingRoleDeclarations(merged.declarations, { materialization, confirmation })
     if (corrections.length) corrections = followParagraphs(corrections, run(sourceReferences.writingRoleDeclarations, []).groups, run(declarations, []).groups)
     if (!corrections) return { reason: '范文更正指着的那一段，重收后认不出是哪一段，交人工' }
+    if (tails !== undefined) {
+      const cut = tailCorrections(tails, { groups: run(declarations, corrections).groups }, materialization)
+      if (cut.reason) return cut
+      corrections = [...corrections, ...cut.corrections]
+    }
     captured = run(declarations, corrections)
   } catch (error) { return { reason: `声明用不了：${error.message}` } }
   const changed = captured.groups.filter(group => !isDeepStrictEqual(plain(group), plain(sourceReferences.groups.find(old => old.groupId === group.groupId))))
   if (!changed.length) return { reason: '重收后和原来一样，没有可改的' }
   for (const group of changed) {
-    const before = printedIn(sourceReferences.groups.find(old => old.groupId === group.groupId))
-    if (letters(printedIn(group)) < letters(before)) return { reason: `${group.taskType} 重收后英文比原来少，交人工` }
+    const old = sourceReferences.groups.find(entry => entry.groupId === group.groupId)
+    const before = printedIn(old)
+    const marks = letters((tails ?? []).filter(({ paragraphId }) => JSON.stringify(old).includes(JSON.stringify(paragraphId))).map(({ remove }) => remove).join(''))
+    if (duplicates === true && onlyRepeatsGone(old, group)) continue
+    if (letters(printedIn(group)) + marks < letters(before)) return { reason: `${group.taskType} 重收后英文比原来少，交人工` }
   }
   if (changed.some(group => written.get(group.groupId)?.length && group.essays.entries.length)) return { reason: '这一题有自写范文，原卷范文补回后要先决定留哪篇，交人工' }
   const missing = missingEssays(captured, confirmation, materialization).filter(({ taskType }) => changed.some(group => group.taskType === taskType))
@@ -134,7 +170,7 @@ export function planRecapture({ materialization, confirmation, evidence, review,
   }
   // A task that had no essay had no review target either.
   const reviewed = new Map(next.review.targets.map(target => [target.jsonPointer, target]))
-  next.review.targets = enumerateSpellingTargets(next.materialization).map(target => reviewed.get(target.jsonPointer)
+  next.review.targets = enumerateSpellingTargets(next.materialization, { named: chineseLinesOf(next.review) }).map(target => reviewed.get(target.jsonPointer)
     ?? { ...target, decision: 'unchanged', note: '', corrections: [] })
   const { groups, structuredScoring, schemaVersion, figureExclusions, producerVersion, alternateAnswerScope, writingRoleDeclarations } = captured
   const { writingRoleDeclarations: _, essayTextCorrections: __, ...kept } = sourceReferences

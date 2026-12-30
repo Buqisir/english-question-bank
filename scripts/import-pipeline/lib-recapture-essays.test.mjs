@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { followParagraphs, mergeDeclarations, planRecapture, RECAPTURE_ESSAYS_RULE, restoreOfficialEssay } from './lib-recapture-essays.mjs'
+import { followParagraphs, mergeDeclarations, planRecapture, RECAPTURE_ESSAYS_RULE, restoreOfficialEssay, tailCorrections } from './lib-recapture-essays.mjs'
 import { followPrintedEssays } from './repair-from-walk.mjs'
 
 const POINTER = '/groups/0/writingTask/officialModelAnswer'
@@ -101,6 +101,29 @@ test('what cannot be proved is refused', () => {
     [{ using: (...args) => args[3].writingRoleDeclarations?.length ? { ...capture(...args), groups: [group(essay('【答案】', 'When'))] } : capture(...args) }, /比原来少/u],
   ]
   for (const [{ change, detail, using }, reason] of cases) assert.match(plan(change, detail, using).reason ?? '没有拒收', reason)
+})
+
+test('an essay the answer book prints twice is kept once, and only when nothing but the repeat goes (BUB-597)', () => {
+  const text = 'When it comes to ocean, its pollution is serious.', other = 'Another essay about the sea.'
+  const twice = (sealed, again) => plan(input => { input.sourceReferences.groups = [group(...sealed.map(words => essay('范文', words)))] }, { duplicates: true },
+    (...args) => ({ ...capture(...args), groups: [group(...(args[3].writingRoleDeclarations?.length ? again : sealed).map(words => essay('范文', words)))] }))
+  const planned = twice([text, text], [text])
+  assert.equal(planned.reason, undefined)
+  assert.equal(planned.sourceReferences.groups[0].essays.entries.length, 1)
+  assert.match(twice([text, other], [text]).reason ?? '没有拒收', /比原来少/u)
+  assert.match(twice([text, text, other], [text]).reason ?? '没有拒收', /比原来少/u)
+})
+
+test('a page mark at the end of an essay is taken off when the stored essay ends without it (BUB-597)', () => {
+  const cut = (text, remove, stored = 'It is serious. We felt the cold air.', more = []) => tailCorrections([{ paragraphId: 'p1', remove }],
+    { groups: [group({ referenceId: 'app-1', sourceLabel: null, paragraphs: [{ ...paragraph(text) }, ...more] })] }, { groups: [{ groupId: 'app', writingTask: { officialModelAnswer: stored } }] })
+  assert.deepEqual(cut('We felt the cold air. LAI English', 'LAI English').corrections.map(({ before, after }) => [before, after]), [['air. LAI English', 'air.']])
+  assert.match(cut('We felt the cold air.', 'LAI English').reason, /末尾不是/u)
+  assert.match(cut('We felt the cold air. LAI English', 'LAI English', undefined, [{ ...paragraph('The end.'), paragraphId: 'p2' }]).reason, /末尾不是/u)
+  // Real words of the essay stay: the stored essay has them, or the rest is no whole sentence.
+  assert.match(cut('We felt the cold air. The end', 'The end', 'It is serious. We felt the cold air. The end').reason, /对不上/u)
+  assert.match(cut('We felt the cold air', 'air', 'We felt the cold').reason, /对不上/u)
+  assert.match(tailCorrections([], { groups: [] }, { groups: [] }).reason, /paragraphId/u)
 })
 
 test('a correction follows its paragraph when two halves become one essay', () => {

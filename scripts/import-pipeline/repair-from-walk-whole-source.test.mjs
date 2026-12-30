@@ -24,6 +24,25 @@ test('a paper without lectures: a table stored as lines, a line of the direction
   equal(lines.indexOf('so villages can afford it.'), lines.indexOf('The tool costs very little,') + 1)
 })
 
+test('a Chinese line is corrected, a later round moves lines around it, and an earlier correction gives way to a new one (BUB-597)', async () => {
+  const sealed = await shop.seal('chinese', capturePaper(), { lectures: false })
+  const at = sealed.materialization.groups[7].blocks.findIndex(block => sealed.textOf(block) === '内容包括：')
+  const chinese = { ruleId: 'X1.reviewed-text-edit', detail: { jsonPointer: `/groups/7/blocks/${at}/content/0/text`, context: '内容包括：', edits: [{ before: '包括', after: '包含' }], reason, ownerRef } }
+  const first = await shop.repair(sealed, [chinese, WORD])
+  equal(first.result.fixed.length, 2, JSON.stringify(first.result.skipped))
+  ok(first.after.texts(7).includes('内容包含：'))
+  const again = await shop.seal('chinese-again', first.bundle, { lectures: false })
+  const replaced = { ruleId: WORD.ruleId, detail: { ...WORD.detail, edits: [{ before: 'small', after: 'clever' }] } }
+  const refused = await shop.repair(again, [replaced])
+  match(JSON.stringify(refused.result.skipped), /这一处已有更正/u)
+  const second = await shop.repair(again, [{ ...replaced, detail: { ...replaced.detail, replaces: true } }])
+  match(second.after.texts(0)[0], /one clever promise/u)
+  const third = await shop.repair(again, [{ ruleId: 'O7.misplaced-line', detail: { blockId: again.blockId('so villages can afford it.'), afterBlockId: again.blockId('The tool costs very little,'), reason } }])
+  equal(third.result.fixed.length, 1, JSON.stringify(third.result.skipped))
+  ok(third.after.texts(7).includes('内容包含：'))
+  match(third.after.texts(0)[0], /one smart promise/u)
+})
+
 test('an essay stored under the other writing task is replaced by the one the paper prints', async () => {
   const double = await shop.seal('double', capturePaper({ misplacedEssay: true }), { lectures: false })
   const [first, last] = ['Paragraph one starter. The teacher soon found its owner.', 'Paragraph two starter. They became good friends.']
