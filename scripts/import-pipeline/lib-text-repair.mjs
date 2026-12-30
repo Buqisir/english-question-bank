@@ -126,13 +126,16 @@ export function planReviewTextEdits(review, rules, extraEdits = new Map(), empha
     }
     const oldText = effectiveText(target)
     // One effective text per added edit, so every lecture region is a single exact edit.
+    // A correction that gives way to a new one goes in the step that brings the new one: the reader sees one change.
     const steps = [oldText]
-    for (let count = 1; count <= taken.length; count++) {
-      steps.push(effectiveText({ ...target, corrections: target.corrections.filter(({ start }) => !taken.slice(0, count).some(edit => edit.start === start)) }))
+    const gone = taken.filter(edit => !edit.replaced)
+    for (let count = 1; count <= gone.length; count++) {
+      steps.push(effectiveText({ ...target, corrections: target.corrections.filter(({ start }) => !gone.slice(0, count).some(edit => edit.start === start)) }))
     }
+    const waiting = target.corrections.filter(({ start }) => taken.some(edit => edit.replaced && edit.start === start))
     const sealed = earlier
     for (let count = 1; count <= kept.length; count++) {
-      const partial = [...sealed, ...kept.slice(0, count).map(({ ruleId: _rule, ...edit }) => edit)].sort((a, b) => a.start - b.start)
+      const partial = [...sealed, ...waiting.filter(old => !kept.slice(0, count).some(edit => overlaps(edit, old))), ...kept.slice(0, count).map(({ ruleId: _rule, ...edit }) => edit)].sort((a, b) => a.start - b.start)
       steps.push(effectiveText({ ...target, corrections: partial }))
     }
     target.corrections = [...sealed, ...kept.map(({ ruleId: _rule, ...edit }) => edit)].sort((a, b) => a.start - b.start)
@@ -349,7 +352,7 @@ export function reviewedTextEdits(review, finding) {
   if (replaces !== true || /^\/listening\//u.test(target.jsonPointer)) return { reason: '换掉以前的更正写 replaces: true，听力原文用 withdraw' }
   const whole = existing => planned.some(edit => edit.start <= existing.start && existing.start + existing.before.length <= edit.start + edit.before.length)
   if (!met.length || !met.every(whole)) return { reason: met.length ? '新改法要把以前那处更正整个包住' : '这一处没有以前的更正可换' }
-  return { pointer: target.jsonPointer, edits: [...met.map(({ start, before, after, category }) => ({ ruleId: REVIEWED_EDIT_RULE, withdraws: true, start, before: after, after: before,
+  return { pointer: target.jsonPointer, edits: [...met.map(({ start, before, after, category }) => ({ ruleId: REVIEWED_EDIT_RULE, withdraws: true, replaced: true, start, before: after, after: before,
     category, certainty: 'unambiguous', reason: `换成新的改法：${reason}` })), ...planned] }
 }
 

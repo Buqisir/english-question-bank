@@ -195,6 +195,14 @@ export function reviewedEssays({ sourceReferences, materialization, spellingRevi
   return { paragraphs: reviewed, unplaced }
 }
 
+// One essay entry in the reviewed wording: `reviewed` is the paragraphs of reviewedEssays().
+export function reviewedEntry(entry, reviewed) {
+  const paragraph = item => Object.hasOwn(reviewed, item.paragraphId) ? { ...item, text: reviewed[item.paragraphId] } : item
+  return entry.blocks
+    ? { ...entry, blocks: entry.blocks.map(block => block.kind === 'paragraph' ? { ...block, paragraph: paragraph(block.paragraph) } : block) }
+    : { ...entry, paragraphs: entry.paragraphs.map(paragraph) }
+}
+
 // The official essays as the paper prints them (BUB-655): {groupId: text}, one line per paragraph.
 // writingTask.officialModelAnswer can run on into scoring rules or the next section of the answer
 // sheet and breaks lines where the page did; the declared essay paragraphs do neither. An unofficial

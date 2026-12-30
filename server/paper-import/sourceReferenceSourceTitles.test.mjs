@@ -411,6 +411,17 @@ test('null Screen official essay permits declared sidecar-only corrections', () 
     groups: output.groups, essayTextCorrections } })
 })
 
+test('a dash the review only reset does not make the corrected essay another one (南开 2026-01, BUB-597)', () => {
+  const input = textInput([historicalTexts.map(text => text === 'An original application sample.' ? 'The morning chill seemed to ease. She looked up—the sun had risen over the quiet street. LAI' : text)])
+  input.materialization.groups[0].writingTask.officialModelAnswer = 'The morning chill seemed to ease. She looked up – the sun had risen over the quiet street.'
+  const [{ paragraphId }] = capture(input).groups[0].essays.entries[0].paragraphs
+  const build = () => buildSourceReferences(input.materialization, input.evidence, input.confirmation,
+    { essayTextCorrections: [{ paragraphId, before: 'street. LAI', after: 'street.', reason: '页面标记' }] })
+  assert.equal(build().groups[0].essays.entries[0].paragraphs[0].text, 'The morning chill seemed to ease. She looked up—the sun had risen over the quiet street.')
+  input.materialization.groups[0].writingTask.officialModelAnswer = 'The morning chill seemed to ease. She looked up – the moon had risen over the quiet street.'
+  assert.throws(build, /differs from Screen officialModelAnswer/)
+})
+
 test('essay correction budget accumulates all declarations against the original paragraph', () => {
   const chunks = ['a'.repeat(68), 'b'.repeat(71), 'c'.repeat(71)]
   assert.throws(() => correctedEssayText(chunks.join(''), chunks.map(before => ({ before, after: 'new' }))), /budget exceeded/)

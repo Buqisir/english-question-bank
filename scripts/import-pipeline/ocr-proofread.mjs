@@ -1544,7 +1544,8 @@ export function buildSourceReferences(materialization, evidence, confirmation,
       { unresolvedReferenceFigures: unresolved })
   }
   applyEssayTextCorrections(groups, essayTextCorrections)
-  const joined = text => text.normalize('NFKC').replace(/-\s+/gu, '-').replace(/\s+/gu, '')
+  // The answer comes as corrected and the essay as printed, so a dash the review only reset is the same dash.
+  const joined = text => text.normalize('NFKC').replace(/-\s+/gu, '-').replace(/\s+/gu, '').replace(/—/gu, '–')
   for (const group of groups) for (const entry of group.essays.entries) {
     for (const block of sourceReferenceBlocks(entry)) {
       if (block.kind !== 'paragraph' || !essayTextCorrections.some(c => c.paragraphId === block.paragraph.paragraphId)) continue

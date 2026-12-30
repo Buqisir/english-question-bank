@@ -10,7 +10,7 @@ import { sha256, stableStringify } from '../../shared/paper-canonical/stable.mjs
 import { sourceReferenceFiguresFixture } from '../../test-fixtures/paper-import/source-reference-figures-v3/fixture.mjs'
 import {
   detachSidecarFigures, hydrateSourceReferenceFigures, sourceReferenceDetachedFigureFiles, sourceReferenceFigures,
-  validateSourceReferences, SOURCE_REFERENCES_FILE,
+  sourceReferenceBlocks, validateSourceReferences, SOURCE_REFERENCES_FILE,
 } from './sourceReferences.mjs'
 import {
   figureFileReader, sourceReferenceFigureBytes, sourceReferenceFigureEntries, sourceReferenceFigurePath,
@@ -83,6 +83,15 @@ test('answer-only HTML from the hydrated view equals the embedded one', () => {
   const embedded = render(current.sourceReferences)
   assert.match(embedded, /data:image\/png;base64,/)
   assert.equal(render(hydrateSourceReferenceFigures(sidecar, figureFileReader(files))), embedded)
+})
+
+test('the answer booklet prints an essay as corrected, and the sidecar stays as captured (BUB-597)', () => {
+  const block = current.sourceReferences.groups.flatMap(group => group.essays.entries.flatMap(sourceReferenceBlocks)).find(({ kind }) => kind === 'paragraph')
+  const { paragraphId } = block.paragraph, sealed = stableStringify(current.sourceReferences)
+  const html = reviewedEssays => buildAnswerOnlyHtml({ ...current, reviewedEssays, onWarning: () => {} })
+  assert.match(html({ paragraphs: { [paragraphId]: 'Words as corrected.' }, unplaced: [] }), /Words as corrected\./u)
+  assert.equal(html({ paragraphs: {}, unplaced: [] }), html(undefined))
+  assert.equal(stableStringify(current.sourceReferences), sealed)
 })
 
 test('storage registry: detached JSON and its PNGs pass, embedded base64 JSON is refused', () => {

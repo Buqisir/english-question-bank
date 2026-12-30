@@ -108,7 +108,7 @@ export async function renderReviewPdfProduct(projection, edition, buildPrintHtml
   const html = buildAnswerOnlyHtml({ paperName: projection.paperName, materialization: projection.materialization,
     answerCorrections: projection.answerCorrections,
     canonicalPlan: projection.compilation?.artifacts?.canonicalPaper?.paperPlan,
-    sourceReferences: projection.sourceReferences, sourceDigest: projection.sourceDigest,
+    sourceReferences: projection.sourceReferences, reviewedEssays: projection.reviewedEssays, sourceDigest: projection.sourceDigest,
     candidateDigest: projection.candidateDigest, authorityRef: projection.consumption.authorityRef,
     sourceDocuments: projection.sourceInput.documents, sourceInput: projection.sourceInput,
     onWarning: message => console.warn(`${projection.paperId}: ${message}`) })

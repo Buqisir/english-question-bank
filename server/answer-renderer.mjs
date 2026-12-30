@@ -2,7 +2,7 @@ import { authorityAdmitsMultipleWritingNotices, resolveCanonicalAuthority } from
 import { embeddedPaperFontCss } from './paper-fonts.mjs'
 import { paperSurfaceTokens } from '../shared/papersurface/tokens.mjs'
 import { validateNck1SourceMaterialization } from '../shared/paper-canonical/nck1SourceMaterialization.mjs'
-import { assertSourceReferences, sourceReferenceBlocks, sourceReferenceSourceView } from './paper-import/sourceReferences.mjs'
+import { assertSourceReferences, reviewedEntry, sourceReferenceBlocks, sourceReferenceSourceView } from './paper-import/sourceReferences.mjs'
 import { deriveNck1AnalyzedPackageBundle } from './paper-canonical/nck1AnalyzedPackageAdapter.mjs'
 import { digestJson } from '../shared/paper-canonical/stable.mjs'
 import { goldenSectionHeadingText } from '../shared/paper-canonical/sectionHeadingText.mjs'
@@ -208,7 +208,7 @@ function legacyAnswerSections({ canonicalPlan, materialization, authorityRef, so
 // Independent source-reference booklet. It never reads teacher HTML or analyses.
 // Owner accepted reference-v2; source approval is a separate boundary.
 export function buildAnswerOnlyHtml({
-  paperName, materialization, sourceReferences, sourceDigest, candidateDigest,
+  paperName, materialization, sourceReferences, reviewedEssays = null, sourceDigest, candidateDigest,
   includeScoring = false, sourceDocuments = null, sourceInput = null, authorityRef = null,
   canonicalPlan = null, onWarning = null, skippedScoringFigures = null, answerCorrections,
 }) {
@@ -216,6 +216,12 @@ export function buildAnswerOnlyHtml({
   assertAnswerSource(materialization, sourceInput, authorityRef)
   assertSourceReferences({ sidecar: sourceReferences, materialization, sourceDigest, candidateDigest, sourceDocuments, sourceInput, onWarning })
   materialization = projectEffectiveAnswers(materialization, answerCorrections)
+  // The sidecar keeps the essays as captured; the booklet prints them as corrected, like the site and the lecture PDFs (BUB-597).
+  if (reviewedEssays) {
+    sourceReferences = { ...sourceReferences, groups: sourceReferences.groups.map(group => ({
+      ...group, essays: { ...group.essays, entries: group.essays.entries.map(entry => reviewedEntry(entry, reviewedEssays.paragraphs)) },
+    })) }
+  }
   if (includeScoring && skippedScoringFigures?.size) {
     sourceReferences = { ...sourceReferences, groups: sourceReferences.groups.map(group => ({
       ...group, scoring: { ...group.scoring, entries: group.scoring.entries.map(entry => entry.blocks ? ({

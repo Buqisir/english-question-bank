@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { resolvePaperAssetReadPaths } from '../../paper-import/storage.mjs'
+import { reviewedEntry } from '../../paper-import/sourceReferences.mjs'
 import { safeFileTitle } from './paper.mjs'
 import { array, nonEmptyString } from './text.mjs'
 
@@ -61,13 +62,6 @@ export const revisionGroupTitles = {
   grammarFill: '语法填空',
   'writing.application': '应用文写作',
   'writing.continuation': '读后续写',
-}
-
-function reviewedEntry(entry, reviewed) {
-  const paragraph = item => Object.hasOwn(reviewed, item.paragraphId) ? { ...item, text: reviewed[item.paragraphId] } : item
-  return entry.blocks
-    ? { ...entry, blocks: entry.blocks.map(block => block.kind === 'paragraph' ? { ...block, paragraph: paragraph(block.paragraph) } : block) }
-    : { ...entry, paragraphs: entry.paragraphs.map(paragraph) }
 }
 
 export function revisionAnalysisSource(projection) {
