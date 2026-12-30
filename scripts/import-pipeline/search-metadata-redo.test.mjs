@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
-import { lectureMentions, moveListeningEdits, planReviewTextEdits, reviewedTextEdits, syncListeningText } from './lib-text-repair.mjs'
+import { lectureMentions, moveListeningEdits, windowMovedEdits, planReviewTextEdits, reviewedTextEdits, syncListeningText } from './lib-text-repair.mjs'
 import { lectureFollows, textSplice } from './repair-from-walk.mjs'
 import { storageAuditIssues, reboundProductManifestBytes } from './review.mjs'
 import { productInputDigest } from '../../server/paper-import/frozenProducts.mjs'
@@ -184,6 +184,26 @@ test('the page-wide mark rules set a script only when asked, and only one its le
   equal(follows("It's at 8 : 30"), true)
   equal(lectureFollows({ review, rules, index: 0, segment: { segmentId: 't1' }, lecture: { materials: { t1: { ...lecture('').materials.t1, transcript: `${before} Yes.` } }, questions: {} } }), false)
   equal(follows('words the script does not have'), false, 'that script waits, the rest of the paper is repaired')
+})
+
+test('a moved listening edit names the window its clip has today', () => {
+  const sealed = [{ segmentId: 't1', start: 32, occurrence: { startSeconds: 10, endSeconds: 20 }, startSeconds: 15, endSeconds: 16 }]
+  const moved = () => [{ ...structuredClone(sealed[0]), start: 31 }]
+  const groups = (...windows) => [{ segmentId: 't1', decision: 'usable', occurrences: windows.map(([startSeconds, endSeconds]) => ({ startSeconds, endSeconds })) }]
+  const run = (edits, ...windows) => ({ stopped: windowMovedEdits({ listeningEdits: edits }, sealed, groups(...windows)), window: edits[0].occurrence })
+  deepStrictEqual(run(moved(), [9.5, 20.4], [40, 50]), { stopped: [], window: { startSeconds: 9.5, endSeconds: 20.4 } })
+  deepStrictEqual(run(moved(), [10, 20], [9, 21]).window, sealed[0].occurrence, 'a window the review still has stays')
+  deepStrictEqual(run(structuredClone(sealed), [9.5, 20.4]).window, sealed[0].occurrence, 'an edit that did not move stays')
+  deepStrictEqual(run(moved(), [15.5, 20.4]).stopped, ['t1'], 'no window holds what was heard')
+})
+
+test('an edit inside words of the same length, and words that stand twice in the script, stop', () => {
+  const edits = { listeningEdits: [{ segmentId: 't1', start: 4, before: '', after: 'x' }] }
+  equal(moveListeningEdits(edits, 't1', { start: 3, before: '- ', after: ' -' }), false)
+  equal(moveListeningEdits(edits, 't1', { start: 4, before: '- ', after: ' -' }), true)
+  const oldText = 'Well, thank you so much, see you again then. Hmm. Oh, thank you so much, see you again then.'
+  const analysis = { materials: { t1: { transcript: oldText.replace('see', 'meet'), questionIds: [], sentences: [] } }, questions: {} }
+  equal(syncListeningText(analysis, 't1', textSplice(oldText, oldText.replace('much,', 'much.'))).length, 1)
 })
 
 test('a mark right beside a listening edit is placed by the words on its other side', () => {
