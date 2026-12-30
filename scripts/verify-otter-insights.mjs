@@ -329,12 +329,12 @@ try {
   const throttled = createOtterInsightRoutes({ now: () => clock, bandsMinIntervalMs: 600_000,
 precompute: { checkMs: 0 },
     insights: { call: async (target, op) => (op === 'bands' ? { run: ++runs, groups: {}, publicGroups: {}, computed: 0, timing: {} } : null) } })
-  const callWith = async (routeList, pathname, context) => {
+  const callWith = async (routeList, pathname, context, request = {}) => {
     const route = routeList.find(item => item.method === 'GET' && item.pattern.test(pathname.split('?')[0]))
     const out = { status: 0, body: null }
     const response = { destroyed: false, writableEnded: false, writeHead(status) { out.status = status },
       end(text) { out.body = JSON.parse(text); this.writableEnded = true } }
-    await route.handle({ request: {}, response, url: new URL(`http://x${pathname}`), match: route.pattern.exec(pathname.split('?')[0]), context })
+    await route.handle({ request, response, url: new URL(`http://x${pathname}`), match: route.pattern.exec(pathname.split('?')[0]), context })
     return out
   }
   const bandsOnce = async () => { const out = await callWith(throttled, '/api/paper-dictionary/group-difficulty', bandsContext); await tick(); return out }
@@ -558,6 +558,16 @@ precompute: { checkMs: 0 },
   assert.equal((await near('paper-gaokao-2025-b', { authMode: 'enforced', session: null })).status, 401)
   assert.equal((await near('!')).status, 400)
   assert.equal(asked.length, 1)
+  // 服务器忙没查完（BUB-765）：回记号，不当成「没有」；别的错照旧 503。再查那次多等一会儿。
+  const waits = []
+  const busy = code => createOtterInsightRoutes({ logger: {}, precompute: { checkMs: 0 }, isHidden: () => false,
+    insights: { call: async (target, op, args, { timeoutMs } = {}) => { waits.push(timeoutMs); throw Object.assign(new Error('busy'), { code }) } } })
+  const nearUrl = `/api/paper-dictionary/name-near?${new URLSearchParams({ paper: 'paper-gaokao-2025-b', group: 'g:1', w: 'lot' })}`
+  const unanswered = await callWith(busy('OTTER_INSIGHTS_TIMEOUT'), nearUrl, { rootDir, otterIndex: index })
+  assert.deepEqual([unanswered.status, unanswered.body], [200, { nameMark: null, phrase: null, placePending: true }])
+  await callWith(busy('OTTER_INSIGHTS_TIMEOUT'), nearUrl, { rootDir, otterIndex: index }, { headers: { 'x-eqb-retry': 'place' } })
+  assert.equal((await callWith(busy('OTTER_INSIGHTS_DOWN'), nearUrl, { rootDir, otterIndex: index })).status, 503)
+  assert.deepEqual(waits, [300, 1500, 300])
   console.log('ok name-near route')
 
   // 调度：没有结果马上扫；有结果时索引戳变了要静置 10 分钟、离上次扫至少 6 小时；对账时不扫；失败 10 分钟后再试。

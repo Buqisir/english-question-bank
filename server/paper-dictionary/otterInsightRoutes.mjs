@@ -16,6 +16,7 @@ import { paperHidden, requestPublicationReader } from '../paper-canonical/visibi
 import { marksNear } from './otterInsights.mjs'
 import { entryProjectionOf } from './otterEntryProjection.mjs'
 import { createInsightsWorkerClient, shareInsightsClient } from './otterInsightsClient.mjs'
+import { PLACE_RETRY_WAIT_MS, PLACE_WAIT_MS, isPlaceRetry, logPlaceRetry } from './sideLookup.mjs'
 import { otterViewerFromRequest } from './otterViewer.mjs'
 import { withSenseGlosses } from './vocabReport.mjs'
 
@@ -309,7 +310,7 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
       if ((needsMeta && (!metaRoutes || dictionaryOff)) || (needsWorker && insightsFor(context).halted?.())) {
         return send(response, 503, { error: '这一项暂时停用', paused: true })
       }
-      work = handler({ response, match, url, context, viewer: otterViewerFromRequest(context), insights: needsWorker ? insightsFor(context) : null, cached })
+      work = handler({ request, response, match, url, context, viewer: otterViewerFromRequest(context), insights: needsWorker ? insightsFor(context) : null, cached })
     } catch (error) {
       return send(response, error.status || 500, { error: error.status ? error.message : '词典暂不可用' })
     } finally {
@@ -362,19 +363,30 @@ export function createOtterInsightRoutes({ now = () => Date.now(), bandsMinInter
       }))
     })),
     // 听力原文里点的词是不是人名、地名（BUB-564）：没有卷面坐标，拿词和前后文在这个题组的录音稿里找。要登录；看不到的卷当没有。
-    defineRoute('GET', /^\/api\/paper-dictionary\/name-near$/, guard(({ response, url, context, viewer, insights }) => {
+    defineRoute('GET', /^\/api\/paper-dictionary\/name-near$/, guard(({ request, response, url, context, viewer, insights }) => {
       if (context.authMode === 'enforced' && !context.session?.userId) return send(response, 401, { error: '请先登录后再查词', code: 'not_authenticated' })
       const [paperId, groupId, word, before, after] = ['paper', 'group', 'w', 'before', 'after'].map(name => url.searchParams.get(name) ?? '')
       if (!ID.test(paperId) || !groupId || groupId.length > 300 || !word || word.length > 60 || before.length > 200 || after.length > 200) {
         return send(response, 400, { error: '参数不对' })
       }
       if (isHidden(paperId)) return send(response, 200, { nameMark: null, phrase: null })
-      return insights.call(context.otterIndex, 'nameNear', { paperId, groupId, word, before, after, staff: viewer.staff })
+      const again = isPlaceRetry(request)
+      const asked = performance.now()
+      const retried = ok => { if (again) logPlaceRetry('transcript', { ok, waitedMs: Math.round(performance.now() - asked) }) }
+      return insights.call(context.otterIndex, 'nameNear', { paperId, groupId, word, before, after, staff: viewer.staff },
+        { timeoutMs: again ? PLACE_RETRY_WAIT_MS : PLACE_WAIT_MS })
         .then(near => {
+          retried(true)
           // 单词自己没判过：第二行列它平常的义，按它在短语里的词性挑（BUB-765）。
           const otter = near.phrase && !near.sense ? context.paperDictionary?.otterDictionary?.() : null
           const own = otter?.wordInPhrase?.(near.phrase, otter.entryById(otter.findId(word)), word)
           send(response, 200, own ? { ...near, word: { entryId: own.entry.entryId, senseId: own.senseId, known: own.known } } : near)
+        }, error => {
+          if (error.code !== 'OTTER_INSIGHTS_TIMEOUT') throw error
+          // 没查完（BUB-765）：和卷面点词同一个记号，前端再查一次。
+          retried(false)
+          logger.warn?.(`[paper-dictionary] name-near timeout ${JSON.stringify({ paperId, waitedMs: Math.round(performance.now() - asked), inFlight: insights.inFlight?.() ?? null })}`)
+          send(response, 200, { nameMark: null, phrase: null, placePending: true })
         })
     }, { needsMeta: false })),
     defineRoute('GET', /^\/api\/paper-dictionary\/group-difficulty$/, guard(({ response, context, viewer }) => {

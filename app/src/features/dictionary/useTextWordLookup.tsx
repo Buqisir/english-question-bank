@@ -52,11 +52,14 @@ type Lookup = {
   /** 短语领头时，单词自己在这里判过的义（BUB-765）：排第二行。 */
   senseId?: string
   alternatives: OtterEntryLink[]
+  /** 这一处没查完：不知道在不在短语里（BUB-765）。 */
+  placeUnknown: boolean
   verdict: LitWord['verdict'] | null
 }
 
-// 名字标记、判过的短语和词条一起取；词条先到时最多再等这么久，过了就当普通词出卡（不先出 full 再换成 Fuller）。
-const NAME_WAIT_MS = 800
+// 名字标记、判过的短语和词条一起取；词条先到时最多再等这么久（含服务器忙时自动再查的那一次，BUB-765），
+// 过了就列平常的意思、写明「单独用时」（不先出 full 再换成 Fuller）。
+const NAME_WAIT_MS = 3000
 const NAME_CONTEXT = 120
 
 function wordHref(entryId: string, senseId?: string) {
@@ -94,12 +97,13 @@ export function useTextWordLookup({ hostRef, enabled: wanted = true, source, lit
     const controller = new AbortController()
     abortRef.current = controller
     setSnap('peek')
-    setLookup({ word, token, extend, range, anchor, status: 'loading', entry: null, nameMark: null, phrase: null, alternatives: [], verdict })
+    setLookup({ word, token, extend, range, anchor, status: 'loading', entry: null, nameMark: null, phrase: null, alternatives: [], placeUnknown: false, verdict })
     const around = textAround(range)
     const naming = paperId && groupId ? fetchNameNear({ paperId, groupId, word,
       before: around.text.slice(0, around.start - extend.before).slice(-NAME_CONTEXT),
       after: around.text.slice(around.end + extend.after).slice(0, NAME_CONTEXT) }, controller.signal)
-      .then(async ({ nameMark, phrase, sense: own, word: usual }) => {
+      .then(async ({ nameMark, phrase, sense: own, word: usual, placePending }) => {
+        if (placePending) return null
         const found = phrase && await fetchOtterEntry(phrase.entryId, controller.signal)
         const sense = found?.senses.find(item => item.senseId === phrase?.senseId)
         return { nameMark, own, ownEntryId: (own ?? usual)?.entryId,
@@ -119,6 +123,7 @@ export function useTextWordLookup({ hostRef, enabled: wanted = true, source, lit
       setLookup(prev => prev && prev.range === range ? {
         ...prev, status: entry ? 'ready' : 'not-found', entry, nameMark: near?.nameMark ?? null, phrase: near?.phrase ?? null,
         senseId: near?.phrase && near.own?.entryId === entry?.entryId ? near.own?.senseId : undefined, alternatives: entry === looked ? found?.alternatives ?? [] : [],
+        placeUnknown: naming !== null && near === null,
       } : prev)
     } catch (error) {
       if (controller.signal.aborted) return
@@ -235,6 +240,7 @@ export function useTextWordLookup({ hostRef, enabled: wanted = true, source, lit
       before={precedingWordOf(lookup.range)}
       alternatives={lookup.alternatives}
       pending={lookup.status === 'loading'}
+      placeUnknown={lookup.placeUnknown}
       notice={<>
         {lookup.status === 'not-found' && <WordBreakdown word={lookup.word} density="quick" context={breakdownContextOf(lookup.range)} notFound={<Notice kind="info">{notFoundText(lookup.range)}</Notice>} />}
         {(lookup.status === 'error' || lookup.status === 'warming') && <Notice kind="error" action={{ label: '重试', onClick: () => { void run(lookup.token, lookup.extend, lookup.range, lookup.anchor, lookup.verdict) } }}>{lookup.status === 'warming' ? '词典正在加载，请稍后再试' : '没查到，网络不太稳'}</Notice>}

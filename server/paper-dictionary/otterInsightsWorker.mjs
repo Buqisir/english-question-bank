@@ -6,7 +6,7 @@ import { GCProfiler, getHeapStatistics } from 'node:v8'
 import { parentPort, workerData } from 'node:worker_threads'
 import { openOtterIndex } from './otterIndex.mjs'
 import { LONG_OPS, NO_META_OPS, createInsightsEngine, metaFromProjection } from './otterInsightsEngine.mjs'
-import { senseEntriesFromProjection } from './otterEntryProjection.mjs'
+import { CLICK_OPS, senseEntriesFromProjection } from './otterEntryProjection.mjs'
 import { encodeSteps, pendingSteps, queuePage, readGaokaoSingleSenseAllow, readSensePriority, staleCountsSteps } from './senseQueue.mjs'
 import { readSenseSkipList } from './senseSkipList.mjs'
 import { createOtterReads } from './otterReads.mjs'
@@ -148,6 +148,21 @@ const reportIndexNow = () => {
   return reportIndex
 }
 
+// 「听真题里怎么读」「在卷子里」：常用词冷盘上要读几秒到二十几秒，也分步算、中途让出，同样要自己的连接，整次在一个读事务里读。
+// 让出时只答点词（drainClicks），所以同一时间只有一个在用它。
+let slowIndex = null
+async function slowRead(work) {
+  if (!slowIndex?.db) slowIndex = openOtterIndex({ filePath: indexPath, readOnly: true })
+  const opened = slowIndex
+  if (!opened.db) return work(opened)
+  opened.db.exec('BEGIN')
+  try {
+    return await work(opened)
+  } finally {
+    try { opened.db.exec('ROLLBACK') } catch { /* already rolled back */ }
+  }
+}
+
 // 每个请求记下几点发出、几点开始、几点答完、读了多少盘，还有排队时前面答的是谁（BUB-653）；主线程只把慢的写进日志。
 // 长的请求会中途让出来先答小的：ahead 里带「running」的是还没答完、正让着的那个；nested 是它让出时答掉的几个，
 // 它们的时间和读盘也算在它的 runMs、readMb 里。
@@ -183,7 +198,7 @@ async function answer({ id, op, args = {}, sentAt = null }) {
     else if (op === 'bands') value = await profiled(() => engine.bands(longIndexNow()))
     else if (op === 'bandsCached') value = engine.bandsCached(indexNow())
     else if (op === 'precompute') value = await profiled(() => engine.precompute(longIndexNow(), args))
-    else if (op === 'heard') value = engine.heard(indexNow(), args)
+    else if (op === 'heard') value = await slowRead(opened => engine.heard(opened, args, { pause: drainClicks }))
     else if (op === 'paperDifficulty') value = await engine.paperDifficulty(indexNow(), args)
     else if (op === 'vocabReport') value = await engine.vocabReport(reportIndexNow(), args, { pause: drainQuick })
     else if (op === 'collocations') value = engine.collocations(null, args)
@@ -195,7 +210,7 @@ async function answer({ id, op, args = {}, sentAt = null }) {
     else if (op === 'otterSummary') value = reads.summary(indexNow(), args)
     else if (op === 'otterAt') value = reads.at(indexNow(), args)
     else if (op === 'nameNear') value = reads.nameNear(indexNow(), args)
-    else if (op === 'otterPassages') value = reads.passages(indexNow(), args)
+    else if (op === 'otterPassages') value = await slowRead(opened => runSteps(reads.passagesSteps(opened, args), { pause: drainClicks }))
     else if (op === 'otterBoard') value = await reads.board(indexNow(), args)
     else throw new Error(`unknown op ${op}`)
     parentPort.postMessage({ id, ok: true, value, trace: trace() }, value?.body instanceof ArrayBuffer ? [value.body] : [])
@@ -204,26 +219,37 @@ async function answer({ id, op, args = {}, sentAt = null }) {
   }
 }
 
+// 下一个答谁：点词的几个插队（BUB-765），其余先来先答。答一个只要一两毫秒，不会饿着别的。
+const nextAt = allowed => {
+  const click = queue.findIndex(item => CLICK_OPS.has(item.op) && allowed(item))
+  return click >= 0 ? click : queue.findIndex(allowed)
+}
+const small = item => !LONG_OPS.has(item.op)
+
 // 分档、预算让出时，先把排队的小请求答掉（全库计算不在这里开始：一次只跑一个）。
 async function drainSmall() {
-  for (let at = queue.findIndex(item => !LONG_OPS.has(item.op)); at >= 0; at = queue.findIndex(item => !LONG_OPS.has(item.op))) {
-    await answer(queue.splice(at, 1)[0])
-  }
+  for (let at = nextAt(small); at >= 0; at = nextAt(small)) await answer(queue.splice(at, 1)[0])
+}
+
+// 听、在卷子里让出时：先收消息，只答点词，别的（包括另一个听）等它答完。
+async function drainClicks() {
+  await new Promise(resolve => setImmediate(resolve))
+  const click = item => CLICK_OPS.has(item.op)
+  for (let at = queue.findIndex(click); at >= 0; at = queue.findIndex(click)) await answer(queue.splice(at, 1)[0])
 }
 
 // 元数据加载中让出时，只答不需要元数据的请求（heard、stats）：要元数据的请求在这里答会等同一次加载，转圈。
 // 冷盘上加载要几秒（生产 12-11 22:32 PT 重启后第一次 heard 排在它后面 19.8 s）。
 async function drainNoMeta() {
-  for (let at = queue.findIndex(item => NO_META_OPS.has(item.op)); at >= 0; at = queue.findIndex(item => NO_META_OPS.has(item.op))) {
-    await answer(queue.splice(at, 1)[0])
-  }
+  const noMeta = item => NO_META_OPS.has(item.op)
+  for (let at = nextAt(noMeta); at >= 0; at = nextAt(noMeta)) await answer(queue.splice(at, 1)[0])
 }
 
 // 判义清单让出时：先收消息，再答点词这类不要元数据的小请求。别的判义清单不在这里开始（一次只算一份，共用那条连接）。
 async function drainQuick() {
   await new Promise(resolve => setImmediate(resolve))
   const quick = item => NO_META_OPS.has(item.op) && !item.op.startsWith('senseQueue')
-  for (let at = queue.findIndex(quick); at >= 0; at = queue.findIndex(quick)) await answer(queue.splice(at, 1)[0])
+  for (let at = nextAt(quick); at >= 0; at = nextAt(quick)) await answer(queue.splice(at, 1)[0])
 }
 
 const engine = createInsightsEngine({ rootDir, cachePath, precomputedPath, paperAssetsDir,
@@ -243,8 +269,10 @@ async function pump() {
   try {
     while (queue.length) {
       // 小请求先答，全库计算排后面。
-      const at = queue.findIndex(item => !LONG_OPS.has(item.op))
+      const at = nextAt(small)
       await answer(queue.splice(at >= 0 ? at : 0, 1)[0])
+      // 收一下这期间到的消息：一串小请求连着答时，后到的点词才插得进来。
+      await new Promise(resolve => setImmediate(resolve))
     }
   } finally {
     busy = false
@@ -263,7 +291,7 @@ parentPort.on('message', message => {
     return
   }
   if (message?.op === 'stop') {
-    try { index?.close?.(); queueIndex?.close?.(); longIndex?.close?.(); reportIndex?.close?.() } catch { /* closing anyway */ }
+    try { index?.close?.(); queueIndex?.close?.(); longIndex?.close?.(); reportIndex?.close?.(); slowIndex?.close?.() } catch { /* closing anyway */ }
     process.exit(0)
   }
   // 看板：有整表时立刻答；第一次要建整表（冷盘一两秒），在旁边分片建，不占着队列。

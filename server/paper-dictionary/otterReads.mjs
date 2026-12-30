@@ -4,6 +4,7 @@
 // 计数口径（规划 12-14）：非歧义、去掉误配标记的全部出现，不要求已判义；答案区不算。
 // 只有主线程上才有的东西（出处名、题组名、义项中文、能否打开）由 runtime 补。
 import { readSenseSkipList } from './senseSkipList.mjs'
+import { runStepsSync } from './steps.mjs'
 import { frequencyPage, levelOf, readCurriculumLevels, readLevelTables } from './frequency.mjs'
 
 // 看板整表按读者分档缓存：库变了（generation）也至少隔这么久才重建，重建期间先给旧表。
@@ -102,14 +103,17 @@ export function createOtterReads({ rootDir, levels = null, now = () => Date.now(
     },
 
     /** 按词找篇章：前一页题组和每组几句，加分面、计数；出处名等由主线程补。 */
-    passages(index, { entryId, source = 'all', type = null, senseId = null, staff = false } = {}) {
-      const viewer = viewerOf({ staff })
-      if (notReady(index)) return { pending: true, updating: true, total: 0, groups: [], facets: null }
-      const tier = source === 'real' ? 'gaokao' : source === 'mock' ? 'mock' : null
-      const groups = index.entryPassageGroups(entryId, { viewer, tier, groupType: type, senseId,
-        limit: PASSAGE_GROUPS, sentences: PASSAGE_SENTENCES })
-      const summary = index.entrySummaries([entryId], { viewer }).entries?.[entryId] ?? null
-      return { ...groups, counts: summary?.counts ?? null, ...index.realPapers({ viewer }) }
-    },
+    passages: (index, args) => runStepsSync(passagesSteps(index, args)),
+    passagesSteps,
+  }
+
+  function* passagesSteps(index, { entryId, source = 'all', type = null, senseId = null, staff = false } = {}) {
+    const viewer = viewerOf({ staff })
+    if (notReady(index)) return { pending: true, updating: true, total: 0, groups: [], facets: null }
+    const tier = source === 'real' ? 'gaokao' : source === 'mock' ? 'mock' : null
+    const groups = yield* index.entryPassageGroupsSteps(entryId, { viewer, tier, groupType: type, senseId,
+      limit: PASSAGE_GROUPS, sentences: PASSAGE_SENTENCES })
+    const summary = index.entrySummaries([entryId], { viewer }).entries?.[entryId] ?? null
+    return { ...groups, counts: summary?.counts ?? null, ...index.realPapers({ viewer }) }
   }
 }

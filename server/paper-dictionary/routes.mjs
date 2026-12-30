@@ -11,6 +11,7 @@ import { createPaperDictionaryRuntime } from './runtime.mjs'
 import { readPaperVocabularyInTurns } from './paperVocabulary.mjs'
 import { createOtterInsightRoutes } from './otterInsightRoutes.mjs'
 import { sharedInsightsClient } from './otterInsightsClient.mjs'
+import { isPlaceRetry } from './sideLookup.mjs'
 import { otterViewerFromRequest } from './otterViewer.mjs'
 import { requestPublicationReader } from '../paper-canonical/visibility.mjs'
 
@@ -260,9 +261,10 @@ export function createPaperDictionaryRoutes() {
         }
         asked = body
         const userId = context.resolveDataUserId(context)
-        const result = await runtime.lookup({ body, context, requestId, userId })
+        const result = await runtime.lookup({ body, context, requestId, userId, placeRetry: isPlaceRetry(request) })
         sendPrivateJson(response, 200, result)
-        note({ result: result.status })
+        // 没查完的头一次不记：前端马上再查一次，记那次。
+        if (!result.placePending || isPlaceRetry(request)) note({ result: result.status })
       } catch (error) {
         if (error?.code === 'TRANSLATION_CSRF' || error?.code === 'TRANSLATION_CONTENT_TYPE') {
           const contentType = error.code === 'TRANSLATION_CONTENT_TYPE'
