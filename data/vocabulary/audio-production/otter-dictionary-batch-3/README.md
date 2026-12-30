@@ -34,3 +34,9 @@
 单词音标取自 12-29 晚的全词典音标表（`全词典音标-带读音编号-1229晚.csv`），逐条一致，写法和前两批相同。英音不写结尾的 `(r)`，美音写出 `r`。清单这一步没有听过音频，也没有再逐条通读音标。
 
 `alternate` 的形容词和名词读音相同，只录一次，另一个编号写在 `also_pronunciation_ids`。
+
+## 交付记录（分支 `audio/otter-dictionary-batch-3`）
+
+- 音频：`audio/{item_id}-{accent}.mp3`，共 **4,444 / 4,444** 条（0 失败），规格 `mp3 / 44100 Hz / mono / 128 kbps CBR`（`-map_metadata -1`）。
+- 清单：`manifest.csv`（4,444 行，LF 换行，原样保留 `pronunciation_id` 与 `also_pronunciation_ids`）。
+- 质检报告：`qa-report.md`（含全量自动扫描口径、亲耳试听精确统计、全部 117 条修复明细、源音标备忘与 7 类避坑指南）。
