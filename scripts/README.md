@@ -7,7 +7,6 @@
 | `verify-agent-api.mjs` | Agent Bearer 认证、Owner 令牌管理与已发布试卷只读边界失效 |
 | `verify-import-review-upload-reuse.mjs` | 私有上传重复使用与重试丢失原字节 |
 | `reviewFileParts.test.mjs` | 捕获服务端分片续传在请求超时或重启后丢失已确认偏移、错误分片污染暂存文件，以及整文件摘要不符仍被接纳 |
-| `import-pipeline/dual-answers.test.mjs` | 答案页两套识别把不一致的行当成一致，或把拿不准的行直接写进草稿 | yes |
 | `import-pipeline/lecture-short.test.mjs` | 讲评短稿补齐时猜错引文或编号、漏掉写错的字段，或没开开关就改了派工词 | yes |
 | `import-pipeline/review-upload.test.mjs` | 捕获上传 CLI 在响应丢失后跳过状态核对、从错误偏移续传、重复上传已确认文件，或在文件未传完整时发起封存 |
 | `import-pipeline/review-soft-publish.test.mjs` | 捕获导题账号软发布带错版本（非最新、OCR 版、渲染过期）或缺摘要仍发出请求，或请求体自带可见性字段 |

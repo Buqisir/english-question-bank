@@ -130,13 +130,24 @@ test('a paragraph name never reaches the students', () => {
   for (const [make, short, spot] of [[sevenRequest, sevenShort, 'explain'], [clozeRequest, clozeShort, 'context'], [grammarRequest, grammarShort, 'reason']]) {
     const marked = short()
     Object.values(marked.questions)[0][spot] = '见 [[@a]]。'
-    assert.match(problems(make(), marked), /这个题型的讲解不能写 \[\[@a\]\]/u)
+    assert.match(problems(make(), marked), /这里不能写 \[\[ \]\]，用「上一段」/u)
     Object.values(marked.questions)[0][spot] = '见 @a。'
     assert.match(problems(make(), marked), /留了段落代号 @a/u)
   }
   const inReading = example('阅读')
   inReading.questions[24].options.A.why = '见 @b。'
   assert.match(problems(reading(), inReading), /留了段落代号 @b/u)
+  inReading.questions[24].options.A.why = '原文写巴士来卖菜。\n@b 没提收东西。'
+  assert.match(problems(reading(), inReading), /留了段落代号 @b/u)
+  inReading.questions[24].options.A.why = '见 [[@b]]，没提收东西。'
+  assert.equal(problems(reading(), inReading), '')
+  inReading.overview = '见 [[@b]]。'
+  assert.match(problems(reading(), inReading), /只有 find、why、note、bridgeZh 能写/u)
+  const printed = clozeRequest()
+  printed.sourceGroup.material.group.questions[0].options.A = '@me'
+  const quoting = clozeShort()
+  quoting.questions[42].wrong.A = '网名（@me）；几周没长东西（For weeks nothing grew）。'
+  assert.equal(problems(printed, quoting), '', 'words the paper prints are not an alias')
 })
 
 test('the parts of a long sentence are looked for in that sentence, not in an equal one before it', () => {
