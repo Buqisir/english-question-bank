@@ -71,7 +71,7 @@ cat imports/ocr-proofread/<id>/fast/next.json
 
 ### 答案页两套识别（BUB-784，默认关）
 
-只在派工词写明要用时，给第一次 `prep` 加（校对已经派出去的卷再加没有用，会照旧） `--dual-answers`（`nck1` 卷型）：
+只在派工词写明要用时，给第一次 `prep` 加 `--dual-answers`（`nck1` 卷型）。校对已经派出去的卷再加没有用，会照旧。
 
 - `--dual-answers check`：小工照旧校对每一页答案，另让 RapidOCR 再读一遍。`after-proofread` 把两套一致的行和校对稿比，不同的列在 `fast/dual-answers/against-drafts.json`，逐处对原页，把谁对谁错记进报告。只要有一处是两套一起认错，就不能改用 `on`。
 - `--dual-answers on`：两套一致的行直接进草稿，剩下的行由一个「答案页拿不准的行」worker 看截图定，写 `fast/dual-answers/answers.json`。有表格、有图、漏行、分栏或多半对不上的页照旧整页校对，`prep` 会逐页说原因。

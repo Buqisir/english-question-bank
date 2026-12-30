@@ -43,9 +43,15 @@ export function accountNames(texts) {
 const withoutAccount = (text, accounts) => accounts.reduce((left, name) => left.replace(new RegExp(`${ACCOUNT.source}\\s*${name.replace(/[\\^$.*+?()[\]{}|]/gu, '\\$&')}`, 'gu'), ''), text).replace(WATERMARK, '').trim()
 const BAR_TOKEN = /^[|_¦丨]+$/u
 const ACCOUNT_CHARS = new Set('微信公众号')
-// "英语参考答案第3页(共4页)" is a footer; "答案见教材第5页第二段" is a sentence that names a page.
+// "英语参考答案第3页(共4页)" is a footer; "答案见教材第5页第二段" is a sentence that names a page, and "1-5 ABCDA 第3页共8页"
+// has the answers beside it: before the page number only the name of the paper may stand.
 const NAMES_PAGE = /第\d+页|共\d+页/u
-const FOOTER = /^(?:[\p{L}\d()《》·-]{0,30}?第\d+页[,.·|/]?\(?共\d+页\)?|[\p{L}\d()《》·-]{0,30}?共\d+页[,.·|/]?\(?第\d+页\)?|第\d+页)$/u
+const PAGE_NUMBER = /^(.*?)(?:第\d+页[,.·|/]?\(?共\d+页\)?|共\d+页[,.·|/]?\(?第\d+页\)?)$|^第\d+页$/u
+const PAPER_NAME = /^(?=.*(?:答案|试[卷题]|英语|年级|高[一二三]))(?!.*(?:(?<!\d)\d{1,2}[-.]|[选填见][A-G]|[A-Z]{2}|[A-Z](?![a-z])))[\p{Script=Han}\d()《》·-]{2,30}$/u
+const isFooter = key => {
+  const match = PAGE_NUMBER.exec(key)
+  return Boolean(match) && (!match[1] || PAPER_NAME.test(match[1]))
+}
 const atEdge = (box, height) => box.top < height * 0.12 || box.bottom > height * 0.88
 const EXPECTED = /^[\p{Script=Han}A-Za-z0-9\s.,;:!?'"()\-/%&+=~·、《》<>\[\]【】…＿_$£€#*°\u2460-\u2473\u2160-\u2169]$/u
 
@@ -157,7 +163,8 @@ function tidySpaces(text) {
     .replace(/(?<=\p{L}) (?=\.(?!\.))/gu, '')
     .replace(/(?<=\d) ?([-~–—]) ?(?=\d)/gu, '$1')
     .replace(/(?<=(?:^|[ ；，。：】])\d{1,2}\.)(?=[\p{L}(“【])/gu, ' ')
-    .replace(/(?<=(?:^|[ ；，。】])[A-G]\.)(?=[\p{L}\d(“$£€])(?!\p{L}\.)/gu, ' ')
+    .replace(/(?<=(?:^|[ ；，。】])[A-G]\.)(?=[\p{L}\d(“$£€])(?!\p{Lu}(?!\p{L}))/gu, ' ')
+    .replace(/(?<=\p{Lu}\.\p{Lu}\.|[ap]\.m\.)(?=\p{Ll}{2})/gu, ' ')
     .replace(/(?<=\d\. [A-G]\.)(?=\p{L}(?!\.))/gu, ' ')
     .replace(/(?<=^\d{1,2}\. [A-G])(?=\p{Script=Han})/gu, ' ')
     .replace(/(?<=\d)—(?=\d)/gu, '-')
@@ -181,7 +188,7 @@ function dashesDiffer(text, second) {
   const [a, b] = [keyed(text), keyed(second)]
   const hyphen = char => /[-‐‑]/u.test(char)
   return a.some(({ key, char }, at) => key === '-' && hyphen(char) !== hyphen(b[at].char)
-    && /\p{L}/u.test(a[at - 1]?.key ?? '') && /\p{L}/u.test(a[at + 1]?.key ?? ''))
+    && !/\d/u.test(a[at - 1]?.key ?? '') && !/\d/u.test(a[at + 1]?.key ?? ''))
 }
 
 // The answer key itself: 「1-5 ABCCA」「56. to realize 57. are」「36. G」.
@@ -195,7 +202,8 @@ function doubtful(printed, { known, common }) {
   const plain = word.toLowerCase().replaceAll('’', "'")
   if (/^(?:ca|wo|sha|ai)$/u.test(word) && word !== printed) return false
   if (/^[a-z]/u.test(word) && !known(plain)) return true
-  // A capital may be a name, which no dictionary has: only what reads as a word gone wrong ("Thc", "Thequality").
+  if (/^(?:thc|tbe|tne|thcy|thcre)$/u.test(plain)) return true
+  // A capital may be a name, which no dictionary has: only what reads as a word gone wrong ("Shc", "Thequality").
   if (/^[A-Z][a-z]+$/u.test(word) && !known(plain) && ([...plain].some((letter, at) => letter === 'c' && common(`${plain.slice(0, at)}e${plain.slice(at + 1)}`))
     || common(/^(?:the|this|that|it|in|he|she|we|you|and|but)(?=(\w{3,}))/u.exec(plain)?.[1] ?? ''))) return true
   if ([...word].some((letter, at) => at > 1 && letter === 'l' && !known(plain) && known(plain.slice(0, at)) && common(`i${plain.slice(at + 1)}`))) return true
@@ -203,17 +211,22 @@ function doubtful(printed, { known, common }) {
     .some(({ index }) => common(plain.slice(0, index) + to + plain.slice(index + from.length))))
 }
 
-// Both make 「一」 of a dash between Chinese characters (「金属—原文」, 南开 2026 二模) and 「已」 of 「己」. The words 「一」 is
-// written in are few: anything else goes to a person.
-const ONE = /(?<![（(第统唯单同另逐之其每任某哪这那万十专])一(?![段个篇节些致种样封定般步名次档起件场遍点切下直位组天份分座辆条项面家到词块堂张对边章类年班片支页旦枚碗口句幕股副双群本科层棵批半向再旁律共并带经同齐刻系套则方代生把道小时看蒸、])/u
-const DASH = /一(?:方(?!面)|同义|定[位义语]|名[词字]|词[义汇性]|句[意子型]|类型|层次|本文|对[比应话]|代词|生词|时[态间]|小(?!时|部|段|块|些|步|组|女|男|孩|口|会)|场[景合]|起因|步骤|位置|分[析类词论]|点[明评]|种类|看(?!来|上去|似|见)|经[历验过]|科[学技]|口语|副词|段落|篇章|条件|项目|面试|章节|群体|部首|家庭|组织|样本|道歉|边缘|向导)/u
+// Both make 「一」 of a dash between Chinese characters (「金属—原文」, 南开 2026 二模; 「整体—个体」) and 「已」 of 「己」. So a
+// 「一」 is only taken as read inside a word it is known from, and not where that word may be the start of another.
+const ONE_WORD = new RegExp([
+  '第一', '统一', '唯一', '另一', '任一', '每一', '某一', '哪一', '这一', '那一', '万一', '十一', '之一', '逐一', '其一', '进一步', '(?<![菜名订清])单一', '(?<![合不相共认])同一', '高一(?=[年上下新学])',
+  '一个(?![体性案别])', '一种(?![类族植子])', '一些', '一定(?![位义语性律])', '一样(?![本式])', '一般', '一起(?![因源点始初])', '一直(?![接觉译])', '一次(?![要序数])', '一步(?!骤)', '一切(?![题入])', '一旦',
+  '一方面', '一致', '一位(?!置)', '一名(?![词字称])', '一家(?![庭长乡])', '一天(?![气才然空])', '一年(?![龄代])', '一篇(?!章)', '一段(?!落)', '一句(?![子意型式])', '一项(?!目)', '一条(?![件理])', '一件', '一部(?=[电小作影])',
+  '一系列', '一本(?=[书关小])', '一点(?![明评])', '一场(?![景合地])', '一份', '一批(?![判评])', '一张', '一座', '一代(?!词)', '一片', '一只', '一封', '一遍', '一周', '一边', '一所', '一台', '一幅', '一层(?!次)', '一对(?=一)', '一节',
+].join('|'), 'gu')
+const WHOLE = /[整总全主]体一|总一/u
 const LISTED = /^一、|范文一|[（(]一[）)]/gu
 const SELF = /自[已巳]|[己巳]经|而[己巳]|[早不][己巳](?!所)/u
 
 // Both readings can be right about a row that still needs eyes: a mark no draft should hold, a blank or an
 // underlined phrase (neither reading reports lines), an answer range that does not count out, a word no dictionary has.
 function rowState(text, box, rules, dictionary) {
-  if (ACCOUNT.test(text) || ONE.test(text.replace(LISTED, '')) || DASH.test(text) || /(?<![\d:.])1 am\b/u.test(text) || SELF.test(text) || /‘(?![^‘]*’(?![\p{L}]))/u.test(text)) return 'odd'
+  if (ACCOUNT.test(text) || text.replace(LISTED, '').replace(ONE_WORD, '').includes('一') || WHOLE.test(text) || /(?<![\d:.])1 am\b|(?<=[a-z] )1(?=, [a-z])|(?<![\p{L}\d])[1l|][’'](?:m|ve|ll|d)\b|(?<![\p{L}\d’'./])l(?![\p{L}\d’'./])/u.test(text) || SELF.test(text) || /‘(?![^‘]*’(?![\p{L}]))/u.test(text)) return 'odd'
   if (keyed(text).some(({ key }) => !EXPECTED.test(key)) || /--|\.\. ?\.(?!\.)|。\s*[.。]/u.test(text)) return 'odd'
   if (/(?:^|[a-z] )1(?=[ .,;!?]*(?:$| [A-Z]))|\b[I1l] m\b|(?<=[A-Za-z] )[b-hj-z](?= [a-z])/u.test(text) && !HAN.test(text) && !/^Text \d+$/u.test(text)) return 'odd'
   // "life…（这将决定" was "life.（" to both (湖南教研联盟 2026-04).
@@ -221,9 +234,9 @@ function rowState(text, box, rules, dictionary) {
   for (const [, from, to, letters] of text.matchAll(/(\d{1,2}) ?[-~–—] ?(\d{1,2})[:：.]? ?([A-G](?: ?[A-G])+)(?![A-Za-z])/gu)) {
     if (Number(to) - Number(from) + 1 !== letters.replaceAll(' ', '').length) return 'range'
   }
-  if (/\d ?[-~–—] ?\d{1,2}[:：.]? ?(?=[A-Z\d]*[H-Z\d])(?=\d*[A-Z])[A-Z\d]{3,}(?![a-z])/u.test(text)) return 'range'
+  if (/\d ?[-~–—] ?\d{1,2}[:：.]? ?(?=[A-Z\d]*[H-Z\d])(?=\d*[A-Z])[A-Z\d]{2,}(?![a-z])/u.test(text)) return 'range'
   // An O for a 0 or a D, an l for a 1: "l5 years", 「故选O」.
-  if (/(?<![A-Za-z\d])[lIO]\d|\d[lO](?![A-Za-z])|选 ?[0-9OlI](?![A-Za-z\d])/u.test(text)) return 'odd'
+  if (/(?<![A-Za-z\d])[lIO]\d|\d[lO](?![A-Za-z])|[选填为案是][:：]? ?[08OlI](?![A-Za-z\d.%])|^\d{1,2}\. ?[08OlI](?![A-Za-z\d.])/u.test(text)) return 'odd'
   // A blank keeps its number; both readings drop the line under it.
   if (!isKeyRow(text) && (/_/u.test(text) || (/[a-z]{2}/u.test(text) && /(?<![\d$£€¥:,’/-]|\d\.)(?:[2-6]\d|\d)(?![\d%:,’/-]|\.\d|st\b|nd\b|rd\b|th\b)/u.test(text.replace(/[(（]\d{1,2}[)）]|^(?:\(?\d{1,2}[.)）]|\(?(?:Text|Para|Paragraph)\s*\d+)|\d+ (?:years?|months?|weeks?|days?|hours?|minutes?|seconds?|[ap]\.? ?m\b|people|percent)/giu, ''))
     && !HAN.test(text)))) return 'blank'
@@ -301,7 +314,7 @@ export function compareReadings({ words, second, third = [], width, height, rule
     if (spacesDiffer(spelled, secondText)) { rows.push({ ...base, state: 'spaces' }); continue }
     const text = settledText(spelled, secondText)
     const edge = atEdge(base.box, height) && NAMES_PAGE.test(wanted)
-    if (edge && FOOTER.test(wanted)) { rows.push({ ...base, state: 'furniture' }); continue }
+    if (edge && isFooter(wanted)) { rows.push({ ...base, state: 'furniture' }); continue }
     rows.push({ ...base, kept: kept.map(word => word.number), text, state: edge ? 'odd' : rowState(text, base.box, rules, dictionary) })
   }
   return { rows: rows.sort((a, b) => a.words[0] - b.words[0]), unseen }
@@ -312,7 +325,7 @@ export function wholePageReason({ rows, unseen, bars = [], rules = [], ink = [],
   if (bars.length >= 2 && rules.length >= 2) return '有表格'
   const inside = box => box.bottom > height * 0.09 && box.top < height * 0.93
   if (ink.some(inside)) return '有两套都没认的图或字'
-  const missed = unseen.filter(({ text, box }) => !((atEdge(box, height) && FOOTER.test(keyOf(text))) || (!inside(box) && !/[\p{L}]/u.test(text))))
+  const missed = unseen.filter(({ text, box }) => !((atEdge(box, height) && isFooter(keyOf(text))) || (!inside(box) && !/[\p{L}]/u.test(text))))
   if (missed.length) return `第一套漏了 ${missed.length} 行`
   if (rows.some(row => row.state === 'tangled')) return '几行绞在一起'
   const cues = figureCues(rows.map(row => row.text ?? row.second).join('\n'))
