@@ -36,7 +36,7 @@ import { reviewedEssays, sourceReferenceBlocks } from '../../server/paper-import
 const DICTIONARY_DIR = path.resolve(import.meta.dirname, '../../server/paper-dictionary/otter-data/entries')
 let dictionary
 // The site dictionary's headwords and inflected forms (about 10k), the word test for WS1.
-function dictionaryWords() {
+export function dictionaryWords() {
   if (dictionary) return dictionary
   dictionary = new Set()
   // Without the dictionary WS1 would rest on in-paper counts alone and misfire: fail loudly.

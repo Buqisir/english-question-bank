@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Second reading of the answer pages with RapidOCR (BUB-784); lib-dual-reading.mjs compares it with Tesseract.
 
-ocr-second-reading.py <job.json> <output.json>
+ocr-second-reading.py read <job.json> <output.json>
 job:    {"pages": [{"key", "image", "scale", "words": [[left, top, right, bottom], ...]}]}
         `image` is the page drawn larger than the evidence page, `scale` how many times; `words` are the boxes of
         the first reading in evidence pixels.
-output: {"engine", "pages": {key: {"lines": [{"text", "score", "box"}], "rules", "bars", "ink"}}}, evidence pixels.
+output: {"engine", "pages": {key: {"lines": [{"text", "score", "box"}], "rules", "bars", "ink",
+        "width", "height"}}}, evidence pixels.
         rules / bars: printed lines across / down the page. ink: print that neither reading boxed.
+ocr-second-reading.py sheets <sheets.json>
+        {"sheets": [{"file", "rows": [{"id", "image", "box"}]}]}: the rows of each sheet under one another, each with its id.
 """
 import json
 import os
@@ -18,6 +21,7 @@ import cv2
 import numpy as np
 
 ENGINE = None
+LABEL = 130
 
 
 def start():
@@ -79,17 +83,45 @@ def read(page):
                 "right": round(right / scale, 1), "bottom": round(bottom / scale, 1)}
     for line in lines:
         line["box"] = out(*line["box"])
-    return page["key"], {"lines": lines, **{
+    height, width = image.shape[:2]
+    return page["key"], {"width": width / scale, "height": height / scale, "lines": lines, **{
         name: [out(x, y, x + width, y + height) for x, y, width, height, *_ in found]
         for name, found in (("rules", rules), ("bars", bars), ("ink", ink))}}
 
 
-if __name__ == "__main__":
-    with open(sys.argv[1], encoding="utf-8") as file:
+def sheet(job):
+    """One picture: a row's id on the left, its print on the right."""
+    images, strips = {}, []
+    for row in job["rows"]:
+        if row["image"] not in images:
+            images[row["image"]] = cv2.imread(row["image"])
+        page = images[row["image"]]
+        left, top, right, bottom = row["box"]
+        cut = page[max(0, top - 7):bottom + 10, max(0, left - 14):right + 14]
+        strip = np.full((cut.shape[0] + 6, LABEL + cut.shape[1], 3), 255, np.uint8)
+        strip[:cut.shape[0], LABEL:] = cut
+        strip[-2:] = (225, 200, 170)
+        cv2.putText(strip, row["id"], (4, cut.shape[0] // 2 + 7), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (180, 60, 0), 2, cv2.LINE_AA)
+        strips.append(strip)
+    width = max(strip.shape[1] for strip in strips)
+    cv2.imwrite(job["file"], np.vstack([cv2.copyMakeBorder(strip, 0, 0, 0, width - strip.shape[1], cv2.BORDER_CONSTANT, value=(255, 255, 255))
+                                        for strip in strips]))
+
+
+def main(mode, job_file, output=None):
+    with open(job_file, encoding="utf-8") as file:
         job = json.load(file)
+    if mode == "sheets":
+        for one in job["sheets"]:
+            sheet(one)
+        return
     with Pool(max(1, min(4, os.cpu_count() or 1, len(job["pages"]))), initializer=start) as pool:
         pages = dict(pool.map(read, job["pages"], chunksize=1))
-    temporary = f"{sys.argv[2]}.{os.getpid()}.tmp"
+    temporary = f"{output}.{os.getpid()}.tmp"
     with open(temporary, "w", encoding="utf-8") as file:
         json.dump({"engine": f"rapidocr {version('rapidocr')}", "pages": pages}, file, ensure_ascii=False)
-    os.replace(temporary, sys.argv[2])
+    os.replace(temporary, output)
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])

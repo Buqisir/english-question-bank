@@ -6,7 +6,7 @@
 // existing CLI gates in dependency order, overlaps independent machine work, and stops where an
 // agent judgement is required. Finished steps are skipped on rerun.
 //
-//   prep <paperId> [--audio <file>] [--proofreaders 7] [--general-workers [校对|讲评]] [-- <universal-nck1 init args>]
+//   prep <paperId> [--audio <file>] [--proofreaders 7] [--general-workers [校对|讲评]] [--dual-answers on|check] [-- <universal-nck1 init args>]
 //   after-proofread <paperId> [--audio-transcript <review.json>] [--issues-resolved] [--figures-checked] [--drawings-checked] [--redo-from materialize --profile-version 17]
 //   finish <paperId> [--large-complete-page-limit 13] [--large-no-listening-page-limit 11] [--economy-page-limit 9] through frozen PDFs and their contact sheets
 //   reopen <paperId>                 archive a sealed local preview so it can be edited
@@ -111,6 +111,7 @@ import { FINDING_DECISION_FORMAT, advanceLectureReview, findingLines, lectureRev
 import { CANNOT_TAKE_APART, readTakesApart, takesApartText } from './lib-takes-apart.mjs'
 import { LISTENING_LECTURE_GROUP, advanceListeningLectureReview, listeningDraftDigest, listeningLectureReviewers, listeningLectureStop, repairsOnlineVersion } from './lib-listening-lecture-review.mjs'
 import { overwrittenLines } from './lib-line-restore.mjs'
+import { againstDrafts, answersFile, askedDualAnswers, dualAnswersProblem, leftoverProblems, leftoverWorker, prepareDualAnswers, settleDualAnswers } from './dual-answers.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
 const scripts = path.join(root, 'scripts/import-pipeline')
@@ -417,10 +418,34 @@ async function asrExtra(ctx, args) {
     evidencePaths: names.map((name) => `listening-review-evidence/${name.slice(4)}-window-NNN.json`) }, null, 2))
 }
 
-function proofreadPlan(ctx, workers) {
-  const pages = readJson(path.join(ctx.work, 'trace.json')).pages
+// The answer pages through a second recognizer (BUB-784). Whatever goes wrong, the proofreaders do them as before.
+async function readAnswersTwice(ctx, asked) {
+  const old = reason => { say(`答案页照旧整页校对：${reason}`); return { mode: null, reason, rowPages: [] } }
+  if (!asked) return { mode: null, rowPages: [] }
+  if ((ctx.state.data.formatProfileBinding?.profileId ?? 'nck1') !== 'nck1') return old('这种卷型还没接两套识别')
+  const problem = dualAnswersProblem()
+  if (problem) return old(problem)
+  try {
+    const { documents } = readJson(path.join(ctx.paperDir, 'universal-source-manifest.json'))
+    const pdfs = Object.fromEntries(documents.filter(({ documentId }) => /^official-answers-/u.test(documentId))
+      .map(document => [document.documentId, new Uint8Array(readFileSync(path.join(ctx.paperDir, document.path)))]))
+    const read = await prepareDualAnswers({ work: ctx.work, pdfs })
+    say(`答案页两套识别：${read.rowPages.length} 页逐行比（${read.rows} 行，剩 ${read.asked} 行要看图），${read.wholePages.length} 页照旧整页校对`
+      + `${read.wholePages.map(({ key, reason }) => `\n  ${key}：${reason}`).join('')}`)
+    return { mode: asked, ...read }
+  } catch (error) {
+    return old(error.message)
+  }
+}
+
+function proofreadPlan(ctx, most, settledPages = []) {
+  const all = readJson(path.join(ctx.work, 'trace.json')).pages
     .map((page) => ({ key: page.key, weight: page.words.length + 60 }))
-  const total = pages.reduce((sum, page) => sum + page.weight, 0)
+  const sum = pages => pages.reduce((total, page) => total + page.weight, 0)
+  const pages = all.filter(({ key }) => !settledPages.includes(key))
+  if (!pages.length) return []
+  const total = sum(pages)
+  const workers = Math.max(1, Math.ceil(most * total / sum(all)))
   const groups = [[]]
   let filled = 0
   for (const page of pages) {
@@ -479,6 +504,7 @@ async function prep(ctx, args) {
   // Validate before init writes anything; absence of audio is never a declaration.
   declareFastListening({}, declaration, audio)
   const workers = Number(option(own, '--proofreaders') || 7)
+  const askedDual = askedDualAnswers(own)
   // Recorded so a compacted or replaced session keeps dispatching this paper the same way (BUB-678).
   const roles = resolveWorkerRoles({ recorded: ctx.state.data.workerRoles, asked: askedWorkerRoles(own),
     initialized: Boolean(ctx.state.steps.init?.finishedAt), dispatched: Boolean(ctx.state.steps['round1-plan']?.finishedAt) })
@@ -519,8 +545,10 @@ async function prep(ctx, args) {
   // Also resume detection when prep reuses an already completed evidence step.
   startFigureDetection(ctx)
   await step(ctx, 'worksheets', () => run(ctx, 'worksheets', cli('ocr-proofread.mjs', 'worksheets', ctx.paperId)))
+  const dual = await step(ctx, 'answers-read-twice', () => readAnswersTwice(ctx, askedDual))
+  const leftover = dual.mode === 'on' ? leftoverWorker({ work: ctx.work, paperId: ctx.paperId }) : null
   const plan = await step(ctx, 'round1-plan', async () => {
-    const workersPlan = proofreadPlan(ctx, workers)
+    const workersPlan = proofreadPlan(ctx, workers, dual.mode === 'on' ? dual.rowPages : [])
     writeJson(path.join(ctx.fast, 'round1.json'), workersPlan)
     return { workers: workersPlan.length }
   })
@@ -531,7 +559,28 @@ async function prep(ctx, args) {
     enqueue(nextFeed, { kind: 'worker', round: 1, label: `worker ${index + 1}`, tier: proofreadTier(worker.pages),
       pages: worker.pages, outputs: worker.outputs.map(file => path.relative(root, file)), prompt: worker.prompt })
   }
+  if (leftover) {
+    say(`\n--- 答案页拿不准的行\n${leftover.prompt}`)
+    enqueue(nextFeed, { kind: 'worker', round: 1, label: '答案页拿不准的行', tier: proofreadTier(leftover.pages),
+      pages: leftover.pages, outputs: [path.relative(root, leftover.output)], prompt: leftover.prompt })
+  }
   setNext(nextFeed, `node scripts/import-pipeline/fast-import.mjs after-proofread ${ctx.paperId}`)
+}
+
+// Once, before anything reads the drafts: later edits of a draft are not overwritten.
+function settleAnswersReadTwice(ctx) {
+  const mode = ctx.state.steps['answers-read-twice']?.result?.mode
+  if (mode === 'on') {
+    const problems = leftoverProblems({ work: ctx.work })
+    if (problems.length) throw new Stop(`答案页拿不准的行还没写完：\n${problems.join('\n')}`, { writeTo: path.relative(root, answersFile(ctx.work)) })
+    return settleDualAnswers({ work: ctx.work })
+  }
+  if (mode !== 'check') return null
+  const report = againstDrafts({ work: ctx.work })
+  const file = path.join(ctx.fast, 'dual-answers/against-drafts.json')
+  writeJson(file, report)
+  say(`两套识别一致 ${report.compared} 行，和校对稿不同 ${report.different.length} 行，逐处对原页：${path.relative(root, file)}`)
+  return { compared: report.compared, different: report.different.length }
 }
 
 // ---------- after-proofread ----------
@@ -888,6 +937,7 @@ async function afterProofread(ctx, args) {
   }
   if (generationPlan) await startOcrGeneration(ctx, generationPlan)
   await early.hold('逐页标记和识别核对', async () => {
+    if (ctx.state.steps['answers-read-twice']?.result?.mode) await step(ctx, 'answers-settled', () => settleAnswersReadTwice(ctx))
     await step(ctx, 'flags-present', () => {
       const covered = new Set(readFlags(ctx).flatMap((flag) => flag.pages || []))
       const missing = readJson(path.join(ctx.work, 'trace.json')).pages.map((page) => page.key).filter((key) => !covered.has(key))

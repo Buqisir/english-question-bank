@@ -9,6 +9,7 @@
   "scripts/import-pipeline/batch-rework.test.mjs": 0.1,
   "scripts/import-pipeline/blind-solve.test.mjs": 7.7,
   "scripts/import-pipeline/derive-option-figures.test.mjs": 0.1,
+  "scripts/import-pipeline/dual-answers.test.mjs": 1.1,
   "scripts/import-pipeline/fast-import-whole-faults.test.mjs": 100,
   "scripts/import-pipeline/fast-import-whole.test.mjs": 225.8,
   "scripts/import-pipeline/fast-products.test.mjs": 0.2,

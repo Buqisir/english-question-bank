@@ -2,6 +2,7 @@
 // 「先改程序,不换模型」). Tesseract, whose word boxes the evidence is made of, is the first reading, RapidOCR the
 // second. A printed row both read the same goes into the page draft without a model; the rest is handed to a
 // proofreader as pictures of just those rows. Nothing here decides between two different readings.
+import { figureCues } from './ocr-figure-guard.mjs'
 
 const HAN = /\p{Script=Han}/u
 const WIDE = /[\u3000-\u303f\u3400-\u9fff\uff00-\uffef]/u
@@ -23,9 +24,22 @@ export function keyed(text) {
 }
 export const keyOf = text => keyed(text).map(({ key }) => key).join('')
 
-// The printed watermark of the collecting account; the second reading spells it well, the first one rarely.
-const WATERMARK = /微\s*信\s*公\s*众\s*号\s*[:：]?\s*(?:[I1l|]\s*A\s*[I1l|]\s*(?:English)?)?|[I1l|]\s*A\s*[I1l|]\s*English/giu
-const WATERMARK_TOKEN = /^(?:[微信公众号:：]+|[IL1l|\]]{0,2}A[IL1l|\]]|[IL1l|\]]{0,2}A[IL1l|\]]\s*English|English)$/iu
+// The printed watermark of the collecting account: 「微信公众号」 and its name, which differs from paper to paper
+// (南开 2024-10 has 「朝文道CwD」). The second reading spells it well, the first one rarely.
+const ACCOUNT = /微\s*信\s*公\s*众\s*号\s*[:：]?/u
+const WATERMARK = new RegExp(`${ACCOUNT.source}\\s*(?:$|[I1l|]\\s*A\\s*[I1l|]\\s*(?:English)?)|[I1l|]\\s*A\\s*[I1l|]\\s*English`, 'giu')
+const WATERMARK_TOKEN = /^(?=.)[微信公众号:：]*(?:[IL1l|\]]{0,2}A[IL1l|\]])?\s*(?:English)?$/iu
+
+/** The account names a paper's pages carry after 「微信公众号」, when the second reading has the same one twice. */
+export function accountNames(texts) {
+  const seen = new Map()
+  for (const text of texts) {
+    const name = ACCOUNT.exec(text) && text.slice(ACCOUNT.exec(text).index).replace(ACCOUNT, '').trim()
+    if (name) seen.set(name, (seen.get(name) ?? 0) + 1)
+  }
+  return [...seen].filter(([, times]) => times > 1).map(([name]) => name).sort((a, b) => b.length - a.length)
+}
+const withoutAccount = (text, accounts) => accounts.reduce((left, name) => left.replace(new RegExp(`${ACCOUNT.source}\\s*${name.replace(/[\\^$.*+?()[\]{}|]/gu, '\\$&')}`, 'gu'), ''), text).replace(WATERMARK, '').trim()
 const BAR_TOKEN = /^[|_¦丨]+$/u
 const FOOTER = /第\d+页|共\d+页/u
 const EXPECTED = /^[\p{Script=Han}A-Za-z0-9\s.,;:!?'"()\-/%&+=~·、《》<>\[\]【】…＿_$£€#*°\u2460-\u2473\u2160-\u2169]$/u
@@ -64,20 +78,32 @@ function printedRows(first, second) {
 const stacked = lines => lines.some(a => lines.some(b => b.box.top > (a.box.top + a.box.bottom) / 2 && b.box.bottom > a.box.bottom))
 
 // The first recognizer again, on the larger picture: its words inside the row, when they spell what the second reads.
-function rereadRow(third, box, wanted) {
+function rereadRow(third, box, wanted, accounts) {
   const inside = third.filter(word => {
     const [x, y] = [word.box.left + word.box.width / 2, word.box.top + word.box.height / 2]
     return x > box.left - 3 && x < box.right + 3 && y > box.top && y < box.bottom
   })
-  const kept = matchingWords(inside, wanted)
+  const kept = matchingWords(inside, wanted, accounts)
   return kept?.length ? joinTokens(kept.map(word => word.text)) : null
 }
 
 // The words of the first reading that spell what the second reads: watermark pieces and table rules may go.
-function matchingWords(words, wanted) {
+function matchingWords(words, wanted, accounts) {
   const readings = [words, words.filter(word => !BAR_TOKEN.test(word.text))]
   readings.push(readings[1].filter(word => !WATERMARK_TOKEN.test(word.text)))
-  return readings.find(kept => keyOf(joinTokens(kept.map(word => word.text))) === wanted) ?? null
+  const spelled = kept => keyOf(joinTokens(kept.map(word => word.text)))
+  const found = readings.find(kept => spelled(kept) === wanted)
+  if (found || !accounts.length) return found ?? null
+  // One run of words in the row may be the account, however the first reading spelled it.
+  const marks = new Set([...`微信公众号:${keyOf(accounts.join(''))}`])
+  for (let from = 0; from < words.length; from += 1) {
+    for (let to = words.length; to > from; to -= 1) {
+      const run = [...spelled(words.slice(from, to))]
+      const kept = [...words.slice(0, from), ...words.slice(to)]
+      if (run.filter(char => marks.has(char)).length * 2 >= run.length && spelled(kept) === wanted) return kept
+    }
+  }
+  return null
 }
 
 // Whether a mark that stands for an opening or a closing quote opens: as either reading drew it, else by its place.
@@ -127,6 +153,7 @@ function tidySpaces(text) {
     .replace(/(?<=\d\. [A-G]\.)(?=\p{L})/gu, ' ')
     .replace(/(?<=^\d{1,2}\. [A-G])(?=\p{Script=Han})/gu, ' ')
     .replace(/—(?=\d)/gu, '-')
+    .replace(/(?<=\d-\d{1,2})(?=[A-G]{2,}(?![A-Za-z]))/gu, ' ')
     .replace(/^(Text)(?=\d{1,2}$)/iu, '$1 ')
     .replace(/^((?:[MWQ]|Man|Woman)[:：])(?=[A-Z“])/u, '$1 ')
     .replace(/^(第[一二三四五]部分) ?(?=\p{Script=Han})/u, '$1 ')
@@ -148,7 +175,7 @@ export const isKeyRow = text => KEY_ROW.test(text)
 // "Figurelt" for "FigureIt".
 function doubtful(printed, { known, common }) {
   const word = printed.replace(/n[’']t$|[’'](?:s|re|ve|ll|d|m)$/u, '')
-  const plain = word.toLowerCase()
+  const plain = word.toLowerCase().replaceAll('’', "'")
   if (/^(?:ca|wo|sha|ai)$/u.test(word) && word !== printed) return false
   if (/^[a-z]/u.test(word) && !known(plain)) return true
   if ([...word].some((letter, at) => at > 1 && letter === 'l' && !known(plain) && known(plain.slice(0, at)) && common(`i${plain.slice(at + 1)}`))) return true
@@ -156,18 +183,25 @@ function doubtful(printed, { known, common }) {
     .some(({ index }) => common(plain.slice(0, index) + to + plain.slice(index + from.length))))
 }
 
+// Both make 「一」 of a dash between Chinese characters (「金属—原文」, 南开 2026 二模) and 「已」 of 「己」. The words 「一」 is
+// written in are few: anything else goes to a person.
+const ONE = /(?<![（(第统唯单同另逐之其每任某哪这那万十专])一(?![段个篇节些致种样封定般步名次档起件场遍点切下直位组天份分座辆条项面家到词块堂张对边章类年班片支页旦枚碗口句幕股副双群本科层棵批半向再旁律共并带经同齐刻系套则方代生把道小时看蒸、])/u
+const LISTED = /^一、|范文一|[（(]一[）)]/gu
+const SELF = /自[已巳]|[己巳]经|而[己巳]|[早不][己巳](?!所)/u
+
 // Both readings can be right about a row that still needs eyes: a mark no draft should hold, a blank or an
 // underlined phrase (neither reading reports lines), an answer range that does not count out, a word no dictionary has.
 function rowState(text, box, rules, dictionary) {
+  if (ACCOUNT.test(text) || ONE.test(text.replace(LISTED, '')) || SELF.test(text) || /‘(?![^‘]*’(?![\p{L}]))/u.test(text)) return 'odd'
   if (keyed(text).some(({ key }) => !EXPECTED.test(key)) || /--|\.\. ?\.(?!\.)|。\s*[.。]/u.test(text)) return 'odd'
-  if (/(?:^|[a-z] )1(?=[ .,;!?]*(?:$| [A-Z]))|\b[I1l] m\b|(?<=[A-Za-z] )[b-hj-z](?= [a-z])/u.test(text) && !HAN.test(text)) return 'odd'
+  if (/(?:^|[a-z] )1(?=[ .,;!?]*(?:$| [A-Z]))|\b[I1l] m\b|(?<=[A-Za-z] )[b-hj-z](?= [a-z])/u.test(text) && !HAN.test(text) && !/^Text \d+$/u.test(text)) return 'odd'
   // "life…（这将决定" was "life.（" to both (湖南教研联盟 2026-04).
   if (/[a-z]\. ?[（(]\p{Script=Han}/u.test(text)) return 'odd'
   for (const [, from, to, letters] of text.matchAll(/(\d{1,2}) ?[-~–—] ?(\d{1,2})[:：.]? ?([A-G](?: ?[A-G])+)(?![A-Za-z])/gu)) {
     if (Number(to) - Number(from) + 1 !== letters.replaceAll(' ', '').length) return 'range'
   }
   // A blank keeps its number; both readings drop the line under it.
-  if (!isKeyRow(text) && (/_/u.test(text) || (/[a-z]{2}/u.test(text) && /(?<![\d$£€¥:,’/-]|\d\.)(?:[2-6]\d|\d)(?![\d%:,’/-]|\.\d|st\b|nd\b|rd\b|th\b)/u.test(text.replace(/^(?:\(?\d{1,2}[.)）]|\(?(?:Text|Para|Paragraph)\s*\d+)|\d+ (?:years?|months?|weeks?|days?|hours?|minutes?|seconds?|[ap]\.? ?m\b|people|percent)/giu, ''))
+  if (!isKeyRow(text) && (/_/u.test(text) || (/[a-z]{2}/u.test(text) && /(?<![\d$£€¥:,’/-]|\d\.)(?:[2-6]\d|\d)(?![\d%:,’/-]|\.\d|st\b|nd\b|rd\b|th\b)/u.test(text.replace(/[(（]\d{1,2}[)）]|^(?:\(?\d{1,2}[.)）]|\(?(?:Text|Para|Paragraph)\s*\d+)|\d+ (?:years?|months?|weeks?|days?|hours?|minutes?|seconds?|[ap]\.? ?m\b|people|percent)/giu, ''))
     && !HAN.test(text)))) return 'blank'
   if (/\/[^/\s][^/]*\//u.test(text)) return 'odd'
   const middle = (box.top + box.bottom) / 2
@@ -178,20 +212,34 @@ function rowState(text, box, rules, dictionary) {
 }
 
 /**
+ * Words of the first reading that are no words: a column of speaker labels taken for one tall word (常州 2026-01).
+ * It would tie the rows beside it together. The labels are in the second reading, so those rows go to a person.
+ */
+export function tallWords(words, second) {
+  return words.filter(({ box }) => {
+    const beside = second.filter(line => line.box.left < box.left + box.width + 5 && line.box.right > box.left
+      && Math.min(line.box.bottom, box.top + box.height) - Math.max(line.box.top, box.top) > 0.6 * (line.box.bottom - line.box.top))
+    return stacked(beside)
+  })
+}
+
+/**
  * One page. `words` are the numbered words of the trace, `second` the lines { text, score, box } of the second
  * reading in the same pixels. Every word ends up in exactly one row; `unseen` is what only the second reading saw.
  */
-export function compareReadings({ words, second, third = [], width, height, rules = [], dictionary = null }) {
+export function compareReadings({ words, second, third = [], width, height, rules = [], dictionary = null, accounts = [] }) {
   const lines = new Map()
+  const tall = new Set(tallWords(words, second))
   for (const word of words) {
+    if (tall.has(word)) continue
     if (!lines.has(word.line)) lines.set(word.line, [])
     lines.get(word.line).push(word)
   }
   const first = [...lines.values()].map(own => ({ words: own, box: union(own.map(word => edges(word.box))) }))
-  const rows = []
+  const rows = [...tall].map(({ number, text, box }) => ({ words: [number], box: edges(box), first: text, second: '', state: 'furniture' }))
   const unseen = []
   for (const row of printedRows(first, second)) {
-    const secondText = row.second.map(line => line.text).join(' ').replace(WATERMARK, '').trim()
+    const secondText = withoutAccount(row.second.map(line => line.text).join(' '), accounts)
     const wanted = keyOf(secondText)
     if (!row.first.length) {
       if (wanted) unseen.push({ text: secondText, box: union(row.second.map(line => line.box)) })
@@ -200,17 +248,18 @@ export function compareReadings({ words, second, third = [], width, height, rule
     const own = row.first.flatMap(line => line.words)
     const base = { words: own.map(word => word.number), box: union([...row.first, ...row.second].map(line => line.box)),
       first: joinTokens(own.map(word => word.text)), second: secondText }
-    let kept = row.second.length || own.every(word => BAR_TOKEN.test(word.text) || WATERMARK_TOKEN.test(word.text)) ? matchingWords(own, wanted) : null
+    let kept = row.second.length || own.every(word => BAR_TOKEN.test(word.text) || WATERMARK_TOKEN.test(word.text)) ? matchingWords(own, wanted, accounts) : null
     if (kept && !kept.length) { rows.push({ ...base, state: 'furniture' }); continue }
     let spelled = kept && joinTokens(kept.map(word => word.text))
     if ((!kept || spacesDiffer(spelled, secondText)) && row.second.length) {
-      const again = rereadRow(third, base.box, wanted)
+      const again = rereadRow(third, base.box, wanted, accounts)
       if (again) {
         spelled = again
         kept ??= own.filter(word => !BAR_TOKEN.test(word.text) && !WATERMARK_TOKEN.test(word.text))
       }
     }
-    if (!kept?.length || stacked(row.first) || stacked(row.second)) { rows.push({ ...base, state: 'differs' }); continue }
+    if (stacked(row.first) || stacked(row.second)) { rows.push({ ...base, state: 'tangled' }); continue }
+    if (!kept?.length) { rows.push({ ...base, state: 'differs' }); continue }
     if (spacesDiffer(spelled, secondText)) { rows.push({ ...base, state: 'spaces' }); continue }
     const text = settledText(spelled, secondText)
     const atEdge = base.box.top < height * 0.12 || base.box.bottom > height * 0.88
@@ -227,6 +276,9 @@ export function wholePageReason({ rows, unseen, bars = [], rules = [], ink = [],
   if (ink.some(inside)) return '有两套都没认的图或字'
   const missed = unseen.filter(({ text, box }) => !(FOOTER.test(keyOf(text)) || (!inside(box) && !/[\p{L}]/u.test(text))))
   if (missed.length) return `第一套漏了 ${missed.length} 行`
+  if (rows.some(row => row.state === 'tangled')) return '几行绞在一起'
+  const cues = figureCues(rows.map(row => row.text ?? row.second).join('\n'))
+  if (cues.length) return `文字提到图（${cues[0]}）`
   const settled = rows.filter(row => ['agrees', 'furniture'].includes(row.state)).length
   return settled * 2 < rows.length ? '两套多半对不上' : null
 }

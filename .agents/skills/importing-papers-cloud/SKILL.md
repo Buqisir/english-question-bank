@@ -69,6 +69,16 @@ cat imports/ocr-proofread/<id>/fast/next.json
 返工、补写重派时 `effort` 也写 `medium`。要重派而找不到原小工时，看 `workerRoles`：`light` 就用原来那类活的角色（校对 `import-proofreader`，摘要、检索、做题、讲评改稿 `import-writer`，
 复核 `import-reviewer`；听力讲解仍用通用子代理），`general` 用通用子代理，`light-except-` 后面点名的那类用通用子代理（`proofread` 校对，`lecture` 讲评写稿和改稿，`proofread+lecture` 两样）。记着 `light` 开头而本会话角色名单里没有它们时，换一个认得到的会话接着做。
 
+### 答案页两套识别（BUB-784，默认关）
+
+只在派工词写明要用时，给 `prep` 加 `--dual-answers`（`nck1` 卷型）：
+
+- `--dual-answers check`：小工照旧校对每一页答案，另让 RapidOCR 再读一遍。`after-proofread` 把两套一致的行和校对稿比，不同的列在 `fast/dual-answers/against-drafts.json`，逐处对原页，把谁对谁错记进报告。只要有一处是两套一起认错，就不能改用 `on`。
+- `--dual-answers on`：两套一致的行直接进草稿，剩下的行由一个「答案页拿不准的行」worker 看截图定，写 `fast/dual-answers/answers.json`。有表格、有图、漏行、分栏或多半对不上的页照旧整页校对，`prep` 会逐页说原因。
+
+只比字和标点，空格和引号写法按规则统一，不算不同。没装第二套识别或没有词典时，`prep` 说一声就照旧整页校对。
+退回老办法：下一份卷不加这个参数。
+
 ### 独立做题（BUB-624）
 
 第二轮里标着「做题」的 worker 看不到官方答案，自己做听力、阅读、七选五、完形和语法填空。脚本拿它和生效答案比；
