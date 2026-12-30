@@ -307,14 +307,14 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-12-29",
+  "version": 2,
+  "updatedAt": "2026-12-30",
   "headword": "keep fit",
   "senses": [
     {
       "senseId": "w:keep-fit#s1",
       "pos": "短语",
-      "glossZh": "保持身体健康；锻炼以保持体能",
+      "glossZh": "（身体、大脑）保持健康；锻炼以保持体能",
       "origin": "gaokao",
       "folded": false,
       "legacySenseIds": [],
