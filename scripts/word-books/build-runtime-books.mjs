@@ -13,6 +13,8 @@ import { pathToFileURL } from 'node:url'
 import { readJson, ROOT } from './sources.mjs'
 import { shortGloss } from '../../shared/word-books/shortGloss.mjs'
 import { plainPos } from '../../shared/word-books/pos.mjs'
+import { pronunciationsFor } from '../../shared/paper-dictionary/pronunciations.mjs'
+import { wordAudioOf } from '../../server/paper-dictionary/wordAudio.mjs'
 import { quizImageRank, wordBookFile, wordBookText } from '../../server/word-review/wordBook.mjs'
 
 export const BOOKS = [{ bookId: 'gaokao-core', senses: 'primary' }]
@@ -135,7 +137,14 @@ const picture = (base, { image, caption }) => ({
 /** 能给学生看的图。句子图离开它的句子看不懂，没有句子就不要。 */
 const showable = ({ image, caption }) => Boolean(image?.display && image.set && (image.mode !== 'sentence-scene' || caption?.english))
 
-export function runtimeCard({ card, sense, forms = [], rotation = [], basePath, glossOf, used = new Set(), taught = null }) {
+/** 这张卡念的那条新录音（BUB-785）：词形卡（rewarding）按义项，其余按这个意思的读音，短语按词条。 */
+export function newAudioOf(card, entry) {
+  if (card.headwordForm) return wordAudioOf(`${card.senseId}@form`)
+  const { pronunciationId } = pronunciationsFor(entry, [card.senseId])[0] ?? {}
+  return (pronunciationId && wordAudioOf(pronunciationId)) || (entry.kind === 'phrase' ? wordAudioOf(entry.entryId) : null)
+}
+
+export function runtimeCard({ card, sense, recorded = null, forms = [], rotation = [], basePath, glossOf, used = new Set(), taught = null }) {
   const main = [{ image: card.image, caption: card.image?.boundExample }].filter(showable)
   const headword = card.headwordForm ?? card.headword
   const rank = ({ caption }) => quizImageRank({ en: caption?.english, target: rangeOf(caption?.english ?? '', caption?.highlight) }, headword)
@@ -145,7 +154,8 @@ export function runtimeCard({ card, sense, forms = [], rotation = [], basePath, 
   // 文字按来源词现在的释义算，不抄卡片文件里存的那份：那份可能是旧规则出的。
   const choices = card.distractors.map(({ fromSenseId, fromHeadword }) => ({ text: shortGloss(glossOf.get(fromSenseId)), fromHeadword }))
   if (choices.length !== 2) throw new Error(`${card.senseId}：干扰项不是两个`)
-  const audio = (accent) => (card.audio?.accents.includes(accent) ? `${basePath.audio[accent]}/${card.audio.file}` : null)
+  // 有新录音放新的，没有的先留旧录音。
+  const audio = (accent) => recorded?.[accent] ?? (card.audio?.accents.includes(accent) ? `${basePath.audio[accent]}/${card.audio.file}` : null)
   return {
     senseKey: `sense:${card.senseId}`,
     entryId: card.entryId,
@@ -153,7 +163,7 @@ export function runtimeCard({ card, sense, forms = [], rotation = [], basePath, 
     headword,
     pos: plainPos(card.pos),
     ipa: { uk: card.phonetics?.uk ?? null, us: card.phonetics?.us ?? null },
-    audio: card.audio ? { uk: audio('uk'), us: audio('us') } : null,
+    audio: audio('uk') || audio('us') ? { uk: audio('uk'), us: audio('us') } : null,
     gloss: shortGloss(card.gloss),
     glossFull: card.gloss,
     distractors: choices,
@@ -187,7 +197,7 @@ export function buildRuntimeBook({ bookId, senses }) {
       const entry = readJson(`server/paper-dictionary/otter-data/entries/${card.entryId.replaceAll(':', '-')}.json`)
       const sense = entry.senses.find(({ senseId }) => senseId === card.senseId)
       if (!sense) throw new Error(`${card.senseId} 不在词典里，先重跑 build-word-books.mjs`)
-      return runtimeCard({ card, sense, forms: entry.forms.map((form) => form.form ?? form), rotation: rotationOf.get(card.senseId) ?? [], basePath, glossOf, used, taught: taughtOf.get(card.senseId) })
+      return runtimeCard({ card, sense, recorded: newAudioOf(card, entry), forms: entry.forms.map((form) => form.form ?? form), rotation: rotationOf.get(card.senseId) ?? [], basePath, glossOf, used, taught: taughtOf.get(card.senseId) })
     })
 }
 

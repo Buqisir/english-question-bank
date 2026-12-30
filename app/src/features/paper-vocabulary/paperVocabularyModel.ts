@@ -53,13 +53,13 @@ export function keywordText(keyword: PaperVocabularyKeyword) {
 }
 
 /** 词头后面列的读音：只写美音（没有美音写英音）。写出来一样的（prospect 只有英音分两种）并成一个，只剩一个就不写标注。 */
-export function shownReadings(item: Pick<PaperVocabularyItem, 'ipa' | 'readings'>) {
-  const shown = new Map<string, { text: string; label?: string; gloss?: NonNullable<PaperVocabularyItem['readings']>[number]['gloss'] }>()
-  for (const { ipa, label, gloss } of item.readings ?? [{ ipa: item.ipa, label: undefined, gloss: undefined }]) {
+export function shownReadings(item: Pick<PaperVocabularyItem, 'ipa' | 'audio' | 'readings'>) {
+  const shown = new Map<string, { text: string; label?: string; audio?: string | null; gloss?: NonNullable<PaperVocabularyItem['readings']>[number]['gloss'] }>()
+  for (const { ipa, label, audio, gloss } of item.readings ?? [{ ipa: item.ipa, label: undefined, audio: item.audio, gloss: undefined }]) {
     const text = ipa?.us ?? ipa?.uk
-    if (text && !shown.has(text)) shown.set(text, { text, label, gloss })
+    if (text && !shown.has(text)) shown.set(text, { text, label, audio, gloss })
   }
-  return shown.size > 1 ? [...shown.values()] : [...shown.values()].map(({ text, gloss }) => ({ text, label: undefined, gloss }))
+  return shown.size > 1 ? [...shown.values()] : [...shown.values()].map(({ text, audio, gloss }) => ({ text, label: undefined, audio, gloss }))
 }
 
 /** 第二个读音起，每个读音各给一条释义；第一个读音的就是行里那条。 */

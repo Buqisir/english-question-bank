@@ -55,6 +55,8 @@ export const listeningDictationCacheDir = process.env.QUESTION_BANK_LISTENING_DI
 // 语法单空题库：题目从发布文件切进内存索引，这里只放预制质检结果 qc-v1.json（原子写入）。放在听力推荐标签目录的子目录里，
 // scripts/backup-to-r2.sh 已整目录备份 listening-rec（D5），和连读标注同一种放法，不用另改备份脚本。
 export const grammarSingleBlankDir = process.env.QUESTION_BANK_GRAMMAR_SINGLE_BLANK_ROOT || path.join(listeningRecLabelsDir, 'grammar-single-blank')
+// 单词和短语录音（BUB-785）：<哈希>.mp3，只加不改不删，scripts/backup-to-r2.sh 按不变的文件备份（files/word-audio）。
+export const wordAudioDir = process.env.QUESTION_BANK_WORD_AUDIO_ROOT || path.join(rootDir, 'data/word-audio')
 export const similarPassagesEngine = process.env.QUESTION_BANK_SIMILAR_PASSAGES_ENGINE || 'shadow'
 // BUB-475: listening 「再练同类」 topic term — rules | shadow (default) | vector.
 export const listeningTopicEngine = listeningTopicEngineSetting(process.env.QUESTION_BANK_LISTENING_TOPIC_ENGINE)

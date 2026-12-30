@@ -2,6 +2,8 @@
 // 教学例句挂义项（BUB-566）：每句教学例句都在 teaching-example-senses-v1.json 里判过、句子改过要重判；
 // 判到的和教学义对照表指到的义项都在用；背词卡和出卡规则重算的一致，每张卡至少有一句例句；
 // 上线用的精简词书里每个词义都还在用，例句、选项、图和录音齐全（BUB-698）。
+import { audioIdOf, readLedger } from './word-audio/ledger.mjs'
+import { WORD_AUDIO_PATH } from '../shared/paper-dictionary/audioUrl.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
@@ -94,6 +96,7 @@ for (const whole of ['The crowd surrounded her at a respectful distance.', 'He p
   assert.equal(shown('A sentence that is no longer taught.'), text)
 }
 
+const recorded = new Set(readLedger().map((row) => audioIdOf(row.sha256)))
 // 上线用的精简词书（BUB-698）：词义撤了或搬走了要重出，不然学生学到的是词典里没有的意思。
 for (const bookId of WORD_BOOK_IDS) {
   const book = createWordBook(wordBookFile(bookId))
@@ -121,7 +124,8 @@ for (const bookId of WORD_BOOK_IDS) {
     }
     assert.ok(card.gloss && card.distractors.length === 2 && new Set([card.gloss, ...card.distractors.map(({ text }) => text)]).size === 3, `${label} 三个选项不对`)
     for (const src of [card.image?.src, ...card.altImages.map((image) => image.src), card.audio?.uk, card.audio?.us]) {
-      if (src) assert.ok(existsSync(`${root}/app/public${src}`), `${label} 缺 ${src}`)
+      if (WORD_AUDIO_PATH.test(src ?? '')) assert.ok(recorded.has(WORD_AUDIO_PATH.exec(src)[1]), `${label} 的录音 ${src} 没登记`)
+      else if (src) assert.ok(existsSync(`${root}/app/public${src}`), `${label} 缺 ${src}`)
     }
   }
 }

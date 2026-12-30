@@ -584,6 +584,7 @@ const registry = {
   'scripts/verify-shared-form-review.mjs',
   'scripts/verify-otter-sense-moves.mjs',
   'server/paper-dictionary/otterAsyncLoad.test.mjs',
+  'server/paper-dictionary/wordAudio.test.mjs',
   'scripts/verify-sense-assets.mjs',
   'scripts/verify-teaching-example-senses.mjs',
   'scripts/sense-assets/verify-image-batches.mjs',

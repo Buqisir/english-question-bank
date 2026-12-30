@@ -51,6 +51,7 @@ import { otterGateAnswer, otterGated } from './paper-dictionary/otterGate.mjs'
 import { createPaperSentenceAnalysisRoutes, createPaperSentenceAnalysisRuntime } from './paper-sentence-analysis/routes.mjs'
 import { createVocabularyNotebookRoutes } from './vocabulary-notebook/routes.mjs'
 import { createVocabularyNotebookRuntime } from './vocabulary-notebook/runtime.mjs'
+import { handleWordAudio } from './paper-dictionary/wordAudio.mjs'
 import { createWordReviewRoutes } from './word-review/routes.mjs'
 import { createWordReviewRuntime } from './word-review/runtime.mjs'
 import { createSourceNames } from './paper-title/sourceNames.mjs'
@@ -131,7 +132,7 @@ import { createClientLogRoutes } from './improvement-log/clientLog.mjs'
 import {
   rootDir, DEPLOYED_RELEASE, exportDir, paperAssetsDir, userSpaceFilesDir, importReviewFilesRoot, similarVectorsDir,
   searchPhrasesDir, similarFeedbackLogDir, searchQueryLogDir, improvementLogDir, vectorHealthStateFile,
-  listeningRecLabelsDir, connectedSpeechDir, readingCardsDir, longSentencesDir, listeningRenditionsDir, listeningOpusEnabled,
+  wordAudioDir, listeningRecLabelsDir, connectedSpeechDir, readingCardsDir, longSentencesDir, listeningRenditionsDir, listeningOpusEnabled,
   listeningDictationCacheDir, similarPassagesEngine, listeningTopicEngine, vocabularyAppOrigin,
 } from './config.mjs'
 import { sendJson, readJsonBody } from './http.mjs'
@@ -831,6 +832,7 @@ async function handleRequest(request, response) {
     if (!authResult) {
       return
     }
+    if (handleWordAudio(request, response, url.pathname, wordAudioDir)) return
 
     if (
       authResult.session?.accountKind === 'import_agent'

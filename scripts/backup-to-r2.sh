@@ -35,6 +35,7 @@
 #   QUESTION_BANK_IMPORT_OPS_DB    default: data/import-ops.sqlite
 #   QUESTION_BANK_IMPORT_OPS_ROOT  default: data/import-ops/files
 #   QUESTION_BANK_BLOB_ROOT        default: data/published-blobs (local store)
+#   QUESTION_BANK_WORD_AUDIO_ROOT  default: data/word-audio (word recordings, BUB-785)
 #   QUESTION_BANK_PAPER_STORAGE_UUID / QUESTION_BANK_PAPER_STORAGE_MOUNT
 #                                  optional reviewed data-disk guard; never mounts
 #   EQB_R2_REMOTE                 default: r2:eqb-backup (rclone remote:bucket)
@@ -107,7 +108,7 @@ APP_ENV_FILE="${EQB_APP_ENV_FILE:-/opt/eqb/shared/.env}"
 # root) stay with the unit; only these app-owned paths follow the app env file.
 APP_PATH_KEYS=(QUESTION_BANK_DB USER_DATA_DB QUESTION_BANK_IMPORT_OPS_DB QUESTION_BANK_PAPER_ASSET_ROOT
   QUESTION_BANK_USER_SPACE_ROOT QUESTION_BANK_SIMILAR_VECTORS_ROOT QUESTION_BANK_SIMILAR_FEEDBACK_ROOT
-  QUESTION_BANK_LISTENING_REC_ROOT QUESTION_BANK_OTTER_INDEX_PATH)
+  QUESTION_BANK_LISTENING_REC_ROOT QUESTION_BANK_WORD_AUDIO_ROOT QUESTION_BANK_OTTER_INDEX_PATH)
 if [[ -r "$APP_ENV_FILE" ]]; then
   # Parse exactly as the app does (node --env-file), in a clean environment so the
   # file's value is read even when the unit sets the same key; print only these keys.
@@ -151,6 +152,9 @@ SIMILAR_VECTORS_ROOT="${QUESTION_BANK_SIMILAR_VECTORS_ROOT:-$ROOT_DIR/data/simil
 SIMILAR_FEEDBACK_ROOT="${QUESTION_BANK_SIMILAR_FEEDBACK_ROOT:-$ROOT_DIR/data/logs/similar-feedback}"
 LISTENING_REC_ROOT="${QUESTION_BANK_LISTENING_REC_ROOT:-$ROOT_DIR/data/listening-rec}"
 EXTRA_ROOTS=("$SIMILAR_VECTORS_ROOT:similar-vectors" "$SIMILAR_FEEDBACK_ROOT:similar-feedback" "$LISTENING_REC_ROOT:listening-rec")
+# Word recordings (BUB-785): files named by their content, only ever added. Copied once to the fixed
+# files/ prefix like the blobs, not into every dated prefix (about 15,000 small files).
+WORD_AUDIO_ROOT="${QUESTION_BANK_WORD_AUDIO_ROOT:-$ROOT_DIR/data/word-audio}"
 R2_REMOTE="${EQB_R2_REMOTE:-r2:eqb-backup}"
 RETENTION_COUNT="${EQB_BACKUP_RETENTION_COUNT:-14}"
 
@@ -239,7 +243,7 @@ snapshot_db "$IMPORT_OPS_DB" "import-ops.sqlite"
 # what each one is: ctime cannot tell old from new, a hard link made later changes it (BUB-752).
 STATE_FORMAT='%P\t%i\t%s\t%T@\n'
 state_of() { LC_ALL=C find "$1/" -type f -not -path "$1/.review-upload-parts/*" -printf "$STATE_FORMAT"; }
-for entry in "$PAPER_ASSET_ROOT:paper-assets" "$USER_SPACE_ROOT:user-space" "${EXTRA_ROOTS[@]}" "$IMPORT_OPS_ROOT:import-ops-files" "$BLOB_ROOT:published-blobs"; do
+for entry in "$PAPER_ASSET_ROOT:paper-assets" "$USER_SPACE_ROOT:user-space" "${EXTRA_ROOTS[@]}" "$IMPORT_OPS_ROOT:import-ops-files" "$BLOB_ROOT:published-blobs" "$WORD_AUDIO_ROOT:word-audio"; do
   [[ -n "${entry%:*}" && -d "${entry%:*}" ]] || continue
   # Publishing renames directories under find; any other error shows up in the later listing.
   state_of "${entry%:*}" 2> "$WORK_DIR/list.err" > "$WORK_DIR/list.raw" || true
@@ -299,6 +303,7 @@ echo "    $SNAPSHOT_DIR/import-ops.sqlite"
 for entry in "${EXTRA_ROOTS[@]}"; do [[ -d "${entry%:*}" ]] && echo "    ${entry%:*}/ (${entry##*:})"; done
 [[ -d "$IMPORT_OPS_ROOT" ]] && echo "    $IMPORT_OPS_ROOT/ (import-review files) -> $FILES_PREFIX/import-ops/files (excludes $IMPORT_OPS_BACKUP_EXCLUDE)"
 [[ -d "$BLOB_ROOT" ]] && echo "    $BLOB_ROOT/ (private immutable blobs) -> $FILES_PREFIX/published-blobs"
+[[ -d "$WORD_AUDIO_ROOT" ]] && echo "    $WORD_AUDIO_ROOT/ (word recordings) -> $FILES_PREFIX/word-audio"
 
 HAVE_RCLONE=1
 if ! command -v rclone >/dev/null 2>&1; then
@@ -316,6 +321,7 @@ if [[ "$DRY_RUN" -eq 1 ]]; then
       printf '\n'
     fi
     [[ -d "$BLOB_ROOT" ]] && echo "  rclone copy \"$BLOB_ROOT\" \"$FILES_PREFIX/published-blobs\""
+    [[ -d "$WORD_AUDIO_ROOT" ]] && echo "  rclone copy \"$WORD_AUDIO_ROOT\" \"$FILES_PREFIX/word-audio\""
     echo "  rclone copy \"$SNAPSHOT_DIR/question-bank.sqlite\" \"$REMOTE_PREFIX/\""
     echo "  rclone copy \"$SNAPSHOT_DIR/user-data.sqlite\" \"$REMOTE_PREFIX/\""
     echo "  rclone copy \"$SNAPSHOT_DIR/import-ops.sqlite\" \"$REMOTE_PREFIX/\""
@@ -331,6 +337,7 @@ if [[ "$DRY_RUN" -eq 1 ]]; then
   echo "==> Dry run: invoking rclone copy --dry-run"
   [[ -d "$IMPORT_OPS_ROOT" ]] && "${import_ops_copy[@]}" --dry-run
   [[ -d "$BLOB_ROOT" ]] && rclone copy "$BLOB_ROOT" "$FILES_PREFIX/published-blobs" --dry-run
+  [[ -d "$WORD_AUDIO_ROOT" ]] && rclone copy "$WORD_AUDIO_ROOT" "$FILES_PREFIX/word-audio" --dry-run
   rclone copy "$SNAPSHOT_DIR/question-bank.sqlite" "$REMOTE_PREFIX/" --dry-run
   rclone copy "$SNAPSHOT_DIR/user-data.sqlite" "$REMOTE_PREFIX/" --dry-run
   rclone copy "$SNAPSHOT_DIR/import-ops.sqlite" "$REMOTE_PREFIX/" --dry-run
@@ -352,7 +359,7 @@ fi
 # A push takes hours, and a later deploy can delete the release directory this run started in,
 # so do not depend on it. The paths used from here on must be absolute.
 TREES=() # dated trees present now; one that is gone later is a failure, not a skip
-for entry in "$PAPER_ASSET_ROOT:paper-assets" "$USER_SPACE_ROOT:user-space" "${EXTRA_ROOTS[@]}" "$IMPORT_OPS_ROOT:" "$BLOB_ROOT:"; do
+for entry in "$PAPER_ASSET_ROOT:paper-assets" "$USER_SPACE_ROOT:user-space" "${EXTRA_ROOTS[@]}" "$IMPORT_OPS_ROOT:" "$BLOB_ROOT:" "$WORD_AUDIO_ROOT:"; do
   [[ "$entry" == ":" ]] && continue
   if [[ "$entry" != /* ]]; then
     echo "FATAL: ${entry%:*} is not an absolute path" >&2
@@ -438,6 +445,13 @@ if [[ -d "$IMPORT_OPS_ROOT" ]]; then
     echo "ERROR: import-ops files did not all reach $FILES_PREFIX; snapshots still go out" >&2
     IMMUTABLE_FAILED=1
     FAIL_REASONS+=("导题原件没有全部传上")
+  fi
+fi
+if [[ -d "$WORD_AUDIO_ROOT" ]]; then
+  if ! copy_immutable rclone copy "$WORD_AUDIO_ROOT" "$FILES_PREFIX/word-audio"; then
+    echo "ERROR: word recordings did not all reach $FILES_PREFIX; snapshots still go out" >&2
+    IMMUTABLE_FAILED=1
+    FAIL_REASONS+=("单词录音没有全部传上")
   fi
 fi
 if [[ "$IMMUTABLE_FAILED" -eq 1 ]]; then
@@ -589,8 +603,8 @@ dated_tree_copy() { # <source dir> <name under the dated prefix>
 }
 
 if [[ "$DEDUPE" -eq 1 ]]; then
-  # rclone's exit code was all that vouched for these two before.
-  for entry in "$BLOB_ROOT:published-blobs:published-blobs" "$IMPORT_OPS_ROOT:import-ops-files:import-ops/files"; do
+  # rclone's exit code was all that vouched for these before.
+  for entry in "$BLOB_ROOT:published-blobs:published-blobs" "$IMPORT_OPS_ROOT:import-ops-files:import-ops/files" "$WORD_AUDIO_ROOT:word-audio:word-audio"; do
     dir="${entry%%:*}" rest="${entry#*:}"
     [[ -n "$dir" && -d "$dir" ]] || continue
     compare_tree "$dir" "$FILES_PREFIX/${rest#*:}"

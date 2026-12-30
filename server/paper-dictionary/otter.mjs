@@ -24,6 +24,7 @@ import { formAltsOf } from '../../shared/paper-dictionary/formOnlySenseMatch.mjs
 export { shortPaperTitle }
 import { markExample } from './exampleMark.mjs'
 import { firstWordOf, ownWordOf, wordSenseInPhrase } from './phraseWordSense.mjs'
+import { withWordAudio } from './wordAudio.mjs'
 import { SHARED_FORMS, sharedFormSide } from '../../shared/paper-dictionary/sharedForms.mjs'
 import { isStandardSearchForm, lookupSearchForms } from './store.mjs'
 import { runStepsSync } from './steps.mjs'
@@ -139,9 +140,9 @@ export function senseEntryOf({ entryId, kind = 'word', headword, senses = [], va
  * 小卡给本卷词汇这类「一次要几百个词条、但不看例句」的地方用：词条文件平均 8 KB，大半是例句；一份卷约 900 个词条，
  * 超过 fileEntry 的 300 条缓存，逐个读文件要在主线程卡 0.3–1.6 秒（BUB-554）。
  */
-const cardRestOf = ({ ipa, outOfSyllabus, pronunciations = [], senses = [] }) => ({ ipa, outOfSyllabus,
+const cardRestOf = ({ ipa, outOfSyllabus, pronunciations = [], senses = [], audio = null }) => ({ ipa, outOfSyllabus, audio,
   // 只有几种读音的词才带读音表：按意思挑音标用（BUB-781）。
-  ...(pronunciations.length > 1 ? { pronunciations: pronunciations.map(({ pronunciationId, ipa, label, surfaces }) => ({ pronunciationId, ipa, label, ...(surfaces ? { surfaces } : {}) })),
+  ...(pronunciations.length > 1 ? { pronunciations: pronunciations.map(({ pronunciationId, ipa, label, surfaces, audio }) => ({ pronunciationId, ipa, label, audio, ...(surfaces ? { surfaces } : {}) })),
     senseReadings: senses.map(({ pronunciationId }) => pronunciationId) } : {}),
   senseCounts: senses.flatMap(({ counts }) => [counts?.gaokao ?? 0, counts?.mock ?? 0]) })
 
@@ -342,7 +343,7 @@ function createOtterBuilder(rootDir) {
     const senseEntry = senseEntryOf(parsed)
     if (senseEntry) {
       senseEntries.set(senseEntry.entryId, senseEntry)
-      cardRest.set(entryId, cardRestOf(parsed))
+      cardRest.set(entryId, cardRestOf(withWordAudio(parsed)))
     }
   }
   return { entriesDir, searchEntries, add, finishSteps: (index, vocabulary, search = null, extras = createExtraEntryCards({})) => finishOtterDictionarySteps({
@@ -360,7 +361,7 @@ function* finishOtterDictionarySteps({ dir, entriesDir, files, headwords, aliase
   // droppedSenses（撤下的释义和理由）是留给编辑的记录，不随词条发到页面（BUB-596）。
   const readEntry = name => {
     const { droppedSenses: _dropped, ...entry } = JSON.parse(readFileSync(path.join(entriesDir, name), 'utf8'))
-    return entry
+    return withWordAudio(entry)
   }
   const curriculumLevels = curriculumLevelsOf(vocabulary)
   yield
@@ -584,7 +585,7 @@ function* finishOtterDictionarySteps({ dir, entriesDir, files, headwords, aliase
     const rest = cardRest.get(id)
     if (!rest) return null
     const { kind, headword, lists, counts, pattern, curriculumRoot, indexTier } = searchById.get(id)
-    return { entryId: id, kind, headword, ipa: rest.ipa, lists, counts, pattern, outOfSyllabus: rest.outOfSyllabus, curriculumRoot, indexTier,
+    return { entryId: id, kind, headword, ipa: rest.ipa, audio: rest.audio, lists, counts, pattern, outOfSyllabus: rest.outOfSyllabus, curriculumRoot, indexTier,
       ...(rest.pronunciations ? { pronunciations: rest.pronunciations } : {}),
       senses: senseEntries.get(id).senses.map((sense, at) => ({ senseId: sense.senseId, pos: sense.pos, glossZh: sense.glossZh,
         folded: sense.folded, counts: { gaokao: rest.senseCounts[at * 2], mock: rest.senseCounts[at * 2 + 1] },

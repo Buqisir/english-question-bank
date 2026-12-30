@@ -5,9 +5,14 @@ const OWN_AUDIO_PATH = /^\/vocabulary-assets\/gaokao-frequency-v1\/audio\/google
 // 所以网站只播放本站副本，浏览器不直连 Wikimedia。
 const MIRROR_AUDIO_PATH = /^\/dictionary-audio\/wikimedia-v1\/[0-9a-f]{16}\.mp3$/
 
+// 新录的单词和短语读音（BUB-785）：文件名是内容 SHA-256 的前 32 位，内容不会变。不用登录就能听，公开分享的页面也要用。
+export const WORD_AUDIO_ID_LENGTH = 32
+export const WORD_AUDIO_PATH = /^\/api\/word-audio\/([0-9a-f]{32})\.mp3$/
+export const wordAudioUrl = id => (id ? `/api/word-audio/${id}.mp3` : null)
+
 export function allowedAudioUrl(value) {
   if (typeof value !== 'string' || value.length === 0 || value.length > 2048) return null
-  if (OWN_AUDIO_PATH.test(value) || MIRROR_AUDIO_PATH.test(value)) return value
+  if (WORD_AUDIO_PATH.test(value) || OWN_AUDIO_PATH.test(value) || MIRROR_AUDIO_PATH.test(value)) return value
   return null
 }
 
