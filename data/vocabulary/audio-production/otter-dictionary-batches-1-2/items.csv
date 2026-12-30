@@ -197,7 +197,7 @@ OD0195,2,w:have-to,have to,have to,phrase,,,,115,282
 OD0196,2,w:mainly,mainly,mainly,word,,/ˈmeɪnli/,/ˈmeɪnli/,29,269
 OD0197,2,w:focus-on,focus on,focus on,phrase,,,,35,262
 OD0198,2,w:more-than,more than,more than,phrase,,,,53,254
-OD0199,2,w:researcher,researcher,researcher,word,,/rɪˈsɜːtʃə/,/ˈriːsɜːrtʃər/,54,252
+OD0199,2,w:researcher,researcher,researcher,word,,/rɪˈsɜːtʃə/,/rɪˈsɜːrtʃər/,54,252
 OD0200,2,w:oh,oh,oh,word,,/əʊ/,/oʊ/,80,245
 OD0201,2,w:a-few,a few,a few,phrase,,,,66,240
 OD0202,2,w:think-of,think of,think of,phrase,,,,44,227
@@ -1227,7 +1227,7 @@ OD1225,2,w:put-off,put (sb/sth) off,put something off,phrase,,,,2,21
 OD1226,2,w:relaxation,relaxation,relaxation,word,,/ˌriːlækˈseɪʃən/,/ˌriːlækˈseɪʃən/,2,21
 OD1227,2,w:silently,silently,silently,word,,/ˈsaɪləntli/,/ˈsaɪləntli/,2,21
 OD1228,2,w:summarize,summarize,summarize,word,,/ˈsʌməraɪz/,/ˈsʌməraɪz/,2,21
-OD1229,2,w:translation,translation,translation,word,,/trænzˈleɪʃən/,/trænzˈleɪʃən/,2,21
+OD1229,2,w:translation,translation,translation,word,,/trænsˈleɪʃən/,/trænsˈleɪʃən/,2,21
 OD1230,2,w:brighten,brighten,brighten,word,,/ˈbraɪtən/,/ˈbraɪtən/,1,21
 OD1231,2,w:calculation,calculation,calculation,word,,/ˌkælkjəˈleɪʃən/,/ˌkælkjəˈleɪʃən/,1,21
 OD1232,2,w:consistency,consistency,consistency,word,,/kənˈsɪstənsi/,/kənˈsɪstənsi/,1,21
@@ -2072,7 +2072,7 @@ OD2070,2,w:take-risks,take risks,take risks,phrase,,,,1,10
 OD2071,2,w:take-for-granted,take sb/sth for granted,take something for granted,phrase,,,,1,10
 OD2072,2,w:technician,technician,technician,word,,/tekˈnɪʃən/,/tekˈnɪʃən/,1,10
 OD2073,2,w:texture,texture,texture,word,,/ˈtekstʃə/,/ˈtekstʃər/,1,10
-OD2074,2,w:translator,translator,translator,word,,/trænzˈleɪtə/,/ˈtrænzleɪtər/,1,10
+OD2074,2,w:translator,translator,translator,word,,/trænsˈleɪtə/,/trænsˈleɪtər/,1,10
 OD2075,2,w:unbearable,unbearable,unbearable,word,,/ˌʌnˈbeərəbəl/,/ˌʌnˈberəbəl/,1,10
 OD2076,2,w:upright,upright,upright,word,,/ˈʌpraɪt/,/ˈʌpraɪt/,1,10
 OD2077,2,w:walk-over,walk over,walk over,phrase,,,,1,10

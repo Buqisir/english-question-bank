@@ -396,7 +396,7 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 395,2,OD0198,more than,phrase,british,,George
 396,2,OD0198,more than,phrase,american,,Jessica
 397,2,OD0199,researcher,word,british,/rɪˈsɜːtʃə/,George
-398,2,OD0199,researcher,word,american,/ˈriːsɜːrtʃər/,Jessica
+398,2,OD0199,researcher,word,american,/rɪˈsɜːrtʃər/,Jessica
 399,2,OD0200,oh,word,british,/əʊ/,George
 400,2,OD0200,oh,word,american,/oʊ/,Jessica
 401,2,OD0201,a few,phrase,british,,George
@@ -2455,8 +2455,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 2454,2,OD1227,silently,word,american,/ˈsaɪləntli/,Jessica
 2455,2,OD1228,summarize,word,british,/ˈsʌməraɪz/,George
 2456,2,OD1228,summarize,word,american,/ˈsʌməraɪz/,Jessica
-2457,2,OD1229,translation,word,british,/trænzˈleɪʃən/,George
-2458,2,OD1229,translation,word,american,/trænzˈleɪʃən/,Jessica
+2457,2,OD1229,translation,word,british,/trænsˈleɪʃən/,George
+2458,2,OD1229,translation,word,american,/trænsˈleɪʃən/,Jessica
 2459,2,OD1230,brighten,word,british,/ˈbraɪtən/,George
 2460,2,OD1230,brighten,word,american,/ˈbraɪtən/,Jessica
 2461,2,OD1231,calculation,word,british,/ˌkælkjəˈleɪʃən/,George
@@ -4145,8 +4145,8 @@ position,batch,item_id,spoken_text,type,accent,ipa,voice_name
 4144,2,OD2072,technician,word,american,/tekˈnɪʃən/,Jessica
 4145,2,OD2073,texture,word,british,/ˈtekstʃə/,George
 4146,2,OD2073,texture,word,american,/ˈtekstʃər/,Jessica
-4147,2,OD2074,translator,word,british,/trænzˈleɪtə/,George
-4148,2,OD2074,translator,word,american,/ˈtrænzleɪtər/,Jessica
+4147,2,OD2074,translator,word,british,/trænsˈleɪtə/,George
+4148,2,OD2074,translator,word,american,/trænsˈleɪtər/,Jessica
 4149,2,OD2075,unbearable,word,british,/ˌʌnˈbeərəbəl/,George
 4150,2,OD2075,unbearable,word,american,/ˌʌnˈberəbəl/,Jessica
 4151,2,OD2076,upright,word,british,/ˈʌpraɪt/,George
