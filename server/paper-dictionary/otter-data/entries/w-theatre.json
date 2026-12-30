@@ -277,9 +277,23 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:theatre#s-new-68fd9709676e8722",
+      "pos": "n.",
+      "glossZh": "阶梯教室；讲堂",
+      "pronunciationId": "w:theatre#p-main",
+      "note": "lecture theatre。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 1,
-  "updatedAt": "2026-11-24"
+  "version": 2,
+  "updatedAt": "2026-12-30"
 }

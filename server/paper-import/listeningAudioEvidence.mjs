@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
 import { digestJson, sha256 } from '../../shared/paper-canonical/stable.mjs'
+import { fileIdentity } from '../paper-canonical/contentReuse.mjs'
 
 export const LISTENING_AUDIO_PATHS = Object.freeze({
   original: 'source/listening-audio.mp3',
@@ -194,14 +195,16 @@ export function listeningSegmentOrderRecall(referenceSegmentTexts, asrText) {
   return totalReference ? Number((matchedInOrder / totalReference).toFixed(4)) : 0
 }
 
-function readArtifact(rootDir, relativePath) {
+function artifactFile(rootDir, relativePath) {
   const root = path.resolve(rootDir)
   const filePath = path.resolve(root, ...relativePath.split('/'))
   if (!filePath.startsWith(`${root}${path.sep}`) || !existsSync(filePath)) {
     fail(`Listening audio artifact is missing: ${relativePath}`)
   }
-  return readFileSync(filePath)
+  return filePath
 }
+
+const readArtifact = (rootDir, relativePath) => readFileSync(artifactFile(rootDir, relativePath))
 
 function readJsonArtifact(rootDir, relativePath) {
   try {
@@ -393,8 +396,8 @@ export function assertListeningAudioManifest(rootDir, manifest) {
       || !Number.isInteger(descriptor.byteLength)
       || descriptor.byteLength < 1
     ) fail(`Listening attachment descriptor is invalid: ${expected.role}`)
-    const bytes = readArtifact(rootDir, descriptor.path)
-    if (bytes.byteLength !== descriptor.byteLength || sha256(bytes) !== descriptor.sha256) {
+    const found = fileIdentity(artifactFile(rootDir, descriptor.path))
+    if (found.byteLength !== descriptor.byteLength || found.sha256 !== descriptor.sha256) {
       fail(`Listening attachment bytes changed: ${descriptor.path}`)
     }
     descriptors.set(descriptor.role, descriptor)

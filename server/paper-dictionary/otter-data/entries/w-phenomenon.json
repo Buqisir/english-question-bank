@@ -9,7 +9,7 @@
   "variants": [],
   "ipa": {
     "uk": "/fəˈnɒmɪnən/",
-    "us": "/fəˈnɑːmɪnən/"
+    "us": "/fəˈnɑːmɪnɑːn/"
   },
   "audio": {
     "uk": null,
@@ -20,13 +20,13 @@
       "pronunciationId": "w:phenomenon#p-main",
       "ipa": {
         "uk": "/fəˈnɒmɪnən/",
-        "us": "/fəˈnɑːmɪnən/"
+        "us": "/fəˈnɑːmɪnɑːn/"
       },
       "audio": {
         "uk": null,
         "us": null
       },
-      "ipaSource": "编辑校订（《牛津高阶》记音）"
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）"
     }
   ],
   "forms": [
@@ -133,6 +133,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-30"
 }

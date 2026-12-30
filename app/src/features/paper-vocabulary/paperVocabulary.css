@@ -89,6 +89,7 @@
 .paper-vocabulary-headword:focus-visible { outline: 2px solid var(--eqb-color-action); outline-offset: 2px; }
 .paper-vocabulary-ipa { font-family: var(--pv-serif); color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-control); }
 .paper-vocabulary-reading { white-space: nowrap; }
+.paper-vocabulary-reading .eqb-button [lang='en-fonipa'] { font-family: var(--pv-serif); color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-control); }
 .paper-vocabulary-marks { display: inline-flex; flex-wrap: wrap; gap: var(--eqb-space-1); align-self: center; }
 .paper-vocabulary-gloss i { font-family: var(--pv-serif); color: var(--eqb-color-text-muted); }
 .paper-vocabulary-textbook { color: var(--eqb-color-text-muted); }
@@ -154,6 +155,8 @@
   .paper-vocabulary-check,
   .paper-vocabulary-row:not([data-selected]),
   .paper-vocabulary-marks,
+  .paper-vocabulary-head .eqb-button svg,
+  .paper-vocabulary-listen,
   .paper-vocabulary-count-screen { display: none !important; }
   .paper-vocabulary-count-print { display: inline; }
   .paper-vocabulary-section { display: block; }

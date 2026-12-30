@@ -1018,6 +1018,20 @@
       },
       "folded": false,
       "examples": []
+    },
+    {
+      "senseId": "w:line#s-new-7a58cbea5876b339",
+      "pos": "n.",
+      "glossZh": "行业；（工作的）类型",
+      "pronunciationId": "w:line#p-main",
+      "note": "What line of work are you in?",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -1026,8 +1040,8 @@
       "reason": "行业用法"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

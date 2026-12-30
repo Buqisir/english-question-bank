@@ -9,8 +9,8 @@ import { Notice } from '../../shared-ui/Notice'
 import { PronunciationButton } from '../../shared-ui/PronunciationButton'
 import { SenseFigure } from '../../shared-ui/SenseFigure'
 import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton'
-import { fetchOtterEntry, fetchOtterSenseExamples, isEntryId, isExtraEntry, type OtterEntry, type OtterEntryLink, type OtterExample, type OtterFrequencyBadge, type OtterNameMark, type OtterSense } from '../../services/paperDictionary'
-import { getDictionaryAudioSnapshot, playDictionaryAudio, subscribeDictionaryAudio } from '../paper-browse/selection/dictionaryAudio'
+import { fetchOtterEntry, fetchOtterSenseExamples, isEntryId, isExtraEntry, type Accents, type OtterEntry, type OtterEntryLink, type OtterExample, type OtterFrequencyBadge, type OtterNameMark, type OtterSense } from '../../services/paperDictionary'
+import { getDictionaryAudioSnapshot, playDictionaryAudio, prepareDictionaryAudio, subscribeDictionaryAudio } from '../paper-browse/selection/dictionaryAudio'
 import { SourceLine, SourceLineList } from '../../shared-ui/SourceLine'
 import { exampleSourceHref, exampleWordSpan } from './sourceHref'
 import { EntryOccurrences } from './EntryOccurrences'
@@ -67,6 +67,8 @@ type EntryProps = {
     /** 词形也是别的词条的变形（lives：life、live）。 */
     alternatives?: OtterEntryLink[]
     pending: boolean
+    /** 这一处两次都没查完：不知道在不在短语里，平常的意思前写「单独用时」（BUB-765）。 */
+    placeUnknown?: boolean
     fallback?: ReactNode
     notice?: ReactNode
     phrases?: ReactNode
@@ -167,23 +169,27 @@ export function DictionaryEntry(props: EntryProps) {
     return contextRef.current && !phraseLeads ? showContextSense(contextRef.current, Boolean(word)) : undefined
   }, [full, word, entry, context, phraseLeads])
 
+  const accentButtons = (urls: Accents | null | undefined, ipas?: Accents) => (['uk', 'us'] as const).map(accent => {
+    const url = urls?.[accent]
+    const ipa = ipas?.[accent] ?? null
+    const label = accent === 'uk' ? '英' : '美'
+    return <PronunciationButton key={accent} label={label} ipa={ipa} playback={url ? {
+      label: `播放${label}式读音${ipa ? ` ${ipa}` : ''}`,
+      state: audio.key === url ? audio.state : 'idle',
+      prepare: () => prepareDictionaryAudio(url),
+      play: () => {
+        setAudioError(false)
+        void playDictionaryAudio(url).catch(() => setAudioError(true))
+      },
+    } : undefined} />
+  })
   function pronunciations(items: OtterEntry['pronunciations'], showLabels: boolean) {
+    // 短语多半没有音标，只有整条录音（BUB-785）。
+    if (!items.length && (entry?.audio?.uk || entry?.audio?.us)) return <div className="otter-pronunciations">{accentButtons(entry.audio)}</div>
     return items.map(item => (
       <div key={item.pronunciationId} className="otter-pronunciations">
         {showLabels && item.label && <span>{item.label}</span>}
-        {(['uk', 'us'] as const).map(accent => {
-          const url = item.audio[accent]
-          const ipa = item.ipa[accent]
-          const label = accent === 'uk' ? '英' : '美'
-          return <PronunciationButton key={accent} label={label} ipa={ipa} playback={url ? {
-            label: `播放${label}式读音${ipa ? ` ${ipa}` : ''}`,
-            state: audio.key === url ? audio.state : 'idle',
-            play: () => {
-              setAudioError(false)
-              void playDictionaryAudio(url).catch(() => setAudioError(true))
-            },
-          } : undefined} />
-        })}
+        {accentButtons(item.audio, item.ipa)}
       </div>
     ))
   }
@@ -339,7 +345,7 @@ export function DictionaryEntry(props: EntryProps) {
       {!headless && leadLines}
       {quick && <>
         {!lead && baseLine}
-        {quickSense && !nameOnly && !leadPhrase && <p className="otter-gloss">{context && <Chip>本文</Chip>}{nameMark && <span className="otter-usual">平常的意思</span>} <i lang={isPhrase ? undefined : 'en'}>{quickSense.pos}</i> {quickSense.glossZh}</p>}
+        {quickSense && !nameOnly && !leadPhrase && <p className="otter-gloss">{context ? <Chip>本文</Chip> : quick.placeUnknown && !isPhrase && <Chip>{WORD_ALONE_LABEL}</Chip>}{nameMark && <span className="otter-usual">平常的意思</span>} <i lang={isPhrase ? undefined : 'en'}>{quickSense.pos}</i> {quickSense.glossZh}</p>}
         {leakNote && <p className="otter-gloss" data-leak-note="">{leakNote()}</p>}
         {formSecond && !nameOnly && !leadPhrase && <p className="otter-gloss" data-form-second=""><i lang="en">{formSecond.pos}</i> {formSecond.glossZh}</p>}
         {lead && baseLine}

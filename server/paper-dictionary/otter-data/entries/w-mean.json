@@ -570,6 +570,34 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:mean#s-new-09b411567a5b8470",
+      "pos": "v.",
+      "glossZh": "注定；应该（be meant to）",
+      "pronunciationId": "w:mean#p-main",
+      "note": "be meant to be。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:mean#s-new-cd7af1596cce6f2d",
+      "pos": "n.",
+      "glossZh": "中间状态；折中；中庸",
+      "pronunciationId": "w:mean#p-main",
+      "note": "the Doctrine of the Mean。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -586,8 +614,8 @@
       "reason": "非正式用法，本批语料无证据"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-21",
+  "version": 6,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

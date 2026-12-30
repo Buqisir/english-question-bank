@@ -517,6 +517,34 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:call#s-new-64d1b53d48409e21",
+      "pos": "v.",
+      "glossZh": "号召；呼吁；请求（和 on、for 连用）",
+      "pronunciationId": "w:call#p-main",
+      "note": "call on sb to do sth、call for change。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:call#s-new-c38895f2460303bd",
+      "pos": "v.",
+      "glossZh": "短暂拜访；顺道看望",
+      "pronunciationId": "w:call#p-main",
+      "note": "call on a friend。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -525,8 +553,8 @@
       "reason": "金融、计算机、游戏或测量专门用法"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-29",
+  "version": 6,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

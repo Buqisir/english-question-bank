@@ -424,6 +424,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:blow#s-new-b24801e07f140813",
+      "pos": "v.",
+      "glossZh": "（使）爆炸；炸开",
+      "pronunciationId": "w:blow#p-main",
+      "note": "blow up a bridge。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -432,8 +446,8 @@
       "reason": "旧义、俚语、行业义或专名。"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

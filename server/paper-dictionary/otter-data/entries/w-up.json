@@ -620,6 +620,62 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:up#s-new-d6e918832da9e6c2",
+      "pos": "adv.",
+      "glossZh": "（合、聚、连）到一起",
+      "pronunciationId": "w:up#p-main",
+      "note": "team up、pair up、add up。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:up#s-new-12016d662f0e3770",
+      "pos": "adv.",
+      "glossZh": "（人、事情）出现；发生",
+      "pronunciationId": "w:up#p-main",
+      "note": "show up、turn up、What's up?",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:up#s-new-f6ce4353218b6186",
+      "pos": "adv.",
+      "glossZh": "（发动、运转）起来；开始",
+      "pronunciationId": "w:up#p-main",
+      "note": "start up、power up、fire up。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:up#s-new-13d723792d7ceb5a",
+      "pos": "adv.",
+      "glossZh": "（支撑、支持）住",
+      "pronunciationId": "w:up#p-main",
+      "note": "back up、prop up。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -628,8 +684,8 @@
       "reason": "专门用法或同形缩写"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28",
+  "version": 6,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

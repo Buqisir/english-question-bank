@@ -148,11 +148,25 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:expense#s-new-ccd25c8f9e45baff",
+      "pos": "n.",
+      "glossZh": "代价；损失",
+      "pronunciationId": "w:expense#p-main",
+      "note": "at the expense of。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

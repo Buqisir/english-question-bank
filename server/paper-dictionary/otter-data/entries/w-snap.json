@@ -148,9 +148,23 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:snap#s5",
+      "pos": "v.",
+      "glossZh": "猛地（移到某处、变成某种状态）",
+      "pronunciationId": "w:snap#p-main",
+      "note": "snap to attention、snap shut。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-30"
 }

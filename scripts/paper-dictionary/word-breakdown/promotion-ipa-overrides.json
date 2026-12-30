@@ -5694,7 +5694,7 @@
    "us": "/rɪˈzɔːrt/"
   },
   "resourceful": {
-   "uk": "/rɪˈsɔːsfəl/",
+   "uk": "/rɪˈzɔːsfəl/",
    "us": "/rɪˈsɔːrsfəl/"
   },
   "restorative": {
@@ -6026,8 +6026,8 @@
    "us": "/trænsˈfɔːrmətɪv/"
   },
   "translator": {
-   "uk": "/trænzˈleɪtə/",
-   "us": "/ˈtrænzleɪtər/"
+   "uk": "/trænsˈleɪtə/",
+   "us": "/trænsˈleɪtər/"
   },
   "transplant#p-main": {
    "uk": "/ˈtrænsplɑːnt/",
@@ -6800,6 +6800,122 @@
   "faulty": {
    "uk": "/ˈfɔːlti/",
    "us": "/ˈfɔːlti/"
+  },
+  "of": {
+   "uk": "/ɒv/",
+   "us": "/ʌv/"
+  },
+  "per": {
+   "uk": "/pɜː/",
+   "us": "/pɜːr/"
+  },
+  "shall": {
+   "uk": "/ʃæl/",
+   "us": "/ʃæl/"
+  },
+  "onto": {
+   "uk": "/ˈɒntuː/",
+   "us": "/ˈɑːntuː/"
+  },
+  "absolutely": {
+   "uk": "/ˈæbsəluːtli/",
+   "us": "/ˈæbsəluːtli/"
+  },
+  "kung fu": {
+   "uk": "/ˌkʌŋ ˈfuː/",
+   "us": "/ˌkʌŋ ˈfuː/"
+  },
+  "kilometre": {
+   "uk": "/ˈkɪləmiːtə/",
+   "us": "/kɪˈlɑːmɪtər/"
+  },
+  "domain": {
+   "uk": "/dəˈmeɪn/",
+   "us": "/doʊˈmeɪn/"
+  },
+  "resource": {
+   "uk": "/rɪˈzɔːs/",
+   "us": "/ˈriːsɔːrs/"
+  },
+  "research": {
+   "uk": "/rɪˈsɜːtʃ/",
+   "us": "/rɪˈsɜːrtʃ/"
+  },
+  "researcher": {
+   "uk": "/rɪˈsɜːtʃə/",
+   "us": "/rɪˈsɜːrtʃər/"
+  },
+  "translate": {
+   "uk": "/trænsˈleɪt/",
+   "us": "/trænsˈleɪt/"
+  },
+  "translation": {
+   "uk": "/trænsˈleɪʃən/",
+   "us": "/trænsˈleɪʃən/"
+  },
+  "elsewhere": {
+   "uk": "/ˌelsˈweə/",
+   "us": "/ˈelswer/"
+  },
+  "cigarette": {
+   "uk": "/ˌsɪɡəˈret/",
+   "us": "/ˌsɪɡəˈret/"
+  },
+  "phenomenon": {
+   "uk": "/fəˈnɒmɪnən/",
+   "us": "/fəˈnɑːmɪnɑːn/"
+  },
+  "crayon": {
+   "uk": "/ˈkreɪɒn/",
+   "us": "/ˈkreɪɑːn/"
+  },
+  "vacation": {
+   "uk": "/vəˈkeɪʃən/",
+   "us": "/veɪˈkeɪʃən/"
+  },
+  "tournament": {
+   "uk": "/ˈtʊənəmənt/",
+   "us": "/ˈtɜːrnəmənt/"
+  },
+  "Asia": {
+   "uk": "/ˈeɪʃə/",
+   "us": "/ˈeɪʒə/"
+  },
+  "Asian": {
+   "uk": "/ˈeɪʃən/",
+   "us": "/ˈeɪʒən/"
+  },
+  "sandwich": {
+   "uk": "/ˈsænwɪdʒ/",
+   "us": "/ˈsænwɪtʃ/"
+  },
+  "postpone": {
+   "uk": "/pəˈspəʊn/",
+   "us": "/poʊstˈpoʊn/"
+  },
+  "suggest": {
+   "uk": "/səˈdʒest/",
+   "us": "/səɡˈdʒest/"
+  },
+  "outside#p-adj": {
+   "uk": "/ˈaʊtsaɪd/",
+   "us": "/ˈaʊtsaɪd/"
+  },
+  "inside#p-adj": {
+   "uk": "/ˈɪnsaɪd/",
+   "us": "/ˈɪnsaɪd/"
+  },
+  "underground#p-noun": {
+   "uk": "/ˈʌndəɡraʊnd/",
+   "us": "/ˈʌndərɡraʊnd/"
+  },
+  "patent#p-adj": {
+   "uk": "/ˈpeɪtənt/",
+   "us": "/ˈpeɪtənt/"
+  },
+  "patent#p-main": {
+   "uk": "/ˈpætənt/",
+   "us": "/ˈpætənt/"
   }
  }
 }

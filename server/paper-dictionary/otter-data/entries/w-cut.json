@@ -492,6 +492,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:cut#s-new-fae6bf864daf68e4",
+      "pos": "n.",
+      "glossZh": "发型；理发",
+      "pronunciationId": "w:cut#p-main",
+      "note": "crew cut。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -500,8 +514,8 @@
       "reason": "俚语或专门义"
     }
   ],
-  "version": 8,
-  "updatedAt": "2026-12-28",
+  "version": 9,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

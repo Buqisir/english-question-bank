@@ -3,6 +3,7 @@ import { createReadStream, readFileSync } from 'node:fs'
 
 import { defineRoute } from '../router/index.mjs'
 import { receiveVerifiedUpload } from '../import-ops/receiveVerifiedUpload.mjs'
+import { whenReviewWritable } from '../import-review/reviewWriteGate.mjs'
 import { readAnalyzedPackageArchive } from './analyzedPackageArchive.mjs'
 
 function safeEqual(left, right) {
@@ -123,11 +124,13 @@ export function createSourceIntakeRoutes({ getStore, notifier, agentToken = '' }
       return typeof value === 'function' ? value.bind(current) : value
     },
   })
+  // The same methods for whatever writes: this database is the review database, which a finalize may be writing.
+  const changes = new Proxy({}, { get: (_target, method) => (...args) => whenReviewWritable(() => store[method](...args)) })
   const routes = []
 
   async function notifySubmission(submission, actor) {
     const outcome = await notifier.notify(submission)
-    store.recordNotification(submission.id, outcome, actor)
+    await changes.recordNotification(submission.id, outcome, actor)
     return outcome
   }
 
@@ -155,7 +158,7 @@ export function createSourceIntakeRoutes({ getStore, notifier, agentToken = '' }
     context.sendJson(
       response,
       201,
-      { intake: store.createIntake(input, context.session.username) },
+      { intake: await changes.createIntake(input, context.session.username) },
     )
   })))
 
@@ -177,7 +180,7 @@ export function createSourceIntakeRoutes({ getStore, notifier, agentToken = '' }
     if (!requireOwner(response, context)) return
     const input = await context.readJsonBody(request, { maxBytes: 30_000 })
     context.sendJson(response, 200, {
-      intake: store.updateIntake(match[1], input, context.session.username),
+      intake: await changes.updateIntake(match[1], input, context.session.username),
     })
   })))
 
@@ -189,7 +192,7 @@ export function createSourceIntakeRoutes({ getStore, notifier, agentToken = '' }
   }) => {
     if (!requireOwner(response, context)) return
     const input = await context.readJsonBody(request, { maxBytes: 20_000 })
-    const result = store.registerFile(match[1], input, context.session.username)
+    const result = await changes.registerFile(match[1], input, context.session.username)
     context.sendJson(response, result.created ? 201 : 200, result)
   })))
 
@@ -212,7 +215,7 @@ export function createSourceIntakeRoutes({ getStore, notifier, agentToken = '' }
       },
     )
     context.sendJson(response, 200, {
-      intake: store.completeFileUpload(
+      intake: await changes.completeFileUpload(
         match[1],
         match[2],
         received,
@@ -227,7 +230,7 @@ export function createSourceIntakeRoutes({ getStore, notifier, agentToken = '' }
     match,
   }) => {
     if (!requireOwner(response, context)) return
-    const result = store.submitIntake(match[1], context.session.username)
+    const result = await changes.submitIntake(match[1], context.session.username)
     const notification = await notifySubmission(result.submission, context.session.username)
     context.sendJson(response, 201, { ...result, notification })
   })))
@@ -298,7 +301,7 @@ export function createSourceIntakeRoutes({ getStore, notifier, agentToken = '' }
       return
     }
     const input = await context.readJsonBody(request, { maxBytes: 5_000 })
-    context.sendJson(response, 200, store.claimSubmission(
+    context.sendJson(response, 200, await changes.claimSubmission(
       match[1],
       actor,
       input.leaseSeconds,
@@ -363,7 +366,7 @@ export function createSourceIntakeRoutes({ getStore, notifier, agentToken = '' }
     }
     const input = await context.readJsonBody(request, { maxBytes: 5_000 })
     context.sendJson(response, 200, {
-      claim: store.heartbeat(
+      claim: await changes.heartbeat(
         match[1],
         actor,
         leaseToken(request),
@@ -386,7 +389,7 @@ export function createSourceIntakeRoutes({ getStore, notifier, agentToken = '' }
     }
     const input = await context.readJsonBody(request, { maxBytes: 10_000 })
     context.sendJson(response, 200, {
-      intake: store.needsOwner(
+      intake: await changes.needsOwner(
         match[1],
         actor,
         leaseToken(request),
@@ -409,7 +412,7 @@ export function createSourceIntakeRoutes({ getStore, notifier, agentToken = '' }
     }
     const input = await context.readJsonBody(request, { maxBytes: 5_000 })
     context.sendJson(response, 200, {
-      intake: store.handoff(
+      intake: await changes.handoff(
         match[1],
         actor,
         leaseToken(request),

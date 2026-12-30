@@ -845,11 +845,67 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:over#s-new-8888865ad58554a3",
+      "pos": "adv.",
+      "glossZh": "从头到尾；仔细地（看、想、谈一遍）",
+      "pronunciationId": "w:over#p-main",
+      "note": "go over、think over、look over。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:over#s-new-4d5ef5adea23a158",
+      "pos": "adv.",
+      "glossZh": "再；重新",
+      "pronunciationId": "w:over#p-main",
+      "note": "start over、over again。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:over#s-new-f30031ae7d3494bd",
+      "pos": "adv.",
+      "glossZh": "剩下；余下",
+      "pronunciationId": "w:over#p-main",
+      "note": "leave over。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:over#s-new-031909a7ca6dccf8",
+      "pos": "adv.",
+      "glossZh": "遍及；到处",
+      "pronunciationId": "w:over#p-main",
+      "note": "all over the world。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 7,
-  "updatedAt": "2026-12-29",
+  "version": 8,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

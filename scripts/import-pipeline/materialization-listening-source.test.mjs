@@ -7,7 +7,7 @@ import test from 'node:test'
 import { makeSyntheticNck1OcrFixture } from '../../test-fixtures/paper-import/nck1-ocr-evidence-v1/fixture.mjs'
 import { produceNck1OcrMaterialization } from '../../server/paper-import/nck1OcrMaterializationProducer.mjs'
 import { resolveConfirmedNck1OcrEvidence } from '../../server/paper-import/nck1OcrSourceEvidence.mjs'
-import { resolveListeningSourceDecision } from '../../server/paper-import/listeningSourceDecision.mjs'
+import { listeningSourceItems, resolveListeningSourceDecision } from '../../server/paper-import/listeningSourceDecision.mjs'
 import { listeningTextMarkerNumber } from '../../server/paper-import/nck1DocxMaterializationProducer.mjs'
 import { importCanonicalCandidate, compileNck1MaterializationCandidatePreview } from '../../shared/paper-canonical/compiler.mjs'
 import { nck1ParagraphJoinAuthorityRef, nck1ListeningSourceDecisionAuthorityRef,
@@ -61,6 +61,20 @@ test('explicit vocabulary notes preserve print and dialogue and reject forged so
   const plan = planMaterializationListeningSource(input, receiptBytes, options)
   const applied = applyMaterializationListeningSourcePlan(input, receiptBytes, plan, { confirmed: true })
   assert.equal(plan.decision.schemaVersion, 'listening-source-decision-v2')
+  // The same sentence printed again elsewhere: each confirmed item is found by its place, not by its words alone.
+  const confirmationBytes = encode(confirmation)
+  const resolved = resolveConfirmedNck1OcrEvidence({ paperId: f.paperId, documents: f.sourceDocuments, evidence: f.evidence, confirmation, retainItemIds: true })
+  assert.deepEqual(resolved.issues, [])
+  const located = more => {
+    const structures = new Map(resolved.structures), structure = structures.get(answer.documentId)
+    structures.set(answer.documentId, { ...structure, body: [...structure.body, ...more(structure.body)] })
+    const found = listeningSourceItems({ decision: plan.decision, documents: f.sourceDocuments, evidence: f.evidence, confirmation, confirmationBytes, resolved: { ...resolved, structures } })
+    return [...found.items].map(([itemId, { index }]) => [itemId, index])
+  }
+  const once = located(() => [])
+  assert(once.length > 10)
+  assert.deepEqual(located(body => body.filter(part => part.kind === 'paragraph').map(part => ({ ...part,
+    sourceIndex: { ...part.sourceIndex, region: { ...part.sourceIndex.region, y: part.sourceIndex.region.y + 0.0001 } } }))), once)
   assert.equal(applied.materialization.schemaVersion, 'nck1-source-materialization-v16')
   assert.deepEqual(applied.publicReplay.issues, [])
   assert(applied.publicReplay.admitted && applied.publicReplay.compiled)

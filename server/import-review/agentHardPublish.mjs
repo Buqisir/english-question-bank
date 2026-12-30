@@ -5,6 +5,7 @@
 import { digestJson, stableStringify } from '../../shared/paper-canonical/stable.mjs'
 import { walkPartsNotRun } from '../../shared/paper-qa/walkFindings.mjs'
 import { getCurrentCanonicalPublication } from '../paper-import/publisher.mjs'
+import { whenReviewWritable } from './reviewWriteGate.mjs'
 
 function hardPublishError(code, message, status, extra = {}) {
   return Object.assign(new Error(message), { code, status, ...extra })
@@ -170,7 +171,7 @@ export async function prepareAgentHardPublication({ store, openDatabase, paperId
     fromRevisionId: receiptRow.revisionId }
   assertAgentHardPublishAllowed(classification)
   const receipt = { paperId, revisionId, actor, classification, walkReportSha256: parsed.walkReportSha256, walkReport: parsed.walkReport }
-  store.recordAgentHardPublication({ ...receipt, status: 'requested' })
+  await whenReviewWritable(() => store.recordAgentHardPublication({ ...receipt, status: 'requested' }))
   // Re-run under the publication admission lock: an Owner rollback in between must win.
   const precondition = bank => {
     const now = getCurrentCanonicalPublication(bank, paperId)
@@ -179,6 +180,6 @@ export async function prepareAgentHardPublication({ store, openDatabase, paperId
       throw hardPublishError('AGENT_HARD_PUBLISH_CURRENT_CHANGED', 'The public version changed after classification', 409)
     }
   }
-  return { publish: parsed.publish, precondition, settle: result => store.recordAgentHardPublication({ ...receipt,
-    operationId: result?.operationId ?? null, status: result?.status ?? 'unknown' }), classification }
+  return { publish: parsed.publish, precondition, settle: result => whenReviewWritable(() => store.recordAgentHardPublication({ ...receipt,
+    operationId: result?.operationId ?? null, status: result?.status ?? 'unknown' })), classification }
 }

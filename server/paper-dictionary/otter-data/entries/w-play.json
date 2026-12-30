@@ -772,6 +772,48 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:play#s-new-e4d1ce30a0465a15",
+      "pos": "v.",
+      "glossZh": "耍（花招）；开（玩笑）；捉弄",
+      "pronunciationId": "w:play#p-main",
+      "note": "play a trick on sb、play a joke on sb。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:play#s-new-0917793549b99a1f",
+      "pos": "v.",
+      "glossZh": "（以某种方式）行事",
+      "pronunciationId": "w:play#p-main",
+      "note": "play it safe、play along。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:play#s-new-353a9f8c0d8c5492",
+      "pos": "n.",
+      "glossZh": "作用；发挥",
+      "pronunciationId": "w:play#p-main",
+      "note": "come into play、give full play to。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -780,8 +822,8 @@
       "reason": "馆方活动名称"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28",
+  "version": 6,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

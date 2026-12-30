@@ -451,6 +451,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:high#s-new-6a95083be18a051b",
+      "pos": "adj.",
+      "glossZh": "（街道、道路）主要的",
+      "pronunciationId": "w:high#p-main",
+      "note": "the high street。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -459,8 +473,8 @@
       "reason": "地理、语音或航海专门用法"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28",
+  "version": 6,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

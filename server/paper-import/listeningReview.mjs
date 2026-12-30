@@ -302,7 +302,7 @@ export function readRetainedListeningReview(rootDir, subject, transcript, retain
     || !previous || digestJson({ ...previous, sourceDigest: subject.sourceDigest,
       candidateDigest: subject.candidateDigest }) !== digestJson(subject)
     || !Array.isArray(review.evidence)
-    || review.evidence.some(file => !retainedBytes(file.path))) return null
+    || review.evidence.some(file => !retainedBytes.unchanged(file.path))) return null
   const validated = validateReview(rootDir, review, previous, transcript, review.schemaVersion, true)
   return { ...validated, review: { ...review, subject }, digest: sha256(bytes) }
 }

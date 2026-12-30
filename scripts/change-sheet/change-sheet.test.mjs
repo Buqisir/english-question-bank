@@ -308,10 +308,12 @@ test('当成一个进程跑：结果写在任务旁边；做到一半留下的�
   const { job, home } = writeJob(written, [SMART])
   const jobFile = path.join(home, 'job.json')
   writeFileSync(jobFile, JSON.stringify(job))
-  const run = () => {
+  const probe = path.join(home, 'reuse.json')
+  const run = (more = {}) => {
     const fixtures = path.resolve(import.meta.dirname, '../../test-fixtures/paper-import/repair-whole-v1')
+    rmSync(probe, { force: true })
     const { status, stderr } = spawnSync(process.execPath, [path.join(import.meta.dirname, 'prepare-one.mjs'), jobFile], { encoding: 'utf8', env: { ...process.env,
-      NODE_OPTIONS: `--import ${path.join(fixtures, 'freeze-stand-in.mjs')}`, EQB_REPAIR_WHOLE_FROZEN: path.join(home, 'frozen.txt'), EQB_REPAIR_WHOLE_PAGES: '{}', EQB_REPAIR_WHOLE_ASKED: path.join(home, 'asked.txt') } })
+      NODE_OPTIONS: `--import ${path.join(fixtures, 'freeze-stand-in.mjs')} --import ${path.resolve(import.meta.dirname, '../../test-fixtures/change-sheet/reuse-probe.mjs')}`, EQB_REUSE_PROBE: probe, EQB_REPAIR_WHOLE_FROZEN: path.join(home, 'frozen.txt'), EQB_REPAIR_WHOLE_PAGES: '{}', EQB_REPAIR_WHOLE_ASKED: path.join(home, 'asked.txt'), ...more } })
     equal(status, 0, stderr)
     return read(path.join(home, 'result.json'))
   }
@@ -326,6 +328,12 @@ test('当成一个进程跑：结果写在任务旁边；做到一半留下的�
   equal(fresh.sheetSha256, sha256(readFileSync(job.sheetFile)))
   ok(!files(fresh.ready.directory).some(file => file.includes('left-over')))
   ok(fresh.peakMiB > 0)
+  // 真入口默认打开沿用；应急开关写 off，这个进程从头到尾没打开过，备出来的内容不变。
+  ok(read(probe).candidate.reused > 0 && read(probe).sha256.reused > 0)
+  rmSync(job.workDirectory, { recursive: true })
+  const plain = run({ EQB_CONTENT_REUSE: 'off' })
+  deepStrictEqual([plain.outcome, plain.applied, plain.ready.changedFiles], [fresh.outcome, fresh.applied, fresh.ready.changedFiles], JSON.stringify(plain))
+  ok(!existsSync(probe), '关掉以后不许沿用')
 })
 
 test('做到一半进程没了：上一次的结果不留着，免得被当成这一次的', async () => {

@@ -1,5 +1,6 @@
 import { withNck1MaterializationSourceCache } from '../paper-canonical/nck1MaterializationAdapter.mjs'
-import { existsSync, readFileSync } from 'node:fs'
+import { contentKey, contentReuseActive, copyOfBytes, fileIdentity, reuseByContent } from '../paper-canonical/contentReuse.mjs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import Ajv from 'ajv/dist/2020.js'
 import { readExamDate } from '../../shared/examDate.mjs'
@@ -29,7 +30,7 @@ import { assertSourceReferenceAdmission, assertSealedSourceReferenceReplay } fro
 import { PRODUCT_MANIFEST, PRODUCT_FILES, assertFrozenProductPagePolicy, matchesSealedPrintInputs, productInputDigest, readFrozenProducts, validateFrozenProductManifest } from '../paper-import/frozenProducts.mjs'
 import { ANALYSIS_PDF_EDITION, productFiles, sourceProductEditions } from '../paper-import/pdfProductSet.mjs'
 import { withSealedReviewSnapshot } from './sealedReviewFiles.mjs'
-import { readReviewFileSync } from './reviewFileAtRest.mjs'
+import { readReviewFileSync, reviewFileAtRest } from './reviewFileAtRest.mjs'
 import { buildStoredReviewSubject, buildTargetReviewSubject, reviewSubjectBundleDigest } from './reviewSubject.mjs'
 import { reviewProjectionForTrustedBaseline } from './reviewComparisonProjection.mjs'
 import {
@@ -64,6 +65,7 @@ import {
   nck1OcrSourceSetDigest,
   resolveConfirmedNck1OcrEvidence,
   validateNck1OcrSourceEvidence,
+  retainedNck1OcrIdentity,
   withRetainedNck1OcrEvidence,
 } from '../paper-import/nck1OcrSourceEvidence.mjs'
 import { LISTENING_RECORDING_CHECK_FILE } from '../paper-import/listeningRecordingCheckFile.mjs'
@@ -213,7 +215,8 @@ function readJson(filePath, label) {
 // copying the Buffer; no retained Buffer alias can mutate the returned view.
 function readReviewBytes(filePath) {
   const bytes = readFileSync(filePath)
-  return new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  const view = new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  return contentReuseActive() ? copyOfBytes(view) : view
 }
 
 function readSealedBytes(rootDir, descriptor, label) {
@@ -646,7 +649,7 @@ export function loadReviewedListening(rootDir, loaded, candidate = null, sealedL
   const subject = listeningReviewSubject(loaded, candidate
     || importNck1ReviewCandidate(rootDir, loaded, null, retainedCandidateBinding(retainedBytes, retainedBase)).candidate)
   const transcript = loaded.materialization.listening.transcript
-  if (retainedBytes?.(LISTENING_AUDIO_PATHS.original) && retainedBytes(LISTENING_AUDIO_PATHS.playback)) {
+  if (retainedBytes?.unchanged(LISTENING_AUDIO_PATHS.original) && retainedBytes.unchanged(LISTENING_AUDIO_PATHS.playback)) {
     const retained = readRetainedListeningReview(rootDir, subject, transcript, retainedBytes)
     if (retained) return retained
   }
@@ -1910,18 +1913,30 @@ export function withRetainedReviewEvidence(rootDir, base, compute) {
   const files = new Map(manifest.files.map(file => [file.path, file]))
   const previousDirectory = base.directory && path.resolve(base.directory) !== path.resolve(rootDir)
     ? base.directory : null
-  const retainedBytes = relative => {
+  const read = (directory, relative, file) => readReviewFileSync(resolveReviewFile(directory, relative), relative, file)
+  const matches = (bytes, file) => bytes.byteLength === file.byteLength && sha256(bytes) === file.sha256
+  // Recordings and scans are only compared; nobody needs them in memory for that.
+  const unchangedIn = (directory, relative, file) => {
+    const whole = resolveReviewFile(directory, relative)
+    if (reviewFileAtRest(whole, relative)?.compressed !== false) return matches(read(directory, relative, file), file)
+    const found = fileIdentity(whole)
+    return found.byteLength === file.byteLength && found.sha256 === file.sha256
+  }
+  const retained = (relative, look) => {
     const file = files.get(relative)
     if (!file) return null
     try {
-      const read = directory => readReviewFileSync(resolveReviewFile(directory, relative), relative, file)
-      const matches = bytes => bytes.byteLength === file.byteLength && sha256(bytes) === file.sha256
-      const bytes = read(rootDir)
-      return matches(bytes) && (!previousDirectory || matches(read(previousDirectory))) ? bytes : null
+      const found = look(file)
+      return found && (!previousDirectory || unchangedIn(previousDirectory, relative, file)) ? found : null
     } catch {
       return null
     }
   }
+  const retainedBytes = relative => retained(relative, file => {
+    const bytes = read(rootDir, relative, file)
+    return matches(bytes, file) ? bytes : null
+  })
+  retainedBytes.unchanged = relative => Boolean(retained(relative, file => unchangedIn(rootDir, relative, file)))
   const source = readJson(resolveReviewFile(rootDir, 'universal-source-manifest.json'), 'universal-source-manifest.json')
   const oldDocuments = manifest.files.filter(file => evidenceSourceRoles.has(file.role))
   if (source.paperId !== revision.paperId || !oldDocuments.length || !Array.isArray(source.documents)
@@ -1931,7 +1946,7 @@ export function withRetainedReviewEvidence(rootDir, base, compute) {
       const file = files.get(document.path)
       return evidenceSourceRoles.has(file?.role) && file.role === document.role
         && file.mediaType === document.mediaType && file.sha256 === document.sha256
-        && file.byteLength === document.byteLength && retainedBytes(document.path)
+        && file.byteLength === document.byteLength && retainedBytes.unchanged(document.path)
     })) return compute(null)
 
   const evidence = retainedBytes(`materialization/${NCK1_OCR_EVIDENCE_FILE_NAME}`)
@@ -2067,15 +2082,39 @@ function loadPracticeQuestionCorrections(file, loaded, candidate) {
   return { practiceQuestionCorrections, practiceQuestionCorrectionsJson }
 }
 
-function buildNck1ReviewProjectionUncached(rootDir, {
+// Every regular file under the directory with its hash, or null when something else lies there.
+function directoryContent(directory) {
+  const files = []
+  for (const entry of readdirSync(directory, { recursive: true, withFileTypes: true })) {
+    if (entry.isDirectory()) continue
+    if (!entry.isFile()) return null
+    const file = path.join(entry.parentPath, entry.name)
+    files.push([path.relative(directory, file), fileIdentity(file).sha256])
+  }
+  return files.sort(([a], [b]) => a < b ? -1 : 1)
+}
+
+const REUSABLE_OPTIONS = new Set(['requireAnalyses', 'analysisProfile', 'expectedCandidateDigest', 'replayReferencesFromRevisionId'])
+// Everything the paper itself decides; null when an input is not one this list knows.
+function paperKey(rootDir, options, referenceReceipt, sealedListening, evidenceBase) {
+  if (Object.keys(options).some(name => !REUSABLE_OPTIONS.has(name))) return null
+  const chosen = [...REUSABLE_OPTIONS].map(name => options[name] === undefined ? 'default' : [options[name]])
+  const { revision = null, directory = null } = evidenceBase ?? {}
+  const retained = directory && path.resolve(directory) !== path.resolve(rootDir) ? directoryContent(directory) : 'same'
+  const files = directoryContent(rootDir)
+  return files && retained && contentKey([files, retained, chosen, referenceReceipt, sealedListening, revision,
+    retainedNck1OcrIdentity()])
+}
+
+function reviewedPaper(rootDir, {
   requireAnalyses = false,
   analysisProfile = LEGACY_NCK1_ANALYSIS_PROFILE,
   expectedCandidateDigest = null,
   replayReferencesFromRevisionId = null,
-} = {}, readProducts, referenceReceipt, sealedListening, retainedBytes, evidenceBase) {
+} = {}, referenceReceipt, sealedListening, retainedBytes, baseRevision) {
   const loaded = loadNck1ReviewSource(rootDir)
   const imported = importNck1ReviewCandidate(rootDir, loaded, expectedCandidateDigest,
-    !expectedCandidateDigest ? retainedCandidateBinding(retainedBytes, evidenceBase?.revision) : null)
+    !expectedCandidateDigest ? retainedCandidateBinding(retainedBytes, baseRevision) : null)
   if (!imported.candidate || imported.issues.length > 0) {
     const issue = imported.issues[0]
     fail(`${issue?.code || 'MATERIALIZATION_INVALID'}: ${issue?.message || 'Candidate derivation failed'}`)
@@ -2161,7 +2200,7 @@ function buildNck1ReviewProjectionUncached(rootDir, {
       canonicalOcrSourceBytes: loaded.sourceInput.ocrSourceBytes,
     }),
   }
-  const baseline = evidenceBase?.revision
+  const baseline = baseRevision
   // A sealed sidecar whose figures now rest beside it (finalize serialization)
   // still replays through the base receipt when its hydrated view rebuilds
   // exactly the sealed bytes (same SHA and length as the validated base
@@ -2210,8 +2249,16 @@ function buildNck1ReviewProjectionUncached(rootDir, {
     : null
   const examDate = readExamDate(loaded.config.provenance, { required: Boolean(loaded.config.pdfProductsRequired
     || existsSync(resolveReviewFile(rootDir, PRODUCT_MANIFEST))) })
-  let bundleFiles
-  const inventory = () => bundleFiles ||= reviewBundleFilePathsFromSource(rootDir, loaded, imported.candidate, {
+  const hasFrozenProducts = existsSync(resolveReviewFile(rootDir, PRODUCT_MANIFEST))
+  const paper = { loaded, practice, effectiveMaterialization, preview, imported, consumption, importProfile, mediaDerivations, paperAsset, essays,
+    analysisProjection, sourceVisuals, paragraphSummaries, publicSearchMetadata, sourceReferences, sourceReferencesBytes,
+    sourceReferenceFigureFiles, reviewedListening, slotBindings, paginationPlan, ocrCorrectionReport, examDate, hasFrozenProducts }
+  const bundleFiles = hasFrozenProducts ? paperInventory(rootDir, paper, { requireAnalyses, sealedListening }) : null
+  return { ...paper, bundleFiles, printInputDigest: bundleFiles && productInputDigest(rootDir, bundleFiles, reviewedListening) }
+}
+
+function paperInventory(rootDir, { loaded, imported, reviewedListening, effectiveMaterialization, importProfile, preview }, { requireAnalyses = false, sealedListening }) {
+  return reviewBundleFilePathsFromSource(rootDir, loaded, imported.candidate, {
     reviewedListening,
     effectiveMaterialization,
     sealed: Boolean(sealedListening),
@@ -2221,8 +2268,18 @@ function buildNck1ReviewProjectionUncached(rootDir, {
     analysisValidated: (requireAnalyses || Boolean(importProfile))
       && preview.candidate.interpretation.sourceAssetVersion === 1,
   })
-  const hasFrozenProducts = existsSync(resolveReviewFile(rootDir, PRODUCT_MANIFEST))
-  const printInputDigest = hasFrozenProducts ? productInputDigest(rootDir, inventory(), reviewedListening) : null
+}
+
+// The PDFs are read and bound to the paper on every call; what the paper itself says may be reused.
+function buildNck1ReviewProjectionUncached(rootDir, options, readProducts, referenceReceipt, sealedListening, retainedBytes, evidenceBase) {
+  const paper = reuseByContent('projection', () => paperKey(rootDir, options, referenceReceipt, sealedListening, evidenceBase),
+    () => reviewedPaper(rootDir, options, referenceReceipt, sealedListening, retainedBytes, evidenceBase?.revision), { keep: 2 })
+  const { loaded, practice, effectiveMaterialization, preview, consumption, importProfile, mediaDerivations, paperAsset, essays,
+    analysisProjection, sourceVisuals, paragraphSummaries, publicSearchMetadata, sourceReferences, sourceReferencesBytes,
+    sourceReferenceFigureFiles, reviewedListening, slotBindings, paginationPlan, ocrCorrectionReport, examDate, hasFrozenProducts, printInputDigest } = paper
+  const readFigureFile = figureFileReader(sourceReferenceFigureFiles)
+  let { bundleFiles } = paper
+  const inventory = () => bundleFiles ||= paperInventory(rootDir, paper, { ...options, sealedListening })
   const frozenProducts = hasFrozenProducts
     ? readProducts(rootDir, { inputDigest: printInputDigest, analysisDigest: analysisProjection?.digest ?? null,
         legacyInputDigest: expected => {

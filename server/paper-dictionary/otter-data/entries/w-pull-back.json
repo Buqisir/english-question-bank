@@ -54,8 +54,8 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-29",
   "headword": "pull (sth) back",
   "senses": [
     {
@@ -205,6 +205,20 @@
         "gaokao": 0,
         "mock": 0
       }
+    },
+    {
+      "senseId": "w:pull-back#s5",
+      "pos": "短语",
+      "glossZh": "（使）回过神来；（使）回到当下",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "note": "如 pull yourself back to the present moment。"
     }
   ],
   "droppedSenses": [],

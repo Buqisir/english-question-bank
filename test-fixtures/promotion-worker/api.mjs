@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { setTimeout as yieldFor } from 'node:timers/promises'
-import { cpSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { createServer } from 'node:http'
 import { createImportReviewStore } from '../../server/import-review/importReviewStore.mjs'
 import { createPromotionWorkerService } from '../../server/import-review/runPromotionWorker.mjs'
 import { createPromotionOperationStore } from '../../server/import-review/promotionOperationStore.mjs'
-import { freezeReviewFixture, finalizeReviewFixture } from '../../scripts/lib/reviewPublicationFixture.mjs'
+import { freezeReviewFixture, finalizeReviewFixture, reviewFixtureManifest } from '../../scripts/lib/reviewPublicationFixture.mjs'
 import { createPaperSurfaceAnalysisAvailability } from '../../server/search/paperSurfaceAvailability.mjs'
 import { createTeachingFacetIndex } from '../../server/search/teachingFacets.mjs'
 import { createSimilarQuestionsStore } from '../../server/search/similarQuestions.mjs'
@@ -178,6 +178,26 @@ process.on('message', async message => {
       const projection = freezeReviewFixture(directory)
       result = finalizeReviewFixture({ directory, output: path.dirname(directory), projection, store }).approval
     }
+    else if (message.type === 'draft') {
+      // Uploaded and not finalized, on a paper this trial does not publish.
+      await store.ready()
+      const directory = path.join(path.dirname(process.env.QUESTION_BANK_IMPORT_OPS_DB), 'draft')
+      cpSync(store.revisionDirectory(message.revisionId), directory, { recursive: true })
+      const configPath = path.join(directory, 'config.json')
+      const config = JSON.parse(readFileSync(configPath))
+      config.provenance.month = config.provenance.month === 2 ? 3 : 2
+      writeFileSync(configPath, JSON.stringify(config))
+      const manifest = reviewFixtureManifest(directory, freezeReviewFixture(directory))
+      const { revision } = store.createRevision(manifest)
+      for (const file of manifest.files) {
+        const { destination } = store.fileForUpload(revision.id, file.path)
+        mkdirSync(path.dirname(destination), { recursive: true })
+        cpSync(path.join(directory, file.path), destination)
+        store.completeFileUpload(revision.id, file.path, file)
+      }
+      result = { id: revision.id }
+    }
+    else if (message.type === 'finalize') result = { state: (await store.finalizeUploadedRevision(message.revisionId)).state }
     else if (message.type === 'compete') {
       const { runReviewCompatibilityWorker, runReviewCompatibilityBatch } = await import('../../server/import-review/runReviewCompatibilityWorker.mjs')
       const { backfillReviewSubjects } = await import('../../server/import-review/reviewSubjectBackfill.mjs')

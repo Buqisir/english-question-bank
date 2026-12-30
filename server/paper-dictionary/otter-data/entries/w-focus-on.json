@@ -43,14 +43,14 @@
       "tags": []
     }
   ],
-  "version": 1,
-  "updatedAt": "2026-11-25",
+  "version": 2,
+  "updatedAt": "2026-12-29",
   "headword": "focus on",
   "senses": [
     {
       "senseId": "w:focus-on#s1",
       "pos": "短语",
-      "glossZh": "把注意力集中在……上；以……为重点",
+      "glossZh": "把注意力集中在……上；以……为重点；（镜头、目光）对准",
       "origin": "gaokao",
       "folded": false,
       "legacySenseIds": [

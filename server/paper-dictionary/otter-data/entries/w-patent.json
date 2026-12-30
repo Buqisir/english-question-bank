@@ -8,7 +8,7 @@
   ],
   "variants": [],
   "ipa": {
-    "uk": "/ˈpeɪtənt/",
+    "uk": "/ˈpætənt/",
     "us": "/ˈpætənt/"
   },
   "audio": {
@@ -19,14 +19,28 @@
     {
       "pronunciationId": "w:patent#p-main",
       "ipa": {
-        "uk": "/ˈpeɪtənt/",
+        "uk": "/ˈpætənt/",
         "us": "/ˈpætənt/"
       },
       "audio": {
         "uk": null,
         "us": null
       },
-      "ipaSource": "编辑校订（《牛津高阶》记音）"
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "label": "名词、动词"
+    },
+    {
+      "pronunciationId": "w:patent#p-adj",
+      "ipa": {
+        "uk": "/ˈpeɪtənt/",
+        "us": "/ˈpeɪtənt/"
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "形容词"
     }
   ],
   "forms": [
@@ -163,7 +177,7 @@
       "senseId": "w:patent#s3",
       "pos": "adj.",
       "glossZh": "显而易见的",
-      "pronunciationId": "w:patent#p-main",
+      "pronunciationId": "w:patent#p-adj",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,
@@ -174,6 +188,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-29"
+  "version": 4,
+  "updatedAt": "2026-12-30"
 }

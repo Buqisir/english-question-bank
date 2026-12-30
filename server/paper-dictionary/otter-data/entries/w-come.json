@@ -449,6 +449,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:come#s-new-0d1f60214532f20e",
+      "pos": "v.",
+      "glossZh": "变得；成为",
+      "pronunciationId": "w:come#p-main",
+      "note": "come true、come alive。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -457,8 +471,8 @@
       "reason": "语域或应用范围偏离通用学习义"
     }
   ],
-  "version": 6,
-  "updatedAt": "2026-12-28",
+  "version": 7,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

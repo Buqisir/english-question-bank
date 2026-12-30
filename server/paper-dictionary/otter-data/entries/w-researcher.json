@@ -22,7 +22,7 @@
   "variants": [],
   "ipa": {
     "uk": "/rɪˈsɜːtʃə/",
-    "us": "/ˈriːsɜːrtʃər/"
+    "us": "/rɪˈsɜːrtʃər/"
   },
   "audio": {
     "uk": null,
@@ -33,9 +33,9 @@
       "pronunciationId": "w:researcher#p-main",
       "ipa": {
         "uk": "/rɪˈsɜːtʃə/",
-        "us": "/ˈriːsɜːrtʃər/"
+        "us": "/rɪˈsɜːrtʃər/"
       },
-      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
       "audio": {
         "uk": null,
         "us": null
@@ -111,6 +111,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-30"
 }

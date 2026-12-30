@@ -39,6 +39,7 @@ import { SPELLING_REVIEW_FILE } from '../paper-import/spellingReview.mjs'
 import { FIXED_EDITION_PARTS, PAGINATION_PARTS, PRINT_PARTS, runRevisionTask } from './reviewRevisionTasks.mjs'
 import { buildPrintHtml as defaultBuildPrintHtml } from '../print-renderer.mjs'
 import { logError, logEvent } from '../observability.mjs'
+import { whenReviewWritable } from './reviewWriteGate.mjs'
 import { finalizeTurn, promotionMemoryGateConfig, waitForPromotionMemoryHeadroom } from './promotionMemoryGate.mjs'
 import { inspectPromotionReservation } from './reviewCompatibilityScheduling.mjs'
 import { SERVER_YIELDING } from '../deployYield.mjs'
@@ -625,10 +626,10 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     context.sendJson(response, 200, { request: await store.grantPublicationRequestAsync(match[1], context.session.username) })
   })))
 
-  routes.push(defineRoute('POST', /^\/api\/import-reviews\/publication-requests\/([^/]+)\/revoke$/, route(({ request, response, context, match }) => {
+  routes.push(defineRoute('POST', /^\/api\/import-reviews\/publication-requests\/([^/]+)\/revoke$/, route(async ({ request, response, context, match }) => {
     if (!scopedPublicationEnabled) throw reviewError('IMPORT_REVIEW_SCOPED_PUBLICATION_DISABLED', 'Scoped publication is disabled', 404)
     if (!requireOwner(response, context) || !requireSameOrigin(request, response, context, trustedPublicOrigin)) return
-    context.sendJson(response, 200, { request: store.revokePublicationRequest(match[1], context.session.username) })
+    context.sendJson(response, 200, { request: await whenReviewWritable(() => store.revokePublicationRequest(match[1], context.session.username)) })
   })))
 
   routes.push(defineRoute('GET', /^\/api\/import-agent-reviews$/, route(async ({
@@ -773,7 +774,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
     ) })
   })))
 
-  routes.push(defineRoute('DELETE', /^\/api\/import-agent-reviews\/papers\/([^/]+)\/shipping-guards\/([^/]+)$/, route(({
+  routes.push(defineRoute('DELETE', /^\/api\/import-agent-reviews\/papers\/([^/]+)\/shipping-guards\/([^/]+)$/, route(async ({
     request,
     response,
     context,
@@ -784,11 +785,11 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       context.sendJson(response, 401, { error: 'shipping_auth_required' })
       return
     }
-    context.sendJson(response, 200, store.releaseShippingGuard(
+    context.sendJson(response, 200, await whenReviewWritable(() => store.releaseShippingGuard(
       decodeURIComponent(match[1]),
       match[2],
       actor,
-    ))
+    )))
   })))
 
   routes.push(defineRoute('PUT', /^\/api\/import-agent-reviews\/papers\/([^/]+)\/discussion-thread$/, route(async ({
@@ -799,7 +800,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       return
     }
     const input = await context.readJsonBody(request, { maxBytes: 1000 })
-    context.sendJson(response, 200, store.linkDiscussionThread(decodeURIComponent(match[1]), input))
+    context.sendJson(response, 200, await whenReviewWritable(() => store.linkDiscussionThread(decodeURIComponent(match[1]), input)))
   })))
 
   routes.push(defineRoute('POST', /^\/api\/import-agent-reviews\/revisions$/, route(async ({
@@ -829,7 +830,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
         return
       }
       const input = await context.readJsonBody(request, { maxBytes: 16_384 })
-      context.sendJson(response, 200, { voidedUpload: store.voidUpload(match[1], input?.reason, actor) })
+      context.sendJson(response, 200, { voidedUpload: await whenReviewWritable(() => store.voidUpload(match[1], input?.reason, actor)) })
     })))
   }
 
@@ -863,7 +864,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       if (installed && !installed.compressed
         && await storedReviewFileDigest(installed, upload.file) === upload.file.sha256) {
         timer.phase('installationAndMark')
-        const status = store.completeFileUpload(revisionId, relativePath, upload.file)
+        const status = await whenReviewWritable(() => store.completeFileUpload(revisionId, relativePath, upload.file))
         const metrics = timer.finish()
         context.sendJson(response, 200, { ...status, metrics })
         return
@@ -885,7 +886,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
         context.sendJson(response, 200, { ...received, metrics: timer.finish() })
         return
       }
-      const status = store.completeFileUpload(revisionId, relativePath, received)
+      const status = await whenReviewWritable(() => store.completeFileUpload(revisionId, relativePath, received))
       const metrics = timer.finish()
       context.sendJson(response, 200, { ...status, metrics })
     } catch (error) {
@@ -1078,7 +1079,7 @@ for(const kind of ['approve','grant','revoke'])document.querySelector('#'+kind).
       || !requireSameOrigin(request, response, context, trustedPublicOrigin, 'owner-review')) return
     if (!promotionService?.withdraw) throw reviewError('IMPORT_REVIEW_PROMOTION_UNAVAILABLE', '撤回服务暂不可用。', 503)
     const input = await context.readJsonBody(request, { maxBytes: 1024 })
-    context.sendJson(response, 200, promotionService.withdraw(decodeURIComponent(match[1]), input, context.session.username))
+    context.sendJson(response, 200, await promotionService.withdraw(decodeURIComponent(match[1]), input, context.session.username))
   }), { longJob: 'publication' }))
 
   // Owner 2026-12-10: a soft-published paper that was never public (one paper imported twice)

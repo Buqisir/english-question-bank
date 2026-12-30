@@ -362,6 +362,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:general#s-new-9258aa4c5087592b",
+      "pos": "adj.",
+      "glossZh": "综合的；不分专科的",
+      "pronunciationId": "w:general#p-main",
+      "note": "general hospital、general practitioner。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -370,8 +384,8 @@
       "reason": "专门语境下的简称"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

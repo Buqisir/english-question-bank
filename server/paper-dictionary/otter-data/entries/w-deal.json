@@ -263,6 +263,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:deal#s-new-0835bce609fe05b5",
+      "pos": "n.",
+      "glossZh": "量；许多（a great deal、a good deal）",
+      "pronunciationId": "w:deal#p-main",
+      "note": "a great deal of time。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -271,8 +285,8 @@
       "reason": "木材专门用法或专名"
     }
   ],
-  "version": 6,
-  "updatedAt": "2026-12-28",
+  "version": 7,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

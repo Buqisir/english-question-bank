@@ -51,6 +51,7 @@
 | `import-pipeline/repair-listening-transcript.test.mjs` | 捕获改一句听力原文就静默丢掉整段独白的译文、没列出要补译的句子，或加了说话人后误沿用旧译文 |
 | `agentHardPublish.test.mjs` | 捕获走查 Agent 硬发布把改答案、增删题或选项、改数字、增删词或改范文误判成讲评/排版/拼写修改，或接受未绑定本卷本版、有挡发布或排版失败、摘要不符的走查报告 |
 | `verify-import-review-finalize-worker.mjs` | 收尾进程阻塞主线程或错误接纳，把整卷字节带回主进程（BUB-662），超时、超内存后有残留进程，或收尾后第一次看卷又在主线程重建 |
+| `verify-import-review-finalize-write.mjs` | BUB-712（约 2 分钟）：收尾子进程自己写审卷库后，写出的行和接口进程写的逐表不同，写到一半被杀留下半套，提交后被杀却报失败，接口进程自己的写不排队（报忙或卡住全站），写的时候卡死不放，或新加的写库调用没走 `whenReviewWritable` |
 | `verify-import-review-detail-memory.mjs` | 卷详情及审核预览接口（教学页、分页、打印、源参考、源图）在主线程同步重建整份投影（卡事件循环）、投影缓存无上限常驻（2026-12-07 OOM 事故），或响应与旧路径不一致 |
 | `verify-import-review-list-worker.mjs` | The owner Review list is built in a worker (B8): equal to the in-process list with/without metadata and with a pending target identity, the main event loop stays responsive, identical lists share a run, excess ones get a retryable 503, an overrun worker is replaced, and one damaged stored review subject does not take the list down, while whoever acts on that paper still refuses it | yes |
 | `verify-review-evidence.mjs` | BUB-681（约 50 秒）：审卷基线、产品预览（各可到 5 MB）和修订文件的校验又回到接口主线程；挪到线程后的批准、发货锁、授权、重传、看审卷版、重复定稿，结论或错误码和原地校验不一致（好的、改坏一个字节、改摘要列、缺行、文件被改各比一次）；校验期间别的连接提交、文件被换成同大小同修改时间、线程被杀时放行了不该放行的；审卷校验、词典写入、贴文找卷这三个随用随起的线程又带上整套卷面投影，第一次请求多等半秒（BUB-758）。`--measure` 报最大一份卷各操作的卡顿和占写锁毫秒数 |
@@ -321,6 +322,7 @@ bank in the same maintenance window. Service startup does not run these commands
 - 底稿换过版：每条都要套得上，而且动的地方从那一版到现在没有别人动过，才接着套。动答案、动听力的一律退回。
 - 会变到答案和范文的，要有批准记录，按改前改后的内容比，不看单子怎么说。
 - `later` 只对正文错字有效，还要打开 `EQB_PDF_FOLLOWS`；不行时停下，结果是 `print`，写明原因，什么都没备。要出 PDF 就用 `now` 重来：出 PDF 占的内存多得多，服务器要先等到。
+- 同样的内容只算一遍，规矩在 `server/paper-canonical/contentReuse.mjs` 开头。怀疑它出错时设 `EQB_CONTENT_REUSE=off`，每一遍都从头算。
 - 改完按题组比一遍，不该变的不许变。这份卷分不成题组时照改、不比，`notApart` 写明是哪个文件的哪个字段；要让它分得成，把那个字段登记进 `loose-leaf/ownership-table.mjs`。
 
 ### SQLite verification authority
@@ -501,6 +503,7 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `verify-paper-canonical-foundation.mjs` | Canonical Foundation A: digest-closed authority, immutable Source Capture and exact ledger, complete-only compiler/Plan/Group envelope, rich-content, projection, and all four blocked dispositions | yes |
 | `verify-paper-canonical-publication.mjs` | Canonical Foundation A: immutable Publication seal/load, byte-pinned historical v13 reload through the real filesystem store and Consumption loader, whole-family Consumer Contract selection, corruption closure, retry identity, and pre/post-commit recovery | yes |
 | `verify-publication-reuse.mjs` | 一次发布里同样的内容只整套核一遍 (BUB-755)：核过一遍之后某样文件又坏了，却沿用上次结论放行，或报的错和整套核对不一样 | yes |
+| `verify-content-reuse.mjs` | 备一份卷时完全相同的内容只算一遍 (BUB-768)：算过一遍之后录音、原卷、答案图、底稿或选项又变了，却沿用上次的结论，或报的错和从头算不一样；或者备卷程序以外的地方打开了它 | yes |
 | `verify-publish-queue.mjs` | 服务器自己排队发卷 (BUB-755)，配真的发布服务：网站进程在动手前、正在发、发完没记下时被强杀，或部署让路时，漏发、重发或不接着发；连着 3 份发的时候进程都没了还往下发；发布进程自己重算排版程序的版本号（每份多读约 800 MB） | yes |
 | `verify-change-sheet-queue.mjs` | 服务器收改动单、自己备卷、定稿、发布 (BUB-767)，配真的备卷进程、定稿和发布服务：开关没开也收；同一张单做两遍；备到一半、登记到一半或排队前网站进程被杀后漏做、重做或留下半截的一版；备卷和发布同时跑；单子套不上还发 | yes |
 | `verify-paper-canonical-import-admission.mjs` | Ticket 18 public new-import latch: compile-first canonical-only admission, four blocked dispositions with byte-identical store state, in-memory/staged/committed Consumer Contract validation, and exact reload | yes |
@@ -781,6 +784,7 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `verify-otter-sense-misfits.mjs` | Otter misfit marks (contract §7.5, synthetic otter.sqlite): only Owner humans and import accounts, dry run first and read-only, a stale plan is refused; a marked row leaves counts, passage hits, stem_hits and occurrence lists and comes back on revoke plus re-match, with a whole recompute finding no difference; already-judged rows are refused; clear touches only automatic senses; revoke/clear cap the papers waiting for a re-match at 15 and writes go a few papers per transaction | yes |
 | `verify-otter-sense-moves.mjs` | BUB-561 withdrawn homograph senses (contract §7.8, synthetic otter.sqlite): every annotation moves to the target entry, merges in place, or goes back to pending, and the counts balance; dry run and refused runs write nothing; after the re-match every table equals a full build and a stats audit finds no difference; undo restores every table, refuses when an old sense is gone, keeps places judged since; a stop before the re-match is caught up; click lookup and review cards follow a moved sense and never show the first sense for one without a target; `requeue` takes back only the places the caller names, all or none (BUB-714) | yes |
 | `otterAsyncLoad.test.mjs` (`server/paper-dictionary/`) | BUB-491：捕获服务器又在主线程上一次同步读完整个词条目录（冷启动卡 0.7 s、判义首读卡 0.5 s）：异步打开和同步打开对全部真实词条逐字段相等（词条、查找、搜索、卷名、判义投影、课标档），判义队列和看板读到的和各自原来读的一样，打开时事件循环单次不超过 100 ms，加载失败会报告并按间隔重试，词典关掉时不加载也不等；请求拦截只拦词典路由和生词本、听写的 POST，加载中等待后回 503、失败立即回 503，监听方抛错不打断重试，关闭后不再重试 | yes |
+| `wordAudio.test.mjs` (`server/paper-dictionary/`) | BUB-785：单词录音挂错读音、对不上的还给播放键、挂接表没跟着词典重算；重录用后一份，held 的不挂；录音接口只给目录里的文件，支持分段，404 不缓存；核对音频目录能认出缺的、坏的 | yes |
 | `verify-sense-assets.mjs` | BUB-519：捕获义项资产表（词典和背词共用的词图、图注）和下一批词图排队与生成脚本不一致、资产表校验出问题（义项不存在或被并走、定了不配图却有图、场景图没图注、文件不在），以及词条接口给了不能显示的图或在表没读好时阻塞 | yes |
 | `verify-teaching-example-senses.mjs` | BUB-566：捕获教学例句没判过义项或改过没重判、判到或教学义对照表指到已撤的义项，以及背词卡和出卡规则重算的不一致、某张卡一句例句都没有；上线用的精简词书（BUB-698）里有已撤的词义、标不出目标词的例句、取自选项或题干的真题句、不成句的真题句、目标词后面紧跟中文注释的例句、重复的选项或缺的图和录音 | yes |
 | `sense-assets/verify-image-batches.mjs` | 词图批次共性检查：捕获 020 起缺 draw.clue 或 clue 不在画面说明里、例句缺中文或句末标点、小写开头、粘连词、真题句和词典漂移、020 起同句挂两个义项，以及整个撤图的义项还在别批出图、定了保图例外的义项又出轮换图；数值义项、颜色词、声音和光、指点动作只报警告 | yes |
@@ -878,7 +882,7 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `import-pipeline/listening-spoken-projection.test.mjs` | 捕获「原文」标记、停顿秒数没从朗读文本里去掉，或顺手去掉了别的括号内容 |
 | `import-pipeline/mark-redo.test.mjs` | 捕获补画划线词时改了别的标记、和当前回执对不上仍推送，或词的位置映射错 |
 | `import-pipeline/nck1-producer-version-cache.test.mjs` | 捕获换了生产版本后仍命中旧缓存（会带回旧的错误原文） |
-| `import-pipeline/next-queue.test.mjs` | 捕获 next.json 没给下一条命令，或失败时丢了日志路径 |
+| `import-pipeline/next-queue.test.mjs` | 捕获 next.json 没给下一条命令、失败时丢了日志路径，或派给子代理的活没写 effort |
 | `import-pipeline/ocr-figure-crosscheck.test.mjs` | 捕获插图覆盖率算错、豁免没绑全五个字段，或图片过期仍算过 |
 | `import-pipeline/ocr-join-decisions.test.mjs` | 捕获换行、连字符、缩进的拼接决定丢了来源位置，或该送审的没送审 |
 | `import-pipeline/ocr-line-roles.test.mjs` | 捕获解析分隔行、范文标题、评分标准标题被认错角色 |
@@ -895,7 +899,7 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `import-pipeline/lib-pdf-upgrade-pack.test.mjs` | 捕获自动出的新三款 PDF 核查没过或没跑成却留在线上，停用不成没说明，别的版本的包被停用，或判过的包又重出 |
 | `import-pipeline/pdf-follow.test.mjs` | BUB-766：补落后的旧款 PDF 的命令；捕获线上不是最新一版也开做、除 PDF 外还有内容变了仍送出、多一页没等点头就送，或做失败、等点头没告诉服务器 |
 | `paper-walk/look.test.mjs` | 捕获走查截图没看、只看了一部分、看的是上一次的图，仍算「Agent 看截图」跑成 |
-| `import-pipeline/lib-lecture-review.test.mjs` | 捕获真题少一位复核、意见没有结论、采纳了没改或没写明改了哪句就放行，或复核后又改过的草稿没有重看 |
+| `import-pipeline/lib-lecture-review.test.mjs` | 捕获给复核人的阅读稿漏了题面或讲解的字、真题少一位复核、意见没有结论、采纳了没改或没写明改了哪句就放行，或复核后又改过的草稿没有重看 |
 | `import-pipeline/lib-listening-lecture-review.test.mjs` | 捕获听力讲解没复核或少一位复核就建预览、采纳的意见没改或改了没重新装回就放行，或只改推荐标签也被要求重看 |
 | `import-pipeline/ocr-reference-continuation.test.mjs` | 捕获参考答案跨页续行用错页边距，或缩写、人名处接错行 |
 | `import-pipeline/ocr-reference-figures.test.mjs` | 捕获参考范文认错标题、多篇范文混成一篇，或缺图片字节仍截图 |

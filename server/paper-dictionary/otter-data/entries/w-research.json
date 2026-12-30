@@ -12,7 +12,7 @@
   "variants": [],
   "ipa": {
     "uk": "/rɪˈsɜːtʃ/",
-    "us": "/ˈriːsɜːrtʃ/"
+    "us": "/rɪˈsɜːrtʃ/"
   },
   "audio": {
     "uk": null,
@@ -23,13 +23,13 @@
       "pronunciationId": "w:research#p-main",
       "ipa": {
         "uk": "/rɪˈsɜːtʃ/",
-        "us": "/ˈriːsɜːrtʃ/"
+        "us": "/rɪˈsɜːrtʃ/"
       },
       "audio": {
         "uk": null,
         "us": null
       },
-      "ipaSource": "编辑校订（《牛津高阶》记音）"
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）"
     }
   ],
   "forms": [
@@ -267,6 +267,6 @@
       "reason": "另用 re-search"
     }
   ],
-  "version": 2,
-  "updatedAt": "2026-11-25"
+  "version": 3,
+  "updatedAt": "2026-12-30"
 }

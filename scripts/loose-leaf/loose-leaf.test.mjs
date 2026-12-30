@@ -1,7 +1,7 @@
 // Loose-leaf papers on invented sealed bundles (BUB-756): split, bind, edit one page, and refuse what is wrong.
 // Real papers are checked with cli.mjs; they are not kept in the repository.
 import { deepStrictEqual, doesNotMatch, equal, ok, throws } from 'node:assert/strict'
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test, { after, before } from 'node:test'
@@ -285,6 +285,29 @@ test('cut evidence says for each digest whether it follows the paper, and the bi
   throws(() => sealKeptFile(file, rule, Buffer.from(JSON.stringify({ ...JSON.parse(current), boundTo: Object.values(now)[0] })), now), refused(/\/boundTo 跟着整卷变，归属表没有登记/u))
 })
 
+// Bound again the paper would look the same either way; only a later edit would go wrong.
+test('evidence that follows the paper is stored with marks, not with the digests of the day', () => {
+  const dir = path.join(root, 'sealed-heard'), name = 'listening-review-evidence/heard.json', CHECK = 'listening-recording-check-v1.json'
+  cpSync(written.directory, dir, { recursive: true })
+  const { sourceDigest, candidateDigest } = written.manifest
+  const add = (file, value) => {
+    const bytes = Buffer.from(JSON.stringify(value, null, 2))
+    mkdirSync(path.dirname(path.join(dir, file)), { recursive: true })
+    writeFileSync(path.join(dir, file), bytes)
+    return { path: file, sha256: sha256(bytes), byteLength: bytes.length }
+  }
+  const evidence = add(name, { subject: { sourceDigest, candidateDigest }, note: 'x' })
+  // This paper has no recording, so the smallest record of the listening page that can name the file does it.
+  const check = add(CHECK, { segments: [{ segmentId: 'one', differences: [{ heard: { path: name } }] }] })
+  const files = [...written.manifest.files, { ...evidence, role: 'config', mediaType: 'application/json' }, { ...check, role: 'config', mediaType: 'application/json' }]
+  const stored = new Map()
+  const keeping = { put: bytes => { const digest = sha256(bytes); stored.set(digest, Buffer.from(bytes)); return { sha256: digest, byteLength: bytes.length } } }
+  const { pages } = splitPaper({ dir, manifest: { ...written.manifest, files }, objects: keeping, verify: false })
+  const kept = pages.get('listening').files.find(entry => entry.path === name)
+  deepStrictEqual(kept.computed, { '/subject/sourceDigest': 'sourceDigest', '/subject/candidateDigest': 'candidateDigest' })
+  deepStrictEqual(JSON.parse(stored.get(kept.sha256)), { subject: { sourceDigest: '〔现算 sourceDigest〕', candidateDigest: '〔现算 candidateDigest〕' }, note: 'x' })
+})
+
 test('one digest written in several places of the evidence is counted, taking apart and putting back', () => {
   const file = 'listening-review-evidence/x.json'
   const rule = { follows: { '/a': 'sourceDigest', '/b/c': 'sourceDigest' }, records: { '/then': 'candidateDigest', '/also': ['materializationDigest', 'sourceDigest'] } }
@@ -436,6 +459,11 @@ test('splitting refuses an old format, an unknown file or field, and an order th
   }
   throws(() => splitPaper({ dir: written.directory, objects, manifest: { ...written.manifest, schemaVersion: 'web-import-review-bundle-v2' } }), refused(/schemaVersion 是 web-import-review-bundle-v2/u))
   throws(() => splitPaper({ dir: written.directory, objects, manifest: { ...written.manifest, removedFiles: [] } }), refused(/removedFiles/u))
+  // The sealed list is checked even when nothing is bound again afterwards, as when two versions are only compared.
+  for (const file of ['products/economy8.pdf', SUMMARIES]) for (const wrong of [{ sha256: sha256(Buffer.from('another')) }, { byteLength: 1 }]) {
+    const manifest = { ...written.manifest, files: written.manifest.files.map(known => (known.path === file ? { ...known, ...wrong } : known)) }
+    throws(() => splitPaper({ dir: written.directory, objects, manifest, verify: false }), refused(/和封存清单对不上/u), file)
+  }
   throws(() => splitPaper(reseal('file', 'notes.json', () => ({ x: 1 }))), refused(/没有登记文件 notes\.json/u))
   throws(() => splitPaper(reseal('unregistered', SUMMARIES, value => { value.note = 'x' })), { unregistered: true })
   throws(() => splitPaper(reseal('field', SUMMARIES, value => { value.note = 'x' })), refused(/没有登记字段 .*note/u))

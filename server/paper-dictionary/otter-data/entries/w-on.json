@@ -544,11 +544,25 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:on#s-new-36ad56f8f8e7189d",
+      "pos": "prep.",
+      "glossZh": "靠……（运转、为生）",
+      "pronunciationId": "w:on#p-main",
+      "note": "run on batteries、live on rice。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-11-25",
+  "version": 3,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

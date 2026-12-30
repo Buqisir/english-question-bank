@@ -373,6 +373,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:key#s-new-679c30f922c531ef",
+      "pos": "v.",
+      "glossZh": "（用键盘）输入",
+      "pronunciationId": "w:key#p-main",
+      "note": "key in a password。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -381,8 +395,8 @@
       "reason": "专业用法或同形地理用词"
     }
   ],
-  "version": 3,
-  "updatedAt": "2026-11-25",
+  "version": 4,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

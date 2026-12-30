@@ -26,6 +26,8 @@ Owner 2026-12-09 定：外部拨测和心跳用 Better Stack 免费版（告警�
 
 stall-long 是提醒：只推 ntfy（同一规则 2 小时最多一条），不报心跳 `/fail`、不开 Better Stack 事故；卡的是什么看服务日志里同一时刻的 `loop-stall` 行（`inflight`、`background` 写明请求和后台阶段，100 ms 起记）。`background` 只说谁开着，可能只是在等；真正跑了多久看 `ran`（每个有名字的后台工作在这次卡顿里占的毫秒，≥10 ms 才记）。`ran` 加起来远小于 `ms`，就不是这些后台工作，去看 `inflight`、`finishedDuringStall` 和 `gc`。有名字的一段自己满 100 ms 时另记一行 `slow-segment`（BUB-712；一段可以套着另一段，如 `review-finalize` 里的 `import-ops:write`，两行和 `ran` 里的两项都算了同一段时间，不要相加）：`stage`、`db`、`ms`、所在请求，`parts` 是其中几步各占多久（`beginMs` 等写锁、`commitMs` 提交、`checkpoint` 提交里带了 WAL checkpoint），`thread` 是这一段自己的 CPU 和读盘，`memory` 是整个服务的文件缓存和换入，从 `sinceMs` 毫秒前那次读数算起（平时不读，没有紧挨着的起点）。component:* 和其它规则一样开事故。
 
+收尾（BUB-712）由子进程写审卷库，每次一行 `review-finalize-write`：`by` 是 `worker` 或 `server`（带 `reason`），`waitMs` 等别的进程的锁，`lockMs` 占锁，`commitMs` 提交，没写成时有 `failed`。它写的时候接口进程自己的写排队：排了 1 秒以上记 `review-write-queued`；没排队就去写记 `review-write-ungated`（是代码漏了，要修），排了仍报忙记 `review-write-busy`。后两种加起来一天满 3 次，就在审卷库所在目录（线上 `/opt/eqb/shared/data`）放一个空文件 `finalize-write-on-server`，下一次收尾起改回接口进程写，不用重启；删掉文件恢复。
+
 发出去的只有规则名、次数、百分比和 GB 数，不含账号、令牌、Cookie、卷号、路径或请求号（S7）。服务日志里每次触发和恢复记一行 `{"ev":"alert","rule":…,"state":"firing|resolved|notice"}`。
 
 ## 配置

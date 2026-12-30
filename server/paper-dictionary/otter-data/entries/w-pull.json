@@ -396,6 +396,20 @@
       },
       "folded": false,
       "examples": []
+    },
+    {
+      "senseId": "w:pull#s-new-aaddaa2a09db5fb4",
+      "pos": "v.",
+      "glossZh": "（车辆）驶向；开动；停靠",
+      "pronunciationId": "w:pull#p-main",
+      "note": "pull into、pull over、pull away。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -408,8 +422,8 @@
       "reason": "体育术语"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-28",
+  "version": 6,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

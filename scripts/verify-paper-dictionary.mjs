@@ -380,10 +380,10 @@ function createResponse() {
   }
 }
 
-function makeRequest({ origin = 'http://127.0.0.1:5173', contentType = 'application/json', body, raw }) {
+function makeRequest({ origin = 'http://127.0.0.1:5173', contentType = 'application/json', body, raw, headers = {} }) {
   const payload = Buffer.from(raw || JSON.stringify(body || {}))
   return {
-    headers: { origin, host: '127.0.0.1:5173', 'content-type': contentType },
+    headers: { origin, host: '127.0.0.1:5173', 'content-type': contentType, ...headers },
     on(event, handler) {
       if (event === 'data') handler(payload)
       if (event === 'end') handler()
@@ -1074,13 +1074,14 @@ evilRuntime.close()
     const info = console.info
     console.warn = (...args) => warned.push(args.join(' '))
     console.info = (...args) => warned.push(args.join(' '))
-    const sideContext = { ...phraseContext, otterIndex: sideIndex }
-    const onPaper = async (paperId, selectedText, streamId = 'passage') => {
+    // 另算一个人的查词次数：一分钟 60 次，和下面的一起数会超。
+    const sideContext = { ...phraseContext, otterIndex: sideIndex, resolveDataUserId: () => 'side-rows' }
+    const onPaper = async (paperId, selectedText, streamId = 'passage', headers = {}) => {
       activeSource = { ...phraseSource, paperId }
       const textOf = streamId === 'passage' ? phraseText : laterText
       const start = textOf.indexOf(selectedText)
       const body = (await lookup({ schemaVersion: 'paper-dictionary-request-v1', paperId, sourceRevision: phraseSource.sourceRevision,
-        segments: [{ streamId, start, end: start + selectedText.length, selectedText }] }, sideContext)).parsed
+        segments: [{ streamId, start, end: start + selectedText.length, selectedText }] }, sideContext, { headers })).parsed
       activeSource = phraseSource
       return body
     }
@@ -1328,7 +1329,18 @@ evilRuntime.close()
       check('side rows: a worker that does not answer in 300 ms falls back and logs what it was busy with',
         slow.otter?.entryId === 'w:give' && slow.otterSenseId === null && slow.lookupSideState === 'timeout'
         && warned.some(line => line.includes('lookup side-rows timeout') && line.includes('"inFlight":["bands"]')), JSON.stringify(slow))
+      // 没查完和查过没有要分得开（BUB-765）：前端看 placePending 再查一次，那次多等一会儿、另记一行。
+      const firstWait = lastAt().timeoutMs
+      const again = await onPaper(phraseSource.paperId, 'gave', 'passage', { 'x-eqb-retry': 'place' })
+      check('side rows: an unanswered place is marked, and the asked-again one waits longer and logs how it went',
+        slow.placePending === true && again.placePending === true && firstWait === 300 && lastAt().timeoutMs === 1500
+        && warned.some(line => line.includes('place retry {"from":"paper","ok":false')), JSON.stringify({ firstWait, waited: lastAt().timeoutMs, warned: warned.slice(-3) }))
       mode = 'answer'
+      const settled = await onPaper(phraseSource.paperId, 'gave', 'passage', { 'x-eqb-retry': 'place' })
+      const noRow = await onPaper('paper-side-missing', 'gave')
+      check('side rows: an answered place carries no mark, with or without rows',
+        settled.otterSenseId === 'w:give#s1' && !('placePending' in settled) && noRow.otterSenseId === null && !('placePending' in noRow)
+        && warned.some(line => line.includes('place retry {"from":"paper","ok":true')), JSON.stringify({ settled: settled.otterSenseId, noRow: noRow.lookupSideState }))
       const gitRuntime = createPaperDictionaryRuntime({ rootDir: temp, loadSource: () => activeSource,
         env: { QUESTION_BANK_PAPER_DICTIONARY_PATH: fixturePath, QUESTION_BANK_PUBLIC_ORIGIN: 'http://127.0.0.1:5173', QUESTION_BANK_OTTER_LOOKUP: 'git' } })
       const callsBefore = sideCalls.filter(item => item.op === 'otterAt').length
@@ -1816,7 +1828,7 @@ async function verifyBrowser() {
               otter: payload.otter,
               phrases: payload.phrases,
               ...(payload.optionClass ? { optionClass: payload.optionClass, leadSenseId: payload.leadSenseId } : {}),
-              otterSenseId: payload.otterSenseId, nameMark: payload.nameMark,
+              otterSenseId: payload.otterSenseId, nameMark: payload.nameMark, placePending: payload.placePending,
               entries: payload.otter || payload.phrases ? [] : [{
                 entryId: 'adopt', headword: payload.headword, posGroups: [{
                   posGroupIndex: 1, pos: 'verb', posLabel: 'v.', etymologyId: 'et1',
@@ -2198,6 +2210,44 @@ async function verifyBrowser() {
       && !extraWordCard.text.includes('本文') && extraWordCard.senseCalls === 0, JSON.stringify(extraWordCard))
     check('the same sense outside an option is still marked 本文',
       (await optionCard('experienced', experience, null, { otterSenseId: 'w:experience#s4' })).glosses[0].includes('本文'))
+
+    // 服务器忙、这一处没查完（BUB-765）：卡先占着位置，自动再查一次再填，中间一个字的释义都不出；再查也没成才列「单独用时」；关了就不再查。
+    const lot = { ...experience, entryId: 'w:lot', headword: 'lot', senses: [{ senseId: 'w:lot#s1', pos: 'n.', glossZh: '地块' }, { senseId: 'w:lot#s2', pos: 'n.', glossZh: '许多' }] }
+    const lotPhrase = { phrases: [{ entryId: 'w:a-lot-of', headword: 'a lot of', senseId: 'w:a-lot-of#s1', glossZh: '许多的', inText: true, lead: true,
+      word: { senseId: 'w:lot#s2', known: true }, source: { groupId: 'g' } }] }
+    const pendingCard = async (answers) => {
+      await page.goto(`http://127.0.0.1:${port}/dict?text=${encodeURIComponent('A lot of trees.')}`)
+      await page.waitForSelector('#passage')
+      await page.evaluate(() => {
+        window.__seen = []
+        new MutationObserver(() => { const card = document.querySelector('.paper-dictionary-card'); if (card) window.__seen.push(card.innerText) })
+          .observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true })
+        window.__select('lot')
+      })
+      for (const [at, answer] of answers.entries()) {
+        await page.waitForFunction(n => window.__dictCalls.dictionary.length === n + 1, at)
+        await page.evaluate(([n, payload]) => window.__dictCalls.dictionary[n].complete(payload), [at, { otter: lot, ...answer }])
+      }
+      await page.locator('.paper-dictionary-card .otter-gloss').first().waitFor()
+      await page.waitForTimeout(700)
+      return page.evaluate(() => ({ seen: window.__seen, calls: window.__dictCalls.dictionary.length, senseCalls: window.__dictCalls.sense.length,
+        glosses: [...document.querySelectorAll('.paper-dictionary-card .otter-gloss')].map(item => item.innerText.replace(/\s+/gu, ' ').trim()) }))
+    }
+    const filled = await pendingCard([{ placePending: true }, lotPhrase])
+    check('an unanswered place shows no sense until the second answer fills in the phrase and the word together',
+      filled.calls === 2 && filled.glosses.length === 2 && filled.glosses[0].includes('a lot of 许多的') && filled.glosses[1].includes('单独用时') && filled.glosses[1].includes('许多')
+      && !filled.seen.some(text => text.includes('地块')) && filled.seen.every(text => !text.includes('单独用时') || text.includes('a lot of')), JSON.stringify(filled))
+    const unknown = await pendingCard([{ placePending: true }, { placePending: true }])
+    check('still unanswered the second time: the usual sense, marked 单独用时, asked no third time and not judged as the sense here',
+      unknown.calls === 2 && unknown.senseCalls === 0 && unknown.glosses[0].startsWith('单独用时') && unknown.glosses[0].includes('地块') && !unknown.seen.some(text => text.includes('本文')), JSON.stringify(unknown))
+    await page.goto(`http://127.0.0.1:${port}/dict?text=${encodeURIComponent('A lot of trees.')}`)
+    await page.waitForSelector('#passage')
+    await page.evaluate(() => window.__select('lot'))
+    await page.waitForFunction(() => window.__dictCalls.dictionary.length === 1)
+    await page.evaluate(otter => window.__dictCalls.dictionary[0].complete({ otter, placePending: true }), lot)
+    await page.keyboard.press('Escape')
+    await page.waitForTimeout(900)
+    check('closing the card drops the second lookup', await page.evaluate(() => window.__dictCalls.dictionary.length) === 1 && await page.locator('.paper-dictionary-card').count() === 0)
 
     // 手机上名字的卡（BUB-564）：点「看 full 的词条」展开后，那个键收走，焦点落在下面词条的词头。
     await page.goto('about:blank')

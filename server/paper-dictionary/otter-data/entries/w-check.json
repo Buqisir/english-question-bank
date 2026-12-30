@@ -353,6 +353,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:check#s-new-1ff12dc71cdb9775",
+      "pos": "n.",
+      "glossZh": "控制；抑制",
+      "pronunciationId": "w:check#p-main",
+      "note": "keep sth in check。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -361,8 +375,8 @@
       "reason": "游戏、运动或行业专门用法"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-28",
+  "version": 5,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -756,6 +756,62 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:out#s-new-8df7c69fff65ad20",
+      "pos": "adv.",
+      "glossZh": "（用、卖、烧得）一点不剩；（渐渐）消失",
+      "pronunciationId": "w:out#p-main",
+      "note": "run out、sell out、die out。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:out#s-new-40f7577d4a8d51e4",
+      "pos": "adv.",
+      "glossZh": "（做、说、写得）完整详细；到底",
+      "pronunciationId": "w:out#p-main",
+      "note": "write out、hear sb out。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:out#s-new-a0e19757b055e99d",
+      "pos": "adv.",
+      "glossZh": "不处于……；不再……（和 of 连用）",
+      "pronunciationId": "w:out#p-main",
+      "note": "out of order、out of date、out of business。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:out#s-new-6203e1cb31370669",
+      "pos": "adv.",
+      "glossZh": "昏过去；失去知觉",
+      "pronunciationId": "w:out#p-main",
+      "note": "pass out、knock out。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -764,8 +820,8 @@
       "reason": "语境不足或独立词头"
     }
   ],
-  "version": 7,
-  "updatedAt": "2026-12-28",
+  "version": 8,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -1,8 +1,10 @@
 import { execFileSync } from 'node:child_process'
+import { crc32 } from 'node:zlib'
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { sha256 } from '../../shared/paper-canonical/stable.mjs'
+import { contentKey, contentReuseActive, reuseByContent } from '../paper-canonical/contentReuse.mjs'
 import { rasterPdfRegion } from '../paper-canonical/pdfRegionRaster.mjs'
 import { fitSourceReferencePng } from './sourceReferencePngSizing.mjs'
 
@@ -22,15 +24,6 @@ const signature = Buffer.from('89504e470d0a1a0a', 'hex')
 
 function invalid(message) {
   throw Object.assign(new Error(message), { code: 'SOURCE_REFERENCES_FIGURE_PNG_INVALID' })
-}
-
-function crc32(bytes) {
-  let crc = 0xffffffff
-  for (const byte of bytes) {
-    crc ^= byte
-    for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0)
-  }
-  return (crc ^ 0xffffffff) >>> 0
 }
 
 // Container checks complement libpng's full decode. In particular, libpng may
@@ -172,11 +165,32 @@ export function sourceReferenceFigureEntries(files, bytes) {
 export const figureFileReader = files => relativePath =>
   files && Object.hasOwn(files, relativePath) ? files[relativePath] : null
 
-export function decodeSourceReferencePng(raster, readFile = null) {
-  const limits = SOURCE_REFERENCE_IMAGE_LIMITS
+// The container and its descriptor are checked on every call; only the native decode below may be reused.
+function checkedSourceReferencePng(raster, readFile) {
   const bytes = sourceReferenceFigureBytes(raster, readFile)
   const { width, height } = inspectPng(bytes)
   if (width !== raster.pixelWidth || height !== raster.pixelHeight) invalid('PNG dimensions disagree with the raster descriptor')
+  return { bytes, width, height }
+}
+
+export function decodeSourceReferencePng(raster, readFile = null) {
+  const { bytes, width, height } = checkedSourceReferencePng(raster, readFile)
+  // One figure is decoded several times in a row; its pixels take up to 16 MB, so only the latest stay.
+  const pixels = reuseByContent('reference-pixels', () => contentKey([width, height], [bytes]), () => decodePixels(bytes, width, height), { keep: 1, copied: true })
+  return { bytes, pixels: contentReuseActive() ? Buffer.from(pixels) : pixels, pixelWidth: width, pixelHeight: height }
+}
+
+/** The same refusals as decodeSourceReferencePng, for a caller that has no use for the pixels. */
+export function assertSourceReferencePngDecodes(raster, readFile = null) {
+  const { bytes, width, height } = checkedSourceReferencePng(raster, readFile)
+  reuseByContent('reference-decodes', () => contentKey([width, height], [bytes]), () => {
+    decodeSourceReferencePng(raster, readFile)
+    return true
+  }, { keep: 64 })
+}
+
+function decodePixels(bytes, width, height) {
+  const limits = SOURCE_REFERENCE_IMAGE_LIMITS
   const directory = mkdtempSync(path.join(tmpdir(), 'eqb-reference-png-'))
   try {
     const file = path.join(directory, 'image.png')
@@ -189,7 +203,7 @@ export function decodeSourceReferencePng(raster, readFile = null) {
       `png:${file}`, '-colorspace', 'sRGB', '-alpha', 'on', '-depth', '8', 'rgba:-',
     ], { maxBuffer: limits.pixels * 4 + 1024, timeout: 15_000, killSignal: 'SIGKILL', stdio: ['ignore', 'pipe', 'pipe'] })
     if (pixels.length !== width * height * 4) invalid('PNG must fully decode as one RGBA frame')
-    return { bytes, pixels, pixelWidth: width, pixelHeight: height }
+    return pixels
   } catch (error) {
     if (error.code === 'SOURCE_REFERENCES_FIGURE_PNG_INVALID') throw error
     invalid('PNG failed bounded full image decoding')
@@ -258,7 +272,7 @@ export function captureSourceReferenceFigure({ pdfBytes, page, region, resourceL
   const raster = { profile: SOURCE_REFERENCE_IMAGE_PROFILE, mediaType: 'image/png',
     sha256: sha256(bytes), byteLength: bytes.length, pixelWidth: fitted.pixelWidth,
     pixelHeight: fitted.pixelHeight, base64: bytes.toString('base64') }
-  decodeSourceReferencePng(raster)
+  assertSourceReferencePngDecodes(raster)
   if (processing) onProcessing?.(processing)
   return raster
 }
@@ -270,6 +284,15 @@ export function assertSourceReferenceFigureReplay({ figure, document, readFigure
     throw Object.assign(new Error('Reference figures require exact captured official_answers PDF bytes'),
       { code: 'SOURCE_REFERENCES_FIGURE_SOURCE_INVALID' })
   }
+  const { bytes, width, height } = checkedSourceReferencePng(figure.raster, readFigureFile)
+  const { page, region } = figure.source.locator
+  reuseByContent('reference-replay', () => contentKey([width, height, page, region], [bytes, document.bytes]), () => {
+    assertSameDrawing({ figure, document, readFigureFile })
+    return true
+  }, { keep: 64 })
+}
+
+function assertSameDrawing({ figure, document, readFigureFile }) {
   const frozen = decodeSourceReferencePng(figure.raster, readFigureFile)
   const locator = figure.source.locator
   const replay = decodeSourceReferencePng(captureSourceReferenceFigure({

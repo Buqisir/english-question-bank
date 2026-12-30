@@ -230,9 +230,23 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:pitch#s7",
+      "pos": "n.",
+      "glossZh": "沥青",
+      "pronunciationId": "w:pitch#p-main",
+      "note": "as black as pitch。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [],
-  "version": 3,
-  "updatedAt": "2026-12-28"
+  "version": 4,
+  "updatedAt": "2026-12-30"
 }

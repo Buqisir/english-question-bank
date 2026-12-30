@@ -29,7 +29,21 @@
         "uk": null,
         "us": null
       },
-      "ipaSource": "编辑校订（《牛津高阶》记音）"
+      "ipaSource": "编辑校订（《牛津高阶》记音）",
+      "label": "形容词、副词"
+    },
+    {
+      "pronunciationId": "w:underground#p-noun",
+      "ipa": {
+        "uk": "/ˈʌndəɡraʊnd/",
+        "us": "/ˈʌndərɡraʊnd/"
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词"
     }
   ],
   "forms": [
@@ -208,7 +222,7 @@
       "senseId": "w:underground#s3",
       "pos": "n.",
       "glossZh": "地铁",
-      "pronunciationId": "w:underground#p-main",
+      "pronunciationId": "w:underground#p-noun",
       "origin": "mock",
       "counts": {
         "gaokao": 0,

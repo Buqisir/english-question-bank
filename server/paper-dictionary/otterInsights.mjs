@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto'
 import { STRAY_CLASSIFIER_VERSION, createStrayClassifier, knownWordForms, offSyllabusTier } from '../../shared/paper-dictionary/strayWord.mjs'
 import { indexSentences, sentencesByRule } from '../../shared/paper-selection/indexSentences.mjs'
 import { exampleSourceLabel } from './otter.mjs'
+import { runStepsSync } from './steps.mjs'
 
 export const INSIGHTS_VERSION = 'otter-insights-2'
 
@@ -563,14 +564,25 @@ export const sameHeard = (a, b) => {
  * { sentences: Map<sourceSentenceId, {start,end,textSha}>, marks: Map<sourceSentenceId, mark[]>, audioUrl }），
  * 原文摘要对不上的句子不出，和连读接口同口径。
  */
-export function heardSentences(index, entryId, { viewer, listeningFor, limit = 5, perPaper = 1, maxPapers = 30 } = {}) {
+export const heardSentences = (index, entryId, options) => runStepsSync(heardSteps(index, entryId, options))
+
+/** 分步的 heardSentences：常用词冷盘上要读上万行（12-29 生产 a 一次 23 秒），一口气算完会把点词都堵在后面（BUB-765）。 */
+export function* heardSteps(index, entryId, { viewer, listeningFor, limit = 5, perPaper = 1, maxPapers = 30 } = {}) {
   const db = index?.db
   if (!db || !index.ready) return null
-  const rows = db.prepare(`SELECT o.paper_id, o.sentence_start, o.start_cp, o.end_cp, b.text, b.source_sentence_id,
+  // 列表索引里就有 role、group_type：先在索引里挑出听力的行，不为每一处阅读、完形去翻正文。索引还没建好时照旧。
+  // 录音稿也可能挂在改错题组下：2021–2024 全国甲、乙 7 份旧真题的前几段（380 行，BUB-779 搬回），只认 listening 会漏掉它们。
+  const listed = index.tablesReady?.()
+  const rows = []
+  for (const row of db.prepare(`SELECT o.paper_id, o.sentence_start, o.start_cp, o.end_cp, b.text, b.source_sentence_id,
       b.source_text_sha, b.group_id, p.tier, p.year, p.title, p.version_name
-    FROM occurrence o JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
-    JOIN paper_index p ON p.paper_id = o.paper_id
-    WHERE o.entry_id = ? AND b.block_kind = 'transcript' AND o.ambiguous = 0 AND ${visibleSql(viewer)}`).all(entryId)
+    FROM occurrence o ${listed ? 'INDEXED BY occurrence_list_all' : ''} CROSS JOIN paper_index p ON p.paper_id = o.paper_id
+    CROSS JOIN block b ON b.paper_id = o.paper_id AND b.block_key = o.block_key
+    WHERE o.entry_id = ? ${listed ? "AND o.rep_all IN (0, 1) AND o.group_type IN ('listening', 'errorCorrection') AND o.role = 'passage'" : ''}
+      AND b.block_kind = 'transcript' AND o.ambiguous = 0 AND ${visibleSql(viewer)}`).iterate(entryId)) {
+    rows.push(row)
+    yield 'heard:rows'
+  }
   // 先按真题、年份、句长排好，再逐卷读讲评文件，凑够 limit 就停，不读全部候选卷。
   const ranked = rows.map(row => {
     const words = (row.text.match(WORD) ?? []).length
@@ -593,6 +605,7 @@ export function heardSentences(index, entryId, { viewer, listeningFor, limit = 5
     if (!cache.has(row.paper_id)) {
       if (cache.size >= maxPapers) { truncated = true; break }
       cache.set(row.paper_id, listeningFor?.(row.paper_id, row.version_name) ?? null)
+      yield 'heard:paper'
     }
     const listening = cache.get(row.paper_id)
     const timing = listening?.sentences.get(row.source_sentence_id)

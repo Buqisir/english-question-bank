@@ -293,6 +293,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:train#s-new-8d500c84beef1e7b",
+      "pos": "n.",
+      "glossZh": "一连串；一系列",
+      "pronunciationId": "w:train#p-main",
+      "note": "a train of thought、a train of events。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -301,8 +315,8 @@
       "reason": "罕用或专业"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-26",
+  "version": 6,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

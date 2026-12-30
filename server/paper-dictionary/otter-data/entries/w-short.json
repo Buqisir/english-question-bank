@@ -371,7 +371,7 @@
     {
       "senseId": "w:short#s13",
       "pos": "adj.",
-      "glossZh": "供应不足的",
+      "glossZh": "不足的；短缺的；未达到的（常说 short of）",
       "pronunciationId": "w:short#p-main",
       "origin": "mock",
       "counts": {
@@ -420,6 +420,34 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:short#s-new-9d40f52810adeab7",
+      "pos": "adj.",
+      "glossZh": "……的缩略形式（和 for 连用）",
+      "pronunciationId": "w:short#p-main",
+      "note": "Ben is short for Benjamin.",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:short#s-new-a0fb6845f59b936c",
+      "pos": "adv.",
+      "glossZh": "突然（停住）；没到……就（停下）",
+      "pronunciationId": "w:short#p-main",
+      "note": "stop short。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -432,8 +460,8 @@
       "reason": "地区俚语或专名"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-28",
+  "version": 6,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -332,6 +332,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:critical#s-new-90d49f3d38b8a9cf",
+      "pos": "adj.",
+      "glossZh": "（数量、温度等）临界的",
+      "pronunciationId": "w:critical#p-main",
+      "note": "critical mass。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -340,8 +354,8 @@
       "reason": "物理或运动专门义"
     }
   ],
-  "version": 6,
-  "updatedAt": "2026-12-29",
+  "version": 7,
+  "updatedAt": "2026-12-30",
   "relatedPhrases": [
     "w:critical-mass"
   ]

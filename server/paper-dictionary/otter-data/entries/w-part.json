@@ -521,6 +521,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:part#s-new-a956cce315640d0e",
+      "pos": "n.",
+      "glossZh": "（某人）一方",
+      "pronunciationId": "w:part#p-main",
+      "note": "on sb's part、for my part。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -529,8 +543,8 @@
       "reason": "专名"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-28",
+  "version": 5,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

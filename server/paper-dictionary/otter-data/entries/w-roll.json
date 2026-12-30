@@ -673,6 +673,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:roll#s-new-ee081c4d430386ac",
+      "pos": "v.",
+      "glossZh": "摇上、摇下（车窗）",
+      "pronunciationId": "w:roll#p-main",
+      "note": "roll down the window。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -681,8 +695,8 @@
       "reason": "金融专门义"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-28",
+  "version": 5,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

@@ -57,14 +57,15 @@ import { createOtterFrequency, GROUP_TYPES, readLevelTables } from './frequency.
 import { sharedInsightsClient } from './otterInsightsClient.mjs'
 import { sectionLabel } from './otter.mjs'
 import { formCounts } from './formBases.mjs'
-import { matchSideRows, selectionSpans, spanArgs } from './sideLookup.mjs'
+import { PLACE_RETRY_WAIT_MS, PLACE_WAIT_MS, logPlaceRetry, matchSideRows, selectionSpans, spanArgs } from './sideLookup.mjs'
 import { runStepsSync } from './steps.mjs'
 import { offSyllabusLabel, preloadVocabTableSteps, sharedVocabTables } from './vocabReport.mjs'
 import { runNamed, startNamed } from '../observability.mjs'
 // 词条的频次徽章等 insights worker 的上限：超时就不出徽章（词条照常）。
 const BADGE_WAIT_MS = 3000
-// 卷面点词等底座出现行最多这么久（目标热 < 20 ms、冷 < 200 ms）；超过当没有行。慢于 LOOKUP_SLOW_MS 记一笔。
-const LOOKUP_WAIT_MS = 300
+// 这一处没查完时徽章也别久等：前端要么马上再查，要么已经等过一轮（BUB-765）。
+const BADGE_PENDING_WAIT_MS = 300
+// 卷面点词读底座出现行慢于这么多记一笔。
 const LOOKUP_SLOW_MS = 100
 
 function serviceError(code, message, status) {
@@ -423,7 +424,7 @@ export function createPaperDictionaryRuntime({
     return word?.start === segment.start && word.end === segment.end ? word : null
   }
 
-  async function lookup({ body, context, requestId = randomUUID(), userId }) {
+  async function lookup({ body, context, requestId = randomUUID(), userId, placeRetry = false }) {
     // BUB-554: the body names the paper; validate it in the worker before the synchronous open.
     // 主线程上的几段各有名字（lookup:*），卡顿日志里看得出是哪一段（BUB-653）。这一段记到第一个 await 为止。
     await runNamed('lookup:before', () => {
@@ -439,7 +440,9 @@ export function createPaperDictionaryRuntime({
       throw serviceError('DICTIONARY_NOT_A_WORD', 'Selection is not one complete English word', 400)
     }
     // 这一处的出现行：默认读词典底座（worker 里查），QUESTION_BANK_OTTER_LOOKUP=git 或没有底座时读 git 分片（留一个发版周期）。
-    const side = await sideOccurrences({ body, slices, word, context })
+    const side = await sideOccurrences({ body, slices, word, context, placeRetry })
+    // 没查完（不是查过没有）：前端据此先不给意思、再查一次。
+    const placePending = side?.state === 'timeout' || side?.state === 'error'
     const matched = startNamed('lookup:match')
     // 缩写（10 am、LED、U. S.）按表给词条或释义，这一处的出现行挂在别的词条上（be、lead）时不用（BUB-595 收尾）。
     const short = word?.abbreviation ?? null
@@ -509,7 +512,7 @@ export function createPaperDictionaryRuntime({
         status: 'not-found', entries: [], attribution: '',
       }
     matched()
-    const view = await withRelatedPhrases(entry, { context, surface: word?.surface })
+    const view = await withRelatedPhrases(entry, { context, surface: word?.surface, ...(placePending ? { badgeWaitMs: BADGE_PENDING_WAIT_MS } : {}) })
     return runNamed('lookup:reply', () => fitPayload({
       schemaVersion: DICTIONARY_RESPONSE_SCHEMA,
       requestId,
@@ -535,16 +538,17 @@ export function createPaperDictionaryRuntime({
       ...(shared && listed === looked ? { alternatives: shared.alternatives } : {}),
       ...(lookupSource ? { lookupSource } : {}),
       ...(side?.state && side.state !== 'ok' ? { lookupSideState: side.state } : {}),
+      ...(placePending ? { placePending: true } : {}),
     }))
   }
 
   const leakingSenses = (place, entry) => place && entry
     ? blankLeaks(place, entry, { base: otter?.formBase?.(entry.entryId), lemmas: otter?.lemmas?.() }) : []
 
-  // 卷面点词、划选读底座的出现行（规划线程 12-19）。worker 在跑长任务时小请求要排队，等不过 LOOKUP_WAIT_MS 就当这一处
-  // 没有行（退到按字面、按词形查词条），并记一笔：超时次数和 worker 当时手上的方法，上线一周后报超时占比。
+  // 卷面点词、划选读底座的出现行（规划线程 12-19）。worker 在跑长任务时小请求要排队，等不过 PLACE_WAIT_MS 就先回「没查完」
+  // （placePending，词条按字面、按词形给，前端再查一次），并记一笔：超时次数和 worker 当时手上的方法，上线一周后报超时占比。
   // 块哈希对不上（卷返修后底座还没重建）也记一笔，数量说明对账延迟。返回 null = 不读底座（开关 git、没有底座或 worker）。
-  async function sideOccurrences({ body, slices, word, context }) {
+  async function sideOccurrences({ body, slices, word, context, placeRetry }) {
     if (lookupFrom !== 'index') return null
     const side = sideReads(context)
     // worker 多次内存超限停用后（halted）不再拉起它，这一处读 git 分片（分片还在，留着的这一个周期里）。
@@ -556,8 +560,9 @@ export function createPaperDictionaryRuntime({
     let answer
     try {
       answer = await side.client.call(side.index, 'otterAt', { paperId: body.paperId, spans: spanArgs(spans), staff: side.staff },
-        { timeoutMs: LOOKUP_WAIT_MS })
+        { timeoutMs: placeRetry ? PLACE_RETRY_WAIT_MS : PLACE_WAIT_MS })
     } catch (error) {
+      if (placeRetry) logPlaceRetry('paper', { ok: false, waitedMs: Math.round(performance.now() - started) })
       const timeout = error.code === 'OTTER_INSIGHTS_TIMEOUT'
       console.warn(`[paper-dictionary] lookup side-rows ${timeout ? 'timeout' : 'error'} ${JSON.stringify({
         paperId: body.paperId, waitedMs: Math.round(performance.now() - started), code: error.code ?? null,
@@ -567,6 +572,7 @@ export function createPaperDictionaryRuntime({
       return empty(timeout ? 'timeout' : 'error')
     }
     const tookMs = Math.round((performance.now() - started) * 10) / 10
+    if (placeRetry) logPlaceRetry('paper', { ok: true, waitedMs: Math.round(tookMs) })
     const states = answer.state === 'ok' ? answer.spans.map(item => item.state) : [answer.state]
     if (states.includes('stale')) {
       console.info(`[paper-dictionary] lookup side-rows stale-block ${JSON.stringify({ paperId: body.paperId,
@@ -627,7 +633,7 @@ export function createPaperDictionaryRuntime({
   }
 
   // forPassages：给「在卷子里」用，打不开的卷的例句保留定位（那边按题组归句子，出处链接另由 item.linkable 管）。
-  async function withRelatedPhrases(entry, { forPassages = false, context = null, surface = null } = {}) {
+  async function withRelatedPhrases(entry, { forPassages = false, context = null, surface = null, badgeWaitMs = BADGE_WAIT_MS } = {}) {
     if (!entry) return null
     const label = offSyllabusLabel(vocabTables(), entry, surface) ? { offSyllabus: true } : {}
     // 超纲词条（x:）没有例句、出现行和频次，直接给。
@@ -658,8 +664,8 @@ export function createPaperDictionaryRuntime({
       // 不给徽章（词条照常出），不回落 git 数据（两套口径不混着显示）。
       viewed()
       try {
-        // 徽章可以不出：等 worker 最多 BADGE_WAIT_MS，词条照常先给（eqb-reviewer 12-15）。
-        const summary = await callSide(side, 'otterSummary', { entryIds: [entry.entryId], senses: true }, { timeoutMs: BADGE_WAIT_MS })
+        // 徽章可以不出：等 worker 最多 badgeWaitMs，词条照常先给（eqb-reviewer 12-15）。
+        const summary = await callSide(side, 'otterSummary', { entryIds: [entry.entryId], senses: true }, { timeoutMs: badgeWaitMs })
         const { counts, senseUses } = summary.entries?.[entry.entryId] ?? {}
         byUse = senseUses ? sensesByUse(senses, senseUses.all, senseUses.own) : null
         senses = byUse ?? senses

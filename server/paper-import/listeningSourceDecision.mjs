@@ -47,6 +47,7 @@ export function listeningSourceItems({ decision, documents, evidence, confirmati
   const confirmed = confirmation.documents.filter(value => value.documentId === document.documentId)
   if (!body || confirmed.length !== 1) fail('missing or ambiguous answer stream')
   const items = new Map()
+  const placed = body.map(part => part.kind === 'paragraph' ? digestJson(part.sourceIndex) : null)
   for (const page of confirmed[0].pages) {
     const observations = new Map(evidence.documents.find(d => d.documentId === document.documentId)
       ?.pages.find(p => p.page === page.page)?.observations.map(o => [o.observationId, o]) || [])
@@ -57,7 +58,8 @@ export function listeningSourceItems({ decision, documents, evidence, confirmati
       const right = Math.max(...regions.map(r => r.x + r.width)), bottom = Math.max(...regions.map(r => r.y + r.height))
       const source = { kind: 'page_region', documentId: document.documentId, page: page.page,
         region: { x: left, y: top, width: right - left, height: bottom - top } }
-      const matches = body.flatMap((part, index) => part.kind === 'paragraph' && same(part.sourceIndex, source)
+      const at = digestJson(source)
+      const matches = body.flatMap((part, index) => placed[index] === at
         && part.text === item.text && !part.materializedMedia ? [index] : [])
       if (matches.length !== 1) continue
       if (items.has(item.itemId)) fail('duplicate item identity')

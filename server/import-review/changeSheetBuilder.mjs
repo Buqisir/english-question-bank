@@ -9,6 +9,7 @@ import { pdfFollowsEnabled } from '../paper-import/pdfBehind.mjs'
 import { changeSheetMemoryGateConfig, promotionMemoryGateConfig, waitForPromotionMemoryHeadroom } from './promotionMemoryGate.mjs'
 import { refusedAtAdmission } from './publishQueueRoutes.mjs'
 import { runChangeSheetWorker } from './runChangeSheetWorker.mjs'
+import { whenReviewWritable } from './reviewWriteGate.mjs'
 
 const program = name => fileURLToPath(new URL(`../../scripts/change-sheet/${name}`, import.meta.url))
 export const CHANGE_SHEET_PROGRAMS = Object.freeze({ baseFolder: program('base-folder.mjs'), prepare: program('prepare-one.mjs') })
@@ -106,14 +107,14 @@ export function createChangeSheetBuilder({
         const keep = REUSABLE.test(upload.file.mediaType) ? blobStore?.adoptLocalFile : null
         const received = await receiveVerifiedUpload(createReadStream(path.join(bundle, name)), upload.destination, upload.file,
           { validateTemporaryFile: keep ? (temporary, expected) => keep(temporary, expected) : null })
-        store.completeFileUpload(revision.id, name, received)
+        await whenReviewWritable(() => store.completeFileUpload(revision.id, name, received))
       } finally { upload.release() }
     }
     return revision.id
   }
 
-  function voidHalf(revisionId, reason, actor) {
-    try { getStore().voidUpload(revisionId, reason, actor) } catch (error) {
+  async function voidHalf(revisionId, reason, actor) {
+    try { await whenReviewWritable(() => getStore().voidUpload(revisionId, reason, actor)) } catch (error) {
       // 定稿写到一半断的作废不了；它不是最新一版，留着不碍事，和平常上传断了一样。
       if (error.code !== 'IMPORT_REVIEW_UPLOAD_NOT_VOIDABLE') throw error
     }
@@ -129,7 +130,7 @@ export function createChangeSheetBuilder({
       const earlier = status.revisions.filter(revision => revision.bundleDigest === sheet.bundleDigest && !revision.voidedUpload)
       const finished = earlier.find(revision => revision.finalizedAt && revision.id === status.latestRevisionId)
       if (finished) return admitted(finished, sheet)
-      for (const revision of earlier.filter(({ state }) => state === 'uploading')) voidHalf(revision.id, `改动单 ${digest} 备到一半断了，从头再备`, sheet.actor)
+      for (const revision of earlier.filter(({ state }) => state === 'uploading')) await voidHalf(revision.id, `改动单 ${digest} 备到一半断了，从头再备`, sheet.actor)
       rows.forgetBuilt(sheet.id)
     }
     const early = baseOf(status)
@@ -195,7 +196,7 @@ export function createChangeSheetBuilder({
     const revisionId = await install(manifest, path.join(ready, 'bundle'), sheet.actor)
     rows.step(sheet.id, 'finalize')
     try { return admitted(await store.finalizeUploadedRevision(revisionId), sheet) } catch (error) {
-      if (notTextFirst(error)) voidHalf(revisionId, `正文不能先上（${error.message}），和 PDF 一起再备`, sheet.actor)
+      if (notTextFirst(error)) await voidHalf(revisionId, `正文不能先上（${error.message}），和 PDF 一起再备`, sheet.actor)
       throw error
     }
   }

@@ -450,6 +450,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:strike#s-new-26c01efcc4abc603",
+      "pos": "v.",
+      "glossZh": "达成（协议、平衡）",
+      "pronunciationId": "w:strike#p-main",
+      "note": "strike a deal、strike a balance。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -458,8 +472,8 @@
       "reason": "误配或专业义"
     }
   ],
-  "version": 6,
-  "updatedAt": "2026-12-28",
+  "version": 7,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

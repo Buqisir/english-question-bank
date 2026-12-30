@@ -324,6 +324,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:bear#s-new-acd9975eb6ed00c2",
+      "pos": "v.",
+      "glossZh": "结（果实）；开（花）",
+      "pronunciationId": "w:bear#p-main",
+      "note": "bear fruit。给短语小卡第二行用，文中的 bear fruit 判到短语。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -332,8 +346,8 @@
       "reason": "牌戏和地区俚语"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-29",
+  "version": 6,
+  "updatedAt": "2026-12-30",
   "relatedPhrases": [
     "w:bear-down",
     "w:bear-fruit",

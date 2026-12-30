@@ -394,6 +394,10 @@ try {
 
   const playbackPath = path.join(paperDir, 'materialization/listening-audio/playback.mp3')
   const playback = readFileSync(playbackPath)
+  const sameLength = Buffer.from(playback)
+  sameLength[sameLength.length >> 1] ^= 1
+  writeFileSync(playbackPath, sameLength)
+  assert.throws(() => assertListeningAudioManifest(paperDir, manifest), /Listening attachment bytes changed/, 'another recording of the same length')
   writeFileSync(playbackPath, Buffer.concat([playback, Buffer.from('changed')]))
   assert.throws(
     () => assertListeningAudioManifest(paperDir, manifest),

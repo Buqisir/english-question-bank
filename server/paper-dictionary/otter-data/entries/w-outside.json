@@ -29,7 +29,21 @@
         "uk": null,
         "us": null
       },
-      "ipaSource": "编辑校订（《牛津高阶》记音）"
+      "ipaSource": "编辑校订（《牛津高阶》记音）",
+      "label": "副词、介词、名词"
+    },
+    {
+      "pronunciationId": "w:outside#p-adj",
+      "ipa": {
+        "uk": "/ˈaʊtsaɪd/",
+        "us": "/ˈaʊtsaɪd/"
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "形容词"
     }
   ],
   "forms": [
@@ -350,7 +364,7 @@
       "senseId": "w:outside#s5",
       "pos": "adj.",
       "glossZh": "外面的；外部的",
-      "pronunciationId": "w:outside#p-main",
+      "pronunciationId": "w:outside#p-adj",
       "origin": "mock",
       "counts": {
         "gaokao": 0,

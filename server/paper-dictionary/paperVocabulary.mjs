@@ -44,6 +44,8 @@ export function isFunctionWord(curriculumItem) {
   return parts.length > 0 && parts.every(part => FUNCTION_POS.has(part))
 }
 
+// 本卷词汇只写美音（没有才写英音），录音给写出来的那种口音（BUB-785）。
+const shownAudio = ({ ipa, audio }) => (audio ? (ipa?.us || !ipa?.uk ? audio.us : audio.uk) ?? null : null)
 const STAGES = { high_frequency: 'high', mid_frequency: 'mid', low_frequency: 'low' }
 
 // ---- 课标词频表（过生词「高考 3000 词频」，Owner 审过）----
@@ -723,7 +725,8 @@ export function* buildPaperVocabularySteps({
       headword: entry.headword,
       kind,
       ipa: readings[0]?.ipa ?? null,
-      ...(readings.length > 1 ? { readings: readings.map(item => ({ ipa: item.ipa, label: item.label, ...readingGloss(item) })) } : {}),
+      audio: readings.length ? shownAudio(readings[0]) : shownAudio({ audio: entry.audio }),
+      ...(readings.length > 1 ? { readings: readings.map(item => ({ ipa: item.ipa, label: item.label, audio: shownAudio(item), ...readingGloss(item) })) } : {}),
       categories: PAPER_VOCABULARY_CATEGORIES.filter(category => categories.has(category)),
       stage: curriculumItem?.stage ?? null,
       level: curriculumItem?.level ?? null,

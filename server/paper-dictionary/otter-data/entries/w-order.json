@@ -491,6 +491,20 @@
           }
         }
       ]
+    },
+    {
+      "senseId": "w:order#s-new-5886f5e29ed3fc58",
+      "pos": "n.",
+      "glossZh": "正常运转的状态",
+      "pronunciationId": "w:order#p-main",
+      "note": "out of order、in working order。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -499,8 +513,8 @@
       "reason": "缺语境"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-29",
+  "version": 6,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [

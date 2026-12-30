@@ -1,5 +1,4 @@
 import { execFileSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
 import {
   mkdtempSync,
   readFileSync,
@@ -8,6 +7,8 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { sha256 } from '../../shared/paper-canonical/stable.mjs'
+import { contentKey, contentReuseActive, reuseByContent } from './contentReuse.mjs'
 
 const maxBuffer = 50 * 1024 * 1024
 
@@ -39,7 +40,7 @@ export async function withPdfRegionsKept(run) {
 export function rasterPdfRegion(input) {
   if (!kept || !(input.pdfBytes instanceof Uint8Array)) return drawPdfRegion(input)
   const { pdfBytes, page, region, density, resourceLimits } = input
-  const key = JSON.stringify([createHash('sha256').update(pdfBytes).digest('hex'), page,
+  const key = JSON.stringify([sha256(pdfBytes), page,
     region?.x, region?.y, region?.width, region?.height, density, resourceLimits])
   if (!kept.has(key)) kept.set(key, drawPdfRegion(input))
   const drawn = kept.get(key)
@@ -118,13 +119,19 @@ function drawPdfRegion({ pdfBytes, page, region, density = 300, resourceLimits =
       checkPage(Math.ceil((box[2] - box[0]) * density / 72) + 1,
         Math.ceil((box[3] - box[1]) * density / 72) + 1)
     }
-    run('pdftoppm', [
+    const drawPage = () => run('pdftoppm', [
       '-f', String(page),
       '-l', String(page),
       '-singlefile',
       '-r', String(density),
       '-png', sourcePath, pagePrefix,
     ])
+    // Several pictures are often cut from one page. A crop with its own time budget still draws the page itself.
+    if (resourceLimits || !contentReuseActive()) drawPage()
+    else writeFileSync(pagePath, reuseByContent('pdf-page', () => contentKey([page, density], [pdfBytes]), () => {
+      drawPage()
+      return readFileSync(pagePath)
+    }, { keep: 1 }))
     const [pageWidth, pageHeight] = run(
       'magick', ['identify', ...magickLimits, '-format', '%w,%h', pagePath], {
         encoding: 'utf8',

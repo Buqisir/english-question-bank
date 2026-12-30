@@ -7,7 +7,8 @@ const replacements = {
   '/server/import-review/runPromotionWorker.mjs': [
     ["          await compatibilityStore.ready()", "          __promotionFault('before-compatibility');\n          await compatibilityStore.ready()"],
     ["        if (compatibility.result !== 'equal' || compatibility.pending) {", "        __promotionFault('after-compatibility', { result: compatibility.result });\n        if (compatibility.result !== 'equal' || compatibility.pending) {"],
-    ["      row = operations.reserve(", "      __promotionFault('after-host-slot');\n      row = operations.reserve("],
+    ["        row = await whenReviewWritable(() => {", "        row = await whenReviewWritable(async () => {"],
+    ["          return operations.reserve(", "          __promotionFault('after-host-slot');\n          return operations.reserve("],
     ["    return supervise(row, nonce)", "    __promotionFault('after-job-before-fork');\n    await __promotionAsyncFault('live-reserve-before-fork');\n    return supervise(row, nonce)"],
     ["phase = 'running'; send('go')", "phase = 'running'; __promotionFault('api-before-go'); send('go'); __promotionFault('api-after-go', { phase, result })"],
     ["      function unknown(reason) {", "      function unknown(reason) {\n        __promotionFault('api-unknown-callback', { reason, phase, result, settled });"],
@@ -17,8 +18,8 @@ const replacements = {
       "        slot = handoffPromotionSlot(leader.lease, recoverySlot.token, id);\n        await __promotionAsyncFault('retry-after-handoff')"],
   ],
   '/server/import-review/promotionSupervisor.mjs': [
-    ["        operations.acknowledge(row.id, outcome)",
-      "        __promotionFault('supervisor-ack-before-recheck');\n        operations.acknowledge(row.id, outcome)"],
+    ["        await whenUnlocked(() => operations.acknowledge(row.id, outcome))",
+      "        __promotionFault('supervisor-ack-before-recheck');\n        await whenUnlocked(() => operations.acknowledge(row.id, outcome))"],
     ["  send(canRelease ? 'outcome' : 'unknown'", "  if (canRelease) __promotionFault('supervisor-before-outcome');\n  send(canRelease ? 'outcome' : 'unknown'"],
     ["  if (canRelease && process.connected) {", "  if (canRelease) __promotionFault('supervisor-after-outcome');\n  if (canRelease && process.connected) {"],
     ["  } else if (process.connected) {\n    phase = 'done'",
