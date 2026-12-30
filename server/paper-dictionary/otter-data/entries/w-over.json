@@ -890,7 +890,7 @@
     },
     {
       "senseId": "w:over#s-new-031909a7ca6dccf8",
-      "pos": "adv.",
+      "pos": "prep. / adv.",
       "glossZh": "遍及；到处",
       "pronunciationId": "w:over#p-main",
       "note": "all over the world。",
@@ -904,7 +904,7 @@
     }
   ],
   "droppedSenses": [],
-  "version": 8,
+  "version": 9,
   "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
