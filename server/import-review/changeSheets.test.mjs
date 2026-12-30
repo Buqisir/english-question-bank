@@ -329,7 +329,7 @@ test('the builder: what each ending means', async t => {
     ['somebody else finished a version meanwhile', world => { world.refuseRegister = stale }, ['later', 'IMPORT_REVIEW_BASE_REVISION_STALE']],
     ['somebody else was quicker at the very end', world => { world.replaced = true }, ['later', 'PUBLISH_QUEUE_REVISION_REPLACED']],
     ['the process died', world => { world.dies = Object.assign(new Error('gone'), { code: 'CHANGE_SHEET_BUILD_DIED' }) }, ['fault', 'CHANGE_SHEET_BUILD_DIED']],
-    ['the program failed', world => { world.result = { outcome: 'failed', code: 'ODD', reason: 'x' } }, ['fault', 'ODD']],
+    ['the program failed', world => { world.result = { outcome: 'failed', code: 'ODD', reason: 'x', paperId: undefined, sheetSha256: undefined } }, ['fault', 'ODD']],
     ['the sheet does not fit', world => { world.result = { outcome: 'returned', code: 'BASE_CHANGED', reason: 'x' } }, ['returned', 'BASE_CHANGED']],
     ['the recording lacks a printed sentence', world => { world.unspoken = [{ segmentId: 's1', en: 'Hi.' }] }, ['returned', 'CHANGE_SHEET_UNSPOKEN_LEFT']],
     ['the answer is about another sheet', world => { world.result = { sheetSha256: 'other' } }, ['fault', 'CHANGE_SHEET_RESULT_INVALID']],

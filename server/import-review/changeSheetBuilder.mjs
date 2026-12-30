@@ -1,6 +1,6 @@
 // 把一张改动单备成可以发的一版（BUB-767，第 3 步乙块）：子进程里套单子，装进审核库，走和上传一样的定稿检查。
 // 只管一张单怎么做；什么时候做、没成怎么办归发布队列（publishQueue.mjs）。每次从头做，做到一半的下次先清掉。
-import { createReadStream, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { createReadStream, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { deployYield } from '../deployYield.mjs'
@@ -13,7 +13,8 @@ import { whenReviewWritable } from './reviewWriteGate.mjs'
 
 const program = name => fileURLToPath(new URL(`../../scripts/change-sheet/${name}`, import.meta.url))
 export const CHANGE_SHEET_PROGRAMS = Object.freeze({ baseFolder: program('base-folder.mjs'), prepare: program('prepare-one.mjs') })
-export const changeSheetsRoot = importOpsPath => path.join(path.dirname(importOpsPath), 'change-sheets')
+// 线上每个版本的 data/ 是指向共享目录的软链接，封存检查不认经过软链接的路径（SEALED_PATH_UNSAFE）：先换成真路径。
+export const changeSheetsRoot = importOpsPath => path.join(realpathSync(path.dirname(importOpsPath)), 'change-sheets')
 
 // 没开始、或别人正好动了同一份卷：过一会从头再来，不算出错。
 const TRY_LATER = new Set(['SERVER_YIELDING', 'IMPORT_REVIEW_PROMOTION_MEMORY_BUSY', 'IMPORT_REVIEW_PROMOTION_BUSY', 'IMPORT_REVIEW_BASE_REVISION_STALE',
@@ -178,6 +179,8 @@ export function createChangeSheetBuilder({
     const items = { applied: result.applied ?? [], returned: result.returned ?? [], pdfBehind: Boolean(result.pdfBehind),
       ...(mustPrint.has(digest) ? { pdfNow: mustPrint.get(digest) } : {}),
       ...Object.fromEntries(['notApart', 'seconds'].filter(key => result[key]).map(key => [key, result[key]])) }
+    // 备卷程序自己出错时只写了原因，没写是哪张单：先报它的原因，别被下一句盖住。
+    if (result.outcome === 'failed') stop(result.code ?? 'CHANGE_SHEET_BUILD_FAILED', result.reason ?? '备卷没成')
     if (result.paperId !== sheet.paperId || result.sheetSha256 !== digest) stop('CHANGE_SHEET_RESULT_INVALID', '备卷程序给的结果不是这张单的')
     if (result.outcome === 'returned') return { outcome: 'returned', reasonCode: result.code, reason: result.reason, items, peakMb }
     if (result.outcome === 'print' && pdf !== 'now') return { print: result.reason }

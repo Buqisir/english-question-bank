@@ -4,7 +4,7 @@
 import './lib/reviewTestLockRoot.mjs'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -74,9 +74,12 @@ async function serve(kill) {
 
 async function verify() {
   const root = realpathSync(mkdtempSync(path.join(tmpdir(), 'eqb-change-sheets-')))
+  // 线上的库是经过软链接打开的（每个版本的 data/ 指向共享目录），这里也这样。
+  const linked = `${root}-linked`
+  symlinkSync(root, linked)
   const marker = path.join(root, 'hang.pid'), switchFile = path.join(root, 'change-sheets-on')
   const env = { ...process.env, QUESTION_BANK_DB: path.join(root, 'bank.sqlite'),
-    QUESTION_BANK_IMPORT_OPS_DB: path.join(root, 'review.sqlite'), QUESTION_BANK_IMPORT_OPS_ROOT: path.join(root, 'files'),
+    QUESTION_BANK_IMPORT_OPS_DB: path.join(linked, 'review.sqlite'), QUESTION_BANK_IMPORT_OPS_ROOT: path.join(root, 'files'),
     QUESTION_BANK_PAPER_ASSET_ROOT: path.join(root, 'assets'), QUESTION_BANK_BLOB_ROOT: path.join(root, 'blobs'),
     QUESTION_BANK_FILE_STORE: 'local', NODE_ENV: 'production', EQB_TEST_SHEETS_ON: switchFile, EQB_TEST_HANG_MARKER: marker,
     EQB_REVIEW_COMPATIBILITY_AUTORUN: '0', EQB_PROMOTION_MEMORY_GATE: 'off', EQB_DEPLOY_YIELD_FILE: path.join(root, 'yield.json') }
@@ -208,6 +211,7 @@ async function verify() {
     }
   } finally {
     child?.kill('SIGKILL')
+    rmSync(linked, { force: true })
     rmSync(root, { recursive: true, force: true })
   }
 }
