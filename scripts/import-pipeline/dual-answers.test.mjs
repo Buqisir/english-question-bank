@@ -51,7 +51,7 @@ test('what both recognizers are known to misread together goes to a person', () 
   assert.deepEqual(states([both('it was 41 time to go')], { dictionary }), ['blank'])
   assert.deepEqual(states([both('it was time to go')], { dictionary, rules: [{ left: 200, right: 500, top: 224, bottom: 226 }] }), ['underlined'])
   assert.deepEqual(states([both('Thc corn'), both('Thecorn'), both('Izabela')], { dictionary }), ['word', 'word', 'agrees'])
-  for (const text of ['传统一现代', '责任一义务', '集体一个人', '平时一周末', '班长一代表', '根据“1 think so”可知，选B。', '句意：他说1 have it', '21. A 22. 8', '工作一生活平衡', '问题一对策', '主题句一支撑句', '总起一分述', '整体一个体', '主语一系动词', '现象一本质', '动词一同根词', '地点一天气', '人物一经典', '总一分结构', 'W: 1’m sorry.', 'l am sorry.', 'W: l think so.', '21. 8', '故选：0。', '1-2 A8', '故选O。', '1-5 ABCOA', 'l5 years', 'W: 1 am sorry.', '问题一方法', '关键词一同义替换', '细节题一定位原文', '1-5 A8CDA']) assert.notEqual(states([both(text)])[0], 'agrees', text)
+  for (const text of ['范文一开头段', '改进一步骤', '先进一步骤', '引进一步法', '根据“Yes. 1 like it”可知', '句意：1 think so', '根据“1, too, left”可知', '56. to go 57. 0f', '传统一现代', '责任一义务', '集体一个人', '平时一周末', '班长一代表', '根据“1 think so”可知，选B。', '句意：他说1 have it', '21. A 22. 8', '工作一生活平衡', '问题一对策', '主题句一支撑句', '总起一分述', '整体一个体', '主语一系动词', '现象一本质', '动词一同根词', '地点一天气', '人物一经典', '总一分结构', 'W: 1’m sorry.', 'l am sorry.', 'W: l think so.', '21. 8', '故选：0。', '1-2 A8', '故选O。', '1-5 ABCOA', 'l5 years', 'W: 1 am sorry.', '问题一方法', '关键词一同义替换', '细节题一定位原文', '1-5 A8CDA']) assert.notEqual(states([both(text)])[0], 'agrees', text)
   assert.deepEqual(states([both('另一方面，这是第一次，也是原因之一。')]), ['agrees'])
   assert.deepEqual(states([both('第一段的内容'), both('一、写作思路'), both('it was time to go')], { dictionary }), ['agrees', 'agrees', 'agrees'])
 })
@@ -70,7 +70,7 @@ test('print is not taken for a footer, a rule or the watermark', () => {
   const [top, bottom] = [{ left: 100, right: 900, top: 60, bottom: 86 }, { left: 100, right: 900, top: 1600, bottom: 1626 }]
   const both = (text, place) => [text, text, place]
   assert.deepEqual(states([both('答案见教材第5页第二段，故选B。', top), both('英语参考答案第3页（共4页）', bottom)]), ['odd', 'furniture'])
-  for (const text of ['第3页共8页 1-5 ABCDA', '1-5 ABCDA 第3页 共8页', '故选B 第3页共8页', 'He left 第3页（共8页）', '答案B 第3页共8页', '我的英语老师 第3页 共8页', '答案略 第3页 共8页']) assert.deepEqual(states([both(text, top)]), ['odd'], text)
+  for (const text of ['第3页共8页 1-5 ABCDA', '1-5 ABCDA 第3页 共8页', '故选B 第3页共8页', 'He left 第3页（共8页）', '答案B 第3页共8页', '我的英语老师 第3页 共8页', '我们学习英语 第3页 共8页', '写出正确答案 第3页 共8页', '答案略 第3页 共8页']) assert.deepEqual(states([both(text, top)]), ['odd'], text)
   const missed = compareReadings({ ...page([['1-5 ABCBA', '1-5 ABCBA'], ['', '答案见教材第5页第二段，故选C']]), ...SIZE })
   assert.equal(wholePageReason({ ...missed, height: SIZE.height }), '第一套漏了 1 行')
   assert.deepEqual(states([['English', ''], ['AI', ''], ['_____', ''], ['I like English', 'I like'], ['| want it', 'want it'], ['He ____ went', 'He went']]), Array(6).fill('differs'))

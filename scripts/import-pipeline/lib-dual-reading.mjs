@@ -47,7 +47,7 @@ const ACCOUNT_CHARS = new Set('微信公众号')
 // has the answers beside it: before the page number only the name of the paper may stand.
 const NAMES_PAGE = /第\d+页|共\d+页/u
 const PAGE_NUMBER = /^(.*?)(?:第\d+页[,.·|/]?\(?共\d+页\)?|共\d+页[,.·|/]?\(?第\d+页\)?)$|^第\d+页$/u
-const PAPER_NAME = /^(?=.*(?:答案|试[卷题]|英语|解析)$)(?!.*(?:[的时略在了是]|考查|(?<!\d)\d{1,2}[-.]|[选填见][A-G]|[A-Z]{2}|[A-Z](?![a-z])))[\p{Script=Han}\d()《》·-]{2,30}$/u
+const PAPER_NAME = /^(?=.*(?:答案|试[卷题]|英语|解析)$)(?!.*(?:[的时略在了是我他她们写选欢习]|考查|本文|正确|(?<!\d)\d{1,2}[-.]|[选填见][A-G]|[A-Z]{2}|[A-Z](?![a-z])))[\p{Script=Han}\d()《》·-]{2,30}$/u
 const isFooter = key => {
   const match = PAGE_NUMBER.exec(key)
   return Boolean(match) && (!match[1] || PAPER_NAME.test(match[1]))
@@ -213,14 +213,21 @@ function doubtful(printed, { known, common }) {
 
 // Both make 「一」 of a dash between Chinese characters (「金属—原文」, 南开 2026 二模) and 「已」 of 「己」. The words beside
 // it do not tell them apart (「集体—个人」, 「传统—现代」), so a 「一」 is only taken as read where no dash can stand.
-const ONE_WORD = /第一(?=[次段节部届名个篇空轮组句步章题卷])|另一方面|进一步|之一(?=[，。；、）”])/gu
-const LISTED = /^一、|范文一|[（(]一[）)]/gu
+const ONE_WORD = /第一(?=[次段节部届名个篇空轮组句步章题卷])|另一方面|之一(?=[，。；、）”])/gu
+const LISTED = /^一、|范文一(?=$|[\s，。：:；、)）])|[（(]一[）)]/gu
 const SELF = /自[已巳]|[己巳]经|而[己巳]|[早不][己巳](?!所)/u
+
+// A 1 or an l that stands where the word I does: "1 am", "Yes. 1 like it", "1’m", "l think"; "1 hour" is a number.
+const UNIT = 'hour|minute|second|day|week|month|year|meter|metre|mile|kilometer|kilometre|pound|dollar|million|billion|percent|cup|points|in|to|out|or|and|of|k?m|kg|cm'
+const LONE_I = new RegExp([
+  '(?<![\\d:.])1 am\\b', '(?<=[a-z] )1(?=, [a-z])', `(?<![\\d:.$£€-]|[\\d$£€-] )(?<=^|[\\p{Script=Han}“‘(（，。：]|[a-z,.:?!] )1(?=,? (?!(?:${UNIT})\\b)[a-z])`,
+  '(?<![\\p{L}\\d])[1l|][’\'](?:m|ve|ll|d)\\b', '(?<![\\p{L}\\d’\'./])l(?![\\p{L}\\d’\'./])',
+].join('|'), 'u')
 
 // Both readings can be right about a row that still needs eyes: a mark no draft should hold, a blank or an
 // underlined phrase (neither reading reports lines), an answer range that does not count out, a word no dictionary has.
 function rowState(text, box, rules, dictionary) {
-  if (ACCOUNT.test(text) || text.replace(LISTED, '').replace(ONE_WORD, '').includes('一') || /(?<![\d:.])1 am\b|(?<=[a-z] )1(?=, [a-z])|(?<![\d:.$£€-] ?)(?<=[\p{Script=Han}“‘(（]|[a-z] )1(?= (?!(?:hour|minute|second|day|week|month|year|meter|metre|mile|kilometer|kilometre|pound|dollar|million|billion|percent|cup|point|in|to|out|or|and|of|k?m|kg|cm)\b)[a-z])|(?<![\p{L}\d])[1l|][’'](?:m|ve|ll|d)\b|(?<![\p{L}\d’'./])l(?![\p{L}\d’'./])/u.test(text) || SELF.test(text) || /‘(?![^‘]*’(?![\p{L}]))/u.test(text)) return 'odd'
+  if (ACCOUNT.test(text) || text.replace(LISTED, '').replace(ONE_WORD, '').includes('一') || LONE_I.test(text) || SELF.test(text) || /‘(?![^‘]*’(?![\p{L}]))/u.test(text)) return 'odd'
   if (keyed(text).some(({ key }) => !EXPECTED.test(key)) || /--|\.\. ?\.(?!\.)|。\s*[.。]/u.test(text)) return 'odd'
   if (/(?:^|[a-z] )1(?=[ .,;!?]*(?:$| [A-Z]))|\b[I1l] m\b|(?<=[A-Za-z] )[b-hj-z](?= [a-z])/u.test(text) && !HAN.test(text) && !/^Text \d+$/u.test(text)) return 'odd'
   // "life…（这将决定" was "life.（" to both (湖南教研联盟 2026-04).
@@ -230,7 +237,7 @@ function rowState(text, box, rules, dictionary) {
   }
   if (/\d ?[-~–—] ?\d{1,2}[:：.]? ?(?=[A-Z\d]*[H-Z\d])(?=\d*[A-Z])[A-Z\d]{2,}(?![a-z])/u.test(text)) return 'range'
   // An O for a 0 or a D, an l for a 1: "l5 years", 「故选O」.
-  if (/(?<![A-Za-z\d])[lIO]\d|\d[lO](?![A-Za-z])|[选填为案是][:：]? ?[08OlI](?![A-Za-z\d.%])|(?:^|[A-G] )\d{1,2}\. ?[08OlI](?![A-Za-z\d.])|选 ?[A-G] [08OlI]/u.test(text)) return 'odd'
+  if (/(?<![A-Za-z\d])[lIO]\d|(?<![A-Za-z\d.])0[a-z]|\d[lO](?![A-Za-z])|[选填为案是][:：]? ?[08OlI](?![A-Za-z\d.%])|(?:^|[A-G] )\d{1,2}\. ?[08OlI](?![A-Za-z\d.])|选 ?[A-G] [08OlI]/u.test(text)) return 'odd'
   // A blank keeps its number; both readings drop the line under it.
   if (!isKeyRow(text) && (/_/u.test(text) || (/[a-z]{2}/u.test(text) && /(?<![\d$£€¥:,’/-]|\d\.)(?:[2-6]\d|\d)(?![\d%:,’/-]|\.\d|st\b|nd\b|rd\b|th\b)/u.test(text.replace(/[(（]\d{1,2}[)）]|^(?:\(?\d{1,2}[.)）]|\(?(?:Text|Para|Paragraph)\s*\d+)|\d+ (?:years?|months?|weeks?|days?|hours?|minutes?|seconds?|[ap]\.? ?m\b|people|percent)/giu, ''))
     && !HAN.test(text)))) return 'blank'
