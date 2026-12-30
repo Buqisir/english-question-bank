@@ -6,9 +6,10 @@ import { PAPER_PAGINATION_PLAN_FILE_NAME, productPlanAuthorization, productPlanV
 
 const jsonText = value => `${JSON.stringify(value, null, 2)}\n`
 const fail = message => { throw Object.assign(new Error(`返修停下：${message}`), { code: 'REPAIR_STOPPED' }) }
-/** 出 PDF 停下的原因，一行：Chromium 起不来时，它自己写的 FATAL 那行比第一行有用。 */
+/** 出 PDF 停下的原因，一行：Chromium 起不来时，它自己写的 FATAL 那行比第一行有用。日志行（整段 JSON）和 Node 的提醒不算。 */
 export function freezeReason(stderr) {
-  const lines = (stderr ?? '').split('\n').map(line => line.trim()).filter(Boolean)
+  const lines = (stderr ?? '').split('\n').map(line => line.trim())
+    .filter(line => line && !/^(?:[A-Za-z0-9]+: )?(?:\{"t":|\(node:\d+\)|\(Use `node )/u.test(line))
   return (lines.find(line => /\bFATAL\b/u.test(line)) ?? lines[0] ?? '没有写原因').slice(0, 300)
 }
 const lastLine = text => (text ?? '').trim().split('\n').pop()

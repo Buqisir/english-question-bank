@@ -438,6 +438,8 @@ test('on the server the browser that prints the PDFs has room for its socket', (
   // org.chromium.Chromium.XXXXXX/SingletonSocket: a longer path and Chromium ends at once (107 bytes on Linux).
   assert.ok(Buffer.byteLength(path.join(tmp, 'org.chromium.Chromium.XXXXXX/SingletonSocket')) <= 107)
   assert.equal(freezeReason('largeComplete: browserType.launch: closed\n[err] FATAL:x.cc Socket path too long\n'), '[err] FATAL:x.cc Socket path too long')
+  const logged = '{"t":"2026-12-30T11:00:00.000Z","ev":"chromium-launch-failed","message":"FATAL:x.cc Socket path too long"}'
+  assert.equal(freezeReason(`(node:7) ExperimentalWarning: SQLite\n(Use \`node --trace-warnings ...\`)\nlargeComplete: ${logged}\n${logged}\n[err] FATAL:x.cc Socket path too long\n`), '[err] FATAL:x.cc Socket path too long')
   assert.equal(freezeReason('economy8: 字体缺字\nmore'), 'economy8: 字体缺字')
 })
 

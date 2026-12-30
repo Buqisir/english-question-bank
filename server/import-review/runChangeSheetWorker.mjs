@@ -1,6 +1,8 @@
 // 带起备卷的子进程（BUB-767），量它一家的内存峰值，超时、超内存或网站停下时整组杀掉。
 import { fork } from 'node:child_process'
 import { mkdirSync, rmSync } from 'node:fs'
+import { rm } from 'node:fs/promises'
+import { logError } from '../observability.mjs'
 import { killReviewProcessTree, readReviewProcessTree } from './reviewProcessTree.mjs'
 
 // 按进程加起来算，几个 Chromium 共用的部分会重复计，本机 A9 真卷是 2.2 GB（真占的约 1.3 GB）。等在服务器上量过再收紧。
@@ -59,7 +61,8 @@ export async function runChangeSheetWorker(job, { ocrReceipt, onStep = () => {},
     clearInterval(sampler)
     try { if (worker.pid) { await killReviewProcessTree(worker, pids); await exited } } finally {
       process.off('exit', killOnExit)
-      rmSync(job.tmp, { recursive: true, force: true })
+      // 刚被杀的浏览器可能还在往里写：删不掉只记一笔，不盖住原来的结果，下一次备卷开头还会清。
+      await rm(job.tmp, { recursive: true, force: true, maxRetries: 3 }).catch(error => logError('change-sheet-tmp-left', error))
     }
   }
 }
