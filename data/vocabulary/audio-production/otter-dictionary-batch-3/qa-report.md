@@ -45,14 +45,29 @@
   - 注：`read_file` 返回波形的同时附带 `part_0` 辅助转写文本；实际判断以波形听感为主，并结合 `wav2vec2` / `Praat dI` / `Whisper` 交叉核验（例如 `OD3873`/`OD3780`/`OD3885`/`OD2521` 的中文切音、`OD2492-uk rot→wrote`、`OD2598-us bachelor→dachelor` 等）。
   - 其余约 4,124 条未触发自动报警的常规条目**未逐条人工试听**，依赖上述全量自动扫描兜底。
 
-## 三、仍需留意的条目 / 源音标备忘（未改动源 `items.csv`）
+## 三、仍需留意的条目 / 源表反馈（未改动源 `items.csv`）
 
-1. **`OD3584-american eh`（`/e/`）**：无 vocal fry、为 `"The word: eh."` 裁剪的最干净版本，但单独发短元音 `/e/` 时自然听感略带轻微收口/短促感（英音 `/eɪ/` 已用 `The letter A.` 清晰修复）。
+### 3.1 单条备忘与读法取舍
+1. **`OD3584-american eh`（`/e/`）**：无 vocal fry、为 `"The word: eh."` 裁剪的最干净版本，但单独发短元音 `/e/` 时自然听感略带轻微收口/短促感（英音 `/eɪ/` 已用 `The letter A.` 清晰修复）。另注：孤立 `/e/` 在美式 IPA 中偏罕见，常见词典多写作 `/ɛ/`、`/eɪ/` 或配合例词说明。
 2. **`OD3856 mischief`**：源表 `ipa_british=/ˈmɪstʃiːf/`、`ipa_american=/ˈmɪstʃɪf/`，疑似英音长音笔误；George 实际自然朗读为 `/ˈmɪstʃɪf/`，请源表侧复核。
 3. **`OD3873 siheyuan`**：源表英/美音标均为 anglicized `/ˌsiːhɜːjuˈɑːn/`；原生成直接切到中文 `"四合院"`，已按源音标重录为 `SEE-her-yoo-ahn.`。如后续希望贴近普通话拼读，请更新源音标后再重录。
 4. **`OD3885 xiao long bao`**：短语（音标留空），原生成直接切到带声调中文 `"小笼包"`，已改为中性英语借词读法 `shaow long bow.`（保持全英/全美音色一致）。
-5. **`OD2765 aluminium`**：源表英、美两栏均使用英式拼写与 `/ˌæljəˈmɪniəm/`，Jessica 如实按 `aluminium` 朗读。
-6. **`OD3329 mommy`**：英音为 `/ˈmɒmi/`（George 听感贴近自然英式发音），未改动源表。
+5. **`OD2765 aluminium`**：源表英、美两栏均使用英式拼写与 `/ˌæljəˈmɪniəm/`，Jessica 如实按 `aluminium` 朗读（未改用美式 `aluminum`）。
+6. **`OD3329 mommy`**：美式拼写配英音 `/ˈmɒmi/`（George 听感贴近自然英式发音），未改动源表。
+
+### 3.2 原表补充排查（音标长音/重音、拼写混用与结构校验）
+- **非重读音节疑误标长音 `iː`（建议统一为短 `i`/`ɪ`）**：
+  - `OD2597 babysit`：`/ˈbeɪbiːsɪt/`
+  - `OD3037 honeymoon`：`/ˈhʌniːmuːn/`
+  - `OD4050 honeycomb`：`/ˈhʌniːkəʊm/`（美 `/ˈhʌniːkoʊm/`）
+  - `OD3343 pick-me-up`：`/ˈpɪkmiːʌp/`
+  - `OD2189 livelihood`：英 `/ˈlaɪvlɪhʊd/`，美 `/ˈlaɪvliːhʊd/`
+- **重音标号复核**：
+  - `OD3421 marshmallow`：英音写 `/mɑːʃˈmæləʊ/`（无次重音标号，常见词典多标 `/ˌmɑːʃˈmæləʊ/` 或 `/ˈmɑːʃmæləʊ/`）。
+- **英/美拼写混用（建议后续统一口径）**：
+  - 英式拼写（9 条）：`OD2113 catalogue`、`OD2146 skilful`、`OD2208 tonne`、`OD2385 litre`、`OD2651 internalise`、`OD2765 aluminium`、`OD3135 woollen`、`OD3929 characterisation`、`OD3968 diarrhoea`。
+  - 同批混用美式拼写：`personalize`、`customize`、`sympathize`、`digitize`、`energize`、`fertilize`、`normalize`、`capitalize`、`optimize`、`optimization`、`digitalize`、`contextualize`、`decarbonize`、`popularization`、`anthropomorphize`、`vocalization`、`OD3329 mommy`、`OD3881 tire iron`（其中 `OD3929 characterisation` 为 `-isation`，其余多数为 `-ize/-ization`）。
+- **结构完整性校验无误**：`items.csv`（2,222 条）与 `recording-tasks.csv`（4,444 条）严格 1:2 对应；无首尾空格或双空格；单词栏无 `headword != spoken_text`；无单词漏音标或短语误填音标；11 组同形异读词均含 `reading_note`；`OD2975 alternate` 的 `also_pronunciation_ids=w:alternate#p-noun` 完整；`midterm`、`renaissance`、`mayor`、`alternate`、`cliché`、`contractor`、`rotate`、`altimeter`、`papa`、`indirect(ly)` 的英美差异均属正常变体。
 
 ## 四、下批避坑指南（7 类共性问题）
 
