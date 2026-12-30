@@ -274,3 +274,5 @@
 }
 /* 「听录音里怎么读」每行前面还有「原声」键：出处列放宽一点，卷名不被截掉。 */
 .otter-heard-item .eqb-source-lines { grid-template-columns: minmax(0, 1fr) fit-content(48%); }
+/* 带图标的键用字体自己的行高：继承 1.55 倍时基线取整会让字偏高，图标看着往下掉（侧栏有 1.07 倍缩放，定死 20px 也不行）。 */
+.otter-entry .eqb-button:not([lang='en']) { line-height: normal; }
