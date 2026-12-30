@@ -30,7 +30,7 @@ const quotes = (stem, text) => quotedIn(stem).some(quote => {
 /** The question asks what these words mean or refer to: they are the ones that carry the line. */
 function asksAbout(question, text) {
   const stem = stemOf(question)
-  return quotes(stem, text) ? asksForLine(stem) || (ASKS_MEANING.test(stem) && !/\bmention/iu.test(stem)) : asksForLine(stem) && !quotedIn(stem).length
+  return quotes(stem, text) ? asksForLine(stem) || (ASKS_MEANING.test(stem) && !/\bby mention/iu.test(stem)) : asksForLine(stem) && !quotedIn(stem).length
 }
 
 /** The question whose stem this line opens with, and where the stem stands on the line. */
@@ -53,9 +53,11 @@ export function missingUnderlines(materialization, confirmation) {
     const inStem = marked.filter(mark => mark.stem?.question === question && boldOnly(mark.range) && asksAbout(question, mark.text)).map(mark => found(mark.text, mark.item.itemId))
     // A word corrected beside the line leaves the mark in no passage; the words themselves still tell.
     const inPassage = marked.filter(mark => mark.group === group || (!mark.group && !mark.stem && (group.blocks ?? []).some(block => bare([...texts(block)].join('')).includes(bare(mark.text)))))
-    // A line that no other question quotes is this one's, however the stem names it (「the underlined word in “Shop Talk”」).
+    // The stem quotes a title, not the words (「the underlined word in “Shop Talk”」): a line no other question quotes is this one's.
+    const passage = bare([...texts(group.blocks ?? [])].join('')).toLowerCase()
+    const named = quotedIn(stem).some(quote => passage.includes(bare(quote).replace(/[.,;:!?]+$/u, '').toLowerCase()))
     const others = group.questions.filter(entry => entry !== question)
-    if (inPassage.some(({ range, text }) => range.marks.includes('underline') && (quotes(stem, text) || !others.some(entry => quotes(stemOf(entry), text))))) return inStem
+    if (inPassage.some(({ range, text }) => range.marks.includes('underline') && (quotes(stem, text) || (!named && !others.some(entry => quotes(stemOf(entry), text)))))) return inStem
     const bold = inPassage.find(({ range, text }) => boldOnly(range) && quotes(stem, text) && asksAbout(question, text))
     if (bold) return [...inStem, found(bold.text, bold.item.itemId)]
     return asksForLine(stem) ? [...inStem, found(quotedIn(stem)[0] ?? '', null)] : inStem
