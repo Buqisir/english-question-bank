@@ -142,14 +142,18 @@ async function verify() {
 
     // Off by default: nothing is taken, nothing is built.
     let server = await run('none')
-    await until(() => Object.values(papers).every(({ paperId }) => published(paperId).length === 1), '四份卷先各发一版')
+    await until(() => Object.values(papers).every(({ paperId }) => published(paperId).length === 1) && jobs.list().every(({ state }) => state === 'done'), '四份卷先各发一版')
     const plain = sheetFor(papers.plain, { suggestion: 'A sentence from the sheet.' }, { suggestion: 'Never applied.', detail: { fake: 'returned' } })
     assert.deepEqual([(await submit(plain, 503)).status, jobs.sheets.list(), existsSync(sheetsRoot)], [503, [], false])
     console.log('PASS 开关没开时不收改动单')
 
     // One sheet, one new version; the same sheet again, before and after, is the same one.
     writeFileSync(switchFile, '')
-    const first = await submit(plain)
+    // At this very moment another paper's publication is being written down: the sheet waits for it instead of coming back.
+    const writing = new DatabaseSync(env.QUESTION_BANK_IMPORT_OPS_DB, { timeout: 5_000 })
+    writing.exec('BEGIN EXCLUSIVE')
+    const written = new Promise(resolve => setTimeout(() => { writing.exec('COMMIT'); writing.close(); resolve() }, 400))
+    const [first] = await Promise.all([submit(plain), written])
     assert.deepEqual([first.status, first.body.status], [200, 'queued'])
     const id = first.body.changeSheet.id
     assert.deepEqual([(await submit(plain)).body.status, (await submit(plain)).body.changeSheet.id], ['already_there', id])

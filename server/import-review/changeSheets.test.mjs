@@ -8,11 +8,12 @@ import { sha256 } from '../../shared/paper-canonical/stable.mjs'
 import { createChangeSheetBuilder, createChangeSheetFiles } from './changeSheetBuilder.mjs'
 import { freezeReason } from '../../scripts/import-pipeline/lib-freeze-replan.mjs'
 import { createPublishQueue } from './publishQueue.mjs'
-import { createPublishQueueRoutes, readSheetUpload } from './publishQueueRoutes.mjs'
+import { createPublishQueueRoutes, onceFree, readSheetUpload } from './publishQueueRoutes.mjs'
 import { createPublishQueueStore } from './publishQueueStore.mjs'
 import { createServerPublishQueue } from './publishQueueServer.mjs'
 import { changeSheetWorkerEnv, runChangeSheetWorker } from './runChangeSheetWorker.mjs'
 
+const failure = code => Object.assign(new Error(code), { code })
 const NOON = Date.parse('2026-12-29T18:00:00Z')
 const REV = n => `rev-00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 
@@ -363,9 +364,12 @@ test('a sheet is read before it is taken: every attachment there, unchanged, and
 
 test('the routes: off means off, taken once, cancelled while it waits; the disk keeps only what is still to be done', async t => {
   const world = setup(t)
-  let on = false
+  let on = false, locked = 0
   const files = createChangeSheetFiles(path.join(world.dir, 'sheets'))
-  const routes = createPublishQueueRoutes({ getStore: () => ({ getRevision: id => id === REV(1) ? { paperId: 'paper-a' } : null }), getQueue: () => world.queue, getQueueStore: () => world.store, getSheets: () => ({ on: () => on, files }) })
+  const routes = createPublishQueueRoutes({ getStore: () => ({ getRevision(id) {
+    if (locked > 0) { locked -= 1; throw failure('IMPORT_REVIEW_PROMOTION_BUSY') }
+    return id === REV(1) ? { paperId: 'paper-a' } : null
+  } }), getQueue: () => world.queue, getQueueStore: () => world.store, getSheets: () => ({ on: () => on, files }) })
   const send = async (method, target, body, session = { accountKind: 'import_agent', username: 'importer' }) => {
     let answer
     const url = `/api/import-agent-reviews/publish-queue/change-sheets${target}`, pathname = url.split('?')[0]
@@ -380,8 +384,9 @@ test('the routes: off means off, taken once, cancelled while it waits; the disk 
   assert.equal((await send('POST', '', upload, { accountKind: 'human', role: 'owner', username: 'o' })).status, 401)
   assert.equal((await send('POST', '', { ...upload, sheet: Buffer.from(sheetBytes().toString('utf8').replace(REV(1), REV(2))).toString('base64') })).value.code, 'CHANGE_SHEET_REVISION_NOT_FOUND', 'a version nobody has')
   assert.equal((await send('POST', '', { ...upload, sheet: Buffer.from(sheetBytes().toString('utf8').replace('paper-a', 'paper-b')).toString('base64') })).value.code, 'CHANGE_SHEET_REVISION_NOT_FOUND', 'the version of another paper')
+  locked = 3 // another paper is writing its publication down at this very moment
   const { value } = await send('POST', '', upload)
-  assert.equal(value.status, 'queued')
+  assert.deepEqual([value.status, locked], ['queued', 0])
   assert.equal((await send('POST', '', upload)).value.status, 'already_there')
   assert.deepEqual([(await send('GET', '?batch=x')).value.changeSheets.length, (await send('GET', '')).value.changeSheets.length], [0, 1])
   const { id, sheetDigest } = value.changeSheet
@@ -391,6 +396,14 @@ test('the routes: off means off, taken once, cancelled while it waits; the disk 
   assert.deepEqual(readdirSync(path.join(world.dir, 'sheets')), [sheetDigest.slice(7)])
   assert.equal((await send('POST', `/${id}/cancel`)).value.changeSheet.state, 'cancelled')
   assert.deepEqual([(await send('POST', `/${id}/cancel`)).status, readdirSync(path.join(world.dir, 'sheets'))], [409, []])
+})
+
+test('a look at the review records waits out a write, not for ever, and passes every other error on', async () => {
+  const busy = () => { throw failure('IMPORT_REVIEW_PROMOTION_BUSY') }
+  await assert.rejects(onceFree(busy, { waitMs: 30, pollMs: 5 }), { code: 'IMPORT_REVIEW_PROMOTION_BUSY' })
+  let asked = 0
+  await assert.rejects(onceFree(() => { asked += 1; throw failure('OTHER') }), { code: 'OTHER' })
+  assert.equal(asked, 1)
 })
 
 test('the build process is handed no secret and no database', () => {

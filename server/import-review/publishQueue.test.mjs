@@ -557,7 +557,9 @@ test('admission refuses at once what could never go out; routes take the import 
   assert.equal(ask({ latestPromotion: () => ({ state: 'published', targetVisibility: 'staff', revisionId: 'rev-a' }) }), 'PUBLISH_QUEUE_ALREADY_PUBLISHED')
   assert.equal(ask({ latestPromotion: () => ({ state: 'failed', targetVisibility: 'staff', revisionId: 'rev-a' }) }), 'PUBLISH_QUEUE_ALREADY_FAILED')
 
-  const routes = createPublishQueueRoutes({ getStore: () => store, getQueue: () => world.queue, getQueueStore: () => world.store })
+  let locked = 0
+  const read = id => { if (locked > 0) { locked -= 1; throw failure('IMPORT_REVIEW_PROMOTION_BUSY') } return store.getRevision(id) }
+  const routes = createPublishQueueRoutes({ getStore: () => ({ ...store, getRevision: read }), getQueue: () => world.queue, getQueueStore: () => world.store })
   const send = async (method, url, body, session = { accountKind: 'import_agent', username: 'importer' }) => {
     let answer
     const pathname = url.split('?')[0]
@@ -568,6 +570,7 @@ test('admission refuses at once what could never go out; routes take the import 
   }
   const base = '/api/import-agent-reviews/publish-queue'
   assert.equal((await send('GET', base, null, { accountKind: 'human', role: 'owner', username: 'o' })).status, 401)
+  locked = 2 // another paper is writing its publication down at this very moment
   const { value } = await send('POST', `${base}/jobs`, { batch: '第一批', jobs: [{ paperId: 'paper-a', revisionId: 'rev-a', bundleDigest: 'd' }, { paperId: 'paper-b', revisionId: 'rev-b' }] })
   assert.deepEqual(value.results.map(item => item.status), ['queued', 'refused'])
   assert.equal(value.paused, true)
