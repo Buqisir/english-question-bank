@@ -517,7 +517,7 @@ export function createPromotionWorkerService({ getStore, afterPublish, waitForMe
       paperId, revisionId: expected.revisionId, operationId, status, ...(reasonCode ? { reasonCode } : {}),
       peakTreeRssMb: metrics?.peakTreeRssBytes ? Math.round(metrics.peakTreeRssBytes / 1024 ** 2) : null,
       memoryWaitMs: Math.round(memory?.waitedMs ?? 0), publishMs: Math.round(performance.now() - publishStarted),
-      stageMs: publicationStageMs(operations, operationId),
+      stageMs: publicationStageMs(operations, operationId), writeSteps: metrics?.steps,
       apiMemory: processMemoryMb(), reviewCaches: store.cacheStats?.() })
     try {
       const published = await reservedPublication()

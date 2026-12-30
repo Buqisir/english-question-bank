@@ -4,6 +4,7 @@ import { inspectPromotionReservation } from './reviewCompatibilityScheduling.mjs
 import { createImportReviewStore } from './importReviewStore.mjs'
 import { createSinglePaperPromotionService } from './singlePaperPromotion.mjs'
 import { publicationReuseEnabled, withPublicationReuse } from '../paper-canonical/publicationReuse.mjs'
+import { finishPublicationSteps, startPublicationSteps } from '../paper-canonical/publicationSteps.mjs'
 
 // Fixed executor. Never imports api.mjs, starts HTTP, scanner or backfill.
 // IPC carries only identity/challenge and a bounded receipt.
@@ -73,6 +74,7 @@ process.on('message', async message => {
       process.disconnect()
       return
     }
+    startPublicationSteps()
     const result = await publish(() => row.mode === 'owner_publish'
       ? service.promoteOwner(row.paper_id, row.revision_id, row.expected, row.actor, execution)
       : row.mode === 'scoped'
@@ -83,6 +85,7 @@ process.on('message', async message => {
     if (['published', 'idempotent'].includes(result.status)) operations.finish(row.id, 'completed', outcome)
     else if (result.status === 'failed') operations.finish(row.id, 'rejected', outcome)
     else throw new Error('Promotion did not yield a committed receipt')
+    process.stderr.write(finishPublicationSteps())
     send('outcome', { outcome })
     process.disconnect()
   } catch (error) {

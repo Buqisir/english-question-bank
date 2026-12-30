@@ -42,6 +42,7 @@ import {
   buildNck1CompatibilityPackage,
   buildNck1SealedReviewProjection,
 } from './revisionProjection.mjs'
+import { markPublicationStep } from '../paper-canonical/publicationSteps.mjs'
 
 function promotionError(code, message, status = 409) {
   const error = new Error(message)
@@ -400,6 +401,7 @@ export function createSinglePaperPromotionService({
   }
 
   function execute(paperId, begun, fileStorage = null, contentBinding = null) {
+      if (fileStorage) markPublicationStep('archive')
       contentBinding ||= begun.contentBinding
       const store = getStore()
       let promotion = begun.promotion
@@ -506,12 +508,14 @@ export function createSinglePaperPromotionService({
               '本次核验未完成，未发布。请稍后重试。', 503), { compatibility, retryable: true })
           }
         })
+        markPublicationStep('begin')
         // BUB-766: before anything is written. A target already recorded means this same revision passed here before.
         if (promotion.assetVersion === null) store.assertPdfsMayFollowForPublication(revision.id)
         const { context, binding, archiveRequired, packageData, canonicalRequest, profileIdentity,
           sealedPublicationCommitment } = preparePromotionContent({
           store, paperId, promotion, revision, reviewRootDir, contentBinding, fileStorage,
         })
+        markPublicationStep(fileStorage ? 'prepare_again' : 'prepare')
         const externalListeningReviewProof = sealedPublicationCommitment ? null
           : store.mintExternalListeningPublicationProof(paperId, promotion)
         // The first context is captured before the asynchronous archive. A
@@ -522,6 +526,7 @@ export function createSinglePaperPromotionService({
             .then(storage => execute(paperId, begun, storage, binding))
         }
         const pdfPackFrom = packFromForPublication(db, { paperId, revisionId: revision.id, compare: store.compareRevisionPrints })
+        markPublicationStep('pdf_pack')
         const result = publish({
           ...(pdfPackFrom ? { pdfPackFrom } : {}),
           targetVisibility,
@@ -586,11 +591,13 @@ export function createSinglePaperPromotionService({
             'Publisher returned success without the exact committed promotion target',
           )
         }
+        markPublicationStep('final_check')
         const receipt = store.markPromotionPublished(
           paperId,
           promotion.promotionId,
           committedAfterPublish,
         )
+        markPublicationStep('receipt')
         return {
           status: result.status === 'idempotent' ? 'idempotent' : 'published',
           promotion: receipt,

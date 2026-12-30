@@ -209,14 +209,22 @@ async function verify() {
     jobs.close()
     console.log('PASS 五份卷各发一次：不漏、不重，都只给员工看')
 
+    let withSteps = 0
     for (const line of readFileSync(env.EQB_TEST_PUBLICATION_LOG, 'utf8').trim().split('\n')) {
-      const { status, stageMs, publishMs } = JSON.parse(line)
+      const { status, stageMs, publishMs, writeSteps } = JSON.parse(line)
       assert.equal(status, 'published')
       const spent = Object.values(stageMs)
       assert.deepEqual([Object.keys(stageMs), spent.every(ms => ms >= 0)], [['start', 'check', 'write', 'close'], true], line)
       assert.ok(spent.reduce((sum, ms) => sum + ms) <= publishMs, line)
+      // The steps inside those stages (BUB-767). A publication ending under a killed process may lack them, never misstate them.
+      if (!writeSteps) continue
+      withSteps += 1
+      for (const name of ['prepare', 'version_files', 'bank_rows', 'commit', 'final_check', 'receipt', 'rest']) assert.ok(writeSteps[name]?.ms >= 0, `${name}：${line}`)
+      const steps = Object.values(writeSteps).reduce((sum, step) => sum + step.ms, 0)
+      assert.ok(steps <= publishMs && steps >= stageMs.write - 50, line)
     }
-    console.log('PASS 日志里写清每一份发布四段各用了多少毫秒')
+    assert.ok(withSteps > 0, '日志里要有「写」那一段的分步用时')
+    console.log(`PASS 日志里写清每一份发布四段各用了多少毫秒，${withSteps} 份带分步用时`)
 
     const hashed = readFileSync(env.EQB_TEST_RENDERER_HASH_LOG, 'utf8').trim().split('\n')
     assert.ok(hashed.includes('worker'), `网站进程自己该算过：${hashed}`)

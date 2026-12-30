@@ -4,6 +4,7 @@ import { createPromotionOperationStore, PROMOTION_PROTOCOL, publicPromotionOutco
 import { inspectPromotionReservation, recordPromotionSlotProcess } from './reviewCompatibilityScheduling.mjs'
 import { reviewProcessIdentity, readReviewProcessTree, killReviewProcessTree,
   reviewProcessGroupMembers, matchingReviewProcess } from './reviewProcessTree.mjs'
+import { readPublicationSteps } from '../paper-canonical/publicationSteps.mjs'
 
 // Intentionally no store/compiler/publisher imports. This process remains
 // responsive while the executor is in synchronous JS or a blocked native call.
@@ -26,7 +27,7 @@ async function whenUnlocked(write) {
 }
 const markUnknown = reason => whenUnlocked(() => operations.unknown(row.id, reason)).catch(() => { /* Fail closed on DB contention. */ })
 let identityMessage, row, executor, phase = 'prepare', terminal = false, failureReason = null
-let deadline, sampler, sampling, pids = [], peakTreeRssBytes = 0, outcome = null
+let deadline, sampler, sampling, pids = [], peakTreeRssBytes = 0, outcome = null, executorStderr = ''
 const observedProcesses = new Map()
 async function observedStillPresent() {
   let present = false
@@ -112,7 +113,8 @@ async function finish(reason = null) {
     && (await reviewProcessGroupMembers(executor?.pid || -1)).length === 0
   if (canRelease) phase = 'ack'
   send(canRelease ? 'outcome' : 'unknown', { ...(canRelease ? { outcome } : { reasonCode: failureReason || outcome?.reasonCode || current?.outcome?.reasonCode || 'WORKER_EXIT' }),
-    metrics: { peakTreeRssBytes, heapLimitMb: config.heapMb, rssLimitMb: config.rssMb, deadlineMs: config.deadlineMs } })
+    metrics: { peakTreeRssBytes, heapLimitMb: config.heapMb, rssLimitMb: config.rssMb, deadlineMs: config.deadlineMs,
+      steps: readPublicationSteps(executorStderr) } })
   if (canRelease && process.connected) {
     deadline = setTimeout(() => {
       void markUnknown('API_ACK_LOST')
@@ -169,10 +171,9 @@ process.on('message', async message => {
     if (phase === 'launch' && valid(message, 'launch') && process.connected) {
       phase = 'spawning'
       executor = forkPromotionProcess('executor', [row.id, inspecting ? 'inspect' : 'execute'], config.heapMb)
-      let stderr = ''
       executor.stderr.on('data', bytes => {
-        stderr = (stderr + bytes.toString()).slice(-4096)
-        if (/heap out of memory|Allocation failed/i.test(stderr)) failureReason ||= 'WORKER_OOM'
+        executorStderr = (executorStderr + bytes.toString()).slice(-4096)
+        if (/heap out of memory|Allocation failed/i.test(executorStderr)) failureReason ||= 'WORKER_OOM'
         // Drain all bytes; retain only a bounded diagnostic tail.
       })
       executor.on('error', () => void fail('WORKER_IPC_LOST'))

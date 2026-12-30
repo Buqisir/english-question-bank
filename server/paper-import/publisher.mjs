@@ -84,6 +84,7 @@ import {
 import {
   canonicalizeVisibleEnglishTypography,
 } from '../../shared/paper-canonical/visibleTypography.mjs'
+import { markPublicationStep } from '../paper-canonical/publicationSteps.mjs'
 
 const groupTypeMap = {
   reading: 'reading',
@@ -2036,6 +2037,7 @@ function publishUniversalNck1ImportFacts({
   targetVisibility = 'public',
 }, { packageData, publicValidation, preparedFacts, importProfile, paperId,
   visibleStructureDigest, listeningAudioBytes, playbackUi, sealedReviewPublication }) {
+  markPublicationStep('restore')
   if (pdfPackFrom) packageData.pdfPackFrom = pdfPackFrom
   return publishPreparedPaperImport({
     db,
@@ -2330,7 +2332,9 @@ function publishPreparedPaperImport({
     generatedAt: new Date().toISOString(),
   }
 
+  markPublicationStep('admit')
   if (validatePrepared) validatePrepared({ packageData, admission, version, publishReport, validationReport: publicValidation })
+  markPublicationStep('check_content')
   if (onPrepared) {
     onPrepared({
       assetVersion: version,
@@ -2340,6 +2344,7 @@ function publishPreparedPaperImport({
   }
 
   const write = (outputInventory = null) => {
+  markPublicationStep('check_content_again')
   let writtenVersion = null
   let latestSwap = null
   let dbCommitted = false
@@ -2390,6 +2395,7 @@ function publishPreparedPaperImport({
         reservedStage = path.basename(tempDir)
       },
     })
+    markPublicationStep('version_files')
     if (failurePoint === 'process-exit-after-version-rename') {
       process.exit(87)
     }
@@ -2421,6 +2427,7 @@ function publishPreparedPaperImport({
       }),
     })
 
+    markPublicationStep('check_version_files')
     const retirements = staff ? undefined : captureOwnershipSelectorChange(db, paperAssetsDir, paperId, ownershipBefore)
     const previousCurrent = assertPaperImportVisibility(db, paperId, targetVisibility)
     const oldLatest = path.join(paperAssetsDir, paperId, 'latest')
@@ -2455,6 +2462,7 @@ function publishPreparedPaperImport({
       `,
     ).run(`pir-${randomUUID()}`, paperId, version, JSON.stringify(publicValidation), JSON.stringify(publishReport))
     recordCanonicalPublicationCurrent(db, canonicalRef, targetVisibility)
+    markPublicationStep('bank_rows')
     if (!staff) latestSwap = swapPaperImportLatest({
       paperAssetsDir,
       paperId,
@@ -2489,8 +2497,11 @@ function publishPreparedPaperImport({
     if (failurePoint === 'process-exit-after-latest-swap' && !staff) {
       process.exit(86)
     }
+    markPublicationStep('check_before_commit')
     refreshPublishedOwnership(db, paperAssetsDir, paperId, ownershipBefore, retirements)
+    markPublicationStep('ownership')
     db.exec('COMMIT')
+    markPublicationStep('commit')
     transactionStarted = false
     dbCommitted = true
     if (failurePoint === 'after-commit' || failurePoint === 'committed-reload') {
@@ -2522,6 +2533,7 @@ function publishPreparedPaperImport({
       }, { originalObservation: reservedObservation })
       if (!committed.finalized) throw new Error(`Version-only publication journal is missing for ${paperId}`)
     }
+    markPublicationStep('check_after_commit')
 
     return {
       ok: true,
