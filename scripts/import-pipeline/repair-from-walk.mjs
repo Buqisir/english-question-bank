@@ -550,7 +550,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
     if (sentencesZh !== undefined) {
       const refused = !TRANSCRIPT_TARGET.test(found.pointer) || !documents['analysis-listening.json'] ? 'sentencesZh 只用在有讲评的听力原文上'
         : !sentencesZh || typeof sentencesZh !== 'object' || Array.isArray(sentencesZh) ? 'sentencesZh 要写成「句子编号: 译文」'
-          : Object.keys(sentencesZh).some(id => Object.hasOwn(resplit.get(found.pointer) ?? {}, id)) ? '同一句的译文写了两次' : null
+          : Object.entries(sentencesZh).some(([id, zh]) => (resplit.get(found.pointer)?.[id] ?? zh) !== zh) ? '同一句写了两种译文' : null
       if (refused) { skipped.push({ key: finding.key, reason: refused }); continue }
       resplit.set(found.pointer, { ...resplit.get(found.pointer), ...sentencesZh })
     }

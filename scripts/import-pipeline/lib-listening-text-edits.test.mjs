@@ -293,21 +293,33 @@ test('old wording stops the repair until it is changed or let through with a rea
 })
 
 test('divided or joined sentences take the Chinese that stood there, and nothing else', () => {
-  const old = { sentences: [{ zh: '我来了，' }, { zh: '在公园里，他学画。' }, { zh: '他走了。' }], translationZh: '我来了，在公园里，他学画。\n女：他走了。' }
-  const today = [{ id: 'a' }, { id: 'b' }, { id: 'c', zh: '他走了。' }]
-  const run = (given, material = old, now = today) => resplitSentences(material, now, given)
-  const done = run({ a: '我来了。', b: '在公园里，他学画。' })
-  assert.deepEqual([done.sentences.map(({ zh }) => zh), done.translationZh], [['我来了。', '在公园里，他学画。', '他走了。'], '我来了。在公园里，他学画。\n女：他走了。'])
-  // The boundary itself may move.
-  assert.equal(run({ a: '我来了，在公园里。', b: '他学画。' }).translationZh, '我来了，在公园里。他学画。\n女：他走了。')
-  assert.match(run({ a: '我来了。' }).problem, /还差 b/u)
-  assert.match(run({ a: '我来了。', b: '在公园里，她学画。' }).problem, /原来的字/u)
-  assert.match(run({ a: '我来了。', b: '在公园里，他学。' }).problem, /原来的字/u)
-  assert.match(run({ a: '我来了。', b: '在公园里，他学画。', d: '多的。' }).problem, /没有这一句/u)
-  assert.match(run({ a: '我来了。', b: '在公园里，他学画。' }, { ...old, sentences: [{ zh: '我来了，' }, {}] }).problem, /不全/u)
-  assert.match(run({}, old, null).problem, /对不出/u)
+  const at = (utf16Start, utf16End, more = {}) => ({ id: `s:${utf16Start}`, en: `${utf16Start}`, utf16Start, utf16End, ...more })
+  const paper = (...zh) => ({ sentences: zh.map((one, n) => at(n * 10, n * 10 + 9, { zh: one })), translationZh: zh.join('') })
+  // The first of three sentences is divided at 5.
+  const divide = (material, given, now = [at(0, 4), at(5, 9), ...material.sentences.slice(1)]) => resplitSentences(material, now, given)
+  const old = paper('我来了，他走了。', '天很冷。', '她笑了。')
+  const done = divide(old, { 's:0': '我来了。', 's:5': '他走了。' })
+  assert.deepEqual([done.sentences.map(({ zh }) => zh), done.translationZh], [['我来了。', '他走了。', '天很冷。', '她笑了。'], '我来了。他走了。天很冷。她笑了。'])
+  for (const [given, why] of [[{ 's:0': '我来了。' }, /还差 s:5/u], [{ 's:0': '我来了。', 's:5': '她走了。' }, /原来的字/u], [{ 's:0': '我来了。', 's:5': '他走。' }, /原来的字/u],
+    [{ 's:0': '。', 's:5': '我来了，他走了。' }, /都要有字/u], [{ 's:0': '女：我来了。', 's:5': '他走了。' }, /都要有字/u], [{ 's:0': '我来了。', 's:5': '他走了，天很冷。' }, /原来的字/u],
+    [{ 's:0': '我来了。', 's:5': '他走了。', 's:10': '天很冷。' }, /不是这次拆开/u], [{ 's:0': '我来了。', 's:5': '他走了。', 'x:1': '多的。' }, /不是这次拆开/u]]) assert.match(divide(old, given).problem, why)
+  // Signs of a number are words, not marks.
+  for (const [zh, wrong] of [['给你3.5美元，走吧。', '给你35美元。'], ['打5%的折，走吧。', '打5的折。'], ['8:30见，走吧。', '830见。'], ['8：30见，走吧。', '830见。'], ['有-5℃，走吧。', '有5。'], ['在New York，走吧。', '在NewYork。']]) {
+    assert.match(divide(paper(zh), { 's:0': wrong, 's:5': '走吧。' }).problem, /原来的字/u, zh)
+    assert.equal(divide(paper(zh), { 's:0': `${zh.split('，')[0]}。`, 's:5': '走吧。' }).problem, undefined, zh)
+  }
+  // The boundary moves: the sentence that swallowed a whole old one kept its Chinese, and has to be given all the same.
+  const moved = [at(0, 15, { zh: '我来了，他走了。' }), at(16, 19), old.sentences[2]]
+  assert.match(divide(old, { 's:16': '天很冷。' }, moved).problem, /还差 s:0/u)
+  assert.equal(divide(old, { 's:0': '我来了，他走了，天。', 's:16': '很冷。' }, moved).translationZh, '我来了，他走了，天。很冷。她笑了。')
+  // Two joined ones need nothing, or may be given with another mark.
+  const joined = [at(0, 19), old.sentences[2]]
+  assert.equal(divide(old, {}, joined).sentences[0].zh, '我来了，他走了。天很冷。')
+  assert.equal(divide(old, { 's:0': '我来了，他走了，天很冷。' }, joined).translationZh, '我来了，他走了，天很冷。她笑了。')
+  assert.match(divide(old, {}, null).problem, /对不出/u)
+  assert.match(divide({ ...old, sentences: [at(0, 9, { zh: '好。' }), at(10, 19)] }, {}).problem, /不全/u)
   // The two copies already differed: the whole translation stays as it is.
-  assert.equal(run({ a: '我来了。', b: '在公园里，他学画。' }, { ...old, translationZh: '别的说法。' }).translationZh, '别的说法。')
-  assert.match(run({ a: '我来了。', b: '在公园里，他学画。', c: '他，走了。' }, { sentences: [{ zh: '好。' }, { zh: '好。' }], translationZh: '好。好。' }, [{ id: 'a' }, { id: 'b' }, { id: 'c' }]).problem, /原来的字/u)
-  assert.match(run({ a: '好！' }, { sentences: [{ zh: '好。' }, { zh: '好。' }], translationZh: '好。好。' }, [{ id: 'a' }, { id: 'b', zh: '好。' }]).problem, /不是正好一处/u)
+  assert.equal(divide({ ...old, translationZh: '别的说法。' }, { 's:0': '我来了。', 's:5': '他走了。' }).translationZh, '别的说法。')
+  assert.match(divide(paper('好。', '好。'), { 's:0': '好', 's:5': '。' }).problem, /都要有字/u)
+  assert.match(divide(paper('好，来。', '好，来。'), { 's:0': '好。', 's:5': '来。' }).problem, /不是正好一处/u)
 })
