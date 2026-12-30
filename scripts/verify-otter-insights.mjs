@@ -189,6 +189,13 @@ try {
     'the mock paper plays the same sentence: listed once, gaokao first; paper b dropped (digest does not match the timing); staff paper hidden')
   const mockOnly = heardSentences(index, 'w:address', { listeningFor: paperId => paperId === 'paper-gaokao-2025-a' ? null : listeningFor(paperId) })
   assert.deepEqual(mockOnly.items.map(item => item.paperId), ['paper-mock-reuse'], 'a sentence that cannot be played does not hide the same one elsewhere')
+  // 旧真题的录音稿有的挂在改错题组下（BUB-779）：先按题型挑行时也要出来。
+  assert(index.tablesReady(), 'the group type filter only runs once the list tables are ready')
+  const hang = (from, to) => index.db.exec(`UPDATE occurrence SET group_type = '${to}' WHERE group_type = '${from}'
+    AND (paper_id, block_key) IN (SELECT paper_id, block_key FROM block WHERE block_kind = 'transcript')`)
+  hang('listening', 'errorCorrection')
+  assert.deepEqual(heardSentences(index, 'w:address', { listeningFor }), heard, 'a transcript hung under error correction is still heard')
+  hang('errorCorrection', 'listening')
   assert.deepEqual(heard.items[0].target, [17, 24], 'block offsets: sentence start + in-sentence code points')
   assert.deepEqual(heard.items[0].marks.map(mark => mark.type), ['linking'], 'only marks touching the word')
   assert.equal(heard.items[0].start, 12.5)
