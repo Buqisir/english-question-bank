@@ -28,7 +28,9 @@ import {
   codePointRanges,
   inAppBrowser,
   keywordText,
+  otherReadingGlosses,
   primaryCategory,
+  shownReadings,
   sortVocabulary,
   vocabularyListText,
   type PrintMode,
@@ -57,7 +59,7 @@ function VocabularyRow({ item, paperId, checked, onToggle, shownCategory }: {
   /** 这一节（或这个筛选）已经说了的类，小签里不再重复。 */
   shownCategory: PaperVocabularyCategory
 }) {
-  const ipa = item.ipa?.us ?? item.ipa?.uk ?? null
+  const readings = shownReadings(item)
   const gloss = item.gloss
   const marks = item.categories.filter((category) => category !== shownCategory)
   // 语法填空考点考的是词形变化：标题写「提示词 → 答案形」。
@@ -73,7 +75,10 @@ function VocabularyRow({ item, paperId, checked, onToggle, shownCategory }: {
           {item.stray
             ? <span className="paper-vocabulary-headword" lang="en">{headword}</span>
             : <a className="paper-vocabulary-headword" lang="en" href={`?${new URLSearchParams({ view: 'word', w: item.entryId })}`}>{headword}</a>}
-          {ipa && !formChange && <span className="paper-vocabulary-ipa" lang="en-fonipa">{ipa}</span>}
+          {!formChange && readings.map(({ text, label }) => <span key={text} className="paper-vocabulary-reading">
+            {label && <span className="paper-vocabulary-label">{label}</span>}
+            <span className="paper-vocabulary-ipa" lang="en-fonipa">{text}</span>
+          </span>)}
           {marks.length > 0 && <span className="paper-vocabulary-marks">
             {marks.map((category) => <Chip key={category}>{PAPER_VOCABULARY_CATEGORY_LABELS[category]}</Chip>)}
           </span>}
@@ -90,6 +95,9 @@ function VocabularyRow({ item, paperId, checked, onToggle, shownCategory }: {
             {gloss.pos && <i lang="en">{gloss.pos}</i>} {gloss.glossZh}
           </p>
         )}
+        {!formChange && otherReadingGlosses(item).map(({ senseId, pos, glossZh }) => (
+          <p key={senseId} className="paper-vocabulary-gloss">{pos && <i lang="en">{pos}</i>} {glossZh}</p>
+        ))}
         {/* 完形、语法填空考点的例句就是那道题（答案已填回），考点行只在别的类里出。 */}
         {item.keywords.length > 0 && !(item.example?.text && ['cloze', 'grammar'].includes(primaryCategory(item))) && (
           <p className="paper-vocabulary-keywords">

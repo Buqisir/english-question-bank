@@ -27,7 +27,21 @@
       },
       "needsCheck": [
         "us"
-      ]
+      ],
+      "label": "名词"
+    },
+    {
+      "pronunciationId": "w:refund#p-verb",
+      "ipa": {
+        "uk": "/rɪˈfʌnd/",
+        "us": "/rɪˈfʌnd/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "动词"
     }
   ],
   "forms": [
@@ -117,7 +131,7 @@
       "senseId": "w:refund#s2",
       "pos": "v.",
       "glossZh": "退还钱款",
-      "pronunciationId": "w:refund#p-main",
+      "pronunciationId": "w:refund#p-verb",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,

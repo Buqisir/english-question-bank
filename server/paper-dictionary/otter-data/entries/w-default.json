@@ -6,7 +6,7 @@
   "indexTier": "offSyllabus",
   "variants": [],
   "ipa": {
-    "uk": "/dɪˈfɒlt/",
+    "uk": "/dɪˈfɔːlt/",
     "us": "/dɪˈfɔːlt/"
   },
   "audio": {
@@ -17,7 +17,7 @@
     {
       "pronunciationId": "w:default#p-main",
       "ipa": {
-        "uk": "/dɪˈfɒlt/",
+        "uk": "/dɪˈfɔːlt/",
         "us": "/dɪˈfɔːlt/"
       },
       "ipaSource": "离线词典",
@@ -138,6 +138,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-30"
 }

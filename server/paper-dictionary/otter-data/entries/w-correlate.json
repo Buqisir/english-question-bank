@@ -24,7 +24,21 @@
       "audio": {
         "uk": null,
         "us": null
-      }
+      },
+      "label": "动词"
+    },
+    {
+      "pronunciationId": "w:correlate#p-noun",
+      "ipa": {
+        "uk": "/ˈkɒrələt/",
+        "us": "/ˈkɔːrələt/"
+      },
+      "ipaSource": "人工核定，资料只收一种口音",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词"
     }
   ],
   "forms": [
@@ -114,7 +128,7 @@
       "senseId": "w:correlate#s2",
       "pos": "n.",
       "glossZh": "相关的事物",
-      "pronunciationId": "w:correlate#p-main",
+      "pronunciationId": "w:correlate#p-noun",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,

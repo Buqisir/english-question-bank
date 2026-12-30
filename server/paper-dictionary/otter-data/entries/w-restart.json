@@ -24,7 +24,21 @@
       "audio": {
         "uk": null,
         "us": null
-      }
+      },
+      "label": "动词"
+    },
+    {
+      "pronunciationId": "w:restart#p-noun",
+      "ipa": {
+        "uk": "/ˈriːstɑːt/",
+        "us": "/ˈriːstɑːrt/"
+      },
+      "ipaSource": "人工核定，资料未收",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词"
     }
   ],
   "forms": [
@@ -114,7 +128,7 @@
       "senseId": "w:restart#s2",
       "pos": "n.",
       "glossZh": "重新开始；重启",
-      "pronunciationId": "w:restart#p-main",
+      "pronunciationId": "w:restart#p-noun",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,

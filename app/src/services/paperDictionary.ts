@@ -183,7 +183,7 @@ export type OtterEntry = {
   }
   variants: string[]
   forms: { form: string; tags?: string[] }[]
-  pronunciations: { pronunciationId: string; ipa: Accents; audio: Accents; label?: string }[]
+  pronunciations: { pronunciationId: string; ipa: Accents; audio: Accents; label?: string; surfaces?: string[] }[]
   counts: WordCounts
   senses: OtterSense[]
   kind?: 'word' | 'phrase'
@@ -382,6 +382,8 @@ export type PaperVocabularyItem = {
   headword: string
   kind: 'word' | 'phrase'
   ipa: Accents | null
+  /** 这份卷里有几种意思、读音又不同的词（record）：每种读音、它的标注和这种读音的一条释义。 */
+  readings?: { ipa: Accents; label?: string; gloss?: { pos: string; glossZh: string; senseId: string } }[]
   categories: PaperVocabularyCategory[]
   stage: 'high' | 'mid' | 'low' | null
   level: string | null

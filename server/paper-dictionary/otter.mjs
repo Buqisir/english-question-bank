@@ -138,7 +138,10 @@ export function senseEntryOf({ entryId, kind = 'word', headword, senses = [], va
  * 小卡给本卷词汇这类「一次要几百个词条、但不看例句」的地方用：词条文件平均 8 KB，大半是例句；一份卷约 900 个词条，
  * 超过 fileEntry 的 300 条缓存，逐个读文件要在主线程卡 0.3–1.6 秒（BUB-554）。
  */
-const cardRestOf = ({ ipa, outOfSyllabus, senses = [] }) => ({ ipa, outOfSyllabus,
+const cardRestOf = ({ ipa, outOfSyllabus, pronunciations = [], senses = [] }) => ({ ipa, outOfSyllabus,
+  // 只有几种读音的词才带读音表：按意思挑音标用（BUB-781）。
+  ...(pronunciations.length > 1 ? { pronunciations: pronunciations.map(({ pronunciationId, ipa, label, surfaces }) => ({ pronunciationId, ipa, label, ...(surfaces ? { surfaces } : {}) })),
+    senseReadings: senses.map(({ pronunciationId }) => pronunciationId) } : {}),
   senseCounts: senses.flatMap(({ counts }) => [counts?.gaokao ?? 0, counts?.mock ?? 0]) })
 
 // 搜索里算「常见词」用的高考词表词头（各变体折叠后）。
@@ -581,8 +584,10 @@ function* finishOtterDictionarySteps({ dir, entriesDir, files, headwords, aliase
     if (!rest) return null
     const { kind, headword, lists, counts, pattern, curriculumRoot, indexTier } = searchById.get(id)
     return { entryId: id, kind, headword, ipa: rest.ipa, lists, counts, pattern, outOfSyllabus: rest.outOfSyllabus, curriculumRoot, indexTier,
+      ...(rest.pronunciations ? { pronunciations: rest.pronunciations } : {}),
       senses: senseEntries.get(id).senses.map((sense, at) => ({ senseId: sense.senseId, pos: sense.pos, glossZh: sense.glossZh,
-        folded: sense.folded, counts: { gaokao: rest.senseCounts[at * 2], mock: rest.senseCounts[at * 2 + 1] } })) }
+        folded: sense.folded, counts: { gaokao: rest.senseCounts[at * 2], mock: rest.senseCounts[at * 2 + 1] },
+        ...(rest.senseReadings ? { pronunciationId: rest.senseReadings[at] } : {}) })) }
   }
   // 被并的旧词条 id 给保留词条，带 redirectedFrom（BUB-512）：词条页、在卷子里、生词本读的都是保留词条。
   function entryById(entryId) {

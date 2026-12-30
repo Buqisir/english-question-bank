@@ -24,7 +24,21 @@
       "audio": {
         "uk": null,
         "us": null
-      }
+      },
+      "label": "形容词"
+    },
+    {
+      "pronunciationId": "w:frequent#p-verb",
+      "ipa": {
+        "uk": "/friˈkwent/",
+        "us": "/friˈkwent/"
+      },
+      "ipaSource": "人工核定，资料只收一种口音",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "动词"
     }
   ],
   "forms": [
@@ -125,7 +139,7 @@
       "senseId": "w:frequent#s2",
       "pos": "v.",
       "glossZh": "常去；常光顾",
-      "pronunciationId": "w:frequent#p-main",
+      "pronunciationId": "w:frequent#p-verb",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,

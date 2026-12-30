@@ -26,6 +26,7 @@ import { createPaperDictionaryRoutes } from '../server/paper-dictionary/routes.m
 import { readScopeExclusions } from '../server/paper-dictionary/otterPublications.mjs'
 import { shareInsightsClient } from '../server/paper-dictionary/otterInsightsClient.mjs'
 import { baseRelation, vocabMarksOf, vocabVerdictAt } from '../app/src/features/paper-browse/selection/vocabMarks.ts'
+import { otherReadingGlosses, shownReadings, vocabularyListText } from '../app/src/features/paper-vocabulary/paperVocabularyModel.ts'
 import { reportSections } from '../app/src/features/paper-vocabulary/vocabReportModel.ts'
 
 let failed = 0
@@ -437,6 +438,26 @@ check('unreadable paper refused', refused)
 {
   const real = openOtterDictionary(path.resolve(import.meta.dirname, '..'))
   const all = real.listEntries()
+  // 几种读音的词（BUB-781）：一份卷里几种读音的意思都用到时，页面写几个读音就给几条释义；写出来一样的读音只写一次。
+  {
+    const itemOf = (entryId, senseIds) => buildPaperVocabulary({ ...base, facts: {}, entryById: id => ({ ...real.entryById(id), lists: [], indexTier: undefined, curriculumRoot: false }),
+      occurrences: { ...occurrences, strays: [], rows: senseIds.map(senseId => row(entryId, 'report', { senseId })) } }).items[0]
+    const several = all.flatMap(({ entryId, kind }) => kind === 'phrase' ? [] : real.entryById(entryId) ?? []).filter(({ pronunciations }) => pronunciations?.length > 1)
+    const wrong = several.flatMap(({ entryId, senses }) => {
+      const each = [...new Map(senses.map(sense => [sense.pronunciationId, sense.senseId])).values()]
+      const item = itemOf(entryId, each)
+      if (!item) return [] // a、the 这类不进词表
+      const shown = shownReadings(item)
+      return shown.length && new Set(shown.map(({ text }) => text)).size === shown.length && shown.length === 1 + otherReadingGlosses(item).length
+        && (shown.length > 1 ? shown.every(({ label }) => label) : !shown[0].label) ? [] : [`${entryId} ${JSON.stringify(shown)}`]
+    })
+    check('word with several readings: one gloss per reading shown, no reading twice', several.length > 130 && !wrong.length, `${several.length} ${wrong.slice(0, 8).join('; ')}`)
+    const record = itemOf('w:record', ['w:record#s1', 'w:record#s3']), prospect = itemOf('w:prospect', real.entryById('w:prospect').senses.map(({ senseId }) => senseId))
+    check('record: noun and verb each with a gloss', shownReadings(record).map(({ text }) => text).join() === '/ˈrekərd/,/rɪˈkɔːrd/' && otherReadingGlosses(record)[0].senseId === 'w:record#s3'
+      && vocabularyListText([record]) === 'record  n. 留下来的资料、记载或档案；v. 把事情、数据或经历记下来', vocabularyListText([record]))
+    check('prospect: two British readings, one American, written once', prospect.readings.length === 2 && shownReadings(prospect).length === 1, JSON.stringify(shownReadings(prospect)))
+    check('a word used in one sense keeps one reading', !itemOf('w:resume', ['w:resume#s2']).readings && itemOf('w:resume', ['w:resume#s2']).ipa.us === '/ˈrezəmeɪ/')
+  }
   const every = all.filter((entry, at) => at % 9 === 0 || entry.indexTier || entry.kind === 'phrase' && at % 3 === 0)
   const blocksOf = Math.ceil(every.length / 40)
   const big = {
@@ -469,6 +490,8 @@ check('unreadable paper refused', refused)
     if (mine && theirs && typeof mine === 'object') return guard(mine, theirs, `${at}.${Array.isArray(target) ? '*' : key}`)
     // 词条文件里没写和小卡里的空值（空清单、false、null）是同一个意思。
     const empty = value => value === undefined || value === null || value === false || value === '' || Array.isArray(value) && !value.length
+    // 只有一个读音时小卡不带读音表，和 ipa 是同一条（BUB-781）。
+    if (key === 'pronunciations' && empty(mine) && theirs.length === 1 && theirs[0].ipa.uk === (full.ipa?.uk ?? null)) return mine
     if (mine !== theirs && !(empty(mine) && empty(theirs))) missed.add(`${at}.${key}`)
     return mine
   } })

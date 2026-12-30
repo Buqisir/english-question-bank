@@ -1,5 +1,5 @@
 {
- "note": "BUB-518 人工核定读音（《牛津高阶》记音）：底层词典和 ECDICT 都没有的 17 个，抽核出错的 worldwide（按副词重音）、underwater、backyard（补次重音），和全量自查扫出的记音错（addiction 多次重音、spokeswoman 截断、longtime 带注释、英音带卷舌等）。有这里的值就只用这一个读音。 12-19 缺口批：ECDICT 记音截断/乱码（mispronunciation、cross-country、open-air 的 əj）和美音缺卷舌的 71 个手补（规划 12-19 验收要求全量扫：美音里拼写有 r 而记音没卷舌的）。12-21 全库扫（Owner 12-20「共性修补」）：已上线的 1,446 批里 60 个同类问题（美音缺卷舌、ECDICT 截断/乱码 ɒː/əj/(r)）一并手补，verify-word-breakdown 有防回归断言。 12-29 全词典重核（读音线程录音前发现 135 个，按共性查完 9,060 条读音）：和 CMUdict、Britfone、ipa-dict、espeak 比对，对不上的逐条读，念法真错的和 79 个没有音标的补在这里；只差写法的不进表，由 shared/paper-dictionary/ipaNotation.mjs 统一。多音词写 词#p-verb 只换那一个读音。",
+ "note": "BUB-518 人工核定读音（《牛津高阶》记音）：底层词典和 ECDICT 都没有的 17 个，抽核出错的 worldwide（按副词重音）、underwater、backyard（补次重音），和全量自查扫出的记音错（addiction 多次重音、spokeswoman 截断、longtime 带注释、英音带卷舌等）。有这里的值就只用这一个读音。 12-19 缺口批：ECDICT 记音截断/乱码（mispronunciation、cross-country、open-air 的 əj）和美音缺卷舌的 71 个手补（规划 12-19 验收要求全量扫：美音里拼写有 r 而记音没卷舌的）。12-21 全库扫（Owner 12-20「共性修补」）：已上线的 1,446 批里 60 个同类问题（美音缺卷舌、ECDICT 截断/乱码 ɒː/əj/(r)）一并手补，verify-word-breakdown 有防回归断言。 12-29 全词典重核（读音线程录音前发现 135 个，按共性查完 9,060 条读音）：和 CMUdict、Britfone、ipa-dict、espeak 比对，对不上的逐条读，念法真错的和 79 个没有音标的补在这里；只差写法的不进表，由 shared/paper-dictionary/ipaNotation.mjs 统一。多音词写 词#p-verb 只换那一个读音。 12-29 同形不同音（BUB-781）：53 个词补第二个读音并挂义项，对照《牛津高阶》习惯和同样四份资料；词#p-past、#p-learned 这类只管登记的词形。",
  "words": {
   "additionally": {
    "uk": "/əˈdɪʃənəli/",
@@ -129,11 +129,11 @@
    "uk": "/ˌʌnˈplænd/",
    "us": "/ˌʌnˈplænd/"
   },
-  "upload": {
+  "upload#p-main": {
    "uk": "/ˌʌpˈləʊd/",
    "us": "/ˈʌploʊd/"
   },
-  "restart": {
+  "restart#p-main": {
    "uk": "/ˌriːˈstɑːt/",
    "us": "/ˌriːˈstɑːrt/"
   },
@@ -509,7 +509,7 @@
    "uk": "/dɪˌtɜːmɪˈneɪʃən/",
    "us": "/dɪˌtɜːrmɪˈneɪʃən/"
   },
-  "discharge": {
+  "discharge#p-main": {
    "uk": "/dɪsˈtʃɑːdʒ/",
    "us": "/dɪsˈtʃɑːrdʒ/"
   },
@@ -597,7 +597,7 @@
    "uk": "/ˌaʊtˈnʌmbə/",
    "us": "/ˌaʊtˈnʌmbər/"
   },
-  "overflow": {
+  "overflow#p-main": {
    "uk": "/ˌəʊvəˈfləʊ/",
    "us": "/ˌoʊvərˈfloʊ/"
   },
@@ -897,7 +897,7 @@
    "uk": "/ˌriːdɪˈskʌvəri/",
    "us": "/ˌriːdɪˈskʌvəri/"
   },
-  "remake": {
+  "remake#p-main": {
    "uk": "/ˈriːmeɪk/",
    "us": "/ˈriːmeɪk/"
   },
@@ -2017,7 +2017,7 @@
    "uk": "/prəˈfɪʃənsi/",
    "us": "/prəˈfɪʃənsi/"
   },
-  "extract": {
+  "extract#p-main": {
    "uk": "/ɪkˈstrækt/",
    "us": "/ɪkˈstrækt/"
   },
@@ -2045,7 +2045,7 @@
    "uk": "/riːˈtreɪs/",
    "us": "/riːˈtreɪs/"
   },
-  "exploit": {
+  "exploit#p-main": {
    "uk": "/ɪkˈsplɔɪt/",
    "us": "/ɪkˈsplɔɪt/"
   },
@@ -3241,7 +3241,7 @@
    "uk": "/rɪˌməʊt kənˈtrəʊld/",
    "us": "/rɪˌmoʊt kənˈtroʊld/"
   },
-  "repost": {
+  "repost#p-main": {
    "uk": "/ˌriːˈpəʊst/",
    "us": "/ˌriːˈpoʊst/"
   },
@@ -3665,7 +3665,7 @@
    "uk": "/ˌriːəˈʃʊərəns/",
    "us": "/ˌriːəˈʃʊrəns/"
   },
-  "resume": {
+  "resume#p-main": {
    "uk": "/rɪˈzjuːm/",
    "us": "/rɪˈzuːm/"
   },
@@ -4317,7 +4317,7 @@
    "uk": "/ˌkɒnsəˈveɪʃənɪst/",
    "us": "/ˌkɑːnsərˈveɪʃənɪst/"
   },
-  "consult": {
+  "consult#p-main": {
    "uk": "/kənˈsʌlt/",
    "us": "/kənˈsʌlt/"
   },
@@ -4497,7 +4497,7 @@
    "uk": "/ˌdaʊn tu ˈɜːθ/",
    "us": "/ˌdaʊn tu ˈɜːrθ/"
   },
-  "downgrade": {
+  "downgrade#p-main": {
    "uk": "/ˌdaʊnˈɡreɪd/",
    "us": "/ˌdaʊnˈɡreɪd/"
   },
@@ -4945,7 +4945,7 @@
    "uk": "/ˈɪmɪdʒɪŋ/",
    "us": "/ˈɪmɪdʒɪŋ/"
   },
-  "implant": {
+  "implant#p-main": {
    "uk": "/ɪmˈplɑːnt/",
    "us": "/ɪmˈplænt/"
   },
@@ -5713,7 +5713,7 @@
    "uk": "/ˌriːˈjuːzəbəl/",
    "us": "/ˌriːˈjuːzəbəl/"
   },
-  "rewrite": {
+  "rewrite#p-main": {
    "uk": "/ˌriːˈraɪt/",
    "us": "/ˌriːˈraɪt/"
   },
@@ -6580,6 +6580,226 @@
   "violently": {
    "uk": "/ˈvaɪələntli/",
    "us": "/ˈvaɪələntli/"
+  },
+  "accent#p-verb": {
+   "uk": "/əkˈsent/",
+   "us": "/ˈæksent/"
+  },
+  "compound#p-verb": {
+   "uk": "/kəmˈpaʊnd/",
+   "us": "/kəmˈpaʊnd/"
+  },
+  "converse#p-noun": {
+   "uk": "/ˈkɒnvɜːs/",
+   "us": "/ˈkɑːnvɜːrs/"
+  },
+  "delegate#p-verb": {
+   "uk": "/ˈdelɪɡeɪt/",
+   "us": "/ˈdelɪɡeɪt/"
+  },
+  "discharge#p-noun": {
+   "uk": "/ˈdɪstʃɑːdʒ/",
+   "us": "/ˈdɪstʃɑːrdʒ/"
+  },
+  "discount#p-verb": {
+   "uk": "/dɪsˈkaʊnt/",
+   "us": "/dɪsˈkaʊnt/"
+  },
+  "discard#p-noun": {
+   "uk": "/ˈdɪskɑːd/",
+   "us": "/ˈdɪskɑːrd/"
+  },
+  "disconnect#p-noun": {
+   "uk": "/ˈdɪskənekt/",
+   "us": "/ˈdɪskənekt/"
+  },
+  "downgrade#p-noun": {
+   "uk": "/ˈdaʊnɡreɪd/",
+   "us": "/ˈdaʊnɡreɪd/"
+  },
+  "download#p-noun": {
+   "uk": "/ˈdaʊnləʊd/",
+   "us": "/ˈdaʊnloʊd/"
+  },
+  "upload#p-noun": {
+   "uk": "/ˈʌpləʊd/",
+   "us": "/ˈʌploʊd/"
+  },
+  "upgrade#p-verb": {
+   "uk": "/ˌʌpˈɡreɪd/",
+   "us": "/ˌʌpˈɡreɪd/"
+  },
+  "uplift#p-noun": {
+   "uk": "/ˈʌplɪft/",
+   "us": "/ˈʌplɪft/"
+  },
+  "exploit#p-noun": {
+   "uk": "/ˈeksplɔɪt/",
+   "us": "/ˈeksplɔɪt/"
+  },
+  "extract#p-noun": {
+   "uk": "/ˈekstrækt/",
+   "us": "/ˈekstrækt/"
+  },
+  "fragment#p-verb": {
+   "uk": "/fræɡˈment/",
+   "us": "/fræɡˈment/"
+  },
+  "frequent#p-verb": {
+   "uk": "/friˈkwent/",
+   "us": "/friˈkwent/"
+  },
+  "implant#p-noun": {
+   "uk": "/ˈɪmplɑːnt/",
+   "us": "/ˈɪmplænt/"
+  },
+  "implement#p-verb": {
+   "uk": "/ˈɪmplɪment/",
+   "us": "/ˈɪmplɪment/"
+  },
+  "imprint#p-verb": {
+   "uk": "/ɪmˈprɪnt/",
+   "us": "/ɪmˈprɪnt/"
+  },
+  "invite#p-noun": {
+   "uk": "/ˈɪnvaɪt/",
+   "us": "/ˈɪnvaɪt/"
+  },
+  "misuse#p-verb": {
+   "uk": "/ˌmɪsˈjuːz/",
+   "us": "/ˌmɪsˈjuːz/"
+  },
+  "overuse#p-noun": {
+   "uk": "/ˌəʊvəˈjuːs/",
+   "us": "/ˌoʊvərˈjuːs/"
+  },
+  "mismatch#p-noun": {
+   "uk": "/ˈmɪsmætʃ/",
+   "us": "/ˈmɪsmætʃ/"
+  },
+  "overflow#p-noun": {
+   "uk": "/ˈəʊvəfləʊ/",
+   "us": "/ˈoʊvərfloʊ/"
+  },
+  "overload#p-noun": {
+   "uk": "/ˈəʊvələʊd/",
+   "us": "/ˈoʊvərloʊd/"
+  },
+  "overestimate#p-noun": {
+   "uk": "/ˌəʊvərˈestɪmət/",
+   "us": "/ˌoʊvərˈestɪmət/"
+  },
+  "proceed#p-noun": {
+   "uk": "/ˈprəʊsiːdz/",
+   "us": "/ˈproʊsiːdz/"
+  },
+  "prospect#p-verb": {
+   "uk": "/prəˈspekt/",
+   "us": "/ˈprɑːspekt/"
+  },
+  "rebel#p-verb": {
+   "uk": "/rɪˈbel/",
+   "us": "/rɪˈbel/"
+  },
+  "refill#p-verb": {
+   "uk": "/ˌriːˈfɪl/",
+   "us": "/ˌriːˈfɪl/"
+  },
+  "refund#p-verb": {
+   "uk": "/rɪˈfʌnd/",
+   "us": "/rɪˈfʌnd/"
+  },
+  "remake#p-verb": {
+   "uk": "/ˌriːˈmeɪk/",
+   "us": "/ˌriːˈmeɪk/"
+  },
+  "replay#p-noun": {
+   "uk": "/ˈriːpleɪ/",
+   "us": "/ˈriːpleɪ/"
+  },
+  "repost#p-noun": {
+   "uk": "/ˈriːpəʊst/",
+   "us": "/ˈriːpoʊst/"
+  },
+  "rewrite#p-noun": {
+   "uk": "/ˈriːraɪt/",
+   "us": "/ˈriːraɪt/"
+  },
+  "reset#p-noun": {
+   "uk": "/ˈriːset/",
+   "us": "/ˈriːset/"
+  },
+  "restart#p-noun": {
+   "uk": "/ˈriːstɑːt/",
+   "us": "/ˈriːstɑːrt/"
+  },
+  "resume#p-noun": {
+   "uk": "/ˈrezjumeɪ/",
+   "us": "/ˈrezəmeɪ/"
+  },
+  "correlate#p-noun": {
+   "uk": "/ˈkɒrələt/",
+   "us": "/ˈkɔːrələt/"
+  },
+  "compliment#p-verb": {
+   "uk": "/ˈkɒmplɪment/",
+   "us": "/ˈkɑːmpləment/"
+  },
+  "document#p-verb": {
+   "uk": "/ˈdɒkjument/",
+   "us": "/ˈdɑːkjument/"
+  },
+  "experiment#p-verb": {
+   "uk": "/ɪkˈsperɪment/",
+   "us": "/ɪkˈsperɪment/"
+  },
+  "mobile#p-hanging": {
+   "uk": "/ˈməʊbaɪl/",
+   "us": "/ˈmoʊbiːl/"
+  },
+  "excess#p-noun": {
+   "uk": "/ɪkˈses/",
+   "us": "/ɪkˈses/"
+  },
+  "consult#p-noun": {
+   "uk": "/ˈkɒnsʌlt/",
+   "us": "/ˈkɑːnsʌlt/"
+  },
+  "underline#p-verb": {
+   "uk": "/ˌʌndəˈlaɪn/",
+   "us": "/ˌʌndərˈlaɪn/"
+  },
+  "contrary#p-stubborn": {
+   "uk": "/kənˈtreəri/",
+   "us": "/kənˈtreri/"
+  },
+  "nice#p-place": {
+   "uk": "/niːs/",
+   "us": "/niːs/"
+  },
+  "learn#p-learned": {
+   "uk": "/ˈlɜːnɪd/",
+   "us": "/ˈlɜːrnɪd/"
+  },
+  "age#p-aged": {
+   "uk": "/ˈeɪdʒɪd/",
+   "us": "/ˈeɪdʒɪd/"
+  },
+  "reread#p-past": {
+   "uk": "/ˌriːˈred/",
+   "us": "/ˌriːˈred/"
+  },
+  "misread#p-past": {
+   "uk": "/ˌmɪsˈred/",
+   "us": "/ˌmɪsˈred/"
+  },
+  "default": {
+   "uk": "/dɪˈfɔːlt/",
+   "us": "/dɪˈfɔːlt/"
+  },
+  "faulty": {
+   "uk": "/ˈfɔːlti/",
+   "us": "/ˈfɔːlti/"
   }
  }
 }

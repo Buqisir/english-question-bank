@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { ipaDerivedProblems, ipaProblems, isCausativePair, isSameGlossPair, lintPromotedEntry, otherGlossEntries, participleSenseProblems, phraseVariantProblems, senseLedgerProblems, sensePairProblems, sensitiveSenseProblems, spacedSpellingProblems, spellingVariantPairs, verbFormProblems, phraseTwinProblems, phraseTwins } from './entry-lint.mjs'
+import { ipaDerivedProblems, ipaProblems, readingProblems, isCausativePair, isSameGlossPair, lintPromotedEntry, otherGlossEntries, participleSenseProblems, phraseVariantProblems, senseLedgerProblems, sensePairProblems, sensitiveSenseProblems, spacedSpellingProblems, spellingVariantPairs, verbFormProblems, phraseTwinProblems, phraseTwins } from './entry-lint.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 const dataDir = path.join(root, 'server/paper-dictionary/otter-data')
@@ -232,4 +232,21 @@ test('word pronunciations are complete, in the one house notation, and agree bet
   assert.deepEqual(ipaDerivedProblems(all, derived), [], '派生词和词根念法对不上：错的补 promotion-ipa-overrides.json，本来就不同的登记 ipa-accent-differences.json 的 derived')
   const headwords = new Set(all.map(item => item.headword))
   assert.deepEqual(Object.keys(differences).filter(word => !headwords.has(word)), [])
+})
+
+test('a spelling read in several ways: every sense has its reading, every reading a label', () => {
+  const heteronyms = JSON.parse(readFileSync(path.join(root, 'scripts/paper-dictionary/word-breakdown/heteronyms.json'), 'utf8'))
+  const one = [{ pronunciationId: 'w:resume#p-main', ipa: { uk: '/rɪˈzjuːm/', us: '/rɪˈzuːm/' } }]
+  const two = [{ ...one[0], label: '动词' }, { pronunciationId: 'w:resume#p-noun', ipa: { uk: '/ˈrezjumeɪ/', us: '/ˈrezəmeɪ/' }, label: '名词' }]
+  const senses = [{ senseId: 'w:resume#s1', pos: 'v.', pronunciationId: 'w:resume#p-main' }, { senseId: 'w:resume#s2', pos: 'n.', pronunciationId: 'w:resume#p-noun' }]
+  const found = item => readingProblems({ headword: 'resume', kind: 'word', senses, ...item }, heteronyms).map(problem => problem.rule)
+  assert.deepEqual(found({ pronunciations: one }), ['readingMissing'])
+  assert.deepEqual(found({ pronunciations: two }), [])
+  assert.deepEqual(found({ pronunciations: two, senses: [...senses, { senseId: 'w:resume#s3', pos: 'n.' }] }), ['senseReading'])
+  assert.deepEqual(found({ pronunciations: [{ ...two[0], label: undefined }, two[1]] }), ['readingLabel'])
+
+  const all = readdirSync(entriesDir).filter(file => file.startsWith('w-')).map(file => JSON.parse(readFileSync(path.join(entriesDir, file), 'utf8')))
+  assert.deepEqual(all.flatMap(item => readingProblems(item, heteronyms).map(problem => `${item.headword} ${problem.rule} ${problem.detail}`)), [], '补读音、挂义项或写 label；确实同音的登记 heteronyms.json 的 same')
+  const headwords = new Set(all.map(item => item.headword))
+  assert.deepEqual(Object.keys(heteronyms.same).filter(word => !heteronyms.words.includes(word) || !headwords.has(word)), [])
 })

@@ -24,7 +24,8 @@
         "uk": null,
         "us": null
       },
-      "ipaSource": "编辑校订（《牛津高阶》记音）"
+      "ipaSource": "编辑校订（《牛津高阶》记音）",
+      "label": "动词"
     },
     {
       "pronunciationId": "w:associate#p-noun",
@@ -36,7 +37,8 @@
         "uk": null,
         "us": null
       },
-      "ipaSource": "编辑校订（《牛津高阶》记音）"
+      "ipaSource": "编辑校订（《牛津高阶》记音）",
+      "label": "名词、形容词"
     }
   ],
   "forms": [
@@ -244,7 +246,8 @@
             "end": 108
           }
         }
-      ]
+      ],
+      "pronunciationId": "w:associate#p-main"
     }
   ],
   "droppedSenses": [],

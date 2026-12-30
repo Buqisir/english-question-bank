@@ -30,7 +30,8 @@
         "uk": null,
         "us": null
       },
-      "ipaSource": "编辑校订（《牛津高阶》记音）"
+      "ipaSource": "编辑校订（《牛津高阶》记音）",
+      "label": "弱读"
     },
     {
       "pronunciationId": "w:the#p-strong",
@@ -43,7 +44,7 @@
         "us": null
       },
       "ipaSource": "编辑校订（《牛津高阶》记音）",
-      "label": "强调时读音"
+      "label": "重读"
     }
   ],
   "forms": [],

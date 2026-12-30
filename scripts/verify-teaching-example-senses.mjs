@@ -11,6 +11,7 @@ import { shortGloss } from '../shared/word-books/shortGloss.mjs'
 import { plainPos } from '../shared/word-books/pos.mjs'
 import { runtimeCard, usableExamSentence, wholeSentence } from './word-books/build-runtime-books.mjs'
 import { ownerPrimaries, settledPrimaries } from './word-books/primary-cards.mjs'
+import { pronunciationsFor } from '../shared/paper-dictionary/pronunciations.mjs'
 import { foldHeadword, loadOtterEntries, readJson } from './word-books/sources.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -49,6 +50,20 @@ for (const whole of ['The crowd surrounded her at a respectful distance.', 'He p
   const mainOf = ({ cards: [key] }) => `sense:${key.slice('sense:'.length).split('#').slice(1).join('#')}`
   assert.deepEqual(items.filter((item) => !listed.has(mainOf(item))).map(({ headword }) => headword), [], '有词的主卡不在上线的词书里')
   assert.equal(listed.size, new Set(items.map(mainOf)).size, '上线的词书有多出来的卡')
+}
+
+// 音标是词典里这个意思的读音（BUB-781）：词典改了音标或读音归属、词书没重出，就红。
+{
+  const entries = loadOtterEntries()
+  const formIpa = readJson('scripts/word-books/form-ipa.json')
+  const forms = new Map(readJson('data/vocabulary/word-books/cards-v1.json').cards.filter((card) => card.headwordForm).map((card) => [card.senseId, card.headwordForm]))
+  const book = createWordBook(wordBookFile('gaokao-core'))
+  const wrong = [...book.read(book.list().map(({ senseKey }) => senseKey)).values()].filter(({ entryId, senseId, ipa }) => {
+    const entry = entries.get(entryId)
+    const own = formIpa[forms.get(senseId)] ?? pronunciationsFor(entry, [senseId])[0]?.ipa ?? entry.ipa
+    return (own?.uk ?? null) !== ipa.uk || (own?.us ?? null) !== ipa.us
+  })
+  assert.deepEqual(wrong.map(({ headword }) => headword), [], '词书音标和词典不一样：重跑 build-word-books 和 build-runtime-books')
 }
 
 // 主卡不自动换：换了，又不是并义项跟着走、不在 primary-cards-v1.json 的 changes 里、也不是 Owner 指定的，就红。

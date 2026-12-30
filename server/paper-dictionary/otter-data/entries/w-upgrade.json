@@ -39,7 +39,21 @@
       "audio": {
         "uk": null,
         "us": null
-      }
+      },
+      "label": "名词"
+    },
+    {
+      "pronunciationId": "w:upgrade#p-verb",
+      "ipa": {
+        "uk": "/ˌʌpˈɡreɪd/",
+        "us": "/ˌʌpˈɡreɪd/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "动词"
     }
   ],
   "forms": [
@@ -129,7 +143,7 @@
       "senseId": "w:upgrade#s2",
       "pos": "v.",
       "glossZh": "升级；改进",
-      "pronunciationId": "w:upgrade#p-main",
+      "pronunciationId": "w:upgrade#p-verb",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,

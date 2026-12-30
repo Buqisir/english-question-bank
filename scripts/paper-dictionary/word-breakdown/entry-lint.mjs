@@ -111,6 +111,25 @@ export function ipaProblems(entry, differences = {}) {
   return problems
 }
 
+/**
+ * 几种读音的词：每个义项都要挂读音、每个读音都要有标注（页面靠它们按意思给音标）；
+ * heteronyms.words 里的词动词义和别的义都有时，不能只有一个读音，除非在 same 里写了理由（BUB-781）。
+ */
+export function readingProblems(entry, { words = [], same = {} } = {}) {
+  const readings = entry.pronunciations ?? []
+  if (entry.kind === 'phrase' || !readings.length) return []
+  if (readings.length === 1) {
+    const verbs = new Set((entry.senses ?? []).map(sense => /^v/u.test(sense.pos ?? '')))
+    return verbs.size === 2 && words.includes(entry.headword) && !same[entry.headword] ? [{ rule: 'readingMissing', detail: readings[0].ipa?.uk }] : []
+  }
+  const ids = new Set(readings.map(reading => reading.pronunciationId))
+  const labels = readings.map(reading => reading.label)
+  return [
+    ...(entry.senses ?? []).filter(sense => !ids.has(sense.pronunciationId)).map(sense => ({ rule: 'senseReading', detail: sense.senseId })),
+    ...labels.some(label => !label) || new Set(labels).size < labels.length ? [{ rule: 'readingLabel', detail: labels.join('、') }] : [],
+  ]
+}
+
 // 只比辅音和念得清楚的元音；英音词根末尾的 r 不写，派生后也不写。
 const skeleton = ipa => ipa.replace(/iː/gu, 'i').replace(/(?<![aeɔ])[ɪi](?!ə)|(?<![ɪeʊaoɔ])ə(?!ʊ)|[ˈˌ/ ]/gu, '')
 const rootsOf = word => [

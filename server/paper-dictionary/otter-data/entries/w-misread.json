@@ -39,7 +39,24 @@
       "audio": {
         "uk": null,
         "us": null
-      }
+      },
+      "label": "原形"
+    },
+    {
+      "pronunciationId": "w:misread#p-past",
+      "ipa": {
+        "uk": "/ˌmɪsˈred/",
+        "us": "/ˌmɪsˈred/"
+      },
+      "ipaSource": "人工核定，资料未收",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "过去式和过去分词",
+      "surfaces": [
+        "misread"
+      ]
     }
   ],
   "forms": [

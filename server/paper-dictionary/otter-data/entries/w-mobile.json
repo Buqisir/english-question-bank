@@ -28,7 +28,21 @@
         "uk": null,
         "us": null
       },
-      "ipaSource": "编辑校订（《牛津高阶》记音）"
+      "ipaSource": "编辑校订（《牛津高阶》记音）",
+      "label": "形容词、手机义"
+    },
+    {
+      "pronunciationId": "w:mobile#p-hanging",
+      "ipa": {
+        "uk": "/ˈməʊbaɪl/",
+        "us": "/ˈmoʊbiːl/"
+      },
+      "ipaSource": "人工核定，资料只收一种口音",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "悬挂饰物"
     }
   ],
   "forms": [
@@ -292,7 +306,7 @@
       "senseId": "w:mobile#s6",
       "pos": "n.",
       "glossZh": "悬挂式活动装饰物",
-      "pronunciationId": "w:mobile#p-main",
+      "pronunciationId": "w:mobile#p-hanging",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,

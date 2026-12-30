@@ -26,7 +26,21 @@
         "uk": null,
         "us": null
       },
-      "ipaSource": "编辑校订（《牛津高阶》记音）"
+      "ipaSource": "编辑校订（《牛津高阶》记音）",
+      "label": "动词"
+    },
+    {
+      "pronunciationId": "w:proceed#p-noun",
+      "ipa": {
+        "uk": "/ˈprəʊsiːdz/",
+        "us": "/ˈproʊsiːdz/"
+      },
+      "ipaSource": "人工核定，资料未收",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词 proceeds"
     }
   ],
   "forms": [
@@ -167,7 +181,7 @@
       "pos": "n.",
       "form": "proceeds",
       "glossZh": "收益；所得款项",
-      "pronunciationId": "w:proceed#p-main",
+      "pronunciationId": "w:proceed#p-noun",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,

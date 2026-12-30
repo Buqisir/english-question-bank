@@ -31,7 +31,21 @@
       "audio": {
         "uk": null,
         "us": null
-      }
+      },
+      "label": "动词"
+    },
+    {
+      "pronunciationId": "w:converse#p-noun",
+      "ipa": {
+        "uk": "/ˈkɒnvɜːs/",
+        "us": "/ˈkɑːnvɜːrs/"
+      },
+      "ipaSource": "人工核定，资料只收一种口音",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词、形容词"
     }
   ],
   "forms": [
@@ -84,7 +98,7 @@
       "senseId": "w:converse#s2",
       "pos": "n.",
       "glossZh": "相反面；反面",
-      "pronunciationId": "w:converse#p-main",
+      "pronunciationId": "w:converse#p-noun",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,
@@ -97,7 +111,7 @@
       "senseId": "w:converse#s3",
       "pos": "adj.",
       "glossZh": "相反的；反向的",
-      "pronunciationId": "w:converse#p-main",
+      "pronunciationId": "w:converse#p-noun",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,

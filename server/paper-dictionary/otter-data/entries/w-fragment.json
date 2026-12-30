@@ -24,7 +24,21 @@
       "audio": {
         "uk": null,
         "us": null
-      }
+      },
+      "label": "名词"
+    },
+    {
+      "pronunciationId": "w:fragment#p-verb",
+      "ipa": {
+        "uk": "/fræɡˈment/",
+        "us": "/fræɡˈment/"
+      },
+      "ipaSource": "人工核定，资料未收",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "动词"
     }
   ],
   "forms": [
@@ -114,7 +128,7 @@
       "senseId": "w:fragment#s2",
       "pos": "v.",
       "glossZh": "（使）破碎；分裂",
-      "pronunciationId": "w:fragment#p-main",
+      "pronunciationId": "w:fragment#p-verb",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,

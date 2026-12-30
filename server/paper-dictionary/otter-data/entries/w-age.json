@@ -30,7 +30,21 @@
         "uk": null,
         "us": null
       },
-      "ipaSource": "编辑校订（《牛津高阶》记音）"
+      "ipaSource": "编辑校订（《牛津高阶》记音）",
+      "label": "其他意思"
+    },
+    {
+      "pronunciationId": "w:age#p-aged",
+      "ipa": {
+        "uk": "/ˈeɪdʒɪd/",
+        "us": "/ˈeɪdʒɪd/"
+      },
+      "ipaSource": "人工核定，资料未收",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "年老的（aged）"
     }
   ],
   "forms": [
@@ -347,7 +361,7 @@
       "pos": "adj.",
       "form": "aged",
       "glossZh": "年老的；老年人（the aged）",
-      "pronunciationId": "w:age#p-main",
+      "pronunciationId": "w:age#p-aged",
       "origin": "gaokao",
       "counts": {
         "gaokao": 1,
@@ -511,7 +525,8 @@
             "end": 66
           }
         }
-      ]
+      ],
+      "pronunciationId": "w:age#p-main"
     }
   ],
   "droppedSenses": [],

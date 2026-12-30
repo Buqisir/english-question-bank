@@ -26,7 +26,21 @@
         "uk": null,
         "us": null
       },
-      "ipaSource": "编辑校订（《牛津高阶》记音）"
+      "ipaSource": "编辑校订（《牛津高阶》记音）",
+      "label": "名词"
+    },
+    {
+      "pronunciationId": "w:prospect#p-verb",
+      "ipa": {
+        "uk": "/prəˈspekt/",
+        "us": "/ˈprɑːspekt/"
+      },
+      "ipaSource": "人工核定，资料只收一种口音",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "动词"
     }
   ],
   "forms": [
@@ -222,7 +236,7 @@
       "senseId": "w:prospect#s4",
       "pos": "v.",
       "glossZh": "勘探矿藏",
-      "pronunciationId": "w:prospect#p-main",
+      "pronunciationId": "w:prospect#p-verb",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,

@@ -39,7 +39,21 @@
       "audio": {
         "uk": null,
         "us": null
-      }
+      },
+      "label": "动词"
+    },
+    {
+      "pronunciationId": "w:repost#p-noun",
+      "ipa": {
+        "uk": "/ˈriːpəʊst/",
+        "us": "/ˈriːpoʊst/"
+      },
+      "ipaSource": "人工核定，资料未收",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词"
     }
   ],
   "forms": [
@@ -92,7 +106,7 @@
       "senseId": "w:repost#s2",
       "pos": "n.",
       "glossZh": "转发的内容",
-      "pronunciationId": "w:repost#p-main",
+      "pronunciationId": "w:repost#p-noun",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,

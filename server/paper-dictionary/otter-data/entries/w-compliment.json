@@ -24,7 +24,21 @@
       "audio": {
         "uk": null,
         "us": null
-      }
+      },
+      "label": "名词"
+    },
+    {
+      "pronunciationId": "w:compliment#p-verb",
+      "ipa": {
+        "uk": "/ˈkɒmplɪment/",
+        "us": "/ˈkɑːmpləment/"
+      },
+      "ipaSource": "人工核定，资料只收一种口音",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "动词"
     }
   ],
   "forms": [
@@ -114,7 +128,7 @@
       "senseId": "w:compliment#s2",
       "pos": "v.",
       "glossZh": "称赞",
-      "pronunciationId": "w:compliment#p-main",
+      "pronunciationId": "w:compliment#p-verb",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,

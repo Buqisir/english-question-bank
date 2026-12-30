@@ -39,7 +39,21 @@
       "audio": {
         "uk": null,
         "us": null
-      }
+      },
+      "label": "名词"
+    },
+    {
+      "pronunciationId": "w:misuse#p-verb",
+      "ipa": {
+        "uk": "/ˌmɪsˈjuːz/",
+        "us": "/ˌmɪsˈjuːz/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "动词"
     }
   ],
   "forms": [
@@ -79,7 +93,7 @@
       "senseId": "w:misuse#s1",
       "pos": "v.",
       "glossZh": "误用；滥用",
-      "pronunciationId": "w:misuse#p-main",
+      "pronunciationId": "w:misuse#p-verb",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,

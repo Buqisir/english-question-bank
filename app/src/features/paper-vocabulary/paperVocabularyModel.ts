@@ -52,9 +52,26 @@ export function keywordText(keyword: PaperVocabularyKeyword) {
   return `语法填空${number}：提示词 ${keyword.surface}`
 }
 
+/** 词头后面列的读音：只写美音（没有美音写英音）。写出来一样的（prospect 只有英音分两种）并成一个，只剩一个就不写标注。 */
+export function shownReadings(item: Pick<PaperVocabularyItem, 'ipa' | 'readings'>) {
+  const shown = new Map<string, { text: string; label?: string; gloss?: NonNullable<PaperVocabularyItem['readings']>[number]['gloss'] }>()
+  for (const { ipa, label, gloss } of item.readings ?? [{ ipa: item.ipa, label: undefined, gloss: undefined }]) {
+    const text = ipa?.us ?? ipa?.uk
+    if (text && !shown.has(text)) shown.set(text, { text, label, gloss })
+  }
+  return shown.size > 1 ? [...shown.values()] : [...shown.values()].map(({ text, gloss }) => ({ text, label: undefined, gloss }))
+}
+
+/** 第二个读音起，每个读音各给一条释义；第一个读音的就是行里那条。 */
+export function otherReadingGlosses(item: PaperVocabularyItem) {
+  const first = (item.newSense ?? item.gloss)?.senseId
+  return shownReadings(item).slice(1).flatMap(({ gloss }) => gloss && gloss.senseId !== first ? [gloss] : [])
+}
+
 export function vocabularyListText(items: PaperVocabularyItem[]) {
   return items.map((item) => {
     const gloss = item.newSense ?? item.gloss
-    return `${item.headword}${gloss ? `  ${gloss.pos ? `${gloss.pos} ` : ''}${gloss.glossZh}` : ''}`
+    const glosses = gloss ? [gloss, ...otherReadingGlosses(item)] : []
+    return `${item.headword}${glosses.length ? `  ${glosses.map(({ pos, glossZh }) => `${pos ? `${pos} ` : ''}${glossZh}`).join('；')}` : ''}`
   }).join('\n')
 }

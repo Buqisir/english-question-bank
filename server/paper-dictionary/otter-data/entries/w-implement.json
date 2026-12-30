@@ -27,7 +27,21 @@
       },
       "needsCheck": [
         "us"
-      ]
+      ],
+      "label": "名词"
+    },
+    {
+      "pronunciationId": "w:implement#p-verb",
+      "ipa": {
+        "uk": "/ˈɪmplɪment/",
+        "us": "/ˈɪmplɪment/"
+      },
+      "ipaSource": "人工核定，资料只收一种口音",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "动词"
     }
   ],
   "forms": [
@@ -66,7 +80,7 @@
       "senseId": "w:implement#s1",
       "pos": "v.",
       "glossZh": "实施；执行",
-      "pronunciationId": "w:implement#p-main",
+      "pronunciationId": "w:implement#p-verb",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,

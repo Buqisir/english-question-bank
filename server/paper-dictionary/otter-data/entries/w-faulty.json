@@ -21,7 +21,7 @@
   },
   "variants": [],
   "ipa": {
-    "uk": "/ˈfɒlti/",
+    "uk": "/ˈfɔːlti/",
     "us": "/ˈfɔːlti/"
   },
   "audio": {
@@ -32,7 +32,7 @@
     {
       "pronunciationId": "w:faulty#p-main",
       "ipa": {
-        "uk": "/ˈfɒlti/",
+        "uk": "/ˈfɔːlti/",
         "us": "/ˈfɔːlti/"
       },
       "ipaSource": "离线词典",
@@ -117,6 +117,6 @@
     }
   ],
   "droppedSenses": [],
-  "version": 2,
-  "updatedAt": "2026-12-28"
+  "version": 3,
+  "updatedAt": "2026-12-30"
 }

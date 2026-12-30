@@ -37,14 +37,13 @@ function pronounce(entry: NotebookEntry) {
   const seen = new Set<string>()
   const items: string[] = []
   for (const group of entry.pronunciations) {
-    for (const item of group.items) {
-      const key = `${item.ipa}|${item.dialect}`
-      if (seen.has(key)) continue
-      seen.add(key)
-      items.push(`${item.ipa} ${item.dialect}`)
-    }
+    // 整组都写过才略过；只有一种口音和前面一样（prospect 的美音）时两种都写，免得看着像缺一个。
+    const own = [...new Set(group.items.map((item) => `${item.ipa} ${item.dialect}`))]
+    if (own.every((text) => seen.has(text))) continue
+    own.forEach((text) => seen.add(text))
+    items.push([entry.pronunciations.length > 1 ? group.pos : '', ...own].filter(Boolean).join(' '))
   }
-  return items.length ? items.join('  ') : '音标暂缺'
+  return items.length ? items.join('；') : '音标暂缺'
 }
 
 function MarkedSentence({ text, start, end }: { text: string; start: number; end: number }) {

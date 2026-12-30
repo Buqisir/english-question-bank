@@ -29,7 +29,8 @@
         "uk": null,
         "us": null
       },
-      "ipaSource": "编辑校订（《牛津高阶》记音）"
+      "ipaSource": "编辑校订（《牛津高阶》记音）",
+      "label": "伤口、伤害"
     },
     {
       "pronunciationId": "w:wound#p-past",
@@ -41,7 +42,8 @@
         "uk": null,
         "us": null
       },
-      "ipaSource": "编辑校订（《牛津高阶》记音）"
+      "ipaSource": "编辑校订（《牛津高阶》记音）",
+      "label": "wind 的过去式"
     }
   ],
   "forms": [

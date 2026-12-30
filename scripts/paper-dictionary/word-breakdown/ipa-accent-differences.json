@@ -1,6 +1,7 @@
 {
  "note": "英音和美音的辅音或主重音位置本来就不同的词（逐条看过，12-29）：值是登记时的两边音标。entry-lint 的 ipaAccents 只放行这些；新词报这一条，先查是不是一边记错，真有差别再加。",
  "words": {
+  "accent": "/əkˈsent/ /ˈæksent/",
   "address": "/əˈdres/ /ˈædres/",
   "adult": "/ˈædʌlt/ /əˈdʌlt/",
   "adulthood": "/ˈædʌlthʊd/ /əˈdʌlthʊd/",
@@ -58,6 +59,7 @@
   "premature": "/ˈpremətʃə/ /ˌpriːməˈtʃʊr/",
   "premier": "/ˈpremiə/ /prɪˈmɪr/",
   "princess": "/ˌprɪnˈses/ /ˈprɪnses/",
+  "prospect": "/prəˈspekt/ /ˈprɑːspekt/",
   "real-life": "/ˌrɪəl ˈlaɪf/ /ˌriːəl ˈlaɪf/",
   "relay": "/rɪˈleɪ/ /ˈriːleɪ/",
   "relocate": "/ˌriːləʊˈkeɪt/ /ˌriːˈloʊkeɪt/",

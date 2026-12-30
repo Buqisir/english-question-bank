@@ -26,7 +26,21 @@
         "uk": null,
         "us": null
       },
-      "ipaSource": "编辑校订（《牛津高阶》记音）"
+      "ipaSource": "编辑校订（《牛津高阶》记音）",
+      "label": "名词"
+    },
+    {
+      "pronunciationId": "w:experiment#p-verb",
+      "ipa": {
+        "uk": "/ɪkˈsperɪment/",
+        "us": "/ɪkˈsperɪment/"
+      },
+      "ipaSource": "人工核定，资料未收",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "动词"
     }
   ],
   "forms": [
@@ -190,7 +204,7 @@
       "senseId": "w:experiment#s3",
       "pos": "v.",
       "glossZh": "试用",
-      "pronunciationId": "w:experiment#p-main",
+      "pronunciationId": "w:experiment#p-verb",
       "note": "experiment with sth。",
       "origin": "gaokao",
       "counts": {
@@ -262,7 +276,7 @@
       "senseId": "w:experiment#s4",
       "pos": "v.",
       "glossZh": "做实验",
-      "pronunciationId": "w:experiment#p-main",
+      "pronunciationId": "w:experiment#p-verb",
       "origin": "mock",
       "counts": {
         "gaokao": 0,

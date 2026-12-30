@@ -24,7 +24,21 @@
       "audio": {
         "uk": null,
         "us": null
-      }
+      },
+      "label": "动词"
+    },
+    {
+      "pronunciationId": "w:discharge#p-noun",
+      "ipa": {
+        "uk": "/ˈdɪstʃɑːdʒ/",
+        "us": "/ˈdɪstʃɑːrdʒ/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词"
     }
   ],
   "forms": [
@@ -64,7 +78,7 @@
       "senseId": "w:discharge#s1",
       "pos": "n.",
       "glossZh": "释放；出院",
-      "pronunciationId": "w:discharge#p-main",
+      "pronunciationId": "w:discharge#p-noun",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,

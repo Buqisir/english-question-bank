@@ -26,7 +26,21 @@
         "uk": null,
         "us": null
       },
-      "ipaSource": "编辑校订（《牛津高阶》记音）"
+      "ipaSource": "编辑校订（《牛津高阶》记音）",
+      "label": "相反义"
+    },
+    {
+      "pronunciationId": "w:contrary#p-stubborn",
+      "ipa": {
+        "uk": "/kənˈtreəri/",
+        "us": "/kənˈtreri/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "执拗义"
     }
   ],
   "forms": [
@@ -129,7 +143,7 @@
       "senseId": "w:contrary#s4",
       "pos": "adj.",
       "glossZh": "爱唱反调的；执拗的",
-      "pronunciationId": "w:contrary#p-main",
+      "pronunciationId": "w:contrary#p-stubborn",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,

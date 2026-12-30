@@ -51,9 +51,9 @@ function parseLearner(value) {
   return learner
 }
 
-function firstIpa(pronunciationJson) {
+function firstIpa(pronunciations) {
   try {
-    const list = JSON.parse(pronunciationJson || '[]')
+    const list = typeof pronunciations === 'string' ? JSON.parse(pronunciations || '[]') : pronunciations
     for (const group of list) {
       for (const item of group?.items || [group]) {
         if (item?.ipa) return typeof item.ipa === 'string' ? item.ipa : item.ipa.us || item.ipa.uk || null
@@ -200,6 +200,7 @@ export function createWordReviewRuntime({
   sourceNames = createSourceNames(),
   // (word, occurrence, viewer) → { pos, text }：生词本取释义的那一个函数。卡上只有编号，出卡时才取，词典改了释义旧卡跟着变。
   glossOf = null,
+  pronunciationsOf = null,
   // 词典和索引都加载好了没有：好了就不会有「这一刻读不出」的释义，不用逐张查。
   glossesReady = () => false,
   now: clock = () => new Date(),
@@ -378,7 +379,8 @@ export function createWordReviewRuntime({
           },
           sourceLabel: '',
           glossZh: row.gloss_zh,
-          ipa: firstIpa(word.pronunciation_json),
+          // 这一处的意思怎么读就给哪个（record 名词、动词）。
+          ipa: firstIpa(pronunciationsOf?.(word, [row]) ?? word.pronunciation_json),
         }
         // 已有的卡跟着生词本更新内容（释义晚到、词头改了、原句改版），排程状态不动。
         if (known) store.refreshCardContent(card, nowIso)

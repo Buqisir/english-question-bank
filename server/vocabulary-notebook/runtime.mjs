@@ -5,6 +5,7 @@ import { indexRangeOf } from '../../shared/paper-selection/indexText.mjs'
 import { REQUEST_SCHEMA } from '../../shared/paper-selection/constants.mjs'
 import { neighbourWords } from '../../shared/paper-dictionary/sharedForms.mjs'
 import { abbreviationAt, abbreviationOf } from '../../shared/paper-dictionary/abbreviations.mjs'
+import { pronunciationsFor } from '../../shared/paper-dictionary/pronunciations.mjs'
 import { plainSenses } from '../../shared/paper-dictionary/plainGloss.mjs'
 import { classifyCompleteEnglishWord } from '../../shared/paper-dictionary/wordToken.mjs'
 import { hashPhraseBlock } from '../../shared/paper-dictionary/phraseOccurrence.mjs'
@@ -123,17 +124,22 @@ function lexicalSnapshot(dictionary, surface) {
 }
 
 // Otter entry → notebook word (pronunciation in the v1 shape the page already renders).
-function wordFromOtterEntry(entry) {
-  const items = []
-  const ipa = entry.ipa || entry.pronunciations?.[0]?.ipa || {}
-  if (ipa.uk) items.push({ dialect: '英', ipa: ipa.uk })
-  if (ipa.us) items.push({ dialect: '美', ipa: ipa.us })
+// A spelling read in more than one way (record): the reading of the saved senses; pos carries its label when there are several.
+function readingsOf(entry, senseIds, surfaces) {
+  const readings = pronunciationsFor(entry, senseIds.filter(Boolean), surfaces.filter(Boolean))
+  return readings.flatMap(({ ipa, label }) => {
+    const items = [['英', ipa?.uk], ['美', ipa?.us]].flatMap(([dialect, text]) => text ? [{ dialect, ipa: text }] : [])
+    return items.length ? [{ pos: readings.length > 1 ? label ?? '' : '', items }] : []
+  })
+}
+
+function wordFromOtterEntry(entry, senseId = null, surface = null) {
   return {
     wordKey: entry.entryId,
     entryId: entry.entryId,
     kind: entry.kind === 'phrase' ? 'phrase' : 'word',
     headword: entry.headword,
-    pronunciations: items.length ? [{ pos: '', items }] : [],
+    pronunciations: readingsOf(entry, [senseId], [surface]),
   }
 }
 
@@ -365,7 +371,7 @@ export function createVocabularyNotebookRuntime({
       const row = indexed?.rows.find(item => item.entryId === entryId && !item.ambiguous)
       const senseId = typeof senseIdHint === 'string' && entry.senses.some(sense => sense.senseId === senseIdHint)
         ? senseIdHint : row?.senseId ?? null
-      return { word: wordFromOtterEntry(entry), senseId, senseSource: senseId ? (senseIdHint === senseId ? 'client' : row?.senseSource ?? 'index') : null }
+      return { word: wordFromOtterEntry(entry, senseId, surface), senseId, senseSource: senseId ? (senseIdHint === senseId ? 'client' : row?.senseSource ?? 'index') : null }
     }
     if (anchor.parts?.length) throw fail('NOTEBOOK_NOT_A_WORD', '短语要带词条编号', 400)
     // 缩写（10 am、LED、U. S.）和词卡同一张表：这一处的出现行挂在别的词条上（be、lead）时不用（BUB-595 收尾）。
@@ -375,23 +381,23 @@ export function createVocabularyNotebookRuntime({
     const fromIndex = indexed?.rows.filter(row => !row.ambiguous && (!short || row.entryId === short.entryId)) ?? []
     if (otter && fromIndex.length === 1) {
       const entry = otter.entryById(fromIndex[0].entryId)
-      if (entry) return { word: wordFromOtterEntry(entry), senseId: fromIndex[0].senseId ?? null, senseSource: fromIndex[0].senseSource ?? null }
+      if (entry) return { word: wordFromOtterEntry(entry, fromIndex[0].senseId, surface), senseId: fromIndex[0].senseId ?? null, senseSource: fromIndex[0].senseSource ?? null }
     }
     if (otter && short) {
       const entry = short.entryId ? otter.entryById(short.entryId) : null
-      return entry ? { word: wordFromOtterEntry(entry), senseId: null, senseSource: null }
+      return entry ? { word: wordFromOtterEntry(entry, null, surface), senseId: null, senseSource: null }
         : { word: wordFromLexical(surfaceSnapshot(surface.replace(/['’]s$/u, ''), 'surface')), senseId: null, senseSource: null }
     }
     if (otter && stream && streamRange) {
       const match = otter.findOccurrence(paperId, stream, { start: streamRange.start, end: streamRange.end, surface })
-      if (match?.entry) return { word: wordFromOtterEntry(match.entry), senseId: match.senseId ?? null, senseSource: 'legacy' }
+      if (match?.entry) return { word: wordFromOtterEntry(match.entry, match.senseId, surface), senseId: match.senseId ?? null, senseSource: 'legacy' }
     }
     if (otter) {
       // 两个词条共用的词形（lives）按前后的词定，没有词条的词退到超纲词条（x:）：和词卡同一条（BUB-595）。
       const around = stream && streamRange ? neighbourWords(stream.text, streamRange.start, streamRange.end) : {}
       const id = otter.findId(surface) ?? otter.sharedForm?.(surface, around)?.entryId ?? otter.findFallbackId?.(surface)
       const entry = id ? otter.entryById(id) : null
-      if (entry) return { word: wordFromOtterEntry(entry), senseId: null, senseSource: null }
+      if (entry) return { word: wordFromOtterEntry(entry, null, surface), senseId: null, senseSource: null }
     }
     const lexical = refineHeadword ? await resolveLexical(surface, sentenceText) : lookupLexical(surface)
     return { word: wordFromLexical(lexical), senseId: null, senseSource: null, lexical }
@@ -476,6 +482,15 @@ export function createVocabularyNotebookRuntime({
     if (first?.gloss) return { pos: first.pos || null, text: first.gloss, senseId: null, pending: true }
     // unread: the word has an entry but the dictionary is not loaded (yet), so an empty gloss says nothing about the word.
     return { pos: null, text: null, senseId: null, pending: true, unread: Boolean(word?.entry_id && !otter) }
+  }
+
+  // Read from the dictionary now, like the gloss: the pronunciation_json saved with the word is what it was that day,
+  // and one word may be saved from places whose senses are read differently.
+  function pronunciationsOf(word, rows) {
+    const otter = otterDictionary()
+    const entry = word?.entry_id && otter ? cardOf(otter, word.entry_id) : null
+    const readings = entry ? readingsOf(entry, rows.map(row => row.sense_id ? redirects.sense(row.sense_id).senseId : null), rows.map(row => row.surface)) : []
+    return readings.length ? readings : JSON.parse(word?.pronunciation_json || '[]')
   }
 
   // ---- adding ----------------------------------------------------------------------------------
@@ -1090,7 +1105,7 @@ export function createVocabularyNotebookRuntime({
         entryId: word.entry_id,
         kind: word.kind,
         headword: word.headword,
-        pronunciations: JSON.parse(word.pronunciation_json || '[]'),
+        pronunciations: pronunciationsOf(word, rows),
         gloss,
         occurrenceCount: rows.length,
         paperCount: new Set(rows.map(row => row.paper_id)).size,
@@ -1135,7 +1150,7 @@ export function createVocabularyNotebookRuntime({
       schemaVersion: NOTEBOOK_SCHEMA,
       word: {
         wordId: word.id, wordKey: word.word_key, entryId: word.entry_id, kind: word.kind, headword: word.headword,
-        pronunciations: JSON.parse(word.pronunciation_json || '[]'), frequency, lastAddedAt: word.last_added_at,
+        pronunciations: pronunciationsOf(word, papers.flatMap(({ synced }) => synced.items.filter(item => item.row.word_id === word.id).map(item => item.row))), frequency, lastAddedAt: word.last_added_at,
       },
       papers: groups,
     }
@@ -1198,7 +1213,7 @@ export function createVocabularyNotebookRuntime({
           headword: word.headword,
           kind: word.kind,
           lexicalStrategy: word.entry_id ? 'otter' : word.word_key.startsWith('lemma:') ? 'dictionary' : 'surface',
-          pronunciations: JSON.parse(word.pronunciation_json || '[]'),
+          pronunciations: pronunciationsOf(word, synced.items.filter(other => other.row.word_id === word.id).map(other => other.row)),
           meanings: [],
           contexts: [],
         })
@@ -1406,6 +1421,7 @@ export function createVocabularyNotebookRuntime({
     listWords,
     getWordDetail,
     glossFor,
+    pronunciationsOf,
     // Nothing glossFor returns is unread once both are loaded.
     glossesReady: () => Boolean(otterDictionary() && otterIndex()),
     listPapers,

@@ -24,7 +24,21 @@
       "audio": {
         "uk": null,
         "us": null
-      }
+      },
+      "label": "形容词"
+    },
+    {
+      "pronunciationId": "w:excess#p-noun",
+      "ipa": {
+        "uk": "/ɪkˈses/",
+        "us": "/ɪkˈses/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词"
     }
   ],
   "forms": [
@@ -98,7 +112,7 @@
       "senseId": "w:excess#s2",
       "pos": "n.",
       "glossZh": "过量；过度",
-      "pronunciationId": "w:excess#p-main",
+      "pronunciationId": "w:excess#p-noun",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,

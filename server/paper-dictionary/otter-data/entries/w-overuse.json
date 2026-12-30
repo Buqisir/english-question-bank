@@ -24,7 +24,21 @@
       "audio": {
         "uk": null,
         "us": null
-      }
+      },
+      "label": "动词"
+    },
+    {
+      "pronunciationId": "w:overuse#p-noun",
+      "ipa": {
+        "uk": "/ˌəʊvəˈjuːs/",
+        "us": "/ˌoʊvərˈjuːs/"
+      },
+      "ipaSource": "人工核定，资料未收",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词"
     }
   ],
   "forms": [
@@ -63,7 +77,7 @@
       "senseId": "w:overuse#s1",
       "pos": "n.",
       "glossZh": "过度使用",
-      "pronunciationId": "w:overuse#p-main",
+      "pronunciationId": "w:overuse#p-noun",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,

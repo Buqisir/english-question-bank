@@ -39,7 +39,21 @@
       "audio": {
         "uk": null,
         "us": null
-      }
+      },
+      "label": "动词"
+    },
+    {
+      "pronunciationId": "w:overestimate#p-noun",
+      "ipa": {
+        "uk": "/ˌəʊvərˈestɪmət/",
+        "us": "/ˌoʊvərˈestɪmət/"
+      },
+      "ipaSource": "人工核定，资料只收一种口音",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词"
     }
   ],
   "forms": [
@@ -129,7 +143,7 @@
       "senseId": "w:overestimate#s2",
       "pos": "n.",
       "glossZh": "过高的估计",
-      "pronunciationId": "w:overestimate#p-main",
+      "pronunciationId": "w:overestimate#p-noun",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,

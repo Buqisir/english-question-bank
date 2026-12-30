@@ -1,4 +1,5 @@
 import { formSenseOf, isVerbSense, pastTenseOnly, verbFormOnly, verbSensesFirst } from '../../../../shared/paper-dictionary/formSense.mjs'
+import { pronunciationsFor } from '../../../../shared/paper-dictionary/pronunciations.mjs'
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { X } from '../../icons'
 import { DisclosureIcon } from '../../icons/MotionIcons'
@@ -202,8 +203,8 @@ export function DictionaryEntry(props: EntryProps) {
   const baseFirst = leaks(baseSense) ? null : baseSense
   const leakNote = nameOnly || leadPhrase ? null : leakNoteOf(usual) ?? leakNoteOf(baseSense)
   const baseLine = baseFirst && <p className="otter-gloss" data-form-base="">{baseTitle}：<i lang="en">{baseFirst.pos}</i> {baseFirst.glossZh}</p>
-  const quickPronunciation = entry?.pronunciations.find(item => item.pronunciationId === quickSense?.pronunciationId)
-    ?? entry?.pronunciations[0]
+  // 音标跟着小卡给的那个意思走；read 分不出是不是过去式，两个读音都给，写明是哪个（BUB-781）。
+  const quickPronunciations = entry ? pronunciationsFor(entry, quickSense ? [quickSense.senseId] : [entry.senses[0]?.senseId ?? ''], quick?.surface ? [quick.surface] : []) : []
   const formsOf = (item: Pick<OtterEntry, 'headword' | 'variants' | 'forms'>) => [item.headword, ...item.variants, ...item.forms.map(form => form.form)]
   const forms = entry ? formsOf(entry) : []
   const alternatives = headless ? [] : props.alternatives?.filter(item => item.entryId !== formBase?.entryId) ?? []
@@ -311,7 +312,7 @@ export function DictionaryEntry(props: EntryProps) {
         ? <WordBreakdown word={word} density="full" notFound={<Notice kind="info">该词暂未加入</Notice>} />
         : <Notice kind="info">该词暂未加入</Notice>)}
       {quick?.notice}
-      {entry && !headless && !nameOnly && !(nameWord && nameMark?.kind === 'abbr') && pronunciations(full ? entry.pronunciations : quickPronunciation ? [quickPronunciation] : [], full)}
+      {entry && !headless && !nameOnly && !(nameWord && nameMark?.kind === 'abbr') && pronunciations(full ? entry.pronunciations : quickPronunciations, full || quickPronunciations.length > 1)}
       {audioError && <Notice kind="error">读音播放失败，请重试</Notice>}
       {nameLine}
       {quick && <>

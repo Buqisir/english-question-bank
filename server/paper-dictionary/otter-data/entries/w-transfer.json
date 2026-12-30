@@ -25,7 +25,8 @@
         "uk": null,
         "us": null
       },
-      "ipaSource": "编辑校订（《牛津高阶》记音）"
+      "ipaSource": "编辑校订（《牛津高阶》记音）",
+      "label": "动词"
     },
     {
       "pronunciationId": "w:transfer#p-noun",
@@ -38,7 +39,7 @@
         "us": null
       },
       "ipaSource": "编辑校订（《牛津高阶》记音）",
-      "label": "名词读音"
+      "label": "名词"
     }
   ],
   "forms": [

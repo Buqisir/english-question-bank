@@ -24,21 +24,7 @@
       "audio": {
         "uk": null,
         "us": null
-      },
-      "label": "名词"
-    },
-    {
-      "pronunciationId": "w:offset#p-verb",
-      "ipa": {
-        "uk": "/ˌɒfˈset/",
-        "us": "/ˌɔːfˈset/"
-      },
-      "ipaSource": "离线词典",
-      "audio": {
-        "uk": null,
-        "us": null
-      },
-      "label": "动词"
+      }
     }
   ],
   "forms": [
@@ -103,7 +89,7 @@
       "senseId": "w:offset#s2",
       "pos": "v.",
       "glossZh": "抵消；补偿",
-      "pronunciationId": "w:offset#p-verb",
+      "pronunciationId": "w:offset#p-main",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,

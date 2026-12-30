@@ -24,7 +24,21 @@
       "audio": {
         "uk": null,
         "us": null
-      }
+      },
+      "label": "动词"
+    },
+    {
+      "pronunciationId": "w:extract#p-noun",
+      "ipa": {
+        "uk": "/ˈekstrækt/",
+        "us": "/ˈekstrækt/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词"
     }
   ],
   "forms": [
@@ -127,7 +141,7 @@
       "senseId": "w:extract#s3",
       "pos": "n.",
       "glossZh": "提取物；摘录",
-      "pronunciationId": "w:extract#p-main",
+      "pronunciationId": "w:extract#p-noun",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,

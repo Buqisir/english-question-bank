@@ -29,7 +29,8 @@
         "uk": null,
         "us": null
       },
-      "ipaSource": "编辑校订（《牛津高阶》记音）"
+      "ipaSource": "编辑校订（《牛津高阶》记音）",
+      "label": "名词"
     },
     {
       "pronunciationId": "w:project#p-verb",
@@ -368,7 +369,8 @@
       },
       "origin": "dictionary",
       "folded": true,
-      "examples": []
+      "examples": [],
+      "pronunciationId": "w:project#p-verb"
     }
   ],
   "droppedSenses": [

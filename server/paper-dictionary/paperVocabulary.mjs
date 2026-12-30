@@ -8,6 +8,7 @@
 // - context.otterIndex.listPaperOccurrences：底座线程的 otter.sqlite，生产补录之前 ready=false；
 // - legacyPaperOccurrences：git 里 otter-data/occurrences/<卷>.ndjson 加这份卷的 screen consumption。
 // 答案派生的行（role answer、选项 isCorrect）只在 viewer.answers 时才用；答案隔离是高风险项。
+import { pronunciationsFor } from '../../shared/paper-dictionary/pronunciations.mjs'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { sentencesByRule } from '../../shared/paper-selection/indexSentences.mjs'
@@ -709,11 +710,20 @@ export function* buildPaperVocabularySteps({
       : senseOf(entry, exampleRow?.senseId) ?? (newSense?.sense ?? null)
     const fallback = grammarPrimary ? null : primaryGloss(entry)
     const entryStats = stats?.[entryId]
+    // 音标跟意思走：先给页面上那条释义的；这份卷里别处的意思读音不同，也列出来，各带一条释义（BUB-781）。
+    const usedSenses = [newSense?.sense.senseId, exampleSense?.senseId, ...rows.map(row => row.senseId)].filter(Boolean)
+    const readings = pronunciationsFor(entry, usedSenses, rows.map(row => row.surface))
+    const readingGloss = ({ pronunciationId }) => {
+      const sense = (usedSenses.length ? usedSenses.map(id => senseOf(entry, id)) : (entry.senses ?? []).filter(item => !item.folded))
+        .find(item => item?.pronunciationId === pronunciationId)
+      return sense && (exampleSense || fallback) ? { gloss: { pos: sense.pos ?? '', glossZh: sense.glossZh ?? '', senseId: sense.senseId } } : {}
+    }
     items.push({
       entryId,
       headword: entry.headword,
       kind,
-      ipa: entry.ipa ?? null,
+      ipa: readings[0]?.ipa ?? null,
+      ...(readings.length > 1 ? { readings: readings.map(item => ({ ipa: item.ipa, label: item.label, ...readingGloss(item) })) } : {}),
       categories: PAPER_VOCABULARY_CATEGORIES.filter(category => categories.has(category)),
       stage: curriculumItem?.stage ?? null,
       level: curriculumItem?.level ?? null,

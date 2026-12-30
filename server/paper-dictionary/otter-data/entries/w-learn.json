@@ -30,7 +30,21 @@
         "uk": null,
         "us": null
       },
-      "ipaSource": "编辑校订（《牛津高阶》记音）"
+      "ipaSource": "编辑校订（《牛津高阶》记音）",
+      "label": "动词"
+    },
+    {
+      "pronunciationId": "w:learn#p-learned",
+      "ipa": {
+        "uk": "/ˈlɜːnɪd/",
+        "us": "/ˈlɜːrnɪd/"
+      },
+      "ipaSource": "人工核定，资料未收",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "博学的（learned）"
     }
   ],
   "forms": [
@@ -224,7 +238,7 @@
       "pos": "adj.",
       "form": "learned",
       "glossZh": "博学的",
-      "pronunciationId": "w:learn#p-main",
+      "pronunciationId": "w:learn#p-learned",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,

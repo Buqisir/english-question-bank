@@ -14,6 +14,8 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { ROOT, readJson, loadOtterEntries, buildHeadwordIndex, loadGaokao, matchOtterEntry } from './sources.mjs'
 import { rankSenses, confident, normalizePos, sourcePosSet, substringOnlyMatch, splitGloss } from './align-lib.mjs'
 import { shortGloss } from '../../shared/word-books/shortGloss.mjs'
+import { pronunciationsFor } from '../../shared/paper-dictionary/pronunciations.mjs'
+import { recordingReads } from './recording-reading.mjs'
 import { pickDistractors } from './distractors.mjs'
 import { PRIMARY_FILE, ownerPrimaries, settledPrimaries } from './primary-cards.mjs'
 
@@ -56,6 +58,7 @@ const reviewByKey = new Map(review.rows.map((row) => [`${row.gaokaoEntryId}|${ro
 // 例句逐句判定的义项（BUB-566）；Owner 批过的新写句和避开宗教、暴力而不上卡的句子另存一份。
 const judgedExamples = new Map(readJson('data/vocabulary/word-books/teaching-example-senses-v1.json').rows.map((row) => [row.id, row]))
 const teachingPlan = readJson('data/vocabulary/word-books/teaching-examples-v1.json')
+const formIpa = readJson('scripts/word-books/form-ipa.json')
 const SHOWN_STATUS = new Set(['approved', 'new-owner-approved'])
 // 教学义项没在真题里出现过时，模拟卷里出现几次以上才出卡（内容线程 12-22 定）。
 const TAUGHT_MOCK_MIN = 5
@@ -264,34 +267,46 @@ for (const { g } of words) {
   }
 }
 
-function phoneticsFor(word, cardEntry) {
-  const own = cardEntry.entryId === word.entry.entryId
-  const reviewed = word.g.reviewed
-  if (own && reviewed?.phonetics?.american) {
-    return {
-      us: reviewed.phonetics.american,
-      uk: reviewed.phonetics.british || null,
-      syllables: {
-        us: reviewed.pronunciationParts?.american?.map((p) => p.spelling).join(' ') || null,
-        uk: reviewed.pronunciationParts?.british?.map((p) => p.spelling).join(' ') || null,
-      },
-      source: 'gaokao-3000',
-    }
+// 音标取词典里这个义项的读音（BUB-781）；分词形容词的卡（rewarding）词头不是词条词头，读音登记在 form-ipa.json。
+function readingOf(entry, sense) {
+  if (formOfSense.has(sense.senseId)) {
+    const form = formOfSense.get(sense.senseId)
+    if (!formIpa[form]) throw new Error(`form-ipa.json 缺 ${form} 的音标（${sense.senseId} 的卡片词头）`)
+    return { ipa: formIpa[form], form: true }
   }
-  return { us: cardEntry.ipa?.us || null, uk: cardEntry.ipa?.uk || null, syllables: null, source: cardEntry.ipa?.us ? 'otter' : null }
+  return pronunciationsFor(entry, [sense.senseId])[0] ?? { ipa: entry.ipa ?? null }
 }
 
-function audioFor(word, cardEntry) {
+// 拆音节是人核过的，拆的是词条词头：rewarding 这类词形卡不带。
+function syllablesFor(word, cardEntry, reading) {
+  const reviewed = word.g.reviewed
+  if (reading.form || cardEntry.entryId !== word.entry.entryId || !reviewed?.phonetics?.american) return null
+  const parts = (accent) => reviewed.pronunciationParts?.[accent]?.map((part) => part.spelling).join(' ') || null
+  return { us: parts('american'), uk: parts('british') }
+}
+
+function phoneticsFor(word, entry, sense) {
+  const reading = readingOf(entry, sense)
+  const { ipa } = reading
+  return { us: ipa?.us || null, uk: ipa?.uk || null, syllables: syllablesFor(word, entry, reading), source: ipa?.us ? 'otter' : null }
+}
+
+function audioFor(word, cardEntry, sense) {
   if (cardEntry.entryId !== word.entry.entryId) return null
+  const reading = readingOf(cardEntry, sense)
+  // 录音念的是词条词头；卡片词头是 rewarding 时不给。
+  if (reading.form) return null
   const accents = []
   let file = null
   for (const accent of ['american', 'british']) {
     const hit = audio[accent].get(word.g.entryId)
+    const side = accent === 'american' ? 'us' : 'uk'
     // 一条收了几种写法（toward(s)）时录音只念其中一个；念的不是词条词头就不给。
-    if (hit && hit.text.toLowerCase().replace(/\s+/g, '') === cardEntry.headword.toLowerCase().replace(/\s+/g, '')) {
-      accents.push(accent === 'american' ? 'us' : 'uk')
-      file = hit.file
-    }
+    if (!hit || hit.text.toLowerCase().replace(/\s+/g, '') !== cardEntry.headword.toLowerCase().replace(/\s+/g, '')) continue
+    // 每个词只录了一种读音：念的是另一个意思的读音（import 名词）时不给这种口音。
+    if (!recordingReads(cardEntry, reading, word.g.reviewed?.phonetics?.[accent], side)) continue
+    accents.push(side)
+    file = hit.file
   }
   // 路径 = catalog.audio.basePath[口音] + '/' + file；两种口音文件名相同。
   return file ? { file, accents } : null
@@ -392,8 +407,8 @@ for (const word of words) {
       examExamples: (item.sense.examples || []).filter((x) => x.tier === 'gaokao').length,
       mockExamples: (item.sense.examples || []).filter((x) => x.tier === 'mock').length,
       teachingExamples: examplesBySense.get(item.sense.senseId) || [],
-      phonetics: phoneticsFor(word, item.entry),
-      audio: audioFor(word, item.entry),
+      phonetics: phoneticsFor(word, item.entry, item.sense),
+      audio: audioFor(word, item.entry, item.sense),
       image: noImageSenses.has(item.sense.senseId) ? null
         : batchImageOfSense.get(item.sense.senseId) || (image && image.senseId === item.sense.senseId ? image : null),
       words: [word.g.entryId],

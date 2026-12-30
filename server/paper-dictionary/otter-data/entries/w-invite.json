@@ -29,7 +29,21 @@
         "uk": null,
         "us": null
       },
-      "ipaSource": "编辑校订（《牛津高阶》记音）"
+      "ipaSource": "编辑校订（《牛津高阶》记音）",
+      "label": "动词"
+    },
+    {
+      "pronunciationId": "w:invite#p-noun",
+      "ipa": {
+        "uk": "/ˈɪnvaɪt/",
+        "us": "/ˈɪnvaɪt/"
+      },
+      "ipaSource": "人工核定，资料未收",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词"
     }
   ],
   "forms": [
@@ -206,7 +220,7 @@
       "senseId": "w:invite#s4",
       "pos": "n.",
       "glossZh": "请柬",
-      "pronunciationId": "w:invite#p-main",
+      "pronunciationId": "w:invite#p-noun",
       "note": "非正式用法。",
       "origin": "mock",
       "counts": {

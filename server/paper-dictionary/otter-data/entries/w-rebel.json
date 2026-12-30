@@ -27,7 +27,21 @@
       },
       "needsCheck": [
         "us"
-      ]
+      ],
+      "label": "名词"
+    },
+    {
+      "pronunciationId": "w:rebel#p-verb",
+      "ipa": {
+        "uk": "/rɪˈbel/",
+        "us": "/rɪˈbel/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "动词"
     }
   ],
   "forms": [
@@ -67,7 +81,7 @@
       "senseId": "w:rebel#s1",
       "pos": "v.",
       "glossZh": "反叛；反抗",
-      "pronunciationId": "w:rebel#p-main",
+      "pronunciationId": "w:rebel#p-verb",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,

@@ -26,7 +26,8 @@
         "uk": null,
         "us": null
       },
-      "ipaSource": "编辑校订（《牛津高阶》记音）"
+      "ipaSource": "编辑校订（《牛津高阶》记音）",
+      "label": "撕、裂口等"
     },
     {
       "pronunciationId": "w:tear#p-eye",
@@ -39,7 +40,7 @@
         "us": null
       },
       "ipaSource": "编辑校订（《牛津高阶》记音）",
-      "label": "眼泪及流泪义读音"
+      "label": "眼泪、流泪义"
     }
   ],
   "forms": [

@@ -24,7 +24,21 @@
       "audio": {
         "uk": null,
         "us": null
-      }
+      },
+      "label": "名词"
+    },
+    {
+      "pronunciationId": "w:delegate#p-verb",
+      "ipa": {
+        "uk": "/ˈdelɪɡeɪt/",
+        "us": "/ˈdelɪɡeɪt/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "动词"
     }
   ],
   "forms": [
@@ -77,7 +91,7 @@
       "senseId": "w:delegate#s2",
       "pos": "v.",
       "glossZh": "委派；把……交给他人做",
-      "pronunciationId": "w:delegate#p-main",
+      "pronunciationId": "w:delegate#p-verb",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,

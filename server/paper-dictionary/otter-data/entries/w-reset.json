@@ -39,7 +39,21 @@
       "audio": {
         "uk": null,
         "us": null
-      }
+      },
+      "label": "动词"
+    },
+    {
+      "pronunciationId": "w:reset#p-noun",
+      "ipa": {
+        "uk": "/ˈriːset/",
+        "us": "/ˈriːset/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词"
     }
   ],
   "forms": [
@@ -72,7 +86,7 @@
       "senseId": "w:reset#s1",
       "pos": "n.",
       "glossZh": "重置；恢复初始状态",
-      "pronunciationId": "w:reset#p-main",
+      "pronunciationId": "w:reset#p-noun",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,

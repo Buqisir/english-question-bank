@@ -24,7 +24,21 @@
       "audio": {
         "uk": null,
         "us": null
-      }
+      },
+      "label": "名词、形容词"
+    },
+    {
+      "pronunciationId": "w:compound#p-verb",
+      "ipa": {
+        "uk": "/kəmˈpaʊnd/",
+        "us": "/kəmˈpaʊnd/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "动词"
     }
   ],
   "forms": [
@@ -114,7 +128,7 @@
       "senseId": "w:compound#s2",
       "pos": "v.",
       "glossZh": "（使）加重；（使）逐步累积放大",
-      "pronunciationId": "w:compound#p-main",
+      "pronunciationId": "w:compound#p-verb",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,

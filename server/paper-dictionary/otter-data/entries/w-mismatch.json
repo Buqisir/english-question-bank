@@ -39,7 +39,21 @@
       "audio": {
         "uk": null,
         "us": null
-      }
+      },
+      "label": "动词"
+    },
+    {
+      "pronunciationId": "w:mismatch#p-noun",
+      "ipa": {
+        "uk": "/ˈmɪsmætʃ/",
+        "us": "/ˈmɪsmætʃ/"
+      },
+      "ipaSource": "人工核定，资料只收一种口音",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词"
     }
   ],
   "forms": [
@@ -79,7 +93,7 @@
       "senseId": "w:mismatch#s1",
       "pos": "n.",
       "glossZh": "不匹配；不合适的组合",
-      "pronunciationId": "w:mismatch#p-main",
+      "pronunciationId": "w:mismatch#p-noun",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,
