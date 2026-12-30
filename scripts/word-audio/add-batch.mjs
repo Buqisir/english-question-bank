@@ -1,7 +1,8 @@
 // 把一批录好的音登记进 recordings.csv，并把 MP3 按哈希改名放进输出目录（再传服务器）。只追加，不改旧行；已登记过的文件跳过。
 //   node scripts/word-audio/add-batch.mjs --batch <名字> --manifest <清单.csv> --audio <mp3 目录> --out <输出目录> [--items <items.csv>] [--review <reviews.csv>] [--release]
 // --release：清单里 qa_status 是 pass、登记里却是 held 的（复听后确认没念错），改回可以挂。只在交回复听结果时加。
-// 清单要有 accent、ipa、文件名（file 或 audio_file）、sha256（或 new_sha256）、念的文字（spoken_text 或 word）。
+// 清单要有 accent、ipa（或 target_ipa）、文件名（file 或 audio_file）、sha256（或 new_sha256）、念的文字（spoken_text 或 word）。
+// 有 old_sha256、旧的那条登记过的（重录补丁），挂旧的那条挂的读音。
 // 有 pronunciation_id（几个用空格隔开）就按它挂；没有的，短语按 items.csv 的 entry_id，单词按词头和音标对到词典的读音，对不上的列出来不挂。
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -35,6 +36,8 @@ function keysFor(row, text, side) {
   const item = items.get(row.item_id)
   // 几个编号念法相同、只录一次的（alternate 的形容词和名词）一起挂。
   if (row.pronunciation_id) return `${row.pronunciation_id} ${item?.also_pronunciation_ids ?? ''}`.split(' ').filter(Boolean)
+  const replaced = row.old_sha256 && ledger.find(old => old.sha256 === row.old_sha256)?.keys
+  if (replaced) return replaced.split(' ')
   const listed = item && entries.get(item.entry_id)
   if (item && !listed) return []
   const found = listed ? [listed] : byHeadword.get(plain(HEADWORD_OF[text] ?? text)) ?? byVariant.get(plain(text)) ?? []
@@ -52,6 +55,8 @@ mkdirSync(args.out, { recursive: true })
 const added = [], unmatched = []
 let released = 0
 for (const row of csv(args.manifest)) {
+  row.ipa ||= row.target_ipa
+  if (!row.ipa && row.type !== 'phrase') throw new Error(`${row.spoken_text || row.word} ${row.accent}：清单里没有音标`)
   const held = args.release && row.qa_status === 'pass' && ledger.find(old => old.sha256 === row.sha256 && old.review === 'held')
   if (held) {
     Object.assign(held, { review: 'machine', note: '' })
@@ -71,7 +76,7 @@ for (const row of csv(args.manifest)) {
   const old = reviews.get(row.position)
   // 审听结论跟着文件走：这次换过的文件，旧结论不算数。
   const review = row.qa_status === 'pass' ? 'machine' : row.old_sha256 && row.old_sha256 === sha256 && old?.review_status === 'approved' ? 'owner' : 'machine'
-  added.push({ sha256, bytes: bytes.length, batch: args.batch, item: row.item_id || row.item || row.position, accent: row.accent, text, ipa: row.ipa, review,
+  added.push({ sha256, bytes: bytes.length, batch: args.batch, item: row.item_id || row.item || row.source_id || row.position, accent: row.accent, text, ipa: row.ipa, review,
     keys: keys.join(' '), headword: keys.length ? target(keys[0])?.headword ?? '' : '' })
   writeFileSync(path.join(args.out, `${audioIdOf(sha256)}.mp3`), bytes)
 }

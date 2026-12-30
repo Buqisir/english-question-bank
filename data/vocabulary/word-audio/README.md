@@ -4,7 +4,7 @@
 - `accepted-ipa.json`：录音用的音标和词典写法不同、但逐条认过是同一个念法的。
 - 音频不在这里：服务器 `/opt/eqb/shared/data/word-audio/<SHA-256 前 32 位>.mp3`，只加不改不删。
 - 网站读的是 `server/paper-dictionary/word-audio.json`；过生词两本词表（高考 3000 词、万唯）读 `server/vocabulary/program-audio.json`。都由 `build-word-audio.mjs` 生成，不手改。
-- 万唯词表里一张卡两个词的（actor / actress），两条录音接成一条放在 `app/public/vocabulary-assets/word-pairs-v1/`，随代码发布，也由 `build-word-audio.mjs` 生成（取线上录音，云端要加 `--use-env-proxy`）。「a / an」还接不了：要先有弱读的 a /ə/ 和 an /ən/。
+- 万唯词表里一张卡两个词的（actor / actress），两条录音接成一条放在 `app/public/vocabulary-assets/word-pairs-v1/`，随代码发布，也由 `build-word-audio.mjs` 生成（取线上录音，云端要加 `--use-env-proxy`）。「a / an」还接不了：缺弱读的 an /ən/。
 - 短语没有自己的录音时，借同拼写连字符单词的（present day 借 present-day）；km 借 kilometre。
 
 发音对不对由录音方（Gemini）检查，这边只核文件、音标和读音编号，不再用机器听（Owner 2026-12-29 定）。
@@ -17,6 +17,8 @@
    ```sh
    node scripts/word-audio/add-batch.mjs --batch otter-3 --manifest <manifest.csv> --items <items.csv> --audio <mp3 目录> --out <临时目录>
    ```
+
+   重录补丁（清单有 `old_sha256` 和 `new_sha256`，念的内容没变、只是旧的念错）照样登记，不给 `--items`：按旧的那条找读音，新的追加在后面就会替掉旧的。旧的那条留着。
 
    交回的是复听结果（同形异读那 27 条）时加 `--release`，念对的会解除不挂。
 3. 重算挂接表和背词词书，看清 `--list` 里每一条没挂上的原因。只是写法不同的登记进 `accepted-ipa.json`，念法真不同的留着不挂：

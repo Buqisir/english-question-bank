@@ -19,8 +19,8 @@ export function programAudioOf(entryId) {
 }
 
 /** 换掉词条的录音地址，key 不动。一侧没有新录音，那一侧还放旧的。 */
-export function applyVocabularyAudio(entry) {
-  const urls = entry?.audio ? programAudioOf(entry.id) : null
+export function applyVocabularyAudio(entry, urlsOf = programAudioOf) {
+  const urls = entry?.audio ? urlsOf(entry.id) : null
   if (!urls) return entry
   const renewed = (accent, old) => (urls[accent] ? { key: old.key, version: VERSION, path: urls[accent], voice: VOICES[accent] } : old)
   const american = renewed('american', entry.audioVariants?.american ?? entry.audio)
