@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { missingQuotes, withMissingQuotes } from '../../../../shared/paper-dictionary/halfQuotes.mjs'
 import { useCurrentUser } from '../../auth/AuthGate.tsx'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar.tsx'
@@ -33,17 +33,25 @@ import './vocabularyNotebook.css'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
 import { readBackOrigin } from '../../components/backOrigin'
 
-function pronounce(entry: NotebookEntry) {
+function Pronunciations({ entry }: { entry: NotebookEntry }) {
   const seen = new Set<string>()
-  const items: string[] = []
+  const groups: { pos: string; items: { ipa: string; dialect: string }[] }[] = []
   for (const group of entry.pronunciations) {
     // 整组都写过才略过；只有一种口音和前面一样（prospect 的美音）时两种都写，免得看着像缺一个。
-    const own = [...new Set(group.items.map((item) => `${item.ipa} ${item.dialect}`))]
-    if (own.every((text) => seen.has(text))) continue
-    own.forEach((text) => seen.add(text))
-    items.push([entry.pronunciations.length > 1 ? group.pos : '', ...own].filter(Boolean).join(' '))
+    const own = [...new Map(group.items.map((item) => [`${item.ipa} ${item.dialect}`, item]))]
+    if (own.every(([text]) => seen.has(text))) continue
+    own.forEach(([text]) => seen.add(text))
+    groups.push({ pos: entry.pronunciations.length > 1 ? group.pos : '', items: own.map(([, item]) => item) })
   }
-  return items.length ? items.join('；') : '音标暂缺'
+  if (!groups.length) return '音标暂缺'
+  return groups.map((group, index) => (
+    <Fragment key={index}>
+      {index > 0 && '；'}{group.pos && `${group.pos} `}
+      {group.items.map((item, at) => (
+        <Fragment key={at}>{at > 0 && ' '}<span lang="en-fonipa">{item.ipa}</span>{item.dialect && ` ${item.dialect}`}</Fragment>
+      ))}
+    </Fragment>
+  ))
 }
 
 function MarkedSentence({ text, start, end }: { text: string; start: number; end: number }) {
@@ -218,7 +226,7 @@ function NotebookSheet({
                   <div className="notebook-edit-row">
                     <p className="notebook-head">
                       <strong>{entry.headword}</strong>
-                      <span>{pronounce(entry)}</span>
+                      <span><Pronunciations entry={entry} /></span>
                     </p>
                     <Button tone="subtle" className="notebook-delete-word notebook-delete-control"
                       icon={<Trash size={16} />} label={`删除词条 ${entry.headword}`}

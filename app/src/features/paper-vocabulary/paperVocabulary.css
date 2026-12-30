@@ -87,12 +87,12 @@
 }
 .paper-vocabulary-headword:hover { text-decoration: underline; text-underline-offset: 0.15em; }
 .paper-vocabulary-headword:focus-visible { outline: 2px solid var(--eqb-color-action); outline-offset: 2px; }
-.paper-vocabulary-ipa { font-family: var(--pv-serif); color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-control); }
+.paper-vocabulary-ipa { color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-control); }
 .paper-vocabulary-reading { white-space: nowrap; }
 /* 播放键嵌在这一行里：字和词头同一条基线，点按区照旧高，不把行撑开（BUB-785）。 */
 .paper-vocabulary-head .eqb-button { align-items: baseline; padding-inline: var(--eqb-space-1); margin-block: calc(var(--eqb-space-2) * -1); line-height: 32px; }
 .paper-vocabulary-head .eqb-motion { align-self: center; }
-.paper-vocabulary-reading .eqb-button [lang='en-fonipa'] { font-family: var(--pv-serif); color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-control); }
+.paper-vocabulary-reading .eqb-button [lang='en-fonipa'] { color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-control); }
 .paper-vocabulary-marks { display: inline-flex; flex-wrap: wrap; gap: var(--eqb-space-1); align-self: center; }
 .paper-vocabulary-gloss i { font-family: var(--pv-serif); color: var(--eqb-color-text-muted); }
 .paper-vocabulary-textbook { color: var(--eqb-color-text-muted); }

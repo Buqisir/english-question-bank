@@ -47,7 +47,6 @@
 .otter-pronunciations,
 .otter-source { color: var(--eqb-color-text-muted); font-size: var(--eqb-font-size-xs); }
 .otter-pronunciations [lang="en-fonipa"] {
-  font-family: var(--otter-serif);
   font-size: var(--eqb-font-size-control);
   color: var(--eqb-color-text-muted);
 }
@@ -225,7 +224,7 @@
  *   词头 28：每张卡只有一处。
  *   读的 16：释义、例句、配图下的英文、音标、短语和构词、节标题。
  *   辅助 13：标签、考频、出处、筛选、按键、图注中文、连读说明。
- * 轻重只靠字重和颜色分，不再加字号。英文内容和音标走衬线，中文和界面字走无衬线。
+ * 轻重只靠字重和颜色分，不再加字号。英文内容走衬线，音标的字体在 shared-ui/ipa.css，中文和界面字走无衬线。
  * 共享构件（Chip、SourceLine、FrequencyBadge、SenseFigure）在别处的 12 号不动，只在词条里归到 13。 */
 .otter-entry {
   --otter-size-word: var(--eqb-font-size-xl);

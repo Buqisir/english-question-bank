@@ -355,7 +355,7 @@ export function VocabularyListenPage({ shareId }: { shareId: string }) {
             <div className="vocabulary-listen-word">
               <h1>{currentEntry.headword}</h1>
               <SyllableGuide entry={currentEntry} accent={accent} />
-              <p className="vocabulary-listen-phonetic">{currentPhonetic}</p>
+              <p className="vocabulary-listen-phonetic" lang="en-fonipa">{currentPhonetic}</p>
               <p className="vocabulary-listen-sense">
                 <i>{currentEntry.partOfSpeech}</i>
                 <strong>{currentEntry.teachingSense}</strong>

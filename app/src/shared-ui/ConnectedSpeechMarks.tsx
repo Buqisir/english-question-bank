@@ -91,7 +91,7 @@ export function ConnectedSpeechExplanation({ hit, onPlay, onClose, onLookup }: {
         <span className="ts-explain-text">
           <b>{CONNECTED_SPEECH_TYPES[mark.type]}</b>
           <span lang="en" className="ts-explain-words">{hit.sentence.slice(mark.from, mark.to)}</span>
-          {mark.heard && <span className="ts-explain-heard" lang="en">/{mark.heard}/</span>}
+          {mark.heard && <span className="ts-explain-heard" lang="en-fonipa">/{mark.heard}/</span>}
           <span className="ts-explain-note">{CONNECTED_SPEECH_NOTES[mark.type]}</span>
         </span>
       </li>)}

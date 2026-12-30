@@ -1,5 +1,6 @@
 @import "./shared-ui/tokens.css";
 @import "./shared-ui/motion.css";
+@import "./shared-ui/ipa.css";
 
 :root {
   --ink: var(--eqb-color-text);
