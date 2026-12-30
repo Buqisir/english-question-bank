@@ -237,6 +237,18 @@ test('只改错字的先不出 PDF：旧 PDF 一个字节不动，写明落后�
 })
 
 test('原卷、录音和证据不许变，跟着卷走的校验值不许换存法；每一样弄坏都认得出', () => {
+test('早年封存、没写源参考是哪一版做的卷：判得下来，要和 PDF 一起出，不许当成出错', async () => {
+  process.env.EQB_PDF_FOLLOWS = '1'
+  after(() => { delete process.env.EQB_PDF_FOLLOWS })
+  const old = asBase(await sealPaperBundle({ shop, root }, 'old', capturePaper(), { oldReferences: true }), 1)
+  equal(read(path.join(old.directory, 'source-references-v1.json')).producerVersion, undefined)
+  const later = await prepare(old, [TYPO], { pdf: 'later' })
+  deepStrictEqual([later.outcome, later.printed, later.applied, later.returned], ['print', 0, [], []], JSON.stringify(later))
+  match(later.reason, /要和 PDF 一起上：source-references-v1\.json/u)
+  const now = await prepare(old, [TYPO], { pdf: 'now' })
+  deepStrictEqual([now.outcome, now.printed, now.pdfBehind], ['ready', 1, false], JSON.stringify(now))
+})
+
   const sound = takeApart(written.directory, written.manifest, null)
   // 带录音的自造卷拆不了，听力那几样照真卷的样子补上。
   const file = 'listening-review-evidence/a-rule.json', playback = 'materialization/listening-audio/playback.mp3'
