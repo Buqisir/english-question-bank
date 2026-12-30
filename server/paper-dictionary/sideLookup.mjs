@@ -12,6 +12,14 @@ import { leafLocator } from './otter.mjs'
 // 一次选区最多查这么多块（跨段划选也就两三块）。
 export const AT_MAX_SPANS = 8
 
+// 卷面、录音稿里点词等 worker 最多这么久（目标热 < 20 ms、冷 < 200 ms）；过了就先回「这一处没查完」（placePending），
+// 前端不给意思，隔一会儿自动再查一次（BUB-765）。再查的那次带 x-eqb-retry: place，等久一点。
+export const PLACE_WAIT_MS = 300
+export const PLACE_RETRY_WAIT_MS = 1500
+export const isPlaceRetry = request => request?.headers?.['x-eqb-retry'] === 'place'
+/** 再查那次的结果，上线后数补查成功率用。 */
+export const logPlaceRetry = (from, detail) => console.info(`[paper-dictionary] place retry ${JSON.stringify({ from, ...detail })}`)
+
 function leafSource(stream, leaf) {
   return {
     groupId: stream.groupId,

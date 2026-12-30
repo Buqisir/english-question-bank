@@ -91,6 +91,8 @@ export type PaperDictionaryResponse = {
   phrases?: OtterPhraseHit[]
   /** 会把旁边的空（题号 nos）的答案写出来的义项（BUB-765）：轮到它当小卡主行时，那一题的讲评没开就不列释义。 */
   blankLeaks?: Array<{ senseId: string; nos: string[] }>
+  /** 这一处没查完（服务器太忙）：给的词条只是按词形查的，不知道在不在短语里、是不是人名（BUB-765）。自动再查过一次还没查完才会到页面上。 */
+  placePending?: true
 }
 
 export type OtterEntryLink = { entryId: string; headword: string }
@@ -214,13 +216,33 @@ export async function retryOnceWhenWarming(send: (retry?: Record<string, string>
   if (response.status !== 503) return response
   const seconds = Number(response.headers.get('retry-after'))
   const waitMs = Math.min(2000, Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : 1000)
-  await new Promise<void>((resolve, reject) => {
+  await sleep(waitMs, signal)
+  return send({ 'x-eqb-retry': '1' })
+}
+
+/** 等一会儿；中途取消（换词、关卡）就按取消抛出。 */
+function sleep(waitMs: number, signal?: AbortSignal | null) {
+  return new Promise<void>((resolve, reject) => {
     if (signal?.aborted) { reject(signal.reason); return }
     const timer = setTimeout(() => { signal?.removeEventListener('abort', onAbort); resolve() }, waitMs)
     function onAbort() { clearTimeout(timer); reject(signal?.reason) }
     signal?.addEventListener('abort', onAbort, { once: true })
   })
-  return send({ 'x-eqb-retry': '1' })
+}
+
+const PLACE_RETRY_MS = 500
+/** 点词那一处没查完（placePending，BUB-765）：隔半秒再查一次，只查这一次，服务器那次等得久一点。调用方只等最后的结果，
+ *  中间不显示词条，免得先闪一个别的意思。再查又没成就给头一次的，页面按「单独用时」列。 */
+export async function placeSettled<T extends { placePending?: true }>(send: (again?: Record<string, string>) => Promise<T>, signal?: AbortSignal | null): Promise<T> {
+  const first = await send()
+  if (!first.placePending) return first
+  await sleep(PLACE_RETRY_MS, signal)
+  try {
+    return await send({ 'x-eqb-retry': 'place' })
+  } catch (error) {
+    if (signal?.aborted) throw error
+    return first
+  }
 }
 
 /** 是词条编号（w: 正式词条、x: 超纲词条），不是单词本身。 */
@@ -247,11 +269,13 @@ export async function searchOtterEntry(query: string, signal: AbortSignal): Prom
 
 /** 听力原文里点的词是不是人名、地名（BUB-564），或在这里判过的短语里（BUB-765，只给编号，sense 是单词自己判过的义）：没有卷面坐标，给词和前后文，服务器在这个题组的录音稿里找。 */
 export async function fetchNameNear(place: { paperId: string; groupId: string; word: string; before: string; after: string },
-  signal: AbortSignal): Promise<{ nameMark: OtterNameMark | null; phrase: { entryId: string; senseId: string } | null; sense?: { entryId: string; senseId: string }; word?: { entryId: string; senseId: string; known: boolean } }> {
+  signal: AbortSignal): Promise<{ placePending?: true; nameMark: OtterNameMark | null; phrase: { entryId: string; senseId: string } | null; sense?: { entryId: string; senseId: string }; word?: { entryId: string; senseId: string; known: boolean } }> {
   const params = new URLSearchParams({ paper: place.paperId, group: place.groupId, w: place.word, before: place.before, after: place.after })
-  const response = await apiFetch(`/api/paper-dictionary/name-near?${params}`, { signal })
-  if (!response.ok) throw await apiErrorFromResponse(response)
-  return readJsonResponse(response)
+  return placeSettled(async (again) => {
+    const response = await apiFetch(`/api/paper-dictionary/name-near?${params}`, { signal, headers: again })
+    if (!response.ok) throw await apiErrorFromResponse(response)
+    return readJsonResponse<Awaited<ReturnType<typeof fetchNameNear>>>(response)
+  }, signal)
 }
 
 /** 拆词卡（BUB-518）：獭獭词典没有词条的派生词。parts 只在拆法可信时给；base 是能点过去的课标词条。 */
@@ -329,16 +353,18 @@ export async function requestPaperDictionaryLookup(
     sourceRevision: input.sourceRevision,
     segments: input.segments,
   })
-  const response = await retryOnceWhenWarming((retry) => fetchImpl('/api/paper-dictionary/lookup', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', ...retry },
-    body,
-    signal,
-  }), signal)
-  if (!response.ok) throw await apiErrorFromResponse(response)
-  const data = await readJsonResponse<PaperDictionaryResponse | null>(response)
-  if (!data?.status) throw new ApiError(response.status, '', INVALID_RESPONSE_CODE, { retryable: true })
-  return data
+  return placeSettled(async (again) => {
+    const response = await retryOnceWhenWarming((retry) => fetchImpl('/api/paper-dictionary/lookup', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...retry, ...again },
+      body,
+      signal,
+    }), signal)
+    if (!response.ok) throw await apiErrorFromResponse(response)
+    const data = await readJsonResponse<PaperDictionaryResponse | null>(response)
+    if (!data?.status) throw new ApiError(response.status, '', INVALID_RESPONSE_CODE, { retryable: true })
+    return data
+  }, signal)
 }
 
 export async function requestPaperDictionarySense(

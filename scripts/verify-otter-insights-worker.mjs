@@ -294,6 +294,15 @@ try {
     await first
     await late
     await client.call(index, 'stats')
+    // 点词插队（BUB-765）：前面排着两个「听里怎么读」和一页篇章，点词最多等手上那一片，不等它们答完。
+    const order = []
+    const ask = (name, op, args) => client.call(index, op, args).then(value => { order.push(name); return value })
+    const viewer = { staff: true, answers: false }
+    const [heardA, heardB] = await Promise.all([ask('heard-1', 'heard', { entryId: 'w:time', viewer }), ask('heard-2', 'heard', { entryId: 'w:time', viewer }),
+      ask('passages', 'otterPassages', { entryId: 'w:time', staff: true }), ask('click', 'otterAt', { paperId: 'paper-gaokao-2010-i', spans: [], staff: true })])
+    assert(order.indexOf('click') < order.indexOf('heard-2') && order.indexOf('click') < order.indexOf('passages'), `a click goes before what is queued: ${order.join(', ')}`)
+    assert.equal(heardA.items.length, 5)
+    assert.deepEqual(heardB, heardA, 'reading in slices gives the same sentences')
     const lines = slow()
     const passages = lines.find(line => line.op === 'otterPassages')
     const summary = lines.find(line => line.op === 'otterSummary')

@@ -621,7 +621,8 @@ export function usePaperSelectionTranslation({
       if (response.selectedText !== segment.selectedText || response.sourceRevision !== current.sourceRevision) {
         throw new Error('试卷来源已更新，请重新选择')
       }
-      pageCacheRef.current.set(cacheKey, response)
+      // 这一处没查完的不留：下次点同一个词再查。
+      if (!response.placePending) pageCacheRef.current.set(cacheKey, response)
       setDictionaryResult(response)
       setLookupState('ready')
       announce(response.status === 'not-found' ? '词典未收录这个词' : '词典已打开')
@@ -995,8 +996,8 @@ export function usePaperSelectionTranslation({
     if (phase !== 'dictionary' || !snapshot?.word || !dictionaryResult || dictionaryResult.otterSenseId || dictionaryResult.optionClass || dictionaryResult.nameMark
       || (dictionaryResult.otter && isExtraEntry(dictionaryResult.otter))
       || (!dictionaryResult.otter && !dictionaryResult.entries.length)) return undefined
-    // 主行已经给了判过的短语：里面的词不再现场判（BUB-765）。
-    if (!dictionaryResult.phrases?.some(phrase => phrase.lead)) scheduleSense(snapshot, dictionaryResult.otter)
+    // 主行已经给了判过的短语：里面的词不再现场判（BUB-765）。这一处没查完的也不判：可能就在短语里。
+    if (!dictionaryResult.phrases?.some(phrase => phrase.lead) && !(dictionaryResult.otter && dictionaryResult.placePending)) scheduleSense(snapshot, dictionaryResult.otter)
     return () => clearSenseTimer()
   }, [clearSenseTimer, dictionaryResult, phase, scheduleSense, snapshot])
 
@@ -1338,6 +1339,7 @@ export function usePaperSelectionTranslation({
             before={precedingWordOf(snapshot.range)}
             alternatives={dictionaryResult?.alternatives}
             pending={lookupState === 'loading'}
+            placeUnknown={dictionaryResult?.placePending && !dictionaryResult.optionClass}
             notice={<>
               {lookupError && <Notice kind="error" action={{ label: '重试', onClick: () => { void runLookup(snapshot) } }}>{lookupError}</Notice>}
               {dictionaryResult?.status === 'not-found' && (snapshot.word

@@ -67,6 +67,8 @@ type EntryProps = {
     /** 词形也是别的词条的变形（lives：life、live）。 */
     alternatives?: OtterEntryLink[]
     pending: boolean
+    /** 这一处两次都没查完：不知道在不在短语里，平常的意思前写「单独用时」（BUB-765）。 */
+    placeUnknown?: boolean
     fallback?: ReactNode
     notice?: ReactNode
     phrases?: ReactNode
@@ -339,7 +341,7 @@ export function DictionaryEntry(props: EntryProps) {
       {!headless && leadLines}
       {quick && <>
         {!lead && baseLine}
-        {quickSense && !nameOnly && !leadPhrase && <p className="otter-gloss">{context && <Chip>本文</Chip>}{nameMark && <span className="otter-usual">平常的意思</span>} <i lang={isPhrase ? undefined : 'en'}>{quickSense.pos}</i> {quickSense.glossZh}</p>}
+        {quickSense && !nameOnly && !leadPhrase && <p className="otter-gloss">{context ? <Chip>本文</Chip> : quick.placeUnknown && !isPhrase && <Chip>{WORD_ALONE_LABEL}</Chip>}{nameMark && <span className="otter-usual">平常的意思</span>} <i lang={isPhrase ? undefined : 'en'}>{quickSense.pos}</i> {quickSense.glossZh}</p>}
         {leakNote && <p className="otter-gloss" data-leak-note="">{leakNote()}</p>}
         {formSecond && !nameOnly && !leadPhrase && <p className="otter-gloss" data-form-second=""><i lang="en">{formSecond.pos}</i> {formSecond.glossZh}</p>}
         {lead && baseLine}

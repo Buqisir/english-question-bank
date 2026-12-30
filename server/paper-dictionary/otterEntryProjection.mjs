@@ -10,6 +10,8 @@ export const NO_META_OPS = new Set(['heard', 'stats', 'collocations', 'coOptions
   'otterSummary', 'otterBoard', 'otterPassages', 'otterAt', 'nameNear', 'bandsCached'])
 // 要跑很久的方法（全库），worker 里排在小请求后面，跑的时候让出给小请求。
 export const LONG_OPS = new Set(['bands', 'precompute'])
+// 点词要等的几个，每个一两毫秒：worker 里插队先答（BUB-765）。
+export const CLICK_OPS = new Set(['otterAt', 'nameNear', 'otterSummary'])
 
 // 单词词条里写成义项的短语（「短语 空调（air conditioning）」）的英文部分（和 loadEntryMetaAsync 同一条正则）。
 const senseEnglish = glossZh => [...String(glossZh ?? '').matchAll(/[（(]([A-Za-z][A-Za-z '’/-]+)[）)]/gu)].map(match => match[1])

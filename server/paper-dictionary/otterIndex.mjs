@@ -2624,7 +2624,9 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   // An entry's question groups, real papers first and newer first (the group rows' order), each with up to
   // `sentences` of its places (non-ambiguous, not in answers): the passages list. senseId keeps the groups with a
   // place judged so (read off the list index, then only the matching rows). Sense facets are places, not groups.
-  function entryPassageGroups(entryId, { viewer, tier = null, groupType = null, senseId = null, limit = 50, sentences = 5 } = {}) {
+  const entryPassageGroups = (entryId, options) => runStepsSync(entryPassageGroupsSteps(entryId, options))
+  // In steps, one group at a time: up to 0.9 s on a cold disk, with the word lookups waiting behind it (BUB-765).
+  function* entryPassageGroupsSteps(entryId, { viewer, tier = null, groupType = null, senseId = null, limit = 50, sentences = 5 } = {}) {
     assertListReadAllowed('entryPassageGroups')
     if (!tablesReady()) return { pending: true, groups: [], facets: null, total: 0 }
     if (isDirty(entryId)) return { pending: true, updating: true, groups: [], facets: null, total: 0 }
@@ -2663,13 +2665,15 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     // 考点：这组里在选项、选项库出现过（git 版同口径）。
     const testedIn = q(`SELECT 1 AS t FROM occurrence INDEXED BY occurrence_entry WHERE entry_id = ? AND paper_id = ? AND group_id = ? AND role = 'option'
       AND ambiguous = 0 LIMIT 1`)
-    const groups = kept.slice(0, pageSize(limit, 50)).map(group => {
+    const groups = []
+    for (const group of kept.slice(0, pageSize(limit, 50))) {
+      yield
       const ids = placesOf.all(entryId, group.paper_id, group.group_id, ...(senseGroups ? [senseId] : []), Math.max(1, Math.min(10, sentences)))
         .map(row => row.id)
-      return { paperId: group.paper_id, groupId: group.group_id, groupType: group.group_type, source: group.tier_rank === 0 ? 'real' : 'mock',
+      groups.push({ paperId: group.paper_id, groupId: group.group_id, groupType: group.group_type, source: group.tier_rank === 0 ? 'real' : 'mock',
         year: group.year ?? null, hits: group.hits, tested: Boolean(testedIn.get(entryId, group.paper_id, group.group_id)),
-        places: inOrder(ids, rowsById(ids)).map(row => placeOf(row)) }
-    })
+        places: inOrder(ids, rowsById(ids)).map(row => placeOf(row)) })
+    }
     return { total: kept.length, facets, groups }
   }
   // A place as the passages list shows it: its sentence and where the entry is in it (code point ranges of the
@@ -2786,7 +2790,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     indexesBuilt() { listsReadyCache = null },
     fillListKeysSteps, pendingListIndexes, fillListTablesSteps, tablesReady, lastSql: () => lastSql,
     listPaperOccurrences, listPaperOccurrencesSteps, listPaperBlocks, listBlockOccurrences, listPaperStrays, getSentence, occurrencesAt, nameNear, entryStats, paperTitle, pageSenseOccurrences, senseOccurrencesById, frequencyBoard,
-    dropWritingPromptRowsSteps, listEntryOccurrencesFast, listEntryPassagesFast, realPapers, entrySummaries, entrySenseUses, boardRowsSteps, entryPassageGroups,
+    dropWritingPromptRowsSteps, listEntryOccurrencesFast, listEntryPassagesFast, realPapers, entrySummaries, entrySenseUses, boardRowsSteps, entryPassageGroups, entryPassageGroupsSteps,
     // Test oracle only (verify-otter-index, verify-otter-stat-deltas): reads every row of the entry, no list index
     // behind it. No route or service read calls it (verify-otter-index checks server/ for it).
     reference: { listEntryOccurrences, listEntryPassages },
@@ -3052,6 +3056,7 @@ export function emptyOtterIndex(reason) {
     entrySenseUses: () => null,
     boardRowsSteps: function* () { return { rows: [], dirty: 0, generation: 0 } },
     entryPassageGroups: () => ({ pending: true, groups: [], facets: null, total: 0 }),
+    entryPassageGroupsSteps: () => (function* () { return { pending: true, groups: [], facets: null, total: 0 } })(),
     listsReady: () => false, pendingIndexes: () => [], pendingQueueIndexes: () => [], obsoleteIndexes: () => [], tablesReady: () => false,
     close() {},
   }

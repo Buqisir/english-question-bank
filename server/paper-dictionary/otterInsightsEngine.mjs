@@ -15,7 +15,7 @@ import { readMatchEntriesAsync, sentenceTextSha } from './otterIndexer.mjs'
 import { LONG_OPS, NO_META_OPS, wordPartsOf } from './otterEntryProjection.mjs'
 import { runSteps } from './steps.mjs'
 import { createVocabReports, vocabLexicon } from './vocabReport.mjs'
-import { ENTRY_SCAN_PARAMS, INSIGHTS_VERSION, cachedGroupDifficulties, difficultyLexicon, frozenBandsOf, groupDifficulties, heardSentences, passageDifficulty, phraseSpans,
+import { ENTRY_SCAN_PARAMS, INSIGHTS_VERSION, cachedGroupDifficulties, difficultyLexicon, frozenBandsOf, groupDifficulties, heardSteps, passageDifficulty, phraseSpans,
   scanEntryInsights } from './otterInsights.mjs'
 
 export const FROZEN_BANDS_FILE = path.join(import.meta.dirname, 'otter-data/frozen-bands.json')
@@ -100,7 +100,7 @@ function metaFrom(entries, { pos, senseText, wordParts, lemmas, frozenText = nul
 
 // 一份卷的听力原文句子时间和录音地址（讲评文件 listening-analysis-v1）；没有讲评时为 null。
 // worker 里没有请求的发布读取器：按索引记下的发布版本读 versions/<版本>，没有这个目录时读 latest。可见范围已由 occurrence
-// 查询按 viewer 过滤；句子文字指纹（source_text_sha）对不上的句子 heardSentences 会丢掉，读到别的版本也不会给错时间。
+// 查询按 viewer 过滤；句子文字指纹（source_text_sha）对不上的句子 heardSteps 会丢掉，读到别的版本也不会给错时间。
 // 连读标记不在这里读：主线程只给选中的几句读（otterInsightRoutes.mjs withConnectedSpeech）。
 // edgesOf：整卷录音算出来的起止（BUB-669，只读缓存）；还没算好的卷给存着的时间，记在 pending 里，主线程不久留这份结果。
 export function listeningAnalysisReader(paperAssetsDir, { edgesOf = null } = {}) {
@@ -255,8 +255,9 @@ export function createInsightsEngine({ rootDir, cachePath = null, precomputedPat
     loadedPapers,
     async warm() { await metaOf() },
     // 不要词条元数据：只查 occurrence 和读讲评文件（冷盘上曾在主线程卡 3.2 s，12-11 20:56 PT）。
-    heard(index, { entryId, viewer }) {
-      return heardSentences(index, entryId, { viewer, listeningFor: listeningAnalysisReader(paperAssetsDir, { edgesOf }) })
+    // 分步算（BUB-765）：每片让出给点词。
+    heard(index, { entryId, viewer }, { pause: heardPause } = {}) {
+      return runSteps(heardSteps(index, entryId, { viewer, listeningFor: listeningAnalysisReader(paperAssetsDir, { edgesOf }) }), { pause: heardPause })
     },
     async paperDifficulty(index, { paperId, viewer }) {
       const { lexicon } = await metaOf()
