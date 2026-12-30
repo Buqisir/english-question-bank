@@ -134,7 +134,7 @@ try {
     producerBuildId: 'finalize-worker-test', files,
   }
   manifest.bundleDigest = reviewBundleDigest(manifest)
-  function upload(name, input = manifest) {
+  function upload(name, input = manifest, from = directory) {
     const dbPath = path.join(root, name, 'review.sqlite')
     const store = createImportReviewStore({
       dbPath, filesRoot: path.join(root, name, 'revisions'), rendererBuildId: 'finalize-worker-test',
@@ -143,7 +143,7 @@ try {
     for (const file of input.files) {
       const target = store.fileForUpload(revision.id, file.path)
       mkdirSync(path.dirname(target.destination), { recursive: true })
-      writeFileSync(target.destination, readFileSync(path.join(directory, file.path)))
+      writeFileSync(target.destination, readFileSync(path.join(from, file.path)))
       store.completeFileUpload(revision.id, file.path, file)
     }
     return { store, revision, dbPath }
@@ -705,6 +705,27 @@ try {
   console.log('PASS repair CLI rejects disallowed, unlisted, linked, empty or invalid analysis inputs and preserves the linked original')
   console.log('PASS repair CLI requires replacement listening analysis and retains sentence translations for speaker edits')
   console.log('PASS repair CLI binds repeated translations to their new sentence spans and rejects missing or ambiguous anchors')
+
+  // A paper whose file list cannot be worked out: the child sends back why, and the server says so instead of trying again on its own thread.
+  {
+    const broken = path.join(root, 'broken-inventory')
+    cpSync(directory, broken, { recursive: true })
+    const source = path.join(broken, 'universal-source-manifest.json')
+    const written = JSON.parse(readFileSync(source, 'utf8'))
+    written.documents[0].pages = [{ page: 1, path: '../outside.png', mediaType: 'image/png' }]
+    writeFileSync(source, JSON.stringify(written))
+    const reason = { code: 'IMPORT_REVIEW_PATH_INVALID', message: /document paper page 1/u }
+    assert.throws(() => finalizeInventory(broken, revision), reason)
+    const { inventoryError, expectedFiles } = await runFinalizeWorker(broken, revision)
+    assert.deepEqual([inventoryError?.code, expectedFiles], [reason.code, undefined])
+    const changed = readFileSync(source)
+    const input = { ...manifest, files: manifest.files.map(file => file.path === 'universal-source-manifest.json'
+      ? { ...file, sha256: sha256(changed), byteLength: changed.length } : file) }
+    input.bundleDigest = reviewBundleDigest(input)
+    const { store, revision: uploaded } = upload('broken-inventory-store', input, broken)
+    await assert.rejects(store.finalizeUploadedRevision(uploaded.id), reason)
+    assert.equal(store.getRevision(uploaded.id).state, 'uploading')
+  }
 
   // A valid hash with an invalid inventory must never partially finalize.
   writeFileSync(path.join(directory, 'extra.json'), '{}')
