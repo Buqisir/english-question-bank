@@ -44,15 +44,17 @@ test('validateRepairRequest requires Owner approval for answers and defers phase
   throws(() => validateRepairRequest(request({ lectureTextEdits: [{ file: 'x.json', pointer: '/a', before: 'a', after: 'b' }] })), /lectureTextEdits/u)
 })
 
-test('mergeAnswerCorrections keeps earlier corrections and refuses another source', () => {
+test('mergeAnswerCorrections keeps earlier corrections in question order and refuses another source', () => {
+  const groups = [{ questions: [{ questionId: q60 }, { questionId: `question:${paperId}:65` }] }]
+  const heard = { questionId: 'question:listening:3', officialAnswer: 'A', correctedAnswer: 'B', reason: 'r' }
   const earlier = { paperId, sourceDigest: 'sha256:a', corrections: [
-    { questionId: `question:${paperId}:65`, officialAnswer: 'And', correctedAnswer: 'and', reason: 'r' }] }
-  const merged = mergeAnswerCorrections(earlier, { paperId, sourceDigest: 'sha256:a', items: [item] })
-  deepStrictEqual(merged.corrections.map(entry => entry.questionId), [`question:${paperId}:65`, q60])
-  equal(merged.corrections[1].reason, '句中小写；Owner 2026-12-09T15:16:44Z 同意（cmsg_fixture）')
-  throws(() => mergeAnswerCorrections(earlier, { paperId, sourceDigest: 'sha256:b', items: [item] }), /源版本/u)
+    { questionId: `question:${paperId}:65`, officialAnswer: 'And', correctedAnswer: 'and', reason: 'r' }, heard] }
+  const merged = mergeAnswerCorrections(earlier, { paperId, sourceDigest: 'sha256:a', items: [item], groups })
+  deepStrictEqual(merged.corrections.map(entry => entry.questionId), [q60, `question:${paperId}:65`, 'question:listening:3'])
+  equal(merged.corrections[0].reason, '句中小写；Owner 2026-12-09T15:16:44Z 同意（cmsg_fixture）')
+  throws(() => mergeAnswerCorrections(earlier, { paperId, sourceDigest: 'sha256:b', items: [item], groups }), /源版本/u)
   throws(() => mergeAnswerCorrections({ ...earlier, corrections: [{ ...item, officialAnswer: 'X' }] },
-    { paperId, sourceDigest: 'sha256:a', items: [item] }), /原答案/u)
+    { paperId, sourceDigest: 'sha256:a', items: [item], groups }), /原答案/u)
 })
 
 test('syncGrammarAnswerCase updates answer-bearing fields and reports stale prose', () => {

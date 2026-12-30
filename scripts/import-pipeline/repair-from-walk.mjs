@@ -518,7 +518,7 @@ function applyRepairs({ bundle, sealed, paperId, plan }) {
   if (answerItems.length) {
     const file = path.join(bundle, ANSWER_CORRECTIONS_FILE)
     const declaration = mergeAnswerCorrections(existsSync(file) ? readJson(file) : null,
-      { paperId, sourceDigest: sha256(materializationBytes), items: answerItems.map(entry => entry.item) })
+      { paperId, sourceDigest: sha256(materializationBytes), items: answerItems.map(entry => entry.item), groups: materialization.groups })
     validateAnswerCorrections(declaration, materialization, sha256(materializationBytes))
     writeFileSync(file, jsonText(declaration))
     fixed.push(...answerItems.map(entry => entry.finding.key))

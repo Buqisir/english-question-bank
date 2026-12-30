@@ -79,7 +79,12 @@ export function validateRepairRequest(request) {
   return request
 }
 
-export function mergeAnswerCorrections(existing, { paperId, sourceDigest, items }) {
+/**
+ * Adds answer corrections to those a paper already carries. They come out in question order, listening last:
+ * that is the only order the loose-leaf pages store (`by-question` in scripts/loose-leaf/pages.mjs), and a
+ * change sheet that breaks it is returned whole.
+ */
+export function mergeAnswerCorrections(existing, { paperId, sourceDigest, items, groups }) {
   if (existing && (existing.paperId !== paperId || existing.sourceDigest !== sourceDigest)) {
     stop('已有 answer-corrections.json 绑定的卷或源版本不同')
   }
@@ -94,7 +99,9 @@ export function mergeAnswerCorrections(existing, { paperId, sourceDigest, items 
       reason: `${item.reason}；Owner ${item.approval.at} 同意（${item.approval.ref}）`,
     })
   }
-  return { paperId, sourceDigest, corrections: [...byQuestion.values()] }
+  const order = new Map(groups.flatMap(group => group.questions).map(({ questionId }, index) => [questionId, index]))
+  const rank = entry => order.get(entry.questionId) ?? order.size
+  return { paperId, sourceDigest, corrections: [...byQuestion.values()].sort((a, b) => rank(a) - rank(b)) }
 }
 
 const decodePointer = pointer => pointer.slice(1).split('/').map(part => part.replaceAll('~1', '/').replaceAll('~0', '~'))
@@ -315,7 +322,7 @@ function apply(work) {
     const sourceDigest = sha256(materializationBytes)
     const correctionsFile = path.join(bundle, ANSWER_CORRECTIONS_FILE)
     const declaration = mergeAnswerCorrections(existsSync(correctionsFile) ? readJson(correctionsFile) : null,
-      { paperId: request.paperId, sourceDigest, items })
+      { paperId: request.paperId, sourceDigest, items, groups: materialization.groups })
     validateAnswerCorrections(declaration, materialization, sourceDigest)
     writeFileSync(correctionsFile, jsonText(declaration))
 
