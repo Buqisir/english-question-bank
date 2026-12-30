@@ -380,8 +380,8 @@
     },
     {
       "senseId": "w:condition#s7",
-      "pos": "短语",
-      "glossZh": "空气调节；空调（air conditioning）",
+      "pos": "v.",
+      "glossZh": "调节（室内空气、温度）",
       "pronunciationId": "w:condition#p-main",
       "origin": "mock",
       "counts": {
@@ -442,8 +442,8 @@
       "reason": "air conditioning 应作为复合词理解"
     }
   ],
-  "version": 4,
-  "updatedAt": "2026-12-29",
+  "version": 5,
+  "updatedAt": "2026-12-30",
   "relatedPhrases": [
     "w:air-conditioning-phrase"
   ]

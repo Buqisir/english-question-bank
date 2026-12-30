@@ -576,7 +576,7 @@
       "pos": "n.",
       "glossZh": "装出来的样子",
       "pronunciationId": "w:show#p-main",
-      "note": "常见 a show of confidence。",
+      "note": "常见 It was all show.",
       "origin": "dictionary",
       "counts": {
         "gaokao": 0,
@@ -630,6 +630,20 @@
       },
       "folded": true,
       "examples": []
+    },
+    {
+      "senseId": "w:show#s-new-caa568c1ddeb4859",
+      "pos": "n.",
+      "glossZh": "（情感、力量、支持等的）显示；展现",
+      "pronunciationId": "w:show#p-main",
+      "note": "常见 a show of support。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
     }
   ],
   "droppedSenses": [
@@ -642,8 +656,8 @@
       "reason": "赛事和牌戏用语"
     }
   ],
-  "version": 5,
-  "updatedAt": "2026-12-29",
+  "version": 6,
+  "updatedAt": "2026-12-30",
   "origin": "gaokao",
   "folded": false,
   "relatedPhrases": [
