@@ -2046,6 +2046,17 @@ async function verifyBrowser() {
     check('a name card says 人名 and never 超纲, in the quick card and the full entry; the same word unmarked still does',
       asName.quick.includes('人名') && asName.quick.includes('Rose Hill') && !/超纲/u.test(asName.quick + asName.full)
       && asWord.quick.includes('超纲词：判定行') && asWord.full.includes('超纲'), JSON.stringify({ asName, asWord }))
+    // 词条里只有三档字号（DESIGN.md「The Reading Ramp」，BUB-786）：28 词头、16 读的、13 辅助；共享组件带进来的别的号也算。
+    const stray = await page.evaluate(() => [...document.querySelectorAll('.otter-entry')].flatMap(root => {
+      const found = []
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const size = getComputedStyle(node.parentElement).fontSize
+        if (node.data.trim() && node.parentElement.getClientRects().length && !['28px', '16px', '13px'].includes(size)) found.push(`${size} ${node.data.trim().slice(0, 20)}`)
+      }
+      return found
+    }))
+    check('the quick card and the full entry use only the three reading sizes, 28 / 16 / 13', stray.length === 0, JSON.stringify(stray))
     const asLeak = await markedText('leak')
     check('a sense that would give away the blank beside it is replaced by the note in the quick card; the full entry keeps it',
       asLeak.quick.includes('打开讲评可看这里的意思') && !asLeak.quick.includes('玫瑰花') && asLeak.full.includes('玫瑰花')

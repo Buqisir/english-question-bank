@@ -97,7 +97,7 @@
 .otter-lead-lines > p > .eqb-chip { justify-self: start; }
 .otter-lead-lines > p > span:not(.eqb-chip) { grid-column: 2; }
 .otter-lead-lines b,
-.otter-lead-lines [data-lead-phrase] a { font-size: inherit; font-weight: 600; }
+.otter-lead-lines [data-lead-phrase] a { font-family: var(--otter-serif); font-size: inherit; font-weight: 600; }
 /* 短语是键、单词是字：键自己的左边距往外让，两个名字左边对齐，名字到释义也一样远。 */
 .otter-lead-lines .eqb-button { margin-inline: calc(-1 * var(--eqb-space-2)); }
 /* 占着释义位置的「打开讲评可看这里的意思」（BUB-765）：键的字和释义左边对齐，点开换成释义时字不左右跳。 */
@@ -253,10 +253,12 @@
 /* 左边对齐：无底色的键自己带 8px 内边距，整组往外让，字和正文左边齐。 */
 .otter-entry .otter-actions,
 .otter-entry :is(.otter-senses, .otter-senses li, .otter-sense-text, .otter-occurrences) > .eqb-button { margin-inline-start: calc(-1 * var(--eqb-space-2)); }
+/* 没有「完整词条」、只有「加入生词本」时：这个键没有内边距，不用让。 */
+.otter-entry .otter-actions:has(> .paper-dictionary-notebook:first-child) { margin-inline-start: 0; }
 .otter-entry .otter-senses > .eqb-button { justify-self: start; }
 /* 短语、搭配、同组选项是英文内容：走衬线 16，后面的篇数是辅助 13。 */
 .otter-entry .otter-actions > .eqb-button[lang='en'] { font-family: var(--otter-serif); font-size: var(--otter-size-read); font-weight: 400; color: var(--eqb-color-text); }
-.otter-entry .otter-colloc-count { font-family: Inter, 'PingFang SC', 'Hiragino Sans GB', ui-sans-serif, system-ui, sans-serif; }
+.otter-entry :is(.otter-colloc-count, .otter-breakdown-formula .eqb-chip) { font-family: Inter, 'PingFang SC', 'Hiragino Sans GB', ui-sans-serif, system-ui, sans-serif; }
 .otter-entry .paper-dictionary-more { font-size: var(--otter-size-aux); }
 
 /* 整页：宽到放得下时分两栏，左边正文，右边短词表；侧栏、手机上一栏排到底。 */
