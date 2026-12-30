@@ -1237,6 +1237,10 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     return plan
   }
 
+  // Changes with every committed write: writeSeq counts this connection's, data_version moves with any other's (the
+  // command-line tools open their own).
+  const writeMark = () => `${writeSeq}:${q('PRAGMA data_version').get().data_version}`
+
   // The stored paper counts under the same tier, year and visibility: only its changed rows can move a count.
   function keepsScope(paper) {
     const held = q("SELECT tier, year, visibility FROM paper_index WHERE paper_id = ? AND status = 'indexed'").get(paper.paperId)
@@ -1344,7 +1348,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
   // unless another write committed since its plan began: a withdrawn misfit, say, clears matcher_version and waits for
   // the rows to come back, so the plan is then made again inside the transaction like any other (BUB-788).
   function* replacePaperSteps(paper, blocks, rows, strays = [], { recompute = true, stillCurrent = () => true } = {}) {
-    const plannedAt = writeSeq
+    const plannedAt = writeMark()
     const first = recompute ? yield* planPaperDiffSteps(paper, blocks, rows, strays) : null
     const same = Boolean(first) && keepsScope(paper) && PLAN_TABLES.every(table =>
       !first[table].insert.length && !first[table].update.length && !first[table].remove.length)
@@ -1358,7 +1362,7 @@ export function openOtterIndex({ filePath, readOnly = false, manualCheckpoint = 
     let since = 0
     const tick = () => ++since >= WRITE_STEP_ROWS || heavy() ? (since = 0, true) : false
     try {
-      const unchanged = same && writeSeq === plannedAt
+      const unchanged = same && writeMark() === plannedAt
       const scopeBefore = recompute && !unchanged ? captureScope(paper.paperId, null) : null
       const places = unchanged ? {} : yield* movePlacesSteps(paper, blocks, rows)
       const plan = unchanged ? first : recompute ? yield* planPaperDiffSteps(paper, blocks, rows, strays) : null
@@ -2972,11 +2976,11 @@ const yearKey = year => year === null || year === undefined ? 1 : -year
 // Rows a recompute reads before yielding (about 3 ms on the 288-paper test index).
 // Rows one step of replacePaperSteps writes or deletes before it yields.
 const WRITE_STEP_ROWS = 100
+// The tables a paper's plan compares, in the order they are written.
+const PLAN_TABLES = ['block', 'occurrence', 'stray_word']
 // The step replacePaperSteps yields while another paper's write is open: drive that one, or pause, then go on.
 const WRITE_OPEN_WAIT = 'write-open'
 // The columns replacePaperSteps writes, in the order of its value lists (its plan refers to them by number).
-// The tables a paper's plan compares, in the order they are written.
-const PLAN_TABLES = ['block', 'occurrence', 'stray_word']
 const PAPER_COLUMNS = {
   block: ['paper_id', 'block_key', 'ordinal', 'group_id', 'group_type', 'block_kind', 'locator', 'paragraph_id', 'question_id',
     'option_label', 'is_correct', 'text', 'block_hash', 'source_sentence_id', 'source_text_sha', 'aliases_json', 'parts_json', 'sentence_rule'],

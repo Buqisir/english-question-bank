@@ -129,12 +129,12 @@ function enable(file, annotations = []) {
   for (const a of annotations) insert.run(a.paper_id, a.group_id, a.locator, a.sentence, a.start_cp, a.end_cp, a.entry_id, a.surface, a.block_hash, a.sense_id)
   db.close()
 }
-async function reconcile(file, withEntries, env = {}) {
+async function reconcile(file, withEntries, env = {}, load = loadPaper) {
   const lines = []
   const conditions = []
   const logger = { info: line => lines.push(line), warn: line => lines.push(line) }
   const writer = createOtterWriter({ rootDir: tmp, openDatabase: openBank, paperAssetsDir: tmp, logger, pauseMs: 0, sliceRestMaxMs: 0, entries: withEntries,
-    env: { QUESTION_BANK_OTTER_INDEX_PATH: file, ...env }, loadPaper, onCondition: (key, value) => conditions.push([key, value]) })
+    env: { QUESTION_BANK_OTTER_INDEX_PATH: file, ...env }, loadPaper: load, onCondition: (key, value) => conditions.push([key, value]) })
   const results = [await writer.reconcile()]
   results.push(await writer.reconcile())
   await writer.stop()
@@ -163,9 +163,11 @@ const indexedAt = file => new Map(read(file, 'SELECT paper_id, indexed_at FROM p
 const sortedJson = text => JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(text)).sort(([a], [b]) => a.localeCompare(b))))
 function snapshot(file) {
   const table = (name, order, columns = '*') => read(file, `SELECT ${columns} FROM ${name} ORDER BY ${order}`)
+  const places = new Map(read(file, 'SELECT id, block_key, sentence, start_cp, end_cp, entry_id FROM occurrence')
+    .map(({ id, ...place }) => [id, Object.values(place).join('|')]))
   return {
     paper_index: table('paper_index', 'paper_id', `paper_id, version_name, publication_digest, visibility, tier, year, title, short_title,
-      matcher_version, status, error`),
+      matcher_version, status, error, occurrence_count, pending_count, pending_content_count`),
     block: table('block', 'paper_id, block_key'),
     occurrence: table('occurrence', 'paper_id, block_key, sentence, start_cp, end_cp, entry_id, sense_id', `paper_id, block_key, group_id,
       group_type, ordinal, sentence, sentence_start, start_cp, end_cp, surface, entry_id, sense_id, sense_source, role, ambiguous,
@@ -179,6 +181,10 @@ function snapshot(file) {
     sense_annotation: table('sense_annotation', 'paper_id, group_id, locator, sentence, start_cp, end_cp, entry_id'),
     entry_match_key: table('entry_match_key', 'entry_id'),
     stat_dirty: table('stat_dirty', 'entry_id'),
+    entry_facet: table('entry_facet', '1, 2, 3, 4, 5, 6, 7, 8'),
+    // Row ids differ between files: the first rows of a group are compared by place.
+    entry_group: table('entry_group', 'entry_id, audience, paper_id, group_id')
+      .map(row => ({ ...row, first_id: places.get(row.first_id) ?? null, first_any_id: places.get(row.first_any_id) ?? null })),
   }
 }
 function assertSameIndex(actual, expected, what) {
@@ -242,6 +248,27 @@ try {
     assertSameIndex(file, base, 'a rebuild of every paper')
     assert.deepEqual(listTables(file), listTables(base), 'a rebuild of every paper: list tables')
     console.log(`ok full rebuild: ${total} papers compared, only the ${damaged.length} rows that differed are written, the file equals a clean build`)
+
+    // Stopped half way (a deploy) with fewer papers left than make a large run: the audit is still a whole one.
+    const mark = sql => { const db = new DatabaseSync(file); try { db.exec(sql) } finally { db.close() } }
+    mark("UPDATE paper_index SET matcher_version = 'stale'; UPDATE meta SET value = '2026-12-29T12:00:00.000Z' WHERE key = 'stat_audit_full_at'")
+    let loads = 0
+    await reconcile(file, entries, {}, (...args) => {
+      if (++loads > total - 10) throw Object.assign(new Error('stopping'), { code: 'OTTER_WRITER_STOPPING' })
+      return loadPaper(...args)
+    })
+    assert.equal(read(file, "SELECT COUNT(*) AS n FROM paper_index WHERE matcher_version = 'stale'")[0].n, 10, 'ten papers are left')
+    assert.equal((await reconcile(file, entries)).indexed, 10, 'the next run does the rest')
+    assert.equal(read(file, "SELECT value FROM meta WHERE key = 'stat_audit_full_at'")[0].value, '', 'a restart keeps the whole audit due')
+    assertSameIndex(file, base, 'a rebuild stopped half way')
+
+    // New counting rules: every count is made again anyway, so the papers are written whole.
+    mark("UPDATE paper_index SET matcher_version = 'stale'; UPDATE entry_stat SET gaokao = gaokao + 5; UPDATE meta SET value = 'old' WHERE key = 'stats_version'")
+    const whole = await reconcile(file, entries)
+    assert.equal(whole.indexed, total)
+    assert(!whole.lines.some(text => /rows in, \d+ updated/.test(text)), 'written whole')
+    assertSameIndex(file, base, 'a rebuild under new counting rules')
+    console.log('ok full rebuild: stopped half way it goes on and keeps the whole audit due; new counting rules write the papers whole')
   }
 
   // Continuation-writing headings 「Paragraph 1: …」 are not indexed (planning 12-10). A file built before the rule

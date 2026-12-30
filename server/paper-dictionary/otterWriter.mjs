@@ -609,6 +609,9 @@ export function createOtterWriter({
     const countsStale = () => Number(target.meta('stats_from_year')) !== target.recentFrom()
       || target.meta('stats_version') !== OTTER_STATS_VERSION
     const bulk = large && (countsStale() || todo.filter(ref => !indexed.has(ref.paper_id)).length > BULK_THRESHOLD)
+    // Counts that had drifted before a large run stay drifted when it only moves deltas: the next daily audit then
+    // checks the whole library instead of its rotation. Set before the first paper, so a restart half way does not lose it.
+    if (large && !bulk) target.setMeta('stat_audit_full_at', '')
     if (todo.length) {
       match ??= await sliced('build-matcher', createIndexMatcherSteps(all))
       await strayLemmatizer(all)
@@ -664,9 +667,6 @@ export function createOtterWriter({
         target.setMeta('stats_version', OTTER_STATS_VERSION)
       }
     }
-    // Counts that had drifted before a large run stay drifted when it only moves deltas: the next daily audit then
-    // checks the whole library instead of its rotation.
-    if (large && !bulk) target.setMeta('stat_audit_full_at', '')
     try {
       // 超纲词条随部署更新；游离词原形每轮最多补 5000 个词形（新卷的游离词进库时已带原形）。都分片写。
       extraDoc ??= syncStep('read-extra-entries', readExtraEntries)

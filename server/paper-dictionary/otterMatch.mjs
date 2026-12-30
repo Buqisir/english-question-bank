@@ -13,9 +13,9 @@ import { isPartsOnlyForm, isStandardSearchForm } from './store.mjs'
 
 const foldText = text => normalizePhraseText(text).text.toLowerCase().replace(/^([ap])\.\s*m\.?$/u, '$1.m.')
 // Matching folds the same few words again and again (it was 40% of a rebuild's matching, BUB-788), so short ones are
-// kept; the map starts over when full, which bounds its memory.
+// kept; the map starts over when full. V8 copies strings this short, a longer key could keep its whole text in memory.
 const FOLD_KEPT = 50_000
-const FOLD_KEPT_LENGTH = 40
+const FOLD_KEPT_LENGTH = 12
 const foldedTexts = new Map()
 export const fold = text => {
   if (typeof text !== 'string' || text.length > FOLD_KEPT_LENGTH) return foldText(text)
