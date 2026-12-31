@@ -9,16 +9,14 @@ import { Dialog } from '../../shared-ui/Dialog'
 import { SelectField } from '../../shared-ui/Field.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
 import { describeError } from '../shared/errorCopy.ts'
-import { WordCountField } from '../vocabulary-dictation-workbench/WordCountField.tsx'
+import { PlanFields } from './PlanFields.tsx'
 import {
-  PLAN_MAX_DAYS,
-  START_WEEKDAY_OPTIONS,
-  defaultDayKinds,
   planDayName,
   planDayTask,
   planVocabularyDays,
   readPlanChoice,
   savePlanChoice,
+  toggleReviewDay,
   type PlanChoice,
 } from './weekPlan.ts'
 
@@ -64,14 +62,14 @@ export function VocabularyWeekPlanDialog({ open, onClose, vocabularySet, entries
   const roundName = (index: number) => `第 ${index + 1} ${dayKinds.length === 7 ? '周' : '轮'}`
   // 一轮就分完要每天背几个；多到一天背不完就不提。
   const perDayForOneRound = Math.ceil(words.length / dayKinds.filter((kind) => kind === 'new').length)
-  const changeChoice = (patch: Partial<PlanChoice>) => {
-    const next = { ...choice, ...patch }
+  const changeChoice = (next: PlanChoice) => {
     setChoice(next)
     savePlanChoice(studentId, next)
     setWeekIndex(0)
   }
   const shownWeek = Math.min(weekIndex, weeks.length - 1)
-  const days = (weeks[shownWeek] ?? []).filter((day) => day.entries.length)
+  const planned = weeks[shownWeek] ?? []
+  const days = planned.filter((day) => day.entries.length)
   const dayName = (index: number) => planDayName(index, dayKinds.length, startWeekday)
   const task = (day: (typeof days)[number]) => planDayTask(day, continuing ? day.entries.filter(({ id }) => wrongIds.has(id)).length : 0)
 
@@ -102,21 +100,14 @@ export function VocabularyWeekPlanDialog({ open, onClose, vocabularySet, entries
       cancel={{ label: '关闭' }}
       confirm={{ label: '下载', onClick: () => void download(), disabled: !days.length || !kinds.length || (!marks && !error), busy }}>
       <div className="vocabulary-week-options">
-        <WordCountField className="vocabulary-week-count" label="分到几天" size="md" value={dayKinds.length} max={PLAN_MAX_DAYS} disabled={busy}
-          onValueChange={(value) => { if (value !== dayKinds.length) changeChoice({ kinds: defaultDayKinds(value) }) }} />
-        {dayKinds.length <= START_WEEKDAY_OPTIONS.length && (
-          <SelectField label="从哪天开始" size="md" value={String(startWeekday)} disabled={busy}
-            onChange={(event) => changeChoice({ startWeekday: Number(event.target.value) })} options={START_WEEKDAY_OPTIONS} />
-        )}
-        <WordCountField className="vocabulary-week-count" label="每天新背" size="md" value={perDay} max={100} disabled={busy}
-          onValueChange={(value) => changeChoice({ perDay: value })} />
+        <PlanFields choice={choice} onChange={changeChoice} disabled={busy} />
         {weeks.length > 1 && (
           <SelectField label={`共 ${weeks.length} ${dayKinds.length === 7 ? '周' : '轮'}`} size="md" value={String(shownWeek)} disabled={busy}
             onChange={(event) => setWeekIndex(Number(event.target.value))}
             options={weeks.map((_, index) => ({ value: String(index), label: roundName(index) }))} />
         )}
         {weeks.length > 1 && perDayForOneRound <= 100 && (
-          <Button tone="quiet" size="md" disabled={busy} onClick={() => changeChoice({ perDay: perDayForOneRound })}>一轮分完，每天 {perDayForOneRound} 个</Button>
+          <Button tone="quiet" size="md" disabled={busy} onClick={() => changeChoice({ ...choice, perDay: perDayForOneRound })}>一轮分完，每天 {perDayForOneRound} 个</Button>
         )}
         {accentControl}
       </div>
@@ -127,11 +118,11 @@ export function VocabularyWeekPlanDialog({ open, onClose, vocabularySet, entries
       </div>)}
       {continuing && !days.length && <Notice kind="success">这组词听写都写对了</Notice>}
       <ol className="vocabulary-week-days">
-        {days.map((day) => (
+        {planned.map((day) => (
           <li key={day.index}>
             <strong>{dayName(day.index)}</strong>
             <ChipToggle pressed={day.kind === 'review'} disabled={busy || day.index === 0} aria-label={`${dayName(day.index)}复习`}
-              onClick={() => changeChoice({ kinds: dayKinds.map((kind, index) => index !== day.index ? kind : kind === 'new' ? 'review' : 'new') })}>
+              onClick={() => changeChoice(toggleReviewDay(choice, day.index))}>
               复习
             </ChipToggle>
             <span>{task(day)}</span>

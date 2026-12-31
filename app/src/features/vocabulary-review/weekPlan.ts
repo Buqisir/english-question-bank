@@ -41,7 +41,7 @@ function shuffled<T>(values: readonly T[], seed: string): T[] {
 }
 
 /**
- * 每个新背日 perDay 个；词多就排成几轮，最后一轮不够数时各天尽量一样多。
+ * 每个新背日 perDay 个；先排满前面的日子，词不够后面就空着；词多排成几轮。
  * 复习日收上次复习以后新背的词；最后一天，或者紧跟着又是复习日，就是到这天为止的总复习。
  */
 export function planVocabularyDays<T>(entries: readonly T[], perDay: number, kinds: readonly DayKind[], seed: string): PlanDay<T>[][] {
@@ -50,15 +50,11 @@ export function planVocabularyDays<T>(entries: readonly T[], perDay: number, kin
   const rounds: PlanDay<T>[][] = []
   for (let start = 0; perRound > 0 && start < entries.length; start += perRound) {
     const round = entries.slice(start, start + perRound)
-    const base = Math.floor(round.length / newDays)
-    const extra = round.length % newDays
     let from = 0
-    let newSeen = 0
     let reviewedTo = 0
     rounds.push(kinds.map((kind, index) => {
       if (kind === 'new') {
-        const part = round.slice(from, from + base + (newSeen < extra ? 1 : 0))
-        newSeen += 1
+        const part = round.slice(from, from + perDay)
         from += part.length
         return { index, kind, total: false, entries: part }
       }
@@ -71,6 +67,12 @@ export function planVocabularyDays<T>(entries: readonly T[], perDay: number, kin
   return rounds
 }
 
+/** 这个计划一共要背几个；上次的错词先占名额，剩下的才是要新过的。 */
+export function planNewWords({ perDay, kinds }: PlanChoice, wrongCount: number) {
+  const newDays = kinds.filter((kind) => kind === 'new').length
+  return { newDays, total: perDay * newDays, fresh: Math.max(0, perDay * newDays - wrongCount) }
+}
+
 /** 一周以内写周几，再长就写第几天。 */
 export function planDayName(index: number, dayCount: number, startWeekday: number): string {
   return dayCount <= WEEKDAYS.length ? WEEKDAYS[(startWeekday + index) % 7] : `第 ${index + 1} 天`
@@ -79,6 +81,7 @@ export function planDayName(index: number, dayCount: number, startWeekday: numbe
 /** 新背那天排进了上次的错词，就分开写几个是错词、几个是新词。 */
 export function planDayTask(day: PlanDay<unknown>, wrongCount = 0): string {
   const count = day.entries.length
+  if (!count) return day.kind === 'new' ? '没有新词了' : '不用复习'
   if (day.kind === 'review') return `${day.total ? '总复习' : '复习'} ${count} 个`
   if (!wrongCount) return `新背 ${count} 个`
   return `错词 ${wrongCount} 个${count > wrongCount ? ` 新背 ${count - wrongCount} 个` : ''}`
@@ -88,9 +91,16 @@ export const START_WEEKDAY_OPTIONS = WEEKDAYS.map((label, index) => ({ value: St
 
 /** 每个学生上次怎么排的，下次打开照旧。只是方便，存不了、读不出都不影响用。 */
 export type PlanChoice = { perDay: number; kinds: DayKind[]; startWeekday: number }
+export function toggleReviewDay(choice: PlanChoice, day: number): PlanChoice {
+  return { ...choice, kinds: choice.kinds.map((kind, index) => index !== day ? kind : kind === 'new' ? 'review' : 'new') }
+}
+
+const choices = new Map<string, PlanChoice>()
 const choiceKey = (studentId: string) => `eqb-vocabulary-day-plan:${studentId}`
 
 export function readPlanChoice(studentId: string): PlanChoice {
+  const current = choices.get(studentId)
+  if (current) return current
   try {
     const saved = JSON.parse(window.localStorage.getItem(choiceKey(studentId)) ?? 'null') as PlanChoice | null
     if (saved && saved.perDay >= 1 && saved.perDay <= 100 && saved.startWeekday in WEEKDAYS
@@ -100,6 +110,7 @@ export function readPlanChoice(studentId: string): PlanChoice {
 }
 
 export function savePlanChoice(studentId: string, choice: PlanChoice) {
+  choices.set(studentId, choice)
   try {
     window.localStorage.setItem(choiceKey(studentId), JSON.stringify(choice))
   } catch { /* 无痕模式存不了 */ }

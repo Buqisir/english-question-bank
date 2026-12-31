@@ -24,7 +24,7 @@ import {
   VocabularyReview,
   WordBubble,
 } from '../../icons'
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { MARK_SHEET, markSheetCode } from '../../../../shared/vocabulary/markSheet.mjs'
 import { getVocabularyDictationAnswer } from '../../../../shared/vocabulary/wordForms.mjs'
@@ -34,6 +34,8 @@ import { Row, RowChevron, RowList } from '../../shared-ui/Row'
 import { Surface } from '../../shared-ui/Surface'
 import { Dialog } from '../../shared-ui/Dialog'
 import { VocabularyWeekPlanDialog } from './VocabularyWeekPlanDialog.tsx'
+import { PlanFields, PlanReviewDays } from './PlanFields.tsx'
+import { planNewWords, readPlanChoice, savePlanChoice, type PlanChoice } from './weekPlan.ts'
 import { Button } from '../../shared-ui/Button.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
 import { Skeleton } from '../../shared-ui/Skeleton.tsx'
@@ -90,6 +92,7 @@ import {
   type VocabularyProgramSummaryDto,
   type VocabularySetDto,
   type VocabularyStudentDto,
+  getVocabularyMarkStates,
 } from '../../services/vocabulary'
 import { discardFileSaveTarget, prepareFileSaveTarget, type FileSaveMode, type FileSaveTarget } from '../../services/fileDownload.ts'
 import { calibrationVocabularyProgram } from './calibrationVocabularyProgram'
@@ -609,13 +612,26 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
   const [runId, setRunId] = useState<string | null>(null)
   const [runStatus, setRunStatus] = useState<VocabularyReviewRunDto['status']>('active')
   const [mainProgressCursor, setMainProgressCursor] = useState(0)
-  const [targetInput, setTargetInput] = useState(String(TARGET_UNFAMILIAR_COUNT))
-  const targetCount = Math.max(1, Math.min(VOCABULARY_WORD_LIMIT, Math.trunc(Number(targetInput)) || 1))
   const [reviewAccent, setReviewAccent] = useState<VocabularyAccent>(() => readVocabularyAudioAccent(activeProgramId))
   const [runState, setRunState] = useState<'loading' | 'setup' | 'active' | 'error'>('loading')
   const [students, setStudents] = useState<VocabularyStudentDto[]>([])
   const [studentSelection, setStudentSelection] = useState<{ programId: string; studentId: string | null } | null>(null)
   const activeStudentId = studentSelection?.programId === activeProgramId ? studentSelection.studentId : null
+  // 要新过几个由计划算出来（背几天、每天几个，减去上次的错词）；老师也可以直接改这个数，null 就是照计划。
+  const [targetInput, setTargetInput] = useState<string | null>(null)
+  const [, redrawPlan] = useReducer((count: number) => count + 1, 0)
+  const [wrongWords, setWrongWords] = useState<{ studentId: string; programId: string; count: number | null } | null>(null)
+  const planChoice = readPlanChoice(activeStudentId ?? '')
+  const wrongWordsHere = wrongWords?.studentId === activeStudentId && wrongWords.programId === activeProgramId ? wrongWords : null
+  const wrongWordCount = wrongWordsHere?.count ?? 0
+  const plan = planNewWords(planChoice, wrongWordCount)
+  const targetText = targetInput ?? String(Math.max(1, plan.fresh))
+  const targetCount = Math.max(1, Math.min(VOCABULARY_WORD_LIMIT, Math.trunc(Number(targetText)) || 1))
+  const changePlan = (choice: PlanChoice) => {
+    if (activeStudentId) savePlanChoice(activeStudentId, choice)
+    setTargetInput(null)
+    redrawPlan()
+  }
   const setActiveStudentId = useCallback((studentId: string | null) => {
     setStudentSelection({ programId: activeProgramId, studentId })
   }, [activeProgramId])
@@ -661,6 +677,17 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
   const [shareId, setShareId] = useState<string | null>(null)
   const listClipboard = useClipboardCopy()
   const [weekPlanOpen, setWeekPlanOpen] = useState(false)
+  // 每次回到首页都重读上次的错词：老师可能刚在手机上批改过。
+  const planOnScreen = Boolean(activeStudentId) && runState === 'setup' && !vocabularySet
+  useEffect(() => {
+    if (!planOnScreen || !activeStudentId) return
+    let cancelled = false
+    const studentId = activeStudentId
+    getVocabularyMarkStates(studentId, activeProgramId)
+      .then(({ wrong }) => { if (!cancelled) setWrongWords({ studentId, programId: activeProgramId, count: wrong.length }) })
+      .catch(() => { if (!cancelled) setWrongWords({ studentId, programId: activeProgramId, count: null }) })
+    return () => { cancelled = true }
+  }, [planOnScreen, activeStudentId, activeProgramId])
   const shareClipboard = useClipboardCopy()
   const copyStatus = listClipboard.copied ? 'copied' : listClipboard.error ? 'error' : 'idle'
   const shareCopyStatus = shareClipboard.copied ? 'copied' : shareClipboard.error ? 'error' : 'idle'
@@ -1007,7 +1034,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
         ])
         if (cancelled) return
         setRecentSets(nextSets)
-        setTargetInput(String(progress.lastTarget))
+        setTargetInput(null)
         setMainProgressCursor(progress.cursor)
         if (setAlreadyOpen) return
         if (props.requestedSetId) {
@@ -1230,7 +1257,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       const result = await setVocabularyProgressStart(activeProgramId, activeStudentId, entry.id, hasUnfinishedRun ? runId : null)
       const nextState = createVocabularyReviewState(result.progress.lastTarget)
       setMainProgressCursor(result.progress.cursor)
-      setTargetInput(String(result.progress.lastTarget))
+      setTargetInput(null)
       setReviewState({ ...nextState, cursor: result.progress.cursor })
       setRunId(null)
       setRunStatus('active')
@@ -1337,6 +1364,8 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       reviewAudioRef.current?.pause()
       setShareId(nextSet.share?.status === 'active' ? nextSet.share.shareId : null)
       setSetTitleInput(nextSet.title)
+      // 过词前已经定了背几天，过完直接给他看分好的样子。
+      setWeekPlanOpen(true)
     } catch (error) {
       setRequestError(describeError('生成生词纸', error))
     } finally {
@@ -1951,16 +1980,26 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
               <Button tone="quiet" size="sm" ref={progressToggleRef} onClick={toggleProgressExplorer}>查看 / 调整进度</Button>
             </div>
             {nextEntry ? <>
+              <div className="vocabulary-week-options">
+                <PlanFields choice={planChoice} onChange={changePlan} disabled={requestBusy} />
+              </div>
+              <PlanReviewDays choice={planChoice} onChange={changePlan} disabled={requestBusy} />
+              <p className="vocabulary-plan-sum">
+                新背 {plan.newDays} 天，每天 {planChoice.perDay} 个，共 {plan.total} 个
+                {wrongWordCount > 0 && (plan.fresh > 0 ? `；上次的错词占 ${wrongWordCount} 个` : `；上次的错词有 ${wrongWordCount} 个，已经排满，这次可以先不过新词`)}
+                {wrongWordsHere?.count === null && '；没读到上次的错词，没有扣掉'}
+                {targetInput !== null && plan.fresh > 0 && targetCount !== plan.fresh && `；照计划要新过 ${plan.fresh} 个`}
+              </p>
               <div className="vocabulary-run-start-row">
                 <TextField
                   className="vocabulary-run-target"
-                  label="目标生词数"
+                  label="这次要新过"
                   size="lg"
                   type="number"
                   min="1"
                   max={VOCABULARY_WORD_LIMIT}
                   step="1"
-                  value={targetInput}
+                  value={targetText}
                   onChange={(event) => setTargetInput(event.target.value)}
                   onBlur={() => setTargetInput(String(targetCount))}
                 />

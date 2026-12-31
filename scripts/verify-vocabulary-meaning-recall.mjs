@@ -520,7 +520,7 @@ console.log('PASS: frozen meaning recall records, cross-day recovery, suggestion
   const [first, second, ...rest] = planVocabularyDays(words, 10, week, 'set-1')
   assert.equal(rest.length, 0)
   assert.deepEqual(first.map((day) => day.entries.length), [10, 10, 20, 10, 10, 20, 40])
-  assert.deepEqual(second.map((day) => day.entries.length), [8, 8, 16, 7, 7, 14, 30])
+  assert.deepEqual(second.map((day) => day.entries.length), [10, 10, 20, 10, 0, 10, 30])
   const [mon, tue, wed, thu, fri, sat, sun] = first.map((day) => day.entries)
   const sorted = (values) => [...values].sort()
   assert.deepEqual([...mon, ...tue, ...thu, ...fri], words.slice(0, 40))
@@ -533,10 +533,11 @@ console.log('PASS: frozen meaning recall records, cross-day recovery, suggestion
   const [tiny] = planVocabularyDays(['only'], 10, week, 'set-2')
   assert.deepEqual(tiny.map((day) => day.entries.length), [1, 0, 1, 0, 0, 0, 1])
 
+  assert.deepEqual(planVocabularyDays(words, 30, week, 's')[0].map((day) => day.entries.length), [30, 30, 60, 10, 0, 10, 70], '每天填几个就排几个，不摊平')
   // 老师自己挑复习日：每个复习日收上次复习以后新背的，紧接着再复习就是全部。
   const [custom, ...more] = planVocabularyDays(words, 25, ['new', 'review', 'new', 'new', 'review', 'review'], 'set-3')
   assert.equal(more.length, 0)
-  assert.deepEqual(custom.map((day) => day.entries.length), [24, 24, 23, 23, 46, 70])
+  assert.deepEqual(custom.map((day) => day.entries.length), [25, 25, 25, 20, 45, 70])
   assert.deepEqual(custom.map((day) => day.total), [false, false, false, false, false, true])
   assert.deepEqual(sorted(custom[4].entries), sorted([...custom[2].entries, ...custom[3].entries]))
   assert.equal(planVocabularyDays(words, 25, ['new', 'review', 'new', 'review'], 's')[0][3].entries.length, 50, '最后一天复习收全部')

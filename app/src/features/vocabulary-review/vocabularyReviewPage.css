@@ -689,7 +689,8 @@
   width: 96px;
 }
 
-.vocabulary-week-materials {
+.vocabulary-week-materials,
+.vocabulary-plan-days {
   display: flex;
   flex-wrap: wrap;
   gap: var(--eqb-space-2) var(--eqb-space-4);
@@ -699,7 +700,8 @@
   border: 0;
 }
 
-.vocabulary-week-materials legend {
+.vocabulary-week-materials legend,
+.vocabulary-plan-days legend {
   margin-bottom: var(--eqb-space-2);
   padding: 0;
   color: var(--eqb-color-text-muted);
@@ -736,6 +738,17 @@
 .vocabulary-week-wrong li span {
   color: var(--eqb-color-text-muted);
   font-size: var(--eqb-font-size-xs);
+}
+
+.vocabulary-plan-days {
+  gap: var(--eqb-space-2);
+  margin: 0;
+}
+
+.vocabulary-plan-sum {
+  margin: 0;
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-control);
 }
 
 .vocabulary-week-days {
