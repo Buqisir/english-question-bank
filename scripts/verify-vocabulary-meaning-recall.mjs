@@ -611,6 +611,13 @@ console.log('PASS: frozen meaning recall records, cross-day recovery, suggestion
     assert.deepEqual(pick('2026-12-30', {}, checked).learned.map(({ id }) => id), inSet.slice(4, 14), '连着上课只查新背的，昨天查过的不重来')
     assert.deepEqual(counts(pick('2026-12-28', { wholeSet: true }))[0], 34)
     assert.deepEqual(counts(pick('2026-12-27')), [0, 6, 10], '刚收的当天不查')
+    assert.deepEqual(counts(pick('2027-01-10')), [34, 6, 10], '缺一次课，再来时照样整组查')
+    // 12-20 上课收了 a，12-27 缺课但新词 b 照发，再来时两组都要查；上次课之前的旧组不翻出来。
+    const group = (name, date) => ({ createdAt: `${date}T12:00:00Z`, entries: Array.from({ length: 40 }, (_, index) => ({ id: `${name}${index}` })) })
+    const groups = [group('b', '2026-12-27'), group('a', '2026-12-20'), group('z', '2026-12-13')]
+    const afterMiss = pickTodayCheck({ words: groups.flatMap(({ entries }) => entries.map(({ id }) => word(id, id === 'z0' ? '2026-12-20' : null))),
+      sets: groups, wrongIds: [], choice: { perDay: 10, kinds: week, startWeekday: 0 }, today: '2027-01-03' })
+    assert.deepEqual([afterMiss.missed.length, afterMiss.learned.length], [40, 40])
     const daily = pickTodayCheck({ words: inSet.slice(0, 10).map((id) => word(id)), sets: [{ createdAt: '2026-12-29T12:00:00Z', entries: inSet.slice(0, 10).map((id) => ({ id })) }],
       wrongIds: [], choice: { perDay: 10, kinds: ['new'], startWeekday: 0 }, today: '2026-12-30' })
     assert.equal(daily.learned.length, 10, '天天上、天天收新词：只背一天，第二天就查')

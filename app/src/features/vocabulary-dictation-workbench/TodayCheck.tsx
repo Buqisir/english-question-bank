@@ -36,8 +36,9 @@ export function TodayCheck({ programId, studentId, records, busy, onStart }: {
   }, [programId, studentId, records])
 
   const pick = source && pickTodayCheck({ ...source, choice: readPlanChoice(studentId), today: today(), wholeSet })
-  const entries = pick ? [...pick.learned, ...pick.wrong, ...pick.fading] : []
+  const entries = pick ? [...pick.missed, ...pick.learned, ...pick.wrong, ...pick.fading] : []
   const parts = pick ? [
+    pick.missed.length > 0 && `缺课没查的 ${pick.missed.length} 个`,
     pick.learned.length > 0 && `${!wholeSet && pick.dayName ? `背到${pick.dayName}的` : '这组的'} ${pick.learned.length} 个`,
     pick.wrong.length > 0 && `上次错的 ${pick.wrong.length} 个`,
     pick.fading.length > 0 && `快忘的 ${pick.fading.length} 个`,

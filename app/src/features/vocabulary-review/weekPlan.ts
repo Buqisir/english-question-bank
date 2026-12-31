@@ -121,9 +121,13 @@ export function pickTodayCheck<T extends CheckWord>({ words, sets, wrongIds, cho
     const word = byId.get(id)
     return word && (!word.lastRecallDate || word.lastRecallDate <= setDate) ? [word] : []
   })
+  // 缺了课、但新词照发：上次课以后收的那几组都还没查，一起补上，别只看最近一组。
+  const lastClass = words.reduce((latest, { lastRecallDate }) => (lastRecallDate && lastRecallDate > latest ? lastRecallDate : latest), '')
+  const missed = lastClass ? pending([...new Set(dated.filter(({ date }) => date >= lastClass && date < setDate).flatMap(({ entries }) => entries.map(({ id }) => id)))]
+    .filter((id) => !setIds.includes(id))) : []
   const whole = pending(setIds)
   const learned = wholeSet ? whole : pending(setIds.slice(0, Math.max(0, slots - carriedSlots)))
-  const taken = new Set(learned.map(({ id }) => id))
+  const taken = new Set([...missed, ...learned].map(({ id }) => id))
   const take = (candidates: readonly T[], limit: number) => {
     const picked = candidates.filter((word) => !taken.has(word.id) && word.lastRecallDate !== today).slice(0, limit)
     for (const { id } of picked) taken.add(id)
@@ -132,7 +136,7 @@ export function pickTodayCheck<T extends CheckWord>({ words, sets, wrongIds, cho
   const wrong = take(wrongIds.flatMap((id) => byId.get(id) ?? []), Math.floor(total / 2))
   const inSet = new Set(setIds)
   const fading = take(words.filter((word) => word.due && !inSet.has(word.id)), REFRESH_WORDS)
-  return { learned, wrong, fading, dayName, wholeCount: whole.length }
+  return { missed, learned, wrong, fading, dayName, wholeCount: whole.length }
 }
 
 /** 一周以内写周几，再长就写第几天。 */
