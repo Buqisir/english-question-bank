@@ -618,6 +618,12 @@ console.log('PASS: frozen meaning recall records, cross-day recovery, suggestion
     const afterMiss = pickTodayCheck({ words: groups.flatMap(({ entries }) => entries.map(({ id }) => word(id, id === 'z0' ? '2026-12-20' : null))),
       sets: groups, wrongIds: [], choice: { perDay: 10, kinds: week, startWeekday: 0 }, today: '2027-01-03' })
     assert.deepEqual([afterMiss.missed.length, afterMiss.learned.length], [40, 40])
+    // 补查了 5 个就结束，剩下的还在。
+    const half = pickTodayCheck({ words: groups.flatMap(({ entries }) => entries.map(({ id }) => word(id, id === 'z0' ? '2026-12-20' : /^a[0-4]$/.test(id) ? '2027-01-03' : null))),
+      sets: groups, wrongIds: [], choice: { perDay: 10, kinds: week, startWeekday: 0 }, today: '2027-01-03' })
+    assert.deepEqual([half.missed.length, half.learned.length], [35, 40])
+    const manyWrong = pick('2027-01-03', { wrongIds: old })
+    assert.deepEqual(counts(manyWrong), [34, 20, 0], '多出来的错词留到下次，不当成快忘的混进来')
     const daily = pickTodayCheck({ words: inSet.slice(0, 10).map((id) => word(id)), sets: [{ createdAt: '2026-12-29T12:00:00Z', entries: inSet.slice(0, 10).map((id) => ({ id })) }],
       wrongIds: [], choice: { perDay: 10, kinds: ['new'], startWeekday: 0 }, today: '2026-12-30' })
     assert.equal(daily.learned.length, 10, '天天上、天天收新词：只背一天，第二天就查')

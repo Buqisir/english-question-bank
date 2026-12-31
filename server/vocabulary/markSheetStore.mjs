@@ -1,36 +1,9 @@
 import { createHash } from 'node:crypto'
 import { MARK_SHEET_PAGE_SIZE } from '../../shared/vocabulary/markSheet.mjs'
-import { VocabularyStoreError, ensureUserVocabularyShape, getVocabularySet } from './vocabularyStore.mjs'
+import { VocabularyStoreError, ensureMarkSheetShape, ensureUserVocabularyShape, getVocabularySet } from './vocabularyStore.mjs'
 
-// 听写纸打勾、拍照记错词（BUB-793）。只加两张新表，不动旧的听写和词义记录。
+// 听写纸打勾、拍照记错词（BUB-793）。两张表建在 vocabularyStore.mjs，不动旧的听写和词义记录。
 const CROP_MAX_BYTES = 60_000
-
-function ensureMarkSheetShape(db) {
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS vocabulary_mark_sheets (
-      id TEXT PRIMARY KEY,
-      user_id TEXT NOT NULL,
-      student_id TEXT NOT NULL,
-      program_id TEXT NOT NULL,
-      set_id TEXT NOT NULL,
-      title TEXT NOT NULL,
-      entries_json TEXT NOT NULL,
-      created_at TEXT NOT NULL
-    );
-    CREATE TABLE IF NOT EXISTS vocabulary_mark_results (
-      sheet_id TEXT NOT NULL REFERENCES vocabulary_mark_sheets(id) ON DELETE CASCADE,
-      entry_id TEXT NOT NULL,
-      spelling_wrong INTEGER NOT NULL CHECK (spelling_wrong IN (0, 1)),
-      meaning_wrong INTEGER NOT NULL CHECK (meaning_wrong IN (0, 1)),
-      wrong_spelling TEXT NOT NULL DEFAULT '',
-      crop BLOB,
-      recorded_at TEXT NOT NULL,
-      PRIMARY KEY(sheet_id, entry_id)
-    );
-    CREATE INDEX IF NOT EXISTS idx_vocabulary_mark_sheets_student
-      ON vocabulary_mark_sheets(user_id, student_id, program_id);
-  `)
-}
 
 const meaningOf = (entry) => (entry.teachingSenses?.length ? entry.teachingSenses : entry.sourceMeanings ?? []).join('；')
 

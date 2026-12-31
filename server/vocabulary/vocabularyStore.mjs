@@ -892,6 +892,34 @@ function upgradeVocabularyCountLimits(db, targets, limit) {
   }
 }
 
+/** 听写纸拍照记错词的两张表（BUB-793），第一次用到时才建；旧代码不认识它们，回滚后留着不碍事。 */
+export function ensureMarkSheetShape(db) {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS vocabulary_mark_sheets (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      student_id TEXT NOT NULL,
+      program_id TEXT NOT NULL,
+      set_id TEXT NOT NULL,
+      title TEXT NOT NULL,
+      entries_json TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS vocabulary_mark_results (
+      sheet_id TEXT NOT NULL REFERENCES vocabulary_mark_sheets(id) ON DELETE CASCADE,
+      entry_id TEXT NOT NULL,
+      spelling_wrong INTEGER NOT NULL CHECK (spelling_wrong IN (0, 1)),
+      meaning_wrong INTEGER NOT NULL CHECK (meaning_wrong IN (0, 1)),
+      wrong_spelling TEXT NOT NULL DEFAULT '',
+      crop BLOB,
+      recorded_at TEXT NOT NULL,
+      PRIMARY KEY(sheet_id, entry_id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_vocabulary_mark_sheets_student
+      ON vocabulary_mark_sheets(user_id, student_id, program_id);
+  `)
+}
+
 export function ensureUserVocabularyShape(db) {
   const currentShapeSql = `
     CREATE TABLE IF NOT EXISTS vocabulary_students (

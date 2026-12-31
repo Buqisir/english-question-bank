@@ -122,7 +122,8 @@ export function pickTodayCheck<T extends CheckWord>({ words, sets, wrongIds, cho
     return word && (!word.lastRecallDate || word.lastRecallDate <= setDate) ? [word] : []
   })
   // 缺了课、但新词照发：上次课以后收的那几组都还没查，一起补上，别只看最近一组。
-  const lastClass = words.reduce((latest, { lastRecallDate }) => (lastRecallDate && lastRecallDate > latest ? lastRecallDate : latest), '')
+  // 今天已经查了几个不算「上次课」，不然补查到一半就结束，剩下的会不见。
+  const lastClass = words.reduce((latest, { lastRecallDate }) => (lastRecallDate && lastRecallDate <= setDate && lastRecallDate > latest ? lastRecallDate : latest), '')
   const missed = lastClass ? pending([...new Set(dated.filter(({ date }) => date >= lastClass && date < setDate).flatMap(({ entries }) => entries.map(({ id }) => id)))]
     .filter((id) => !setIds.includes(id))) : []
   const whole = pending(setIds)
@@ -135,7 +136,8 @@ export function pickTodayCheck<T extends CheckWord>({ words, sets, wrongIds, cho
   }
   const wrong = take(wrongIds.flatMap((id) => byId.get(id) ?? []), Math.floor(total / 2))
   const inSet = new Set(setIds)
-  const fading = take(words.filter((word) => word.due && !inSet.has(word.id)), REFRESH_WORDS)
+  const wrongLeft = new Set(wrongIds) // 错词最多占一半，多出来的留到下次，不从快忘的里再混进来
+  const fading = take(words.filter((word) => word.due && !inSet.has(word.id) && !wrongLeft.has(word.id)), REFRESH_WORDS)
   return { missed, learned, wrong, fading, dayName, wholeCount: whole.length }
 }
 
