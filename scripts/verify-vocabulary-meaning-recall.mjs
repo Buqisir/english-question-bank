@@ -517,9 +517,18 @@ assert.throws(() => getSuggestedVocabularyMeaningRecall(userDb, 'teacher-a', lar
   assert.deepEqual(readCarriedEntries(userDb, 'teacher-a', nextSet, [id(0)]).map((entry) => entry.id), [id(0)], '看词说意错的词也能排进下一组')
   const sheetId = saveMarkSheet(userDb, 'teacher-a', set, { title: '周一', entries: [entries[2], entries[3]] })
   saveMarkSheetPage(userDb, 'teacher-a', sheetId, { page: 1, results: [{ entryId: id(2), spellingWrong: true }, { entryId: id(3), meaningWrong: true }] })
-  userDb.prepare("UPDATE vocabulary_mark_results SET recorded_at = '2026-12-09T00:00:00.000Z' WHERE sheet_id = ?").run(sheetId)
   recall('2026-12-15', { 2: 'correct', 3: 'correct', 0: 'correct' })
   assert.deepEqual(states().wrong, [id(2)], '拼错的认得意思不算过，意思错的认对就过')
+  // 一周的纸上课时才一起拍：先拍后面那天、再拍前面那天，仍以后面那天为准；看词说意之后再拍也盖不掉它。
+  const [early, late] = ['周四', '周六'].map((title) => saveMarkSheet(userDb, 'teacher-a', set, { title, entries: [entries[4]] }))
+  const mark = (sheet, meaningWrong) => saveMarkSheetPage(userDb, 'teacher-a', sheet, { page: 1, results: [{ entryId: id(4), meaningWrong }] })
+  mark(late, false)
+  mark(early, true)
+  assert.ok(states().passed.includes(id(4)), '先拍周六再拍周四，不能把周六写对的盖成错')
+  assert.equal(listMarkHistory(userDb, 'teacher-a', pupil.id, set.programId).filter((item) => item.entryId === id(4)).map((item) => item.result).join(), 'correct')
+  recall('2026-12-16', { 4: 'wrong' })
+  mark(late, false)
+  assert.ok(states().wrong.includes(id(4)), '看词说意之后再拍听写纸，意思仍以看词说意为准')
 }
 
 const panelSource = readFileSync(new URL('../app/src/features/vocabulary-dictation-workbench/VocabularyMeaningRecallPanel.tsx', import.meta.url), 'utf8')

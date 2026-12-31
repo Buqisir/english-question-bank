@@ -158,7 +158,8 @@ function readRecallDays(db, userId, studentId, programId) {
 
 /**
  * 上次检测的结果，听写和看词说意一样算：错的下次先练，对的不再当新词（Owner 2026-12-30）。
- * 意思看两边最近的一次；看词说意不查拼写，所以听写拼错的要等听写写对才算过。
+ * 一周的听写纸常常上课时一起拍，所以先后看哪张纸排在后面，不看哪张先拍；纸是上次课下载、在家做的，
+ * 之后的看词说意算更晚。意思看两边最近的一次；看词说意不查拼写，所以听写拼错的要等听写写对才算过。
  * 看词说意只取最近那天的：更早的旧错词由推荐复习去管，不然会把每天的新词全占掉。
  */
 export function getStudentMarkStates(db, userId, studentId, programId) {
@@ -175,11 +176,11 @@ export function getStudentMarkStates(db, userId, studentId, programId) {
   }
   for (const row of db.prepare(`
     SELECT results.rowid AS result_id, results.sheet_id, results.entry_id, results.spelling_wrong,
-      results.meaning_wrong, results.wrong_spelling, results.recorded_at
+      results.meaning_wrong, results.wrong_spelling, sheets.created_at
     FROM vocabulary_mark_results AS results
     JOIN vocabulary_mark_sheets AS sheets ON sheets.id = results.sheet_id
     WHERE sheets.user_id = ? AND sheets.student_id = ? AND sheets.program_id = ?
-    ORDER BY results.recorded_at, results.rowid
+    ORDER BY sheets.rowid
   `).all(userId, studentId, programId)) {
     const sheet = readSheet(row.sheet_id)
     const state = states.get(row.entry_id)
@@ -194,7 +195,7 @@ export function getStudentMarkStates(db, userId, studentId, programId) {
       meaningWrong: row.meaning_wrong === 1,
       wrongSpelling: row.wrong_spelling,
       resultId: row.result_id,
-      recordedAt: row.recorded_at,
+      printedAt: row.created_at,
     })
   }
   const recall = readRecallDays(db, userId, studentId, programId)
@@ -204,7 +205,7 @@ export function getStudentMarkStates(db, userId, studentId, programId) {
     const state = states.get(entryId)
     if (state) {
       state.wrongTimes += word.wrongDays.size
-      if (word.recordedAt > state.recordedAt) state.meaningWrong = word.wrong
+      if (word.recordedAt >= state.printedAt) state.meaningWrong = word.wrong
     } else if (word.date === recall.lastDate) {
       const entry = JSON.parse(readSnapshot.get(word.recordId, entryId).snapshot_json)
       states.set(entryId, {
@@ -227,7 +228,7 @@ export function getStudentMarkStates(db, userId, studentId, programId) {
   return {
     wrong: all.filter(isWrong)
       .sort((left, right) => right.wrongTimes - left.wrongTimes)
-      .map(({ resultId, recordedAt: _recordedAt, setIds, ...state }) => ({
+      .map(({ resultId, printedAt: _printedAt, setIds, ...state }) => ({
         ...state,
         setIds: [...setIds],
         crop: state.spellingWrong ? cropUrl(readCropById.get(resultId).crop) : null,
@@ -236,21 +237,22 @@ export function getStudentMarkStates(db, userId, studentId, programId) {
   }
 }
 
-/** 每次听写批改的结果，给推荐复习用；日期按老师那边的时区算。 */
+/** 每次听写批改的结果，给推荐复习用；日期按老师那边的时区算，同一天拍的几张只留排在最后那张。 */
 export function listMarkHistory(db, userId, studentId, programId, utcOffsetMinutes = 0) {
   ensureMarkSheetShape(db)
-  return db.prepare(`
+  const marks = db.prepare(`
     SELECT results.entry_id, results.spelling_wrong, results.meaning_wrong, results.recorded_at
     FROM vocabulary_mark_results AS results
     JOIN vocabulary_mark_sheets AS sheets ON sheets.id = results.sheet_id
     WHERE sheets.user_id = ? AND sheets.student_id = ? AND sheets.program_id = ?
-    ORDER BY results.recorded_at, results.rowid
+    ORDER BY sheets.rowid
   `).all(userId, studentId, programId).map((row) => ({
     entryId: row.entry_id,
     date: new Date(Date.parse(row.recorded_at) + utcOffsetMinutes * 60_000).toISOString().slice(0, 10),
     result: row.spelling_wrong || row.meaning_wrong ? 'wrong' : 'correct',
     mistake: row.spelling_wrong && row.meaning_wrong ? '听写拼写和意思都错' : row.spelling_wrong ? '听写拼错' : '听写意思错',
   }))
+  return [...new Map(marks.map((mark) => [`${mark.entryId} ${mark.date}`, mark])).values()]
 }
 
 /** 按天分时排进来的错词可能是别的词组的：它可能连着几周都被带来带去，所以在印过它的词组里挨个找。 */

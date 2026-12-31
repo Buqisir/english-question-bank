@@ -3878,7 +3878,10 @@ export function getSuggestedVocabularyMeaningRecall(userDb, userId, studentId, p
       AND records.status = 'completed' AND results.result <> 'untested'
     ORDER BY records.dictation_date, records.completed_at, records.id
   `).all(userId, studentId, programId)) addHistory(row.entry_id, { date: row.date, result: row.result, mistake: '听写错了' })
-  for (const { entryId, ...item } of markHistory) addHistory(entryId, item)
+  // 在家的听写纸和课上的看词说意常在同一天记：课上那次更晚，以它为准。
+  for (const { entryId, ...item } of markHistory) {
+    if (!historyByEntry.get(entryId)?.some(({ date, mistake }) => date === item.date && !mistake)) addHistory(entryId, item)
+  }
   for (const history of historyByEntry.values()) history.sort((left, right) => left.date.localeCompare(right.date))
   const candidatesByEntry = new Map()
   for (const row of userDb.prepare(`
