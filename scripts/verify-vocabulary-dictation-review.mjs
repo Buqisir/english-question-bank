@@ -714,7 +714,7 @@ const createSetTaskStart = workbenchSource.indexOf('async function createTaskChu
 const createSetTaskEnd = workbenchSource.indexOf('function updateTaskShare')
 assert.ok(createSetTaskStart !== -1 && createSetTaskEnd > createSetTaskStart, '找不到生成合并听写的 createTaskChunks，校验锚点要跟着改')
 const createSetTaskSource = workbenchSource.slice(createSetTaskStart, createSetTaskEnd)
-assert.match(createSetTaskSource, /nextTasks\.push\(task\)[\s\S]*setSelectedSets\(\[\]\)[\s\S]*\} catch/u, '合并听写生成成功后才清空生词组选择')
+assert.match(createSetTaskSource, /await generateDictationBatch\([\s\S]*setSelectedSets\(\[\]\)[\s\S]*\} catch/u, '合并听写生成成功后才清空生词组选择')
 assert.match(createSetTaskSource, /setSelectedSets\(\[\]\)/u, '生成合并听写后也必须收起旧生词组选择面板')
 
 const vocabularyServiceSource = readFileSync(path.join(import.meta.dirname, '../app/src/services/vocabulary.ts'), 'utf8')
