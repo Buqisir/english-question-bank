@@ -2288,7 +2288,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                   </span>
                   <aside className="vocabulary-mark-scan">
                     <span>改完后老师扫码拍照，<br />错词会排进下一周</span>
-                    <QRCodeSVG value={markSheet.url} size={72} level="M" marginSize={0} title="扫码记错词" />
+                    <QRCodeSVG value={markSheet.url} size={72} level="L" marginSize={0} title="扫码记错词" />
                   </aside>
                 </>}
               </div>
