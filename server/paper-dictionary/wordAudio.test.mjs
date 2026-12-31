@@ -63,8 +63,8 @@ test('the vocabulary lists play the new recordings, and keep the old one only fo
   const both = 'gaokao-frequency-0002-be'
   const renewed = applyVocabularyAudio({ id: both, audio: old('us'), audioVariants: { american: old('us'), british: old('uk') } })
   assert.deepEqual([renewed.audio.path, renewed.audioVariants.american.path, renewed.audioVariants.british.path, renewed.audio.key], [wordAudioUrl(table[both][1]), wordAudioUrl(table[both][1]), wordAudioUrl(table[both][0]), 'k'])
-  // 万唯词表原来没有英音地址。
-  const wanwei = Object.keys(table).find(key => key.startsWith('wanwei-') && table[key].every(Boolean))
+  // 万唯词表原来没有英音地址。一张卡两个词的地址不一样，另有一条测。
+  const wanwei = Object.keys(table).find(key => key.startsWith('wanwei-') && table[key].every(id => id && !id.includes('-')))
   assert.equal(applyVocabularyAudio({ id: wanwei, audio: old('us') }).audioVariants.british.path, wordAudioUrl(table[wanwei][0]))
   // 只录了英音的：词表里现在没有这样的词，用造的。
   const half = { british: '/new-uk.mp3', american: null }
