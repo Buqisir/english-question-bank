@@ -12,8 +12,13 @@ import { ownAudio } from './import-junior-program.mjs'
 const rootDir = path.resolve(import.meta.dirname, '../..')
 const PROGRAM_ID = 'otter-3000-v1'
 const BASE_PROGRAMS = ['gaokao-curriculum-3000-frequency-v1', 'wanwei-round-one-v1', 'junior-pep-2024-v1']
-const GROUP_SIZE = 50
-const STAGE_SIZE = 500
+/** 一套课和另一套不一样的地方：编号、分组、标题。 */
+const COURSE = {
+  key: 'otter-3000', programId: PROGRAM_ID, groupSize: 50, stageSize: 500,
+  title: '獭獭 3000 词', subtitle: '考得多的排前面，不分初高中',
+  sourceTitle: '37 份高考真题和 236 份模拟卷里每个词考过的卷数',
+  sourceEdition: '2026 年 12 月排，每年高考后重排',
+}
 
 /** 图离开它画的那句看不懂的词，把图和那句一起搬过来，重新编号绑好。 */
 function borrowExamples(base) {
@@ -26,14 +31,15 @@ function borrowExamples(base) {
     : base.visual }
 }
 
-export function buildOtter3000Program(db, words) {
+export function buildOtter3000Program(db, words, course = COURSE) {
+  const { groupSize: GROUP_SIZE, stageSize: STAGE_SIZE } = course
   const bases = new Map()
   for (const programId of BASE_PROGRAMS) {
     const program = getVocabularyProgram(db, programId) // 读出来的已经换成新配图和新录音
     if (!program) throw new Error(`库里没有 ${programId}，先导入。`)
     for (const entry of program.entries) bases.set(entry.id, entry)
   }
-  const stageCount = Math.floor(words.length / STAGE_SIZE) // 最后零头并进前一段
+  const stageCount = course.stageCount ?? Math.floor(words.length / STAGE_SIZE) // 最后零头并进前一段
   const stageOf = (order) => {
     const index = Math.min(Math.ceil(order / STAGE_SIZE), stageCount)
     return { index, label: `第 ${(index - 1) * STAGE_SIZE + 1}–${index === stageCount ? words.length : index * STAGE_SIZE} 名` }
@@ -43,14 +49,14 @@ export function buildOtter3000Program(db, words) {
     const startOrder = index * GROUP_SIZE + 1
     const endOrder = index + 1 === groupCount ? words.length : startOrder + GROUP_SIZE - 1
     const stage = stageOf(startOrder)
-    return { id: `otter-3000-group-${String(index + 1).padStart(2, '0')}`, stage: stage.label, week: stage.index,
+    return { id: `${course.key}-group-${String(index + 1).padStart(2, '0')}`, stage: stage.label, week: stage.index,
       group: index + 1, sourceLabel: `第 ${index + 1} 组`, startOrder, endOrder }
   })
   const usedBases = new Set()
   const entries = words.map((word, index) => {
     const sourceOrder = index + 1
     const group = groups[Math.min(Math.floor(index / GROUP_SIZE), groupCount - 1)]
-    const id = `otter-3000-${word.word.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '')}`
+    const id = `${course.key}-${word.word.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '')}`
     const base = word.base ? bases.get(word.base) : null
     if (word.base && !base) throw new Error(`前几套词里没有 ${word.base}`)
     const source = { stage: group.stage, day: group.group, sourceOrder, printedPage: null, verification: 'index-and-heading-reviewed',
@@ -81,10 +87,10 @@ export function buildOtter3000Program(db, words) {
     return { key: stage, label: stage, entryCount: own.at(-1).endOrder - own[0].startOrder + 1, dayStart: own[0].group, dayEnd: own.at(-1).group }
   })
   return {
-    id: PROGRAM_ID, version: '2026-12-31-v1', title: '獭獭 3000 词',
-    subtitle: `考得多的排前面，不分初高中 · ${entries.length} 词`,
-    sourceTitle: '37 份高考真题和 236 份模拟卷里每个词考过的卷数',
-    sourceEdition: '2026 年 12 月排，每年高考后重排',
+    id: course.programId, version: '2026-12-31-v1', title: course.title,
+    subtitle: `${course.subtitle} · ${entries.length} 词`,
+    sourceTitle: course.sourceTitle,
+    sourceEdition: course.sourceEdition,
     totalPlannedEntries: entries.length,
     structure: { dayCount: groups.length, weekCount: groups.at(-1).week, stages },
     groups, entries,
