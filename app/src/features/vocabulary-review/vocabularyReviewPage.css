@@ -31,7 +31,13 @@
 .vocabulary-set-actions,
 .vocabulary-set-list-heading,
 .vocabulary-collected-heading,
-.vocabulary-round-actions,
+.vocabulary-round-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--eqb-space-2);
+}
+
 .vocabulary-review-heading,
 .vocabulary-progress-explorer-heading,
 .vocabulary-set-head,
