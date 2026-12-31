@@ -882,4 +882,40 @@ bankDb.close()
 userDb.close()
 rmSync(root, { recursive: true, force: true })
 
+// 听写纸勾选格：画一张带四个定位角的纸，歪着、转着各读一遍，勾了哪几格要读得出来。
+{
+  const { MARK_SHEET, markSheetBoxes, readMarkSheet } = await import('../shared/vocabulary/markSheet.mjs')
+  const marked = new Set([1, 6, 14])
+  const boxes = markSheetBoxes(15)
+  const inkAt = (x, y) => {
+    if (MARK_SHEET.anchors.some(([ax, ay]) => Math.abs(x - ax) < 2.5 && Math.abs(y - ay) < 2.5)) return true
+    if (Math.abs(x - MARK_SHEET.orientation[0]) < 1.25 && Math.abs(y - MARK_SHEET.orientation[1]) < 1.25) return true
+    return [...boxes, MARK_SHEET.done].some(([bx, by], index) => {
+      const dx = Math.abs(x - bx)
+      const dy = Math.abs(y - by)
+      if (Math.max(dx, dy) < 2.5 && Math.max(dx, dy) > 2.2) return true
+      return marked.has(index) && Math.max(dx, dy) < 2 && Math.abs((x - bx) + (y - by)) < 0.4
+    })
+  }
+  const draw = (angle) => {
+    const size = 1400
+    const gray = new Uint8Array(size * size)
+    for (let py = 0; py < size; py += 1) for (let px = 0; px < size; px += 1) {
+      const u = (px - size / 2) / 5.4
+      const v = (py - size / 2) / 5.4
+      const x = u * Math.cos(angle) + v * Math.sin(angle) + 91
+      const y = v * Math.cos(angle) - u * Math.sin(angle) + 88
+      gray[py * size + px] = (inkAt(x, y) ? 50 : 220) - Math.round(px / size * 40)
+    }
+    return { gray, width: size, height: size }
+  }
+  for (const angle of [0.12, Math.PI + 0.1]) {
+    const sheet = readMarkSheet(draw(angle), 15)
+    assert.ok(sheet, '四个定位角都在时必须找得到')
+    assert.deepEqual(sheet.boxes.map((box) => box.state), boxes.map((_, index) => marked.has(index) ? 'marked' : 'empty'))
+    assert.equal(sheet.done.state, 'empty')
+  }
+  assert.equal(readMarkSheet({ gray: new Uint8Array(400 * 400).fill(200), width: 400, height: 400 }, 15), null, '不是听写纸就请老师重拍')
+}
+
 console.log('PASS: recognition-only review, frozen-record four-piece exports, retired grading writes, sharing, pagination, and student isolation')

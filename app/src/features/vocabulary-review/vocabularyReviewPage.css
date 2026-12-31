@@ -1220,6 +1220,72 @@
     font-size: 9pt;
   }
 
+  /* 勾选格和定位角的位置由 shared/vocabulary/markSheet.mjs 按毫米去读，改一边要改两边。 */
+  .vocabulary-print-sheet.is-dictation .vocabulary-dictation-print-meta,
+  .vocabulary-print-sheet.is-dictation .vocabulary-dictation-print-row {
+    position: relative;
+  }
+
+  .vocabulary-mark-box {
+    position: absolute;
+    top: 10mm;
+    left: 0.5mm;
+    box-sizing: border-box;
+    width: 5mm;
+    height: 5mm;
+    border: 0.2mm solid #6a6a64;
+  }
+
+  .vocabulary-mark-tip {
+    position: absolute;
+    right: 0;
+    bottom: 3mm;
+    margin: 0;
+    padding-right: 6.5mm;
+    font-size: 7.5pt;
+    line-height: 4mm;
+    text-align: right;
+  }
+
+  .vocabulary-mark-tip .vocabulary-mark-box {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: auto;
+  }
+
+  .vocabulary-mark-anchors b {
+    position: absolute;
+    top: calc(100% - 0.5mm);
+    left: -8.5mm;
+    width: 5mm;
+    height: 5mm;
+    background: #000;
+  }
+
+  .vocabulary-mark-anchors b:nth-child(2),
+  .vocabulary-mark-anchors b:nth-child(3) {
+    left: 185.5mm;
+  }
+
+  .vocabulary-mark-anchors b:nth-child(3),
+  .vocabulary-mark-anchors b:nth-child(4) {
+    top: calc(100% + 177.5mm);
+  }
+
+  .vocabulary-mark-anchors b:nth-child(5) {
+    top: calc(100% + 0.75mm);
+    left: 0.75mm;
+    width: 2.5mm;
+    height: 2.5mm;
+  }
+
+  .vocabulary-print-sheet.is-dictation .vocabulary-dictation-number {
+    height: 13mm;
+    align-items: flex-start;
+    padding-top: 1.6mm;
+  }
+
   .vocabulary-dictation-print-meta i {
     height: 5mm;
     border-bottom: 1px solid #9a9a93;

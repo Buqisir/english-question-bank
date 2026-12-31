@@ -2277,6 +2277,10 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                 <span>姓名：</span><i />
                 <span>日期：</span><i />
                 <span>得分：</span><i />
+                {printRequest.kind === 'dictation' && <>
+                  <p className="vocabulary-mark-tip">写错的词，在序号下打勾<br />全部改完，勾这里<b className="vocabulary-mark-box" /></p>
+                  <span className="vocabulary-mark-anchors" aria-hidden="true"><b /><b /><b /><b /><b /></span>
+                </>}
               </div>
               <div
                 className={`vocabulary-dictation-print-table is-${printRequest.kind}`}
@@ -2302,6 +2306,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                       return (
                         <div className="vocabulary-dictation-print-row" role="row" key={`${entry.id}-${entryIndex}`}>
                           <span className="vocabulary-dictation-number" role="cell">{number}</span>
+                          {printRequest.kind === 'dictation' && <b className="vocabulary-mark-box" aria-hidden="true" />}
                           <div className={`vocabulary-dictation-word-cell${answerFitClass(answer, 8, 11)}`} role="cell">
                             {printRequest.kind === 'answer' ? (
                               <strong>{answer}</strong>
