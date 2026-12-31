@@ -51,7 +51,7 @@ function curvedProjection(sheet, count) {
   }
 }
 
-/** 每小块纸原本有多亮：取块里最亮的，再盖过黑方块、抹平；没拍到的地方不算。 */
+/** 每小块纸原本有多亮：取块里最亮的，再盖过字和黑方块；没拍到的地方不算。 */
 function paperLight(data, width, height, channel, cell) {
   const [columns, rows] = [Math.ceil(width / cell), Math.ceil(height / cell)]
   let light = new Float32Array(columns * rows)
@@ -62,7 +62,7 @@ function paperLight(data, width, height, channel, cell) {
       if (data[from + 3]) light[at] = Math.max(light[at], data[from + channel])
     }
   }
-  const spread = (radius, average) => {
+  const pass = (radius, combine) => {
     for (const [stepX, stepY] of [[1, 0], [0, 1]]) {
       const next = new Float32Array(light.length)
       for (let y = 0; y < rows; y += 1) {
@@ -74,17 +74,18 @@ function paperLight(data, width, height, channel, cell) {
             if (atX < 0 || atY < 0 || atX >= columns || atY >= rows) continue
             const near = light[atY * columns + atX]
             if (!near) continue
-            value = average ? value + near : Math.max(value, near)
+            value = used ? combine(value, near) : near
             used += 1
           }
-          next[y * columns + x] = average && used ? value / used : value
+          next[y * columns + x] = value
         }
       }
       light = next
     }
   }
-  spread(3, false)
-  spread(3, true)
+  // 先放大亮处盖过字和黑方块，再等量收回来：阴影的边还留在原处，不会在边上留一道灰。
+  pass(3, Math.max)
+  pass(3, Math.min)
   return { light, columns, rows }
 }
 
@@ -122,28 +123,35 @@ export function flattenMarkSheet({ data, width, height }, sheet, count, perMm = 
     above = below
   }
   const cell = perMm
-  for (let channel = 0; channel < 3; channel += 1) {
-    const { light, columns: across, rows } = paperLight(out, outWidth, outHeight, channel, cell)
-    for (let y = 0; y < outHeight; y += 1) {
-      const atY = Math.min(rows - 1, Math.max(0, y / cell - 0.5))
-      const top = Math.min(rows - 2, Math.floor(atY))
-      for (let x = 0; x < outWidth; x += 1) {
-        const atX = Math.min(across - 1, Math.max(0, x / cell - 0.5))
-        const left = Math.min(across - 2, Math.floor(atX))
-        const [right, low, at] = [atX - left, atY - top, top * across + left]
-        const paper = (light[at] * (1 - right) + light[at + 1] * right) * (1 - low)
-          + (light[at + across] * (1 - right) + light[at + across + 1] * right) * low
-        const pixel = (y * outWidth + x) * 4
-        const to = pixel + channel
-        if (!out[pixel + 3]) {
-          out[to] = 255
-          continue
-        }
-        // 比纸暗不到一成的都算纸，暗到三成五就是全黑。
-        out[to] = ((out[to] / Math.max(paper, 1) - 0.35) / 0.57) * 255
+  const paper = [0, 1, 2].map((channel) => paperLight(out, outWidth, outHeight, channel, cell))
+  const { columns: across, rows } = paper[0]
+  const ratio = [1, 1, 1]
+  for (let y = 0; y < outHeight; y += 1) {
+    const atY = Math.min(rows - 1, Math.max(0, y / cell - 0.5))
+    const top = Math.min(rows - 2, Math.floor(atY))
+    const low = atY - top
+    for (let x = 0; x < outWidth; x += 1) {
+      const to = (y * outWidth + x) * 4
+      if (!out[to + 3]) {
+        out.fill(255, to, to + 4)
+        continue
+      }
+      const atX = Math.min(across - 1, Math.max(0, x / cell - 0.5))
+      const left = Math.min(across - 2, Math.floor(atX))
+      const right = atX - left
+      const at = top * across + left
+      for (let channel = 0; channel < 3; channel += 1) {
+        const { light } = paper[channel]
+        ratio[channel] = out[to + channel] / Math.max(1, (light[at] * (1 - right) + light[at + 1] * right) * (1 - low)
+          + (light[at + across] * (1 - right) + light[at + across + 1] * right) * low)
+      }
+      // 比纸暗不到一成二的都算纸，暗到三成五就是全黑；纸上不留颜色，笔迹的颜色照旧。
+      const tone = ratio[0] * 0.3 + ratio[1] * 0.59 + ratio[2] * 0.11
+      const clean = Math.min(1, Math.max(0, (tone - 0.35) / 0.53))
+      for (let channel = 0; channel < 3; channel += 1) {
+        out[to + channel] = (clean + (ratio[channel] - tone) * 2.5 * (1 - clean)) * 255
       }
     }
   }
-  for (let at = 3; at < out.length; at += 4) out[at] = 255
   return { data: out, width: outWidth, height: outHeight }
 }
