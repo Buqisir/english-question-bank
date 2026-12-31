@@ -44,6 +44,7 @@ import {
   downloadVocabularyMeaningRecallRecordPdf,
   getStudentVocabularyMeaningStates,
   getSuggestedVocabularyMeaningRecall,
+  VOCABULARY_WORD_LIMIT,
   getVocabularySet,
   getVocabularySetLibrary,
   listVocabularyDictationRecords,
@@ -372,7 +373,7 @@ export function VocabularyDictationWorkbench({
   const handwritingReturnFocusRef = useRef<HTMLElement | null>(null)
   const [suggestionTarget, setSuggestionTarget] = useState(() => {
     const stored = Number(window.localStorage.getItem(SUGGESTION_TARGET_STORAGE_KEY))
-    return Math.max(1, Math.min(60, stored || 20))
+    return Math.max(1, Math.min(VOCABULARY_WORD_LIMIT, stored || 20))
   })
   const [suggestion, setSuggestion] = useState<Array<VocabularySetEntry & { sourceSetIds: string[]; reason: string }>>([])
   const [showPausedReview, setShowPausedReview] = useState(false)
@@ -814,7 +815,7 @@ export function VocabularyDictationWorkbench({
 
   function startMeaningReview(entries: Array<VocabularySetEntry & { sourceSetIds: string[] }>) {
     if (!entries.length) return
-    setRequestedMeaningReview({ requestId: crypto.randomUUID(), entries: entries.slice(0, 60) })
+    setRequestedMeaningReview({ requestId: crypto.randomUUID(), entries })
     setSelectedReviewIds([])
     setSuggestion([])
     setTab('meaning')
@@ -1292,9 +1293,9 @@ export function VocabularyDictationWorkbench({
             onRequestedReviewHandled={() => setRequestedMeaningReview(null)}
             onNeedSets={() => setTab('sets')}
             onChanged={() => refreshStudentData(activeStudentId)}
-            onCreatedTask={(task) => {
-              setCreatedTasks([task])
-              setTasks((current) => [task, ...current.filter((item) => item.id !== task.id)])
+            onCreatedTasks={(created) => {
+              setCreatedTasks(created)
+              setTasks((current) => [...created, ...current.filter((item) => !created.some((task) => task.id === item.id))])
               void switchWorkbenchTab('tasks')
             }}
             onSessionActiveChange={setMeaningSessionActive}
@@ -1427,11 +1428,11 @@ export function VocabularyDictationWorkbench({
                 size="lg"
                 type="number"
                 min="1"
-                max="60"
+                max={VOCABULARY_WORD_LIMIT}
                 value={suggestionTarget}
                 aria-describedby="dictation-suggestion-count-unit"
                 trailing={<span id="dictation-suggestion-count-unit" className="eqb-field-unit">词</span>}
-                onChange={(event) => setSuggestionTarget(Math.max(1, Math.min(60, Number(event.target.value) || 1)))}
+                onChange={(event) => setSuggestionTarget(Math.max(1, Math.min(VOCABULARY_WORD_LIMIT, Number(event.target.value) || 1)))}
               />
               <button type="button" onClick={() => void loadSuggestion()} disabled={busy}><Sparkles size={16} />选出单词</button>
             </div>

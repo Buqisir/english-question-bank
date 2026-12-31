@@ -380,6 +380,18 @@ cappedUser.exec(`
   INSERT INTO vocabulary_review_progress VALUES ('u', 's', 'p', 42, 60, 'today');
   INSERT INTO vocabulary_review_runs VALUES ('r', 'u', 's', 'p', 'main', 60, 42, 'active', NULL, NULL, 'today', 'today');
   INSERT INTO vocabulary_review_decisions VALUES ('r', 'word', 'known', 0, 'today');
+  DROP TABLE vocabulary_meaning_recall_records;
+  CREATE TABLE vocabulary_meaning_recall_records (
+    id TEXT PRIMARY KEY, user_id TEXT NOT NULL, student_id TEXT NOT NULL, program_id TEXT NOT NULL, title TEXT NOT NULL,
+    order_mode TEXT NOT NULL CHECK (order_mode IN ('random', 'source')),
+    status TEXT NOT NULL CHECK (status IN ('draft', 'completed', 'void')), recall_date TEXT NOT NULL,
+    entry_count INTEGER NOT NULL CHECK (entry_count BETWEEN 1 AND 60),
+    created_at TEXT NOT NULL, updated_at TEXT NOT NULL, completed_at TEXT, voided_at TEXT,
+    FOREIGN KEY(user_id, student_id) REFERENCES vocabulary_students(user_id, id) ON DELETE CASCADE
+  );
+  INSERT INTO vocabulary_meaning_recall_records VALUES
+    ('m', 'u', 's', 'p', '认词', 'random', 'completed', '2026-12-01', 60, 'today', 'today', 'today', NULL);
+  INSERT INTO vocabulary_meaning_recall_record_entries VALUES ('m', 'word', 0, '{}', 'wrong');
 `)
 for (let attempt = 0; attempt < 2; attempt++) ensureUserVocabularyShape(cappedUser)
 for (const [table, column] of [
@@ -387,10 +399,15 @@ for (const [table, column] of [
   ['vocabulary_review_runs', 'target_unfamiliar_count'],
 ]) {
   assert.equal(cappedUser.prepare(`SELECT ${column} AS target FROM ${table} WHERE cursor = 42`).get().target, 60)
-  cappedUser.exec(`UPDATE ${table} SET ${column} = 120`)
-  assert.throws(() => cappedUser.exec(`UPDATE ${table} SET ${column} = 121`), /CHECK constraint failed/u)
+  cappedUser.exec(`UPDATE ${table} SET ${column} = 3000`)
+  assert.throws(() => cappedUser.exec(`UPDATE ${table} SET ${column} = 3001`), /CHECK constraint failed/u)
 }
+assert.deepEqual({ ...cappedUser.prepare('SELECT entry_count, title, completed_at FROM vocabulary_meaning_recall_records').get() },
+  { entry_count: 60, title: '认词', completed_at: 'today' })
+assert.equal(cappedUser.prepare("SELECT result FROM vocabulary_meaning_recall_record_entries WHERE record_id = 'm'").get().result, 'wrong')
+cappedUser.exec('UPDATE vocabulary_meaning_recall_records SET entry_count = 3000')
+assert.throws(() => cappedUser.exec('UPDATE vocabulary_meaning_recall_records SET entry_count = 3001'), /CHECK constraint failed/u)
 assert.equal(cappedUser.prepare('SELECT verdict FROM vocabulary_review_decisions WHERE run_id = ?').get('r').verdict, 'known')
 assert.deepEqual(cappedUser.prepare('PRAGMA foreign_key_check').all(), [])
 cappedUser.close()
-console.log('PASS existing student-scoped progress and active runs retain decisions and support targets up to 120')
+console.log('PASS existing student-scoped progress and active runs retain decisions and support targets up to 3000')

@@ -82,6 +82,7 @@ import {
   type VocabularyHandwritingMode,
   type VocabularyPdfKind,
   type VocabularyReviewRunDto,
+  VOCABULARY_WORD_LIMIT,
   type VocabularyProgramSummaryDto,
   type VocabularySetDto,
   type VocabularyStudentDto,
@@ -109,7 +110,6 @@ const DEFAULT_PROGRAM_ID = 'wanwei-round-one-v1'
 const LAST_PROGRAM_STORAGE_KEY = 'eqb-vocabulary-review-last-program'
 const LEGACY_RUN_STORAGE_KEY = 'eqb-vocabulary-review-run-wanwei-round-one-v1'
 const LEGACY_PAUSED_RUN_STORAGE_KEY = 'eqb-vocabulary-review-paused-wanwei-round-one-v1'
-const REVIEW_WORD_LIMIT = 120
 const TARGET_UNFAMILIAR_COUNT = 15
 const CARD_PRINT_ENTRIES_PER_PAGE = 6
 const DICTATION_PRINT_ENTRIES_PER_PAGE = 15
@@ -598,7 +598,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
   const [runStatus, setRunStatus] = useState<VocabularyReviewRunDto['status']>('active')
   const [mainProgressCursor, setMainProgressCursor] = useState(0)
   const [targetInput, setTargetInput] = useState(String(TARGET_UNFAMILIAR_COUNT))
-  const targetCount = Math.max(1, Math.min(REVIEW_WORD_LIMIT, Math.trunc(Number(targetInput)) || 1))
+  const targetCount = Math.max(1, Math.min(VOCABULARY_WORD_LIMIT, Math.trunc(Number(targetInput)) || 1))
   const [reviewAccent, setReviewAccent] = useState<VocabularyAccent>(() => readVocabularyAudioAccent(activeProgramId))
   const [runState, setRunState] = useState<'loading' | 'setup' | 'active' | 'error'>('loading')
   const [students, setStudents] = useState<VocabularyStudentDto[]>([])
@@ -757,7 +757,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
     () => filterVocabularyInput(directVocabularyInput, program.entries),
     [directVocabularyInput, program.entries],
   )
-  const directInputOverLimit = directInputResult.matchedEntries.length > REVIEW_WORD_LIMIT
+  const directInputOverLimit = directInputResult.matchedEntries.length > VOCABULARY_WORD_LIMIT
   const activeStudent = students.find((student) => student.id === activeStudentId) ?? null
   const mainProgressEntry = program.entries[mainProgressCursor] ?? null
   const hasUnfinishedRun = Boolean(runId && runStatus !== 'frozen')
@@ -1939,7 +1939,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                   size="lg"
                   type="number"
                   min="1"
-                  max={REVIEW_WORD_LIMIT}
+                  max={VOCABULARY_WORD_LIMIT}
                   step="1"
                   value={targetInput}
                   disabled={Boolean(runId)}
@@ -1993,7 +1993,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                         未收录：{directInputResult.rejectedTerms.join('，')}
                       </small>
                     )}
-                    {directInputOverLimit && <small role="alert">每组最多 {REVIEW_WORD_LIMIT} 词，请分组生成。</small>}
+                    {directInputOverLimit && <small role="alert">每组最多 {VOCABULARY_WORD_LIMIT} 词，请分组生成。</small>}
                   </div>
                 )}
                 <Button

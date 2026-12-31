@@ -752,7 +752,7 @@ assert.throws(() => createVocabularySetFromEntries(dbs, 'teacher-a', {
   studentId: studentA.id,
   programId: 'wanwei-round-one-v1',
   entryIds: [],
-}), /1–120/)
+}), /1–3000/)
 assert.deepEqual(
   listVocabularySets(userDb, 'teacher-a', studentA.id, 'wanwei-round-one-v1').map((set) => set.id).sort(),
   [directSet.id, vocabularySet.id].sort(),

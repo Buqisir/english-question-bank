@@ -4,7 +4,8 @@ import { applyAmericanVocabularyPhonetics } from './americanPhonetics.mjs'
 import { applyVocabularyAudio } from './programAudio.mjs'
 import { applyVocabularyVisualOverride } from './visualOverrides.mjs'
 
-const REVIEW_WORD_LIMIT = 120
+// Owner 2026-12-30 要「无上限」：3000 约等于整套词库，只防误填和坏请求。扫码听写一份仍是 60 词。
+const REVIEW_WORD_LIMIT = 3000
 const ACTIVE_RUN_STATUSES = new Set(['active', 'target_reached', 'program_exhausted'])
 const FORMAL_AUDIO_VOICE = 'eqb-british-teacher-v1'
 const DEFAULT_STUDENT_ID_PREFIX = 'vocabulary-student-default:'
@@ -788,7 +789,7 @@ function ensureVocabularyMeaningRecallShape(db) {
       order_mode TEXT NOT NULL CHECK (order_mode IN ('random', 'source')),
       status TEXT NOT NULL CHECK (status IN ('draft', 'completed', 'void')),
       recall_date TEXT NOT NULL,
-      entry_count INTEGER NOT NULL CHECK (entry_count BETWEEN 1 AND 60),
+      entry_count INTEGER NOT NULL CHECK (entry_count BETWEEN 1 AND ${REVIEW_WORD_LIMIT}),
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL,
       completed_at TEXT,
@@ -863,8 +864,10 @@ function ensureVocabularyShareHistoryShape(db) {
 
 function upgradeVocabularyCountLimits(db, targets, limit) {
   const schema = db.prepare("SELECT sql FROM sqlite_schema WHERE type = 'table' AND name = ?")
-  const hasOldLimit = ([table, column]) =>
-    new RegExp(`\\b${column}\\s+BETWEEN\\s+1\\s+AND\\s+60\\b`, 'i').test(schema.get(table)?.sql ?? '')
+  const hasOldLimit = ([table, column]) => {
+    const match = new RegExp(`\\b${column}\\s+BETWEEN\\s+1\\s+AND\\s+(\\d+)\\b`, 'i').exec(schema.get(table)?.sql ?? '')
+    return match !== null && Number(match[1]) < limit
+  }
   if (!targets.some(hasOldLimit)) return
 
   db.exec('BEGIN IMMEDIATE')
@@ -1194,6 +1197,7 @@ export function ensureUserVocabularyShape(db) {
   upgradeVocabularyCountLimits(db, [
     ['vocabulary_review_progress', 'last_target', 15],
     ['vocabulary_review_runs', 'target_unfamiliar_count', 15],
+    ['vocabulary_meaning_recall_records', 'entry_count', 1],
   ], REVIEW_WORD_LIMIT)
   db.exec(currentShapeSql)
   const hasOpenRunIndex = db.prepare(`
@@ -2736,8 +2740,8 @@ export function createVocabularyMeaningRecallRecord({ userDb }, userId, input = 
   let orderedEntryIds = orderMode === 'source'
     ? sourceOrderedEntryIds.filter((entryId) => requestedEntryIdSet.has(entryId))
     : [...requestedEntryIds]
-  if (orderedEntryIds.length < 1 || orderedEntryIds.length > 60) {
-    throw new VocabularyStoreError('每次词义抽查必须包含 1–60 个去重后的词。')
+  if (orderedEntryIds.length < 1 || orderedEntryIds.length > REVIEW_WORD_LIMIT) {
+    throw new VocabularyStoreError(`每次词义抽查必须包含 1–${REVIEW_WORD_LIMIT} 个去重后的词。`)
   }
   if (orderMode === 'random') orderedEntryIds = shuffledIds(orderedEntryIds)
   const contributingSourceSetIds = sourceSetIds.filter((setId) =>
@@ -2826,12 +2830,17 @@ export function updateVocabularyMeaningRecallRecord(userDb, userId, recordId, in
     const updateResult = userDb.prepare(`
       UPDATE vocabulary_meaning_recall_record_entries SET result = ? WHERE record_id = ? AND entry_id = ?
     `)
-    for (const result of results) updateResult.run(result.result, record.id, result.entryId)
+    const previousByEntry = new Map(existing.map((row) => [row.entry_id, row.result]))
+    for (const result of results) {
+      if (previousByEntry.get(result.entryId) !== result.result) updateResult.run(result.result, record.id, result.entryId)
+    }
     userDb.exec('COMMIT')
   } catch (error) {
     userDb.exec('ROLLBACK')
     throw error
   }
+  // 认词时每判一个词存一次。几百个词的一轮不能每次都把整份快照读出来再传回去。
+  if (input.summaryOnly === true) return { id: record.id, status, updatedAt: timestamp }
   const updated = readMeaningRecallRecordRows(userDb, userId, record.id)
   const { _entryRows, ...publicRecord } = updated
   return publicRecord
@@ -3672,7 +3681,7 @@ export function updateStudentVocabularyWordFlag(userDb, userId, studentId, progr
 }
 
 export function getSuggestedVocabularyReview(userDb, userId, studentId, programId, target = 20) {
-  const safeTarget = normalizeTarget(target, 20, 60)
+  const safeTarget = normalizeTarget(target, 20)
   const states = getStudentVocabularyReviewStates(userDb, userId, studentId, programId)
   const activePending = states.filter((state) => state.status !== 'improved' && !state.paused)
   const pinned = activePending.filter((state) => state.pinned)
@@ -3800,7 +3809,7 @@ export function getStudentVocabularyMeaningStates(userDb, userId, studentId, pro
 export function getSuggestedVocabularyMeaningRecall(userDb, userId, studentId, programId, target = 20) {
   ensureUserVocabularyShape(userDb)
   requireOwnedVocabularyStudent(userDb, userId, studentId)
-  const safeTarget = normalizeTarget(target, 20, 60)
+  const safeTarget = normalizeTarget(target, 20)
   const states = getStudentVocabularyMeaningStates(userDb, userId, studentId, programId)
   const statesByEntry = new Map(states.map((state) => [state.id, state]))
   const flags = new Map(userDb.prepare(`

@@ -53,6 +53,9 @@ import {
   voidVocabularyMeaningRecallRecord,
 } from './vocabularyStore.mjs'
 
+// 一次最多 3000 个词条编号，连作答约 300 KB。
+const WORD_LIST_BODY_MAX_BYTES = 600_000
+
 const VOCABULARY_MATERIAL_KINDS = ['cards', 'dictation', 'answer', 'handwriting']
 
 function decodePathPart(raw) {
@@ -530,7 +533,7 @@ export function createVocabularyRoutes() {
 
     defineRoute('POST', /^\/api\/vocabulary\/combined-pdf$/, async ({ request, response, context }) => {
       const userId = context.resolveDataUserId(context)
-      const input = await context.readJsonBody(request, { maxBytes: 100_000 })
+      const input = await context.readJsonBody(request, { maxBytes: WORD_LIST_BODY_MAX_BYTES })
       const accent = input.accent
       const kind = input.kind
       const handwritingMode = readVocabularyHandwritingMode(input.handwritingMode)
@@ -577,7 +580,7 @@ export function createVocabularyRoutes() {
 
     defineRoute('POST', /^\/api\/vocabulary\/combined-materials\.zip$/, async ({ request, response, context }) => {
       const userId = context.resolveDataUserId(context)
-      const input = await context.readJsonBody(request, { maxBytes: 100_000 })
+      const input = await context.readJsonBody(request, { maxBytes: WORD_LIST_BODY_MAX_BYTES })
       if (input.accent !== 'american' && input.accent !== 'british') {
         context.sendJson(response, 400, { error: 'invalid_vocabulary_accent', message: '资料包必须选择英式或美式。' })
         return
@@ -646,7 +649,7 @@ export function createVocabularyRoutes() {
 
     defineRoute('POST', /^\/api\/vocabulary\/meaning-recall-records$/, async ({ request, response, context }) => {
       const userId = context.resolveDataUserId(context)
-      const input = await context.readJsonBody(request, { maxBytes: 100_000 })
+      const input = await context.readJsonBody(request, { maxBytes: WORD_LIST_BODY_MAX_BYTES })
       try {
         const record = withUserDb(context, false, (userDb) => createVocabularyMeaningRecallRecord(
           { userDb },
@@ -762,7 +765,7 @@ export function createVocabularyRoutes() {
 
     defineRoute('PATCH', /^\/api\/vocabulary\/meaning-recall-records\/([^/]+)$/, async ({ request, response, match, context }) => {
       const userId = context.resolveDataUserId(context)
-      const input = await context.readJsonBody(request, { maxBytes: 100_000 })
+      const input = await context.readJsonBody(request, { maxBytes: WORD_LIST_BODY_MAX_BYTES })
       try {
         const record = withUserDb(context, false, (db) => updateVocabularyMeaningRecallRecord(
           db,
@@ -1039,7 +1042,7 @@ export function createVocabularyRoutes() {
 
     defineRoute('POST', /^\/api\/vocabulary\/sets$/, async ({ request, response, context }) => {
       const userId = context.resolveDataUserId(context)
-      const input = await context.readJsonBody(request, { maxBytes: 20_000 })
+      const input = await context.readJsonBody(request, { maxBytes: WORD_LIST_BODY_MAX_BYTES })
       try {
         const vocabularySet = withVocabularyDbs(context, (dbs) =>
           createVocabularySetFromEntries(dbs, userId, input))
