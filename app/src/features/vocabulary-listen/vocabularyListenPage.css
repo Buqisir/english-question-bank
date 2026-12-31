@@ -154,6 +154,7 @@
 }
 
 .vocabulary-listen-sense i {
+  flex: none;
   color: var(--muted);
   font-family: 'Times New Roman', Times, SimSun, 'Songti SC', STSong, serif;
   font-size: 14px;
