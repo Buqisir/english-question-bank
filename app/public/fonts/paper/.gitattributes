@@ -1,3 +1,0 @@
-# Preserve upstream legal documents byte-for-byte, including CRLF and spaces.
-termes/*.txt -text -whitespace
-source-han-serif/LICENSE.txt -text -whitespace

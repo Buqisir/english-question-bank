@@ -1,5 +1,0 @@
-{
- "schemaVersion": "sense-merges-pending-v1",
- "note": "还没上线的近义合并：withdraw 撤掉，keep 留下。第二轮 135 对已随 sense-moves.json 上线，行已清空；其中 5 对改过方向，不清掉会让留下的义项不画。排队脚本 build-next-queue 读：撤的一边不画；合并上线、撤的义项从词典里消失后，那一行自动不起作用。清单方向有改动时，照词典线程的新清单改这里。",
- "rows": []
-}
