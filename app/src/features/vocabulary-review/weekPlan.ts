@@ -98,9 +98,9 @@ const REFRESH_WORDS = 10
 
 /**
  * 今天上课该查哪些，不用勾词组（Owner 2026-12-30）：最近一组里背到今天的、上次错的、再加几个快忘的旧词。
- * 天天上课就只查昨天为止背过的，查过的不重来；wholeSet 是老师说整组都查。
+ * 天天上课就只查昨天为止背过的，查过的不重来；wholeSet 是老师说整组都查，整份背一周的本来就整组查。
  */
-export function pickTodayCheck<T extends CheckWord>({ words, sets, wrongIds, choice, today, wholeSet = false }: {
+export function pickTodayCheck<T extends CheckWord>({ words, sets, wrongIds, choice, today, wholeSet = isOncePlan(choice) }: {
   words: readonly T[]
   sets: ReadonlyArray<{ createdAt: string; entries: ReadonlyArray<{ id: string }> }>
   wrongIds: readonly string[]
@@ -112,7 +112,7 @@ export function pickTodayCheck<T extends CheckWord>({ words, sets, wrongIds, cho
   const setDate = dated.reduce((latest, { date }) => (date > latest ? date : latest), '')
   const setIds = [...new Set(dated.filter(({ date }) => date === setDate).flatMap(({ entries }) => entries.map(({ id }) => id)))]
   const byId = new Map(words.map((word) => [word.id, word]))
-  const { total } = planNewWords(choice, 0)
+  const total = isOncePlan(choice) ? onceWords(choice) : planNewWords(choice, 0).total
   const { slots, dayName } = setDate ? learnedSlots(choice, setDate, today) : { slots: 0, dayName: '' }
   // 错词排在最前面，所以前几个名额不是这组的词；这组比计划少几个，就是给错词留了几个。
   const carriedSlots = Math.max(0, Math.min(Math.floor(total / 2), total - setIds.length))
@@ -158,7 +158,17 @@ export function planDayTask(day: PlanDay<unknown>, wrongCount = 0): string {
 export const START_WEEKDAY_OPTIONS = WEEKDAYS.map((label, index) => ({ value: String(index), label }))
 
 /** 每个学生上次怎么排的，下次打开照旧。只是方便，存不了、读不出都不影响用。 */
-export type PlanChoice = { perDay: number; kinds: DayKind[]; startWeekday: number }
+export type PlanChoice = {
+  perDay: number; kinds: DayKind[]; startWeekday: number
+  /** once：整份带回去背一周，不分到每天（Owner 2026-12-31）；没存过的旧记录是 days。 */
+  mode?: 'once' | 'days'
+  onceCount?: number
+}
+const ONCE_WORDS = 30
+export const isOncePlan = (choice: PlanChoice) => choice.mode === 'once'
+/** 一份要过几个；不分天，也不替错词留名额。 */
+export const onceWords = (choice: PlanChoice) => choice.onceCount ?? ONCE_WORDS
+
 export function toggleReviewDay(choice: PlanChoice, day: number): PlanChoice {
   return { ...choice, kinds: choice.kinds.map((kind, index) => index !== day ? kind : kind === 'new' ? 'review' : 'new') }
 }
@@ -174,7 +184,7 @@ export function readPlanChoice(studentId: string): PlanChoice {
     if (saved && saved.perDay >= 1 && saved.perDay <= 100 && saved.startWeekday in WEEKDAYS
       && Array.isArray(saved.kinds) && saved.kinds.length <= PLAN_MAX_DAYS && saved.kinds[0] === 'new') return saved
   } catch { /* 存的东西坏了就用默认的 */ }
-  return { perDay: 10, kinds: defaultDayKinds(7), startWeekday: 0 }
+  return { perDay: 10, kinds: defaultDayKinds(7), startWeekday: 0, mode: 'once' }
 }
 
 export function savePlanChoice(studentId: string, choice: PlanChoice) {

@@ -741,7 +741,15 @@ async function verifyStudentProfiles(page) {
   await switcher.selectOption(alternateStudent.id)
   await page.getByText('第 1 周 · Day 1 · 第 1 / 60 词', { exact: true }).waitFor()
   assert.equal(await switcher.locator('option:checked').innerText(), '小林')
+  // 两种背法（Owner 2026-12-31）：默认整份背一周，只填个数；切到分到每天才有计划。
+  assert.equal(await page.getByRole('radio', { name: '一份背一周' }).getAttribute('aria-checked'), 'true')
+  assert.equal(await page.getByLabel('背几天').count(), 0)
+  assert.equal(await page.getByLabel('这次要新过').inputValue(), '30')
+  await page.getByLabel('这次要新过').fill('25')
+  await page.getByRole('radio', { name: '分到每天' }).click()
   assert.equal(await page.getByLabel('这次要新过').inputValue(), '40', '新背 4 天、每天 10 个，算出 40')
+  await page.getByRole('radio', { name: '一份背一周' }).click()
+  assert.equal(await page.getByLabel('这次要新过').inputValue(), '25', '换来换去，填过的个数还在')
   assert.equal(await page.locator('.vocabulary-recent-sets li').count(), 0)
 
   await page.getByRole('button', { name: '新建学生' }).click()

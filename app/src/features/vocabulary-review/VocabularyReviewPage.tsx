@@ -35,7 +35,7 @@ import { Surface } from '../../shared-ui/Surface'
 import { Dialog } from '../../shared-ui/Dialog'
 import { VocabularyWeekPlanDialog } from './VocabularyWeekPlanDialog.tsx'
 import { PlanFields, PlanReviewDays } from './PlanFields.tsx'
-import { planNewWords, readPlanChoice, savePlanChoice, type PlanChoice } from './weekPlan.ts'
+import { isOncePlan, onceWords, planNewWords, readPlanChoice, savePlanChoice, type PlanChoice } from './weekPlan.ts'
 import { coursePlace, groupName } from './coursePlace.ts'
 import { Button } from '../../shared-ui/Button.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
@@ -133,6 +133,12 @@ type VocabularyReviewPageProps = {
 }
 
 type VocabularyAccent = VocabularyAudioAccent
+// 过一份的两种背法（Owner 2026-12-31）：整份带回去背一周，或者分到每天。
+const PLAN_MODE_OPTIONS: ChoiceOption<'once' | 'days'>[] = [
+  { value: 'once', label: '一份背一周' },
+  { value: 'days', label: '分到每天' },
+]
+
 // 「过词读音」两个选项（SegmentedField）。
 const REVIEW_ACCENT_OPTIONS: ChoiceOption<VocabularyAccent>[] = [
   { value: 'american', label: '美音' },
@@ -627,7 +633,8 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
   const wrongWordsHere = wrongWords?.studentId === activeStudentId && wrongWords.programId === activeProgramId ? wrongWords : null
   const wrongWordCount = wrongWordsHere?.count ?? 0
   const plan = planNewWords(planChoice, wrongWordCount)
-  const targetText = targetInput ?? String(plan.fresh)
+  const oncePlan = isOncePlan(planChoice)
+  const targetText = targetInput ?? String(oncePlan ? onceWords(planChoice) : plan.fresh)
   const targetCount = Math.max(1, Math.min(VOCABULARY_WORD_LIMIT, Math.trunc(Number(targetText)) || 1))
   const changePlan = (choice: PlanChoice) => {
     if (activeStudentId) savePlanChoice(activeStudentId, choice)
@@ -1366,8 +1373,8 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       reviewAudioRef.current?.pause()
       setShareId(nextSet.share?.status === 'active' ? nextSet.share.shareId : null)
       setSetTitleInput(nextSet.title)
-      // 过词前已经定了背几天，过完直接给他看分好的样子。
-      setWeekPlanOpen(true)
+      // 过词前已经定了背几天的，过完直接给他看分好的样子；整份背一周的停在词组，去下载资料。
+      setWeekPlanOpen(!oncePlan)
     } catch (error) {
       setRequestError(describeError('生成生词纸', error))
     } finally {
@@ -1982,16 +1989,24 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
               <Button tone="quiet" size="sm" ref={progressToggleRef} onClick={toggleProgressExplorer}>查看 / 调整进度</Button>
             </div>
             {nextEntry ? <>
-              <div className="vocabulary-week-options">
-                <PlanFields choice={planChoice} onChange={changePlan} disabled={requestBusy} />
-              </div>
-              <PlanReviewDays choice={planChoice} onChange={changePlan} disabled={requestBusy} />
-              <p className="vocabulary-plan-sum">
-                新背 {plan.newDays} 天，每天 {planChoice.perDay} 个，共 {plan.total} 个
-                {plan.carried > 0 && (plan.carried < wrongWordCount ? `；上次错了 ${wrongWordCount} 个，最多占一半，先排 ${plan.carried} 个` : `；上次的错词占 ${plan.carried} 个`)}
-                {wrongWordsHere?.count === null && '；没读到上次的错词，没有扣掉'}
-                {targetInput !== null && targetCount !== plan.fresh && `；照计划要新过 ${plan.fresh} 个`}
-              </p>
+              <SegmentedField
+                label="怎么背"
+                value={oncePlan ? 'once' : 'days'}
+                options={PLAN_MODE_OPTIONS}
+                onChange={(mode) => changePlan({ ...planChoice, mode })}
+              />
+              {!oncePlan && <>
+                <div className="vocabulary-week-options">
+                  <PlanFields choice={planChoice} onChange={changePlan} disabled={requestBusy} />
+                </div>
+                <PlanReviewDays choice={planChoice} onChange={changePlan} disabled={requestBusy} />
+                <p className="vocabulary-plan-sum">
+                  新背 {plan.newDays} 天，每天 {planChoice.perDay} 个，共 {plan.total} 个
+                  {plan.carried > 0 && (plan.carried < wrongWordCount ? `；上次错了 ${wrongWordCount} 个，最多占一半，先排 ${plan.carried} 个` : `；上次的错词占 ${plan.carried} 个`)}
+                  {wrongWordsHere?.count === null && '；没读到上次的错词，没有扣掉'}
+                  {targetInput !== null && targetCount !== plan.fresh && `；照计划要新过 ${plan.fresh} 个`}
+                </p>
+              </>}
               <div className="vocabulary-run-start-row">
                 <TextField
                   className="vocabulary-run-target"
@@ -2003,7 +2018,10 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                   step="1"
                   value={targetText}
                   onChange={(event) => setTargetInput(event.target.value)}
-                  onBlur={() => setTargetInput(String(targetCount))}
+                  onBlur={() => {
+                    if (oncePlan) changePlan({ ...planChoice, onceCount: targetCount })
+                    else setTargetInput(String(targetCount))
+                  }}
                 />
                 {/* 切换组那一轮（2026-11-15）：SegmentedField（单选组，一个 Tab 位，方向键切换）。 */}
                 <SegmentedField

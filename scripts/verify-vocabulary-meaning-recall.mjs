@@ -627,6 +627,8 @@ console.log('PASS: frozen meaning recall records, cross-day recovery, suggestion
     const daily = pickTodayCheck({ words: inSet.slice(0, 10).map((id) => word(id)), sets: [{ createdAt: '2026-12-29T12:00:00Z', entries: inSet.slice(0, 10).map((id) => ({ id })) }],
       wrongIds: [], choice: { perDay: 10, kinds: ['new'], startWeekday: 0 }, today: '2026-12-30' })
     assert.equal(daily.learned.length, 10, '天天上、天天收新词：只背一天，第二天就查')
+    const once = pick('2026-12-28', { choice: { perDay: 10, kinds: week, startWeekday: 0, mode: 'once', onceCount: 34 } })
+    assert.deepEqual(counts(once), [34, 6, 10], '整份背一周：哪天来都整份查，不按天扣')
   }
   assert.equal(classGapDays([]), 7)
   assert.equal(classGapDays(['2026-12-08', '2026-12-15', '2026-12-22', '2026-12-22']), 7)

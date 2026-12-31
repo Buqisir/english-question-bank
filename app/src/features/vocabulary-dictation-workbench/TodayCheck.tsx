@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Button } from '../../shared-ui/Button.tsx'
 import { Checkbox } from '../../shared-ui/Checkbox.tsx'
 import { VOCABULARY_WORD_LIMIT, getSuggestedVocabularyMeaningRecall, getVocabularyMarkStates, listVocabularySets, type VocabularyMeaningRecallRecordDto, type VocabularyMeaningSuggestionDto, type VocabularySetDto } from '../../services/vocabulary'
-import { pickTodayCheck, readPlanChoice } from '../vocabulary-review/weekPlan.ts'
+import { isOncePlan, pickTodayCheck, readPlanChoice } from '../vocabulary-review/weekPlan.ts'
 
 const today = () => {
   const date = new Date()
@@ -20,7 +20,7 @@ export function TodayCheck({ programId, studentId, records, busy, onStart }: {
 }) {
   const [source, setSource] = useState<{ words: VocabularyMeaningSuggestionDto[]; sets: VocabularySetDto[]; wrongIds: string[] } | null>(null)
   const [failed, setFailed] = useState(false)
-  const [wholeSet, setWholeSet] = useState(false)
+  const [wholeChecked, setWholeSet] = useState(false)
   useEffect(() => {
     let cancelled = false
     Promise.all([
@@ -35,7 +35,10 @@ export function TodayCheck({ programId, studentId, records, busy, onStart }: {
     return () => { cancelled = true }
   }, [programId, studentId, records])
 
-  const pick = source && pickTodayCheck({ ...source, choice: readPlanChoice(studentId), today: today(), wholeSet })
+  const choice = readPlanChoice(studentId)
+  const once = isOncePlan(choice)
+  const wholeSet = once || wholeChecked
+  const pick = source && pickTodayCheck({ ...source, choice, today: today(), wholeSet })
   const entries = pick ? [...pick.missed, ...pick.learned, ...pick.wrong, ...pick.fading] : []
   const parts = pick ? [
     pick.missed.length > 0 && `缺课没查的 ${pick.missed.length} 个`,
@@ -49,7 +52,7 @@ export function TodayCheck({ programId, studentId, records, busy, onStart }: {
         <strong>{failed ? '没读到今天该查的词' : !pick ? '正在挑今天该查的词' : entries.length ? `今天查 ${entries.length} 个` : '今天没有要查的词'}</strong>
         {parts && <span>{parts}</span>}
       </div>
-      {pick && (wholeSet || pick.learned.length < pick.wholeCount) && (
+      {pick && !once && (wholeSet || pick.learned.length < pick.wholeCount) && (
         <Checkbox checked={wholeSet} disabled={busy} onChange={(event) => setWholeSet(event.target.checked)}>{`整组都查（${pick.wholeCount} 个）`}</Checkbox>
       )}
       <Button tone="primary" size="lg" disabled={busy || !entries.length} onClick={() => onStart(entries)}>开始看词说义</Button>

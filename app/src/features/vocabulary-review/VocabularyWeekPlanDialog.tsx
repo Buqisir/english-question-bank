@@ -65,7 +65,8 @@ export function VocabularyWeekPlanDialog({ open, onClose, vocabularySet, entries
   const roundName = (index: number) => `第 ${index + 1} ${dayKinds.length === 7 ? '周' : '轮'}`
   // 一轮就分完要每天背几个；多到一天背不完就不提。
   const perDayForOneRound = Math.ceil(words.length / dayKinds.filter((kind) => kind === 'new').length)
-  const changeChoice = (next: PlanChoice) => {
+  const changeChoice = (plan: PlanChoice) => {
+    const next: PlanChoice = { ...plan, mode: 'days' }
     setChoice(next)
     savePlanChoice(studentId, next)
     setWeekIndex(0)
@@ -90,6 +91,7 @@ export function VocabularyWeekPlanDialog({ open, onClose, vocabularySet, entries
         weekTitle,
         days: days.map((day) => ({ title: `${dayName(day.index)} ${task(day)}`, entryIds: day.entries.map((entry) => entry.id), review: day.kind === 'review' })),
       }, target)
+      savePlanChoice(studentId, { ...choice, mode: 'days' })
     } catch (nextError) {
       await discardFileSaveTarget(target)
       setError(describeError('按天词卡下载', nextError))
