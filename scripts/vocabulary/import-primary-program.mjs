@@ -1,6 +1,6 @@
 // 小学词汇（过生词第三套词，BUB-793）：课标二级词加数词、星期、月份。
-// 意思来自教材词表，仓库是公开的，不进仓库：文件在共享文件夹 unit-learning/data/primary-words-v1.json，用 EQB_PRIMARY_WORDS 指过去。读音、录音、图和例句借库里中考、高中两套词的，所以要先有那两套。
-// 用法：QUESTION_BANK_DB=<库> EQB_PRIMARY_WORDS=<词表文件> node scripts/vocabulary/import-primary-program.mjs [--publish]（不带 --publish 只检查）
+// 意思在 data/vocabulary/primary/primary-words-v1.json，新旧两版的分单元词表在同目录 pep-primary-units-v1.json。读音、录音、图和例句借库里中考、高中两套词的，所以要先有那两套。
+// 用法：QUESTION_BANK_DB=<库> node scripts/vocabulary/import-primary-program.mjs [--publish]（不带 --publish 只检查）
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -108,8 +108,7 @@ export function buildPrimaryProgram(db, words) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) {
   const publish = process.argv.includes('--publish')
-  const wordsPath = process.env.EQB_PRIMARY_WORDS
-  if (!wordsPath) throw new Error('先用 EQB_PRIMARY_WORDS 指定小学词汇的词表文件。')
+  const wordsPath = path.join(rootDir, 'data/vocabulary/primary/primary-words-v1.json')
   const db = new DatabaseSync(process.env.QUESTION_BANK_DB || path.join(rootDir, 'data/question-bank.sqlite'), { readOnly: !publish })
   try {
     const program = buildPrimaryProgram(db, JSON.parse(readFileSync(wordsPath, 'utf8')).words)
