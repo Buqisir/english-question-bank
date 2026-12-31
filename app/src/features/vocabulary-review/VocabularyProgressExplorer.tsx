@@ -69,6 +69,7 @@ export function VocabularyProgressExplorer({
     entry.source.week === group.week && entry.source.group === group.group && (!group.stage || entry.source.stage === group.stage)) : []
   // 按课本分组的词表：第一格选册，第二格选单元；别的照旧选周次和天次。
   const byBook = hasOwnName(group?.sourceLabel)
+  const byRank = byBook && /名$/.test(group?.stage ?? '') // 獭獭 3000 词按名次分段，不是册和单元
   const weekLabel = (week: number) => (byBook && stageLabel(program, program.groups.find((item) => item.week === week)?.stage)) || `第 ${week} 周`
   const groupLabel = (item: (typeof groups)[number]) => {
     const name = groupName(item)
@@ -90,13 +91,13 @@ export function VocabularyProgressExplorer({
       </div>
       {statusMessage && <Notice kind="success" className="vocabulary-progress-status">{statusMessage}</Notice>}
       <div className="vocabulary-progress-fields">
-        <SelectField disabled={busy} label={byBook ? '册' : '周次'} value={String(selectedWeek)} layout="inline"
+        <SelectField disabled={busy} label={byRank ? '名次' : byBook ? '册' : '周次'} value={String(selectedWeek)} layout="inline"
           options={weeks.map((week) => ({ value: String(week), label: weekLabel(week) }))}
           onChange={(event) => {
             setDayId(null)
             onWeekChange(Number(event.target.value))
           }} />
-        {group && <SelectField disabled={busy} label={byBook ? '单元' : '天次'} value={group.id} layout="inline"
+        {group && <SelectField disabled={busy} label={byRank ? '组' : byBook ? '单元' : '天次'} value={group.id} layout="inline"
           options={groups.map((item) => ({ value: item.id, label: groupLabel(item) }))}
           onChange={(event) => {
             setDayId(event.target.value)

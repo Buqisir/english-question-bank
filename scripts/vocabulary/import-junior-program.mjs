@@ -12,7 +12,7 @@ const PROGRAM_ID = 'junior-pep-2024-v1'
 const BASE_PROGRAMS = ['wanwei-round-one-v1', 'gaokao-curriculum-3000-frequency-v1']
 const BOOKS = { '7a': '七年级上册', '7b': '七年级下册', '8a': '八年级上册', '8b': '八年级下册', '9a': '九年级上册', '9b': '九年级下册' }
 
-function ownAudio(id, ids) {
+export function ownAudio(id, ids) {
   const variant = (accent, voice) => ({
     // 还没录的词先占位，放的时候页面会说放不了
     key: `${id}:${accent}`, version: 'word-audio-v1', path: wordAudioUrl(ids?.[accent]) ?? '/api/word-audio/not-recorded.mp3', voice,
