@@ -26,6 +26,7 @@ import { FirstUseTip, firstUseTipBody } from '../../shared-ui/FirstUseTip.tsx'
 import { FIRST_USE_TIPS } from '../../shared-ui/firstUseTips.ts'
 import { InlineWaitDots } from '../../shared-ui/WaitDots.tsx'
 import { TextField } from '../../shared-ui/Field.tsx'
+import { WordCountField } from './WordCountField.tsx'
 import { SegmentedField, type ChoiceOption } from '../../shared-ui/OptionField.tsx'
 import type { VocabularySetEntry } from '../../domain/vocabulary'
 import {
@@ -51,6 +52,17 @@ import { failureText } from '../shared/errorCopy.ts'
 import { dayLabel } from '../../domain/dateLabel.ts'
 
 const DICTATION_TASK_WORD_LIMIT = 60
+
+/** 「随机抽 N 词」先打乱再取，不然每次都只抽到前 N 个。 */
+function shuffled<T>(values: T[]): T[] {
+  const result = [...values]
+  for (let index = result.length - 1; index > 0; index -= 1) {
+    const other = Math.floor(Math.random() * (index + 1))
+    ;[result[index], result[other]] = [result[other], result[index]]
+  }
+  return result
+}
+
 const MEANING_SUGGESTION_TARGET_STORAGE_KEY = 'eqb-vocabulary-meaning-suggestion-target-v1'
 // 「听写发音」两个选项（SegmentedField）。
 const ACCENT_OPTIONS: ChoiceOption<'american' | 'british'>[] = [
@@ -127,7 +139,9 @@ export function VocabularyMeaningRecallPanel({
   const [activeRecord, setActiveRecord] = useState<VocabularyMeaningRecallRecordDto | null>(null)
   const [activeIndex, setActiveIndex] = useState(0)
   const [orderMode, setOrderMode] = useState<'random' | 'source'>('random')
-  const [target, setTarget] = useState(20)
+  // 没手动改过就是选中的全部词；换词组后重新算。
+  const [chosenTarget, setTarget] = useState<number | null>(null)
+  const target = Math.min(chosenTarget ?? Infinity, selectedEntries.length || 20)
   const [suggestionTarget, setSuggestionTarget] = useState(() => {
     const stored = Number(window.localStorage.getItem(MEANING_SUGGESTION_TARGET_STORAGE_KEY))
     return Math.max(1, Math.min(VOCABULARY_WORD_LIMIT, stored || 20))
@@ -188,8 +202,8 @@ export function VocabularyMeaningRecallPanel({
   }, [])
 
   useEffect(() => {
-    setTarget((current) => Math.max(1, Math.min(current, selectedEntries.length || 20)))
-  }, [selectedEntries.length])
+    setTarget(null)
+  }, [selectedEntries])
 
   useEffect(() => {
     if (!requestedRecordId) return
@@ -397,7 +411,7 @@ export function VocabularyMeaningRecallPanel({
     setError('')
     try {
       window.localStorage.setItem(MEANING_SUGGESTION_TARGET_STORAGE_KEY, String(suggestionTarget))
-      setSuggestion(await getSuggestedVocabularyMeaningRecall(studentId, suggestionTarget, programId))
+      setSuggestion(await getSuggestedVocabularyMeaningRecall(studentId, suggestionTarget, today(), programId))
     } catch (nextError) {
       setError(failureText('复习建议生成失败。', nextError))
     } finally {
@@ -650,18 +664,17 @@ export function VocabularyMeaningRecallPanel({
           {!selectedSets.length && <span>不会改动原词组。</span>}
         </div>
         {/* 字段构件第二轮（2026-11-15）：「抽 … 词」换成 TextField，「词」跟在框后面、挂进 aria-describedby。 */}
-        <TextField
+        <WordCountField
           className="meaning-recall-count"
           label="抽"
           layout="inline"
           size="lg"
-          type="number"
-          min="1"
           max={selectedEntries.length || VOCABULARY_WORD_LIMIT}
           value={target}
           aria-describedby="meaning-recall-count-unit"
           trailing={<span id="meaning-recall-count-unit" className="eqb-field-unit">词</span>}
-          onChange={(event) => setTarget(Math.max(1, Math.min(selectedEntries.length || VOCABULARY_WORD_LIMIT, Number(event.target.value) || 1)))}
+          disabled={!selectedSets.length}
+          onValueChange={setTarget}
         />
         {/* 切换组那一轮（2026-11-15）：「随机 / 原顺序」换成 SegmentedField；标签「顺序」照旧只给读屏，「随机」的图标放进构件的图标位。
             原来两个键都没有 aria-pressed，读屏听不出选了哪一个。 */}
@@ -677,27 +690,25 @@ export function VocabularyMeaningRecallPanel({
           onChange={setOrderMode}
         />
         {selectedSets.length
-          ? <button type="button" className="is-primary" disabled={busy} onClick={() => void startRecall(selectedEntries.slice(0, target), selectedSets.map((set) => set.id))}><Eye size={16} />开始</button>
+          ? <button type="button" className="is-primary" disabled={busy} onClick={() => void startRecall((orderMode === 'random' ? shuffled(selectedEntries) : selectedEntries).slice(0, target), selectedSets.map((set) => set.id))}><Eye size={16} />开始</button>
           : <button type="button" onClick={onNeedSets}><EyeOff size={16} />选择词组</button>}
       </div>
 
       {!selectedSets.length && <div className="meaning-recall-suggestion">
-        <div><strong>直接推荐一轮<InfoButton question="按什么挑词？" topic="推荐挑词的规则">先挑标了重点的、常错的，再挑很久没检查过的词。</InfoButton></strong></div>
+        <div><strong>直接推荐一轮<InfoButton question="按什么挑词？" topic="推荐挑词的规则">先挑标了重点的，再挑上次没认出和快忘了的，然后是还没查过的。应该还记得的排在最后。</InfoButton></strong></div>
         {/* 切换组那一轮（2026-11-15）：「[n] 词」换成 TextField。原来没有标签，读屏只念「数值 20」；
             加一个只给读屏的标签「推荐词数」（hideLabel，看得见的样子不变），「词」跟在框后面、挂进 aria-describedby。 */}
-        <TextField
+        <WordCountField
           className="meaning-recall-suggestion-count"
           label="推荐词数"
           hideLabel
           layout="inline"
           size="lg"
-          type="number"
-          min="1"
           max={VOCABULARY_WORD_LIMIT}
           value={suggestionTarget}
           aria-describedby="meaning-recall-suggestion-count-unit"
           trailing={<span id="meaning-recall-suggestion-count-unit" className="eqb-field-unit">词</span>}
-          onChange={(event) => setSuggestionTarget(Math.max(1, Math.min(VOCABULARY_WORD_LIMIT, Number(event.target.value) || 1)))}
+          onValueChange={setSuggestionTarget}
         />
         <button type="button" onClick={() => void loadSuggestion()} disabled={busy}><Sparkles size={16} />选出单词</button>
       </div>}
