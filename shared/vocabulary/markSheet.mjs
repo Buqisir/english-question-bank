@@ -13,13 +13,17 @@ export const MARK_SHEET = Object.freeze({
   emptyUpTo: 0.02,
 })
 
-/** 与 splitVocabularyDictationColumns 一致：左列先放一半（多的一个放左边），满页是 8 + 7。 */
+/**
+ * 每个词两格：序号下面的「拼写」、最右边的「意思」。
+ * 与 splitVocabularyDictationColumns 一致：左列先放一半（多的一个放左边），满页是 8 + 7。
+ */
 export function markSheetBoxes(count) {
   const left = Math.ceil(count / 2)
   return Array.from({ length: count }, (_, index) => {
     const column = index < left ? 0 : 1
     const row = column ? index - left : index
-    return [column * 94 + 3, 5 + 9 + row * 20 + 12.5]
+    const [x, y] = [column * 94, 5 + 9 + row * 20]
+    return { spelling: [x + 3, y + 12.5], meaning: [x + 85.5, y + 10] }
   })
 }
 
@@ -210,7 +214,7 @@ export function readMarkSheet({ gray, width, height }, count) {
   const [left, right] = [found.project(MARK_SHEET.anchors[0]), found.project(MARK_SHEET.anchors[1])]
   const perMm = Math.hypot(right[0] - left[0], right[1] - left[1]) / 194
   const fineInk = toInk(localDarkness(gray, width, height, Math.max(3, Math.round(perMm * 1.3))), 0.075)
-  const judge = (expected) => {
+  const judge = (expected, afterWriting = false) => {
     const { point, weakest } = snapToBox(dark, width, height, found.project, expected)
     // 只看格子里面，避开印的边线。
     const inside = MARK_SHEET.boxSize * 0.7
@@ -219,7 +223,19 @@ export function readMarkSheet({ gray, width, height }, count) {
     const state = !(weakest > 0.04) || Number.isNaN(ratio) ? 'unsure'
       : fine >= MARK_SHEET.markedFrom && ratio >= 0.03 ? 'marked'
         : fine <= MARK_SHEET.emptyUpTo && ratio <= 0.03 ? 'empty' : 'unsure'
+    // 意思写出界、一直写进右边方格里，看着也像勾：笔迹从答题栏一路连到格子的，交给老师。
+    if (state === 'marked' && afterWriting) {
+      const inkAcross = (distance) => Math.max(...[-2.2, -1.6, -1, -0.4, 0.2, 0.8, 1.4, 2].map((dy) => inkRatio(
+        fineInk, width, height, found.project, [point[0] - distance, point[1] + dy], 0.6,
+      )))
+      // 勾画大了会碰到窄缝，但很少伸到答题栏里面；两处都有才是写过来的。
+      if (inkAcross(3.05) > 0.4 && inkAcross(4.8) > 0.4) return { ratio, fine, state: 'unsure', point }
+    }
     return { ratio, fine, state, point }
   }
-  return { boxes: markSheetBoxes(count).map(judge), done: judge(MARK_SHEET.done), project: found.project }
+  return {
+    boxes: markSheetBoxes(count).map(({ spelling, meaning }) => ({ spelling: judge(spelling), meaning: judge(meaning, true) })),
+    done: judge(MARK_SHEET.done),
+    project: found.project,
+  }
 }

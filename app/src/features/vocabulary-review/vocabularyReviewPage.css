@@ -1236,6 +1236,18 @@
     border: 0.2mm solid #6a6a64;
   }
 
+  .vocabulary-mark-box.is-meaning {
+    top: 7.5mm;
+    right: 0;
+    left: auto;
+  }
+
+  /* 右边留 6mm 给「意思」格。 */
+  .vocabulary-dictation-print-table.is-dictation .vocabulary-dictation-print-table-head,
+  .vocabulary-dictation-print-table.is-dictation .vocabulary-dictation-print-row {
+    padding-right: 6mm;
+  }
+
   .vocabulary-mark-tip {
     position: absolute;
     right: 0;
