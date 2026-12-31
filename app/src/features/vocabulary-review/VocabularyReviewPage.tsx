@@ -8,6 +8,7 @@ import { iconMotionInput } from '../../icons/motionInput'
 import { useClipboardCopy } from '../../hooks/useClipboardCopy'
 import {
   BookMarked,
+  Calendar,
   Check,
   BoardCheck,
   ChevronDown,
@@ -31,6 +32,7 @@ import { DeskWordCards } from '../../shared-ui/deskObjects/DeskObjects.tsx'
 import { Row, RowChevron, RowList } from '../../shared-ui/Row'
 import { Surface } from '../../shared-ui/Surface'
 import { Dialog } from '../../shared-ui/Dialog'
+import { VocabularyWeekPlanDialog } from './VocabularyWeekPlanDialog.tsx'
 import { Button } from '../../shared-ui/Button.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
 import { Skeleton } from '../../shared-ui/Skeleton.tsx'
@@ -649,6 +651,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
   const [recentSets, setRecentSets] = useState<VocabularySetDto[]>([])
   const [shareId, setShareId] = useState<string | null>(null)
   const listClipboard = useClipboardCopy()
+  const [weekPlanOpen, setWeekPlanOpen] = useState(false)
   const shareClipboard = useClipboardCopy()
   const copyStatus = listClipboard.copied ? 'copied' : listClipboard.error ? 'error' : 'idle'
   const shareCopyStatus = shareClipboard.copied ? 'copied' : shareClipboard.error ? 'error' : 'idle'
@@ -1718,9 +1721,11 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       </div>
       <div className="vocabulary-set-actions">
         {downloadControl}
+        <Button tone="quiet" icon={<Calendar size={16} />} aria-haspopup="dialog" onClick={() => setWeekPlanOpen(true)}>分到一周</Button>
         <Button tone="quiet" icon={<Grid2X2 size={16} />} onClick={() => props.onOpenVocabularyPractice(set.id)}>趣味练习</Button>
         <Button tone="quiet" icon={<WordBubble size={16} />} onClick={() => props.onOpenVocabularyDictationWorkbench(set.programId, set.studentId, set.id)}>看词说义</Button>
       </div>
+      <VocabularyWeekPlanDialog key={set.id} open={weekPlanOpen} onClose={() => setWeekPlanOpen(false)} setId={set.id} entries={printEntries} />
       {downloadOptions}
       <div className="vocabulary-set-list-heading">
         <span>词表</span>

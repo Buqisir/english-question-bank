@@ -24,6 +24,7 @@ import {
   updateVocabularyMeaningRecallRecord,
   voidVocabularyMeaningRecallRecord,
 } from '../server/vocabulary/vocabularyStore.mjs'
+import { formatWeekPlan, planVocabularyWeeks } from '../app/src/features/vocabulary-review/weekPlan.ts'
 import { runDictationBatch } from '../app/src/features/vocabulary-dictation-workbench/dictationBatch.ts'
 import { recallProbability } from '../server/vocabulary/recallRisk.mjs'
 
@@ -472,3 +473,23 @@ bankDb.close()
 userDb.close()
 rmSync(root, { recursive: true, force: true })
 console.log('PASS: frozen meaning recall records, cross-day recovery, suggestions, task linkage, and student isolation')
+
+// 分到一周（BUB-793）：周三 = 周一二打乱，周六 = 周四五打乱，周日 = 全部；同一组每次排出来一样。
+{
+  const words = Array.from({ length: 70 }, (_, index) => `w${index}`)
+  const [first, second, ...rest] = planVocabularyWeeks(words, 10, 'set-1')
+  assert.equal(rest.length, 0)
+  assert.deepEqual(first.map((day) => day.entries.length), [10, 10, 20, 10, 10, 20, 40])
+  assert.deepEqual(second.map((day) => day.entries.length), [8, 8, 16, 7, 7, 14, 30])
+  const [mon, tue, wed, thu, fri, sat, sun] = first.map((day) => day.entries)
+  const sorted = (values) => [...values].sort()
+  assert.deepEqual([...mon, ...tue, ...thu, ...fri], words.slice(0, 40))
+  assert.deepEqual(sorted(wed), sorted([...mon, ...tue]))
+  assert.deepEqual(sorted(sat), sorted([...thu, ...fri]))
+  assert.deepEqual(sorted(sun), sorted(words.slice(0, 40)))
+  assert.notDeepEqual(wed, [...mon, ...tue])
+  assert.ok(wed.slice(0, 10).some((word) => tue.includes(word)), '周三要把两天混在一起')
+  assert.deepEqual(planVocabularyWeeks(words, 10, 'set-1'), [first, second])
+  const [tiny] = planVocabularyWeeks(['only'], 10, 'set-2')
+  assert.equal(formatWeekPlan(tiny, (word) => word), '周一 新背 1 个\n1. only\n\n周三 复习 1 个\n1. only\n\n周日 总复习 1 个\n1. only')
+}

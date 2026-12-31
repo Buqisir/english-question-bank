@@ -677,6 +677,58 @@
   display: none;
 }
 
+/* 分到一周 */
+.vocabulary-week-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--eqb-space-3) var(--eqb-space-5);
+}
+
+.vocabulary-week-count {
+  width: 96px;
+}
+
+.vocabulary-week-days {
+  display: grid;
+  gap: var(--eqb-space-3);
+  margin: var(--eqb-space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vocabulary-week-days > li {
+  border-top: 1px solid var(--eqb-color-border-subtle);
+  padding-top: var(--eqb-space-3);
+}
+
+.vocabulary-week-day-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--eqb-space-2);
+}
+
+.vocabulary-week-day-heading h3 {
+  margin: 0;
+  font-size: var(--eqb-font-size-sm);
+  font-weight: 600;
+}
+
+.vocabulary-week-days p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--eqb-space-1) var(--eqb-space-4);
+  margin: var(--eqb-space-1) 0 0;
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-control);
+}
+
+.vocabulary-week-days b {
+  color: var(--eqb-color-text);
+  font-weight: 500;
+}
+
 @media (max-width: 860px) {
   .vocabulary-home {
     grid-template-columns: minmax(0, 1fr);
