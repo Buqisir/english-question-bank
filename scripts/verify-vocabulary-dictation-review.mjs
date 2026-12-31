@@ -885,6 +885,7 @@ rmSync(root, { recursive: true, force: true })
 // 听写纸勾选格：画一张带四个定位角的纸，歪着、转着各读一遍，勾了哪几格要读得出来。
 {
   const { MARK_SHEET, markSheetBoxes, markSheetCode, matchMarkSheetPage, readMarkSheet } = await import('../shared/vocabulary/markSheet.mjs')
+  const { MARK_SHEET_ORIGIN, flattenMarkSheet } = await import('../shared/vocabulary/flattenMarkSheet.mjs')
   const marked = new Set([1, 6, 9, 29])
   const boxes = markSheetBoxes(15)
   const cells = [...boxes.flatMap(({ spelling, meaning }) => [spelling, meaning]), MARK_SHEET.done]
@@ -914,10 +915,16 @@ rmSync(root, { recursive: true, force: true })
     return { gray, width: size, height: size }
   }
   for (const angle of [0.12, Math.PI + 0.1]) {
-    const sheet = readMarkSheet(draw(angle), 15)
+    const photo = draw(angle)
+    const sheet = readMarkSheet(photo, 15)
     assert.ok(sheet, '四个定位角都在时必须找得到')
     assert.deepEqual(sheet.boxes.flatMap((box) => [box.spelling.state, box.meaning.state]), cells.slice(0, 30).map((_, index) => index === 20 ? 'unsure' : marked.has(index) ? 'marked' : 'empty'))
     assert.equal(sheet.done.state, 'empty')
+    const data = Uint8Array.from({ length: photo.gray.length * 4 }, (_, at) => at % 4 === 3 ? 255 : photo.gray[at >> 2])
+    const page = flattenMarkSheet({ data, width: photo.width, height: photo.height }, sheet, 15)
+    const cleanAt = (x, y) => page.data[(Math.round((MARK_SHEET_ORIGIN[1] + y) * 6) * page.width + Math.round((MARK_SHEET_ORIGIN[0] + x) * 6)) * 4]
+    assert.ok(MARK_SHEET.anchors.every(([x, y]) => cleanAt(x, y) < 40), '摆正后四个黑方块要落在 A4 该在的位置')
+    assert.ok(cleanAt(90, 170) > 240, '摆正后空白处要是白的')
     assert.deepEqual(sheet.code, code, '纸上的黑条要读得出是哪张哪页')
     assert.equal(matchMarkSheetPage(sheet.code, 'sheet-1', 3), 2)
     assert.equal(matchMarkSheetPage(sheet.code, 'sheet-2', 3), null, '别的听写纸不能记到这张上')

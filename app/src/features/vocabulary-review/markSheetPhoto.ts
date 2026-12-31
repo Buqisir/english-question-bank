@@ -1,3 +1,4 @@
+import { A4_SIZE, MARK_SHEET_ORIGIN, flattenMarkSheet } from '../../../../shared/vocabulary/flattenMarkSheet.mjs'
 import { readMarkSheet, type MarkPoint } from '../../../../shared/vocabulary/markSheet.mjs'
 
 /** 照片只在手机上处理：读完勾就丢，留下的只有写错的那几格小图。 */
@@ -32,23 +33,24 @@ export async function readMarkSheetPhoto(file: Blob, count: number): Promise<Mar
   }
 }
 
-/** 把「英文单词」那一格摆正剪下来：spelling 是左边方格的中心，格子在它右边 4 到 47mm。 */
-export function cropWrittenWord({ sheet, canvas }: MarkSheetPhoto, [x, y]: MarkPoint): string {
-  const [width, height] = [344, 120]
-  const source = canvas.getContext('2d', { willReadFrequently: true })!.getImageData(0, 0, canvas.width, canvas.height)
+/** 摆正、去掉阴影的 A4，只留在这台手机上给老师核对。 */
+export function cleanMarkSheet({ sheet, canvas }: MarkSheetPhoto, count: number): HTMLCanvasElement {
+  const photo = canvas.getContext('2d', { willReadFrequently: true })!.getImageData(0, 0, canvas.width, canvas.height)
+  const page = flattenMarkSheet(photo, sheet, count)
+  const clean = document.createElement('canvas')
+  clean.width = page.width
+  clean.height = page.height
+  clean.getContext('2d')!.putImageData(new ImageData(page.data, page.width, page.height), 0, 0)
+  return clean
+}
+
+/** 从摆正的纸上剪「英文单词」那一格：spelling 是左边方格的中心，格子在它右边 4 到 47mm。 */
+export function cropWrittenWord(clean: HTMLCanvasElement, [x, y]: MarkPoint): string {
+  const perMm = clean.width / A4_SIZE[0]
   const crop = document.createElement('canvas')
-  crop.width = width
-  crop.height = height
-  const context = crop.getContext('2d')!
-  const pixels = context.createImageData(width, height)
-  for (let row = 0; row < height; row += 1) {
-    for (let column = 0; column < width; column += 1) {
-      const [px, py] = sheet.project([x + 4 + column / 8, y - 10 + row / 8]).map(Math.round)
-      const from = (py * source.width + px) * 4
-      const inside = px >= 0 && py >= 0 && px < source.width && py < source.height
-      pixels.data.set(inside ? source.data.subarray(from, from + 4) : [255, 255, 255, 255], (row * width + column) * 4)
-    }
-  }
-  context.putImageData(pixels, 0, 0)
+  crop.width = 344
+  crop.height = 120
+  crop.getContext('2d')!.drawImage(clean, (MARK_SHEET_ORIGIN[0] + x + 4) * perMm, (MARK_SHEET_ORIGIN[1] + y - 10) * perMm,
+    43 * perMm, 15 * perMm, 0, 0, crop.width, crop.height)
   return crop.toDataURL('image/jpeg', 0.7)
 }

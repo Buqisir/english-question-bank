@@ -33,6 +33,38 @@
   gap: 8px;
 }
 
+.vocabulary-mark-photo {
+  position: relative;
+  max-width: 560px;
+  margin: 0;
+  border: 1px solid var(--eqb-color-border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.vocabulary-mark-photo img {
+  display: block;
+  width: 100%;
+}
+
+.vocabulary-mark-photo svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.vocabulary-mark-photo rect {
+  fill: none;
+  stroke: var(--eqb-color-danger);
+  stroke-width: 0.9;
+}
+
+.vocabulary-mark-photo rect.is-unsure {
+  stroke: var(--eqb-color-warning);
+  stroke-dasharray: 2 1.2;
+}
+
 .vocabulary-mark-list {
   margin: 0;
   padding: 0;
