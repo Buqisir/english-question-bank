@@ -28,6 +28,7 @@ import { Dialog } from '../../shared-ui/Dialog.tsx'
 import { Button } from '../../shared-ui/Button.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
 import { Field, SelectField, TextField } from '../../shared-ui/Field.tsx'
+import { WordCountField } from './WordCountField.tsx'
 import { Skeleton, SkeletonOver } from '../../shared-ui/Skeleton.tsx'
 import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
 import { pageNavigationStartedAt } from '../../components/pageShellMotion.ts'
@@ -804,7 +805,7 @@ export function VocabularyDictationWorkbench({
     const studentId = activeStudentId
     setBusy(true)
     try {
-      const entries = await getSuggestedVocabularyMeaningRecall(studentId, suggestionTarget, programId)
+      const entries = await getSuggestedVocabularyMeaningRecall(studentId, suggestionTarget, today(), programId)
       if (studentId === activeStudentIdRef.current) setSuggestion(entries)
     } catch (nextError) {
       setError(failureText('复习建议加载失败。', nextError))
@@ -1421,18 +1422,16 @@ export function VocabularyDictationWorkbench({
             <div className="dictation-suggestion-control dictation-suggestion-control-row">
               {pausedReviewCount > 0 && <button type="button" aria-pressed={showPausedReview} onClick={() => setShowPausedReview((current) => !current)}>{showPausedReview ? '隐藏' : '显示'}已暂停（{pausedReviewCount}）</button>}
               {/* 「词」跟在框后面，挂进 aria-describedby，读屏念「推荐下一轮 … 词」。 */}
-              <TextField
+              <WordCountField
                 className="dictation-suggestion-count"
                 label="推荐下一轮"
                 layout="inline"
                 size="lg"
-                type="number"
-                min="1"
                 max={VOCABULARY_WORD_LIMIT}
                 value={suggestionTarget}
                 aria-describedby="dictation-suggestion-count-unit"
                 trailing={<span id="dictation-suggestion-count-unit" className="eqb-field-unit">词</span>}
-                onChange={(event) => setSuggestionTarget(Math.max(1, Math.min(VOCABULARY_WORD_LIMIT, Number(event.target.value) || 1)))}
+                onValueChange={setSuggestionTarget}
               />
               <button type="button" onClick={() => void loadSuggestion()} disabled={busy}><Sparkles size={16} />选出单词</button>
             </div>

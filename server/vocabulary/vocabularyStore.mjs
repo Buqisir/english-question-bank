@@ -2,6 +2,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { getVocabularyDictationAnswer } from '../../shared/vocabulary/wordForms.mjs'
 import { applyAmericanVocabularyPhonetics } from './americanPhonetics.mjs'
 import { applyVocabularyAudio } from './programAudio.mjs'
+import { RECALL_DUE_BELOW, recallProbability } from './recallRisk.mjs'
 import { applyVocabularyVisualOverride } from './visualOverrides.mjs'
 
 // Owner 2026-12-30 要「无上限」：3000 约等于整套词库，只防误填和坏请求。扫码听写一份仍是 60 词。
@@ -3806,7 +3807,20 @@ export function getStudentVocabularyMeaningStates(userDb, userId, studentId, pro
   return states.sort(compareVocabularyMeaningStates)
 }
 
-export function getSuggestedVocabularyMeaningRecall(userDb, userId, studentId, programId, target = 20) {
+/** 一句话说清为什么推荐这个词，只说记录里有的事。 */
+function recallReason({ entry, last, wrongDates, probability }) {
+  if (!last) return entry.pinned ? '老师重点关注 · 还没查过' : '还没查过'
+  const [, month, day] = last.date.split('-').map(Number)
+  const parts = [
+    wrongDates > 1 ? `忘过 ${wrongDates} 天` : '',
+    `${month} 月 ${day} 日${last.result === 'wrong' ? '没认出' : '认得'}`,
+    last.result === 'correct' ? (probability < RECALL_DUE_BELOW ? '快忘了' : '应该还记得') : '',
+  ].filter(Boolean)
+  return `${entry.pinned ? '老师重点关注 · ' : ''}${parts.join('，')}`
+}
+
+export function getSuggestedVocabularyMeaningRecall(userDb, userId, studentId, programId, target = 20, requestedToday = null) {
+  const today = normalizeMeaningRecallDate(requestedToday)
   ensureUserVocabularyShape(userDb)
   requireOwnedVocabularyStudent(userDb, userId, studentId)
   const safeTarget = normalizeTarget(target, 20)
@@ -3816,14 +3830,19 @@ export function getSuggestedVocabularyMeaningRecall(userDb, userId, studentId, p
     SELECT entry_id, pinned, paused FROM vocabulary_student_word_flags
     WHERE user_id = ? AND student_id = ? AND program_id = ?
   `).all(userId, studentId, programId).map((row) => [row.entry_id, row]))
-  const latestRecallByEntry = new Map(userDb.prepare(`
-    SELECT entries.entry_id, MAX(records.recall_date) AS latest_date
+  const historyByEntry = new Map()
+  for (const row of userDb.prepare(`
+    SELECT entries.entry_id, records.recall_date AS date, entries.result
     FROM vocabulary_meaning_recall_records AS records
     JOIN vocabulary_meaning_recall_record_entries AS entries ON entries.record_id = records.id
     WHERE records.user_id = ? AND records.student_id = ? AND records.program_id = ?
       AND records.status = 'completed' AND entries.result <> 'untested'
-    GROUP BY entries.entry_id
-  `).all(userId, studentId, programId).map((row) => [row.entry_id, row.latest_date]))
+    ORDER BY records.recall_date, COALESCE(records.completed_at, records.updated_at), records.id
+  `).all(userId, studentId, programId)) {
+    const history = historyByEntry.get(row.entry_id) ?? []
+    if (history.at(-1)?.date !== row.date) history.push({ date: row.date, result: row.result })
+    historyByEntry.set(row.entry_id, history)
+  }
   const candidatesByEntry = new Map()
   for (const row of userDb.prepare(`
     SELECT sets.id AS set_id, sets.created_at, entries.entry_id, entries.order_index, entries.snapshot_json
@@ -3845,43 +3864,30 @@ export function getSuggestedVocabularyMeaningRecall(userDb, userId, studentId, p
   const candidates = [...candidatesByEntry.values()].map((entry) => {
     const meaningState = statesByEntry.get(entry.id)
     const flag = flags.get(entry.id)
-    return {
+    const history = historyByEntry.get(entry.id) ?? []
+    const last = history.at(-1) ?? null
+    const probability = recallProbability(history, today)
+    const candidate = {
       ...entry,
-      meaningStatus: meaningState?.status ?? (latestRecallByEntry.has(entry.id) ? 'remembered' : 'unchecked'),
+      meaningStatus: meaningState?.status ?? (last ? 'remembered' : 'unchecked'),
       dictationStatus: 'none',
       doublePending: false,
-      lastCheckedDate: latestRecallByEntry.get(entry.id) ?? null,
+      lastCheckedDate: last?.date ?? null,
       lastForgottenDate: meaningState?.lastForgottenDate ?? null,
+      recallProbability: probability,
       pinned: flag?.pinned === 1,
       paused: flag?.paused === 1,
     }
-  }).filter((entry) => !entry.paused)
-  const statusRank = { repeated: 0, pending: 1, unchecked: 2, remembered: 3, improved: 4 }
-  candidates.sort((left, right) => Number(right.pinned) - Number(left.pinned)
-    || (statusRank[left.meaningStatus] ?? 9) - (statusRank[right.meaningStatus] ?? 9)
-    || String(left.lastCheckedDate ?? '').localeCompare(String(right.lastCheckedDate ?? ''))
-    || left.headword.localeCompare(right.headword, 'en'))
-  const ordinary = candidates.filter((entry) => entry.meaningStatus !== 'improved')
-  const improvedLimit = Math.floor(safeTarget * 0.2)
-  const chosen = ordinary.slice(0, safeTarget)
-  if (chosen.length < safeTarget && improvedLimit > 0) {
-    chosen.push(...candidates.filter((entry) => entry.meaningStatus === 'improved')
-      .slice(0, Math.min(improvedLimit, safeTarget - chosen.length)))
-  }
-  return chosen.map((entry) => ({
-    ...entry,
-    reason: entry.pinned
-      ? '老师重点关注'
-      : entry.meaningStatus === 'repeated'
-          ? '跨日反复忘记'
-          : entry.meaningStatus === 'pending'
-            ? '上次词义抽查忘记'
-            : entry.meaningStatus === 'unchecked'
-              ? '冻结后尚未抽查'
-              : entry.meaningStatus === 'improved'
-                ? '已恢复，安排少量抽查'
-                : '距离上次抽查较久',
-  }))
+    const wrongDates = history.filter((item) => item.result === 'wrong').length
+    // 先复习上次没认出和快忘了的，再查没查过的，最后才是应该还记得的。
+    const group = !last ? 1 : last.result === 'wrong' || probability < RECALL_DUE_BELOW ? 0 : 2
+    return { candidate, group, reason: recallReason({ entry: candidate, last, wrongDates, probability }) }
+  }).filter(({ candidate }) => !candidate.paused)
+  candidates.sort((left, right) => Number(right.candidate.pinned) - Number(left.candidate.pinned)
+    || left.group - right.group
+    || (left.candidate.recallProbability ?? 0) - (right.candidate.recallProbability ?? 0)
+    || left.candidate.headword.localeCompare(right.candidate.headword, 'en'))
+  return candidates.slice(0, safeTarget).map(({ candidate, reason }) => ({ ...candidate, reason }))
 }
 
 function vocabularySetDictationSummary(userDb, userId, studentId, programId, setId, meaningStates) {

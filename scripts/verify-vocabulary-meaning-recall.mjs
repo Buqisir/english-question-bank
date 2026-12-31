@@ -24,6 +24,7 @@ import {
   updateVocabularyMeaningRecallRecord,
   voidVocabularyMeaningRecallRecord,
 } from '../server/vocabulary/vocabularyStore.mjs'
+import { recallProbability } from '../server/vocabulary/recallRisk.mjs'
 
 function makeEntry(index) {
   const headword = `recall${String(index + 1).padStart(2, '0')}`
@@ -333,6 +334,42 @@ const suggestion = getSuggestedVocabularyMeaningRecall(userDb, 'teacher-a', stud
 assert.equal(suggestion[0].id, entries[1].id, '重点关注应提升推荐顺序')
 assert.equal(suggestion.some((entry) => entry.id === entries[0].id), false, '暂停词不得进入推荐')
 assert.equal(suggestion.length, 5)
+// 推荐按「现在还记得的可能」排（BUB-793）。
+{
+  const checks = (...items) => items.map(([date, result]) => ({ date, result }))
+  assert.equal(recallProbability([], '2026-12-30'), null)
+  const onceRight = recallProbability(checks(['2026-12-01', 'correct']), '2026-12-15')
+  const twiceRight = recallProbability(checks(['2026-11-24', 'correct'], ['2026-12-01', 'correct']), '2026-12-15')
+  const justWrong = recallProbability(checks(['2026-11-24', 'correct'], ['2026-12-01', 'wrong']), '2026-12-15')
+  assert.ok(justWrong < onceRight && onceRight < twiceRight, '刚忘的最该复习，连对两天的最不急')
+  assert.equal(
+    recallProbability(checks(['2026-12-01', 'wrong'], ['2026-12-01', 'correct']), '2026-12-08'),
+    recallProbability(checks(['2026-12-01', 'wrong']), '2026-12-08'),
+    '同一天看过答案后再答对，不算记住了',
+  )
+  const wordStudent = createVocabularyStudent(userDb, 'teacher-a', { displayName: '排序' })
+  const wordSet = createVocabularySetFromEntries(dbs, 'teacher-a', {
+    studentId: wordStudent.id, programId: 'wanwei-round-one-v1', title: '排序组', entryIds: entries.slice(0, 5).map((entry) => entry.id),
+  })
+  // 0 连对三天、1 只对过一次、2 上次没认出、3 没查过、4 今天刚认得。
+  for (const [date, results] of [
+    ['2026-12-01', { 0: 'correct' }], ['2026-12-08', { 0: 'correct', 1: 'correct', 2: 'correct' }],
+    ['2026-12-22', { 0: 'correct', 2: 'wrong' }], ['2026-12-30', { 4: 'correct' }],
+  ]) {
+    const ids = Object.keys(results).map((index) => entries[index].id)
+    createVocabularyMeaningRecallRecord(dbs, 'teacher-a', {
+      studentId: wordStudent.id, programId: 'wanwei-round-one-v1', sourceSetIds: [wordSet.id], entryIds: ids, recallDate: date,
+      status: 'completed', results: Object.entries(results).map(([index, result]) => ({ entryId: entries[index].id, result })),
+    })
+  }
+  const ranked = getSuggestedVocabularyMeaningRecall(userDb, 'teacher-a', wordStudent.id, 'wanwei-round-one-v1', 10, '2026-12-30')
+  const order = ranked.map((entry) => entries.findIndex((item) => item.id === entry.id))
+  assert.deepEqual(order.slice(0, 3), [2, 1, 3], '先上次没认出、快忘了的，再没查过的')
+  assert.deepEqual(order.slice(3).sort(), [0, 4], '应该还记得的排最后')
+  assert.equal(ranked[0].reason, '12 月 22 日没认出')
+  assert.equal(ranked[1].reason, '12 月 8 日认得，快忘了')
+  assert.equal(ranked[2].reason, '还没查过')
+}
 assert.equal(listVocabularyMeaningRecallRecords(userDb, 'teacher-a', student.id).length, 7)
 
 // 上限放到 3000（Owner 2026-12-30）：几百个词的一轮要能建、只发改过的词就能存、推荐也不再截在 60。

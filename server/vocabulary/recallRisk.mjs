@@ -1,0 +1,27 @@
+// 过生词「现在还记得的可能」（BUB-793）。从已有的认词记录倒推，不存新状态、不改旧记录。
+// 2026-12-30 用线上 3,617 次复测比过：FSRS 默认参数排先后 0.80，原来按「忘过几天」分档 0.71（0.5 是乱猜）。
+// 一周左右才上一次课，所以关掉当天内的重学步骤，一天只认第一次的对错（当天再测是刚看过答案）。
+import { createEmptyCard, fsrs, generatorParameters, Rating } from 'ts-fsrs'
+
+const DAY_MS = 86_400_000
+const scheduler = fsrs(generatorParameters({ enable_fuzz: false, enable_short_term: false }))
+const dayOf = (date) => new Date(`${date}T00:00:00.000Z`)
+
+/** 记得的可能低于这个数，就算快忘了。 */
+export const RECALL_DUE_BELOW = 0.85
+
+/**
+ * history：按时间排好的 [{ date: 'YYYY-MM-DD', result: 'correct' | 'wrong' }]。没有记录时返回 null。
+ * 返回 0–1；today 早于最后一次记录时按最后一次那天算。
+ */
+export function recallProbability(history, today) {
+  let card = null
+  let lastDate = null
+  for (const { date, result } of history) {
+    if (date === lastDate) continue
+    card = scheduler.next(card ?? createEmptyCard(dayOf(date)), dayOf(date), result === 'correct' ? Rating.Good : Rating.Again).card
+    lastDate = date
+  }
+  if (!card) return null
+  return scheduler.get_retrievability(card, dayOf(today > lastDate ? today : lastDate), false)
+}

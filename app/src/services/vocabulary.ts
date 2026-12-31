@@ -259,6 +259,8 @@ export type VocabularyMeaningSuggestionDto = VocabularySetEntry & {
   doublePending: boolean
   lastCheckedDate: string | null
   lastForgottenDate: string | null
+  /** 现在还记得的可能，0–1；没查过是 null。 */
+  recallProbability: number | null
   pinned: boolean
   paused: boolean
   reason: string
@@ -590,12 +592,15 @@ export async function getStudentVocabularyMeaningStates(
 export async function getSuggestedVocabularyMeaningRecall(
   studentId: string,
   target: number,
+  /** 老师当地的今天，YYYY-MM-DD；服务器的日期在加州晚上会早一天翻页。 */
+  today: string,
   programId = DEFAULT_VOCABULARY_PROGRAM_ID,
 ): Promise<VocabularyMeaningSuggestionDto[]> {
   const query = new URLSearchParams({
     studentId,
     programId,
     target: String(target),
+    today,
   })
   const body = await requestJson(`/api/vocabulary/meaning-review-suggestion?${query.toString()}`)
   return body.entries as VocabularyMeaningSuggestionDto[]

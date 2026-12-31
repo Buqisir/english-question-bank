@@ -833,6 +833,7 @@ export function createVocabularyRoutes() {
           readQueryPart(request, 'studentId'),
           query.get('programId') ?? 'wanwei-round-one-v1',
           query.get('target'),
+          query.get('today') ?? undefined,
         ))
         context.sendJson(response, 200, { entries })
       } catch (error) {
