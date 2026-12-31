@@ -526,9 +526,10 @@ function paginateVocabularyEntries(
   return pages
 }
 
-/** 教师答案一格放不下的长词收小一档，不从词中间断开。 */
-function answerFitClass(text: string, limit: number): string {
-  return Math.max(...text.split(/[\s/]+/u).map((part) => part.length)) > limit ? ' is-long' : ''
+/** 教师答案一格放不下的长词收小一两档，不从词中间断开；档位按服务器出 PDF 用的较宽衬线字体量的。 */
+function answerFitClass(text: string, long: number, longest: number): string {
+  const length = Math.max(...text.split(/[\s/]+/u).map((part) => part.length))
+  return length > longest ? ' is-longest' : length > long ? ' is-long' : ''
 }
 
 function splitVocabularyDictationColumns(entries: VocabularyEntry[]): [VocabularyEntry[], VocabularyEntry[]] {
@@ -2301,7 +2302,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                       return (
                         <div className="vocabulary-dictation-print-row" role="row" key={`${entry.id}-${entryIndex}`}>
                           <span className="vocabulary-dictation-number" role="cell">{number}</span>
-                          <div className={`vocabulary-dictation-word-cell${answerFitClass(answer, 11)}`} role="cell">
+                          <div className={`vocabulary-dictation-word-cell${answerFitClass(answer, 8, 11)}`} role="cell">
                             {printRequest.kind === 'answer' ? (
                               <strong>{answer}</strong>
                             ) : (
@@ -2310,7 +2311,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                               </span>
                             )}
                           </div>
-                          <span className={`vocabulary-dictation-part-of-speech${answerFitClass(entry.partOfSpeech, 8)}`} role="cell">
+                          <span className={`vocabulary-dictation-part-of-speech${answerFitClass(entry.partOfSpeech, 6, 10)}`} role="cell">
                             {/* 「prep./conj.」中间没有空格，在斜杠后给一个可换行处。 */}
                             {printRequest.kind === 'answer' && <span>{entry.partOfSpeech.split('/').map((part, partIndex) => (
                               <Fragment key={partIndex}>{partIndex > 0 && <>/<wbr /></>}{part}</Fragment>
