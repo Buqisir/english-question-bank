@@ -731,7 +731,7 @@
   width: 100%;
   max-width: 172px;
   border: 1px solid var(--eqb-color-border);
-  border-radius: 6px;
+  border-radius: var(--eqb-radius-control);
 }
 
 .vocabulary-week-marks li span {

@@ -140,45 +140,70 @@ export function saveMarkSheetPage(db, userId, sheetId, input = {}) {
 export function getStudentMarkStates(db, userId, studentId, programId) {
   ensureMarkSheetShape(db)
   const rows = db.prepare(`
-    SELECT sheets.set_id, sheets.entries_json, results.* FROM vocabulary_mark_results AS results
+    SELECT results.rowid AS result_id, results.sheet_id, results.entry_id, results.spelling_wrong,
+      results.meaning_wrong, results.wrong_spelling
+    FROM vocabulary_mark_results AS results
     JOIN vocabulary_mark_sheets AS sheets ON sheets.id = results.sheet_id
     WHERE sheets.user_id = ? AND sheets.student_id = ? AND sheets.program_id = ?
     ORDER BY results.recorded_at, results.rowid
   `).all(userId, studentId, programId)
+  const sheets = new Map()
+  const readSheet = (sheetId) => {
+    if (!sheets.has(sheetId)) {
+      const sheet = db.prepare('SELECT set_id, entries_json FROM vocabulary_mark_sheets WHERE id = ?').get(sheetId)
+      sheets.set(sheetId, { setId: sheet.set_id, entries: new Map(JSON.parse(sheet.entries_json).map((entry) => [entry.id, entry])) })
+    }
+    return sheets.get(sheetId)
+  }
   const states = new Map()
   for (const row of rows) {
-    const wrong = row.spelling_wrong === 1 || row.meaning_wrong === 1
-    const state = states.get(row.entry_id) ?? { entryId: row.entry_id, wrongTimes: 0 }
-    const { headword, meaning } = JSON.parse(row.entries_json).find((entry) => entry.id === row.entry_id)
+    const sheet = readSheet(row.sheet_id)
+    const state = states.get(row.entry_id) ?? { wrongTimes: 0, setIds: new Set() }
     states.set(row.entry_id, {
-      ...state,
-      headword,
-      meaning,
-      setId: row.set_id,
-      wrongTimes: state.wrongTimes + (wrong ? 1 : 0),
-      spellingWrong: row.spelling_wrong === 1,
-      meaningWrong: row.meaning_wrong === 1,
-      wrongSpelling: row.wrong_spelling,
-      crop: cropUrl(row.crop),
+      row,
+      entry: sheet.entries.get(row.entry_id),
+      wrongTimes: state.wrongTimes + (row.spelling_wrong || row.meaning_wrong ? 1 : 0),
+      setIds: state.setIds.add(sheet.setId),
     })
   }
   const all = [...states.values()]
+  const isWrong = ({ row }) => row.spelling_wrong === 1 || row.meaning_wrong === 1
+  // 小图只取现在还错着的，记录多了也不慢。
+  const readCropById = db.prepare('SELECT crop FROM vocabulary_mark_results WHERE rowid = ?')
   return {
-    wrong: all.filter((state) => state.spellingWrong || state.meaningWrong)
-      .sort((left, right) => right.wrongTimes - left.wrongTimes),
-    passedEntryIds: all.filter((state) => !state.spellingWrong && !state.meaningWrong).map((state) => state.entryId),
+    wrong: all.filter(isWrong)
+      .sort((left, right) => right.wrongTimes - left.wrongTimes)
+      .map(({ row, entry, wrongTimes, setIds }) => ({
+        entryId: row.entry_id,
+        headword: entry.headword,
+        meaning: entry.meaning,
+        setIds: [...setIds],
+        wrongTimes,
+        spellingWrong: row.spelling_wrong === 1,
+        meaningWrong: row.meaning_wrong === 1,
+        wrongSpelling: row.wrong_spelling,
+        crop: cropUrl(readCropById.get(row.result_id).crop),
+      })),
+    passedEntryIds: all.filter((state) => !isWrong(state)).map(({ row }) => row.entry_id),
   }
 }
 
-/** 分到一周时排进来的错词可能是别的词组的：按它最近那张纸的词组把整条词取回来。 */
+/** 分到一周时排进来的错词可能是别的词组的：它可能连着几周都被带来带去，所以在印过它的词组里挨个找。 */
 export function readCarriedEntries(db, userId, vocabularySet, entryIds) {
   const own = new Set(vocabularySet.entries.map((entry) => entry.id))
   const missing = new Set(entryIds.filter((id) => !own.has(id)))
   if (!missing.size) return []
   const { wrong } = getStudentMarkStates(db, userId, vocabularySet.studentId, vocabularySet.programId)
   const sets = new Map()
+  const entriesOf = (setId) => {
+    if (!sets.has(setId)) sets.set(setId, getVocabularySet(db, userId, setId).entries)
+    return sets.get(setId)
+  }
   return wrong.filter((state) => missing.has(state.entryId)).flatMap((state) => {
-    if (!sets.has(state.setId)) sets.set(state.setId, getVocabularySet(db, userId, state.setId))
-    return sets.get(state.setId).entries.filter((entry) => entry.id === state.entryId)
+    for (const setId of state.setIds) {
+      const entry = entriesOf(setId).find((item) => item.id === state.entryId)
+      if (entry) return [entry]
+    }
+    return []
   })
 }

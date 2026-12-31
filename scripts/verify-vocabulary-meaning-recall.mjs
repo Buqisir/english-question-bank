@@ -457,6 +457,11 @@ assert.throws(() => getSuggestedVocabularyMeaningRecall(userDb, 'teacher-a', lar
   assert.deepEqual(states().wrong.map((state) => [state.entryId, state.wrongTimes]), [[ids[0], 1], [ids[1], 1]], '同一页重拍不能多算一次')
   assert.deepEqual(readCarriedEntries(userDb, 'teacher-a', setB, [ids[0]]).map((entry) => entry.id), [ids[0]])
   assert.deepEqual(readCarriedEntries(userDb, 'teacher-a', setB, ['别人的词']), [])
+  // 带进第二组以后又错：这个词不在第二组里，再排一次仍要找得回来。
+  const carriedSheet = saveMarkSheet(userDb, 'teacher-a', setB, { title: '周一', entries: [entriesA[0]] })
+  saveMarkSheetPage(userDb, 'teacher-a', carriedSheet, { page: 1, results: [{ entryId: ids[0], meaningWrong: true }] })
+  assert.equal(states().wrong[0].wrongTimes, 2)
+  assert.deepEqual(readCarriedEntries(userDb, 'teacher-a', setB, [ids[0]]).map((entry) => entry.id), [ids[0]])
   const nextId = save()
   assert.notEqual(nextId, sheetId, '批改过的纸再下载不能盖掉上次的记录')
   record(nextId, [ids[1]])

@@ -77,7 +77,7 @@ export function VocabularyWeekPlanDialog({ open, onClose, vocabularySet, entries
   return (
     <Dialog open={open} onClose={onClose} size="lg" title="分到一周" closeLabel="关闭" busy={busy}
       cancel={{ label: '关闭' }}
-      confirm={{ label: '下载', onClick: () => void download(), disabled: !days.length || !kinds.length, busy }}>
+      confirm={{ label: '下载', onClick: () => void download(), disabled: !days.length || !kinds.length || (!marks && !error), busy }}>
       <div className="vocabulary-week-options">
         <WordCountField className="vocabulary-week-count" label="每天新背" size="md" value={perDay} max={50} disabled={busy}
           onValueChange={(value) => { setPerDay(value); setWeekIndex(0) }} />

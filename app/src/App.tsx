@@ -379,11 +379,13 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
       ...(view !== 'my-space' && { spaceSection: null }),
       ...(view !== 'paper-browse' && { version: null, reviewRevision: null }),
       sentence: null,
+      markSheet: null,
       ...(view !== 'grammar-points' && { node: null, facet: null, route: null }),
       ...(view !== 'textbook' && { unit: null, part: null }),
       ...(view !== 'copybook' && { documentId: null, sourcePaper: null, sourceGroup: null }),
       ...changes,
     })
+    setMarkSheetId(null)
     if (options.returnOrigin) {
       url.search = options.returnOrigin.search
       url.hash = options.returnOrigin.hash
@@ -1681,7 +1683,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
   if (view === 'vocabulary-review' && markSheetId) {
     return (
       <PageShellBoundary fallback={pageFallback}>
-        <VocabularyMarkSheetPage sheetId={markSheetId} onExit={() => { setMarkSheetId(null); navigate('vocabulary-review', { setId: null, markSheet: null }, { replace: true }) }} shellNav={{ ...shellNav, currentNav: 'vocabulary-review' }} />
+        <VocabularyMarkSheetPage sheetId={markSheetId} onExit={() => navigate('vocabulary-review', { setId: null }, { replace: true })} shellNav={{ ...shellNav, currentNav: 'vocabulary-review' }} />
       </PageShellBoundary>
     )
   }
