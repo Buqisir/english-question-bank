@@ -85,8 +85,8 @@ const localDate = (time: string) => {
 /** 收词那天排好计划，到今天上课为止背完了几个名额（今天的还没背）。 */
 function learnedSlots({ perDay, kinds, startWeekday }: PlanChoice, setDate: string, today: string) {
   const collected = dayNumber(setDate)
-  // 1970-01-01 是周四；一周以内按周几开始，更长的从第二天开始。
-  const wait = kinds.length <= WEEKDAYS.length ? (((startWeekday - (collected + 3)) % 7) + 7) % 7 : 1
+  // 1970-01-01 是周四；一周以内按周几开始，更长的从第二天开始；只背一天就是当天回去背，明天来查。
+  const wait = kinds.length === 1 ? 0 : kinds.length <= WEEKDAYS.length ? (((startWeekday - (collected + 3)) % 7) + 7) % 7 : 1
   const elapsed = Math.max(0, dayNumber(today) - collected - wait)
   const newIn = (days: readonly DayKind[]) => days.filter((kind) => kind === 'new').length
   const slots = perDay * (Math.floor(elapsed / kinds.length) * newIn(kinds) + newIn(kinds.slice(0, elapsed % kinds.length)))
