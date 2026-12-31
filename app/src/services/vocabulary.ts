@@ -207,6 +207,9 @@ export type VocabularyDictationRecordDto = {
   voidedAt: string | null
 }
 
+/** 认词、推荐、过词目标和一组生词的上限，和 server/vocabulary/vocabularyStore.mjs 的 REVIEW_WORD_LIMIT 一致。 */
+export const VOCABULARY_WORD_LIMIT = 3000
+
 export type VocabularyMeaningRecallRecordDto = {
   id: string
   studentId: string
@@ -548,6 +551,17 @@ export async function updateVocabularyMeaningRecallRecord(
     body: JSON.stringify(input),
   })
   return body.record as VocabularyMeaningRecallRecordDto
+}
+
+/** 认词途中存进度：只发改过的词，也只回状态，几百个词的一轮也不卡。 */
+export async function saveVocabularyMeaningRecallProgress(
+  recordId: string,
+  input: { recallDate: string; results: Array<{ entryId: string; result: VocabularyDictationResult }> },
+): Promise<void> {
+  await requestJson(`/api/vocabulary/meaning-recall-records/${encodeURIComponent(recordId)}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ ...input, status: 'draft', summaryOnly: true }),
+  })
 }
 
 export async function voidVocabularyMeaningRecallRecord(recordId: string): Promise<VocabularyMeaningRecallRecordDto> {

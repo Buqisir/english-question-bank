@@ -35,7 +35,9 @@ import {
   downloadVocabularyMeaningRecallRecordPdf,
   getSuggestedVocabularyMeaningRecall,
   getVocabularyMeaningRecallRecord,
+  saveVocabularyMeaningRecallProgress,
   updateVocabularyMeaningRecallRecord,
+  VOCABULARY_WORD_LIMIT,
   vocabularyMeaningRecallRecordMaterialFileName,
   type VocabularyDictationTaskDto,
   type VocabularyMeaningRecallRecordDto,
@@ -48,6 +50,7 @@ import { getVocabularyAudioPath } from '../vocabulary-listen/vocabularyAudioVari
 import { failureText } from '../shared/errorCopy.ts'
 import { dayLabel } from '../../domain/dateLabel.ts'
 
+const DICTATION_TASK_WORD_LIMIT = 60
 const MEANING_SUGGESTION_TARGET_STORAGE_KEY = 'eqb-vocabulary-meaning-suggestion-target-v1'
 // 「听写发音」两个选项（SegmentedField）。
 const ACCENT_OPTIONS: ChoiceOption<'american' | 'british'>[] = [
@@ -68,7 +71,7 @@ type MeaningRecallPanelProps = {
   onRequestedReviewHandled: () => void
   onNeedSets: () => void
   onChanged: () => Promise<void>
-  onCreatedTask: (task: VocabularyDictationTaskDto) => void
+  onCreatedTasks: (tasks: VocabularyDictationTaskDto[]) => void
   onSessionActiveChange: (active: boolean) => void
   onSaveBarrierChange: (barrier: (() => Promise<boolean>) | null) => void
 }
@@ -116,7 +119,7 @@ export function VocabularyMeaningRecallPanel({
   onRequestedReviewHandled,
   onNeedSets,
   onChanged,
-  onCreatedTask,
+  onCreatedTasks,
   onSessionActiveChange,
   onSaveBarrierChange,
 }: MeaningRecallPanelProps) {
@@ -127,7 +130,7 @@ export function VocabularyMeaningRecallPanel({
   const [target, setTarget] = useState(20)
   const [suggestionTarget, setSuggestionTarget] = useState(() => {
     const stored = Number(window.localStorage.getItem(MEANING_SUGGESTION_TARGET_STORAGE_KEY))
-    return Math.max(1, Math.min(60, stored || 20))
+    return Math.max(1, Math.min(VOCABULARY_WORD_LIMIT, stored || 20))
   })
   const [suggestion, setSuggestion] = useState<VocabularyMeaningSuggestionDto[]>([])
   const [revealWrong, setRevealWrong] = useState(false)
@@ -140,6 +143,10 @@ export function VocabularyMeaningRecallPanel({
   const recordRef = useRef<VocabularyMeaningRecallRecordDto | null>(null)
   const saveQueueRef = useRef<Promise<unknown>>(Promise.resolve())
   const saveRevisionRef = useRef(0)
+  // 排在队里、还没发的最后一次保存；同一轮里更早的不用再发。
+  const latestSaveRef = useRef<{ recordId: string; revision: number }>({ recordId: '', revision: 0 })
+  // 服务器已经确认收到的作答。只发和它不同的词；存失败就清空，下次整轮重发。
+  const confirmedResultsRef = useRef<{ recordId: string; results: Map<string, string> } | null>(null)
   const lastSaveSucceededRef = useRef(true)
   const savePendingRef = useRef(false)
   const audioRef = useRef<HTMLAudioElement | null>(null)
@@ -181,7 +188,7 @@ export function VocabularyMeaningRecallPanel({
   }, [])
 
   useEffect(() => {
-    setTarget((current) => Math.max(1, Math.min(current, Math.min(60, selectedEntries.length || 20))))
+    setTarget((current) => Math.max(1, Math.min(current, selectedEntries.length || 20)))
   }, [selectedEntries.length])
 
   useEffect(() => {
@@ -215,22 +222,35 @@ export function VocabularyMeaningRecallPanel({
   const queueSave = useCallback((record: VocabularyMeaningRecallRecordDto, status: 'draft' | 'completed' = 'draft') => {
     const revision = saveRevisionRef.current + 1
     saveRevisionRef.current = revision
+    latestSaveRef.current = { recordId: record.id, revision }
     lastSaveSucceededRef.current = false
     savePendingRef.current = true
     setSaveState('saving')
     saveQueueRef.current = saveQueueRef.current
       .catch(() => undefined)
-      .then(() => updateVocabularyMeaningRecallRecord(record.id, {
-        status,
-        recallDate: record.recallDate,
-        results: record.entries.map((entry) => ({ entryId: entry.id, result: entry.result })),
-      }))
+      .then(async () => {
+        const latest = latestSaveRef.current
+        if (status === 'draft' && latest.recordId === record.id && latest.revision > revision) return null
+        const confirmed = confirmedResultsRef.current?.recordId === record.id ? confirmedResultsRef.current.results : null
+        const results = record.entries
+          .filter((entry) => confirmed?.get(entry.id) !== entry.result)
+          .map((entry) => ({ entryId: entry.id, result: entry.result }))
+        confirmedResultsRef.current = null
+        const saved = status === 'completed'
+          ? await updateVocabularyMeaningRecallRecord(record.id, { status, recallDate: record.recallDate, results })
+          : await saveVocabularyMeaningRecallProgress(record.id, { recallDate: record.recallDate, results }).then(() => null)
+        confirmedResultsRef.current = {
+          recordId: record.id,
+          results: new Map(record.entries.map((entry) => [entry.id, entry.result])),
+        }
+        return saved
+      })
       .then((saved) => {
         if (revision === saveRevisionRef.current) {
           lastSaveSucceededRef.current = true
           savePendingRef.current = false
           setSaveState('saved')
-          if (status === 'completed') {
+          if (saved) {
             setActiveRecord(saved)
             recordRef.current = saved
           }
@@ -346,7 +366,7 @@ export function VocabularyMeaningRecallPanel({
         programId,
         studentId,
         sourceSetIds,
-        entryIds: entries.slice(0, 60).map((entry) => entry.id),
+        entryIds: entries.map((entry) => entry.id),
         orderMode,
         recallDate: today(),
       })
@@ -385,14 +405,13 @@ export function VocabularyMeaningRecallPanel({
   }
 
   async function generateTask(entries: Array<VocabularySetEntry & { sourceSetIds?: string[] }>) {
-    const limitedEntries = entries.slice(0, 60)
-    if (!limitedEntries.length) return
+    if (!entries.length) return
     const normalizedTitle = dictationTitle.trim().replace(/\s+/gu, ' ')
     if (!normalizedTitle) {
       setError('请先填写文件名。')
       return
     }
-    const sourceSetIds = [...new Set(limitedEntries.flatMap((entry) => entry.sourceSetIds ?? []))]
+    const sourceSetIds = [...new Set(entries.flatMap((entry) => entry.sourceSetIds ?? []))]
     if (!sourceSetIds.length) {
       setError('这些词缺少来源词组，暂时无法生成听写。')
       return
@@ -400,18 +419,25 @@ export function VocabularyMeaningRecallPanel({
     setBusy(true)
     setError('')
     try {
-      const task = await createVocabularyDictationTask({
-        programId,
-        studentId,
-        sourceSetIds,
-        entryIds: limitedEntries.map((entry) => entry.id),
-        taskDate: activeRecord?.recallDate ?? today(),
-        title: normalizedTitle,
-        accent,
-        share: true,
-        ...(activeRecord ? { meaningRecallRecordId: activeRecord.id } : {}),
-      })
-      onCreatedTask(task)
+      // 一份扫码听写最多 60 词，错词多就分成几份，一个都不丢。
+      const chunkCount = Math.ceil(entries.length / DICTATION_TASK_WORD_LIMIT)
+      const created: VocabularyDictationTaskDto[] = []
+      for (let index = 0; index < chunkCount; index += 1) {
+        const chunk = entries.slice(index * DICTATION_TASK_WORD_LIMIT, (index + 1) * DICTATION_TASK_WORD_LIMIT)
+        const suffix = chunkCount > 1 ? `（${index + 1}/${chunkCount}）` : ''
+        created.push(await createVocabularyDictationTask({
+          programId,
+          studentId,
+          sourceSetIds: [...new Set(chunk.flatMap((entry) => entry.sourceSetIds ?? []))],
+          entryIds: chunk.map((entry) => entry.id),
+          taskDate: activeRecord?.recallDate ?? today(),
+          title: `${Array.from(normalizedTitle).slice(0, 60 - suffix.length).join('')}${suffix}`,
+          accent,
+          share: true,
+          ...(activeRecord ? { meaningRecallRecordId: activeRecord.id } : {}),
+        }))
+      }
+      onCreatedTasks(created)
       await onChanged()
     } catch (nextError) {
       setError(failureText('错词听写生成失败。', nextError))
@@ -630,11 +656,11 @@ export function VocabularyMeaningRecallPanel({
           size="lg"
           type="number"
           min="1"
-          max="60"
+          max={selectedEntries.length || VOCABULARY_WORD_LIMIT}
           value={target}
           aria-describedby="meaning-recall-count-unit"
           trailing={<span id="meaning-recall-count-unit" className="eqb-field-unit">词</span>}
-          onChange={(event) => setTarget(Math.max(1, Math.min(60, Number(event.target.value) || 1)))}
+          onChange={(event) => setTarget(Math.max(1, Math.min(selectedEntries.length || VOCABULARY_WORD_LIMIT, Number(event.target.value) || 1)))}
         />
         {/* 切换组那一轮（2026-11-15）：「随机 / 原顺序」换成 SegmentedField；标签「顺序」照旧只给读屏，「随机」的图标放进构件的图标位。
             原来两个键都没有 aria-pressed，读屏听不出选了哪一个。 */}
@@ -666,11 +692,11 @@ export function VocabularyMeaningRecallPanel({
           size="lg"
           type="number"
           min="1"
-          max="60"
+          max={VOCABULARY_WORD_LIMIT}
           value={suggestionTarget}
           aria-describedby="meaning-recall-suggestion-count-unit"
           trailing={<span id="meaning-recall-suggestion-count-unit" className="eqb-field-unit">词</span>}
-          onChange={(event) => setSuggestionTarget(Math.max(1, Math.min(60, Number(event.target.value) || 1)))}
+          onChange={(event) => setSuggestionTarget(Math.max(1, Math.min(VOCABULARY_WORD_LIMIT, Number(event.target.value) || 1)))}
         />
         <button type="button" onClick={() => void loadSuggestion()} disabled={busy}><Sparkles size={16} />选出单词</button>
       </div>}

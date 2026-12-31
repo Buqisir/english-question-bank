@@ -335,6 +335,37 @@ assert.equal(suggestion.some((entry) => entry.id === entries[0].id), false, '暂
 assert.equal(suggestion.length, 5)
 assert.equal(listVocabularyMeaningRecallRecords(userDb, 'teacher-a', student.id).length, 7)
 
+// 上限放到 3000（Owner 2026-12-30）：几百个词的一轮要能建、只发改过的词就能存、推荐也不再截在 60。
+const largeEntries = Array.from({ length: 700 }, (_, index) => ({
+  ...makeEntry(index), id: `large-entry-${index + 1}`, groupId: 'large-group-1',
+}))
+replaceVocabularyProgram(bankDb, {
+  id: 'large-round-v1', version: 'large-round-v1', title: '大词库', subtitle: '大轮次测试',
+  sourceTitle: '测试词表', sourceEdition: 'v1', totalPlannedEntries: 700,
+  groups: [{ id: 'large-group-1', stage: 'core', week: 1, group: 1, sourceLabel: 'Day 1', startOrder: 1, endOrder: 700 }],
+  entries: largeEntries,
+})
+const largeStudent = createVocabularyStudent(userDb, 'teacher-a', { displayName: '大轮次' })
+const largeSet = createVocabularySetFromEntries(dbs, 'teacher-a', {
+  studentId: largeStudent.id, programId: 'large-round-v1', title: '七百词', entryIds: largeEntries.map((entry) => entry.id),
+})
+const largeRecord = createVocabularyMeaningRecallRecord(dbs, 'teacher-a', {
+  studentId: largeStudent.id, programId: 'large-round-v1', sourceSetIds: [largeSet.id], orderMode: 'source', recallDate: '2026-12-30',
+})
+assert.equal(largeRecord.entryCount, 700)
+for (const [index, result] of [[0, 'wrong'], [699, 'correct']]) {
+  const saved = updateVocabularyMeaningRecallRecord(userDb, 'teacher-a', largeRecord.id, {
+    status: 'draft', summaryOnly: true, results: [{ entryId: largeEntries[index].id, result }],
+  })
+  assert.deepEqual(Object.keys(saved).sort(), ['id', 'status', 'updatedAt'], '途中存进度不得带回整份快照')
+}
+const largeReloaded = getVocabularyMeaningRecallRecord(userDb, 'teacher-a', largeRecord.id)
+assert.equal(largeReloaded.entries[0].result, 'wrong', '后一次只发别的词时，先前存的作答不得丢')
+assert.equal(largeReloaded.entries[699].result, 'correct')
+assert.equal(largeReloaded.entries.filter((entry) => entry.result === 'untested').length, 698)
+assert.equal(getSuggestedVocabularyMeaningRecall(userDb, 'teacher-a', largeStudent.id, 'large-round-v1', 3000).length, 700)
+assert.throws(() => getSuggestedVocabularyMeaningRecall(userDb, 'teacher-a', largeStudent.id, 'large-round-v1', 3001), /1–3000/)
+
 const panelSource = readFileSync(new URL('../app/src/features/vocabulary-dictation-workbench/VocabularyMeaningRecallPanel.tsx', import.meta.url), 'utf8')
 assert.match(panelSource, /savePendingRef\.current/u, '词义保存队列必须暴露同步的待保存标记')
 assert.match(panelSource, /addEventListener\('beforeunload', warnBeforeUnload\)/u, '浏览器刷新或关页时必须阻止丢失待保存的词义结果')
@@ -366,7 +397,8 @@ assert.doesNotMatch(resultActionsSource, /立即巩固|当前待认义|整组生
 assert.match(panelSource, /share: true/u, '本轮错词复听写必须原子创建任务和公开二维码')
 assert.doesNotMatch(panelSource, /shareVocabularyDictationTask/u, '本轮错词复听写不得拆成任务创建与分享两次请求')
 assert.match(panelSource, /setDictationTitle\(`\$\{activeRecord\.recallDate\} 错词听写`\)/u, '本轮错词听写文件名必须默认使用认词日期')
-assert.match(panelSource, /title: normalizedTitle/u, '本轮错词听写任务标题必须使用老师编辑后的文件名')
+assert.match(panelSource, /title: `\$\{Array\.from\(normalizedTitle\)/u, '本轮错词听写任务标题必须使用老师编辑后的文件名')
+assert.doesNotMatch(panelSource, /slice\(0, 60\)\.map|entries\.slice\(0, 60\)/u, '一轮认词和错词听写都不得悄悄丢掉第 60 个以后的词')
 // 说明文字分层（docs/cuts/ui-hint-layers/spec.md）：用法说明不常驻，收进标题旁的 ⓘ 和第一次用到时的提示。
 assert.match(panelSource, /<h2>看词说义<\/h2>[\s\S]{0,300}<InfoButton[\s\S]{0,400}<FirstUseTip id="meaning-recall"/u, '认词首页的用法说明必须收进 ⓘ 和第一次提示')
 assert.doesNotMatch(panelSource, /<h2>看词说义<\/h2><p>/u, '认词首页标题下不得再常驻说明句')
