@@ -934,7 +934,7 @@ export type VocabularyMarkSheetDto = {
   entries: Array<{ id: string; headword: string; meaning: string; result: VocabularyMarkResult | null }>
 }
 
-/** 学生最近一次听写还错着的词；写对的只给编号。 */
+/** 上次检测（听写或看词说意）还错着的词；对的只给编号。 */
 export type VocabularyMarkStatesDto = {
   wrong: Array<VocabularyMarkResult & { entryId: string; headword: string; meaning: string; wrongTimes: number }>
   passedEntryIds: string[]

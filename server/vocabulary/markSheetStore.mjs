@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { MARK_SHEET_PAGE_SIZE } from '../../shared/vocabulary/markSheet.mjs'
-import { VocabularyStoreError, getVocabularySet } from './vocabularyStore.mjs'
+import { VocabularyStoreError, ensureUserVocabularyShape, getVocabularySet } from './vocabularyStore.mjs'
 
 // 听写纸打勾、拍照记错词（BUB-793）。只加两张新表，不动旧的听写和词义记录。
 const CROP_MAX_BYTES = 60_000
@@ -134,19 +134,37 @@ export function saveMarkSheetPage(db, userId, sheetId, input = {}) {
   return getMarkSheet(db, userId, sheetId)
 }
 
+/** 看词说意（认词复习）的记录并成一词一天一条，当天错过就算错：后来再对是刚看过答案。 */
+function readRecallDays(db, userId, studentId, programId) {
+  const rows = db.prepare(`
+    SELECT records.id AS record_id, records.recall_date AS date,
+      COALESCE(records.completed_at, records.updated_at) AS recorded_at, entries.entry_id, entries.result
+    FROM vocabulary_meaning_recall_records AS records
+    JOIN vocabulary_meaning_recall_record_entries AS entries ON entries.record_id = records.id
+    WHERE records.user_id = ? AND records.student_id = ? AND records.program_id = ?
+      AND records.status = 'completed' AND entries.result <> 'untested'
+    ORDER BY records.recall_date, recorded_at, records.id
+  `).all(userId, studentId, programId)
+  const words = new Map()
+  for (const row of rows) {
+    const word = words.get(row.entry_id) ?? { wrongDays: new Set() }
+    if (row.result === 'wrong') word.wrongDays.add(row.date)
+    words.set(row.entry_id, Object.assign(word, {
+      recordId: row.record_id, date: row.date, recordedAt: row.recorded_at, wrong: word.wrongDays.has(row.date),
+    }))
+  }
+  return { words, lastDate: rows.at(-1)?.date ?? null }
+}
+
 /**
- * 这个学生听写到哪了：每个词看最近一次。还错着的按错的次数排，下周先练；写对的不再当新词。
+ * 上次检测的结果，听写和看词说意一样算：错的下次先练，对的不再当新词（Owner 2026-12-30）。
+ * 意思看两边最近的一次；看词说意不查拼写，所以听写拼错的要等听写写对才算过。
+ * 看词说意只取最近那天的：更早的旧错词由推荐复习去管，不然会把每天的新词全占掉。
  */
 export function getStudentMarkStates(db, userId, studentId, programId) {
+  ensureUserVocabularyShape(db)
   ensureMarkSheetShape(db)
-  const rows = db.prepare(`
-    SELECT results.rowid AS result_id, results.sheet_id, results.entry_id, results.spelling_wrong,
-      results.meaning_wrong, results.wrong_spelling
-    FROM vocabulary_mark_results AS results
-    JOIN vocabulary_mark_sheets AS sheets ON sheets.id = results.sheet_id
-    WHERE sheets.user_id = ? AND sheets.student_id = ? AND sheets.program_id = ?
-    ORDER BY results.recorded_at, results.rowid
-  `).all(userId, studentId, programId)
+  const states = new Map()
   const sheets = new Map()
   const readSheet = (sheetId) => {
     if (!sheets.has(sheetId)) {
@@ -155,36 +173,66 @@ export function getStudentMarkStates(db, userId, studentId, programId) {
     }
     return sheets.get(sheetId)
   }
-  const states = new Map()
-  for (const row of rows) {
+  for (const row of db.prepare(`
+    SELECT results.rowid AS result_id, results.sheet_id, results.entry_id, results.spelling_wrong,
+      results.meaning_wrong, results.wrong_spelling, results.recorded_at
+    FROM vocabulary_mark_results AS results
+    JOIN vocabulary_mark_sheets AS sheets ON sheets.id = results.sheet_id
+    WHERE sheets.user_id = ? AND sheets.student_id = ? AND sheets.program_id = ?
+    ORDER BY results.recorded_at, results.rowid
+  `).all(userId, studentId, programId)) {
     const sheet = readSheet(row.sheet_id)
-    const state = states.get(row.entry_id) ?? { wrongTimes: 0, setIds: new Set() }
+    const state = states.get(row.entry_id)
+    const { headword, meaning } = sheet.entries.get(row.entry_id)
     states.set(row.entry_id, {
-      row,
-      entry: sheet.entries.get(row.entry_id),
-      wrongTimes: state.wrongTimes + (row.spelling_wrong || row.meaning_wrong ? 1 : 0),
-      setIds: state.setIds.add(sheet.setId),
+      entryId: row.entry_id,
+      headword,
+      meaning,
+      setIds: (state?.setIds ?? new Set()).add(sheet.setId),
+      wrongTimes: (state?.wrongTimes ?? 0) + (row.spelling_wrong || row.meaning_wrong ? 1 : 0),
+      spellingWrong: row.spelling_wrong === 1,
+      meaningWrong: row.meaning_wrong === 1,
+      wrongSpelling: row.wrong_spelling,
+      resultId: row.result_id,
+      recordedAt: row.recorded_at,
     })
   }
+  const recall = readRecallDays(db, userId, studentId, programId)
+  const readSnapshot = db.prepare('SELECT snapshot_json FROM vocabulary_meaning_recall_record_entries WHERE record_id = ? AND entry_id = ?')
+  const readSources = db.prepare('SELECT set_id FROM vocabulary_meaning_recall_record_entry_sources WHERE record_id = ? AND entry_id = ?')
+  for (const [entryId, word] of recall.words) {
+    const state = states.get(entryId)
+    if (state) {
+      state.wrongTimes += word.wrongDays.size
+      if (word.recordedAt > state.recordedAt) state.meaningWrong = word.wrong
+    } else if (word.date === recall.lastDate) {
+      const entry = JSON.parse(readSnapshot.get(word.recordId, entryId).snapshot_json)
+      states.set(entryId, {
+        entryId,
+        headword: entry.headword,
+        meaning: meaningOf(entry),
+        setIds: new Set(readSources.all(word.recordId, entryId).map((source) => source.set_id)),
+        wrongTimes: word.wrongDays.size,
+        spellingWrong: false,
+        meaningWrong: word.wrong,
+        wrongSpelling: '',
+        resultId: null,
+      })
+    }
+  }
   const all = [...states.values()]
-  const isWrong = ({ row }) => row.spelling_wrong === 1 || row.meaning_wrong === 1
-  // 小图只取现在还错着的，记录多了也不慢。
+  const isWrong = (state) => state.spellingWrong || state.meaningWrong
+  // 小图只取现在还拼错着的，记录多了也不慢。
   const readCropById = db.prepare('SELECT crop FROM vocabulary_mark_results WHERE rowid = ?')
   return {
     wrong: all.filter(isWrong)
       .sort((left, right) => right.wrongTimes - left.wrongTimes)
-      .map(({ row, entry, wrongTimes, setIds }) => ({
-        entryId: row.entry_id,
-        headword: entry.headword,
-        meaning: entry.meaning,
+      .map(({ resultId, recordedAt: _recordedAt, setIds, ...state }) => ({
+        ...state,
         setIds: [...setIds],
-        wrongTimes,
-        spellingWrong: row.spelling_wrong === 1,
-        meaningWrong: row.meaning_wrong === 1,
-        wrongSpelling: row.wrong_spelling,
-        crop: cropUrl(readCropById.get(row.result_id).crop),
+        crop: state.spellingWrong ? cropUrl(readCropById.get(resultId).crop) : null,
       })),
-    passedEntryIds: all.filter((state) => !isWrong(state)).map(({ row }) => row.entry_id),
+    passedEntryIds: all.filter((state) => !isWrong(state)).map((state) => state.entryId),
   }
 }
 

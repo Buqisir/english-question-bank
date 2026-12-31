@@ -447,11 +447,18 @@ assert.throws(() => getSuggestedVocabularyMeaningRecall(userDb, 'teacher-a', lar
 
 // 听写纸拍照记错词：同一张重下不变号，批改过再下是新的一张；错的带进下一组，写对的不再出。
 {
-  const entriesA = getVocabularySet(userDb, 'teacher-a', setA.id).entries
+  // 用一个没有看词说意记录的学生，只看听写纸。
+  const student = createVocabularyStudent(userDb, 'teacher-a', { displayName: '只听写' })
+  const makeSet = (source) => createVocabularySetFromEntries(dbs, 'teacher-a', {
+    studentId: student.id, programId: source.programId, title: source.title, entryIds: source.entries.map((entry) => entry.id),
+  })
+  const sheetSetA = makeSet(getVocabularySet(userDb, 'teacher-a', setA.id))
+  const sheetSetB = makeSet(getVocabularySet(userDb, 'teacher-a', setB.id))
+  const entriesA = getVocabularySet(userDb, 'teacher-a', sheetSetA.id).entries
   const ids = entriesA.map((entry) => entry.id)
   const states = () => getStudentMarkStates(userDb, 'teacher-a', student.id, setA.programId)
   const sheetInput = { title: '周一', entries: entriesA }
-  const save = () => saveMarkSheet(userDb, 'teacher-a', setA, sheetInput)
+  const save = () => saveMarkSheet(userDb, 'teacher-a', sheetSetA, sheetInput)
   const record = (sheetId, wrongIds) => saveMarkSheetPage(userDb, 'teacher-a', sheetId, {
     page: 1,
     results: ids.map((entryId) => ({ entryId, spellingWrong: wrongIds.includes(entryId), meaningWrong: false, wrongSpelling: 'oldd', crop: null })),
@@ -465,13 +472,13 @@ assert.throws(() => getSuggestedVocabularyMeaningRecall(userDb, 'teacher-a', lar
   assert.deepEqual(saved.entries.map((entry) => entry.result.wrongSpelling), ['oldd', 'oldd', '', '', '', ''])
   record(sheetId, [ids[0], ids[1]])
   assert.deepEqual(states().wrong.map((state) => [state.entryId, state.wrongTimes]), [[ids[0], 1], [ids[1], 1]], '同一页重拍不能多算一次')
-  assert.deepEqual(readCarriedEntries(userDb, 'teacher-a', setB, [ids[0]]).map((entry) => entry.id), [ids[0]])
-  assert.deepEqual(readCarriedEntries(userDb, 'teacher-a', setB, ['别人的词']), [])
+  assert.deepEqual(readCarriedEntries(userDb, 'teacher-a', sheetSetB, [ids[0]]).map((entry) => entry.id), [ids[0]])
+  assert.deepEqual(readCarriedEntries(userDb, 'teacher-a', sheetSetB, ['别人的词']), [])
   // 带进第二组以后又错：这个词不在第二组里，再排一次仍要找得回来。
-  const carriedSheet = saveMarkSheet(userDb, 'teacher-a', setB, { title: '周一', entries: [entriesA[0]] })
+  const carriedSheet = saveMarkSheet(userDb, 'teacher-a', sheetSetB, { title: '周一', entries: [entriesA[0]] })
   saveMarkSheetPage(userDb, 'teacher-a', carriedSheet, { page: 1, results: [{ entryId: ids[0], meaningWrong: true }] })
   assert.equal(states().wrong[0].wrongTimes, 2)
-  assert.deepEqual(readCarriedEntries(userDb, 'teacher-a', setB, [ids[0]]).map((entry) => entry.id), [ids[0]])
+  assert.deepEqual(readCarriedEntries(userDb, 'teacher-a', sheetSetB, [ids[0]]).map((entry) => entry.id), [ids[0]])
   const history = listMarkHistory(userDb, 'teacher-a', student.id, setA.programId)
   assert.equal(history.filter((item) => item.entryId === ids[0]).at(-1).mistake, '听写意思错')
   assert.equal(history.find((item) => item.entryId === ids[1]).mistake, '听写拼错')
@@ -482,6 +489,37 @@ assert.throws(() => getSuggestedVocabularyMeaningRecall(userDb, 'teacher-a', lar
   assert.deepEqual(states().wrong.map((state) => [state.entryId, state.wrongTimes]), [[ids[1], 2]])
   assert.ok(states().passedEntryIds.includes(ids[0]))
   assert.deepEqual(getStudentMarkStates(userDb, 'teacher-a', otherStudent.id, setA.programId), { wrong: [], passedEntryIds: [] })
+}
+
+// 看词说意和听写管同样的事：错的占新词名额，对的不再出；只有拼写要等听写写对。
+{
+  const pupil = createVocabularyStudent(userDb, 'teacher-a', { displayName: '看词说意' })
+  const set = createVocabularySetFromEntries(dbs, 'teacher-a', {
+    studentId: pupil.id, programId: 'wanwei-round-one-v1', title: '一组', entryIds: entries.slice(0, 5).map((entry) => entry.id),
+  })
+  const nextSet = createVocabularySetFromEntries(dbs, 'teacher-a', {
+    studentId: pupil.id, programId: 'wanwei-round-one-v1', title: '下一组', entryIds: [entries[5].id],
+  })
+  const id = (index) => entries[index].id
+  const recall = (recallDate, results) => createVocabularyMeaningRecallRecord(dbs, 'teacher-a', {
+    studentId: pupil.id, programId: set.programId, sourceSetIds: [set.id], entryIds: Object.keys(results).map(id), recallDate,
+    status: 'completed', results: Object.entries(results).map(([index, result]) => ({ entryId: id(index), result })),
+  })
+  const states = () => {
+    const { wrong, passedEntryIds } = getStudentMarkStates(userDb, 'teacher-a', pupil.id, set.programId)
+    return { wrong: wrong.map((state) => state.entryId).sort(), passed: passedEntryIds.sort(), full: wrong }
+  }
+  recall('2026-12-01', { 4: 'wrong' })
+  recall('2026-12-08', { 0: 'wrong', 1: 'correct' })
+  assert.deepEqual(states().wrong, [id(0)], '只算最近那天的错词，更早的归推荐复习')
+  assert.deepEqual(states().passed, [id(1)])
+  assert.equal(states().full[0].meaningWrong, true)
+  assert.deepEqual(readCarriedEntries(userDb, 'teacher-a', nextSet, [id(0)]).map((entry) => entry.id), [id(0)], '看词说意错的词也能排进下一组')
+  const sheetId = saveMarkSheet(userDb, 'teacher-a', set, { title: '周一', entries: [entries[2], entries[3]] })
+  saveMarkSheetPage(userDb, 'teacher-a', sheetId, { page: 1, results: [{ entryId: id(2), spellingWrong: true }, { entryId: id(3), meaningWrong: true }] })
+  userDb.prepare("UPDATE vocabulary_mark_results SET recorded_at = '2026-12-09T00:00:00.000Z' WHERE sheet_id = ?").run(sheetId)
+  recall('2026-12-15', { 2: 'correct', 3: 'correct', 0: 'correct' })
+  assert.deepEqual(states().wrong, [id(2)], '拼错的认得意思不算过，意思错的认对就过')
 }
 
 const panelSource = readFileSync(new URL('../app/src/features/vocabulary-dictation-workbench/VocabularyMeaningRecallPanel.tsx', import.meta.url), 'utf8')

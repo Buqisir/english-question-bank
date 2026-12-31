@@ -113,10 +113,10 @@ export function VocabularyWeekPlanDialog({ open, onClose, vocabularySet, entries
       </div>
       {hasMarks && (<div className="vocabulary-week-marks">
         <Checkbox checked={continueFromMarks} disabled={busy} onChange={(event) => { setContinueFromMarks(event.target.checked); setWeekIndex(0) }}>
-          {`接着上次听写排：错的 ${wrong.length} 个放最前面，写对的 ${passedCount} 个不再出`}
+          {`接着上次检测排：错的 ${wrong.length} 个放最前面，对的 ${passedCount} 个不再出`}
         </Checkbox>
       </div>)}
-      {continuing && !days.length && <Notice kind="success">这组词听写都写对了</Notice>}
+      {continuing && !days.length && <Notice kind="success">这组词上次检测都对了</Notice>}
       <ol className="vocabulary-week-days">
         {planned.map((day) => (
           <li key={day.index}>
@@ -140,12 +140,12 @@ export function VocabularyWeekPlanDialog({ open, onClose, vocabularySet, entries
         ))}
       </fieldset>
       {continuing && wrong.length > 0 && (
-          <ul className="vocabulary-week-wrong" aria-label="上次写错的词">
+          <ul className="vocabulary-week-wrong" aria-label="上次错的词">
             {wrong.map((state) => (
               <li key={state.entryId}>
                 {state.crop && <img src={state.crop} alt={`学生写的 ${state.headword}`} />}
                 <strong lang="en">{state.headword}</strong>
-                <span>{[state.wrongSpelling && `写成 ${state.wrongSpelling}`, state.meaningWrong && '意思错', state.wrongTimes > 1 && `错过 ${state.wrongTimes} 次`].filter(Boolean).join(' · ')}</span>
+                <span>{[state.wrongSpelling ? `写成 ${state.wrongSpelling}` : state.spellingWrong && '拼写错', state.meaningWrong && '意思错', state.wrongTimes > 1 && `错过 ${state.wrongTimes} 次`].filter(Boolean).join(' · ')}</span>
               </li>
             ))}
           </ul>
