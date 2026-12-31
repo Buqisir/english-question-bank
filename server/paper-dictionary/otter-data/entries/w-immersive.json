@@ -1,0 +1,94 @@
+{
+  "entryId": "w:immersive",
+  "headword": "immersive",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪˈmɜːsɪv/",
+    "us": "/ɪˈmɜːrsɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:immersive#p-main",
+      "ipa": {
+        "uk": "/ɪˈmɜːsɪv/",
+        "us": "/ɪˈmɜːrsɪv/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:immersive#s1",
+      "pos": "adj.",
+      "glossZh": "沉浸式的",
+      "pronunciationId": "w:immersive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:immersive#e-e66f5f1ac8a7429e",
+          "text": "What follows is a raw, immersive journey into the chaos of war: endless shifts in overcrowded field hospitals, limited supplies, and the constant threat of violence.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-04-seventh-quality-test",
+            "paperTitle": "重庆市高2026届高三第七次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-c:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 23,
+            "end": 32
+          }
+        },
+        {
+          "exampleId": "w:immersive#e-caedfaf151ec6703",
+          "text": "To deepen public engagement, Schmidt advocates using new media and immersive experiences.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-zhenjiang-2026-02-senior-three-zero-mock",
+            "paperTitle": "镇江市2025-2026学年上学期高三“零模”英语试卷",
+            "groupId": "group:paper-mock-jiangsu-zhenjiang-2026-02-senior-three-zero-mock:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-zhenjiang-2026-02-senior-three-zero-mock:reading-b:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 67,
+            "end": 76
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

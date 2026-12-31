@@ -1,0 +1,109 @@
+{
+  "entryId": "w:generously",
+  "headword": "generously",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:generous",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "generous",
+        "kind": "base",
+        "entryId": "w:generous"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdʒenərəsli/",
+    "us": "/ˈdʒenərəsli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:generously#p-main",
+      "ipa": {
+        "uk": "/ˈdʒenərəsli/",
+        "us": "/ˈdʒenərəsli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:generously#s1",
+      "pos": "adv.",
+      "glossZh": "慷慨地；充分地",
+      "pronunciationId": "w:generously#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:generously#e-832cfee5c0d47e99",
+          "text": "In other words, when we act generously, we unconsciously convince ourselves that we must care for the recipient in some way or another.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-nantong-2026-05-third-survey-test",
+            "paperTitle": "南通市2026届高三第三次调研测试 英语试题",
+            "groupId": "group:paper-mock-jiangsu-nantong-2026-05-third-survey-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-nantong-2026-05-third-survey-test:reading-c:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 28,
+            "end": 38
+          }
+        },
+        {
+          "exampleId": "w:generously#e-d0456c544cdf0051",
+          "text": "Students and local artists have generously donated their paintings, prints, and handmade crafts.",
+          "source": {
+            "paperId": "paper-mock-shandong-prestigious-school-alliance-2025-11-senior-three-midterm-test",
+            "paperTitle": "山东名校考试联盟2025—2026学年高三年级上学期期中检测 英语学科 试题卷",
+            "groupId": "group:paper-mock-shandong-prestigious-school-alliance-2025-11-senior-three-midterm-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 32,
+            "end": 42
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

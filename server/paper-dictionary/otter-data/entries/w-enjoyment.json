@@ -1,0 +1,122 @@
+{
+  "entryId": "w:enjoyment",
+  "headword": "enjoyment",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:enjoy",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "enjoy",
+        "kind": "base",
+        "entryId": "w:enjoy"
+      },
+      {
+        "text": "ment",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈdʒɔɪmənt/",
+    "us": "/ɪnˈdʒɔɪmənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:enjoyment#p-main",
+      "ipa": {
+        "uk": "/ɪnˈdʒɔɪmənt/",
+        "us": "/ɪnˈdʒɔɪmənt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:enjoyment#s1",
+      "pos": "n.",
+      "glossZh": "享受；愉悦",
+      "pronunciationId": "w:enjoyment#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:enjoyment#e-58ae67c19953d71b",
+          "text": "When I finally finished it, the thought of winning had given way to the enjoyment of writing.",
+          "source": {
+            "paperId": "paper-gaokao-2023-i",
+            "paperTitle": "2023年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2023-i:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-i:writing-continuation:6",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 72,
+            "end": 81
+          }
+        },
+        {
+          "exampleId": "w:enjoyment#e-d5497b844b0a8eab",
+          "text": "The enjoyment of spicy food is learned through adaptation of the nervous system.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-01-fifth-quality-test",
+            "paperTitle": "重庆市高2026届高三第五次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-01-fifth-quality-test:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-01-fifth-quality-test:reading-d:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 4,
+            "end": 13
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:enjoyment#s2",
+      "pos": "n.",
+      "glossZh": "愉快的心境",
+      "pronunciationId": "w:enjoyment#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

@@ -1,0 +1,101 @@
+{
+  "entryId": "w:allergy",
+  "headword": "allergy",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈælədʒi/",
+    "us": "/ˈælərdʒi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:allergy#p-main",
+      "ipa": {
+        "uk": "/ˈælədʒi/",
+        "us": "/ˈælərdʒi/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "allergies",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:allergy#s1",
+      "pos": "n.",
+      "glossZh": "过敏",
+      "pronunciationId": "w:allergy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:allergy#e-3a8fa1a990dd0ff7",
+          "text": "The designer dog trend began with the labradoodle in the 1980s, bred as a service animal for a woman with allergies.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-six-school-alliance-2026-05-may-joint-exam",
+            "paperTitle": "2026年浙江省六校联盟高三5月联考英语试题卷",
+            "groupId": "group:paper-mock-zhejiang-six-school-alliance-2026-05-may-joint-exam:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-six-school-alliance-2026-05-may-joint-exam:reading-d:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 106,
+            "end": 115
+          }
+        },
+        {
+          "exampleId": "w:allergy#e-aec67d0f7c8207f9",
+          "text": "Allergies (过敏) have become more common over the last 30 years.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-suxichangzhen-2025-m2",
+            "paperTitle": "2025届苏锡常镇二模",
+            "groupId": "group:paper-mock-jiangsu-suxichangzhen-2025-m2:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-suxichangzhen-2025-m2:seven-choices:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 0,
+            "end": 9
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

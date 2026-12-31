@@ -1,0 +1,76 @@
+{
+  "entryId": "w:reintroduction",
+  "headword": "reintroduction",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:introduce",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "introduce",
+        "kind": "base",
+        "entryId": "w:introduce"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌriːɪntrəˈdʌkʃən/",
+    "us": "/ˌriːɪntrəˈdʌkʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:reintroduction#p-main",
+      "ipa": {
+        "uk": "/ˌriːɪntrəˈdʌkʃən/",
+        "us": "/ˌriːɪntrəˈdʌkʃən/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:reintroduction#s1",
+      "pos": "n.",
+      "glossZh": "重新引入",
+      "pronunciationId": "w:reintroduction#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-29"
+}

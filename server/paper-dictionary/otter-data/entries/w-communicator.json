@@ -1,0 +1,116 @@
+{
+  "entryId": "w:communicator",
+  "headword": "communicator",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:communicate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "communicate",
+        "kind": "base",
+        "entryId": "w:communicate"
+      },
+      {
+        "text": "or",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kəˈmjuːnɪkeɪtə/",
+    "us": "/kəˈmjuːnɪkeɪtər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:communicator#p-main",
+      "ipa": {
+        "uk": "/kəˈmjuːnɪkeɪtə/",
+        "us": "/kəˈmjuːnɪkeɪtər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "communicators",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:communicator#s1",
+      "pos": "n.",
+      "glossZh": "善于沟通的人；沟通者；传播者",
+      "pronunciationId": "w:communicator#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:communicator#e-2426ea9f3ebfff77",
+          "text": "The very best communicators are those who know how to adjust their language to match their audience.",
+          "source": {
+            "paperId": "paper-gaokao-2022-zhejiang-jun",
+            "paperTitle": "2022 年 6 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2022-zhejiang-jun:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-zhejiang-jun:seven-choices:5",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 14,
+            "end": 27
+          }
+        },
+        {
+          "exampleId": "w:communicator#e-2372ae09000b04f0",
+          "text": "Shane Mauss is an award-winning comedian and science communicator.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bayi-2026-01-fifth-monthly",
+            "paperTitle": "重庆八中高2026届1月适应性月考（五）",
+            "groupId": "group:paper-mock-chongqing-bayi-2026-01-fifth-monthly:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bayi-2026-01-fifth-monthly:reading-a:9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 53,
+            "end": 65
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

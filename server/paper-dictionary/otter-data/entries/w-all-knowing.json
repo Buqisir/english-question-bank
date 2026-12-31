@@ -1,0 +1,72 @@
+{
+  "entryId": "w:all-knowing",
+  "headword": "all-knowing",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "all",
+        "kind": "part",
+        "entryId": "w:all"
+      },
+      {
+        "text": "knowing",
+        "kind": "part",
+        "entryId": "w:know"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɔːl ˈnəʊɪŋ/",
+    "us": "/ˌɔːl ˈnoʊɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:all-knowing#p-main",
+      "ipa": {
+        "uk": "/ˌɔːl ˈnəʊɪŋ/",
+        "us": "/ˌɔːl ˈnoʊɪŋ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:all-knowing#s1",
+      "pos": "adj.",
+      "glossZh": "无所不知的",
+      "pronunciationId": "w:all-knowing#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,134 @@
+{
+  "entryId": "w:podcast",
+  "headword": "podcast",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpɒdkɑːst/",
+    "us": "/ˈpɑːdkæst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:podcast#p-main",
+      "ipa": {
+        "uk": "/ˈpɒdkɑːst/",
+        "us": "/ˈpɑːdkæst/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "podcasts",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "podcasting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "podcasted",
+      "tags": [
+        "common",
+        "error-unknown-tag",
+        "participle",
+        "past",
+        "proscribed",
+        "sometimes"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:podcast#s1",
+      "pos": "n.",
+      "glossZh": "播客",
+      "pronunciationId": "w:podcast#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:podcast#e-0d9e7fbad7587f96",
+          "text": "In theory, similar systems could also analyze other behaviors, such as the types of podcasts (播客) people listen to or the timing of their music consumption.",
+          "source": {
+            "paperId": "paper-mock-henan-zhengzhou-2026-01-first",
+            "paperTitle": "郑州市2026年高中毕业年级第一次质量预测高三英语适应性试题",
+            "groupId": "group:paper-mock-henan-zhengzhou-2026-01-first:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-henan-zhengzhou-2026-01-first:reading-d:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 84,
+            "end": 92
+          }
+        },
+        {
+          "exampleId": "w:podcast#e-2dfd59cf292d9603",
+          "text": "He’s known as a chef, best-selling food writer, and podcast host, but he grew up as a musician.",
+          "source": {
+            "paperId": "paper-mock-hubei-suizhou-2026-01-senior-three-quality-assessment",
+            "paperTitle": "2026年1月随州市普通高中高三年级质量检测 英语试卷",
+            "groupId": "group:paper-mock-hubei-suizhou-2026-01-senior-three-quality-assessment:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-suizhou-2026-01-senior-three-quality-assessment:reading-b:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 52,
+            "end": 59
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:podcast#s2",
+      "pos": "v.",
+      "glossZh": "做播客",
+      "pronunciationId": "w:podcast#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

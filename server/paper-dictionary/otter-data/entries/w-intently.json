@@ -1,0 +1,57 @@
+{
+  "entryId": "w:intently",
+  "headword": "intently",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈtentli/",
+    "us": "/ɪnˈtentli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:intently#p-main",
+      "ipa": {
+        "uk": "/ɪnˈtentli/",
+        "us": "/ɪnˈtentli/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:intently#s1",
+      "pos": "adv.",
+      "glossZh": "专注地；目不转睛地",
+      "pronunciationId": "w:intently#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

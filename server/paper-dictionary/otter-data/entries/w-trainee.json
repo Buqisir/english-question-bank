@@ -1,0 +1,116 @@
+{
+  "entryId": "w:trainee",
+  "headword": "trainee",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:train",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "train",
+        "kind": "base",
+        "entryId": "w:train"
+      },
+      {
+        "text": "ee",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/treɪˈniː/",
+    "us": "/treɪˈniː/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:trainee#p-main",
+      "ipa": {
+        "uk": "/treɪˈniː/",
+        "us": "/treɪˈniː/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "trainees",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:trainee#s1",
+      "pos": "n.",
+      "glossZh": "受训人员；培训中的员工",
+      "pronunciationId": "w:trainee#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:trainee#e-025c96f1848b73cc",
+          "text": "In recent days, Chinese agricultural technician Yang Xiugang has been receiving messages from Muhammad Usman, one of his trainees in Nigeria, asking for farming advice.",
+          "source": {
+            "paperId": "paper-mock-shandong-jinan-2026-05-third",
+            "paperTitle": "济南市2026届高三针对性训练英语试题",
+            "groupId": "group:paper-mock-shandong-jinan-2026-05-third:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jinan-2026-05-third:reading-b:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 121,
+            "end": 129
+          }
+        },
+        {
+          "exampleId": "w:trainee#e-a7039df03741dfba",
+          "text": "But as the chief resident at a teaching hospital, he couldn’t make his young trainees listen.",
+          "source": {
+            "paperId": "paper-mock-hubei-yuanchuang-alliance-2025-11-senior-three-stage-training",
+            "paperTitle": "圆创联盟 湖北省部分中学2026届高三11月阶段训练 英语",
+            "groupId": "group:paper-mock-hubei-yuanchuang-alliance-2025-11-senior-three-stage-training:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-yuanchuang-alliance-2025-11-senior-three-stage-training:reading-c:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 77,
+            "end": 85
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

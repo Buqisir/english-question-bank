@@ -1,0 +1,104 @@
+{
+  "entryId": "w:get-together-word",
+  "headword": "get-together",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɡet təɡeðə/",
+    "us": "/ˈɡet təɡeðər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:get-together-word#p-main",
+      "ipa": {
+        "uk": "/ˈɡet təɡeðə/",
+        "us": "/ˈɡet təɡeðər/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "get-togethers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "relatedPhrases": [
+    "w:get-together"
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:get-together-word#s1",
+      "pos": "n.",
+      "glossZh": "聚会；联欢会",
+      "pronunciationId": "w:get-together-word#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:get-together-word#e-fd8cffcdbd244d31",
+          "text": "At a family get-together, as lunch concluded, someone playfully asked the youngsters what they wanted to be when they grew up.",
+          "source": {
+            "paperId": "paper-mock-chongqing-jiulongpo-2025-11-senior-three-first-semester-midterm-exam",
+            "paperTitle": "重庆市九龙坡区2026届高三第一学期期中考试 英语学科 试题卷",
+            "groupId": "group:paper-mock-chongqing-jiulongpo-2025-11-senior-three-first-semester-midterm-exam:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-jiulongpo-2025-11-senior-three-first-semester-midterm-exam:writing-continuation:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 12,
+            "end": 24
+          }
+        },
+        {
+          "exampleId": "w:get-together-word#e-d5e85423c794dbbf",
+          "text": "Social clubs provide space and time for people to have social get-togethers.",
+          "source": {
+            "paperId": "paper-mock-hunan-changjun-2025-11-monthly-exam-3",
+            "paperTitle": "长郡中学2026届高三月考试卷（三）英语",
+            "groupId": "group:paper-mock-hunan-changjun-2025-11-monthly-exam-3:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 62,
+            "end": 75
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

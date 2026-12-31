@@ -1,0 +1,72 @@
+{
+  "entryId": "w:micromobility",
+  "headword": "micromobility",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:mobility",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "micro",
+        "kind": "prefix"
+      },
+      {
+        "text": "mobility",
+        "kind": "base",
+        "entryId": "w:mobility"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌmaɪkrəʊməʊˈbɪləti/",
+    "us": "/ˌmaɪkroʊmoʊˈbɪləti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:micromobility#p-main",
+      "ipa": {
+        "uk": "/ˌmaɪkrəʊməʊˈbɪləti/",
+        "us": "/ˌmaɪkroʊmoʊˈbɪləti/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:micromobility#s1",
+      "pos": "n.",
+      "glossZh": "微出行（滑板车、自行车等短途出行）",
+      "pronunciationId": "w:micromobility#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

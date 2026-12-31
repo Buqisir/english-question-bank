@@ -1,0 +1,79 @@
+{
+  "entryId": "w:film-maker",
+  "headword": "film-maker",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "film",
+        "kind": "part",
+        "entryId": "w:film"
+      },
+      {
+        "text": "maker",
+        "kind": "part",
+        "entryId": "w:maker"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfɪlm meɪkə/",
+    "us": "/ˈfɪlm meɪkər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:film-maker#p-main",
+      "ipa": {
+        "uk": "/ˈfɪlm meɪkə/",
+        "us": "/ˈfɪlm meɪkər/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "film-makers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:film-maker#s1",
+      "pos": "n.",
+      "glossZh": "电影制作人",
+      "pronunciationId": "w:film-maker#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-29"
+}

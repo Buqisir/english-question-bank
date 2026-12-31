@@ -1,0 +1,59 @@
+{
+  "entryId": "w:down-pat",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "down",
+      "pat"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "down",
+        "pat"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "down pat",
+  "senses": [
+    {
+      "senseId": "w:down-pat#s1",
+      "pos": "短语",
+      "glossZh": "（把某事）练得很熟；记得滚瓜烂熟",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "indexTier": "offSyllabus",
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

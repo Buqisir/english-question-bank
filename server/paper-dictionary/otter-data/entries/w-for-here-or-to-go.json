@@ -1,0 +1,71 @@
+{
+  "entryId": "w:for-here-or-to-go",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "for",
+      "here",
+      "or",
+      "to",
+      "go"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "for",
+        "here",
+        "or",
+        "to",
+        "go"
+      ],
+      [
+        "here",
+        "or",
+        "to",
+        "go"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-27",
+  "headword": "for here or to go",
+  "senses": [
+    {
+      "senseId": "w:for-here-or-to-go#s1",
+      "pos": "短语",
+      "glossZh": "在这儿吃还是带走",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "快餐店、咖啡店点餐时的问话。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

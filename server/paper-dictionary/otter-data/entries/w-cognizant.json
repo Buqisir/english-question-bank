@@ -1,0 +1,57 @@
+{
+  "entryId": "w:cognizant",
+  "headword": "cognizant",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkɒɡnɪzənt/",
+    "us": "/ˈkɑːɡnɪzənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:cognizant#p-main",
+      "ipa": {
+        "uk": "/ˈkɒɡnɪzənt/",
+        "us": "/ˈkɑːɡnɪzənt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:cognizant#s1",
+      "pos": "adj.",
+      "glossZh": "意识到的；知晓的",
+      "pronunciationId": "w:cognizant#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

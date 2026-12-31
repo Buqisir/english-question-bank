@@ -1,0 +1,83 @@
+{
+  "entryId": "w:vice-president",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "vice",
+      "president"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "vice",
+        "president"
+      ],
+      [
+        "vice",
+        "presidents"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "vice presidents",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "vice president",
+  "senses": [
+    {
+      "senseId": "w:vice-president#s1",
+      "pos": "n.",
+      "glossZh": "副总统",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:vice-president#s2",
+      "pos": "n.",
+      "glossZh": "副总裁",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "indexTier": "offSyllabus",
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

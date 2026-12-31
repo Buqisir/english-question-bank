@@ -1,0 +1,59 @@
+{
+  "entryId": "w:spaced-repetition",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "spaced",
+      "repetition"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "spaced",
+        "repetition"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "spaced repetition",
+  "senses": [
+    {
+      "senseId": "w:spaced-repetition#s1",
+      "pos": "n.",
+      "glossZh": "间隔重复（隔一段时间再复习的记忆法）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "indexTier": "offSyllabus",
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

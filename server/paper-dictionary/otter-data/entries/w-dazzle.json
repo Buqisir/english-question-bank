@@ -1,0 +1,79 @@
+{
+  "entryId": "w:dazzle",
+  "headword": "dazzle",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdæzəl/",
+    "us": "/ˈdæzəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:dazzle#p-main",
+      "ipa": {
+        "uk": "/ˈdæzəl/",
+        "us": "/ˈdæzəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "dazzles",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "dazzling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "dazzled",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:dazzle#s1",
+      "pos": "v.",
+      "glossZh": "使目眩；使赞叹",
+      "pronunciationId": "w:dazzle#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

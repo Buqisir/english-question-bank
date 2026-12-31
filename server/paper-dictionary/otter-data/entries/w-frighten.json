@@ -1,0 +1,168 @@
+{
+  "entryId": "w:frighten",
+  "headword": "frighten",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfraɪtən/",
+    "us": "/ˈfraɪtən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:frighten#p-main",
+      "ipa": {
+        "uk": "/ˈfraɪtən/",
+        "us": "/ˈfraɪtən/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "frightened",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "frightens",
+      "tags": [
+        "present",
+        "singular",
+        "third-person"
+      ]
+    },
+    {
+      "form": "frightening",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:frighten#s1",
+      "pos": "v.",
+      "glossZh": "使害怕；吓到",
+      "pronunciationId": "w:frighten#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:frighten#e-e611a0e0c17b7e17",
+          "text": "“Those ignorant city people are frightening her.”",
+          "source": {
+            "paperId": "paper-gaokao-2026-zhejiang-jan",
+            "paperTitle": "2026年1月普通高等学校招生全国统一考试英语试卷",
+            "groupId": "group:paper-gaokao-2026-zhejiang-jan:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2026-zhejiang-jan:writing-continuation:3",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 32,
+            "end": 43
+          }
+        },
+        {
+          "exampleId": "w:frighten#e-01147ab0105f3991",
+          "text": "Yet chaining myself to other __42__ frightened me.",
+          "source": {
+            "paperId": "paper-mock-zj-wenzhou-2026-m2",
+            "paperTitle": "温州市普通高中2026届高三第二次适应性考试",
+            "groupId": "group:paper-mock-zj-wenzhou-2026-m2:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-wenzhou-2026-m2:cloze:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 36,
+            "end": 46
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:frighten#s2",
+      "pos": "adj.",
+      "form": "frightening",
+      "glossZh": "令人恐惧的",
+      "pronunciationId": "w:frighten#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:frighten#e-ed05bf1733f7d81e",
+          "text": "Grizzly bears, which may grow to about 2.5 m long and weigh over 400 kg, occupy a conflicted corner of the American psyche – we revere (敬畏) them even as they give us frightening dreams.",
+          "source": {
+            "paperId": "paper-gaokao-2023-national-a",
+            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2023-national-a:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-national-a:reading-d:1",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 166,
+            "end": 177
+          }
+        },
+        {
+          "exampleId": "w:frighten#e-f36cba54f9ca32c8",
+          "text": "The narrative follows Miene’s comedic yet poignant journey as she navigates the frightening world around her, struggling against her fears and pain.",
+          "source": {
+            "paperId": "paper-mock-shandong-binzhou-2026-03-first",
+            "paperTitle": "滨州市2026年高考第一次模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-binzhou-2026-03-first:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-binzhou-2026-03-first:reading-b:1",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 80,
+            "end": 91
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 4,
+  "updatedAt": "2026-12-29"
+}

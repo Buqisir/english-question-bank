@@ -1,0 +1,109 @@
+{
+  "entryId": "w:softly",
+  "headword": "softly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:soft",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "soft",
+        "kind": "base",
+        "entryId": "w:soft"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsɒftli/",
+    "us": "/ˈsɔːftli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:softly#p-main",
+      "ipa": {
+        "uk": "/ˈsɒftli/",
+        "us": "/ˈsɔːftli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:softly#s2",
+      "pos": "adv.",
+      "glossZh": "轻柔地；轻声地",
+      "pronunciationId": "w:softly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:softly#e-50375d99317defca",
+          "text": "He often sighed softly, his eyes clouded with a sadness as if no comfort could ease it.",
+          "source": {
+            "paperId": "paper-mock-anhui-hefei-2026-02-first",
+            "paperTitle": "2026年合肥市高三第一次教学质量检测英语",
+            "groupId": "group:paper-mock-anhui-hefei-2026-02-first:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-hefei-2026-02-first:writing-continuation:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 16,
+            "end": 22
+          }
+        },
+        {
+          "exampleId": "w:softly#e-4f4eebff6bfdd80b",
+          "text": "But eleven-year-old Mary stayed calm, softly humming（哼）a new song she had just learned.",
+          "source": {
+            "paperId": "paper-mock-fujian-prestigious-schools-2026-02-entrance-exam",
+            "paperTitle": "福建名校联盟全国优质校2026届高三二月大联考英语试题",
+            "groupId": "group:paper-mock-fujian-prestigious-schools-2026-02-entrance-exam:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-prestigious-schools-2026-02-entrance-exam:writing-continuation:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 38,
+            "end": 44
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:fondly",
+  "headword": "fondly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:fond",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "fond",
+        "kind": "base",
+        "entryId": "w:fond"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfɒndli/",
+    "us": "/ˈfɑːndli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:fondly#p-main",
+      "ipa": {
+        "uk": "/ˈfɒndli/",
+        "us": "/ˈfɑːndli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:fondly#s1",
+      "pos": "adv.",
+      "glossZh": "深情地；亲切地",
+      "pronunciationId": "w:fondly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:milepost",
+  "headword": "milepost",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "mile",
+        "kind": "part",
+        "entryId": "w:mile"
+      },
+      {
+        "text": "post",
+        "kind": "part",
+        "entryId": "w:post"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmaɪlpəʊst/",
+    "us": "/ˈmaɪlpoʊst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:milepost#p-main",
+      "ipa": {
+        "uk": "/ˈmaɪlpəʊst/",
+        "us": "/ˈmaɪlpoʊst/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "mileposts",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:milepost#s1",
+      "pos": "n.",
+      "glossZh": "里程碑；里程标",
+      "pronunciationId": "w:milepost#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

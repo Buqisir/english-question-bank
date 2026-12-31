@@ -1,0 +1,89 @@
+{
+  "entryId": "w:self-learning",
+  "headword": "self-learning",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:learn",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "self",
+        "kind": "prefix"
+      },
+      {
+        "text": "learn",
+        "kind": "base",
+        "entryId": "w:learn"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌself ˈlɜːnɪŋ/",
+    "us": "/ˌself ˈlɜːrnɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:self-learning#p-main",
+      "ipa": {
+        "uk": "/ˌself ˈlɜːnɪŋ/",
+        "us": "/ˌself ˈlɜːrnɪŋ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:self-learning#s1",
+      "pos": "n.",
+      "glossZh": "自学",
+      "pronunciationId": "w:self-learning#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:self-learning#s2",
+      "pos": "adj.",
+      "glossZh": "自学的",
+      "pronunciationId": "w:self-learning#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

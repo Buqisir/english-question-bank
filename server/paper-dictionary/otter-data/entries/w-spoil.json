@@ -1,0 +1,112 @@
+{
+  "entryId": "w:spoil",
+  "headword": "spoil",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/spɔɪl/",
+    "us": "/spɔɪl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:spoil#p-main",
+      "ipa": {
+        "uk": "/spɔɪl/",
+        "us": "/spɔɪl/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "spoils",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "spoiling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "spoiled",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "spoilt",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:spoil#s1",
+      "pos": "v.",
+      "glossZh": "破坏；毁掉",
+      "pronunciationId": "w:spoil#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:spoil#s2",
+      "pos": "v.",
+      "glossZh": "溺爱；宠坏",
+      "pronunciationId": "w:spoil#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:spoil#s3",
+      "pos": "v.",
+      "glossZh": "（食物）变质",
+      "pronunciationId": "w:spoil#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

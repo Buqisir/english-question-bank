@@ -1,0 +1,72 @@
+{
+  "entryId": "w:million-dollar",
+  "headword": "million-dollar",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "million",
+        "kind": "part",
+        "entryId": "w:million"
+      },
+      {
+        "text": "dollar",
+        "kind": "part",
+        "entryId": "w:dollar"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌmɪljən ˈdɒlə/",
+    "us": "/ˌmɪljən ˈdɑːlər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:million-dollar#p-main",
+      "ipa": {
+        "uk": "/ˌmɪljən ˈdɒlə/",
+        "us": "/ˌmɪljən ˈdɑːlər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:million-dollar#s1",
+      "pos": "adj.",
+      "glossZh": "价值百万的；极重要的",
+      "pronunciationId": "w:million-dollar#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

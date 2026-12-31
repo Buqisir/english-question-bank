@@ -1,0 +1,94 @@
+{
+  "entryId": "w:beekeeping",
+  "headword": "beekeeping",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbiːkiːpɪŋ/",
+    "us": "/ˈbiːkiːpɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:beekeeping#p-main",
+      "ipa": {
+        "uk": "/ˈbiːkiːpɪŋ/",
+        "us": "/ˈbiːkiːpɪŋ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:beekeeping#s1",
+      "pos": "n.",
+      "glossZh": "养蜂；养蜂业",
+      "pronunciationId": "w:beekeeping#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:beekeeping#e-df2ee517294aedc7",
+          "text": "Several factors contribute to this positive trend: diverse natural landscapes, mild climates, and the expansion of commercial beekeeping.",
+          "source": {
+            "paperId": "paper-mock-anhui-hefei-2026-02-first",
+            "paperTitle": "2026年合肥市高三第一次教学质量检测英语",
+            "groupId": "group:paper-mock-anhui-hefei-2026-02-first:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-hefei-2026-02-first:reading-d:2",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 126,
+            "end": 136
+          }
+        },
+        {
+          "exampleId": "w:beekeeping#e-5241f2797d2d4bf7",
+          "text": "Shanghai, known for its towering skyscrapers and busy streets, might seem an unlikely place for beekeeping.",
+          "source": {
+            "paperId": "paper-mock-fj-2026-m1-v2",
+            "paperTitle": "全国名校联盟2026届高三联合开学摸底考试",
+            "groupId": "group:paper-mock-fj-2026-m1-v2:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-fj-2026-m1-v2:seven-choices:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 96,
+            "end": 106
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

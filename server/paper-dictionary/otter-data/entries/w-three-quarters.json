@@ -1,0 +1,112 @@
+{
+  "entryId": "w:three-quarters",
+  "headword": "three-quarters",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "three",
+        "kind": "part",
+        "entryId": "w:three"
+      },
+      {
+        "text": "quarters",
+        "kind": "part",
+        "entryId": "w:quarter"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌθriː ˈkwɔːtəz/",
+    "us": "/ˌθriː ˈkwɔːrtərz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:three-quarters#p-main",
+      "ipa": {
+        "uk": "/ˌθriː ˈkwɔːtəz/",
+        "us": "/ˌθriː ˈkwɔːrtərz/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:three-quarters#s1",
+      "pos": "n.",
+      "glossZh": "四分之三",
+      "pronunciationId": "w:three-quarters#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:three-quarters#e-2771ba192daae8af",
+          "text": "As CEO of the Bengaluru-based Centre for Wildlife Studies, Karanth faces a paradox（矛盾）that India, with 1.4 billion people, is also a stronghold for wildlife, home to approximately half of Asia’s elephants and roughly three-quarters of the planet’s wild tigers.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-nantong-2026-05-third-survey-test",
+            "paperTitle": "南通市2026届高三第三次调研测试 英语试题",
+            "groupId": "group:paper-mock-jiangsu-nantong-2026-05-third-survey-test:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-nantong-2026-05-third-survey-test:reading-b:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 217,
+            "end": 231
+          }
+        },
+        {
+          "exampleId": "w:three-quarters#e-4121d4f76504f51b",
+          "text": "“Only 10 percent of pedestrians（行人） die when struck by a vehicle traveling at 23 miles per hour – but a quarter die when the speed is 32 m.p.h., half at 42 m.p.h., and three-quarters at 50 m.p.h.” he says.",
+          "source": {
+            "paperId": "paper-mock-zj-jinhua-2025-nov-m1",
+            "paperTitle": "金华十校2025年11月高三模拟考试 英语学科试题卷",
+            "groupId": "group:paper-mock-zj-jinhua-2025-nov-m1:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-jinhua-2025-nov-m1:reading-c:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 168,
+            "end": 182
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29",
+  "relatedPhrases": [
+    "w:three-quarters-phrase"
+  ]
+}

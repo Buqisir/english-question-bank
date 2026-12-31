@@ -1,0 +1,94 @@
+{
+  "entryId": "w:uh",
+  "headword": "uh",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ʌ/",
+    "us": "/ʌ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:uh#p-main",
+      "ipa": {
+        "uk": "/ʌ/",
+        "us": "/ʌ/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:uh#s1",
+      "pos": "int.",
+      "glossZh": "（表示犹豫）呃",
+      "pronunciationId": "w:uh#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:uh#e-8a8af2d9a1bc0025",
+          "text": "Uh, I haven’t really taken much of the medicine.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-03-seventh",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（七）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-03-seventh:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-6",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 0,
+            "end": 2
+          }
+        },
+        {
+          "exampleId": "w:uh#e-8acc7bb44394ca2a",
+          "text": "“Uh, this is a model of the Apollo 11 spacecraft.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（四）英语",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-11-fourth:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:writing-continuation:6",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 1,
+            "end": 3
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

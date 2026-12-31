@@ -1,0 +1,72 @@
+{
+  "entryId": "w:logically",
+  "headword": "logically",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:logical",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "logical",
+        "kind": "base",
+        "entryId": "w:logical"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈlɒdʒɪkli/",
+    "us": "/ˈlɑːdʒɪkli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:logically#p-main",
+      "ipa": {
+        "uk": "/ˈlɒdʒɪkli/",
+        "us": "/ˈlɑːdʒɪkli/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:logically#s1",
+      "pos": "adv.",
+      "glossZh": "合乎逻辑地",
+      "pronunciationId": "w:logically#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-29"
+}

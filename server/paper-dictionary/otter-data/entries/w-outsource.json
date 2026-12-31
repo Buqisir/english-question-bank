@@ -1,0 +1,116 @@
+{
+  "entryId": "w:outsource",
+  "headword": "outsource",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈaʊtsɔːs/",
+    "us": "/ˈaʊtsɔːrs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:outsource#p-main",
+      "ipa": {
+        "uk": "/ˈaʊtsɔːs/",
+        "us": "/ˈaʊtsɔːrs/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "outsources",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "outsourcing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "outsourced",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:outsource#s1",
+      "pos": "v.",
+      "glossZh": "外包",
+      "pronunciationId": "w:outsource#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:outsource#e-ec4daac6007ee29a",
+          "text": "As scholar Nayef Al-Rodhan points out, “good design should possess valuable qualities, including fairness, inclusion, and safety, which cannot be outsourced to AI.”",
+          "source": {
+            "paperId": "paper-mock-fujian-prestigious-schools-2026-02-entrance-exam",
+            "paperTitle": "福建名校联盟全国优质校2026届高三二月大联考英语试题",
+            "groupId": "group:paper-mock-fujian-prestigious-schools-2026-02-entrance-exam:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-prestigious-schools-2026-02-entrance-exam:reading-c:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 146,
+            "end": 156
+          }
+        },
+        {
+          "exampleId": "w:outsource#e-e4066c7ec5f01802",
+          "text": "The key is to outsource them to the universe.",
+          "source": {
+            "paperId": "paper-mock-hunan-new-gaokao-teaching-research-alliance-2026-04-second-joint-exam",
+            "paperTitle": "2026届新高考教学教研联盟高三第二次联考 英语试卷",
+            "groupId": "group:paper-mock-hunan-new-gaokao-teaching-research-alliance-2026-04-second-joint-exam:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-hunan-new-gaokao-teaching-research-alliance-2026-04-second-joint-exam:seven-choices:3",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 14,
+            "end": 23
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

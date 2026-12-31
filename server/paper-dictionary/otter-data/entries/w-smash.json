@@ -1,0 +1,93 @@
+{
+  "entryId": "w:smash",
+  "headword": "smash",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/smæʃ/",
+    "us": "/smæʃ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:smash#p-main",
+      "ipa": {
+        "uk": "/smæʃ/",
+        "us": "/smæʃ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "smashes",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "smashing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "smashed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:smash#s1",
+      "pos": "v.",
+      "glossZh": "打碎；猛撞",
+      "pronunciationId": "w:smash#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:smash#s2",
+      "pos": "n.",
+      "glossZh": "打碎；猛击；轰动的成功",
+      "pronunciationId": "w:smash#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

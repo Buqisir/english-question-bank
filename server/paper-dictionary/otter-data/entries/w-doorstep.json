@@ -1,0 +1,129 @@
+{
+  "entryId": "w:doorstep",
+  "headword": "doorstep",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "door",
+        "kind": "part",
+        "entryId": "w:door"
+      },
+      {
+        "text": "step",
+        "kind": "part",
+        "entryId": "w:step"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdɔːstep/",
+    "us": "/ˈdɔːrstep/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:doorstep#p-main",
+      "ipa": {
+        "uk": "/ˈdɔːstep/",
+        "us": "/ˈdɔːrstep/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "doorsteps",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:doorstep#s1",
+      "pos": "n.",
+      "glossZh": "门口台阶",
+      "pronunciationId": "w:doorstep#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:doorstep#e-bb2630174c2e0583",
+          "text": "For days, the sisters became tomato fairies, leaving plants on doorsteps across their Leeds neighborhood.",
+          "source": {
+            "paperId": "paper-mock-fujian-putian-2026-05-adaptability-exam",
+            "paperTitle": "莆田市2026届高中毕业班适应性练习 英语试题",
+            "groupId": "group:paper-mock-fujian-putian-2026-05-adaptability-exam:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-putian-2026-05-adaptability-exam:writing-continuation:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 63,
+            "end": 72
+          }
+        },
+        {
+          "exampleId": "w:doorstep#e-15bab47b57081688",
+          "text": "We got chatting one day while he was smoking on his doorstep.",
+          "source": {
+            "paperId": "paper-mock-hubei-tengyun-2025-08",
+            "paperTitle": "湖北省「腾·云」联盟2025-2026年度上学期八月联考高三英语试题",
+            "groupId": "group:paper-mock-hubei-tengyun-2025-08:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-tengyun-2025-08:seven-choices:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 52,
+            "end": 60
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:doorstep#s2",
+      "pos": "n.",
+      "glossZh": "家门附近",
+      "pronunciationId": "w:doorstep#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

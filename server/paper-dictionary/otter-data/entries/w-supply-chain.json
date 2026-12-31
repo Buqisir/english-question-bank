@@ -1,0 +1,106 @@
+{
+  "entryId": "w:supply-chain",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "supply",
+      "chain"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "supply",
+        "chain"
+      ],
+      [
+        "supply",
+        "chains"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "supply chains",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 2,
+  "updatedAt": "2026-12-28",
+  "headword": "supply chain",
+  "senses": [
+    {
+      "senseId": "w:supply-chain#s1",
+      "pos": "n.",
+      "glossZh": "供应链",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [
+        {
+          "exampleId": "w:supply-chain#e-da1cf8ab1dbda90e",
+          "text": "Food waste is a growing concern in the restaurant, supermarket, and supply chain industries.",
+          "source": {
+            "paperId": "paper-gaokao-2025-ii",
+            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2025-ii:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-ii:reading-d:2",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 68,
+            "end": 80
+          }
+        },
+        {
+          "exampleId": "w:supply-chain#e-5e1d4b02d527d31a",
+          "text": "Still, the young supply chain means manufacturing these batteries is currently about 30 percent more expensive, realistically pushing mass production toward the end of this decade.”",
+          "source": {
+            "paperId": "paper-mock-anhui-hefei-2026-04-second-teaching-quality-test",
+            "paperTitle": "2026年合肥市高三第二次教学质量检测英语试卷",
+            "groupId": "group:paper-mock-anhui-hefei-2026-04-second-teaching-quality-test:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-hefei-2026-04-second-teaching-quality-test:reading-d:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 17,
+            "end": 29
+          }
+        }
+      ],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

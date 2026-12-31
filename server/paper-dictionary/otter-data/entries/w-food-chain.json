@@ -1,0 +1,106 @@
+{
+  "entryId": "w:food-chain",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "food",
+      "chain"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "food",
+        "chain"
+      ],
+      [
+        "food",
+        "chains"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "food chains",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 2,
+  "updatedAt": "2026-12-28",
+  "headword": "food chain",
+  "senses": [
+    {
+      "senseId": "w:food-chain#s1",
+      "pos": "n.",
+      "glossZh": "食物链",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [
+        {
+          "exampleId": "w:food-chain#e-e48d778428ad93c4",
+          "text": "Experiments show that shading from panels can slow the growth of algae that fish eat and also reduce harmful algae, affecting the food chain.",
+          "source": {
+            "paperId": "paper-mock-guangdong-guangzhou-2025-08-stage-training",
+            "paperTitle": "2026届广州市高三年级8月阶段训练英语",
+            "groupId": "group:paper-mock-guangdong-guangzhou-2025-08-stage-training:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-guangzhou-2025-08-stage-training:reading-d:6",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 130,
+            "end": 140
+          }
+        },
+        {
+          "exampleId": "w:food-chain#e-975d2ccdb7c10d0d",
+          "text": "But Dalton’s weak animal is much lower on the food chain, adding more suspense to Raising Hare: Will the small creature survive until the story ends?",
+          "source": {
+            "paperId": "paper-mock-hebei-shijiazhuang-2025-m2",
+            "paperTitle": "石家庄市2025届普通高中毕业年级教学质量检测（二）",
+            "groupId": "group:paper-mock-hebei-shijiazhuang-2025-m2:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-hebei-shijiazhuang-2025-m2:reading-c:5",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 46,
+            "end": 56
+          }
+        }
+      ],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

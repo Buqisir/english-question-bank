@@ -1,0 +1,72 @@
+{
+  "entryId": "w:defensiveness",
+  "headword": "defensiveness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:defensive",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "defensive",
+        "kind": "base",
+        "entryId": "w:defensive"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪˈfensɪvnəs/",
+    "us": "/dɪˈfensɪvnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:defensiveness#p-main",
+      "ipa": {
+        "uk": "/dɪˈfensɪvnəs/",
+        "us": "/dɪˈfensɪvnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:defensiveness#s1",
+      "pos": "n.",
+      "glossZh": "戒备心理；防御心态",
+      "pronunciationId": "w:defensiveness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

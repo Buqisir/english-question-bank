@@ -1,0 +1,144 @@
+{
+  "entryId": "w:correlate",
+  "headword": "correlate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkɒrəleɪt/",
+    "us": "/ˈkɔːrəleɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:correlate#p-main",
+      "ipa": {
+        "uk": "/ˈkɒrəleɪt/",
+        "us": "/ˈkɔːrəleɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "动词"
+    },
+    {
+      "pronunciationId": "w:correlate#p-noun",
+      "ipa": {
+        "uk": "/ˈkɒrələt/",
+        "us": "/ˈkɔːrələt/"
+      },
+      "ipaSource": "人工核定，资料只收一种口音",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词"
+    }
+  ],
+  "forms": [
+    {
+      "form": "correlates",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "correlating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "correlated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:correlate#s1",
+      "pos": "v.",
+      "glossZh": "（使）相互关联",
+      "pronunciationId": "w:correlate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:correlate#e-17ad12c313d8d1b7",
+          "text": "If, for whatever reasons, people’s errors become correlated or dependent, the accuracy of the estimate will go down.",
+          "source": {
+            "paperId": "paper-gaokao-2023-i",
+            "paperTitle": "2023年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2023-i:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-i:reading-d:2",
+              "sentence": 6
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 49,
+            "end": 59
+          }
+        },
+        {
+          "exampleId": "w:correlate#e-7e8df193c9e1ef1f",
+          "text": "A 2023 study by researchers at the University of Hong Kong investigated a phenomenon, examining how loneliness and social anxiety correlate with the problematic use of conversational AI.",
+          "source": {
+            "paperId": "paper-mock-shandong-qingdao-2026-01-senior-three-partial-student-survey",
+            "paperTitle": "青岛市2026年1月高三年级部分学生调研检测 高三英语 适应性试题",
+            "groupId": "group:paper-mock-shandong-qingdao-2026-01-senior-three-partial-student-survey:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-qingdao-2026-01-senior-three-partial-student-survey:reading-d:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 130,
+            "end": 139
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:correlate#s2",
+      "pos": "n.",
+      "glossZh": "相关的事物",
+      "pronunciationId": "w:correlate#p-noun",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

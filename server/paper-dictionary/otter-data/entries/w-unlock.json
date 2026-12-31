@@ -1,0 +1,231 @@
+{
+  "entryId": "w:unlock",
+  "headword": "unlock",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:lock",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "lock",
+        "kind": "base",
+        "entryId": "w:lock"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnˈlɒk/",
+    "us": "/ˌʌnˈlɑːk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unlock#p-main",
+      "ipa": {
+        "uk": "/ˌʌnˈlɒk/",
+        "us": "/ˌʌnˈlɑːk/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "unlocks",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "unlocking",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "unlocked",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unlock#s1",
+      "pos": "v.",
+      "glossZh": "打开锁住的东西",
+      "pronunciationId": "w:unlock#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:unlock#e-fb1b6f1f0008e5d0",
+          "text": "He knew all the kids and their pets by name; he carried in the groceries; he took note of unlocked doors, offered gardening advice and taught more than a few young boys the art of the curveball.",
+          "source": {
+            "paperId": "paper-gaokao-2025-eight-provinces-jan",
+            "paperTitle": "2025年高考综合改革适应性演练英语",
+            "groupId": "group:paper-gaokao-2025-eight-provinces-jan:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-eight-provinces-jan:reading-b:1",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 90,
+            "end": 98
+          }
+        },
+        {
+          "exampleId": "w:unlock#e-2d9f94a4ebb1397a",
+          "text": "“Hey, remember yesterday you left the cage door unlocked?",
+          "source": {
+            "paperId": "paper-mock-hebei-shijiazhuang-2026-04-second-teaching-quality-test",
+            "paperTitle": "石家庄市2026届普通高中学校毕业年级教学质量检测（二）英语试卷",
+            "groupId": "group:paper-mock-hebei-shijiazhuang-2026-04-second-teaching-quality-test:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-hebei-shijiazhuang-2026-04-second-teaching-quality-test:writing-continuation:4",
+              "sentence": 8
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 48,
+            "end": 56
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:unlock#s2",
+      "pos": "v.",
+      "glossZh": "发掘；揭开",
+      "pronunciationId": "w:unlock#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:unlock#e-bd2cbd012d444d1f",
+          "text": "Mastering self-management is key to unlocking enhanced productivity and achieving goals.",
+          "source": {
+            "paperId": "paper-mock-2026-01-shandong-jinan-gaosan-first",
+            "paperTitle": "济南市2026届高三第一次模拟考试",
+            "groupId": "group:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:seven-choices:5",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 36,
+            "end": 45
+          }
+        },
+        {
+          "exampleId": "w:unlock#e-9bd17318b0cee065",
+          "text": "“To address AI-energy risks and unlock long-term value, companies and investors must move beyond their narrow roles in the AI value chain.",
+          "source": {
+            "paperId": "paper-mock-fujian-putian-2026-05-adaptability-exam",
+            "paperTitle": "莆田市2026届高中毕业班适应性练习 英语试题",
+            "groupId": "group:paper-mock-fujian-putian-2026-05-adaptability-exam:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-putian-2026-05-adaptability-exam:reading-a:5",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 32,
+            "end": 38
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:unlock#s3",
+      "pos": "v.",
+      "glossZh": "解锁；开放",
+      "pronunciationId": "w:unlock#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:unlock#e-3f30ac2c3a489c3d",
+          "text": "The Plus Plan ( $10/user/month) unlocks full access.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-10-second",
+            "paperTitle": "重庆市巴蜀中学校高2026届第二次质量检测",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-10-second:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-second:reading-a:10",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 32,
+            "end": 39
+          }
+        },
+        {
+          "exampleId": "w:unlock#e-ceb896e992263204",
+          "text": "Greater flexibility in your request will unlock more opportunities.",
+          "source": {
+            "paperId": "paper-mock-chongqing-kangde-2026-05-may-survey-r3",
+            "paperTitle": "重庆市康德2026年普通高等学校招生全国统一考试5月调研英语试题",
+            "groupId": "group:paper-mock-chongqing-kangde-2026-05-may-survey-r3:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-kangde-2026-05-may-survey-r3:reading-a:8",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 41,
+            "end": 47
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

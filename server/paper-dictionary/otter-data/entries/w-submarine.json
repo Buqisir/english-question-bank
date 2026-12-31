@@ -1,0 +1,92 @@
+{
+  "entryId": "w:submarine",
+  "headword": "submarine",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:marine",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "sub",
+        "kind": "prefix"
+      },
+      {
+        "text": "marine",
+        "kind": "base",
+        "entryId": "w:marine"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌsʌbməˈriːn/",
+    "us": "/ˌsʌbməˈriːn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:submarine#p-main",
+      "ipa": {
+        "uk": "/ˌsʌbməˈriːn/",
+        "us": "/ˌsʌbməˈriːn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "submarines",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:submarine#s1",
+      "pos": "n.",
+      "glossZh": "潜艇",
+      "pronunciationId": "w:submarine#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:submarine#s2",
+      "pos": "adj.",
+      "glossZh": "海底的",
+      "pronunciationId": "w:submarine#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

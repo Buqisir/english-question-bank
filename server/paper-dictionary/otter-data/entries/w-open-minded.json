@@ -1,0 +1,109 @@
+{
+  "entryId": "w:open-minded",
+  "headword": "open-minded",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "open",
+        "kind": "part",
+        "entryId": "w:open"
+      },
+      {
+        "text": "minded",
+        "kind": "part",
+        "entryId": "w:mind"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌəʊpən ˈmaɪndɪd/",
+    "us": "/ˌoʊpən ˈmaɪndɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:open-minded#p-main",
+      "ipa": {
+        "uk": "/ˌəʊpən ˈmaɪndɪd/",
+        "us": "/ˌoʊpən ˈmaɪndɪd/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:open-minded#s1",
+      "pos": "adj.",
+      "glossZh": "思想开放的；愿意考虑不同意见的",
+      "pronunciationId": "w:open-minded#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:open-minded#e-f2333b7d4ed17362",
+          "text": "What impresses him most is how open-minded his students have been.",
+          "source": {
+            "paperId": "paper-mock-hunan-zhuzhou-2026-01-first",
+            "paperTitle": "株洲市2026届高三年级教学质量统一检测",
+            "groupId": "group:paper-mock-hunan-zhuzhou-2026-01-first:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-hunan-zhuzhou-2026-01-first:reading-b:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 31,
+            "end": 42
+          }
+        },
+        {
+          "exampleId": "w:open-minded#e-ec483c8429b8bee2",
+          "text": "You have to be more open-minded and welcome new people into your social circle.",
+          "source": {
+            "paperId": "paper-mock-shandong-binzhou-2026-05-second-mock",
+            "paperTitle": "滨州市2026年高考第二次模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-binzhou-2026-05-second-mock:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-binzhou-2026-05-second-mock:seven-choices:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 20,
+            "end": 31
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

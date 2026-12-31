@@ -1,0 +1,94 @@
+{
+  "entryId": "w:linguistic",
+  "headword": "linguistic",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/lɪŋˈɡwɪstɪk/",
+    "us": "/lɪŋˈɡwɪstɪk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:linguistic#p-main",
+      "ipa": {
+        "uk": "/lɪŋˈɡwɪstɪk/",
+        "us": "/lɪŋˈɡwɪstɪk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:linguistic#s1",
+      "pos": "adj.",
+      "glossZh": "语言的；语言学的",
+      "pronunciationId": "w:linguistic#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:linguistic#e-fec113a62bfc97a4",
+          "text": "It challenges participants, both individually and in teams, to solve linguistic (语言学的) puzzles.",
+          "source": {
+            "paperId": "paper-mock-guangdong-shenzhen-2026-03-first",
+            "paperTitle": "2026年深圳市高三年级第一次调研考试英语",
+            "groupId": "group:paper-mock-guangdong-shenzhen-2026-03-first:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-shenzhen-2026-03-first:reading-a:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 69,
+            "end": 79
+          }
+        },
+        {
+          "exampleId": "w:linguistic#e-b05c59512373f0f2",
+          "text": "This book provides linguistic analysis of the online “Cativerse”.",
+          "source": {
+            "paperId": "paper-mock-henan-zhengzhou-2026-04-second",
+            "paperTitle": "郑州市2026年高中毕业年级第二次质量预测英语试题",
+            "groupId": "group:paper-mock-henan-zhengzhou-2026-04-second:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-henan-zhengzhou-2026-04-second:reading-a:5",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 19,
+            "end": 29
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

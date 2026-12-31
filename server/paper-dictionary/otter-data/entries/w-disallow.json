@@ -1,0 +1,94 @@
+{
+  "entryId": "w:disallow",
+  "headword": "disallow",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:allow",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "dis",
+        "kind": "prefix"
+      },
+      {
+        "text": "allow",
+        "kind": "base",
+        "entryId": "w:allow"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdɪsəˈlaʊ/",
+    "us": "/ˌdɪsəˈlaʊ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:disallow#p-main",
+      "ipa": {
+        "uk": "/ˌdɪsəˈlaʊ/",
+        "us": "/ˌdɪsəˈlaʊ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "disallowed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "disallowing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "disallows",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:disallow#s1",
+      "pos": "v.",
+      "glossZh": "不准；不接受",
+      "pronunciationId": "w:disallow#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,469 @@
+{
+  "entryId": "w:throw",
+  "headword": "throw",
+  "kind": "word",
+  "lists": [
+    "3000",
+    "3100"
+  ],
+  "yiwuLists": [
+    "yw2022-3"
+  ],
+  "variants": [],
+  "ipa": {
+    "uk": "/θrəʊ/",
+    "us": "/θroʊ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:throw#p-main",
+      "ipa": {
+        "uk": "/θrəʊ/",
+        "us": "/θroʊ/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "throws",
+      "tags": [
+        "plural",
+        "present",
+        "singular",
+        "third-person"
+      ]
+    },
+    {
+      "form": "threw",
+      "tags": [
+        "past",
+        "singular",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "throwing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "thrown",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 30,
+    "mock": 135
+  },
+  "unassignedCounts": {
+    "gaokao": 15,
+    "mock": 78
+  },
+  "senses": [
+    {
+      "senseId": "w:throw#s1",
+      "pos": "v.",
+      "glossZh": "扔",
+      "pronunciationId": "w:throw#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 10,
+        "mock": 45
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:throw#e-d5e4d1ba8abae25a",
+          "text": "Jenna threw the burnt piece into the sink and put in the other slice of bread.",
+          "source": {
+            "paperId": "paper-gaokao-2021-i",
+            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2021-i:writing-continuation",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-gaokao-2021-i:writing-continuation:4",
+              "sentence": 10
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 6,
+            "end": 11
+          }
+        },
+        {
+          "exampleId": "w:throw#e-49f381f53d829913",
+          "text": "As we all sat there __52__, a fisherman pulled up, threw us a rope and towed (拖) us back.",
+          "source": {
+            "paperId": "paper-gaokao-2022-i",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
+            "groupId": "group:paper-gaokao-2022-i:cloze",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "cloze-3",
+              "sentence": 9
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 51,
+            "end": 56
+          }
+        },
+        {
+          "exampleId": "w:throw#e-d3719f664473cde9",
+          "text": "Jacky shouts as I throw him skywards and catch him on the way back down again.",
+          "source": {
+            "paperId": "paper-gaokao-2022-zhejiang-jun",
+            "paperTitle": "2022 年 6 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2022-zhejiang-jun:cloze",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2022-zhejiang-jun:cloze:1",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 18,
+            "end": 23
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:throw#s2",
+      "pos": "v.",
+      "glossZh": "甩开",
+      "pronunciationId": "w:throw#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 1,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:throw#e-37bf9c86d3144550",
+          "text": "Moments later, we caught an edge I hadn’t noticed, and the canoe tipped, throwing us both into freezing water.",
+          "source": {
+            "paperId": "paper-mock-shandong-zibo-2026-03-first",
+            "paperTitle": "淄博市2025-2026学年度高三模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-zibo-2026-03-first:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-zibo-2026-03-first:reading-b:4",
+              "sentence": 6
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 73,
+            "end": 81
+          }
+        },
+        {
+          "exampleId": "w:throw#e-62b3bc55dd97596a",
+          "text": "He throws his arms and legs out __37__ he were flying, his eyes wide with __38__.",
+          "source": {
+            "paperId": "paper-gaokao-2022-zhejiang-jun",
+            "paperTitle": "2022 年 6 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2022-zhejiang-jun:cloze",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2022-zhejiang-jun:cloze:1",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 3,
+            "end": 9
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:throw#s3",
+      "pos": "v.",
+      "glossZh": "举办",
+      "pronunciationId": "w:throw#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 1,
+        "mock": 4
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:throw#e-9ac424e93264068a",
+          "text": "The person who bought the house or moved is the one who throws the party.",
+          "source": {
+            "paperId": "paper-gaokao-2020-national-iii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅲ卷）",
+            "groupId": "group:paper-gaokao-2020-national-iii:seven-choices",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2020-national-iii:seven-choices:1",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 56,
+            "end": 62
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:throw#s4",
+      "pos": "v.",
+      "glossZh": "拉坯",
+      "pronunciationId": "w:throw#p-main",
+      "note": "陶艺用语。",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 2,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:throw#e-13f89accd845fba0",
+          "text": "Wheel Throwing",
+          "source": {
+            "paperId": "paper-gaokao-2024-national-a",
+            "paperTitle": "2024 年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2024-national-a:reading-a",
+            "locator": {
+              "paragraph": 6,
+              "paragraphId": "block:paper-gaokao-2024-national-a:reading-a:6",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 6,
+            "end": 14
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:throw#s5",
+      "pos": "n.",
+      "glossZh": "盖毯",
+      "pronunciationId": "w:throw#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 1,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:throw#e-343f3c38ecd0883d",
+          "text": "Hoping to impress some talented actors to come and work for me for nothing, I spread some throws over the sofas and lit candles to make it seem a bit more “young professional”.",
+          "source": {
+            "paperId": "paper-gaokao-2024-zhejiang-jan",
+            "paperTitle": "2024年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2024-zhejiang-jan:reading-b",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2024-zhejiang-jan:reading-b:1",
+              "sentence": 6
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 90,
+            "end": 96
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:throw#s6",
+      "pos": "n.",
+      "glossZh": "投掷",
+      "pronunciationId": "w:throw#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 2
+      },
+      "folded": false,
+      "examples": []
+    },
+    {
+      "senseId": "w:throw#s11",
+      "pos": "v.",
+      "glossZh": "使突然陷入某种状态（throw ... into）",
+      "pronunciationId": "w:throw#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 2
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:throw#e-8c6e82cd9a0eae50",
+          "text": "Climate change and pesticides (杀虫剂) get a lot of the blame for population declines in all sorts of animal species, insects included, but this research is saying that, by making ants smell different, we are throwing their hyper-functional, ultra-cooperative societies into disorder and violence even without realizing it.",
+          "source": {
+            "paperId": "paper-mock-shandong-qingdao-2026-05-third-adaptive-test",
+            "paperTitle": "青岛市2026年高三年级第三次适应性检测",
+            "groupId": "group:paper-mock-shandong-qingdao-2026-05-third-adaptive-test:reading-c",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-mock-shandong-qingdao-2026-05-third-adaptive-test:reading-c:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 206,
+            "end": 214
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:throw#s12",
+      "pos": "v.",
+      "glossZh": "迅速把……环绕或披在……上（throw ... around）",
+      "pronunciationId": "w:throw#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 2
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:throw#e-bc5b5787fb1a60bb",
+          "text": "I threw a jacket around him and gathered him into my arms.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-zhenhai-2026-05-gaokao-mock-test",
+            "paperTitle": "浙江省镇海中学2026年5月高三高考模拟测试英语试题（5月卷）",
+            "groupId": "group:paper-mock-zhejiang-zhenhai-2026-05-gaokao-mock-test:reading-b",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-mock-zhejiang-zhenhai-2026-05-gaokao-mock-test:reading-b:4",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 2,
+            "end": 7
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:throw#s13",
+      "pos": "v.",
+      "glossZh": "使偏离；扰乱（throw ... off）",
+      "pronunciationId": "w:throw#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:throw#e-1a6b1f38e603e29b",
+          "text": "“Its similarity to daylight saving time is striking: both represent deliberate interventions that throw human biology off the natural light-dark cycle.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-z20-plus-alliance-2026-05-senior-three-third-academic-diagnostic",
+            "paperTitle": "Z20⁺名校联盟（浙江省名校新高考研究联盟）2026届高三第三次学情诊断英语试题卷",
+            "groupId": "group:paper-mock-zhejiang-z20-plus-alliance-2026-05-senior-three-third-academic-diagnostic:reading-d",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-mock-zhejiang-z20-plus-alliance-2026-05-senior-three-third-academic-diagnostic:reading-d:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 98,
+            "end": 103
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:throw#s14",
+      "pos": "n.",
+      "glossZh": "装饰靠枕（throw pillow）",
+      "pronunciationId": "w:throw#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:throw#e-8474ff96d0bed010",
+          "text": "Duck doormats, duck dishware, and duck throw pillows filled the house.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-tianyu-2025-first-semester-joint-exam",
+            "paperTitle": "2025-2026学年第一学期天域全国名校协作体联考",
+            "groupId": "group:paper-mock-zhejiang-tianyu-2025-first-semester-joint-exam:writing-continuation",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-mock-zhejiang-tianyu-2025-first-semester-joint-exam:writing-continuation:3",
+              "sentence": 10
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 39,
+            "end": 44
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [
+    {
+      "glossZh": "曲轴曲拐、特定板球表现及抛出异常",
+      "reason": "具体领域用法"
+    }
+  ],
+  "version": 5,
+  "updatedAt": "2026-12-25",
+  "origin": "gaokao",
+  "folded": false,
+  "relatedPhrases": [
+    "w:throw-a-party",
+    "w:throw-away",
+    "w:throw-back",
+    "w:throw-down",
+    "w:throw-in",
+    "w:throw-light-on",
+    "w:throw-off",
+    "w:throw-on",
+    "w:throw-oneself-into",
+    "w:throw-out",
+    "w:throw-up"
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "entryId": "w:fragility",
+  "headword": "fragility",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/frəˈdʒɪləti/",
+    "us": "/frəˈdʒɪləti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:fragility#p-main",
+      "ipa": {
+        "uk": "/frəˈdʒɪləti/",
+        "us": "/frəˈdʒɪləti/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:fragility#s1",
+      "pos": "n.",
+      "glossZh": "脆弱；易碎",
+      "pronunciationId": "w:fragility#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

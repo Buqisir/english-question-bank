@@ -1,0 +1,119 @@
+{
+  "entryId": "w:bookshop",
+  "headword": "bookshop",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "book",
+        "kind": "part",
+        "entryId": "w:book"
+      },
+      {
+        "text": "shop",
+        "kind": "part",
+        "entryId": "w:shop"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbʊkʃɒp/",
+    "us": "/ˈbʊkʃɑːp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:bookshop#p-main",
+      "ipa": {
+        "uk": "/ˈbʊkʃɒp/",
+        "us": "/ˈbʊkʃɑːp/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "bookshops",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:bookshop#s1",
+      "pos": "n.",
+      "glossZh": "书店",
+      "pronunciationId": "w:bookshop#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:bookshop#e-3c8bd9978554e73b",
+          "text": "In addition, I have an old two-volume copy of the Shorter Oxford Dictionary, picked up a few years ago in a bookshop sale for just 99 pence.",
+          "source": {
+            "paperId": "paper-gaokao-2024-i",
+            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2024-i:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-i:seven-choices:4",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 108,
+            "end": 116
+          }
+        },
+        {
+          "exampleId": "w:bookshop#e-e128ed3ca0bc0053",
+          "text": "I just have to buy a textbook from the bookshop and get my hair cut.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-10-second",
+            "paperTitle": "重庆市巴蜀中学校高2026届第二次质量检测",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-10-second:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 39,
+            "end": 47
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

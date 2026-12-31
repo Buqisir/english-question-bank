@@ -1,0 +1,120 @@
+{
+  "entryId": "w:unavoidably",
+  "headword": "unavoidably",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:avoid",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "avoid",
+        "kind": "base",
+        "entryId": "w:avoid"
+      },
+      {
+        "text": "able",
+        "kind": "suffix"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnəˈvɔɪdəbli/",
+    "us": "/ˌʌnəˈvɔɪdəbli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unavoidably#p-main",
+      "ipa": {
+        "uk": "/ˌʌnəˈvɔɪdəbli/",
+        "us": "/ˌʌnəˈvɔɪdəbli/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unavoidably#s1",
+      "pos": "adv.",
+      "glossZh": "不可避免地",
+      "pronunciationId": "w:unavoidably#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:unavoidably#e-d4dee3c451ae1f80",
+          "text": "Unavoidably, destructive earthquakes will rock the state.",
+          "source": {
+            "paperId": "paper-mock-henan-four-cities-2026-01",
+            "paperTitle": "河南省洛阳、许昌、平顶山、济源四市2025—2026学年高三年级第二次质量检测英语试题",
+            "groupId": "group:paper-mock-henan-four-cities-2026-01:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-henan-four-cities-2026-01:reading-c:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 0,
+            "end": 11
+          }
+        },
+        {
+          "exampleId": "w:unavoidably#e-d1647ca87ac6f1be",
+          "text": "Some experts point out that local authorities should be unavoidably committed to supporting city farms.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-yangzhou-2026-01-senior-three-first-semester-quality-test",
+            "paperTitle": "扬州市2025-2026学年度第一学期高三摸底质量检测英语试卷",
+            "groupId": "group:paper-mock-jiangsu-yangzhou-2026-01-senior-three-first-semester-quality-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-yangzhou-2026-01-senior-three-first-semester-quality-test:reading-c:5",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 56,
+            "end": 67
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

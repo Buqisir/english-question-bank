@@ -1,0 +1,109 @@
+{
+  "entryId": "w:absent-minded",
+  "headword": "absent-minded",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "absent",
+        "kind": "part",
+        "entryId": "w:absent"
+      },
+      {
+        "text": "minded",
+        "kind": "part",
+        "entryId": "w:mind"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌæbsənt ˈmaɪndɪd/",
+    "us": "/ˌæbsənt ˈmaɪndɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:absent-minded#p-main",
+      "ipa": {
+        "uk": "/ˌæbsənt ˈmaɪndɪd/",
+        "us": "/ˌæbsənt ˈmaɪndɪd/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:absent-minded#s1",
+      "pos": "adj.",
+      "glossZh": "心不在焉的；健忘的",
+      "pronunciationId": "w:absent-minded#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:absent-minded#e-fe238ef3492325ea",
+          "text": "It’s especially helpful for people who get absent-minded easily, or for those who often feel sleepy or lose track of what they are doing while studying.",
+          "source": {
+            "paperId": "paper-mock-fujian-xiamen-2026-03-senior-three-mock-test",
+            "paperTitle": "厦门市2026届高中毕业班模拟测试",
+            "groupId": "group:paper-mock-fujian-xiamen-2026-03-senior-three-mock-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 43,
+            "end": 56
+          }
+        },
+        {
+          "exampleId": "w:absent-minded#e-b8b7dbad56cc5a33",
+          "text": "Rose, I find you are absent-minded these days, and can’t finish your job on time.",
+          "source": {
+            "paperId": "paper-mock-shandong-jining-2026-03-first",
+            "paperTitle": "济宁市2026年高考第一次模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-jining-2026-03-first:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-6",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 21,
+            "end": 34
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

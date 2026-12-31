@@ -1,0 +1,88 @@
+{
+  "entryId": "w:throwaway",
+  "headword": "throwaway",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "throw",
+        "kind": "part",
+        "entryId": "w:throw"
+      },
+      {
+        "text": "away",
+        "kind": "part",
+        "entryId": "w:away"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈθrəʊəweɪ/",
+    "us": "/ˈθroʊəweɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:throwaway#p-main",
+      "ipa": {
+        "uk": "/ˈθrəʊəweɪ/",
+        "us": "/ˈθroʊəweɪ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:throwaway#s1",
+      "pos": "adj.",
+      "glossZh": "一次性的；用后即弃的",
+      "pronunciationId": "w:throwaway#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:throwaway#s2",
+      "pos": "adj.",
+      "glossZh": "随口的；即兴的",
+      "pronunciationId": "w:throwaway#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,80 @@
+{
+  "entryId": "w:enlightenment",
+  "headword": "enlightenment",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:light",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "en",
+        "kind": "prefix"
+      },
+      {
+        "text": "light",
+        "kind": "base",
+        "entryId": "w:light"
+      },
+      {
+        "text": "en",
+        "kind": "suffix"
+      },
+      {
+        "text": "ment",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈlaɪtənmənt/",
+    "us": "/ɪnˈlaɪtənmənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:enlightenment#p-main",
+      "ipa": {
+        "uk": "/ɪnˈlaɪtənmənt/",
+        "us": "/ɪnˈlaɪtənmənt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:enlightenment#s1",
+      "pos": "n.",
+      "glossZh": "启迪；启蒙",
+      "pronunciationId": "w:enlightenment#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,70 @@
+{
+  "entryId": "w:walking-encyclopedia",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "walking",
+      "encyclopedia"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "walking",
+        "encyclopedia"
+      ],
+      [
+        "walking",
+        "encyclopedias"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "walking encyclopedias",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "walking encyclopedia",
+  "senses": [
+    {
+      "senseId": "w:walking-encyclopedia#s1",
+      "pos": "n.",
+      "glossZh": "活百科全书（知识渊博的人）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "indexTier": "offSyllabus",
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

@@ -1,0 +1,86 @@
+{
+  "entryId": "w:shutdown",
+  "headword": "shutdown",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "shut",
+        "kind": "part",
+        "entryId": "w:shut"
+      },
+      {
+        "text": "down",
+        "kind": "part",
+        "entryId": "w:down"
+      }
+    ],
+    "phrase": {
+      "entryId": "w:shut-down",
+      "headword": "shut (sth) down"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈʃʌtdaʊn/",
+    "us": "/ˈʃʌtdaʊn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:shutdown#p-main",
+      "ipa": {
+        "uk": "/ˈʃʌtdaʊn/",
+        "us": "/ˈʃʌtdaʊn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "shutdowns",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:shutdown#s1",
+      "pos": "n.",
+      "glossZh": "关闭；停工；停止运行",
+      "pronunciationId": "w:shutdown#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

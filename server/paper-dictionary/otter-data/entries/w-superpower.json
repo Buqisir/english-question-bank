@@ -1,0 +1,77 @@
+{
+  "entryId": "w:superpower",
+  "headword": "superpower",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsuːpəpaʊə/",
+    "us": "/ˈsuːpərpaʊər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:superpower#p-main",
+      "ipa": {
+        "uk": "/ˈsuːpəpaʊə/",
+        "us": "/ˈsuːpərpaʊər/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "superpowers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:superpower#s1",
+      "pos": "n.",
+      "glossZh": "超能力",
+      "pronunciationId": "w:superpower#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:superpower#s2",
+      "pos": "n.",
+      "glossZh": "超级大国",
+      "pronunciationId": "w:superpower#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

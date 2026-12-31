@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "agent-ocr-correction-report-v2",
+  "paperId": "paper-synthetic-repair-whole",
+  "sourceDigest": "sha256:a105b04dffc3ec4512ccceeb6ac464b75ec91878b37982dcb8b28dc1dfe966fe",
+  "candidateDigest": "sha256:7bd59bca5ff44e52ec84c164ad203f8b867847bc4b2ff8bef3aab475477a92d3",
+  "ocrConfirmationId": "ocr-confirmation-fixture",
+  "ocrRevisionId": "rev-fixture",
+  "originalSourceSetDigest": "sha256:0e2fe205bbad6a0ca6b67463e357eb2443ab01f979b7f7b531f8c03853bea026",
+  "ocrEvidenceDigest": "sha256:a6d326dc482eb1b8da149747ca9ca4b3a077ca076645cf47cd83684c4c94bd47",
+  "entries": [
+    {
+      "category": "ocr_misrecognition",
+      "before": "misread",
+      "after": "A small garden grew behind the old school building, and it didn't need much care.",
+      "reason": "fixture",
+      "ocrItemId": "questions:page-2:item-2",
+      "sourceLocator": {
+        "documentId": "questions",
+        "page": 2
+      },
+      "materializationTarget": {
+        "jsonPointer": "/groups/1/blocks/0/content/0/text"
+      }
+    },
+    {
+      "category": "ocr_misrecognition",
+      "before": "misread",
+      "after": "Many birds return to the quiet lake each spring and they",
+      "reason": "fixture",
+      "ocrItemId": "questions:page-3:item-2",
+      "sourceLocator": {
+        "documentId": "questions",
+        "page": 3
+      },
+      "materializationTarget": {
+        "jsonPointer": "/groups/2/blocks/0/content/0/text"
+      }
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "entryId": "w:flexibility",
+  "headword": "flexibility",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:flexible",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "flexible",
+        "kind": "base",
+        "entryId": "w:flexible"
+      },
+      {
+        "text": "ity",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌfleksəˈbɪləti/",
+    "us": "/ˌfleksəˈbɪləti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:flexibility#p-main",
+      "ipa": {
+        "uk": "/ˌfleksəˈbɪləti/",
+        "us": "/ˌfleksəˈbɪləti/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:flexibility#s1",
+      "pos": "n.",
+      "glossZh": "柔韧性；灵活变通",
+      "pronunciationId": "w:flexibility#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:flexibility#e-afa19494f21db373",
+          "text": "It is important to expose your bird to safe experiences and changes starting at a very young age to build flexibility and improve their adaptability.",
+          "source": {
+            "paperId": "paper-gaokao-2024-nine-provinces-jan",
+            "paperTitle": "2024年1月九省联考英语",
+            "groupId": "group:paper-gaokao-2024-nine-provinces-jan:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-nine-provinces-jan:reading-b:5",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 106,
+            "end": 117
+          }
+        },
+        {
+          "exampleId": "w:flexibility#e-eeb3f9cab65cc4e6",
+          "text": "“The sweet spot in life to start exercising, if you haven’t already, is in late middle age when the heart still has flexibility,” Levine says.",
+          "source": {
+            "paperId": "paper-gaokao-2022-ii",
+            "paperTitle": "2022年普通高等学校招生全国统一考试（新高考全国Ⅱ卷）英语",
+            "groupId": "group:paper-gaokao-2022-ii:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-ii:reading-d:5",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 116,
+            "end": 127
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:flexibility#s2",
+      "pos": "n.",
+      "glossZh": "选择余地；调整空间",
+      "pronunciationId": "w:flexibility#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:flexibility#e-88bb68a9ee683dce",
+          "text": "They are hungry for coaching and welcome in-office collaboration yet also desire the death of the nine-to-five mentality and embrace flexibility.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（四）英语",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-11-fourth:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 133,
+            "end": 144
+          }
+        },
+        {
+          "exampleId": "w:flexibility#e-f0c37cd20597ee3b",
+          "text": "That would be great – I have five-year-old twin boys, so flexibility would really help.",
+          "source": {
+            "paperId": "paper-mock-fujian-putian-2026-05-adaptability-exam",
+            "paperTitle": "莆田市2026届高中毕业班适应性练习 英语试题",
+            "groupId": "group:paper-mock-fujian-putian-2026-05-adaptability-exam:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 57,
+            "end": 68
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 4,
+  "updatedAt": "2026-12-29"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:smartly",
+  "headword": "smartly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:smart",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "smart",
+        "kind": "base",
+        "entryId": "w:smart"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsmɑːtli/",
+    "us": "/ˈsmɑːrtli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:smartly#p-main",
+      "ipa": {
+        "uk": "/ˈsmɑːtli/",
+        "us": "/ˈsmɑːrtli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:smartly#s1",
+      "pos": "adv.",
+      "glossZh": "聪明地；明智地",
+      "pronunciationId": "w:smartly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

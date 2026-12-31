@@ -1,0 +1,109 @@
+{
+  "entryId": "w:unwillingly",
+  "headword": "unwillingly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:willingly",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "willingly",
+        "kind": "base",
+        "entryId": "w:willingly"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnˈwɪlɪŋli/",
+    "us": "/ˌʌnˈwɪlɪŋli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unwillingly#p-main",
+      "ipa": {
+        "uk": "/ˌʌnˈwɪlɪŋli/",
+        "us": "/ˌʌnˈwɪlɪŋli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unwillingly#s1",
+      "pos": "adv.",
+      "glossZh": "不情愿地；勉强地",
+      "pronunciationId": "w:unwillingly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:unwillingly#e-96a300456d2ca322",
+          "text": "Last year, I unwillingly joined a football game among friends.",
+          "source": {
+            "paperId": "paper-mock-jiangxi-ganzhou-2026-03-baseline-exam",
+            "paperTitle": "赣州市2026年高三年级摸底考试英语试题",
+            "groupId": "group:paper-mock-jiangxi-ganzhou-2026-03-baseline-exam:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangxi-ganzhou-2026-03-baseline-exam:seven-choices:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 13,
+            "end": 24
+          }
+        },
+        {
+          "exampleId": "w:unwillingly#e-c001da23cbca490f",
+          "text": "Unwillingly, I agreed, and my nervousness peaked at the first meeting.",
+          "source": {
+            "paperId": "paper-mock-zj-shaoxing-2026-apr-m181",
+            "paperTitle": "浙江省高考科目考试绍兴市适应性试卷（2026年4月）",
+            "groupId": "group:paper-mock-zj-shaoxing-2026-apr-m181:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-shaoxing-2026-apr-m181:writing-continuation:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 0,
+            "end": 11
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

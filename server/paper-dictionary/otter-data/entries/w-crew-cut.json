@@ -1,0 +1,69 @@
+{
+  "entryId": "w:crew-cut",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "crew",
+      "cut"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "crew",
+        "cut"
+      ],
+      [
+        "crew",
+        "cuts"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "crew cuts",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "crew cut",
+  "senses": [
+    {
+      "senseId": "w:crew-cut#s1",
+      "pos": "n.",
+      "glossZh": "（男式）平头；寸头",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

@@ -1,0 +1,206 @@
+{
+  "entryId": "w:counter",
+  "headword": "counter",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkaʊntə/",
+    "us": "/ˈkaʊntər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:counter#p-main",
+      "ipa": {
+        "uk": "/ˈkaʊntə/",
+        "us": "/ˈkaʊntər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "counters",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "countering",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "countered",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:counter#s1",
+      "pos": "n.",
+      "glossZh": "筹码",
+      "pronunciationId": "w:counter#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:counter#s2",
+      "pos": "n.",
+      "glossZh": "柜台；（厨房）台面",
+      "pronunciationId": "w:counter#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:counter#e-be9b9b2aa0c100d4",
+          "text": "Reserve a spot indoors, at its chef’s counter, or covered dog-friendly patio (露台), with creative wine tastings in the mix.",
+          "source": {
+            "paperId": "paper-gaokao-2026-ii",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国II卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-ii:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2026-ii:reading-a:13",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 38,
+            "end": 45
+          }
+        },
+        {
+          "exampleId": "w:counter#e-1e67f27cdc55713e",
+          "text": "Yes, you left your credit card on the counter.",
+          "source": {
+            "paperId": "paper-gaokao-2020-zhejiang-jan",
+            "paperTitle": "2020 年 1 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2020-zhejiang-jan:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 38,
+            "end": 45
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:counter#s3",
+      "pos": "v.",
+      "glossZh": "反驳；对抗",
+      "pronunciationId": "w:counter#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:counter#s4",
+      "pos": "adj.",
+      "glossZh": "相反的；对立的",
+      "pronunciationId": "w:counter#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:counter#s5",
+      "pos": "n.",
+      "glossZh": "计数器",
+      "pronunciationId": "w:counter#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:counter#e-8050a398e5e498db",
+          "text": "When time was up, the counter showed 201 skips.",
+          "source": {
+            "paperId": "paper-mock-fj-2026-m1-v2",
+            "paperTitle": "全国名校联盟2026届高三联合开学摸底考试",
+            "groupId": "group:paper-mock-fj-2026-m1-v2:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-fj-2026-m1-v2:writing-continuation:2",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 22,
+            "end": 29
+          }
+        },
+        {
+          "exampleId": "w:counter#e-81b2bd8f273a05ef",
+          "text": "At the age of 12, Mike was curious and wanted to build a frequency counter（频率计数器）, but he did not have the parts.",
+          "source": {
+            "paperId": "paper-mock-hubei-shiyan-2025-01",
+            "paperTitle": "湖北省十堰市2024-2025学年高三上学期1月期末英语",
+            "groupId": "group:paper-mock-hubei-shiyan-2025-01:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-shiyan-2025-01:seven-choices:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 67,
+            "end": 74
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 5,
+  "updatedAt": "2026-12-28"
+}

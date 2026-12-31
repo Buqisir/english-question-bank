@@ -1,0 +1,158 @@
+{
+  "entryId": "w:daylight",
+  "headword": "daylight",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "day",
+        "kind": "part",
+        "entryId": "w:day"
+      },
+      {
+        "text": "light",
+        "kind": "part",
+        "entryId": "w:light"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdeɪlaɪt/",
+    "us": "/ˈdeɪlaɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:daylight#p-main",
+      "ipa": {
+        "uk": "/ˈdeɪlaɪt/",
+        "us": "/ˈdeɪlaɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "daylights",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "daylighting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "daylighted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:daylight#s1",
+      "pos": "n.",
+      "glossZh": "太阳光；日光",
+      "pronunciationId": "w:daylight#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:daylight#s2",
+      "pos": "n.",
+      "glossZh": "白昼；日间",
+      "pronunciationId": "w:daylight#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:daylight#e-6a2357d80437a371",
+          "text": "It was one of those Saturday mornings when the to-do list stretched longer than the daylight hours.",
+          "source": {
+            "paperId": "paper-mock-fujian-quanzhou-2026-03-first-simulation-exam",
+            "paperTitle": "泉州市2026届高中毕业班模拟考试（一）高三英语",
+            "groupId": "group:paper-mock-fujian-quanzhou-2026-03-first-simulation-exam:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-quanzhou-2026-03-first-simulation-exam:writing-continuation:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 84,
+            "end": 92
+          }
+        },
+        {
+          "exampleId": "w:daylight#e-54270b912064d5c4",
+          "text": "“Its similarity to daylight saving time is striking: both represent deliberate interventions that throw human biology off the natural light-dark cycle.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-z20-plus-alliance-2026-05-senior-three-third-academic-diagnostic",
+            "paperTitle": "Z20⁺名校联盟（浙江省名校新高考研究联盟）2026届高三第三次学情诊断英语试题卷",
+            "groupId": "group:paper-mock-zhejiang-z20-plus-alliance-2026-05-senior-three-third-academic-diagnostic:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-z20-plus-alliance-2026-05-senior-three-third-academic-diagnostic:reading-d:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 19,
+            "end": 27
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:daylight#s3",
+      "pos": "v.",
+      "glossZh": "使暴露在日光下",
+      "pronunciationId": "w:daylight#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 4,
+  "updatedAt": "2026-12-29"
+}

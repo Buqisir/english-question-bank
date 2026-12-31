@@ -1,0 +1,151 @@
+{
+  "entryId": "w:narrative",
+  "headword": "narrative",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈnærətɪv/",
+    "us": "/ˈnærətɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:narrative#p-main",
+      "ipa": {
+        "uk": "/ˈnærətɪv/",
+        "us": "/ˈnærətɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "narratives",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:narrative#s1",
+      "pos": "n.",
+      "glossZh": "叙述；故事",
+      "pronunciationId": "w:narrative#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:narrative#e-f7d2f06a8674c06f",
+          "text": "Klein, a noted historian of technology, spins a narrative so lively that at times it reads like a novel.",
+          "source": {
+            "paperId": "paper-gaokao-2022-zhejiang-jan",
+            "paperTitle": "2022年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2022-zhejiang-jan:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-zhejiang-jan:reading-b:2",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 48,
+            "end": 57
+          }
+        },
+        {
+          "exampleId": "w:narrative#e-53ef8ae21fe71c71",
+          "text": "Two years later, he moved to China and soon discovered a striking contrast between the reality he witnessed and the narrative presented by certain Western media.",
+          "source": {
+            "paperId": "paper-mock-anhui-hefei-2026-02-first",
+            "paperTitle": "2026年合肥市高三第一次教学质量检测英语",
+            "groupId": "group:paper-mock-anhui-hefei-2026-02-first:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-hefei-2026-02-first:reading-b:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 116,
+            "end": 125
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:narrative#s2",
+      "pos": "adj.",
+      "glossZh": "叙事的",
+      "pronunciationId": "w:narrative#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:narrative#e-58d4a61b07c3e384",
+          "text": "A better strategy is to ask students to wrap their learning in a narrative structure.",
+          "source": {
+            "paperId": "paper-mock-hubei-huanggang-2026-03-senior-three-second-mock",
+            "paperTitle": "黄冈市2026年3月高三年级模拟考试英语试题",
+            "groupId": "group:paper-mock-hubei-huanggang-2026-03-senior-three-second-mock:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-huanggang-2026-03-senior-three-second-mock:seven-choices:2",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 65,
+            "end": 74
+          }
+        },
+        {
+          "exampleId": "w:narrative#e-3874e4a8e4d47ad2",
+          "text": "China’s historical narrative tradition is equally amazing.",
+          "source": {
+            "paperId": "paper-mock-shandong-dezhou-2026-01-senior-three-first-semester-final-survey-test",
+            "paperTitle": "山东省德州市2025-2026学年第一学期高三年级期末调研测试英语",
+            "groupId": "group:paper-mock-shandong-dezhou-2026-01-senior-three-first-semester-final-survey-test:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-dezhou-2026-01-senior-three-first-semester-final-survey-test:grammar-fill:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 19,
+            "end": 28
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

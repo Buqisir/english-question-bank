@@ -1,0 +1,79 @@
+{
+  "entryId": "w:cure-all",
+  "headword": "cure-all",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "cure",
+        "kind": "part",
+        "entryId": "w:cure"
+      },
+      {
+        "text": "all",
+        "kind": "part",
+        "entryId": "w:all"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkjʊər ɔːl/",
+    "us": "/ˈkjʊr ɔːl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:cure-all#p-main",
+      "ipa": {
+        "uk": "/ˈkjʊər ɔːl/",
+        "us": "/ˈkjʊr ɔːl/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "cure-alls",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:cure-all#s1",
+      "pos": "n.",
+      "glossZh": "万能药；万能办法",
+      "pronunciationId": "w:cure-all#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-29"
+}

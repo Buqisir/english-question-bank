@@ -1,0 +1,123 @@
+{
+  "entryId": "w:erase",
+  "headword": "erase",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "morphology": {
+    "kind": "rootOf",
+    "related": {
+      "entryId": "w:eraser",
+      "headword": "eraser"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪˈreɪz/",
+    "us": "/ɪˈreɪs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:erase#p-main",
+      "ipa": {
+        "uk": "/ɪˈreɪz/",
+        "us": "/ɪˈreɪs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "erases",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "erasing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "erased",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:erase#s1",
+      "pos": "v.",
+      "glossZh": "擦掉；抹去（痕迹、记忆等）；消除",
+      "pronunciationId": "w:erase#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:erase#e-5f49005f445c078c",
+          "text": "“Shared civilization does not erase difference but celebrates it.”",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-01-fifth-quality-test",
+            "paperTitle": "重庆市高2026届高三第五次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-01-fifth-quality-test:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-01-fifth-quality-test:grammar-fill:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 30,
+            "end": 35
+          }
+        },
+        {
+          "exampleId": "w:erase#e-c756c672554f2cfc",
+          "text": "The long-term challenge is to preserve the socialization that AI could erase.",
+          "source": {
+            "paperId": "paper-mock-shandong-binzhou-2026-01-senior-three-first-semester-final-exam",
+            "paperTitle": "山东省滨州市2025—2026学年度第一学期期末测试 高三英语试题",
+            "groupId": "group:paper-mock-shandong-binzhou-2026-01-senior-three-first-semester-final-exam:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-binzhou-2026-01-senior-three-first-semester-final-exam:reading-c:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 71,
+            "end": 76
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

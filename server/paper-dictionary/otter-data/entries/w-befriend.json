@@ -1,0 +1,82 @@
+{
+  "entryId": "w:befriend",
+  "headword": "befriend",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "variants": [],
+  "ipa": {
+    "uk": "/bɪˈfrend/",
+    "us": "/bɪˈfrend/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:befriend#p-main",
+      "ipa": {
+        "uk": "/bɪˈfrend/",
+        "us": "/bɪˈfrend/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "befriends",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "befriending",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "befriended",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:befriend#s1",
+      "pos": "v.",
+      "glossZh": "与……交朋友",
+      "pronunciationId": "w:befriend#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

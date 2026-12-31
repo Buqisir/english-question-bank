@@ -1,0 +1,122 @@
+{
+  "entryId": "w:constructive",
+  "headword": "constructive",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:construct",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "construct",
+        "kind": "base",
+        "entryId": "w:construct"
+      },
+      {
+        "text": "ive",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kənˈstrʌktɪv/",
+    "us": "/kənˈstrʌktɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:constructive#p-main",
+      "ipa": {
+        "uk": "/kənˈstrʌktɪv/",
+        "us": "/kənˈstrʌktɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:constructive#s1",
+      "pos": "adj.",
+      "glossZh": "有建设性的；有助于改进的",
+      "pronunciationId": "w:constructive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:constructive#e-dd0dfbdef5d2b908",
+          "text": "Now, more than ever, constructive and sympathetic leadership is crucial.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bayi-2026-01-fifth-monthly",
+            "paperTitle": "重庆八中高2026届1月适应性月考（五）",
+            "groupId": "group:paper-mock-chongqing-bayi-2026-01-fifth-monthly:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bayi-2026-01-fifth-monthly:seven-choices:10",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 21,
+            "end": 33
+          }
+        },
+        {
+          "exampleId": "w:constructive#e-369d69636bea1be5",
+          "text": "Cultivating (营造) an environment where constructive feedback is welcomed can significantly increase the likelihood of experiencing these validating exchanges.",
+          "source": {
+            "paperId": "paper-mock-fujian-quanzhou-2026-05-graduating-adaptability-exam",
+            "paperTitle": "泉州市2026届高中毕业班适应性练习卷 英语试题",
+            "groupId": "group:paper-mock-fujian-quanzhou-2026-05-graduating-adaptability-exam:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-quanzhou-2026-05-graduating-adaptability-exam:reading-c:5",
+              "sentence": 6
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 38,
+            "end": 50
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:constructive#s2",
+      "pos": "adj.",
+      "glossZh": "有实际用途的",
+      "pronunciationId": "w:constructive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

@@ -1,0 +1,101 @@
+{
+  "entryId": "w:pianist",
+  "headword": "pianist",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpiənɪst/",
+    "us": "/ˈpiənɪst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:pianist#p-main",
+      "ipa": {
+        "uk": "/ˈpiənɪst/",
+        "us": "/ˈpiənɪst/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "pianists",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:pianist#s1",
+      "pos": "n.",
+      "glossZh": "钢琴家；钢琴演奏者",
+      "pronunciationId": "w:pianist#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:pianist#e-787f60124e803ebd",
+          "text": "In his spare time though he goes on stage beside pianist Maria Raspopova – not as a musician but as her page turner.",
+          "source": {
+            "paperId": "paper-gaokao-2021-i",
+            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2021-i:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-i:reading-b:1",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 49,
+            "end": 56
+          }
+        },
+        {
+          "exampleId": "w:pianist#e-e5088dc6865cc1f2",
+          "text": "I think the pianist character was very well developed.",
+          "source": {
+            "paperId": "paper-mock-anhui-hefei-2025-m1",
+            "paperTitle": "2025年合肥市高三第一次教学质量检测",
+            "groupId": "group:paper-mock-anhui-hefei-2025-m1:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 12,
+            "end": 19
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

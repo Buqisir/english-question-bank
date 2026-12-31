@@ -1,0 +1,101 @@
+{
+  "entryId": "w:come-close-to",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "come",
+      "close",
+      "to"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "come",
+        "close",
+        "to"
+      ],
+      [
+        "comes",
+        "close",
+        "to"
+      ],
+      [
+        "came",
+        "close",
+        "to"
+      ],
+      [
+        "coming",
+        "close",
+        "to"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "comes close to",
+      "tags": []
+    },
+    {
+      "form": "came close to",
+      "tags": []
+    },
+    {
+      "form": "coming close to",
+      "tags": []
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-18",
+  "headword": "come close to",
+  "senses": [
+    {
+      "senseId": "w:come-close-to#s1",
+      "pos": "短语",
+      "glossZh": "几乎；差点儿（做成某事）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:come-close-to#s2",
+      "pos": "短语",
+      "glossZh": "接近；比得上",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

@@ -1,0 +1,87 @@
+{
+  "entryId": "w:adapter",
+  "headword": "adapter",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:adapt",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "adapt",
+        "kind": "base",
+        "entryId": "w:adapt"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [
+    "adaptor"
+  ],
+  "ipa": {
+    "uk": "/əˈdæptə/",
+    "us": "/əˈdæptər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:adapter#p-main",
+      "ipa": {
+        "uk": "/əˈdæptə/",
+        "us": "/əˈdæptər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "adapters",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "adaptors",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:adapter#s1",
+      "pos": "n.",
+      "glossZh": "适配器；转接器",
+      "pronunciationId": "w:adapter#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

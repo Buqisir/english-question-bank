@@ -1,0 +1,118 @@
+/* 小海湾花田（BUB-574）。画布里的颜色在 scene.js 和 species/，这里只管外框和那张卡。 */
+.eqb-cove-field {
+  background: #dceaee; /* 天海的底色（scene.js day）：画还没到时先是这一片 */
+  border-radius: var(--eqb-radius-card);
+  height: min(600px, calc(100vh - 170px));
+  min-height: 460px;
+  overflow: hidden;
+  position: relative;
+}
+
+.eqb-cove-field > canvas,
+.eqb-cove-field-strip > canvas {
+  display: block;
+  height: 100%;
+  inset: 0;
+  position: absolute;
+  width: 100%;
+}
+
+.eqb-cove-field > canvas { touch-action: pan-y; }
+.eqb-cove-field-strip { display: block; inset: 0; position: absolute; }
+
+.eqb-cove-field > .eqb-cove-field-still {
+  background: rgb(255 255 255 / 0.82);
+  position: absolute;
+  right: 12px;
+  top: 12px;
+}
+
+.eqb-cove-plant {
+  animation: eqb-cove-plant-in var(--motion-reveal-panel);
+  background: var(--eqb-color-paper);
+  border-radius: var(--eqb-radius-card);
+  bottom: 20px;
+  color: var(--eqb-color-text);
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  padding: 24px 26px 20px;
+  position: absolute;
+  right: 20px;
+  top: 20px;
+  width: min(390px, 42%);
+}
+
+/* 鲸、海石竹那张卡只有几行字，不拉满高 */
+.eqb-cove-plant[data-size='short'] { bottom: auto; }
+
+.eqb-cove-plant > * { flex-shrink: 0; margin: 0; }
+.eqb-cove-plant > .eqb-cove-field-close { position: absolute; right: 10px; top: 10px; }
+.eqb-cove-plant h2 { font-size: 28px; font-weight: 600; line-height: 1.2; padding-right: 32px; }
+.eqb-cove-plant h2 i { color: var(--eqb-color-identity); font-size: 19px; font-style: normal; font-weight: 400; margin-left: 10px; }
+.eqb-cove-plant-alias { color: var(--eqb-color-text-muted); font-size: 14px; }
+
+.eqb-cove-plant > dl {
+  display: grid;
+  font-size: 15px;
+  gap: 4px 14px;
+  grid-template-columns: auto minmax(0, 1fr);
+  margin-top: 14px;
+}
+
+.eqb-cove-plant dt { color: var(--eqb-color-text-muted); }
+.eqb-cove-plant dd { margin: 0; }
+
+.eqb-cove-plant > .eqb-cove-plant-sentence {
+  font-family: 'EQB Termes', Georgia, 'Times New Roman', serif;
+  font-size: 19px;
+  line-height: 1.45;
+  margin-top: 18px;
+}
+
+.eqb-cove-plant > .eqb-cove-plant-gloss { color: var(--eqb-color-text-secondary); font-size: 15px; margin-top: 4px; }
+
+.eqb-cove-plant > .eqb-cove-plant-days {
+  align-items: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin-top: auto;
+  padding-top: 18px;
+}
+
+.eqb-cove-plant-days > * { margin: 0; }
+.eqb-cove-plant-day { font-size: 15px; font-variant-numeric: tabular-nums; }
+.eqb-cove-plant-day b { font-weight: 600; margin-right: 12px; }
+.eqb-cove-plant-note { grid-column: 1 / -1; }
+.eqb-cove-plant-note { color: var(--eqb-color-text-muted); font-size: 14px; line-height: 1.6; }
+
+.eqb-plant-figure { background: #ddf1e8; border-radius: var(--eqb-radius-control); display: block; }
+
+@keyframes eqb-cove-plant-in { from { opacity: 0; transform: translateX(14px); } }
+@keyframes eqb-cove-plant-up { from { opacity: 0; transform: translateY(18px); } }
+
+@media (max-width: 760px) {
+  .eqb-cove-field { height: 62svh; min-height: 440px; }
+
+  .eqb-cove-plant {
+    animation-name: eqb-cove-plant-up;
+    border-radius: var(--eqb-radius-card) var(--eqb-radius-card) 0 0;
+    inset: auto 0 0;
+    max-height: 60%;
+    padding: 16px 18px 12px;
+    width: auto;
+  }
+
+  .eqb-cove-plant[data-size='short'] { bottom: 0; }
+  .eqb-cove-plant h2 { font-size: 23px; }
+  .eqb-cove-plant h2 i { font-size: 17px; }
+  .eqb-cove-plant > dl { font-size: 14px; gap: 2px 12px; margin-top: 4px; }
+  .eqb-cove-plant > .eqb-cove-plant-sentence { font-size: 17px; margin-top: 8px; }
+  .eqb-cove-plant > .eqb-cove-plant-gloss { font-size: 14px; margin-top: 0; }
+  .eqb-cove-plant > .eqb-cove-plant-days { padding-top: 6px; }
+  .eqb-cove-plant-note { font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eqb-cove-plant { animation: none; }
+}

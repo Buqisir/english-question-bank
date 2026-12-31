@@ -1,0 +1,68 @@
+{
+  "entryId": "w:coffee-maker",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "coffeemaker",
+    "coffee-maker"
+  ],
+  "pattern": {
+    "tokens": [
+      "coffee",
+      "maker"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "coffee",
+        "maker"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "coffee makers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "coffee maker",
+  "senses": [
+    {
+      "senseId": "w:coffee-maker#s1",
+      "pos": "n.",
+      "glossZh": "咖啡机",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

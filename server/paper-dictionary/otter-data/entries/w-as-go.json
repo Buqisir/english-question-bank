@@ -1,0 +1,101 @@
+{
+  "entryId": "w:as-go",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "as",
+      {
+        "slot": "sth"
+      },
+      "go"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "as",
+        {
+          "slot": "sth"
+        },
+        "go"
+      ],
+      [
+        "as",
+        {
+          "slot": "sth"
+        },
+        "goes"
+      ],
+      [
+        "as",
+        {
+          "slot": "sth"
+        },
+        "went"
+      ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          ":edge"
+        ],
+        "after": [
+          ":edge"
+        ],
+        "notInside": [
+          ":det",
+          "it",
+          "you",
+          "he",
+          "she",
+          "we",
+          "they",
+          "i",
+          "time",
+          "always",
+          "usual"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-26",
+  "headword": "as … go",
+  "senses": [
+    {
+      "senseId": "w:as-go#s1",
+      "pos": "短语",
+      "glossZh": "就……（这类人或事物）来说",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

@@ -1,0 +1,129 @@
+{
+  "entryId": "w:mailbox",
+  "headword": "mailbox",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "mail",
+        "kind": "part",
+        "entryId": "w:mail"
+      },
+      {
+        "text": "box",
+        "kind": "part",
+        "entryId": "w:box"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmeɪlbɒks/",
+    "us": "/ˈmeɪlbɑːks/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:mailbox#p-main",
+      "ipa": {
+        "uk": "/ˈmeɪlbɒks/",
+        "us": "/ˈmeɪlbɑːks/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "mailboxes",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:mailbox#s1",
+      "pos": "n.",
+      "glossZh": "信箱",
+      "pronunciationId": "w:mailbox#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:mailbox#e-4fbeff41ea8d41c9",
+          "text": "Hearing a letter drop through the mailbox is much more exciting than getting an email, even though it’s usually a bill or advertisement in my case.",
+          "source": {
+            "paperId": "paper-gaokao-2025-eight-provinces-jan",
+            "paperTitle": "2025年高考综合改革适应性演练英语",
+            "groupId": "group:paper-gaokao-2025-eight-provinces-jan:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-7",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 34,
+            "end": 41
+          }
+        },
+        {
+          "exampleId": "w:mailbox#e-a15d9bd5f91dd042",
+          "text": "I found the gas bill in the mailbox.",
+          "source": {
+            "paperId": "paper-gaokao-2025-zhejiang-jan",
+            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2025-zhejiang-jan:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-5",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 28,
+            "end": 35
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:mailbox#s2",
+      "pos": "n.",
+      "glossZh": "电子邮箱",
+      "pronunciationId": "w:mailbox#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

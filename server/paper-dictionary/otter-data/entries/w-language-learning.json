@@ -1,0 +1,72 @@
+{
+  "entryId": "w:language-learning",
+  "headword": "language-learning",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "language",
+        "kind": "part",
+        "entryId": "w:language"
+      },
+      {
+        "text": "learning",
+        "kind": "part",
+        "entryId": "w:learn"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈlæŋɡwɪdʒ lɜːnɪŋ/",
+    "us": "/ˈlæŋɡwɪdʒ lɜːrnɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:language-learning#p-main",
+      "ipa": {
+        "uk": "/ˈlæŋɡwɪdʒ lɜːnɪŋ/",
+        "us": "/ˈlæŋɡwɪdʒ lɜːrnɪŋ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:language-learning#s1",
+      "pos": "adj.",
+      "glossZh": "语言学习的",
+      "pronunciationId": "w:language-learning#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

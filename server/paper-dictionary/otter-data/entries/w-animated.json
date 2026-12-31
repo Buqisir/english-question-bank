@@ -1,0 +1,107 @@
+{
+  "entryId": "w:animated",
+  "headword": "animated",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈænɪmeɪtɪd/",
+    "us": "/ˈænɪmeɪtɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:animated#p-main",
+      "ipa": {
+        "uk": "/ˈænɪmeɪtɪd/",
+        "us": "/ˈænɪmeɪtɪd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:animated#s1",
+      "pos": "adj.",
+      "glossZh": "动画的",
+      "pronunciationId": "w:animated#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:animated#e-01b0f7338d81bd83",
+          "text": "The festival opened with Nobody, an animated fantasy directed by Yu Shui.",
+          "source": {
+            "paperId": "paper-mock-chongqing-2026-01-first-joint-diagnostic-test",
+            "paperTitle": "2026年重庆高三第一次联合诊断检测英语",
+            "groupId": "group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:grammar-fill:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 36,
+            "end": 44
+          }
+        },
+        {
+          "exampleId": "w:animated#e-ca1c8be053c17dd1",
+          "text": "• Digital Galleries: Walk through rooms surrounded by animated projections of paintings like The Starry Night and Sunflowers.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-2026-03-senior-three-march-survey",
+            "paperTitle": "江苏省部分学校 2025-2026 学年高三年级 3 月调研考试",
+            "groupId": "group:paper-mock-jiangsu-2026-03-senior-three-march-survey:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-2026-03-senior-three-march-survey:reading-a:7",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 54,
+            "end": 62
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:animated#s2",
+      "pos": "adj.",
+      "glossZh": "活跃的；热烈的",
+      "pronunciationId": "w:animated#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

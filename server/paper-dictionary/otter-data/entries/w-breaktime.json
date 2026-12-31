@@ -1,0 +1,79 @@
+{
+  "entryId": "w:breaktime",
+  "headword": "breaktime",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "break",
+        "kind": "part",
+        "entryId": "w:break"
+      },
+      {
+        "text": "time",
+        "kind": "part",
+        "entryId": "w:time"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbreɪktaɪm/",
+    "us": "/ˈbreɪktaɪm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:breaktime#p-main",
+      "ipa": {
+        "uk": "/ˈbreɪktaɪm/",
+        "us": "/ˈbreɪktaɪm/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "breaktimes",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:breaktime#s1",
+      "pos": "n.",
+      "glossZh": "课间休息时间",
+      "pronunciationId": "w:breaktime#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,97 @@
+{
+  "entryId": "w:outmatch",
+  "headword": "outmatch",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:match",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "out",
+        "kind": "prefix"
+      },
+      {
+        "text": "match",
+        "kind": "base",
+        "entryId": "w:match"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌaʊtˈmætʃ/",
+    "us": "/ˌaʊtˈmætʃ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:outmatch#p-main",
+      "ipa": {
+        "uk": "/ˌaʊtˈmætʃ/",
+        "us": "/ˌaʊtˈmætʃ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "outmatched",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    },
+    {
+      "form": "outmatching",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "outmatches",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:outmatch#s1",
+      "pos": "v.",
+      "glossZh": "胜过；比……强",
+      "pronunciationId": "w:outmatch#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

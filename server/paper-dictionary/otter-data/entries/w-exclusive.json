@@ -1,0 +1,120 @@
+{
+  "entryId": "w:exclusive",
+  "headword": "exclusive",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪkˈskluːsɪv/",
+    "us": "/ɪkˈskluːsɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:exclusive#p-main",
+      "ipa": {
+        "uk": "/ɪkˈskluːsɪv/",
+        "us": "/ɪkˈskluːsɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:exclusive#s1",
+      "pos": "adj.",
+      "glossZh": "独有的；独家的",
+      "pronunciationId": "w:exclusive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:exclusive#e-35ccf9f442b2935c",
+          "text": "* Exclusive invites to author talks, book launch parties and book signings.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-nantong-2026-01-senior-three-academic-quality-monitoring",
+            "paperTitle": "南通市2026届高三学业质量监测英语试卷",
+            "groupId": "group:paper-mock-jiangsu-nantong-2026-01-senior-three-academic-quality-monitoring:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-nantong-2026-01-senior-three-academic-quality-monitoring:reading-a:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 2,
+            "end": 11
+          }
+        },
+        {
+          "exampleId": "w:exclusive#e-0a1de3b5095baf65",
+          "text": "Offering both 4WD and hiking tours, Tekapo Adventures provides exclusive access to these stations, some of which are as large as Wellington, New Zealand’s capital city.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-hangzhou-2026-april-three-province-joint-exam",
+            "paperTitle": "南京师范大学附中、杭州二中、长郡中学三校2026年三省联考英语试题",
+            "groupId": "group:paper-mock-zhejiang-hangzhou-2026-april-three-province-joint-exam:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-hangzhou-2026-april-three-province-joint-exam:reading-a:7",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 63,
+            "end": 72
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:exclusive#s2",
+      "pos": "adj.",
+      "glossZh": "排外的",
+      "pronunciationId": "w:exclusive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:exclusive#s3",
+      "pos": "adj.",
+      "glossZh": "（数字、日期等）不包括在内的",
+      "pronunciationId": "w:exclusive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

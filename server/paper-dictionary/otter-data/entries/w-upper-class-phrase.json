@@ -1,0 +1,72 @@
+{
+  "entryId": "w:upper-class-phrase",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "upper",
+      "class"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "upper",
+        "class"
+      ],
+      [
+        "upper",
+        "classes"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "upper classes",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "upper class",
+  "senses": [
+    {
+      "senseId": "w:upper-class-phrase#s1",
+      "pos": "短语",
+      "glossZh": "上流社会；上层阶级",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true,
+  "relatedPhrases": [
+    "w:upper-class"
+  ]
+}

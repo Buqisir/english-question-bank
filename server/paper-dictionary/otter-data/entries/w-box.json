@@ -1,0 +1,284 @@
+{
+  "entryId": "w:box",
+  "headword": "box",
+  "kind": "word",
+  "lists": [
+    "3000",
+    "3100"
+  ],
+  "yiwuLists": [
+    "yw2022-3",
+    "yw2022-2"
+  ],
+  "variants": [],
+  "ipa": {
+    "uk": "/bɒks/",
+    "us": "/bɑːks/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:box#p-main",
+      "ipa": {
+        "uk": "/bɒks/",
+        "us": "/bɑːks/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "boxes",
+      "tags": [
+        "plural",
+        "present",
+        "singular",
+        "third-person"
+      ]
+    },
+    {
+      "form": "boxed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "boxing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 37,
+    "mock": 243
+  },
+  "unassignedCounts": {
+    "gaokao": 7,
+    "mock": 48
+  },
+  "senses": [
+    {
+      "senseId": "w:box#s1",
+      "pos": "n.",
+      "glossZh": "盒子；箱子",
+      "pronunciationId": "w:box#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 30,
+        "mock": 181
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:box#e-970847bcc4a76945",
+          "text": "Dad opened the box and a sweet little dog appeared.",
+          "source": {
+            "paperId": "paper-gaokao-2020-zhejiang-jan",
+            "paperTitle": "2020 年 1 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2020-zhejiang-jan:writing-continuation",
+            "locator": {
+              "paragraph": 13,
+              "paragraphId": "block:paper-gaokao-2020-zhejiang-jan:writing-continuation:13",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 15,
+            "end": 18
+          }
+        },
+        {
+          "exampleId": "w:box#e-0dd2bae9df292b41",
+          "text": "A year later, much to my __58__, this man produced a little box with a ring and proposed to me.",
+          "source": {
+            "paperId": "paper-gaokao-2022-national-a",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2022-national-a:cloze",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-gaokao-2022-national-a:cloze:5",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 60,
+            "end": 63
+          }
+        },
+        {
+          "exampleId": "w:box#e-ac412c39f65b94e6",
+          "text": "Flowers are everywhere – hanging baskets, window boxes, and planters – just what you imagine in an attractive English market town.",
+          "source": {
+            "paperId": "paper-gaokao-2025-ii",
+            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2025-ii:reading-a",
+            "locator": {
+              "paragraph": 8,
+              "paragraphId": "block:paper-gaokao-2025-ii:reading-a:8",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 49,
+            "end": 54
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:box#s4",
+      "pos": "n.",
+      "glossZh": "（剧院等的）包厢",
+      "pronunciationId": "w:box#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:box#e-3e1f481ccd2e0a04",
+          "text": "The former theatre boxes have become reading rooms, and customers can sit in them to browse books in comfort.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-04-seventh-quality-test",
+            "paperTitle": "重庆市高2026届高三第七次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a",
+            "locator": {
+              "paragraph": 6,
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-a:6",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 19,
+            "end": 24
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:box#s5",
+      "pos": "n.",
+      "glossZh": "（表格等的）方框；格子",
+      "pronunciationId": "w:box#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 6
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:box#e-0bb0a0c387df7a4f",
+          "text": "I find that some of you are very good at making use of color, mapping web and symbols such as arrows, circles and boxes.",
+          "source": {
+            "paperId": "paper-gaokao-2020-ii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2020-ii:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 114,
+            "end": 119
+          }
+        },
+        {
+          "exampleId": "w:box#e-c505720a75f776a1",
+          "text": "Sometimes, a slow, misty morning and a quiet deck tick all the boxes.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（四）英语",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-11-fourth:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:5",
+              "sentence": 6
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 63,
+            "end": 68
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:box#s6",
+      "pos": "v.",
+      "glossZh": "拳击；参加拳击",
+      "pronunciationId": "w:box#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:box#e-7a88aad478c67554",
+          "text": "I say I only box for fun.",
+          "source": {
+            "paperId": "paper-mock-fujian-fuzhou-2025-08-senior-three-first-quality-test",
+            "paperTitle": "2025-2026学年福州市高三年级第一次质量检测 高三英语试题",
+            "groupId": "group:paper-mock-fujian-fuzhou-2025-08-senior-three-first-quality-test:cloze",
+            "locator": {
+              "paragraph": 6,
+              "paragraphId": "block:paper-mock-fujian-fuzhou-2025-08-senior-three-first-quality-test:cloze:6",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 13,
+            "end": 16
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:box#s7",
+      "pos": "v.",
+      "glossZh": "把……装箱；困住",
+      "pronunciationId": "w:box#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 6
+      },
+      "folded": false,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [
+    {
+      "glossZh": "黄杨属植物、电视机、软件装箱、地名等",
+      "reason": "词源有别的植物义、俚语、技术义或专名"
+    }
+  ],
+  "version": 4,
+  "updatedAt": "2026-12-28",
+  "origin": "gaokao",
+  "folded": false,
+  "relatedPhrases": [
+    "w:box-in"
+  ]
+}

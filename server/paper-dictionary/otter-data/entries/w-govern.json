@@ -1,0 +1,112 @@
+{
+  "entryId": "w:govern",
+  "headword": "govern",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "morphology": {
+    "kind": "rootOf",
+    "related": {
+      "entryId": "w:government",
+      "headword": "government"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɡʌvən/",
+    "us": "/ˈɡʌvərn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:govern#p-main",
+      "ipa": {
+        "uk": "/ˈɡʌvən/",
+        "us": "/ˈɡʌvərn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "governs",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "governing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "governed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:govern#s1",
+      "pos": "v.",
+      "glossZh": "治理；统治",
+      "pronunciationId": "w:govern#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:govern#s2",
+      "pos": "v.",
+      "glossZh": "约束；控制行为",
+      "pronunciationId": "w:govern#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:govern#s3",
+      "pos": "v.",
+      "glossZh": "决定；支配结果",
+      "pronunciationId": "w:govern#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

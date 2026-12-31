@@ -1,0 +1,129 @@
+{
+  "entryId": "w:imagination",
+  "headword": "imagination",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:imagine",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "imagine",
+        "kind": "base",
+        "entryId": "w:imagine"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪˌmædʒəˈneɪʃən/",
+    "us": "/ɪˌmædʒəˈneɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:imagination#p-main",
+      "ipa": {
+        "uk": "/ɪˌmædʒəˈneɪʃən/",
+        "us": "/ɪˌmædʒəˈneɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "imaginations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:imagination#s1",
+      "pos": "n.",
+      "glossZh": "想象力",
+      "pronunciationId": "w:imagination#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:imagination#e-f797821f0aedd768",
+          "text": "But I need to study the play to create the characters’ clothes, not just use my imagination.",
+          "source": {
+            "paperId": "paper-gaokao-2024-zhejiang-jan",
+            "paperTitle": "2024年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2024-zhejiang-jan:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 80,
+            "end": 91
+          }
+        },
+        {
+          "exampleId": "w:imagination#e-ecc99d3b19f59f11",
+          "text": "The right level of background noise may interrupt our normal patterns of thinking just enough to allow our imaginations to wander, without making it impossible to focus.",
+          "source": {
+            "paperId": "paper-gaokao-2021-national-b",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（全国乙卷）",
+            "groupId": "group:paper-gaokao-2021-national-b:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-national-b:reading-d:3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 107,
+            "end": 119
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:imagination#s2",
+      "pos": "n.",
+      "glossZh": "创造力",
+      "pronunciationId": "w:imagination#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

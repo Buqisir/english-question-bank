@@ -1,0 +1,112 @@
+{
+  "entryId": "w:old-fashioned",
+  "headword": "old-fashioned",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "old",
+        "kind": "part",
+        "entryId": "w:old"
+      },
+      {
+        "text": "fashioned",
+        "kind": "part",
+        "entryId": "w:fashion"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌəʊld ˈfæʃənd/",
+    "us": "/ˌoʊld ˈfæʃənd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:old-fashioned#p-main",
+      "ipa": {
+        "uk": "/ˌəʊld ˈfæʃənd/",
+        "us": "/ˌoʊld ˈfæʃənd/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:old-fashioned#s1",
+      "pos": "adj.",
+      "glossZh": "老派的；守旧的；老式的",
+      "pronunciationId": "w:old-fashioned#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:old-fashioned#e-6526bd252df735df",
+          "text": "Of course, these days there are plenty of online dictionaries and thesauruses, but I’m old-fashioned enough to prefer a hard cover and pages I can leaf through with my fingers.",
+          "source": {
+            "paperId": "paper-gaokao-2024-i",
+            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2024-i:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-i:seven-choices:2",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 94,
+            "end": 107
+          }
+        },
+        {
+          "exampleId": "w:old-fashioned#e-c834e98c8883fba2",
+          "text": "But she didn’t ask for anything, disliking being considered old-fashioned.",
+          "source": {
+            "paperId": "paper-mock-shandong-binzhou-2026-01-senior-three-first-semester-final-exam",
+            "paperTitle": "山东省滨州市2025—2026学年度第一学期期末测试 高三英语试题",
+            "groupId": "group:paper-mock-shandong-binzhou-2026-01-senior-three-first-semester-final-exam:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-binzhou-2026-01-senior-three-first-semester-final-exam:writing-continuation:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 60,
+            "end": 73
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29",
+  "relatedPhrases": [
+    "w:old-fashioned-phrase"
+  ]
+}

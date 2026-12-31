@@ -1,0 +1,408 @@
+/* 过生词练习跟整站同一张奶绿书桌。卡片上的词是内容，标题走工具字号。 */
+
+.vocabulary-practice-page {
+  min-height: 100vh;
+  background: var(--eqb-color-bg);
+  color: var(--eqb-color-text);
+}
+
+/* 宽度、左右边距和顶栏对齐归版心（宽 1200，shared-ui/PageColumn，Owner 2026-12-07 定），原来写死 1120。 */
+.vocabulary-practice-shell {
+  padding-block: 20px 48px;
+}
+
+/* 返回键是共享 Button 淡墨（2026-11-17）；左边负边距抵掉按钮内边距，字贴齐下面标题的左边。 */
+.vocabulary-practice-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 32px;
+  margin: 20px 0 20px;
+}
+
+.vocabulary-practice-set {
+  margin: 8px 0 0;
+  color: var(--eqb-color-text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.vocabulary-practice-heading h1,
+.vocabulary-practice-status h1 {
+  margin: 0;
+  color: var(--eqb-color-text);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* 标题和 ⓘ 一行（玩法说明收进 ⓘ 和第一次提示，docs/cuts/ui-hint-layers/spec.md #10）。 */
+.vocabulary-practice-title {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 2px;
+}
+
+/* 轮次和配对数：原来是一个带边的小白框，2026-11-17 改成标题右边的几行字，不再多一层框。 */
+.vocabulary-practice-round {
+  display: grid;
+  gap: 4px;
+  text-align: right;
+}
+
+.vocabulary-practice-round strong {
+  color: var(--eqb-color-text);
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.vocabulary-practice-round span,
+.vocabulary-practice-round small {
+  color: var(--eqb-color-text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.vocabulary-practice-round small {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+}
+
+/* 牌桌：和过生词的卡片同一套纸面——白纸、--elev-2、卡片圆角、无描边（2026-11-17）。 */
+.vocabulary-practice-board-section {
+  padding: 24px;
+  border-radius: var(--eqb-radius-card);
+  background: var(--eqb-color-paper);
+  box-shadow: var(--elev-2);
+}
+
+.vocabulary-match-board {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.vocabulary-match-card {
+  height: 142px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--eqb-radius-control);
+  background: transparent;
+  color: var(--eqb-color-text);
+  font: inherit;
+  cursor: pointer;
+  perspective: 800px;
+  /* 动效角色「离开」：配上的两张淡出。 */
+  transition: opacity var(--motion-dismiss), visibility var(--motion-dismiss);
+}
+
+.vocabulary-match-card:focus-visible {
+  outline: 2px solid var(--eqb-color-action);
+  outline-offset: 3px;
+}
+
+.vocabulary-match-card.is-matched {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.vocabulary-match-card-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* 动效角色「移动」：翻牌，起得稳、停得稳。减少动态效果时直接翻到（--motion-travel 是 1ms）。 */
+  transition: transform var(--motion-travel);
+  transform-style: preserve-3d;
+}
+
+.vocabulary-match-card.is-revealed .vocabulary-match-card-inner {
+  transform: rotateY(180deg);
+}
+
+.vocabulary-match-card-back,
+.vocabulary-match-card-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: var(--eqb-radius-control);
+  backface-visibility: hidden;
+}
+
+/* 牌背：页底灰色块，没有描边；翻开的正面是白纸加一圈 --elev-1，像拿起来的一张卡。 */
+.vocabulary-match-card-back {
+  background: var(--eqb-color-bg);
+  color: var(--eqb-color-text-faint);
+  transition: background-color var(--motion-state);
+}
+
+.vocabulary-match-card-back span {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.vocabulary-match-card:hover .vocabulary-match-card-back {
+  background: var(--eqb-color-state-hover);
+  color: var(--eqb-color-text-muted);
+}
+
+.vocabulary-match-card-face {
+  background: var(--eqb-color-paper);
+  box-shadow: var(--elev-1);
+  transform: rotateY(180deg);
+  transition:
+    background var(--motion-state),
+    box-shadow var(--motion-state);
+}
+
+/* 配上了：内圈换成 2px 墨线，右上角墨色小勾（每页的点睛色留给别处，这里不用）。 */
+.vocabulary-match-card.is-confirming-match .vocabulary-match-card-face {
+  box-shadow: inset 0 0 0 2px var(--eqb-color-action);
+  /* motion-signature：配对成功，牌面轻轻鼓一下（1.025）。减少动态效果时不动（文件末尾）。 */
+  animation: vocabulary-match-confirm var(--motion-entrance) var(--ease-out);
+}
+
+.vocabulary-match-confirmation {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--eqb-color-action);
+  color: var(--eqb-color-paper);
+  /* motion-signature：配对成功的小勾从 0.7 放大出来。 */
+  animation: vocabulary-match-confirmation-in var(--motion-base) var(--ease-out) both;
+}
+
+.vocabulary-match-card-face small {
+  color: var(--eqb-color-text-faint);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.vocabulary-match-card-face strong {
+  max-width: 100%;
+  color: var(--eqb-color-text);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.vocabulary-match-card.has-long-label .vocabulary-match-card-face strong {
+  font-size: 14px;
+}
+
+.vocabulary-match-card-face > .eqb-motion {
+  color: var(--ink);
+}
+
+@keyframes vocabulary-match-confirm {
+  0%, 100% {
+    transform: rotateY(180deg) scale(1);
+  }
+
+  52% {
+    transform: rotateY(180deg) scale(1.025);
+  }
+}
+
+@keyframes vocabulary-match-confirmation-in {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.vocabulary-practice-live {
+  min-height: 20px;
+  margin: 16px 0 0;
+  color: var(--eqb-color-text-muted);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* 读音出错那一行：样子归 shared-ui/Notice（2026-11-15，原来是居中的危险色小字）。这里只留位置：
+ * 接在上面那行播报下面隔 4、居中。
+ * 覆盖：本条 (0,2,0) 盖过 .eqb-notice (0,1,0) 的 margin: 0。 */
+.eqb-notice.vocabulary-practice-audio-error {
+  justify-content: center;
+  margin-top: var(--eqb-space-1);
+}
+
+/* 一轮配完：配上的卡都隐藏了，牌桌只剩一大片空白；这时收起牌桌（卡还在 DOM 里，位置不变），
+ * 只留最后一句播报和完成条，完成条居中成一张小结（2026-11-17）。 */
+.vocabulary-practice-board-section.is-complete .vocabulary-match-board {
+  display: none;
+}
+
+.vocabulary-practice-board-section.is-complete .vocabulary-practice-live {
+  margin-top: 0;
+}
+
+.vocabulary-practice-complete {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  margin-top: 20px;
+  padding: 16px 20px;
+  border-radius: var(--eqb-radius-card);
+  background: var(--eqb-color-bg);
+}
+
+.vocabulary-practice-complete > svg {
+  color: var(--ink);
+}
+
+.vocabulary-practice-complete h2,
+.vocabulary-practice-complete p {
+  margin: 0;
+}
+
+.vocabulary-practice-complete h2 {
+  color: var(--eqb-color-text);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.vocabulary-practice-complete p {
+  margin-top: 4px;
+  color: var(--eqb-color-text-muted);
+  font-size: 14px;
+}
+
+.vocabulary-practice-complete > div:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.vocabulary-practice-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: min(560px, calc(100vh - 160px));
+  flex-direction: column;
+  gap: 16px;
+  text-align: center;
+}
+
+.vocabulary-practice-status > svg {
+  color: var(--ink);
+}
+
+.vocabulary-practice-status p {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--eqb-color-text-muted);
+  line-height: 1.6;
+}
+
+/* ─── 翻牌页的灰块（等待第四轮，2026-11-15，VocabularyPracticeSkeleton） ───
+ * 容器用真页面同一套 class，这里只管灰块怎么坐进去。 */
+
+/* 覆盖：放在字的位置（h1、p、strong、span、small 里）的灰块，
+ * (0,2,1) 盖过 waiting.css .eqb-skeleton (0,1,0) 的 display: block——改成行内块，
+ * 这样外面那个元素的高度仍由它自己的字号、行高给，和有字时一样高。
+ * （牌桌上方原来占位的 h2 第五轮删了：真页面那个 h2 改成只给读屏，不占位置。） */
+.vocabulary-practice-skeleton :is(h1, p, strong, span, small) > .eqb-skeleton {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* 一张卡的位置：高同 .vocabulary-match-card（142，窄屏 126）。 */
+.vocabulary-practice-skeleton-card {
+  height: 142px;
+}
+
+@media (max-width: 640px) {
+  .vocabulary-practice-shell {
+    padding-block: 14px 32px;
+  }
+
+  .vocabulary-practice-heading {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 16px;
+    margin: 22px 0 16px;
+  }
+
+  /* 窄屏：轮次、配对数、读音排成一行，靠左。 */
+  .vocabulary-practice-round {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    text-align: left;
+  }
+
+  .vocabulary-practice-board-section {
+    padding: 12px;
+  }
+
+  .vocabulary-match-board {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .vocabulary-match-card,
+  .vocabulary-practice-skeleton-card {
+    height: 126px;
+  }
+
+  .vocabulary-match-card-back,
+  .vocabulary-match-card-face {
+    gap: 6px;
+    padding: 9px 7px;
+  }
+
+  .vocabulary-match-card-face strong {
+    font-size: 14px;
+    line-height: 1.3;
+  }
+
+  .vocabulary-match-card.has-long-label .vocabulary-match-card-face strong {
+    font-size: 12px;
+  }
+
+  .vocabulary-practice-complete {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .vocabulary-practice-complete > div:last-child {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}
+
+/* 减少动态效果：翻牌直接到位、配上的牌只淡出，归 motion.css 的角色变量管；这里只关两个签名时刻。 */
+@media (prefers-reduced-motion: reduce) {
+  .vocabulary-match-card-face,
+  .vocabulary-match-confirmation {
+    animation: none;
+  }
+}

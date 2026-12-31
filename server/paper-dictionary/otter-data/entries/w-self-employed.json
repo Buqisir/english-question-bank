@@ -1,0 +1,109 @@
+{
+  "entryId": "w:self-employed",
+  "headword": "self-employed",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:employ",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "self",
+        "kind": "prefix"
+      },
+      {
+        "text": "employed",
+        "kind": "base",
+        "entryId": "w:employ"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌself ɪmˈplɔɪd/",
+    "us": "/ˌself ɪmˈplɔɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:self-employed#p-main",
+      "ipa": {
+        "uk": "/ˌself ɪmˈplɔɪd/",
+        "us": "/ˌself ɪmˈplɔɪd/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:self-employed#s1",
+      "pos": "adj.",
+      "glossZh": "自己经营的；个体的",
+      "pronunciationId": "w:self-employed#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:self-employed#e-a89b55fb4c1c8115",
+          "text": "For nearly a decade now, Merebeth has been a self-employed pet transport specialist.",
+          "source": {
+            "paperId": "paper-gaokao-2022-zhejiang-jan",
+            "paperTitle": "2022年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2022-zhejiang-jan:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-zhejiang-jan:reading-a:1",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 45,
+            "end": 58
+          }
+        },
+        {
+          "exampleId": "w:self-employed#e-b2776159b999d749",
+          "text": "Being self-employed, I often check my bank balance, feeling relief when payments are received and anxiety when bills empty my account.",
+          "source": {
+            "paperId": "paper-mock-henan-zhengzhou-2026-04-second",
+            "paperTitle": "郑州市2026年高中毕业年级第二次质量预测英语试题",
+            "groupId": "group:paper-mock-henan-zhengzhou-2026-04-second:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-henan-zhengzhou-2026-04-second:reading-c:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 6,
+            "end": 19
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

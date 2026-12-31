@@ -1,0 +1,130 @@
+{
+  "entryId": "w:patrol",
+  "headword": "patrol",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/pəˈtrəʊl/",
+    "us": "/pəˈtroʊl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:patrol#p-main",
+      "ipa": {
+        "uk": "/pəˈtrəʊl/",
+        "us": "/pəˈtroʊl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "patrols",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "patrolling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "patrolled",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:patrol#s1",
+      "pos": "v.",
+      "glossZh": "巡逻",
+      "pronunciationId": "w:patrol#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:patrol#s2",
+      "pos": "n.",
+      "glossZh": "巡逻；巡逻队",
+      "pronunciationId": "w:patrol#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:patrol#e-5d9e821a1e7e9d32",
+          "text": "Upon successfully completing their certification, they became an official dual-purpose K-9 team, capable of handling both patrol (巡逻) duties and specialized tasks.",
+          "source": {
+            "paperId": "paper-mock-shandong-zibo-2026-03-first",
+            "paperTitle": "淄博市2025-2026学年度高三模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-zibo-2026-03-first:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-zibo-2026-03-first:writing-continuation:3",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 122,
+            "end": 128
+          }
+        },
+        {
+          "exampleId": "w:patrol#e-62a7e219b89ce93e",
+          "text": "In a park in the Beijing Economic-Technological Development Area, two robotic dogs on patrol （巡逻）have caught the attention of many passersby.",
+          "source": {
+            "paperId": "paper-mock-fujian-mingxiao-2025-11-midterm",
+            "paperTitle": "全国名校联盟2026届高三上学期期中考试英语试题",
+            "groupId": "group:paper-mock-fujian-mingxiao-2025-11-midterm:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-mingxiao-2025-11-midterm:grammar-fill:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 86,
+            "end": 92
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

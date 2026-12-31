@@ -1,0 +1,77 @@
+{
+  "entryId": "w:warring-states",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "warring",
+      "states"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "warring",
+        "states"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 2,
+  "updatedAt": "2026-12-28",
+  "headword": "Warring States",
+  "senses": [
+    {
+      "senseId": "w:warring-states#s1",
+      "pos": "短语",
+      "glossZh": "（中国历史）战国（时期）",
+      "note": "常见 the Warring States period。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:warring-states#e-fd8478fd3a706b4d",
+          "text": "While this kind of culture died out after the Warring States period, they remained a popular subject in literature, particularly during the Ming and Qing dynasties.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-04-seventh-quality-test",
+            "paperTitle": "重庆市高2026届高三第七次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-04-seventh-quality-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 46,
+            "end": 60
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

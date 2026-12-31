@@ -1,0 +1,129 @@
+{
+  "entryId": "w:sponsorship",
+  "headword": "sponsorship",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:sponsor",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "sponsor",
+        "kind": "base",
+        "entryId": "w:sponsor"
+      },
+      {
+        "text": "ship",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈspɒnsəʃɪp/",
+    "us": "/ˈspɑːnsərʃɪp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sponsorship#p-main",
+      "ipa": {
+        "uk": "/ˈspɒnsəʃɪp/",
+        "us": "/ˈspɑːnsərʃɪp/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "sponsorships",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:sponsorship#s1",
+      "pos": "n.",
+      "glossZh": "赞助",
+      "pronunciationId": "w:sponsorship#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:sponsorship#e-f2f710352a7a935a",
+          "text": "His 14-peaks record hasn’t been enough to earn sponsorships.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n090",
+            "paperTitle": "德州市2026年高考诊断性测试英语试题",
+            "groupId": "group:paper-mock-import-20261026-n090:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-import-20261026-n090:reading-b:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 47,
+            "end": 59
+          }
+        },
+        {
+          "exampleId": "w:sponsorship#e-9cb0a37bf2561c3f",
+          "text": "Thanks to his sponsorship, more than 100 children play for free each spring for eight weeks.",
+          "source": {
+            "paperId": "paper-mock-hebei-shijiazhuang-2025-m2",
+            "paperTitle": "石家庄市2025届普通高中毕业年级教学质量检测（二）",
+            "groupId": "group:paper-mock-hebei-shijiazhuang-2025-m2:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-hebei-shijiazhuang-2025-m2:reading-b:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 14,
+            "end": 25
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:sponsorship#s2",
+      "pos": "n.",
+      "glossZh": "赞助资金",
+      "pronunciationId": "w:sponsorship#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

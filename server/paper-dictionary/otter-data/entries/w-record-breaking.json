@@ -1,0 +1,109 @@
+{
+  "entryId": "w:record-breaking",
+  "headword": "record-breaking",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "record",
+        "kind": "part",
+        "entryId": "w:record"
+      },
+      {
+        "text": "breaking",
+        "kind": "part",
+        "entryId": "w:break"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈrekɔːd breɪkɪŋ/",
+    "us": "/ˈrekərd breɪkɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:record-breaking#p-main",
+      "ipa": {
+        "uk": "/ˈrekɔːd breɪkɪŋ/",
+        "us": "/ˈrekərd breɪkɪŋ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:record-breaking#s1",
+      "pos": "adj.",
+      "glossZh": "破纪录的",
+      "pronunciationId": "w:record-breaking#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:record-breaking#e-96e6f81a1f0ca525",
+          "text": "Last Saturday, a record-breaking blizzard swept across New York City without warning.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-04-seventh-quality-test",
+            "paperTitle": "重庆市高2026届高三第七次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-04-seventh-quality-test:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:writing-continuation:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 17,
+            "end": 32
+          }
+        },
+        {
+          "exampleId": "w:record-breaking#e-b0d31ced67b4b00b",
+          "text": "Norway’s success at the 2026 Winter Olympics was impressive, but the nation’s record-breaking practice actually began earlier.",
+          "source": {
+            "paperId": "paper-mock-shandong-binzhou-2026-05-second-mock",
+            "paperTitle": "滨州市2026年高考第二次模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-binzhou-2026-05-second-mock:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-binzhou-2026-05-second-mock:reading-c:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 78,
+            "end": 93
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

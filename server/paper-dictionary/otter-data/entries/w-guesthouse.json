@@ -1,0 +1,116 @@
+{
+  "entryId": "w:guesthouse",
+  "headword": "guesthouse",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "guest",
+        "kind": "part",
+        "entryId": "w:guest"
+      },
+      {
+        "text": "house",
+        "kind": "part",
+        "entryId": "w:house"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɡesthaʊs/",
+    "us": "/ˈɡesthaʊs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:guesthouse#p-main",
+      "ipa": {
+        "uk": "/ˈɡesthaʊs/",
+        "us": "/ˈɡesthaʊs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "guesthouses",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:guesthouse#s1",
+      "pos": "n.",
+      "glossZh": "家庭旅馆；客栈",
+      "pronunciationId": "w:guesthouse#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:guesthouse#e-0315a2082efbe9cb",
+          "text": "We could even take a bike ride to explore nearby sights, like that guesthouse everyone talks about.",
+          "source": {
+            "paperId": "paper-mock-hubei-yuanchuang-2025-12-senior-three-first-joint-exam",
+            "paperTitle": "26届湖北圆创第一次联考 英语",
+            "groupId": "group:paper-mock-hubei-yuanchuang-2025-12-senior-three-first-joint-exam:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 67,
+            "end": 77
+          }
+        },
+        {
+          "exampleId": "w:guesthouse#e-c87c912dd1f11fae",
+          "text": "Should I stay in a hotel or try a traditional guesthouse?",
+          "source": {
+            "paperId": "paper-mock-jiangsu-2026-03-senior-three-march-survey",
+            "paperTitle": "江苏省部分学校 2025-2026 学年高三年级 3 月调研考试",
+            "groupId": "group:paper-mock-jiangsu-2026-03-senior-three-march-survey:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 46,
+            "end": 56
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

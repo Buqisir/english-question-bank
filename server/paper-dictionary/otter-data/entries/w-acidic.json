@@ -1,0 +1,109 @@
+{
+  "entryId": "w:acidic",
+  "headword": "acidic",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:acid",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "acid",
+        "kind": "base",
+        "entryId": "w:acid"
+      },
+      {
+        "text": "ic",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈsɪdɪk/",
+    "us": "/əˈsɪdɪk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:acidic#p-main",
+      "ipa": {
+        "uk": "/əˈsɪdɪk/",
+        "us": "/əˈsɪdɪk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:acidic#s1",
+      "pos": "adj.",
+      "glossZh": "酸性的；酸的",
+      "pronunciationId": "w:acidic#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:acidic#e-64032caa19edcc1d",
+          "text": "When these acidic deep waters rise to the surface, they interact with additional atmospheric CO₂, causing even greater acidity.",
+          "source": {
+            "paperId": "paper-mock-hubei-suizhou-2026-01-senior-three-quality-assessment",
+            "paperTitle": "2026年1月随州市普通高中高三年级质量检测 英语试卷",
+            "groupId": "group:paper-mock-hubei-suizhou-2026-01-senior-three-quality-assessment:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-suizhou-2026-01-senior-three-quality-assessment:reading-c:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 11,
+            "end": 17
+          }
+        },
+        {
+          "exampleId": "w:acidic#e-5437f502bd02eea4",
+          "text": "Beyond capturing carbon, it can stop the oceans from becoming more acidic, create habitats for marine life, and be used to make biofuel.",
+          "source": {
+            "paperId": "paper-mock-jiangxi-sanxin-2026-dec-joint-exam",
+            "paperTitle": "2025年「三新」协同教研共同体高三联考",
+            "groupId": "group:paper-mock-jiangxi-sanxin-2026-dec-joint-exam:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangxi-sanxin-2026-dec-joint-exam:reading-c:5",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 67,
+            "end": 73
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

@@ -1,0 +1,109 @@
+{
+  "entryId": "w:unreliable",
+  "headword": "unreliable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:reliable",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "reliable",
+        "kind": "base",
+        "entryId": "w:reliable"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnrɪˈlaɪəbəl/",
+    "us": "/ˌʌnrɪˈlaɪəbəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unreliable#p-main",
+      "ipa": {
+        "uk": "/ˌʌnrɪˈlaɪəbəl/",
+        "us": "/ˌʌnrɪˈlaɪəbəl/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unreliable#s1",
+      "pos": "adj.",
+      "glossZh": "不可靠的；不可信赖的",
+      "pronunciationId": "w:unreliable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:unreliable#e-8d6ae6a64ddbb420",
+          "text": "When researchers cite such slop, they pollute the academic world with unreliable or biased analyses, damaging confidence in the entire scientific ecosystem.",
+          "source": {
+            "paperId": "paper-mock-shandong-weifang-2026-04-second-mock",
+            "paperTitle": "2026届山东省潍坊市高考第二次模拟考试英语试卷",
+            "groupId": "group:paper-mock-shandong-weifang-2026-04-second-mock:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-weifang-2026-04-second-mock:reading-c:4",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 70,
+            "end": 80
+          }
+        },
+        {
+          "exampleId": "w:unreliable#e-0d1c04bc7c10cb05",
+          "text": "But many studies rely on small sample sizes and unreliable methods of measuring ageing, leading to inconsistent and ungeneralizable results.",
+          "source": {
+            "paperId": "paper-mock-shandong-zaozhuang-2026-05-third-mock",
+            "paperTitle": "枣庄市2026届高三第三次模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-zaozhuang-2026-05-third-mock:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-zaozhuang-2026-05-third-mock:reading-d:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 48,
+            "end": 58
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

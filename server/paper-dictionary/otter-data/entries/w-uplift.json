@@ -1,0 +1,162 @@
+{
+  "entryId": "w:uplift",
+  "headword": "uplift",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:lift",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "up",
+        "kind": "prefix"
+      },
+      {
+        "text": "lift",
+        "kind": "base",
+        "entryId": "w:lift"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌpˈlɪft/",
+    "us": "/ˌʌpˈlɪft/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:uplift#p-main",
+      "ipa": {
+        "uk": "/ˌʌpˈlɪft/",
+        "us": "/ˌʌpˈlɪft/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ],
+      "label": "动词"
+    },
+    {
+      "pronunciationId": "w:uplift#p-noun",
+      "ipa": {
+        "uk": "/ˈʌplɪft/",
+        "us": "/ˈʌplɪft/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词"
+    }
+  ],
+  "forms": [
+    {
+      "form": "uplifts",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "uplifting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "uplifted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:uplift#s1",
+      "pos": "v.",
+      "glossZh": "鼓舞；使振奋",
+      "pronunciationId": "w:uplift#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:uplift#e-b0ae2abd03931048",
+          "text": "Schools that are taking such a holistic approach to campus management can be honored and uplifted.",
+          "source": {
+            "paperId": "paper-mock-guangdong-foshan-2026-01-first",
+            "paperTitle": "2025~2026学年佛山市普通高中教学质量检测（一）英语试题",
+            "groupId": "group:paper-mock-guangdong-foshan-2026-01-first:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-foshan-2026-01-first:reading-c:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 89,
+            "end": 97
+          }
+        },
+        {
+          "exampleId": "w:uplift#e-9a2a7aeb919c9326",
+          "text": "From escaping Somalia’s civil war to stepping into the Olympic ring, she’s turned her own story of struggle into a powerful mission to uplift others.",
+          "source": {
+            "paperId": "paper-mock-shandong-yantai-2026-01-senior-three-first-semester-final-academic-quality-diagnosis",
+            "paperTitle": "烟台市2025—2026学年度第一学期期末学业质量水平诊断 高三英语",
+            "groupId": "group:paper-mock-shandong-yantai-2026-01-senior-three-first-semester-final-academic-quality-diagnosis:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-yantai-2026-01-senior-three-first-semester-final-academic-quality-diagnosis:reading-b:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 135,
+            "end": 141
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:uplift#s2",
+      "pos": "n.",
+      "glossZh": "振奋；提升",
+      "pronunciationId": "w:uplift#p-noun",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

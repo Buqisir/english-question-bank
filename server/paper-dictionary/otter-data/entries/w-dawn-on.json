@@ -1,0 +1,84 @@
+{
+  "entryId": "w:dawn-on",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "dawn",
+      "on"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "dawn",
+        "on"
+      ],
+      [
+        "dawn",
+        "upon"
+      ]
+    ],
+    "inflects": true,
+    "contexts": [
+      {
+        "is": [
+          "dawned",
+          "dawns",
+          "dawning"
+        ]
+      },
+      {
+        "after": [
+          "me",
+          "you",
+          "him",
+          "her",
+          "it",
+          "us",
+          "them"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "dawn on",
+  "senses": [
+    {
+      "senseId": "w:dawn-on#s1",
+      "pos": "短语",
+      "glossZh": "使……开始明白；（某人）突然意识到",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "It dawned on me that …",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

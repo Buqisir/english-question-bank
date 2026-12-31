@@ -1,0 +1,116 @@
+{
+  "entryId": "w:drinker",
+  "headword": "drinker",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:drink",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "drink",
+        "kind": "base",
+        "entryId": "w:drink"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdrɪŋkə/",
+    "us": "/ˈdrɪŋkər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:drinker#p-main",
+      "ipa": {
+        "uk": "/ˈdrɪŋkə/",
+        "us": "/ˈdrɪŋkər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "drinkers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:drinker#s1",
+      "pos": "n.",
+      "glossZh": "饮用者；饮酒的人",
+      "pronunciationId": "w:drinker#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:drinker#e-0fe89216fe877419",
+          "text": "Not all tea drinkers like their tea the same way in the UK.",
+          "source": {
+            "paperId": "paper-mock-shandong-qingdao-2026-05-third-adaptive-test",
+            "paperTitle": "青岛市2026年高三年级第三次适应性检测",
+            "groupId": "group:paper-mock-shandong-qingdao-2026-05-third-adaptive-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 12,
+            "end": 20
+          }
+        },
+        {
+          "exampleId": "w:drinker#e-9160349c5a33fda9",
+          "text": "Researchers found a reduced risk of cardiovascular disease and death in all coffee drinkers, which included people who drank decaf.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-jiyang-2024-11",
+            "paperTitle": "2024年11月稽阳联谊学校高三联考英语试题",
+            "groupId": "group:paper-mock-zhejiang-jiyang-2024-11:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-jiyang-2024-11:seven-choices:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 83,
+            "end": 91
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

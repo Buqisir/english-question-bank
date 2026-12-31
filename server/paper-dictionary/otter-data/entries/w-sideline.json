@@ -1,0 +1,158 @@
+{
+  "entryId": "w:sideline",
+  "headword": "sideline",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "side",
+        "kind": "part",
+        "entryId": "w:side"
+      },
+      {
+        "text": "line",
+        "kind": "part",
+        "entryId": "w:line"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsaɪdlaɪn/",
+    "us": "/ˈsaɪdlaɪn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sideline#p-main",
+      "ipa": {
+        "uk": "/ˈsaɪdlaɪn/",
+        "us": "/ˈsaɪdlaɪn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "sidelines",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "sidelining",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "sidelined",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:sideline#s1",
+      "pos": "n.",
+      "glossZh": "副业；附带事项",
+      "pronunciationId": "w:sideline#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:sideline#s2",
+      "pos": "n.",
+      "glossZh": "比赛场地边线",
+      "pronunciationId": "w:sideline#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:sideline#e-bf70f7cc1daf1cd0",
+          "text": "From the sidelines, she shouted Marc’s name and cheered him on.",
+          "source": {
+            "paperId": "paper-mock-shandong-yantai-2026-03-first-diagnostic-test",
+            "paperTitle": "烟台市2026年高考第一次诊断性测试英语试题卷",
+            "groupId": "group:paper-mock-shandong-yantai-2026-03-first-diagnostic-test:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-yantai-2026-03-first-diagnostic-test:cloze:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 9,
+            "end": 18
+          }
+        },
+        {
+          "exampleId": "w:sideline#e-daa477fe9f42fd9c",
+          "text": "I’d sit on the hard bench the whole game, then lie to my dad about having fun, my heart aching to do my part for the team instead of just watching from the sidelines.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-03-seventh",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（七）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-03-seventh:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:writing-continuation:3",
+              "sentence": 6
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 156,
+            "end": 165
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:sideline#s3",
+      "pos": "v.",
+      "glossZh": "使不能上场；使靠边站",
+      "pronunciationId": "w:sideline#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

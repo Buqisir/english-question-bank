@@ -1,0 +1,106 @@
+{
+  "entryId": "w:zigzag",
+  "headword": "zigzag",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈzɪɡzæɡ/",
+    "us": "/ˈzɪɡzæɡ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:zigzag#p-main",
+      "ipa": {
+        "uk": "/ˈzɪɡzæɡ/",
+        "us": "/ˈzɪɡzæɡ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "zigzags",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "zigzagging",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "zigzagged",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:zigzag#s1",
+      "pos": "n.",
+      "glossZh": "之字形",
+      "pronunciationId": "w:zigzag#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:zigzag#s2",
+      "pos": "v.",
+      "glossZh": "曲折前进",
+      "pronunciationId": "w:zigzag#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:zigzag#s3",
+      "pos": "adv.",
+      "glossZh": "弯弯曲曲地",
+      "pronunciationId": "w:zigzag#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

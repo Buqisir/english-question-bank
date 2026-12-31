@@ -1,0 +1,126 @@
+{
+  "entryId": "w:overcharge",
+  "headword": "overcharge",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:charge",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "over",
+        "kind": "prefix"
+      },
+      {
+        "text": "charge",
+        "kind": "base",
+        "entryId": "w:charge"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌəʊvəˈtʃɑːdʒ/",
+    "us": "/ˌoʊvərˈtʃɑːrdʒ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:overcharge#p-main",
+      "ipa": {
+        "uk": "/ˌəʊvəˈtʃɑːdʒ/",
+        "us": "/ˌoʊvərˈtʃɑːrdʒ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "overcharging",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "overcharged",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "overcharges",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:overcharge#s1",
+      "pos": "v.",
+      "glossZh": "多收钱；要价过高",
+      "pronunciationId": "w:overcharge#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:overcharge#e-150434daceefd3d6",
+          "text": "Still worried someone might have been accidentally overcharged, she checked the order details through the platform and found out it was Schilling who had paid.",
+          "source": {
+            "paperId": "paper-mock-shandong-jinan-2026-05-third",
+            "paperTitle": "济南市2026届高三针对性训练英语试题",
+            "groupId": "group:paper-mock-shandong-jinan-2026-05-third:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jinan-2026-05-third:writing-continuation:3",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 51,
+            "end": 62
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:overcharge#s2",
+      "pos": "v.",
+      "glossZh": "给（电池）充电过度",
+      "pronunciationId": "w:overcharge#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

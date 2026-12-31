@@ -1,0 +1,64 @@
+{
+  "entryId": "w:furnishing",
+  "headword": "furnishing",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfɜːnɪʃɪŋ/",
+    "us": "/ˈfɜːrnɪʃɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:furnishing#p-main",
+      "ipa": {
+        "uk": "/ˈfɜːnɪʃɪŋ/",
+        "us": "/ˈfɜːrnɪʃɪŋ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "furnishings",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:furnishing#s1",
+      "pos": "n.",
+      "glossZh": "（常复数）家具陈设",
+      "pronunciationId": "w:furnishing#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

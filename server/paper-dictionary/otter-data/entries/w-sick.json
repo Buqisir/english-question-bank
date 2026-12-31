@@ -1,0 +1,238 @@
+{
+  "entryId": "w:sick",
+  "headword": "sick",
+  "kind": "word",
+  "lists": [
+    "3000",
+    "3100"
+  ],
+  "yiwuLists": [
+    "yw2022-3"
+  ],
+  "variants": [],
+  "ipa": {
+    "uk": "/sɪk/",
+    "us": "/sɪk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sick#p-main",
+      "ipa": {
+        "uk": "/sɪk/",
+        "us": "/sɪk/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "sicker",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "sickest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 10,
+    "mock": 38
+  },
+  "unassignedCounts": {
+    "gaokao": 1,
+    "mock": 5
+  },
+  "senses": [
+    {
+      "senseId": "w:sick#s1",
+      "pos": "adj.",
+      "glossZh": "生病的",
+      "pronunciationId": "w:sick#p-main",
+      "note": "the sick 指病人。sick leave 指病假。",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 9,
+        "mock": 32
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:sick#e-9dbe74a2ef466463",
+          "text": "There was a man sick in bed, his wife, who took care of him and could not go out to work, and their little boy.",
+          "source": {
+            "paperId": "paper-gaokao-2020-i",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2020-i:writing-continuation",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-gaokao-2020-i:writing-continuation:material-3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 16,
+            "end": 20
+          }
+        },
+        {
+          "exampleId": "w:sick#e-280f74bb2a422537",
+          "text": "Bonds, who bought his first cattle almost 50 years ago, still has each of his cowboys inspect 300 or 400 cattle daily and look for signs that an animal is getting sick.",
+          "source": {
+            "paperId": "paper-gaokao-2021-ii",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2021-ii:reading-d",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-gaokao-2021-ii:reading-d:4",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 163,
+            "end": 167
+          }
+        },
+        {
+          "exampleId": "w:sick#e-eb9e8d047fce9e68",
+          "text": "Our study showed that there was a 30% decrease in sick leave for people who were in plant-rich workplaces.”",
+          "source": {
+            "paperId": "paper-gaokao-2025-ii",
+            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2025-ii:reading-c",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2025-ii:reading-c:3",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 50,
+            "end": 54
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:sick#s3",
+      "pos": "adj.",
+      "glossZh": "恶心想吐的",
+      "pronunciationId": "w:sick#p-main",
+      "note": "feel sick。",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:sick#e-019d3306b5c62aa5",
+          "text": "I’ve felt sick for the past three days.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（四）英语",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-11-fourth:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 10,
+            "end": 14
+          }
+        },
+        {
+          "exampleId": "w:sick#e-eb00e543efbd5ad5",
+          "text": "Honestly, I think I might be sick.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-jiyang-2026-04-joint-exam",
+            "paperTitle": "2026年4月稽阳联谊学校高三联考英语试卷",
+            "groupId": "group:paper-mock-zhejiang-jiyang-2026-04-joint-exam:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 29,
+            "end": 33
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:sick#s4",
+      "pos": "adj.",
+      "glossZh": "令人反感的",
+      "pronunciationId": "w:sick#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:sick#s5",
+      "pos": "n.",
+      "glossZh": "呕吐物",
+      "pronunciationId": "w:sick#p-main",
+      "note": "主要用于英式英语。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:sick#s-new-2c89be27a5c845e0",
+      "pos": "adj.",
+      "glossZh": "厌倦的；受够了的（和 of 连用）",
+      "pronunciationId": "w:sick#p-main",
+      "note": "be sick of waiting。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [
+    {
+      "glossZh": "很棒的；产量不足的；姓氏",
+      "reason": "俚语、特定生产语境或专名"
+    }
+  ],
+  "version": 5,
+  "updatedAt": "2026-12-28",
+  "origin": "gaokao",
+  "folded": false,
+  "relatedPhrases": [
+    "w:be-sick-of",
+    "w:get-sick",
+    "w:out-sick"
+  ]
+}

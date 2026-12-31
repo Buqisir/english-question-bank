@@ -1,0 +1,109 @@
+{
+  "entryId": "w:low-carbon",
+  "headword": "low-carbon",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "low",
+        "kind": "part",
+        "entryId": "w:low"
+      },
+      {
+        "text": "carbon",
+        "kind": "part",
+        "entryId": "w:carbon"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌləʊ ˈkɑːbən/",
+    "us": "/ˌloʊ ˈkɑːrbən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:low-carbon#p-main",
+      "ipa": {
+        "uk": "/ˌləʊ ˈkɑːbən/",
+        "us": "/ˌloʊ ˈkɑːrbən/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:low-carbon#s1",
+      "pos": "adj.",
+      "glossZh": "低碳的",
+      "pronunciationId": "w:low-carbon#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:low-carbon#e-73517771f4bfa894",
+          "text": "We will need a menu of solutions: changes to diets; food waste reduction; improvements in agricultural efficiency; and new technologies to make low-carbon food more available.",
+          "source": {
+            "paperId": "paper-mock-fujian-2026-01-first-quality-test",
+            "paperTitle": "福建省厦门市、龙岩市、三明市、南平市、宁德市、福州市部分学校2026届高中毕业班第一次质量检测英语",
+            "groupId": "group:paper-mock-fujian-2026-01-first-quality-test:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-2026-01-first-quality-test:reading-a:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 144,
+            "end": 154
+          }
+        },
+        {
+          "exampleId": "w:low-carbon#e-e164b4467b320f6f",
+          "text": "It will help in turning CO₂ to high-value products, which drive a low-carbon economy.",
+          "source": {
+            "paperId": "paper-mock-hubei-huazhong-normal-university-first-affiliated-high-school-2026-05-adaptability-test-v2",
+            "paperTitle": "华中师范大学第一附属中学2026届高三年级五月适应性检测 高三英语试题",
+            "groupId": "group:paper-mock-hubei-huazhong-normal-university-first-affiliated-high-school-2026-05-adaptability-test-v2:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-huazhong-normal-university-first-affiliated-high-school-2026-05-adaptability-test-v2:reading-c:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 66,
+            "end": 76
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

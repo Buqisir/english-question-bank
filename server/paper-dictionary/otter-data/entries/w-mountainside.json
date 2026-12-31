@@ -1,0 +1,82 @@
+{
+  "entryId": "w:mountainside",
+  "headword": "mountainside",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "mountain",
+        "kind": "part",
+        "entryId": "w:mountain"
+      },
+      {
+        "text": "side",
+        "kind": "part",
+        "entryId": "w:side"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmaʊntɪnsaɪd/",
+    "us": "/ˈmaʊntɪnsaɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:mountainside#p-main",
+      "ipa": {
+        "uk": "/ˈmaʊntɪnsaɪd/",
+        "us": "/ˈmaʊntɪnsaɪd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "mountainsides",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:mountainside#s1",
+      "pos": "n.",
+      "glossZh": "山坡；山腰",
+      "pronunciationId": "w:mountainside#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

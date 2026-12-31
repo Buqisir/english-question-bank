@@ -1,0 +1,72 @@
+{
+  "entryId": "w:realism",
+  "headword": "realism",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:real",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "real",
+        "kind": "base",
+        "entryId": "w:real"
+      },
+      {
+        "text": "ism",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈriəlɪzəm/",
+    "us": "/ˈriəlɪzəm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:realism#p-main",
+      "ipa": {
+        "uk": "/ˈriəlɪzəm/",
+        "us": "/ˈriəlɪzəm/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:realism#s1",
+      "pos": "n.",
+      "glossZh": "现实主义；真实感",
+      "pronunciationId": "w:realism#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

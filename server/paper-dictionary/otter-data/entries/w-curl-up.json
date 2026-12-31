@@ -1,0 +1,66 @@
+{
+  "entryId": "w:curl-up",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "curl",
+      "up"
+    ],
+    "separable": true,
+    "inflects": true,
+    "alternatives": [
+      [
+        "curl",
+        "up"
+      ],
+      [
+        "curl",
+        {
+          "slot": "sb/sth"
+        },
+        "up"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-26",
+  "headword": "curl up",
+  "senses": [
+    {
+      "senseId": "w:curl-up#s1",
+      "pos": "短语",
+      "glossZh": "蜷缩（着坐或躺）；蜷起身子",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

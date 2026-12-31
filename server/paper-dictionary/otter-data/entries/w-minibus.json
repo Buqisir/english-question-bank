@@ -1,0 +1,70 @@
+{
+  "entryId": "w:minibus",
+  "headword": "minibus",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmɪniːbəs/",
+    "us": "/ˈmɪniːbəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:minibus#p-main",
+      "ipa": {
+        "uk": "/ˈmɪniːbəs/",
+        "us": "/ˈmɪniːbəs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "minibuses",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "minibusses",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:minibus#s1",
+      "pos": "n.",
+      "glossZh": "小型公共汽车；面包车",
+      "pronunciationId": "w:minibus#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

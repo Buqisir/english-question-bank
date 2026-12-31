@@ -1,0 +1,159 @@
+{
+  "entryId": "w:worldwide",
+  "headword": "worldwide",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "world",
+        "kind": "part",
+        "entryId": "w:world"
+      },
+      {
+        "text": "wide",
+        "kind": "part",
+        "entryId": "w:wide"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌwɜːldˈwaɪd/",
+    "us": "/ˌwɜːrldˈwaɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:worldwide#p-main",
+      "ipa": {
+        "uk": "/ˌwɜːldˈwaɪd/",
+        "us": "/ˌwɜːrldˈwaɪd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:worldwide#s1",
+      "pos": "adv.",
+      "glossZh": "在全世界；遍及全球",
+      "pronunciationId": "w:worldwide#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:worldwide#e-3cd3ae5ea08ffc38",
+          "text": "A novel design approach to gardening has been gaining in popularity worldwide.",
+          "source": {
+            "paperId": "paper-gaokao-2025-zhejiang-jan",
+            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2025-zhejiang-jan:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-zhejiang-jan:reading-c:1",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 68,
+            "end": 77
+          }
+        },
+        {
+          "exampleId": "w:worldwide#e-4455f550e27cd720",
+          "text": "For postcrossing to work worldwide, a common communication language is needed so that everyone can understand each other.",
+          "source": {
+            "paperId": "paper-gaokao-2021-zhejiang-jun",
+            "paperTitle": "2021 年 6 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2021-zhejiang-jun:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-zhejiang-jun:seven-choices:5",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 25,
+            "end": 34
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:worldwide#s2",
+      "pos": "adj.",
+      "glossZh": "全球的；世界范围的",
+      "pronunciationId": "w:worldwide#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:worldwide#e-6fce9d9bb4b7f261",
+          "text": "The age of artificial intelligence (AI) has transformed our interactions, but threatens human dignity on a worldwide scale, according to a study led by Charles Darwin University (CDU).",
+          "source": {
+            "paperId": "paper-mock-liaoning-shenyang-2026-01-senior-three-teaching-quality-monitoring-first",
+            "paperTitle": "2026年沈阳市高中三年级教学质量监测（一）英语试卷",
+            "groupId": "group:paper-mock-liaoning-shenyang-2026-01-senior-three-teaching-quality-monitoring-first:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-liaoning-shenyang-2026-01-senior-three-teaching-quality-monitoring-first:reading-d:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 107,
+            "end": 116
+          }
+        },
+        {
+          "exampleId": "w:worldwide#e-026e89a8cf7acbde",
+          "text": "The faster you complete the course, the higher your score is in the Hyrox worldwide rankings.",
+          "source": {
+            "paperId": "paper-mock-hebei-shijiazhuang-2025-m1",
+            "paperTitle": "石家庄市2025届普通高中毕业年级教学质量检测（一）英语",
+            "groupId": "group:paper-mock-hebei-shijiazhuang-2025-m1:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-hebei-shijiazhuang-2025-m1:reading-c:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 74,
+            "end": 83
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

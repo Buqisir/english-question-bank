@@ -1,0 +1,98 @@
+{
+  "entryId": "w:abstraction",
+  "headword": "abstraction",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:abstract",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "abstract",
+        "kind": "base",
+        "entryId": "w:abstract"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əbˈstrækʃən/",
+    "us": "/æbˈstrækʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:abstraction#p-main",
+      "ipa": {
+        "uk": "/əbˈstrækʃən/",
+        "us": "/æbˈstrækʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:abstraction#s1",
+      "pos": "n.",
+      "glossZh": "抽取特征；抽象化",
+      "pronunciationId": "w:abstraction#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:abstraction#s2",
+      "pos": "n.",
+      "glossZh": "概括；归纳",
+      "pronunciationId": "w:abstraction#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:abstraction#s3",
+      "pos": "n.",
+      "glossZh": "抽象概念；理论观念",
+      "pronunciationId": "w:abstraction#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-29"
+}

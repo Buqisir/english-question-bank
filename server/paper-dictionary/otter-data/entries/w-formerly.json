@@ -1,0 +1,72 @@
+{
+  "entryId": "w:formerly",
+  "headword": "formerly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:former",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "former",
+        "kind": "base",
+        "entryId": "w:former"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfɔːməli/",
+    "us": "/ˈfɔːrmərli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:formerly#p-main",
+      "ipa": {
+        "uk": "/ˈfɔːməli/",
+        "us": "/ˈfɔːrmərli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:formerly#s1",
+      "pos": "adv.",
+      "glossZh": "以前；从前",
+      "pronunciationId": "w:formerly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

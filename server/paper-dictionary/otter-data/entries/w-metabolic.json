@@ -1,0 +1,94 @@
+{
+  "entryId": "w:metabolic",
+  "headword": "metabolic",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌmetəˈbɒlɪk/",
+    "us": "/ˌmetəˈbɑːlɪk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:metabolic#p-main",
+      "ipa": {
+        "uk": "/ˌmetəˈbɒlɪk/",
+        "us": "/ˌmetəˈbɑːlɪk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:metabolic#s1",
+      "pos": "adj.",
+      "glossZh": "新陈代谢的",
+      "pronunciationId": "w:metabolic#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:metabolic#e-f8522b17e1587ca4",
+          "text": "GLP-1 medications are legal medical treatments for conditions like diabetes (糖尿病), metabolic dysfunction, and obesity.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-03-sixth-quality-test",
+            "paperTitle": "重庆市高2026届高三第六次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:16",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 83,
+            "end": 92
+          }
+        },
+        {
+          "exampleId": "w:metabolic#e-a7e284a85f70a9df",
+          "text": "Even for warm-blooded animals, warmth speeds metabolic rates, and calorie loss may be worsened by the energy needed to cool their bodies.",
+          "source": {
+            "paperId": "paper-mock-hebei-shijiazhuang-2025-11-senior-three-teaching-quality-baseline-test",
+            "paperTitle": "石家庄市2026届普通高中学校毕业年级教学质量摸底检测 英语学科 试题卷",
+            "groupId": "group:paper-mock-hebei-shijiazhuang-2025-11-senior-three-teaching-quality-baseline-test:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-hebei-shijiazhuang-2025-11-senior-three-teaching-quality-baseline-test:reading-d:4",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 45,
+            "end": 54
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

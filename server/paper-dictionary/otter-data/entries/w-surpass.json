@@ -1,0 +1,116 @@
+{
+  "entryId": "w:surpass",
+  "headword": "surpass",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/səˈpɑːs/",
+    "us": "/sərˈpæs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:surpass#p-main",
+      "ipa": {
+        "uk": "/səˈpɑːs/",
+        "us": "/sərˈpæs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "surpasses",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "surpassing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "surpassed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:surpass#s1",
+      "pos": "v.",
+      "glossZh": "超过；胜过",
+      "pronunciationId": "w:surpass#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:surpass#e-aebf081cbc2eac10",
+          "text": "I didn’t really understand his world either: He was a livestock trucker, and I thought that I would surpass (超过) anything he had accomplished by the time I walked across the stage at high school graduation.",
+          "source": {
+            "paperId": "paper-gaokao-2021-zhejiang-jun",
+            "paperTitle": "2021 年 6 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2021-zhejiang-jun:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-zhejiang-jun:writing-continuation:3",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 100,
+            "end": 107
+          }
+        },
+        {
+          "exampleId": "w:surpass#e-bd11b9e1d637755f",
+          "text": "His initial concerns have clearly been replaced by strong recommendations, mirroring how Chongqing continues to surpass expectations and establish itself as China’s latest must-visit destination.",
+          "source": {
+            "paperId": "paper-mock-guangdong-foshan-2026-01-first",
+            "paperTitle": "2025~2026学年佛山市普通高中教学质量检测（一）英语试题",
+            "groupId": "group:paper-mock-guangdong-foshan-2026-01-first:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-foshan-2026-01-first:grammar-fill:3",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 112,
+            "end": 119
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

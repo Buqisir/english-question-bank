@@ -1,0 +1,76 @@
+{
+  "entryId": "w:restlessness",
+  "headword": "restlessness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:rest",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "rest",
+        "kind": "base",
+        "entryId": "w:rest"
+      },
+      {
+        "text": "less",
+        "kind": "suffix"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈrestləsnəs/",
+    "us": "/ˈrestləsnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:restlessness#p-main",
+      "ipa": {
+        "uk": "/ˈrestləsnəs/",
+        "us": "/ˈrestləsnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:restlessness#s1",
+      "pos": "n.",
+      "glossZh": "坐立不安；烦躁",
+      "pronunciationId": "w:restlessness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

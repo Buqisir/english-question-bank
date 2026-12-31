@@ -1,0 +1,11 @@
+/* 预览提示条：贴在页面最上面，滚动时一直在（每页都有，Owner 不会忘了自己在预览）。 */
+.capability-preview-banner {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  padding: var(--eqb-space-1) var(--eqb-page-gutter);
+  background: var(--eqb-color-paper);
+  box-shadow: inset 0 -1px 0 var(--eqb-color-border);
+}

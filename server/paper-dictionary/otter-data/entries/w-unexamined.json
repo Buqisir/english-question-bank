@@ -1,0 +1,76 @@
+{
+  "entryId": "w:unexamined",
+  "headword": "unexamined",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:examine",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "examine",
+        "kind": "base",
+        "entryId": "w:examine"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnɪɡˈzæmɪnd/",
+    "us": "/ˌʌnɪɡˈzæmɪnd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unexamined#p-main",
+      "ipa": {
+        "uk": "/ˌʌnɪɡˈzæmɪnd/",
+        "us": "/ˌʌnɪɡˈzæmɪnd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unexamined#s1",
+      "pos": "adj.",
+      "glossZh": "未经审视的",
+      "pronunciationId": "w:unexamined#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

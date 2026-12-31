@@ -1,0 +1,62 @@
+{
+  "entryId": "w:physical-education",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "physical",
+      "education"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "physical",
+        "education"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 2,
+  "updatedAt": "2026-12-22",
+  "headword": "physical education",
+  "senses": [
+    {
+      "senseId": "w:physical-education#s1",
+      "pos": "n.",
+      "glossZh": "体育课；体育教育",
+      "note": "缩写：PE。",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true,
+  "relatedPhrases": [
+    "w:pe"
+  ]
+}

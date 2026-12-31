@@ -1,0 +1,109 @@
+{
+  "entryId": "w:self-study",
+  "headword": "self-study",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:study",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "self",
+        "kind": "prefix"
+      },
+      {
+        "text": "study",
+        "kind": "base",
+        "entryId": "w:study"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌself ˈstʌdi/",
+    "us": "/ˌself ˈstʌdi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:self-study#p-main",
+      "ipa": {
+        "uk": "/ˌself ˈstʌdi/",
+        "us": "/ˌself ˈstʌdi/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:self-study#s1",
+      "pos": "n.",
+      "glossZh": "自学；自习",
+      "pronunciationId": "w:self-study#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:self-study#e-9060f14735660f10",
+          "text": "Well, it’s a great self-study tool covering all four language skills: listening, speaking, reading, and writing.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-03-sixth-quality-test",
+            "paperTitle": "重庆市高2026届高三第六次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-03-sixth-quality-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 19,
+            "end": 29
+          }
+        },
+        {
+          "exampleId": "w:self-study#e-9c8f3c21b2e27fe3",
+          "text": "LearningEnglish Course for students offers self-study modules, resources and discussions with over 85,000 students in our Courses for Student Community, live events, and a workbook.",
+          "source": {
+            "paperId": "paper-mock-shandong-dezhou-yougao-alliance-2025-11-senior-three-midterm-diagnostic-test-v2",
+            "paperTitle": "2025-2026学年德州市“优高联盟”高三上学期期中诊断性测试 英语学科 试题卷",
+            "groupId": "group:paper-mock-shandong-dezhou-yougao-alliance-2025-11-senior-three-midterm-diagnostic-test-v2:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-dezhou-yougao-alliance-2025-11-senior-three-midterm-diagnostic-test-v2:reading-a:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 43,
+            "end": 53
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

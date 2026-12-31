@@ -1,0 +1,72 @@
+{
+  "entryId": "w:continual",
+  "headword": "continual",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:continue",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "continue",
+        "kind": "base",
+        "entryId": "w:continue"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kənˈtɪnjuəl/",
+    "us": "/kənˈtɪnjuəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:continual#p-main",
+      "ipa": {
+        "uk": "/kənˈtɪnjuəl/",
+        "us": "/kənˈtɪnjuəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:continual#s1",
+      "pos": "adj.",
+      "glossZh": "不断的；反复的",
+      "pronunciationId": "w:continual#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

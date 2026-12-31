@@ -1,0 +1,114 @@
+{
+  "entryId": "w:acquisition",
+  "headword": "acquisition",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌækwɪˈzɪʃən/",
+    "us": "/ˌækwɪˈzɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:acquisition#p-main",
+      "ipa": {
+        "uk": "/ˌækwɪˈzɪʃən/",
+        "us": "/ˌækwɪˈzɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "acquisitions",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:acquisition#s1",
+      "pos": "n.",
+      "glossZh": "获得；习得",
+      "pronunciationId": "w:acquisition#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:acquisition#e-bcd2d9e988a98120",
+          "text": "Our brains are highly malleable; they change, sometimes in dramatic ways, to reflect new acquisition of skills and knowledge.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-04-eighth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（八）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-04-eighth:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-d:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 89,
+            "end": 100
+          }
+        },
+        {
+          "exampleId": "w:acquisition#e-e49c0b5468cd09a2",
+          "text": "In recent years, deliberate practice has gained increasing attention in the field of second language acquisition.",
+          "source": {
+            "paperId": "paper-mock-fujian-2026-01-first-quality-test",
+            "paperTitle": "福建省厦门市、龙岩市、三明市、南平市、宁德市、福州市部分学校2026届高中毕业班第一次质量检测英语",
+            "groupId": "group:paper-mock-fujian-2026-01-first-quality-test:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-2026-01-first-quality-test:seven-choices:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 101,
+            "end": 112
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:acquisition#s2",
+      "pos": "n.",
+      "glossZh": "购得物；收购",
+      "pronunciationId": "w:acquisition#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

@@ -1,0 +1,7 @@
+/* 命中词高亮（HighlightText.tsx）。淡强调色底，字色跟正文；圆角用徽标档。 */
+.eqb-highlight {
+  background: color-mix(in srgb, var(--eqb-color-accent-fill) 26%, transparent);
+  color: var(--eqb-color-text);
+  border-radius: var(--eqb-radius-badge);
+  padding: 0 2px;
+}

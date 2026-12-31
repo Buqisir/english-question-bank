@@ -1,0 +1,159 @@
+{
+  "entryId": "w:retirement",
+  "headword": "retirement",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:retire",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "retire",
+        "kind": "base",
+        "entryId": "w:retire"
+      },
+      {
+        "text": "ment",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈtaɪəmənt/",
+    "us": "/rɪˈtaɪərmənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:retirement#p-main",
+      "ipa": {
+        "uk": "/rɪˈtaɪəmənt/",
+        "us": "/rɪˈtaɪərmənt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:retirement#s1",
+      "pos": "n.",
+      "glossZh": "退休生活",
+      "pronunciationId": "w:retirement#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:retirement#e-8ca0d66dea18e623",
+          "text": "Now, the dog and the mailman would ride off to retirement together.",
+          "source": {
+            "paperId": "paper-gaokao-2025-eight-provinces-jan",
+            "paperTitle": "2025年高考综合改革适应性演练英语",
+            "groupId": "group:paper-gaokao-2025-eight-provinces-jan:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-eight-provinces-jan:reading-b:3",
+              "sentence": 6
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 47,
+            "end": 57
+          }
+        },
+        {
+          "exampleId": "w:retirement#e-456a0d18f932f787",
+          "text": "The idea of having to sell their home and move into a retirement home was an extremely painful experience for them.",
+          "source": {
+            "paperId": "paper-gaokao-2021-national-a",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（全国甲卷）",
+            "groupId": "group:paper-gaokao-2021-national-a:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 54,
+            "end": 64
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:retirement#s2",
+      "pos": "n.",
+      "glossZh": "退休；离开职业",
+      "pronunciationId": "w:retirement#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:retirement#e-ed77b838176b07e4",
+          "text": "It seems as if everybody is talking about Jason’s retirement.",
+          "source": {
+            "paperId": "paper-gaokao-2023-zhejiang-jan",
+            "paperTitle": "2023年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2023-zhejiang-jan:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-3",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 50,
+            "end": 60
+          }
+        },
+        {
+          "exampleId": "w:retirement#e-62f61184e0898027",
+          "text": "Those who had held mentally stimulating(刺激), demanding jobs before retirement tended to do the best on the tests.",
+          "source": {
+            "paperId": "paper-gaokao-2020-zhejiang-jul",
+            "paperTitle": "2020 年 7 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2020-zhejiang-jul:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2020-zhejiang-jul:reading-c:3",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 67,
+            "end": 77
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

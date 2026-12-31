@@ -1,0 +1,75 @@
+{
+  "entryId": "w:rescue-dog",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "rescue",
+      "dog"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "rescue",
+        "dog"
+      ],
+      [
+        "rescue",
+        "dogs"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-27",
+  "headword": "rescue dog",
+  "senses": [
+    {
+      "senseId": "w:rescue-dog#s1",
+      "pos": "短语",
+      "glossZh": "救助犬（被收留、等人领养的狗）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:rescue-dog#s2",
+      "pos": "短语",
+      "glossZh": "搜救犬",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

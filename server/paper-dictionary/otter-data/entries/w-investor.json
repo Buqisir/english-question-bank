@@ -1,0 +1,116 @@
+{
+  "entryId": "w:investor",
+  "headword": "investor",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:invest",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "invest",
+        "kind": "base",
+        "entryId": "w:invest"
+      },
+      {
+        "text": "or",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈvestə/",
+    "us": "/ɪnˈvestər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:investor#p-main",
+      "ipa": {
+        "uk": "/ɪnˈvestə/",
+        "us": "/ɪnˈvestər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "investors",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:investor#s1",
+      "pos": "n.",
+      "glossZh": "投资者；投资人",
+      "pronunciationId": "w:investor#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:investor#e-a32749dff46be546",
+          "text": "“To address AI-energy risks and unlock long-term value, companies and investors must move beyond their narrow roles in the AI value chain.",
+          "source": {
+            "paperId": "paper-mock-fujian-putian-2026-05-adaptability-exam",
+            "paperTitle": "莆田市2026届高中毕业班适应性练习 英语试题",
+            "groupId": "group:paper-mock-fujian-putian-2026-05-adaptability-exam:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-putian-2026-05-adaptability-exam:reading-a:5",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 70,
+            "end": 79
+          }
+        },
+        {
+          "exampleId": "w:investor#e-faa33e712c6e62ac",
+          "text": "This raises the question of how investors or donors can choose which projects to support and assess their effectiveness.",
+          "source": {
+            "paperId": "paper-mock-shandong-jinan-2026-04-second-mock",
+            "paperTitle": "济南市2026届高三第二次模拟考试英语试题卷",
+            "groupId": "group:paper-mock-shandong-jinan-2026-04-second-mock:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jinan-2026-04-second-mock:reading-a:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 32,
+            "end": 41
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

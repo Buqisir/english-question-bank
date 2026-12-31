@@ -1,0 +1,114 @@
+{
+  "entryId": "w:bird-watching",
+  "headword": "bird-watching",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "bird",
+        "kind": "part",
+        "entryId": "w:bird"
+      },
+      {
+        "text": "watching",
+        "kind": "part",
+        "entryId": "w:watch"
+      }
+    ]
+  },
+  "variants": [
+    "birdwatching"
+  ],
+  "ipa": {
+    "uk": "/ˈbɜːd wɒtʃɪŋ/",
+    "us": "/ˈbɜːrd wɑːtʃɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:bird-watching#p-main",
+      "ipa": {
+        "uk": "/ˈbɜːd wɒtʃɪŋ/",
+        "us": "/ˈbɜːrd wɑːtʃɪŋ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:bird-watching#s1",
+      "pos": "n.",
+      "glossZh": "观鸟",
+      "pronunciationId": "w:bird-watching#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:bird-watching#e-7b8b01e105eff898",
+          "text": "Are you interested in combining some birdwatching with a chance to enjoy beautiful scenery along the way?",
+          "source": {
+            "paperId": "paper-mock-guangdong-2026-03-first",
+            "paperTitle": "2026年普通高等学校招生全国统一考试模拟测试（一）英语试卷",
+            "groupId": "group:paper-mock-guangdong-2026-03-first:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-2026-03-first:reading-a:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 37,
+            "end": 49
+          }
+        },
+        {
+          "exampleId": "w:bird-watching#e-3a6e20b3a961301f",
+          "text": "Facing considerable bird population losses and a rising interest in birdwatching from younger generations, the travel industry has responded.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-zhenjiang-2025-12-senior-three-first-semester-midterm-quality-monitoring",
+            "paperTitle": "2025~2026学年第一学期镇江市高三期中质量监测英语试题",
+            "groupId": "group:paper-mock-jiangsu-zhenjiang-2025-12-senior-three-first-semester-midterm-quality-monitoring:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-zhenjiang-2025-12-senior-three-first-semester-midterm-quality-monitoring:reading-a:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 68,
+            "end": 80
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28",
+  "relatedPhrases": [
+    "w:bird-watching-phrase"
+  ]
+}

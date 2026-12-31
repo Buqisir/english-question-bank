@@ -1,0 +1,70 @@
+{
+  "entryId": "w:grand-prix",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "Grand",
+      "Prix"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "Grand",
+        "Prix"
+      ],
+      [
+        "Grands",
+        "Prix"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "Grands Prix",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "Grand Prix",
+  "senses": [
+    {
+      "senseId": "w:grand-prix#s1",
+      "pos": "n.",
+      "glossZh": "（赛车等的）大奖赛",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "indexTier": "offSyllabus",
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

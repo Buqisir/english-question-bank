@@ -1,0 +1,112 @@
+{
+  "entryId": "w:one-third",
+  "headword": "one-third",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "one",
+        "kind": "part",
+        "entryId": "w:one"
+      },
+      {
+        "text": "third",
+        "kind": "part",
+        "entryId": "w:third"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌwʌn ˈθɜːd/",
+    "us": "/ˌwʌn ˈθɜːrd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:one-third#p-main",
+      "ipa": {
+        "uk": "/ˌwʌn ˈθɜːd/",
+        "us": "/ˌwʌn ˈθɜːrd/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:one-third#s1",
+      "pos": "n.",
+      "glossZh": "三分之一",
+      "pronunciationId": "w:one-third#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:one-third#e-6f2a527d460190de",
+          "text": "Almost one-third of employees under 25 regularly lunch alone, according to a survey.",
+          "source": {
+            "paperId": "paper-mock-guangxi-nanning-2026-04-senior-three-teaching-quality-survey",
+            "paperTitle": "南宁市2026年4月高中毕业班教学质量调研英语试卷",
+            "groupId": "group:paper-mock-guangxi-nanning-2026-04-senior-three-teaching-quality-survey:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangxi-nanning-2026-04-senior-three-teaching-quality-survey:reading-d:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 7,
+            "end": 16
+          }
+        },
+        {
+          "exampleId": "w:one-third#e-7bd78a2329b9ebf4",
+          "text": "Over half of teens use them regularly and one-third turn to them for relationships and social interactions.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-jingcheng-alliance-2026-may-adaptive-joint-exam",
+            "paperTitle": "2025-2026学年第二学期浙江省精诚联盟适应性联考高三英语学科练习",
+            "groupId": "group:paper-mock-zhejiang-jingcheng-alliance-2026-may-adaptive-joint-exam:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-jingcheng-alliance-2026-may-adaptive-joint-exam:reading-d:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 42,
+            "end": 51
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28",
+  "relatedPhrases": [
+    "w:one-third-phrase"
+  ]
+}

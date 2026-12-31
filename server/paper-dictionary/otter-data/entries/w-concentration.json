@@ -1,0 +1,166 @@
+{
+  "entryId": "w:concentration",
+  "headword": "concentration",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:concentrate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "concentrate",
+        "kind": "base",
+        "entryId": "w:concentrate"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌkɒnsənˈtreɪʃən/",
+    "us": "/ˌkɑːnsənˈtreɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:concentration#p-main",
+      "ipa": {
+        "uk": "/ˌkɒnsənˈtreɪʃən/",
+        "us": "/ˌkɑːnsənˈtreɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "concentrations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:concentration#s1",
+      "pos": "n.",
+      "glossZh": "集中；专注",
+      "pronunciationId": "w:concentration#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:concentration#e-7bee1cd229c0f99e",
+          "text": "The reasons relate to a variety of factors, including reduced concentration, an entertainment mindset (心态) and a tendency to multitask while consuming digital content.",
+          "source": {
+            "paperId": "paper-gaokao-2024-i",
+            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2024-i:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-i:reading-c:1",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 62,
+            "end": 75
+          }
+        },
+        {
+          "exampleId": "w:concentration#e-530d2a312fdaf64a",
+          "text": "This technique can help improve concentration and prevent mental exhaustion.",
+          "source": {
+            "paperId": "paper-mock-fujian-xiamen-2026-03-senior-three-mock-test",
+            "paperTitle": "厦门市2026届高中毕业班模拟测试",
+            "groupId": "group:paper-mock-fujian-xiamen-2026-03-senior-three-mock-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 32,
+            "end": 45
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:concentration#s2",
+      "pos": "n.",
+      "glossZh": "浓度；含量",
+      "pronunciationId": "w:concentration#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:concentration#e-0cf51943b6731e28",
+          "text": "They applied the liquid to beef samples at different concentrations.",
+          "source": {
+            "paperId": "paper-hz-2026-apr-gaosan-quality",
+            "paperTitle": "2025学年第二学期杭州市高三年级教学质量检测",
+            "groupId": "group:paper-hz-2026-apr-gaosan-quality:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-hz-2026-apr-gaosan-quality:reading-c:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 53,
+            "end": 67
+          }
+        },
+        {
+          "exampleId": "w:concentration#e-1355435adcf59014",
+          "text": "The high density of ants and fungi can result in high concentrations of CO₂ inside the nests.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-04-eighth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（八）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-04-eighth:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:reading-c:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 54,
+            "end": 68
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

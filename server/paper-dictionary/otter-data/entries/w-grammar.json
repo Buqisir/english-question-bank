@@ -1,0 +1,179 @@
+{
+  "entryId": "w:grammar",
+  "headword": "grammar",
+  "kind": "word",
+  "lists": [
+    "3000",
+    "3100"
+  ],
+  "yiwuLists": [
+    "yw2022-3"
+  ],
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɡræmə/",
+    "us": "/ˈɡræmər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:grammar#p-main",
+      "ipa": {
+        "uk": "/ˈɡræmə/",
+        "us": "/ˈɡræmər/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "grammars",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 14,
+    "mock": 20
+  },
+  "unassignedCounts": {
+    "gaokao": 11,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:grammar#s1",
+      "pos": "n.",
+      "glossZh": "语法",
+      "pronunciationId": "w:grammar#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 3,
+        "mock": 19
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:grammar#e-ded29fa6f36a95c4",
+          "text": "Don’t worry about grammar or spelling.",
+          "source": {
+            "paperId": "paper-gaokao-2022-ii",
+            "paperTitle": "2022年普通高等学校招生全国统一考试（新高考全国Ⅱ卷）英语",
+            "groupId": "group:paper-gaokao-2022-ii:seven-choices",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-gaokao-2022-ii:seven-choices:2",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 25,
+            "end": 32
+          }
+        },
+        {
+          "exampleId": "w:grammar#e-d765b2f7c9bacbe5",
+          "text": "I asked my older sister to correct my grammar.",
+          "source": {
+            "paperId": "paper-gaokao-2023-i",
+            "paperTitle": "2023年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2023-i:writing-continuation",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-gaokao-2023-i:writing-continuation:5",
+              "sentence": 16
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 38,
+            "end": 45
+          }
+        },
+        {
+          "exampleId": "w:grammar#e-c6810ba2e6dedb73",
+          "text": "That means good grammar and no spelling mistakes.",
+          "source": {
+            "paperId": "paper-gaokao-2024-i",
+            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2024-i:seven-choices",
+            "locator": {
+              "question": 36,
+              "questionId": "question:paper-gaokao-2024-i:36",
+              "option": "F",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 16,
+            "end": 23
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:grammar#s2",
+      "pos": "n.",
+      "glossZh": "语法书",
+      "pronunciationId": "w:grammar#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:grammar#s3",
+      "pos": "phr.",
+      "glossZh": "文法中学（grammar school，英国选拔性中学）",
+      "pronunciationId": "w:grammar#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:grammar#e-d76a5d74f3a117a0",
+          "text": "The grammar school boy from Stratford-Upon-Avon has made headlines again after a groundbreaking study showed that Shakespeare does benefit children’s literacy and emotional development, but only if they can act him out.",
+          "source": {
+            "paperId": "paper-mock-nb-2026-m2",
+            "paperTitle": "宁波市2025学年第二学期高考模拟考试",
+            "groupId": "group:paper-mock-nb-2026-m2:reading-c",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-mock-nb-2026-m2:reading-c:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 4,
+            "end": 11
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [
+    {
+      "glossZh": "文法学校的简称",
+      "reason": "主要用于 grammar school"
+    }
+  ],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

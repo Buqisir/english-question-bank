@@ -1,0 +1,116 @@
+{
+  "entryId": "w:reunite",
+  "headword": "reunite",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌriːjuːˈnaɪt/",
+    "us": "/ˌriːjuːˈnaɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:reunite#p-main",
+      "ipa": {
+        "uk": "/ˌriːjuːˈnaɪt/",
+        "us": "/ˌriːjuːˈnaɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "reunites",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "reuniting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "reunited",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:reunite#s1",
+      "pos": "v.",
+      "glossZh": "（使）团聚；（使）重聚",
+      "pronunciationId": "w:reunite#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:reunite#e-bfd01ce1e115c8ca",
+          "text": "When reunited with the paddle, Tom called it a bright spot in a time of loss and suffering.",
+          "source": {
+            "paperId": "paper-mock-shandong-weifang-2026-02-first",
+            "paperTitle": "潍坊市2026届高考第一次模拟考试 英语",
+            "groupId": "group:paper-mock-shandong-weifang-2026-02-first:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-weifang-2026-02-first:reading-b:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 5,
+            "end": 13
+          }
+        },
+        {
+          "exampleId": "w:reunite#e-a29ecb4305237978",
+          "text": "I have an unusual hobby: I find “lost” memories in secondhand shops and reunite them with their owners.",
+          "source": {
+            "paperId": "paper-mock-zj-shaoxing-2026-apr-m181",
+            "paperTitle": "浙江省高考科目考试绍兴市适应性试卷（2026年4月）",
+            "groupId": "group:paper-mock-zj-shaoxing-2026-apr-m181:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-shaoxing-2026-apr-m181:cloze:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 72,
+            "end": 79
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

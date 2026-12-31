@@ -1,0 +1,81 @@
+{
+  "entryId": "w:weigh-on",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "weigh",
+      "on"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "weigh",
+        "on"
+      ],
+      [
+        "weigh",
+        "heavily",
+        "on"
+      ],
+      [
+        "weigh",
+        "heavy",
+        "on"
+      ]
+    ],
+    "inflects": true,
+    "contexts": [
+      {
+        "notNear": [
+          "scale",
+          "scales",
+          "average",
+          "kilos",
+          "pounds",
+          "kilograms"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "weigh on",
+  "senses": [
+    {
+      "senseId": "w:weigh-on#s1",
+      "pos": "短语",
+      "glossZh": "使忧虑；（心事等）压在心头",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

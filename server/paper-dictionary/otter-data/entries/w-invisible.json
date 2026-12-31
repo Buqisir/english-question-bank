@@ -1,0 +1,147 @@
+{
+  "entryId": "w:invisible",
+  "headword": "invisible",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈvɪzəbəl/",
+    "us": "/ɪnˈvɪzəbəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:invisible#p-main",
+      "ipa": {
+        "uk": "/ɪnˈvɪzəbəl/",
+        "us": "/ɪnˈvɪzəbəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:invisible#s1",
+      "pos": "adj.",
+      "glossZh": "看不见的；隐形的",
+      "pronunciationId": "w:invisible#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:invisible#e-9ebfe728dd854861",
+          "text": "AI can help identify the slightest signs of decay, such as cracks or discoloration, which are often invisible to the human eye.",
+          "source": {
+            "paperId": "paper-gaokao-2026-i",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国I卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-i:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2026-i:seven-choices:3",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 100,
+            "end": 109
+          }
+        },
+        {
+          "exampleId": "w:invisible#e-cee4a6eb0bbe0326",
+          "text": "His bronzed, salt-kissed skin was lined with deep wrinkles; roughened fingers followed invisible waves.",
+          "source": {
+            "paperId": "paper-mock-anhui-hefei-2026-02-first",
+            "paperTitle": "2026年合肥市高三第一次教学质量检测英语",
+            "groupId": "group:paper-mock-anhui-hefei-2026-02-first:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-hefei-2026-02-first:writing-continuation:3",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 87,
+            "end": 96
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:invisible#s2",
+      "pos": "adj.",
+      "glossZh": "不受注意的；被忽视的",
+      "pronunciationId": "w:invisible#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:invisible#e-aff904d9ea67820e",
+          "text": "In class, he pressed himself against the chair, hoping to be invisible.",
+          "source": {
+            "paperId": "paper-mock-fujian-xiamen-2026-05-third-adaptability-exam",
+            "paperTitle": "厦门市2026届高中毕业班适应性练习 英语试题",
+            "groupId": "group:paper-mock-fujian-xiamen-2026-05-third-adaptability-exam:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-xiamen-2026-05-third-adaptability-exam:writing-continuation:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 61,
+            "end": 70
+          }
+        },
+        {
+          "exampleId": "w:invisible#e-7139c939ec84faf9",
+          "text": "I wanted to fit in – to be seen, to be accepted, to stop feeling invisible.",
+          "source": {
+            "paperId": "paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test",
+            "paperTitle": "漳州市2026届高中毕业年级第三次教学质量检测 英语试题",
+            "groupId": "group:paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test:writing-continuation:2",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 65,
+            "end": 74
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 5,
+  "updatedAt": "2026-12-29"
+}

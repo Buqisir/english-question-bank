@@ -1,0 +1,72 @@
+{
+  "entryId": "w:doctoral",
+  "headword": "doctoral",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:doctor",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "doctor",
+        "kind": "base",
+        "entryId": "w:doctor"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdɒktərəl/",
+    "us": "/ˈdɑːktərəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:doctoral#p-main",
+      "ipa": {
+        "uk": "/ˈdɒktərəl/",
+        "us": "/ˈdɑːktərəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:doctoral#s1",
+      "pos": "adj.",
+      "glossZh": "博士的",
+      "pronunciationId": "w:doctoral#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

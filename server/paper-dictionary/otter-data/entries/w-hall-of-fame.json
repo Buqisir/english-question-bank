@@ -1,0 +1,73 @@
+{
+  "entryId": "w:hall-of-fame",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "hall",
+      "of",
+      "fame"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "hall",
+        "of",
+        "fame"
+      ],
+      [
+        "halls",
+        "of",
+        "fame"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "halls of fame",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "hall of fame",
+  "senses": [
+    {
+      "senseId": "w:hall-of-fame#s1",
+      "pos": "n.",
+      "glossZh": "名人堂",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "indexTier": "offSyllabus",
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

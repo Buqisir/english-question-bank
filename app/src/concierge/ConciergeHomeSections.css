@@ -1,0 +1,157 @@
+/* 首页「接着做」「最近上新」「今天翻到」；生词本页和今天的复习行也用 .home-row。 */
+
+/* 首页是归来 (2026-09-15) — the home desk is a column of quiet sections:
+   接着做 (the teacher's own trail) → 最近上新 → 今天翻到. Section labels are
+   structure, not content, so they stay on the 13px compact step in weak ink;
+   the rows carry the weight. Between sections 32px (挖空法: 块内紧、块间空). */
+/* 首页改版（2026-12-23）：宽屏「接着做」「最近上新」左右并排、等高起头，「今天翻到」在下面占满一行；
+   只有一段时那一段占满。窄屏上下排。行的写法见 ConciergeHomeSections.tsx。 */
+.home-sections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px 24px;
+  align-items: start;
+}
+
+@media (min-width: 960px) {
+  .home-sections:has(> [data-home-section='continue']):has(> [data-home-section='recent']) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .home-sections > [data-home-section='daily'] {
+    grid-column: 1 / -1;
+  }
+}
+
+.home-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.home-section-label {
+  margin: 0;
+  padding: 0 2px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: var(--desk-muted);
+}
+
+.home-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.home-section-date {
+  padding: 0 2px;
+  font-size: 12px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  color: var(--desk-muted);
+}
+
+/* 「接着做」「今天翻到」的列表和行是共用构件 shared-ui/Row（2026-11-15）：板（底、一圈边、圆角、裁切）、
+   竖排、去列表圆点、行间分隔线由 RowList 给；行的最小高 48、内衬 12 / 16（padding="home"）、定位、
+   整行目标、焦点环和焦点垫底、按下都在 row.css。原来 .home-row-list 的排法、li + li 分隔线，
+   .home-row 的 min-height、padding、border、width、font、cursor、position 和两条 :focus-visible 删了。
+   类名 home-row-list / home-row 留作排法和脚本的钩子。 */
+.home-row {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  background: transparent;
+  color: var(--desk-ink);
+  text-align: left;
+  transition: background var(--motion-state);
+}
+
+/* Rows without a leading icon (e.g. 今天翻到) must not leave their text in
+   the 16px icon track. */
+.home-row--no-icon {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.home-row-icon {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  color: var(--desk-muted);
+  transition: color var(--motion-state);
+}
+
+.home-row[data-fluid-hover-active] .home-row-icon,
+.home-row:has(> .eqb-row-hit:focus-visible) .home-row-icon {
+  color: var(--desk-ink);
+}
+
+.home-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.home-row-title {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-row-year {
+  margin-left: 8px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--desk-muted);
+}
+
+.home-row-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--desk-muted);
+}
+
+.home-row-aside {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--desk-muted);
+}
+
+.home-row-time {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.home-row-action {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--desk-ink);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .home-row-time {
+    display: none;
+  }
+
+  /* 手机一行放不下：标题最多两行，第二行（出处、话题）还是一行截断，不顶到箭头。 */
+  .home-row--no-icon .home-row-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "entryId": "w:food-bank",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "food",
+      "bank"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "food",
+        "bank"
+      ],
+      [
+        "food",
+        "banks"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "food banks",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 2,
+  "updatedAt": "2026-12-28",
+  "headword": "food bank",
+  "senses": [
+    {
+      "senseId": "w:food-bank#s1",
+      "pos": "n.",
+      "glossZh": "食物银行（向穷人免费发放食品的机构）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [
+        {
+          "exampleId": "w:food-bank#e-9bd5de8c07ce7df5",
+          "text": "Deliver all the collected items to the food bank to ensure your efforts have the greatest impact.",
+          "source": {
+            "paperId": "paper-mock-guangxi-nanning-2025-10-first-baseline-test",
+            "paperTitle": "南宁市2026届高中毕业班第一次摸底测试高三英语试题卷",
+            "groupId": "group:paper-mock-guangxi-nanning-2025-10-first-baseline-test:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangxi-nanning-2025-10-first-baseline-test:seven-choices:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 39,
+            "end": 48
+          }
+        },
+        {
+          "exampleId": "w:food-bank#e-2d172915fa351a81",
+          "text": "Last year, I volunteered at our city's food bank.",
+          "source": {
+            "paperId": "paper-mock-hubei-tengyun-2025-08",
+            "paperTitle": "湖北省「腾·云」联盟2025-2026年度上学期八月联考高三英语试题",
+            "groupId": "group:paper-mock-hubei-tengyun-2025-08:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 39,
+            "end": 48
+          }
+        }
+      ],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

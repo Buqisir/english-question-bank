@@ -1,0 +1,116 @@
+{
+  "entryId": "w:campground",
+  "headword": "campground",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "camp",
+        "kind": "part",
+        "entryId": "w:camp"
+      },
+      {
+        "text": "ground",
+        "kind": "part",
+        "entryId": "w:ground"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkæmpɡraʊnd/",
+    "us": "/ˈkæmpɡraʊnd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:campground#p-main",
+      "ipa": {
+        "uk": "/ˈkæmpɡraʊnd/",
+        "us": "/ˈkæmpɡraʊnd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "campgrounds",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:campground#s1",
+      "pos": "n.",
+      "glossZh": "露营地",
+      "pronunciationId": "w:campground#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:campground#e-a264a47824d7b5d4",
+          "text": "● Bring your own bed: campgrounds are much less costly than hotels, and many campgrounds come equipped with showers, toilets and laundry.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-nantong-2026-05-third-survey-test",
+            "paperTitle": "南通市2026届高三第三次调研测试 英语试题",
+            "groupId": "group:paper-mock-jiangsu-nantong-2026-05-third-survey-test:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-nantong-2026-05-third-survey-test:reading-a:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 22,
+            "end": 33
+          }
+        },
+        {
+          "exampleId": "w:campground#e-d31c9c70d0215d0f",
+          "text": "He was __44__, and his crying let the whole campground know it.",
+          "source": {
+            "paperId": "paper-gaokao-2022-i",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
+            "groupId": "group:paper-gaokao-2022-i:cloze",
+            "locator": {
+              "paragraphId": "cloze-2",
+              "sentence": 6
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 44,
+            "end": 54
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

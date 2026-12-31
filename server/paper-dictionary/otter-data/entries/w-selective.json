@@ -1,0 +1,109 @@
+{
+  "entryId": "w:selective",
+  "headword": "selective",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:select",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "select",
+        "kind": "base",
+        "entryId": "w:select"
+      },
+      {
+        "text": "ive",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/sɪˈlektɪv/",
+    "us": "/sɪˈlektɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:selective#p-main",
+      "ipa": {
+        "uk": "/sɪˈlektɪv/",
+        "us": "/sɪˈlektɪv/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:selective#s1",
+      "pos": "adj.",
+      "glossZh": "选择性的；只针对一部分的；慎重挑选的；挑剔的",
+      "pronunciationId": "w:selective#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:selective#e-8d7f8091b9031d57",
+          "text": "● Selective logging and replanting – introduced in Malaysia (Figure 1) – avoids the completely destructive clear felling (砍伐).",
+          "source": {
+            "paperId": "paper-hz-2026-apr-gaosan-quality",
+            "paperTitle": "2025学年第二学期杭州市高三年级教学质量检测",
+            "groupId": "group:paper-hz-2026-apr-gaosan-quality:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-hz-2026-apr-gaosan-quality:reading-a:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 2,
+            "end": 11
+          }
+        },
+        {
+          "exampleId": "w:selective#e-3ea827f3f2c35afd",
+          "text": "But why do we change from naturally curious children into selective information avoiders?",
+          "source": {
+            "paperId": "paper-mock-2026-01-shandong-jinan-gaosan-first",
+            "paperTitle": "济南市2026届高三第一次模拟考试",
+            "groupId": "group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 58,
+            "end": 67
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 5,
+  "updatedAt": "2026-12-29"
+}

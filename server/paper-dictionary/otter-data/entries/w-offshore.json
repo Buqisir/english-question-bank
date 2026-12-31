@@ -1,0 +1,122 @@
+{
+  "entryId": "w:offshore",
+  "headword": "offshore",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "off",
+        "kind": "part",
+        "entryId": "w:off"
+      },
+      {
+        "text": "shore",
+        "kind": "part",
+        "entryId": "w:shore"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɒfˈʃɔː/",
+    "us": "/ˌɔːfˈʃɔːr/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:offshore#p-main",
+      "ipa": {
+        "uk": "/ˌɒfˈʃɔː/",
+        "us": "/ˌɔːfˈʃɔːr/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:offshore#s1",
+      "pos": "adj.",
+      "glossZh": "位于海岸外的",
+      "pronunciationId": "w:offshore#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:offshore#e-8d4a32a34f7fb8d1",
+          "text": "Big waves pull it offshore, and smaller waves push it along the coast.",
+          "source": {
+            "paperId": "paper-mock-hubei-eleven-schools-2026-03-senior-three-march-monthly-exam",
+            "paperTitle": "湖北十一校2026届高三三月月考英语试题",
+            "groupId": "group:paper-mock-hubei-eleven-schools-2026-03-senior-three-march-monthly-exam:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-eleven-schools-2026-03-senior-three-march-monthly-exam:reading-c:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 18,
+            "end": 26
+          }
+        },
+        {
+          "exampleId": "w:offshore#e-3ca1f5085ad7cba5",
+          "text": "According to researchers, integrating the system with offshore renewable energy sources, like wind or tidal power, could make the process more efficient and sustainable.",
+          "source": {
+            "paperId": "paper-mock-hubei-huazhong-normal-university-first-affiliated-high-school-2026-05-adaptability-test-v2",
+            "paperTitle": "华中师范大学第一附属中学2026届高三年级五月适应性检测 高三英语试题",
+            "groupId": "group:paper-mock-hubei-huazhong-normal-university-first-affiliated-high-school-2026-05-adaptability-test-v2:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-huazhong-normal-university-first-affiliated-high-school-2026-05-adaptability-test-v2:reading-c:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 54,
+            "end": 62
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:offshore#s2",
+      "pos": "adj.",
+      "glossZh": "设在国外的；境外的",
+      "pronunciationId": "w:offshore#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

@@ -1,0 +1,109 @@
+{
+  "entryId": "w:wide-ranging",
+  "headword": "wide-ranging",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "wide",
+        "kind": "part",
+        "entryId": "w:wide"
+      },
+      {
+        "text": "ranging",
+        "kind": "part",
+        "entryId": "w:range"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwaɪd reɪndʒɪŋ/",
+    "us": "/ˈwaɪd reɪndʒɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:wide-ranging#p-main",
+      "ipa": {
+        "uk": "/ˈwaɪd reɪndʒɪŋ/",
+        "us": "/ˈwaɪd reɪndʒɪŋ/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:wide-ranging#s1",
+      "pos": "adj.",
+      "glossZh": "范围广泛的；涉及多方面的",
+      "pronunciationId": "w:wide-ranging#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:wide-ranging#e-82f9e28567dfc287",
+          "text": "Most universities will encourage you to learn different things from fields as wide-ranging as philosophy and economics.",
+          "source": {
+            "paperId": "paper-mock-hubei-wuhan-2026-04-senior-three-april-survey-exam",
+            "paperTitle": "2026届武汉市高三四月调研考试 英语试题卷",
+            "groupId": "group:paper-mock-hubei-wuhan-2026-04-senior-three-april-survey-exam:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 78,
+            "end": 90
+          }
+        },
+        {
+          "exampleId": "w:wide-ranging#e-f3ea58b952e38d70",
+          "text": "But DNA might have an edge for we will always be able to read DNA, due to its wide-ranging medical applications.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-jinhua-yiwu-shaoxing-keqiao-2026-05-adaptability-exam",
+            "paperTitle": "金华义乌市、绍兴柯桥区 2026 年 5 月浙江省普通高中适应性考试英语试题",
+            "groupId": "group:paper-mock-zhejiang-jinhua-yiwu-shaoxing-keqiao-2026-05-adaptability-exam:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-jinhua-yiwu-shaoxing-keqiao-2026-05-adaptability-exam:reading-c:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 78,
+            "end": 90
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

@@ -1,0 +1,64 @@
+{
+  "entryId": "w:at-odds-with",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "at",
+      "odds",
+      "with"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "at",
+        "odds",
+        "with"
+      ],
+      [
+        "at",
+        "odds"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-26",
+  "headword": "at odds with sb/sth",
+  "senses": [
+    {
+      "senseId": "w:at-odds-with#s1",
+      "pos": "短语",
+      "glossZh": "与……不一致；与……相矛盾；与……不和",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

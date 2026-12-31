@@ -1,0 +1,890 @@
+{
+ "note": "共有词形看过的那一版（BUB-401）。reviewed：写法 → 当时归哪些词条；notes：有旧判的写法记了几行、怎么处理。用 scripts/paper-dictionary/otter-index/shared-form-review.mjs --record 改，别手改。12-28 起步时，两个词条共有的 164 个写法约 10,500 行旧判已按规则筛过。",
+ "reviewed": {
+  "accomplished": [
+   "w:accomplish",
+   "w:accomplished"
+  ],
+  "accounting": [
+   "w:account",
+   "w:accounting"
+  ],
+  "ad": [
+   "w:ad"
+  ],
+  "ads": [
+   "w:ad"
+  ],
+  "amazed": [
+   "w:amaze",
+   "w:amazed"
+  ],
+  "amazing": [
+   "w:amazing"
+  ],
+  "analyses": [
+   "w:analyse",
+   "w:analysis"
+  ],
+  "apr": [
+   "w:april"
+  ],
+  "astonished": [
+   "w:astonish",
+   "w:astonished"
+  ],
+  "astonishing": [
+   "w:astonish",
+   "w:astonishing"
+  ],
+  "aug": [
+   "w:august"
+  ],
+  "authorised": [
+   "w:authorize",
+   "w:authorized"
+  ],
+  "authorized": [
+   "w:authorize",
+   "w:authorized"
+  ],
+  "automated": [
+   "w:automate",
+   "w:automated"
+  ],
+  "axes": [
+   "w:ax",
+   "w:axis"
+  ],
+  "bases": [
+   "w:base",
+   "w:basis"
+  ],
+  "bathed": [
+   "w:bath",
+   "w:bathe"
+  ],
+  "bathes": [
+   "w:bath",
+   "w:bathe"
+  ],
+  "bathing": [
+   "w:bath",
+   "w:bathe"
+  ],
+  "being": [
+   "w:be",
+   "w:being"
+  ],
+  "belonging": [
+   "w:belong",
+   "w:belonging"
+  ],
+  "best": [
+   "w:best"
+  ],
+  "better": [
+   "w:better"
+  ],
+  "binding": [
+   "w:bind",
+   "w:binding"
+  ],
+  "bit": [
+   "w:bit",
+   "w:bite"
+  ],
+  "blazing": [
+   "w:blaze",
+   "w:blazing"
+  ],
+  "blessing": [
+   "w:bless",
+   "w:blessing"
+  ],
+  "booking": [
+   "w:book",
+   "w:booking"
+  ],
+  "bore": [
+   "w:bear",
+   "w:bore"
+  ],
+  "bored": [
+   "w:bore",
+   "w:bored"
+  ],
+  "boring": [
+   "w:boring"
+  ],
+  "born": [
+   "w:born"
+  ],
+  "bound": [
+   "w:bind",
+   "w:bound"
+  ],
+  "bowling": [
+   "w:bowling"
+  ],
+  "boxing": [
+   "w:boxing"
+  ],
+  "breeding": [
+   "w:breed",
+   "w:breeding"
+  ],
+  "brewing": [
+   "w:brew",
+   "w:brewing"
+  ],
+  "budding": [
+   "w:bud",
+   "w:budding"
+  ],
+  "building": [
+   "w:build",
+   "w:building"
+  ],
+  "bustling": [
+   "w:bustle",
+   "w:bustling"
+  ],
+  "captivated": [
+   "w:captivate",
+   "w:captivated"
+  ],
+  "carving": [
+   "w:carve",
+   "w:carving"
+  ],
+  "centered": [
+   "w:centre",
+   "w:centred"
+  ],
+  "centred": [
+   "w:centre",
+   "w:centred"
+  ],
+  "certified": [
+   "w:certified",
+   "w:certify"
+  ],
+  "classified": [
+   "w:classified",
+   "w:classify"
+  ],
+  "cleaner": [
+   "w:clean",
+   "w:cleaner"
+  ],
+  "coating": [
+   "w:coat",
+   "w:coating"
+  ],
+  "commoner": [
+   "w:common",
+   "w:commoner"
+  ],
+  "compelling": [
+   "w:compel",
+   "w:compelling"
+  ],
+  "complicated": [
+   "w:complicate",
+   "w:complicated"
+  ],
+  "computing": [
+   "w:compute",
+   "w:computing"
+  ],
+  "confused": [
+   "w:confuse",
+   "w:confused"
+  ],
+  "cooler": [
+   "w:cool",
+   "w:cooler"
+  ],
+  "coordinated": [
+   "w:coordinate",
+   "w:coordinated"
+  ],
+  "could": [
+   "w:could"
+  ],
+  "coworking": [
+   "w:cowork",
+   "w:coworking"
+  ],
+  "crested": [
+   "w:crest",
+   "w:crested"
+  ],
+  "crowded": [
+   "w:crowd",
+   "w:crowded"
+  ],
+  "crumpled": [
+   "w:crumple",
+   "w:crumpled"
+  ],
+  "cutting": [
+   "w:cut",
+   "w:cutting"
+  ],
+  "dazzling": [
+   "w:dazzle",
+   "w:dazzling"
+  ],
+  "deafening": [
+   "w:deafen",
+   "w:deafening"
+  ],
+  "dec": [
+   "w:december"
+  ],
+  "deepening": [
+   "w:deepen",
+   "w:deepening"
+  ],
+  "designated": [
+   "w:designate",
+   "w:designated"
+  ],
+  "diagnoses": [
+   "w:diagnose",
+   "w:diagnosis"
+  ],
+  "dining": [
+   "w:dine",
+   "w:dining"
+  ],
+  "disabled": [
+   "w:disable",
+   "w:disabled"
+  ],
+  "disadvantaged": [
+   "w:disadvantage",
+   "w:disadvantaged"
+  ],
+  "disappointed": [
+   "w:disappoint",
+   "w:disappointed"
+  ],
+  "discouraging": [
+   "w:discourage",
+   "w:discouraging"
+  ],
+  "displeased": [
+   "w:displease",
+   "w:displeased"
+  ],
+  "distressed": [
+   "w:distress",
+   "w:distressed"
+  ],
+  "divorced": [
+   "w:divorce",
+   "w:divorced"
+  ],
+  "dove": [
+   "w:dive",
+   "w:dove"
+  ],
+  "drawing": [
+   "w:draw",
+   "w:drawing"
+  ],
+  "dropping": [
+   "w:drop"
+  ],
+  "elder": [
+   "w:elder"
+  ],
+  "embarrassed": [
+   "w:embarrassed"
+  ],
+  "endangered": [
+   "w:endanger",
+   "w:endangered"
+  ],
+  "ending": [
+   "w:end",
+   "w:ending"
+  ],
+  "entitled": [
+   "w:entitle",
+   "w:entitled"
+  ],
+  "excited": [
+   "w:excited"
+  ],
+  "exciting": [
+   "w:exciting"
+  ],
+  "fascinating": [
+   "w:fascinating"
+  ],
+  "feb": [
+   "w:february"
+  ],
+  "feeling": [
+   "w:feel",
+   "w:feeling"
+  ],
+  "felt": [
+   "w:feel",
+   "w:felt"
+  ],
+  "filling": [
+   "w:fill",
+   "w:filling"
+  ],
+  "finding": [
+   "w:find",
+   "w:finding"
+  ],
+  "forbidding": [
+   "w:forbid",
+   "w:forbidding"
+  ],
+  "found": [
+   "w:find",
+   "w:found"
+  ],
+  "fragmented": [
+   "w:fragment",
+   "w:fragmented"
+  ],
+  "fri": [
+   "w:friday"
+  ],
+  "frightened": [
+   "w:frighten",
+   "w:frightened"
+  ],
+  "furnished": [
+   "w:furnish",
+   "w:furnished"
+  ],
+  "furnishing": [
+   "w:furnish",
+   "w:furnishing"
+  ],
+  "further": [
+   "w:further"
+  ],
+  "gifted": [
+   "w:gift",
+   "w:gifted"
+  ],
+  "glowing": [
+   "w:glow",
+   "w:glowing"
+  ],
+  "goods": [
+   "w:goods"
+  ],
+  "grilled": [
+   "w:grill",
+   "w:grilled"
+  ],
+  "halves": [
+   "w:half",
+   "w:halve"
+  ],
+  "happening": [
+   "w:happen"
+  ],
+  "haunted": [
+   "w:haunt",
+   "w:haunted"
+  ],
+  "housing": [
+   "w:house",
+   "w:housing"
+  ],
+  "imprinting": [
+   "w:imprint",
+   "w:imprinting"
+  ],
+  "interesting": [
+   "w:interesting"
+  ],
+  "jan": [
+   "w:january"
+  ],
+  "jul": [
+   "w:july"
+  ],
+  "jun": [
+   "w:june"
+  ],
+  "later": [
+   "w:later"
+  ],
+  "lay": [
+   "w:lay",
+   "w:lie"
+  ],
+  "least": [
+   "w:least"
+  ],
+  "leaves": [
+   "w:leaf",
+   "w:leave"
+  ],
+  "led": [
+   "w:lead",
+   "w:led"
+  ],
+  "leds": [
+   "w:led"
+  ],
+  "left": [
+   "w:leave",
+   "w:left"
+  ],
+  "less": [
+   "w:less"
+  ],
+  "lighter": [
+   "w:light",
+   "w:lighter"
+  ],
+  "limited": [
+   "w:limit",
+   "w:limited"
+  ],
+  "listing": [
+   "w:list",
+   "w:listing"
+  ],
+  "lives": [
+   "w:life",
+   "w:live"
+  ],
+  "living": [
+   "w:live",
+   "w:living"
+  ],
+  "lodging": [
+   "w:lodge",
+   "w:lodging"
+  ],
+  "lost": [
+   "w:lose",
+   "w:lost"
+  ],
+  "lower": [
+   "w:lower"
+  ],
+  "manufacturing": [
+   "w:manufacture",
+   "w:manufacturing"
+  ],
+  "mar": [
+   "w:march"
+  ],
+  "marking": [
+   "w:mark",
+   "w:marking"
+  ],
+  "meaning": [
+   "w:mean",
+   "w:meaning"
+  ],
+  "means": [
+   "w:mean",
+   "w:means"
+  ],
+  "meeting": [
+   "w:meet",
+   "w:meeting"
+  ],
+  "misleading": [
+   "w:mislead",
+   "w:misleading"
+  ],
+  "misplaced": [
+   "w:misplace",
+   "w:misplaced"
+  ],
+  "missing": [
+   "w:miss",
+   "w:missing"
+  ],
+  "misunderstanding": [
+   "w:misunderstand",
+   "w:misunderstanding"
+  ],
+  "mon": [
+   "w:monday"
+  ],
+  "more": [
+   "w:more"
+  ],
+  "most": [
+   "w:most"
+  ],
+  "multitasking": [
+   "w:multitask",
+   "w:multitasking"
+  ],
+  "no": [
+   "w:number"
+  ],
+  "nos": [
+   "w:number"
+  ],
+  "nourishing": [
+   "w:nourish",
+   "w:nourishing"
+  ],
+  "nov": [
+   "w:november"
+  ],
+  "oct": [
+   "w:october"
+  ],
+  "overpopulated": [
+   "w:overpopulated"
+  ],
+  "overstated": [
+   "w:overstate",
+   "w:overstated"
+  ],
+  "overwhelming": [
+   "w:overwhelming"
+  ],
+  "oxygenated": [
+   "w:oxygenated"
+  ],
+  "painting": [
+   "w:paint",
+   "w:painting"
+  ],
+  "paralysed": [
+   "w:paralyze",
+   "w:paralyzed"
+  ],
+  "paralyses": [
+   "w:paralysis",
+   "w:paralyze"
+  ],
+  "paralyzed": [
+   "w:paralyze",
+   "w:paralyzed"
+  ],
+  "parking": [
+   "w:park",
+   "w:parking"
+  ],
+  "people": [
+   "w:people"
+  ],
+  "personalized": [
+   "w:personalize",
+   "w:personalized"
+  ],
+  "pickled": [
+   "w:pickle",
+   "w:pickled"
+  ],
+  "planting": [
+   "w:plant",
+   "w:planting"
+  ],
+  "prescribed": [
+   "w:prescribe",
+   "w:prescribed"
+  ],
+  "prolonged": [
+   "w:prolong",
+   "w:prolonged"
+  ],
+  "rating": [
+   "w:rate",
+   "w:rating"
+  ],
+  "recording": [
+   "w:record",
+   "w:recording"
+  ],
+  "refined": [
+   "w:refine",
+   "w:refined"
+  ],
+  "rose": [
+   "w:rise",
+   "w:rose"
+  ],
+  "rung": [
+   "w:ring",
+   "w:rung"
+  ],
+  "sat": [
+   "w:saturday"
+  ],
+  "saving": [
+   "w:save",
+   "w:saving"
+  ],
+  "saw": [
+   "w:saw",
+   "w:see"
+  ],
+  "saying": [
+   "w:say",
+   "w:saying"
+  ],
+  "scolding": [
+   "w:scold",
+   "w:scolding"
+  ],
+  "screening": [
+   "w:screen",
+   "w:screening"
+  ],
+  "scrolling": [
+   "w:scroll",
+   "w:scrolling"
+  ],
+  "sep": [
+   "w:september"
+  ],
+  "sept": [
+   "w:september"
+  ],
+  "setting": [
+   "w:set",
+   "w:setting"
+  ],
+  "shelves": [
+   "w:shelf"
+  ],
+  "shorts": [
+   "w:shorts"
+  ],
+  "shot": [
+   "w:shoot",
+   "w:shot"
+  ],
+  "signing": [
+   "w:sign",
+   "w:signing"
+  ],
+  "skydiving": [
+   "w:skydiving"
+  ],
+  "smelt": [
+   "w:smell",
+   "w:smelt"
+  ],
+  "softened": [
+   "w:soften",
+   "w:softened"
+  ],
+  "softening": [
+   "w:soften",
+   "w:softening"
+  ],
+  "sparkling": [
+   "w:sparkle",
+   "w:sparkling"
+  ],
+  "specialized": [
+   "w:specialize",
+   "w:specialized"
+  ],
+  "spoke": [
+   "w:speak"
+  ],
+  "staggering": [
+   "w:stagger",
+   "w:staggering"
+  ],
+  "stained": [
+   "w:stain",
+   "w:stained"
+  ],
+  "standardized": [
+   "w:standardize",
+   "w:standardized"
+  ],
+  "startled": [
+   "w:startle",
+   "w:startled"
+  ],
+  "startling": [
+   "w:startle",
+   "w:startling"
+  ],
+  "stocking": [
+   "w:stock",
+   "w:stocking"
+  ],
+  "stranded": [
+   "w:strand",
+   "w:stranded"
+  ],
+  "stranger": [
+   "w:stranger"
+  ],
+  "stunning": [
+   "w:stun",
+   "w:stunning"
+  ],
+  "suffering": [
+   "w:suffer",
+   "w:suffering"
+  ],
+  "sun": [
+   "w:sunday"
+  ],
+  "sunburned": [
+   "w:sunburned"
+  ],
+  "sunburnt": [
+   "w:sunburned"
+  ],
+  "surrounding": [
+   "w:surround",
+   "w:surrounding"
+  ],
+  "swelling": [
+   "w:swell",
+   "w:swelling"
+  ],
+  "swimming": [
+   "w:swim",
+   "w:swimming"
+  ],
+  "tangled": [
+   "w:tangle",
+   "w:tangled"
+  ],
+  "tasting": [
+   "w:taste",
+   "w:tasting"
+  ],
+  "them": [
+   "w:them"
+  ],
+  "themselves": [
+   "w:themselves"
+  ],
+  "these": [
+   "w:these"
+  ],
+  "they": [
+   "w:they"
+  ],
+  "thinking": [
+   "w:think",
+   "w:thinking"
+  ],
+  "those": [
+   "w:those"
+  ],
+  "thought": [
+   "w:think",
+   "w:thought"
+  ],
+  "thu": [
+   "w:thursday"
+  ],
+  "thur": [
+   "w:thursday"
+  ],
+  "thurs": [
+   "w:thursday"
+  ],
+  "tired": [
+   "w:tired"
+  ],
+  "training": [
+   "w:train",
+   "w:training"
+  ],
+  "tue": [
+   "w:tuesday"
+  ],
+  "tues": [
+   "w:tuesday"
+  ],
+  "underlying": [
+   "w:underlie",
+   "w:underlying"
+  ],
+  "undertaking": [
+   "w:undertake",
+   "w:undertaking"
+  ],
+  "undervalued": [
+   "w:undervalue",
+   "w:undervalued"
+  ],
+  "unfolding": [
+   "w:unfold",
+   "w:unfolding"
+  ],
+  "united": [
+   "w:united"
+  ],
+  "upgrading": [
+   "w:upgrade",
+   "w:upgrading"
+  ],
+  "uplifting": [
+   "w:uplift",
+   "w:uplifting"
+  ],
+  "used": [
+   "w:use",
+   "w:used"
+  ],
+  "warning": [
+   "w:warn",
+   "w:warning"
+  ],
+  "weakened": [
+   "w:weaken",
+   "w:weakened"
+  ],
+  "weakening": [
+   "w:weaken",
+   "w:weakening"
+  ],
+  "wed": [
+   "w:wednesday"
+  ],
+  "widening": [
+   "w:widen",
+   "w:widening"
+  ],
+  "wilted": [
+   "w:wilt",
+   "w:wilted"
+  ],
+  "worse": [
+   "w:worse"
+  ],
+  "worsening": [
+   "w:worsen",
+   "w:worsening"
+  ],
+  "worst": [
+   "w:worst"
+  ],
+  "would": [
+   "w:would"
+  ],
+  "wound": [
+   "w:wind",
+   "w:wound"
+  ]
+ },
+ "notes": {}
+}

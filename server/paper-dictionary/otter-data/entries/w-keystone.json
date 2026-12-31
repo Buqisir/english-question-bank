@@ -1,0 +1,92 @@
+{
+  "entryId": "w:keystone",
+  "headword": "keystone",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "key",
+        "kind": "part",
+        "entryId": "w:key"
+      },
+      {
+        "text": "stone",
+        "kind": "part",
+        "entryId": "w:stone"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkiːstəʊn/",
+    "us": "/ˈkiːstoʊn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:keystone#p-main",
+      "ipa": {
+        "uk": "/ˈkiːstəʊn/",
+        "us": "/ˈkiːstoʊn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "keystones",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:keystone#s1",
+      "pos": "n.",
+      "glossZh": "拱顶石",
+      "pronunciationId": "w:keystone#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:keystone#s2",
+      "pos": "n.",
+      "glossZh": "关键支柱",
+      "pronunciationId": "w:keystone#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

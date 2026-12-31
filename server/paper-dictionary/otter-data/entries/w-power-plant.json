@@ -1,0 +1,106 @@
+{
+  "entryId": "w:power-plant",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "power",
+      "plant"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "power",
+        "plant"
+      ],
+      [
+        "power",
+        "plants"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "power plants",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 2,
+  "updatedAt": "2026-12-28",
+  "headword": "power plant",
+  "senses": [
+    {
+      "senseId": "w:power-plant#s1",
+      "pos": "n.",
+      "glossZh": "发电厂",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [
+        {
+          "exampleId": "w:power-plant#e-77ce6dcfb4cbf34e",
+          "text": "Virtual power plants (VPPs) can play a key role in providing reliable and affordable power on demand in seconds.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-03-seventh",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（七）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 8,
+            "end": 20
+          }
+        },
+        {
+          "exampleId": "w:power-plant#e-83d550e2dfb42765",
+          "text": "● Reduce reliance on fossil fuel power plants during peak demand, cutting carbon emissions by up to 1.2 tons per EV annually.",
+          "source": {
+            "paperId": "paper-mock-shandong-binzhou-2026-03-first",
+            "paperTitle": "滨州市2026年高考第一次模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-binzhou-2026-03-first:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-binzhou-2026-03-first:reading-a:14",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 33,
+            "end": 45
+          }
+        }
+      ],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

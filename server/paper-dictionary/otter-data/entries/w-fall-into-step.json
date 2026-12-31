@@ -1,0 +1,67 @@
+{
+  "entryId": "w:fall-into-step",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "fall",
+      "into",
+      "step"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "fall",
+        "into",
+        "step"
+      ],
+      [
+        "fall",
+        "in",
+        "step"
+      ]
+    ],
+    "inflects": true
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "fall into step",
+  "senses": [
+    {
+      "senseId": "w:fall-into-step#s1",
+      "pos": "短语",
+      "glossZh": "跟上步子；（和某人）并排走",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "fall into step with / beside sb。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

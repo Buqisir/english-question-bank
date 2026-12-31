@@ -1,0 +1,72 @@
+{
+  "entryId": "w:thereafter",
+  "headword": "thereafter",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "there",
+        "kind": "part",
+        "entryId": "w:there"
+      },
+      {
+        "text": "after",
+        "kind": "part",
+        "entryId": "w:after"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌðeərˈɑːftə/",
+    "us": "/ˌðerˈæftər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:thereafter#p-main",
+      "ipa": {
+        "uk": "/ˌðeərˈɑːftə/",
+        "us": "/ˌðerˈæftər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:thereafter#s1",
+      "pos": "adv.",
+      "glossZh": "此后",
+      "pronunciationId": "w:thereafter#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

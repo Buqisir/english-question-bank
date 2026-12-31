@@ -1,0 +1,142 @@
+{
+  "entryId": "w:killer",
+  "headword": "killer",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:kill",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "kill",
+        "kind": "base",
+        "entryId": "w:kill"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkɪlə/",
+    "us": "/ˈkɪlər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:killer#p-main",
+      "ipa": {
+        "uk": "/ˈkɪlə/",
+        "us": "/ˈkɪlər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "killers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:killer#s1",
+      "pos": "n.",
+      "glossZh": "杀人者；致死之物",
+      "pronunciationId": "w:killer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:killer#e-51601d235493e4e0",
+          "text": "And what about that other dinner-party killer: awkward silence?",
+          "source": {
+            "paperId": "paper-gaokao-2021-national-b",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（全国乙卷）",
+            "groupId": "group:paper-gaokao-2021-national-b:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-national-b:seven-choices:5",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 39,
+            "end": 45
+          }
+        },
+        {
+          "exampleId": "w:killer#e-2a9636f076e64026",
+          "text": "A vaccine(疫苗) designed to protect koalas from chlamydia (衣原体) has been officially approved, marking a world-first milestone in fighting a disease that ranks among the top killers of these symbolic Australian animals.",
+          "source": {
+            "paperId": "paper-mock-shandong-jiuwu-2026-oct-quality",
+            "paperTitle": "九五高中协作体2026届高三年级10月质量检测（九五联考）英语",
+            "groupId": "group:paper-mock-shandong-jiuwu-2026-oct-quality:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jiuwu-2026-oct-quality:reading-c:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 171,
+            "end": 178
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:killer#s2",
+      "pos": "adj.",
+      "glossZh": "极棒的；很酷的",
+      "pronunciationId": "w:killer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:killer#s3",
+      "pos": "adj.",
+      "glossZh": "致命的；毁灭性的",
+      "pronunciationId": "w:killer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

@@ -1,0 +1,101 @@
+{
+  "entryId": "w:hare",
+  "headword": "hare",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/heə/",
+    "us": "/her/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:hare#p-main",
+      "ipa": {
+        "uk": "/heə/",
+        "us": "/her/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "hares",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:hare#s1",
+      "pos": "n.",
+      "glossZh": "野兔",
+      "pronunciationId": "w:hare#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:hare#e-29e7daddd35f64f1",
+          "text": "The snow was marked only by small animals: foxes, coyotes, mice, and varying hares, which turned white in the winter.”",
+          "source": {
+            "paperId": "paper-gaokao-2022-national-b",
+            "paperTitle": "2022 年普通高等学校招生全国统一考试英语（全国乙卷）",
+            "groupId": "group:paper-gaokao-2022-national-b:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-national-b:reading-b:6",
+              "sentence": 5
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 77,
+            "end": 82
+          }
+        },
+        {
+          "exampleId": "w:hare#e-094f6aedb3ae2f99",
+          "text": "This marked a significant shift for Dalton, whose book Raising Hare records her relationship with a hare she rescued in early 2021.",
+          "source": {
+            "paperId": "paper-mock-hebei-shijiazhuang-2025-m2",
+            "paperTitle": "石家庄市2025届普通高中毕业年级教学质量检测（二）",
+            "groupId": "group:paper-mock-hebei-shijiazhuang-2025-m2:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-hebei-shijiazhuang-2025-m2:reading-c:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 100,
+            "end": 104
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

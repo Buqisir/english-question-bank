@@ -1,0 +1,167 @@
+{
+  "entryId": "w:harbor",
+  "headword": "harbor",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [
+    "harbour"
+  ],
+  "ipa": {
+    "uk": "/ˈhɑːbə/",
+    "us": "/ˈhɑːrbər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:harbor#p-main",
+      "ipa": {
+        "uk": "/ˈhɑːbə/",
+        "us": "/ˈhɑːrbər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "harbors",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "harboring",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "harbored",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "harbouring",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "harbours",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "harboured",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:harbor#s1",
+      "pos": "n.",
+      "glossZh": "港口；海港",
+      "pronunciationId": "w:harbor#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:harbor#e-010f5fbea89b5fbf",
+          "text": "Don’t leave the harbor without a traditional Cornish pie.",
+          "source": {
+            "paperId": "paper-gaokao-2025-ii",
+            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2025-ii:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-ii:reading-a:10",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 16,
+            "end": 22
+          }
+        },
+        {
+          "exampleId": "w:harbor#e-fa5b96d25e6ed5c5",
+          "text": "But it is the harbor that makes the city.",
+          "source": {
+            "paperId": "paper-gaokao-2022-national-a",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2022-national-a:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-national-a:reading-d:1",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 14,
+            "end": 20
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:harbor#s2",
+      "pos": "v.",
+      "glossZh": "怀有（想法、感情）",
+      "pronunciationId": "w:harbor#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:harbor#s3",
+      "pos": "v.",
+      "glossZh": "庇护；为……提供栖身处",
+      "pronunciationId": "w:harbor#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

@@ -1,0 +1,104 @@
+{
+  "entryId": "w:game-changer",
+  "headword": "game-changer",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɡeɪm tʃeɪndʒə/",
+    "us": "/ˈɡeɪm tʃeɪndʒər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:game-changer#p-main",
+      "ipa": {
+        "uk": "/ˈɡeɪm tʃeɪndʒə/",
+        "us": "/ˈɡeɪm tʃeɪndʒər/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "game-changers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:game-changer#s1",
+      "pos": "n.",
+      "glossZh": "改变局面的人或事物",
+      "pronunciationId": "w:game-changer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:game-changer#e-6e1069a78981c13c",
+          "text": "This 4×8-inch device is a potential game-changer for medicine and public health.",
+          "source": {
+            "paperId": "paper-mock-zj-ningbo-2026-mar",
+            "paperTitle": "宁波“十校”2026届高三3月联考",
+            "groupId": "group:paper-mock-zj-ningbo-2026-mar:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-ningbo-2026-mar:reading-d:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 36,
+            "end": 48
+          }
+        },
+        {
+          "exampleId": "w:game-changer#e-0a012845fb459198",
+          "text": "“This project is a game-changer for desert regions,” said Ahmed Soliman, ZPEC’s base manager.",
+          "source": {
+            "paperId": "paper-mock-fujian-quanzhou-2025-09-first-quality-check",
+            "paperTitle": "泉州市2026届高中毕业班质量监测（一）高三英语",
+            "groupId": "group:paper-mock-fujian-quanzhou-2025-09-first-quality-check:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-quanzhou-2025-09-first-quality-check:grammar-fill:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 19,
+            "end": 31
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28",
+  "relatedPhrases": [
+    "w:game-changer-phrase"
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "entryId": "w:portray",
+  "headword": "portray",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/pɔːˈtreɪ/",
+    "us": "/pɔːrˈtreɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:portray#p-main",
+      "ipa": {
+        "uk": "/pɔːˈtreɪ/",
+        "us": "/pɔːrˈtreɪ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "portrays",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "portraying",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "portrayed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:portray#s1",
+      "pos": "v.",
+      "glossZh": "描绘；描写；扮演",
+      "pronunciationId": "w:portray#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:portray#e-3511e9fbbc8fbdb9",
+          "text": "Adults are portrayed(描绘) alone in many settings and poses – absorbed in a volume, deep in thought or lost in a moment of leisure.",
+          "source": {
+            "paperId": "paper-gaokao-2023-ii",
+            "paperTitle": "2023年普通高等学校招生全国统一考试英语（新课标Ⅱ卷）",
+            "groupId": "group:paper-gaokao-2023-ii:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-ii:reading-c:2",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 11,
+            "end": 20
+          }
+        },
+        {
+          "exampleId": "w:portray#e-99335ad5545dd1f9",
+          "text": "She focused on teaching me to swim – a skill that seemed unnecessary to some, as the popular media never portrayed the “great outdoors” as a welcoming place for Black people.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2025-11-third-quality-test",
+            "paperTitle": "重庆市高2026届高三第三次质量检测 英语",
+            "groupId": "group:paper-mock-cq-nankai-2025-11-third-quality-test:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2025-11-third-quality-test:reading-b:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 105,
+            "end": 114
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

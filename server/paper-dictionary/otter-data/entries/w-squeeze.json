@@ -1,0 +1,180 @@
+{
+  "entryId": "w:squeeze",
+  "headword": "squeeze",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/skwiːz/",
+    "us": "/skwiːz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:squeeze#p-main",
+      "ipa": {
+        "uk": "/skwiːz/",
+        "us": "/skwiːz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "squeezes",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "squeezing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "squeezed",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:squeeze#s1",
+      "pos": "v.",
+      "glossZh": "挤；捏",
+      "pronunciationId": "w:squeeze#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:squeeze#e-41edcfef8325bd3b",
+          "text": "Captured microplastics could be pressed inside the machine to squeeze out remaining water, with the resulting tiny plastic balls removed and thrown in the ordinary garbage.",
+          "source": {
+            "paperId": "paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test",
+            "paperTitle": "2025-2026学年福州市高三年级五月质量检测英语试题",
+            "groupId": "group:paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test:reading-c:4",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 62,
+            "end": 69
+          }
+        },
+        {
+          "exampleId": "w:squeeze#e-5c2cb29d29d01cc9",
+          "text": "He taught “breathe and squeeze” – slow breaths to control stress chemicals, and muscle squeezes to focus the mind.",
+          "source": {
+            "paperId": "paper-mock-guangdong-guangzhou-2026-03-first",
+            "paperTitle": "2026年广州市普通高中毕业班综合测试（一）英语试卷",
+            "groupId": "group:paper-mock-guangdong-guangzhou-2026-03-first:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-guangzhou-2026-03-first:cloze:5",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 23,
+            "end": 30
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:squeeze#s2",
+      "pos": "v.",
+      "glossZh": "挤进；塞入",
+      "pronunciationId": "w:squeeze#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:squeeze#e-33fe4b6ed9e42fb9",
+          "text": "With busy schedules, squeezing in phone calls can be a challenge.",
+          "source": {
+            "paperId": "paper-gaokao-2022-national-b",
+            "paperTitle": "2022 年普通高等学校招生全国统一考试英语（全国乙卷）",
+            "groupId": "group:paper-gaokao-2022-national-b:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-national-b:seven-choices:3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 21,
+            "end": 30
+          }
+        },
+        {
+          "exampleId": "w:squeeze#e-5666a5efbb046cc4",
+          "text": "As I squeezed my fingers into the handles, the paper turned into a mess.",
+          "source": {
+            "paperId": "paper-mock-hubei-new-eight-school-2026-04-senior-three-joint-exam",
+            "paperTitle": "2026年湖北省新八校协作体高三4月联考 高三英语试题卷",
+            "groupId": "group:paper-mock-hubei-new-eight-school-2026-04-senior-three-joint-exam:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-new-eight-school-2026-04-senior-three-joint-exam:reading-b:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 5,
+            "end": 13
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:squeeze#s3",
+      "pos": "n.",
+      "glossZh": "捏；挤",
+      "pronunciationId": "w:squeeze#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

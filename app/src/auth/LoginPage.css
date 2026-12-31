@@ -1,0 +1,343 @@
+/* 08 雾海登录页（BRAND.md §4.7）。认证仍由 AuthGate 负责。
+   雾的颜色只活在插画里；界面本身只用石板墨一种动作色。 */
+
+.login-page,
+.auth-gate-loading {
+  --login-bg: #F4F8FA;
+  --login-surface: #FFFFFF;
+  --login-border: #DCE6EB;
+  --login-ink: #1B2B33;
+  --login-muted: #5A6C75;
+  --login-action: #29424D;
+  --login-action-hover: #3A5561;
+  min-height: 100vh;
+  min-height: 100svh;
+  background: var(--login-bg);
+}
+
+.login-page {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  color: var(--login-ink);
+  isolation: isolate;
+  /* 海獭自己的缓动（BRAND.md §4.6）：慢起、稳停、不过冲。 */
+  --ease-otter: cubic-bezier(0.45, 0, 0.55, 1);
+}
+
+/* 左下一团极淡的薄荷雾，把插画的空气带到表单这一侧。 */
+.login-page::before {
+  content: '';
+  position: absolute;
+  left: -160px;
+  bottom: -40px;
+  width: 520px;
+  height: 440px;
+  border-radius: 50%;
+  /* 薄荷雾，取雾色里的值（BRAND.md §1.5 雾色；原来的 #BFEFDB 不在色板里，2026-11-16 收回）。 */
+  background: #C4ECDD;
+  filter: blur(90px);
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* ---- 插画 ---- */
+
+.login-scene-frame {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 50%;
+  overflow: hidden;
+  container-type: size;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* 三条渐隐把雾融进页面底色：左缝、顶、底。 */
+.login-scene-frame::before,
+.login-scene-frame::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+}
+
+.login-scene-frame::before {
+  inset: 0 auto 0 0;
+  width: 200px;
+  background: linear-gradient(90deg, var(--login-bg), transparent);
+}
+
+.login-scene-frame::after {
+  inset: 0;
+  background:
+    linear-gradient(180deg, var(--login-bg), transparent 14%),
+    linear-gradient(0deg, var(--login-bg), transparent 16%);
+}
+
+/* 场景按 800×860 的画布比例铺满面板，宽窄窗口都不露边。 */
+.login-scene {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(111cqw, calc(96cqh * 800 / 860));
+  aspect-ratio: 800 / 860;
+  transform: translate(-50%, -50%);
+}
+
+.login-mist {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 海獭在画布里的位置来自 08-mist-v11.svg：translate(238.6 179.3) scale(0.408)；
+   2026-11-17 Owner 要「拉大一点」，以 (50%, 55%) 为中心放大 1.25 倍（原 left 29.825%、top 20.849%、width 52.225%）。 */
+.login-otter-sway {
+  position: absolute;
+  left: 23.297%;
+  top: 14.227%;
+  width: 65.281%;
+  aspect-ratio: 1024 / 1015;
+  transform-origin: 50% 55%;
+  /* 签名时刻豁免 300ms 上限：这是常驻的慢呼吸，不是界面反馈。 */
+  animation: login-otter-sway 7s var(--ease-otter) infinite alternate; /* signature, token-exempt */
+}
+
+.login-otter,
+.login-otter svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes login-otter-sway {
+  from {
+    transform: translateY(-4px) rotate(-1.2deg);
+  }
+  to {
+    transform: translateY(4px) rotate(1.2deg);
+  }
+}
+
+/* 首次出场：整只淡入（2026-11-17 Owner 定，替换原来的描线自画）。签名时刻豁免 300ms 上限。 */
+.login-otter.is-drawing {
+  animation: login-otter-fade-in 900ms var(--ease-hover) both; /* signature, token-exempt */
+}
+
+@keyframes login-otter-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---- 内容 ---- */
+
+.login-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  width: 50%;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 40px 56px 32px;
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--login-ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.login-brand img {
+  display: block;
+  width: 32px;
+  height: 24px;
+  object-fit: contain;
+}
+
+/* 字标图（BRAND.md §3.1，第 121 条）：31×20 的盒子，和顶栏一样，普通屏逐格、高清屏矢量。 */
+.login-brand .login-brand-wordmark {
+  width: 31px;
+  height: 20px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 400px;
+}
+
+.login-card h1 {
+  max-width: 5.5em;
+  margin: 0;
+  color: var(--login-ink);
+  font-size: 64px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 80px;
+}
+
+.login-subtitle {
+  margin: 16px 0 40px;
+  color: var(--login-muted);
+  font-size: 15px;
+  line-height: 24px;
+}
+
+.login-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.login-field label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.login-field input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 52px;
+  padding: 0 18px;
+  border: 1px solid var(--login-border);
+  border-radius: 12px;
+  background: var(--login-surface);
+  box-shadow: 0 1px 2px rgb(27 43 51 / 0.05);
+  color: var(--login-ink);
+  caret-color: var(--login-action);
+  font: inherit;
+  font-size: 14px;
+  transition: border-color var(--motion-fast) var(--ease-hover);
+}
+
+.login-field input::placeholder {
+  color: var(--login-muted);
+}
+
+.login-field input:hover:not(:disabled) {
+  border-color: #B8C9D1;
+}
+
+.login-field input:focus {
+  border-color: var(--login-action);
+  outline: 2px solid var(--login-action);
+  outline-offset: 2px;
+}
+
+.login-field input:disabled {
+  cursor: not-allowed;
+}
+
+.login-error {
+  margin: -24px 0 16px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--eqb-color-danger-soft);
+  color: color-mix(in srgb, var(--eqb-color-danger) 80%, var(--login-ink));
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* 登录键（原 .login-submit 的样子、悬停、按下、焦点、禁用五条）2026-11-15 换成共享 Button 的胶囊大号
+ * （tone="solid" size="pill"，shared-ui/button.css），样子照原来；类名 login-submit 只留给脚本认，这里不再写样子。 */
+
+.login-footer-hint {
+  margin: 0;
+  color: var(--login-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* ---- 手机：插画压在上半屏，表单落在下半屏 ---- */
+
+@media (max-width: 760px) {
+  .login-page::before {
+    display: none;
+  }
+
+  .login-scene-frame {
+    left: 0;
+    bottom: auto;
+    width: 100%;
+    height: 430px;
+  }
+
+  .login-scene-frame::before {
+    display: none;
+  }
+
+  .login-scene-frame::after {
+    background:
+      linear-gradient(180deg, var(--login-bg), transparent 16%),
+      linear-gradient(0deg, var(--login-bg), transparent 46%);
+  }
+
+  .login-scene {
+    top: -56px;
+    width: max(128cqw, 500px);
+    transform: translateX(-50%);
+  }
+
+  .login-content {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 0;
+    padding: 20px 24px 28px;
+  }
+
+  .login-card {
+    max-width: none;
+    /* 顶部留出海獭的高度，矮屏也不让标语压到插画上。 */
+    margin-top: auto;
+    padding-top: 300px;
+  }
+
+  .login-card h1 {
+    font-size: 40px;
+    line-height: 52px;
+  }
+
+  .login-subtitle {
+    margin: 12px 0 28px;
+    font-size: 14px;
+    line-height: 22px;
+  }
+
+  .login-field input {
+    font-size: 16px;
+  }
+
+  .login-error {
+    margin: -16px 0 12px;
+  }
+
+  .login-footer-hint {
+    margin-top: 28px;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-otter-sway,
+  .login-otter.is-drawing {
+    animation: none;
+  }
+
+  .login-field input {
+    transition: none;
+  }
+}

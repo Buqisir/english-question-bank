@@ -1,0 +1,83 @@
+{
+  "entryId": "w:unbelievably",
+  "headword": "unbelievably",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:believe",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "believe",
+        "kind": "base",
+        "entryId": "w:believe"
+      },
+      {
+        "text": "able",
+        "kind": "suffix"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnbɪˈliːvəbli/",
+    "us": "/ˌʌnbɪˈliːvəbli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unbelievably#p-main",
+      "ipa": {
+        "uk": "/ˌʌnbɪˈliːvəbli/",
+        "us": "/ˌʌnbɪˈliːvəbli/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unbelievably#s1",
+      "pos": "adv.",
+      "glossZh": "难以置信地",
+      "pronunciationId": "w:unbelievably#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

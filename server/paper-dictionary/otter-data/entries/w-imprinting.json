@@ -1,0 +1,60 @@
+{
+  "entryId": "w:imprinting",
+  "headword": "imprinting",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪmˈprɪntɪŋ/",
+    "us": "/ɪmˈprɪntɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:imprinting#p-main",
+      "ipa": {
+        "uk": "/ɪmˈprɪntɪŋ/",
+        "us": "/ɪmˈprɪntɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:imprinting#s1",
+      "pos": "n.",
+      "glossZh": "印记（幼时形成的牢固学习）",
+      "pronunciationId": "w:imprinting#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

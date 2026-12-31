@@ -1,0 +1,109 @@
+{
+  "entryId": "w:fashionable",
+  "headword": "fashionable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:fashion",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "fashion",
+        "kind": "base",
+        "entryId": "w:fashion"
+      },
+      {
+        "text": "able",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfæʃənəbəl/",
+    "us": "/ˈfæʃənəbəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:fashionable#p-main",
+      "ipa": {
+        "uk": "/ˈfæʃənəbəl/",
+        "us": "/ˈfæʃənəbəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:fashionable#s1",
+      "pos": "adj.",
+      "glossZh": "时髦的；流行的",
+      "pronunciationId": "w:fashionable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:fashionable#e-d6c68d688fa1afa7",
+          "text": "He designed fashionable jewelry, like hairpins, earrings and brooches to appeal to young people.",
+          "source": {
+            "paperId": "paper-mock-shandong-dezhou-2026-01-senior-three-first-semester-final-survey-test",
+            "paperTitle": "山东省德州市2025-2026学年第一学期高三年级期末调研测试英语",
+            "groupId": "group:paper-mock-shandong-dezhou-2026-01-senior-three-first-semester-final-survey-test:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-dezhou-2026-01-senior-three-first-semester-final-survey-test:reading-b:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 12,
+            "end": 23
+          }
+        },
+        {
+          "exampleId": "w:fashionable#e-fa1e22b232948f87",
+          "text": "BookTok is seen as performative, with “trendy books” going viral not because of the “quality of the literature” but because it suggests an “increasingly fashionable, intellectual-looking style”.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-10-first",
+            "paperTitle": "重庆市巴蜀中学高2026届第一次质量检测",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-10-first:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-c:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 153,
+            "end": 164
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

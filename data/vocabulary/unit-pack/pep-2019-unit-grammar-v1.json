@@ -1,0 +1,519 @@
+{
+ "schemaVersion": "unit-grammar-v1",
+ "edition": "pep-2019",
+ "status": "draft",
+ "draftedBy": "model (unit-pack pipeline thread, 2026-12-10)",
+ "reviewedBy": null,
+ "note": "单元语法项目 → 语法单空题库考点（server/paper-import-ai/grammar-fill-facets-v2.json）和判断路线（grammar-fill-similarity-v1.json）；routes 为 null 表示该考点全部路线；coverage none 的不出题。模型初稿，待 Fable 线程过目；displayAs 有值时页面用它作小标题（如「相关考点」）",
+ "units": [
+  {
+   "unitKey": "b1-welcome",
+   "coverage": "none",
+   "targets": [],
+   "why": "基本句型在语法填空里不单独设空"
+  },
+  {
+   "unitKey": "b1-u1",
+   "coverage": "partial",
+   "targets": [
+    {
+     "facetKey": "grammar-fill.given.conversion.adjective-to-adverb",
+     "routes": null
+    },
+    {
+     "facetKey": "grammar-fill.given.adjective.comparison",
+     "routes": null
+    },
+    {
+     "facetKey": "grammar-fill.given.noun.number",
+     "routes": null
+    }
+   ],
+   "why": "名词/形容词/副词短语：取副词修饰、比较级、名词单复数这几类词形变化"
+  },
+  {
+   "unitKey": "b1-u2",
+   "coverage": "partial",
+   "targets": [
+    {
+     "facetKey": "grammar-fill.given.verb.finite",
+     "routes": [
+      "present-progressive-current-action"
+     ]
+    }
+   ],
+   "why": "现在进行时表将来没有单独路线，取现在进行时"
+  },
+  {
+   "unitKey": "b1-u3",
+   "coverage": "none",
+   "targets": [],
+   "why": "附加疑问句在语法填空里不单独设空"
+  },
+  {
+   "unitKey": "b1-u4",
+   "coverage": "direct",
+   "targets": [
+    {
+     "facetKey": "grammar-fill.no-hint.conjunction.relative-clause",
+     "routes": [
+      "missing-subject",
+      "missing-object-predicative",
+      "missing-possessive"
+     ]
+    }
+   ],
+   "why": "that/which/who/whom/whose 引导的限制性定语从句"
+  },
+  {
+   "unitKey": "b1-u5",
+   "coverage": "direct",
+   "targets": [
+    {
+     "facetKey": "grammar-fill.no-hint.conjunction.relative-clause",
+     "routes": [
+      "missing-adverbial",
+      "preposition-relative"
+     ]
+    }
+   ],
+   "why": "where/when/why 和介词+which/whom"
+  },
+  {
+   "unitKey": "b2-u1",
+   "coverage": "direct",
+   "targets": [
+    {
+     "facetKey": "grammar-fill.no-hint.conjunction.relative-clause",
+     "routes": null
+    }
+   ],
+   "why": "限制性定语从句（3），取定语从句全部路线"
+  },
+  {
+   "unitKey": "b2-u2",
+   "coverage": "direct",
+   "targets": [
+    {
+     "facetKey": "grammar-fill.given.verb.finite",
+     "routes": [
+      "present-progressive-current-action"
+     ],
+     "voice": "passive"
+    }
+   ],
+   "why": "现在进行时路线 + 语态为被动（Fable 12-10）（voice 筛选在语法单空题库分支 yemtl2 @e5e189f1，进 main 前接口不认这个参数）"
+  },
+  {
+   "unitKey": "b2-u3",
+   "coverage": "direct",
+   "targets": [
+    {
+     "facetKey": "grammar-fill.given.verb.finite",
+     "routes": [
+      "present-perfect-explicit-marker",
+      "present-perfect-current-effect"
+     ],
+     "voice": "passive"
+    }
+   ],
+   "why": "现在完成时路线 + 语态为被动（Fable 12-10）（voice 筛选在语法单空题库分支 yemtl2 @e5e189f1，进 main 前接口不认这个参数）"
+  },
+  {
+   "unitKey": "b2-u4",
+   "coverage": "direct",
+   "targets": [
+    {
+     "facetKey": "grammar-fill.given.verb.non-finite",
+     "routes": [
+      "attributive-participle"
+     ]
+    }
+   ],
+   "why": "过去分词作定语；作宾补没有单独路线"
+  },
+  {
+   "unitKey": "b2-u5",
+   "coverage": "partial",
+   "targets": [
+    {
+     "facetKey": "grammar-fill.given.verb.non-finite",
+     "routes": [
+      "adverbial-passive"
+     ]
+    },
+    {
+     "facetKey": "grammar-fill.given.conversion.verb-to-adjective",
+     "routes": null
+    }
+   ],
+   "why": "过去分词作状语；作表语按动词转形容词（interested 一类）"
+  },
+  {
+   "unitKey": "b3-u1",
+   "coverage": "partial",
+   "targets": [
+    {
+     "facetKey": "grammar-fill.given.verb.non-finite",
+     "routes": [
+      "attributive-participle"
+     ]
+    },
+    {
+     "facetKey": "grammar-fill.given.conversion.verb-to-adjective",
+     "routes": null
+    }
+   ],
+   "why": "-ing 作定语；作表语按动词转形容词（exciting 一类）"
+  },
+  {
+   "unitKey": "b3-u2",
+   "coverage": "partial",
+   "targets": [
+    {
+     "facetKey": "grammar-fill.given.verb.non-finite",
+     "routes": [
+      "adverbial-active",
+      "adverbial-prior-active"
+     ]
+    }
+   ],
+   "why": "-ing 作状语；作宾补没有单独路线"
+  },
+  {
+   "unitKey": "b3-u3",
+   "coverage": "none",
+   "targets": [],
+   "why": "省略在语法填空里不单独设空"
+  },
+  {
+   "unitKey": "b3-u4",
+   "coverage": "direct",
+   "targets": [
+    {
+     "facetKey": "grammar-fill.given.verb.non-finite",
+     "routes": [
+      "attributive-future",
+      "attributive-abstract-content",
+      "attributive-special-limiter",
+      "adverbial-purpose",
+      "adverbial-adjective-complement",
+      "adverbial-unexpected-result"
+     ]
+    }
+   ],
+   "why": "不定式作定语和状语"
+  },
+  {
+   "unitKey": "b3-u5",
+   "coverage": "partial",
+   "targets": [
+    {
+     "facetKey": "grammar-fill.given.verb.finite",
+     "routes": [
+      "modal-passive"
+     ]
+    }
+   ],
+   "why": "情态动词只在情态被动里设空；过去将来时没有单独路线"
+  },
+  {
+   "unitKey": "s1-u1",
+   "coverage": "partial",
+   "targets": [
+    {
+     "facetKey": "grammar-fill.no-hint.conjunction.relative-clause",
+     "routes": null
+    }
+   ],
+   "why": "题库不分限制性与非限制性定语从句，取定语从句全部路线（含 as）；Fable 验收 12-10 改 partial"
+  },
+  {
+   "unitKey": "s1-u2",
+   "coverage": "none",
+   "targets": [],
+   "why": "将来进行时在语法填空谓语路线里没有对应"
+  },
+  {
+   "unitKey": "s1-u3",
+   "coverage": "direct",
+   "targets": [
+    {
+     "facetKey": "grammar-fill.given.verb.non-finite",
+     "routes": [
+      "subject-direct-gerund",
+      "subject-direct-passive-gerund"
+     ]
+    }
+   ],
+   "why": "-ing 作主语"
+  },
+  {
+   "unitKey": "s1-u4",
+   "coverage": "direct",
+   "targets": [
+    {
+     "facetKey": "grammar-fill.given.verb.non-finite",
+     "routes": [
+      "object-verb-gerund",
+      "object-preposition",
+      "object-form-changes-meaning"
+     ]
+    }
+   ],
+   "why": "-ing 作宾语；作表语没有单独路线"
+  },
+  {
+   "unitKey": "s1-u5",
+   "coverage": "partial",
+   "targets": [
+    {
+     "facetKey": "grammar-fill.no-hint.conjunction.noun-clause",
+     "routes": null
+    }
+   ],
+   "why": "主语从句没有单独路线，取名词性从句全部路线"
+  },
+  {
+   "unitKey": "s2-u1",
+   "coverage": "partial",
+   "targets": [
+    {
+     "facetKey": "grammar-fill.no-hint.conjunction.noun-clause",
+     "routes": null
+    }
+   ],
+   "why": "表语从句没有单独路线，取名词性从句全部路线"
+  },
+  {
+   "unitKey": "s2-u2",
+   "coverage": "direct",
+   "targets": [
+    {
+     "facetKey": "grammar-fill.no-hint.conjunction.noun-clause",
+     "routes": null
+    }
+   ],
+   "why": "名词性从句复习"
+  },
+  {
+   "unitKey": "s2-u3",
+   "coverage": "direct",
+   "targets": [
+    {
+     "facetKey": "grammar-fill.given.verb.finite",
+     "routes": [
+      "past-perfect-prior-past"
+     ]
+    },
+    {
+     "facetKey": "grammar-fill.given.verb.finite",
+     "routes": [
+      "past-perfect-prior-past"
+     ],
+     "voice": "passive"
+    }
+   ],
+   "why": "过去完成时（主动+被动），另列被动一组（Fable 12-10）（voice 筛选在语法单空题库分支 yemtl2 @e5e189f1，进 main 前接口不认这个参数）"
+  },
+  {
+   "unitKey": "s2-u4",
+   "coverage": "direct",
+   "targets": [
+    {
+     "facetKey": "grammar-fill.given.verb.non-finite",
+     "routes": [
+      "adverbial-active",
+      "adverbial-passive",
+      "attributive-participle"
+     ]
+    }
+   ],
+   "why": "过去分词与 -ing 对比"
+  },
+  {
+   "unitKey": "s2-u5",
+   "coverage": "direct",
+   "targets": [
+    {
+     "facetKey": "grammar-fill.given.verb.non-finite",
+     "routes": [
+      "subject-direct-gerund",
+      "subject-direct-passive-gerund",
+      "object-verb-gerund",
+      "object-preposition",
+      "object-form-changes-meaning",
+      "appositive-gerund",
+      "adverbial-active",
+      "adverbial-prior-active",
+      "attributive-participle"
+     ]
+    }
+   ],
+   "why": "-ing 形式复习"
+  },
+  {
+   "unitKey": "s3-u1",
+   "coverage": "partial",
+   "targets": [
+    {
+     "facetKey": "grammar-fill.given.verb.non-finite",
+     "routes": [
+      "adverbial-purpose",
+      "adverbial-adjective-complement",
+      "adverbial-unexpected-result",
+      "attributive-future",
+      "attributive-abstract-content",
+      "attributive-special-limiter",
+      "object-verb-to-infinitive",
+      "object-wh-infinitive",
+      "subject-infinitive"
+     ]
+    }
+   ],
+   "why": "不定式作表语没有单独路线，取不定式全部路线（Fable 验收 12-10：标 partial，页面写「相关考点」）",
+   "displayAs": "相关考点"
+  },
+  {
+   "unitKey": "s3-u2",
+   "coverage": "direct",
+   "targets": [
+    {
+     "facetKey": "grammar-fill.given.verb.non-finite",
+     "routes": [
+      "subject-infinitive"
+     ]
+    },
+    {
+     "facetKey": "grammar-fill.no-hint.pronoun",
+     "routes": [
+      "formal-subject-it"
+     ]
+    }
+   ],
+   "why": "不定式作主语，含 it 作形式主语"
+  },
+  {
+   "unitKey": "s3-u3",
+   "coverage": "none",
+   "targets": [],
+   "why": "直接引语和间接引语在语法填空里不单独设空"
+  },
+  {
+   "unitKey": "s3-u4",
+   "coverage": "partial",
+   "targets": [
+    {
+     "facetKey": "grammar-fill.given.verb.finite",
+     "routes": null
+    }
+   ],
+   "why": "现在完成进行时没有单独路线；时态复习取谓语全部路线"
+  },
+  {
+   "unitKey": "s3-u5",
+   "coverage": "direct",
+   "targets": [
+    {
+     "facetKey": "grammar-fill.no-hint.conjunction.relative-clause",
+     "routes": null
+    }
+   ],
+   "why": "定语从句复习"
+  },
+  {
+   "unitKey": "s4-u1",
+   "coverage": "direct",
+   "targets": [
+    {
+     "facetKey": "grammar-fill.given.verb.finite",
+     "routes": null,
+     "voice": "passive"
+    },
+    {
+     "facetKey": "grammar-fill.given.verb.non-finite",
+     "routes": [
+      "adverbial-passive",
+      "subject-direct-passive-gerund"
+     ]
+    }
+   ],
+   "why": "被动语态复习：谓语动词全部时态按语态为被动筛（含 was built、情态被动），另取非谓语被动路线（Fable 12-10）（voice 筛选在语法单空题库分支 yemtl2 @e5e189f1，进 main 前接口不认这个参数）"
+  },
+  {
+   "unitKey": "s4-u2",
+   "coverage": "direct",
+   "targets": [
+    {
+     "facetKey": "grammar-fill.given.verb.non-finite",
+     "routes": [
+      "attributive-participle",
+      "adverbial-passive"
+     ]
+    },
+    {
+     "facetKey": "grammar-fill.given.conversion.verb-to-adjective",
+     "routes": null
+    }
+   ],
+   "why": "过去分词复习"
+  },
+  {
+   "unitKey": "s4-u3",
+   "coverage": "direct",
+   "targets": [
+    {
+     "facetKey": "grammar-fill.given.verb.non-finite",
+     "routes": [
+      "adverbial-purpose",
+      "adverbial-adjective-complement",
+      "adverbial-unexpected-result",
+      "attributive-future",
+      "attributive-abstract-content",
+      "attributive-special-limiter",
+      "object-verb-to-infinitive",
+      "object-wh-infinitive",
+      "subject-infinitive"
+     ]
+    }
+   ],
+   "why": "不定式复习"
+  },
+  {
+   "unitKey": "s4-u4",
+   "coverage": "partial",
+   "targets": [
+    {
+     "facetKey": "grammar-fill.no-hint.preposition",
+     "routes": [
+      "fixed-collocation"
+     ]
+    }
+   ],
+   "why": "短语复习：取介词固定搭配"
+  },
+  {
+   "unitKey": "s4-u5",
+   "coverage": "partial",
+   "targets": [
+    {
+     "facetKey": "grammar-fill.no-hint.conjunction.relative-clause",
+     "routes": null
+    },
+    {
+     "facetKey": "grammar-fill.no-hint.conjunction.noun-clause",
+     "routes": null
+    },
+    {
+     "facetKey": "grammar-fill.no-hint.conjunction.adverbial-clause",
+     "routes": null
+    },
+    {
+     "facetKey": "grammar-fill.no-hint.conjunction.coordinating",
+     "routes": null
+    }
+   ],
+   "why": "长难句：取各类从句和并列连词"
+  }
+ ]
+}

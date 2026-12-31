@@ -1,0 +1,109 @@
+{
+  "entryId": "w:self-expression",
+  "headword": "self-expression",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:expression",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "self",
+        "kind": "prefix"
+      },
+      {
+        "text": "expression",
+        "kind": "base",
+        "entryId": "w:expression"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌself ɪkˈspreʃən/",
+    "us": "/ˌself ɪkˈspreʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:self-expression#p-main",
+      "ipa": {
+        "uk": "/ˌself ɪkˈspreʃən/",
+        "us": "/ˌself ɪkˈspreʃən/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:self-expression#s1",
+      "pos": "n.",
+      "glossZh": "自我表达",
+      "pronunciationId": "w:self-expression#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:self-expression#e-45e3a60d3b82759a",
+          "text": "Lina’s attitude represents a growing trend among today’s youth: light socializing, a pattern that prioritizes self-expression over intensive emotional bonds in the virtual world.",
+          "source": {
+            "paperId": "paper-mock-hubei-huanggang-2025-09-senior-three-first-mock",
+            "paperTitle": "黄冈市2025年9月高三年级一模考试英语试卷",
+            "groupId": "group:paper-mock-hubei-huanggang-2025-09-senior-three-first-mock:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-huanggang-2025-09-senior-three-first-mock:reading-c:1",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 110,
+            "end": 125
+          }
+        },
+        {
+          "exampleId": "w:self-expression#e-06f34524304d4f41",
+          "text": "But this relationship might not hold for individuals living in more collectivistic societies, which place more emphasis on social harmony and uniformity than on self-expression.",
+          "source": {
+            "paperId": "paper-mock-shandong-liaocheng-jining-2025-11-senior-three-first-semester-midterm-teaching-quality-test",
+            "paperTitle": "山东省聊城、济宁两地市2025~2026学年度第一学期期中教学质量检测 高三英语试题",
+            "groupId": "group:paper-mock-shandong-liaocheng-jining-2025-11-senior-three-first-semester-midterm-teaching-quality-test:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-liaocheng-jining-2025-11-senior-three-first-semester-midterm-teaching-quality-test:reading-d:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 161,
+            "end": 176
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

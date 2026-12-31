@@ -1,0 +1,213 @@
+{
+  "entryId": "w:middle",
+  "headword": "middle",
+  "kind": "word",
+  "lists": [
+    "3000",
+    "3100"
+  ],
+  "yiwuLists": [
+    "yw2022-3",
+    "yw2022-2"
+  ],
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmɪdəl/",
+    "us": "/ˈmɪdəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:middle#p-main",
+      "ipa": {
+        "uk": "/ˈmɪdəl/",
+        "us": "/ˈmɪdəl/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "middlest",
+      "tags": [
+        "superlative"
+      ]
+    },
+    {
+      "form": "middles",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 11,
+    "mock": 49
+  },
+  "unassignedCounts": {
+    "gaokao": 9,
+    "mock": 28
+  },
+  "senses": [
+    {
+      "senseId": "w:middle#s1",
+      "pos": "n.",
+      "glossZh": "中间；中部",
+      "pronunciationId": "w:middle#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 1,
+        "mock": 5
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:middle#e-a6638b08b7768432",
+          "text": "We were stuck in the middle of the lake with a dead motor.",
+          "source": {
+            "paperId": "paper-gaokao-2022-i",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
+            "groupId": "group:paper-gaokao-2022-i:cloze",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "cloze-3",
+              "sentence": 8
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 21,
+            "end": 27
+          }
+        },
+        {
+          "exampleId": "w:middle#e-45983dd7b25a3d92",
+          "text": "Suddenly, in the middle of the busiest street in Harar, a town in Ethiopia, loud car honks (喇叭声) and screams of passersby __41__ the air.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2025-11-third-quality-test",
+            "paperTitle": "重庆市高2026届高三第三次质量检测 英语",
+            "groupId": "group:paper-mock-cq-nankai-2025-11-third-quality-test:cloze",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-mock-cq-nankai-2025-11-third-quality-test:cloze:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 17,
+            "end": 23
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:middle#s2",
+      "pos": "adj.",
+      "glossZh": "中间的；居中的",
+      "pronunciationId": "w:middle#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 14
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:middle#e-77c4649c285972a0",
+          "text": "Once, Babylon was the jewel of Mesopotamia, the city that gave its name to entire eras – the Old, Middle, and New Babylonian periods.",
+          "source": {
+            "paperId": "paper-mock-guangdong-2025-12-second-joint-survey",
+            "paperTitle": "广东省2026届普通高中毕业班第二次调研考试英语",
+            "groupId": "group:paper-mock-guangdong-2025-12-second-joint-survey:reading-b",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-mock-guangdong-2025-12-second-joint-survey:reading-b:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 98,
+            "end": 104
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:middle#s5",
+      "pos": "专名",
+      "glossZh": "中东",
+      "pronunciationId": "w:middle#p-main",
+      "note": "the Middle East。",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 1,
+        "mock": 2
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:middle#e-4529b2fbbe5a8395",
+          "text": "In India and the Middle East, it’s considered very rude to eat with your left hand.",
+          "source": {
+            "paperId": "paper-gaokao-2022-national-a",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2022-national-a:seven-choices",
+            "locator": {
+              "paragraph": 6,
+              "paragraphId": "block:paper-gaokao-2022-national-a:seven-choices:6",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 17,
+            "end": 23
+          }
+        },
+        {
+          "exampleId": "w:middle#e-f2317fd8040d4d96",
+          "text": "Carried by travelers from China, tea moved along the old silk roads to the Middle East by the 10th century.",
+          "source": {
+            "paperId": "paper-mock-fujian-quanzhou-2026-01-second-quality-monitoring",
+            "paperTitle": "泉州市2026届高中毕业班质量监测（二）英语",
+            "groupId": "group:paper-mock-fujian-quanzhou-2026-01-second-quality-monitoring:grammar-fill",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-mock-fujian-quanzhou-2026-01-second-quality-monitoring:grammar-fill:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 75,
+            "end": 81
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [
+    {
+      "glossZh": "中动态；中柱；用球棒中段击球",
+      "reason": "语法、建筑或体育专门用法"
+    }
+  ],
+  "version": 5,
+  "updatedAt": "2026-12-29",
+  "origin": "gaokao",
+  "folded": false,
+  "relatedPhrases": [
+    "w:in-the-middle-of-nowhere",
+    "w:in-the-middle-of-sth",
+    "w:middle-ground"
+  ]
+}

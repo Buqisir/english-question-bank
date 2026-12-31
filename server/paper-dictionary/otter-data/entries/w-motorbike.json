@@ -1,0 +1,116 @@
+{
+  "entryId": "w:motorbike",
+  "headword": "motorbike",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "motor",
+        "kind": "part",
+        "entryId": "w:motor"
+      },
+      {
+        "text": "bike",
+        "kind": "part",
+        "entryId": "w:bike"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈməʊtəbaɪk/",
+    "us": "/ˈmoʊtərbaɪk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:motorbike#p-main",
+      "ipa": {
+        "uk": "/ˈməʊtəbaɪk/",
+        "us": "/ˈmoʊtərbaɪk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "motorbikes",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:motorbike#s1",
+      "pos": "n.",
+      "glossZh": "摩托车",
+      "pronunciationId": "w:motorbike#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:motorbike#e-a18f6d99f9bbafcb",
+          "text": "The vehicle resembles an ordinary motorbike you’d see on the freeway – a sleek（造型优美的） design with an aerodynamic shape.",
+          "source": {
+            "paperId": "paper-mock-hubei-shiyan-2025-01",
+            "paperTitle": "湖北省十堰市2024-2025学年高三上学期1月期末英语",
+            "groupId": "group:paper-mock-hubei-shiyan-2025-01:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-shiyan-2025-01:reading-b:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 34,
+            "end": 43
+          }
+        },
+        {
+          "exampleId": "w:motorbike#e-f9861efa31e7ff84",
+          "text": "I visited several tea gardens and passed through rural farms on a motorbike.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-a9-alliance-2025-08-senior-three-return-school-exam",
+            "paperTitle": "2026届浙江省A9协作体暑假返校联考 高三英语试题",
+            "groupId": "group:paper-mock-zhejiang-a9-alliance-2025-08-senior-three-return-school-exam:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 66,
+            "end": 75
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

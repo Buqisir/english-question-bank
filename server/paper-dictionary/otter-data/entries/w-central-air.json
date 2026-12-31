@@ -1,0 +1,70 @@
+{
+  "entryId": "w:central-air",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "central",
+      "air"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "central",
+        "air"
+      ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "quality",
+          "pollution",
+          "force",
+          "traffic",
+          "temperature"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-27",
+  "headword": "central air",
+  "senses": [
+    {
+      "senseId": "w:central-air#s1",
+      "pos": "短语",
+      "glossZh": "中央空调",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "central air conditioning 的省略说法。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

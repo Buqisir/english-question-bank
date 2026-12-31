@@ -1,0 +1,1112 @@
+.paper-selection-card.paper-sentence-analysis {
+  /* 两种颜色，各说一件事：薄荷 = 这个成分能点开，平时浅、点亮深；荧光笔黄 = 正在读的那几个词和它的译文。
+     两档都从品牌薄荷兑白来（23% / 60%），不另起一种绿（Owner 2026-12-27：灰的闷，整块品牌色太重，要一浅一深两档）。
+     键、难点标签、图例、连线都用全站的灰蓝。 */
+  --sa-tag-bg: color-mix(in srgb, var(--eqb-color-accent-fill, #72bfa4) 23%, #fff);
+  --sa-tag-hover: color-mix(in srgb, var(--eqb-color-accent-fill, #72bfa4) 40%, #fff);
+  --sa-tag-current: color-mix(in srgb, var(--eqb-color-accent-fill, #72bfa4) 60%, #fff);
+  --sa-tag-ink: #1b3a2f;
+  --sa-label-bg: var(--eqb-color-desk, #E6EDF0);
+  --sa-label-ink: var(--eqb-color-text-secondary, #3f525b);
+  --sa-label-edge: var(--eqb-color-border-strong, #c5d3da);
+  --sa-action-hover: color-mix(in srgb, #1F5A7A 8.7%, var(--sa-label-bg));
+  --sa-ink: var(--desk-ink, #1B2B33);
+  --sa-ink-soft: var(--eqb-color-text-secondary, #3f525b);
+  --sa-muted: var(--desk-muted, #5A6C75);
+  --sa-faint: var(--eqb-color-text-faint);
+  --sa-trunk-line: var(--sa-muted);
+  --sa-chrome-muted: var(--desk-muted, #5A6C75);
+  /* 不带绿的键（图标键、难度、主键）悬停用全站灰态底；复刻台不加载 tokens.css，所以带回退值。 */
+  --sa-chrome-hover: var(--eqb-color-state-hover, rgba(31, 90, 122, 0.087));
+  --sa-surface: var(--eqb-color-paper, #ffffff);
+  --sa-line: var(--desk-line, #E6EDF1);
+  --sa-detail-bg: var(--desk-surface, #FFFFFF);
+  --sa-detail-edge: var(--desk-line, #E6EDF1);
+  /* 正在读的成分：荧光笔黄（Owner 2026-12-27：黄色高亮保留）。浅一档是和它有关的词，用品牌的晨黄（BRAND.md 雾色）。
+     只管「正在读这里」，讲评里的琥珀色仍是错项陷阱，两种不混用。 */
+  --sa-reading: #ffe8ad;
+  --sa-related-bg: #fcf0d2;
+  --sa-text-edge: var(--eqb-color-text-faint, #94a4ac);
+  --sa-related-edge: var(--sa-text-edge);
+  --sa-subject-bg: var(--sa-reading);
+  --sa-subject-edge: var(--sa-text-edge);
+  /* 句子里的词悬停用全站灰态底（2026-11-17 起）。 */
+  --sa-hover-bg: var(--sa-chrome-hover);
+  --sa-serif: 'EQB Termes', 'EQB Source Han Serif', serif;
+  --sa-sans: Inter, 'PingFang SC', 'Hiragino Sans GB', ui-sans-serif, system-ui, sans-serif;
+  --sa-stroke: 1.5px;
+  --sa-text-size: 14px;
+  /* 整张卡只有两档字号、两种字重（card-rules.md §2）。读的：讲解和译文 14，原句跟卷面走；名字和控件 12。
+     500 是名字和键，400 是读的话；按下的键另加到 600。这里以外不写死字号。 */
+  --sa-size-read: var(--eqb-font-size-sm, 14px);
+  --sa-size-name: var(--eqb-font-size-xs, 12px);
+  --sa-ease: var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+  --sa-ease-hover: var(--ease-hover, ease);
+  --sa-micro: var(--motion-micro, 80ms);
+  --sa-fast: var(--motion-fast, 120ms);
+  --sa-base: var(--motion-base, 160ms);
+  /* 退到后面的字：看内部时这一层以外的、定位主句时主干以外的，还有图例里没点中的几项
+     （Owner 2026-12-28：「其他成分淡化的程度不够」）。2.6 : 1，
+     比正在读的字退得远，凑近还认得出；这是点一下就回来的临时样子，鼠标移上去先变回墨色。
+     并排比过四档：4.7（和墨色拉不开，Owner 嫌不够）、2.9、2.6、2.2（译文小字发虚）。 */
+  --sa-quiet: #98a4aa;
+  --sa-quiet-mark: .4;
+  /* 强调句的框架：平时就在，一直要读得清，不低于 4.5 : 1。 */
+  --sa-quiet-name: #6b767c;
+  /* motion-signature：换一处读的地方，黄底、译文、变淡的字、连线、解释走同一个钟，整块淡进来、旧的同时淡出去，不紧不慢
+     （Owner 2026-12-27：要原来那种淡入，不要划过去）。按下去的反馈仍走 80 ms，手感不拖。 */
+  --sa-read: 360ms;
+  --sa-ease-read: var(--ease-settle, cubic-bezier(0.25, 0, 0.5, 1));
+  --sa-locate-duration: 1000ms;
+}
+
+.paper-selection-card.paper-sentence-analysis {
+  container: sa-card / inline-size;
+  width: min(760px, calc(100vw - 24px));
+  max-width: 100%;
+  max-height: var(--sa-available-height, min(80vh, calc(100vh - 24px)));
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  padding: 12px 16px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  box-shadow: var(--elev-3);
+  background: var(--sa-surface);
+  color: var(--sa-ink);
+}
+
+.paper-sentence-analysis > * {
+  flex-shrink: 0;
+}
+
+/* Reserve translation space independently from transient grammar details. */
+.paper-selection-card.paper-sentence-analysis:has(.sa-analysis-scroll) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
+
+.paper-sentence-analysis > .sa-analysis-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--eqb-color-border-strong) transparent;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  /* 左右各借 6px，焦点框不贴着字，也不被裁掉；正文位置不变。 */
+  margin-inline: -6px;
+  padding-inline: 6px;
+}
+
+.sa-analysis-scroll:focus-visible {
+  outline: 2px solid var(--eqb-color-action);
+  outline-offset: -2px;
+}
+
+.paper-sentence-analysis:has(.sa-analysis-scroll) > .sa-translation {
+  flex: 0 0 auto;
+  max-height: 35%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--sa-surface);
+}
+
+/* 录音稿里特别长的句子，移到栏头下面还放不下：工具行以下整块一起滚。 */
+[data-long] > .paper-selection-card.paper-sentence-analysis:has(.sa-analysis-scroll) {
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--eqb-color-border-strong) transparent;
+}
+[data-long] > .paper-selection-card.paper-sentence-analysis > .sa-analysis-scroll { flex: 1 0 auto; overflow: visible; }
+[data-long] > .paper-selection-card.paper-sentence-analysis:has(.sa-analysis-scroll) > .sa-translation { max-height: none; overflow: visible; }
+
+/* Head */
+
+.sa-head {
+  position: sticky;
+  top: -12px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: -12px -16px 0;
+  padding: 12px 16px 0;
+  background: var(--sa-surface);
+}
+
+.sa-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  margin-left: auto;
+  /* 末尾的图标键四边留白 6，往右让出来，图标贴齐正文右缘。 */
+  margin-right: -6px;
+}
+
+.sa-loading {
+  display: inline-flex;
+  align-items: center;
+  /* 「分析中」后面跟所以点，字和点之间不另加间距（原 4px；2026-11-15 第二轮统一，见 shared-ui/waiting.css）。 */
+  gap: 0;
+  margin-right: 6px;
+  color: var(--sa-muted);
+  font-size: var(--sa-size-name);
+  font-weight: 500;
+}
+
+/* Sentence */
+
+.sa-sentence-wrap {
+  position: relative;
+  margin-top: 0;
+  padding: 8px 0 4px;
+}
+
+.sa-sentence {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  color: var(--sa-ink);
+  font-family: var(--sa-serif);
+  font-size: var(--sa-text-size);
+  font-weight: 400;
+  font-variant-ligatures: common-ligatures;
+  line-height: 2.3;
+  hyphens: none;
+  overflow-wrap: normal;
+  outline: none;
+  cursor: default;
+}
+
+/* 键盘走到原句时框住整块；已经点亮了某个成分，亮处就是位置，不再套一圈框。 */
+.sa-analysis-scroll:has(.sa-sentence[data-sa-focus="main"]:focus-visible) {
+  outline: 2px solid var(--eqb-color-action);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+
+.sa-token,
+.sa-gap {
+  --sa-state-bg: transparent;
+  line-height: 1.6;
+  background: var(--sa-state-bg);
+  box-shadow: 0 -3px 0 var(--sa-state-bg), 0 3px 0 var(--sa-state-bg);
+  transition: color var(--sa-read) var(--sa-ease-read), background var(--sa-micro) var(--sa-ease-hover), box-shadow var(--sa-micro) var(--sa-ease-hover);
+}
+
+.sa-token {
+  position: relative;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* 这一行标签挤，要比别的行高：放一根不占宽的支柱，只撑开这一行（measureAnnotations.ts 量出 --sa-lift）。 */
+.sa-token[style*="--sa-lift"]::before,
+.sa-inserted[style*="--sa-lift"]::before {
+  content: '';
+  display: inline-block;
+  width: 0;
+  height: var(--sa-lift);
+  vertical-align: baseline;
+}
+
+.sa-token[data-sa-connector] {
+  margin: 0;
+  transition: color var(--sa-read) var(--sa-ease-read);
+}
+
+.sa-sentence[data-sa-focus-form] .sa-token[data-sa-connector][data-sa-state="focused"] {
+  color: var(--sa-ink);
+}
+
+.sa-token[data-sa-state="hover"],
+.sa-gap[data-sa-state="hover"] {
+  --sa-state-bg: var(--sa-hover-bg);
+}
+
+.sa-token[data-edge="start"] {
+  border-radius: 4px 0 0 4px;
+}
+
+.sa-token[data-edge="end"] {
+  border-radius: 0 4px 4px 0;
+}
+
+.sa-token[data-edge="both"] {
+  border-radius: 4px;
+}
+
+.sa-token[data-keyboard="true"] {
+  outline: 1px dashed var(--sa-ink);
+  outline-offset: 2px;
+}
+
+/* 看内部、定位主句时，别处的词、划线、胶囊、难点标签、三角和译文一起退后；点成分、点图例时词不退，只有图例退。
+   鼠标移到退后的词上，那几个词先变回墨色，看清了再点。 */
+.sa-translation-body > * {
+  transition: color var(--sa-read) var(--sa-ease-read), background-color var(--sa-read) var(--sa-ease-read);
+}
+.sa-token[data-quiet],
+.sa-translation-body > [data-quiet] {
+  color: var(--sa-quiet);
+}
+.sa-token[data-quiet][data-sa-state="hover"] { color: var(--sa-ink); }
+.sa-token > :is(.sa-label-group, .sa-under, .sa-ink-connector) {
+  transition: opacity var(--sa-read) var(--sa-ease-read);
+}
+.sa-token[data-quiet] > :is(.sa-label-group, .sa-under, .sa-ink-connector):not(:hover, :focus-within, :has([data-current])) {
+  opacity: var(--sa-quiet-mark);
+}
+
+/* The cleft frame (It was … that) can be taken away, so it reads fainter. */
+
+.sa-token[data-sa-frame]:not([data-quiet]) {
+  color: var(--sa-quiet-name);
+}
+
+.sa-token[data-sa-struck] {
+  color: color-mix(in srgb, var(--sa-ink) 42%, transparent);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+/* The wash extends past the words without moving them. */
+
+.sa-inserted {
+  line-height: 1.6;
+  padding: 1px 2px;
+  margin: 0 -2px;
+  border-radius: 4px;
+  background: var(--sa-related-bg);
+  color: var(--sa-ink);
+  text-decoration: none;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  box-shadow: inset 0 -1px var(--sa-related-edge);
+}
+
+/* 只补一个标点时不垫黄：单独一个逗号亮着像一块污点。 */
+.sa-inserted[data-mark] { background: none; box-shadow: none; padding-inline: 0; margin-inline: 0; }
+
+/* motion-signature：「还原」先让、再走、后到，820ms 一个钟（restoreMotion.ts）。这是旧句子的替身，
+   只露出要走的词，淡出去就拆掉。 */
+.sa-sentence-ghost {
+  position: absolute;
+  pointer-events: none;
+}
+.sa-sentence-ghost,
+.sa-sentence-ghost * {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Washes and underlines ride with their words through a move (RelationLayer
+   animates them). Arrows join two units that may travel apart, so they step aside and
+   come back once the words have settled, instead of blinking off and on. */
+.sa-sentence .sa-relations > .sa-guides {
+  transition: opacity var(--sa-base) var(--sa-ease);
+}
+.sa-sentence[data-sa-moving] .sa-relations > .sa-guides {
+  opacity: 0;
+  transition-duration: var(--sa-micro);
+}
+
+
+/* Outlined labels above the words say what a unit is. */
+
+.sa-label {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% + 5px);
+  left: -1px;
+  margin: 0;
+  padding: 1px 7px;
+  /* Fill alone shapes a capsule; the transparent edge keeps its box size. */
+  border: 1px solid transparent;
+  border-radius: var(--eqb-radius-pill);
+  background: var(--sa-tag-bg);
+  color: var(--sa-tag-ink);
+  font-family: var(--sa-sans);
+  font-size: var(--sa-size-name);
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--sa-micro) var(--sa-ease-hover), color var(--sa-micro) var(--sa-ease-hover), border-color var(--sa-micro) var(--sa-ease-hover), opacity var(--sa-fast) var(--sa-ease);
+  animation: sa-fade var(--sa-base) var(--sa-ease);
+}
+
+.sa-label::after {
+  content: '';
+  position: absolute;
+  inset: -4px -2px;
+}
+
+.sa-label:hover {
+  background: var(--sa-tag-hover);
+  color: var(--sa-tag-ink);
+}
+
+/* 点亮的胶囊深一档，它管的词和译文同时亮黄。 */
+.sa-label[data-current="true"] {
+  background: var(--sa-tag-current);
+  color: var(--sa-tag-ink);
+}
+
+/* 词下方的难点标签只描边不填色：实底的说「这是什么成分」，描边的说「这里难在哪」。 */
+
+.sa-under {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 6px);
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  transition: opacity var(--sa-fast) var(--sa-ease);
+}
+
+.sa-flag {
+  position: relative;
+  margin: 0;
+  padding: 0 7px;
+  border: 1px solid var(--sa-label-edge);
+  border-radius: var(--eqb-radius-pill);
+  background: var(--sa-surface);
+  color: var(--sa-label-ink);
+  font-family: var(--sa-sans);
+  font-size: var(--sa-size-name);
+  font-weight: 500;
+  line-height: 16px;
+  cursor: pointer;
+  /* Placement is measured synchronously. Animating its transform makes the
+     next packing pass read an intermediate position and undo the clearance. */
+  transition: background-color var(--sa-micro) var(--sa-ease-hover), box-shadow var(--sa-micro) var(--sa-ease-hover);
+}
+
+.sa-flag::after {
+  content: '';
+  position: absolute;
+  inset: -4px -2px;
+}
+
+.sa-flag:hover {
+  background: var(--sa-action-hover);
+}
+
+.sa-flag[data-current="true"] {
+  border-color: transparent;
+  background: var(--sa-reading);
+  color: var(--sa-ink);
+}
+
+.sa-label:focus-visible,
+.sa-flag:focus-visible,
+.sa-bubble-action:focus-visible {
+  outline: 2px solid var(--sa-ink);
+  outline-offset: 2px;
+}
+
+/* One-line bubble under (or above) the line it explains. */
+
+.sa-bubble {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: auto;
+  width: max-content;
+  padding: 0 9px 0 11px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--sa-detail-bg);
+  box-shadow: var(--elev-2);
+  color: var(--sa-ink);
+  font-family: var(--sa-sans);
+  font-size: var(--sa-size-read);
+  line-height: 22px;
+  white-space: normal;
+  opacity: 0;
+  transform: translateY(3px);
+  transform-origin: left center;
+  pointer-events: none;
+  transition: opacity var(--sa-fast) ease-out, transform var(--sa-base) cubic-bezier(.2,.8,.2,1);
+  max-width: 100%;
+  min-height: 32px;
+  flex-wrap: wrap;
+}
+
+.sa-bubble[data-placed] {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.sa-bubble:not(:has(.sa-bubble-action)) {
+  padding-right: 8px;
+}
+
+.sa-detail-reserve {
+  display: grid;
+  margin-top: 8px;
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* 卡头的键照共享 Button：「定位主句」按下走反白（selected），灰底只说鼠标停在这。 */
+.sa-head-actions .eqb-button {
+  font-size: var(--sa-size-name);
+}
+
+.sa-bubble-title {
+  color: var(--sa-ink);
+  font-weight: 500;
+}
+
+/* 先说它是什么，再说这一句：「谓语 · 省去了…」「不定式 · 逻辑主语是 we…」。 */
+.sa-bubble-title:has(+ .sa-bubble-body)::after {
+  content: '·';
+  margin-left: 8px;
+  font-weight: 400;
+  color: var(--sa-muted);
+}
+
+.sa-bubble-unsure {
+  color: var(--sa-muted);
+}
+
+.sa-bubble-action {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--eqb-radius-control);
+  background: transparent;
+  color: var(--sa-ink);
+  font: inherit;
+  font-size: var(--sa-size-read);
+  font-weight: 500;
+  line-height: 22px;
+  cursor: pointer;
+  transition: background var(--sa-micro) var(--sa-ease-hover), color var(--sa-micro) var(--sa-ease-hover);
+  height: 22px;
+  flex-shrink: 0;
+}
+
+/* SVG layer */
+
+.sa-relations,
+.sa-underlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: visible;
+  pointer-events: none;
+  animation: sa-fade var(--sa-base) var(--sa-ease);
+}
+
+.sa-underlay {
+  z-index: -1;
+}
+
+.sa-relations path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 线的深浅只说一件事：深 = 句子骨架（主、谓、宾、表、补，五种基本句型里的成分），浅 = 修饰（定、状）。
+   图例用同样两档，看一眼就能对上。 */
+.sa-underline {
+  stroke: var(--sa-ink-soft);
+  stroke-width: 1.5px;
+  transition: opacity var(--sa-read) var(--sa-ease-read);
+}
+
+/* Modifiers recede until the reader selects them, picks their legend item, or hovers them. */
+.sa-underline:is([data-kind="adverbial"], [data-kind="attributive"]):not([data-active]) {
+  opacity: .6;
+}
+
+.sa-underline[data-quiet]:not([data-active]) {
+  opacity: var(--sa-quiet-mark);
+}
+
+/* Overrides the receding rules above: a hovered unit previews at full ink. */
+.sa-underline[data-hover]:not([data-active]) {
+  opacity: 1;
+  transition-duration: var(--sa-micro);
+}
+
+.sa-fill {
+  /* A wash stretched through a move keeps a hairline edge. */
+  vector-effect: non-scaling-stroke;
+}
+
+:is(.sa-fill, .sa-fill-out)[data-state="focused"] {
+  fill: var(--sa-reading);
+}
+
+.sa-fill {
+  animation: sa-fade var(--sa-read) var(--sa-ease-read);
+}
+
+/* Rests at opacity 0, so with motion reduced it is simply gone. */
+.sa-fill-out {
+  opacity: 0;
+  animation: sa-fade-out var(--sa-read) var(--sa-ease-read);
+}
+
+/* 再点一次「定位主句」：主干的黄慢慢深一点再退回来。奇偶两个名字，才能每点一次重走一遍。 */
+.sa-washes[data-locate="odd"] .sa-fill[data-state="focused"] {
+  animation: sa-fade var(--sa-read) var(--sa-ease-read), sa-locate-odd var(--sa-locate-duration) ease-in-out;
+}
+.sa-washes[data-locate="even"] .sa-fill[data-state="focused"] {
+  animation: sa-fade var(--sa-read) var(--sa-ease-read), sa-locate-even var(--sa-locate-duration) ease-in-out;
+}
+@keyframes sa-locate-odd { 45% { fill: #ffdf94; } }
+@keyframes sa-locate-even { 45% { fill: #ffdf94; } }
+@keyframes sa-fade-out { from { opacity: 1; } }
+
+/* The arrow's target must hold its own beside the focus wash. */
+:is(.sa-fill, .sa-fill-out)[data-state="related"] {
+  fill: var(--sa-related-bg);
+}
+
+/* A dashed edge distinguishes the logical subject from other related words. */
+:is(.sa-fill, .sa-fill-out)[data-state="subject"] {
+  fill: var(--sa-subject-bg);
+  stroke: var(--sa-subject-edge);
+  stroke-width: 1px;
+  stroke-dasharray: 3 2;
+}
+
+.sa-guides {
+  animation: sa-fade var(--sa-read) var(--sa-ease-read);
+}
+
+.sa-guide {
+  stroke: currentColor;
+  stroke-width: 1.5px;
+  opacity: 1;
+  color: var(--sa-label-ink);
+}
+
+@keyframes sa-fade {
+from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Translation */
+
+.sa-translation {
+  margin: 0;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--sa-line);
+  background: transparent;
+}
+
+/* A run-in label, as in the companion analysis print, so the label never
+   costs a line of its own. */
+.sa-translation-label {
+  margin-right: 8px;
+  color: var(--sa-muted);
+  font-size: var(--sa-size-name);
+  font-weight: 500;
+}
+
+.sa-translation-body {
+  margin: 0;
+  color: var(--sa-ink);
+  font-size: var(--sa-size-read);
+  font-weight: 400;
+  line-height: 1.7;
+}
+
+.sa-zh-hit {
+  background-color: var(--sa-reading);
+}
+/* 译文按成分切好就不再重切，每段原地变色；连着的几段只在两头有圆角。 */
+.sa-translation-part { padding-block: 2px; }
+/* 连着的两段各叠半像素，中间不露白缝。 */
+.sa-zh-hit:not([data-from]) { margin-left: -.5px; padding-left: .5px; }
+.sa-zh-hit[data-from] { border-start-start-radius: 4px; border-end-start-radius: 4px; }
+.sa-zh-hit[data-to] { border-start-end-radius: 4px; border-end-end-radius: 4px; }
+
+/* Status lines */
+
+.sa-status {
+  margin: 12px 0 0;
+  color: var(--sa-ink);
+  font-size: var(--sa-size-read);
+  line-height: 22px;
+}
+
+.sa-status > p {
+  margin: 0;
+}
+
+/* Loading */
+
+/* 原来这里是自己画的灰条 .sa-skeleton（字色 10%、圆角 4、高 12、不动）：2026-11-15 第二轮换成共用 Skeleton
+ * （shared-ui/waiting.css），删了（grep 过没人用）。下面这条是灰块那两行的排法（一列、间距 8，照原来的
+ * .sa-translation:has(.sa-skeleton)），改挂在 SkeletonGate 的区域上。
+ * 写成 (0,2,0) 是为了盖过 .sa-translation 自己可能有的 display（本条覆盖它，因为两条灰块要排成一列带间距）。 */
+.sa-translation.sa-translation-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (max-width: 479px) {
+.paper-selection-card.paper-sentence-analysis {
+    width: calc(100vw - 24px);
+    padding: 12px;
+  }
+
+  .paper-sentence-analysis .sa-head {
+    margin: -12px -12px 0;
+    padding: 12px 12px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+.paper-sentence-analysis,
+  .paper-sentence-analysis * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.sa-bubble-action:hover {
+  background: var(--sa-chrome-hover);
+}
+
+.sa-label:focus-visible {
+  outline: 2px solid var(--eqb-color-action);
+  outline-offset: 3px;
+}
+
+.sa-relation-caption {
+  font-family: var(--sa-sans);
+  font-size: var(--sa-size-name);
+  font-weight: 500;
+  fill: var(--sa-label-ink);
+  stroke: white;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+  pointer-events: none;
+}
+
+.sa-label-parts {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.sa-label-separator {
+  color: color-mix(in srgb, var(--sa-tag-ink) 55%, transparent);
+}
+
+.sa-legend {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 0 0 10px;
+  min-height: 32px;
+}
+
+.sa-legend-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0;
+  padding: 3px 8px;
+  min-height: 32px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--sa-ink-soft);
+  background: transparent;
+  /* 图例是控件，走 UI 字道（DESIGN.md §3 双字道），和卡头的键一档。 */
+  font: 500 var(--sa-size-name)/18px var(--sa-sans);
+  cursor: pointer;
+}
+
+/* 这一层还没有的成分不列；量讲解区时按最宽的图例算。 */
+.sa-legend-item[data-later], .sa-legend-room { display: none; }
+.sa-detail-row[data-measuring] .sa-legend-item[data-later] { display: flex; }
+.sa-detail-row[data-measuring] .sa-legend-room { display: block; height: 0; overflow: hidden; }
+.sa-legend-item { animation: sa-fade var(--sa-read) var(--sa-ease-read); }
+
+.sa-legend-item svg { overflow: visible; }
+.sa-legend-stroke { display: block; }
+.sa-legend-item path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* 和句子里的两档一样：骨架深，修饰浅。 */
+.sa-legend-stroke:is([data-kind="adverbial"], [data-kind="attributive"]) path { opacity: .6; }
+.sa-legend-item:not(:disabled) .sa-legend-stroke[data-kind="connector"] path { stroke: var(--sa-label-ink); stroke-width: 2; }
+.sa-legend-part { display: flex; flex-direction: column; align-items: center; transition: color var(--sa-read) var(--sa-ease-read); }
+.sa-legend-part path { transition: opacity var(--sa-read) var(--sa-ease-read), stroke-width var(--sa-read) var(--sa-ease-read); }
+.sa-legend-part [data-other] { color: var(--sa-quiet); }
+/* 点中成分或按下图例，那一项都一个样：字变深、线加粗，别的明显变淡，鼠标移上去先变回来。不垫灰，灰底只说鼠标停在这（selected.md）。 */
+.sa-legend[data-focused] .sa-legend-item:not(:disabled) .sa-legend-part { color: var(--sa-quiet); }
+.sa-legend[data-focused] .sa-legend-item:not(:disabled):is(:hover, :focus-visible) .sa-legend-part { color: var(--sa-ink-soft); }
+.sa-legend[data-focused] .sa-legend-item:not(:disabled) .sa-legend-stroke[data-kind] path { stroke: currentColor; }
+/* 上一条带 :not(:disabled)，这里要写得一样重。 */
+.sa-legend[data-focused] .sa-legend-item:not(:disabled) .sa-legend-part[data-current] { color: var(--sa-ink); }
+.sa-legend[data-focused] .sa-legend-part[data-current] path { opacity: 1; stroke-width: 2; }
+
+.sa-legend-item:hover:not(:disabled) {
+  background: var(--sa-chrome-hover);
+}
+
+/* 触屏点过以后浏览器会一直留着 :hover，灰底会被看成「选中」：图例和「收短」都不垫。
+   覆盖：上一条，和共享 Button 透明底的悬停底。 */
+@media (hover: none) and (pointer: coarse) {
+  .sa-legend-item:hover:not(:disabled) { background: transparent; }
+  .paper-sentence-analysis .sa-head-actions .sa-shorten-btn.eqb-button[data-tone]:hover:not(:disabled) { background: transparent; }
+}
+
+.sa-legend-item:disabled {
+  color: var(--sa-faint);
+  opacity: .7;
+  cursor: default;
+}
+
+.sa-legend-item:focus-visible {
+  outline: 2px solid var(--eqb-color-action);
+  outline-offset: 2px;
+}
+
+.sa-bubble-body {
+  overflow-wrap: anywhere;
+}
+/* 分成两半的，一半放不下就整半换到下一行；只有一半的照常折行。 */
+.sa-bubble-half:not(:only-child) { display: inline-block; vertical-align: top; }
+
+.sa-under:has(.sa-flag) {
+  z-index: 3;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+.paper-sentence-analysis .sa-bubble { transform: none; animation: none; }
+  .paper-sentence-analysis .sa-ink-connector path { transition: none; }
+}
+
+.sa-ink-connector {
+  position: absolute;
+  top: calc(100% + 1px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22px;
+  height: 18px;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--sa-label-ink);
+  cursor: pointer;
+  z-index: 4;
+  line-height: 1;
+}
+
+.sa-ink-connector svg {
+  overflow: visible;
+  pointer-events: none;
+}
+
+.sa-ink-connector path {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: fill var(--sa-fast) ease-out;
+}
+
+.sa-ink-connector .sa-ink-triangle-fill {
+  fill: transparent;
+  stroke: none;
+}
+
+/* Drawn at 13px from a 16-unit viewBox: 2 units keep the visible line at
+   ~1.6px, the weight it had at full size. */
+.sa-ink-connector .sa-ink-triangle-stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2px;
+}
+
+.sa-ink-connector:hover {
+  color: var(--sa-ink);
+}
+
+.sa-ink-connector[aria-pressed=true] {
+  color: var(--sa-label-ink);
+}
+
+.sa-ink-connector[aria-pressed=true] .sa-ink-triangle-fill {
+  fill: currentColor;
+}
+
+.sa-ink-connector:focus-visible {
+  outline: 2px solid var(--eqb-color-action);
+  outline-offset: 2px;
+}
+
+.sa-label[hidden], .sa-under[hidden], .sa-label-group[hidden] {
+  display: none;
+}
+
+/* Scope navigation shares the existing header instead of inserting a sentence row. */
+.sa-reading-nav { flex: 1 1 0; min-width: 0; min-height: 28px; display: flex; align-items: center; color: var(--sa-muted); font-size: var(--sa-size-name); font-weight: 500; }
+.sa-reading-trail { display: flex; align-items: center; gap: 4px; min-width: 0; white-space: nowrap; }
+.sa-reading-trail > span { display: flex; align-items: center; gap: 4px; min-width: 0; }
+/* 层数多、放不下时，先省略中间几级；头一级和正在看的这一级总是完整的。 */
+.sa-reading-trail > :is(button, span:last-child) { flex-shrink: 0; }
+.sa-reading-trail button { position: relative; min-width: 0; overflow: hidden; text-overflow: ellipsis; border: 0; border-radius: 4px; background: none; color: inherit; padding: 4px 0; cursor: pointer; font: inherit; }
+.sa-reading-trail button:not([aria-current]):hover { color: var(--sa-ink); text-decoration: underline; text-underline-offset: 3px; }
+.sa-reading-trail button[aria-current] { color: var(--sa-ink); cursor: default; }
+.sa-token[data-sa-deeper] { cursor:zoom-in; }
+.sa-reading-nav button:focus-visible { outline:2px solid var(--eqb-color-action); outline-offset:2px; }
+
+.sa-label-group { position:absolute; z-index:3; bottom:calc(100% + 5px); left:-1px; display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
+.sa-label-entry > .sa-label { position:relative; inset:auto; flex-shrink:0; }
+.sa-label-entry > .sa-label::after { inset:-3px 0; }
+
+/* Co-located structures share one lane while retaining separate click targets. */
+.sa-label-entry { display:inline-flex; align-items:center; gap:5px; }
+/* Set by layout when the actions would overflow the row: capsule stays on its word. */
+.sa-label-group[data-flip] .sa-label-entry { flex-direction:row-reverse; }
+.sa-label-entry + .sa-label-entry { border-left:1px solid var(--sa-label-edge); padding-left:5px; }
+
+/* Joined structures retain independent buttons and share only their surface. */
+.sa-label-group:is([data-sa-group="nested"], [data-sa-group="parallel"]) {
+  gap: 0;
+  width: max-content;
+  max-width: var(--sa-label-max-width);
+  flex-wrap: wrap;
+  border: 1px solid transparent;
+  border-radius: var(--eqb-radius-pill);
+  padding: 1px;
+  background: var(--sa-tag-bg);
+}
+.sa-label-group:is([data-sa-group="nested"], [data-sa-group="parallel"]) .sa-label-entry {
+  gap: 0;
+  padding: 0;
+  border-left: 0;
+}
+.sa-group-separator {
+  width: 12px;
+  text-align: center;
+  color: var(--sa-tag-ink);
+  font: 500 var(--sa-size-name)/18px var(--sa-sans);
+}
+.sa-label-group:is([data-sa-group="nested"], [data-sa-group="parallel"]) .sa-label {
+  border-color: transparent;
+  border-radius: var(--eqb-radius-pill);
+  box-shadow: none;
+  background: transparent;
+  padding: 0 6px;
+  line-height: 18px;
+  color: var(--sa-tag-ink);
+}
+.sa-label-group:is([data-sa-group="nested"], [data-sa-group="parallel"]) .sa-label::after { inset: 0; }
+.sa-label-group:is([data-sa-group="nested"], [data-sa-group="parallel"]) .sa-label:hover { background: var(--sa-tag-hover); }
+.sa-label-group:is([data-sa-group="nested"], [data-sa-group="parallel"]) .sa-label[data-current="true"] {
+  background: var(--sa-tag-current);
+  color: var(--sa-tag-ink);
+}
+.sa-shared-label {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  border: 0;
+  border-right: 1px solid color-mix(in srgb, var(--sa-tag-ink) 25%, transparent);
+  border-radius: var(--eqb-radius-pill) 0 0 var(--eqb-radius-pill);
+  margin-right: 3px;
+  padding: 0 6px 0 8px;
+  background: transparent;
+  color: var(--sa-tag-ink);
+  font: 500 var(--sa-size-name)/18px var(--sa-sans);
+  cursor: pointer;
+}
+.sa-shared-label:hover { background: var(--sa-tag-hover); }
+.sa-shared-label:focus-visible { outline: 2px solid var(--eqb-color-action); outline-offset: 2px; }
+.sa-parallel-label { font-size: var(--sa-size-name); font-weight: 500; color: var(--sa-tag-ink); }
+.sa-member-number { font: 500 var(--sa-size-name)/18px var(--sa-sans); }
+.sa-label-group[data-sa-group="member"] .sa-label { padding-inline: 6px; }
+
+.sa-head-actions { flex-shrink:0; }
+
+/* 句子下面这一行：图例常驻在左，讲解在右、放不下折成两行。点什么都不收图例，两边都不挪
+   （Owner 2026-12-27：图例和讲解来回换「太跳了」）。高度按这一句最长的讲解留好，卡不变高。 */
+.sa-detail-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin: 0 0 8px;
+}
+.sa-detail-row > .sa-legend {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  /* 图例键左边留白 8，往左让出来，字贴齐正文左缘。 */
+  margin: 0 0 0 -8px;
+}
+/* 一句讲解和图例的名字站在同一条线上（名字下面还有一道线，所以往上 3）。 */
+.sa-detail-row > .sa-detail-slot { position: relative; top: -3px; }
+@media (max-width: 719px) {
+  /* 并排太窄：图例一行，讲解在它下面，同样都不挪。 */
+  .sa-detail-row { display: block; }
+  .sa-detail-row > .sa-detail-slot { top: 0; }
+}
+/* 讲评栏里的卡和栏一样宽，屏幕再宽也并排不下。 */
+[data-narrow] .sa-detail-row { display: block; }
+[data-narrow] .sa-detail-row > .sa-detail-slot { top: 0; }
+.sa-detail-slot {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  /* Fit a short explanation and its action; longer content scrolls from the top.
+     The card sets the height per sentence (detailSpace.ts); 74px is the cap. */
+  align-items: safe center;
+  height: 74px;
+  box-sizing: border-box;
+  /* 键的焦点框比键大出 4，左边让出来，不被这里裁掉。 */
+  margin-left: -4px;
+  padding-left: 4px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+/* 讲解、能做的事、「看内部」排成一句，从正文左缘起头，放不下一起往下换行。 */
+.sa-detail-strip {
+  position: relative;
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: minmax(0, auto);
+  justify-content: start;
+  align-items: center;
+  /* 一句解释就一行高，不撑满给长解释留的地方。 */
+  min-height: 32px;
+}
+@keyframes sa-text-in { from { opacity: 0; } }
+@keyframes sa-text-out { from { opacity: 1; } }
+/* The live text and the echo of the previous one share one cell, so a switch cross-fades in place instead of blinking through empty. */
+.sa-detail-strip .sa-bubble-docked,
+.sa-detail-strip .sa-bubble-echo {
+  grid-row: 1;
+  grid-column: 1;
+  justify-self: start;
+}
+/* Rests at opacity 0, so with motion reduced it is simply gone. Out of flow:
+   a long old line must not hold the new line's button away from its words. */
+.sa-detail-strip .sa-bubble-echo {
+  display: block;
+  position: absolute;
+  grid-column: 1 / auto;
+  min-width: 0;
+  padding: 4px 0;
+  color: var(--sa-ink);
+  font-family: var(--sa-sans);
+  font-size: var(--sa-size-read);
+  line-height: 22px;
+  opacity: 0;
+  pointer-events: none;
+  animation: sa-text-out var(--sa-base) var(--sa-ease-hover);
+}
+/* A switch clears the old words faster than the new ones arrive. */
+.sa-detail-strip .sa-bubble-echo[data-swap] {
+  animation-duration: var(--sa-micro);
+}
+/* Overrides the floating .sa-bubble: inside the strip it is bare text, and a new
+   selection only fades its words in. */
+.sa-detail-strip .sa-bubble-docked {
+  position: relative;
+  inset: auto;
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  transform: none;
+  box-shadow: none;
+  animation: sa-text-in var(--sa-read) var(--sa-ease-read);
+}
+/* Overrides the bubble's wrapping flex row: in the strip the pieces flow as
+   one run of text, so a long line wraps mid-sentence instead of pushing the
+   form label onto a line of its own (two lines fit the 60px cap, three do not). */
+.sa-detail-strip .sa-bubble-docked { display: block; }
+/* Top-aligned pieces keep every line box at exactly the 22px line height;
+   baseline-aligned mixed font sizes grew it by a font-dependent fraction,
+   so the measured slot and the live strip could disagree. */
+.sa-detail-strip :is(.sa-bubble-docked, .sa-bubble-echo) > * { vertical-align: top; }
+/* 间距留在每一截的右边，换到下一行的才贴齐正文左缘。 */
+.sa-detail-strip :is(.sa-bubble-docked, .sa-bubble-echo) > :not(:last-child) { margin-right: 8px; }
+/* 讲解后面的键是细边、没底色的胶囊，和难点标签同一种边：看得出能点，又不多出一种颜色
+   （Owner 2026-12-28：灰底多一个阅读层级；只有字又看不出能点）。按下以后名字自己会换（还原／看原句）。 */
+.sa-detail-strip .sa-bubble-action {
+  padding-inline: 8px;
+  box-sizing: border-box;
+  border: 1px solid var(--sa-label-edge);
+  border-radius: var(--eqb-radius-pill);
+  color: var(--sa-label-ink);
+  font-size: var(--sa-size-name);
+  line-height: 20px;
+}
+.sa-detail-strip .sa-bubble-action:hover { background: var(--sa-action-hover); color: var(--sa-ink); }
+.sa-subject-action[aria-pressed="true"] {
+  background: var(--sa-reading);
+  border: 1px dashed var(--sa-subject-edge);
+}
+
+/* Antecedent substitution is a bounded local reading, not a new whole sentence. */
+.sa-local-restore {
+  /* One unbroken reading region: it moves to the next line as a whole.
+     Layout sets data-wrap only when the region is wider than a full line. */
+  white-space: nowrap;
+  position: relative;
+  border: 1px solid var(--sa-related-edge);
+  border-radius: 8px;
+  padding: 5px 6px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  background: var(--sa-related-bg);
+  /* 框等词让出位子再浮出来。 */
+  animation: sa-frame-in var(--sa-read) var(--sa-ease-read) var(--sa-base) backwards;
+}
+@keyframes sa-frame-in { from { border-color: transparent; background-color: transparent; } }
+.sa-local-restore[data-wrap] { white-space: normal; }
+.sa-sentence[data-local-restore] > .sa-token { color: color-mix(in srgb, var(--sa-ink) 48%, transparent); }
+
+@media (max-width: 479px) {
+.paper-sentence-analysis .sa-head { top: -12px; gap: 4px; }
+  /* 六类成分加连接词都有时，360 宽也排得下一行。 */
+  .sa-legend { gap: 0; }
+  .sa-legend-item { padding-left: 4px; padding-right: 4px; }
+  .sa-legend-stroke { width: 26px; }
+  .sa-detail-row > .sa-legend { margin-left: -4px; }
+}

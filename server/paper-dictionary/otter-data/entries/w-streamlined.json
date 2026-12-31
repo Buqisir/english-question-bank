@@ -1,0 +1,60 @@
+{
+  "entryId": "w:streamlined",
+  "headword": "streamlined",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈstriːmlaɪnd/",
+    "us": "/ˈstriːmlaɪnd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:streamlined#p-main",
+      "ipa": {
+        "uk": "/ˈstriːmlaɪnd/",
+        "us": "/ˈstriːmlaɪnd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:streamlined#s1",
+      "pos": "adj.",
+      "glossZh": "精简高效的；流线型的",
+      "pronunciationId": "w:streamlined#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

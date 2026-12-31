@@ -1,0 +1,106 @@
+{
+  "entryId": "w:gift-card",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "gift",
+      "card"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "gift",
+        "card"
+      ],
+      [
+        "gift",
+        "cards"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "gift cards",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 2,
+  "updatedAt": "2026-12-28",
+  "headword": "gift card",
+  "senses": [
+    {
+      "senseId": "w:gift-card#s1",
+      "pos": "n.",
+      "glossZh": "礼品卡",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [
+        {
+          "exampleId": "w:gift-card#e-6e6834653e9afd4c",
+          "text": "A few days later, Schilling invited Burnett back and surprised her with a new jacket and $250 in gift cards.",
+          "source": {
+            "paperId": "paper-mock-shandong-jinan-2026-05-third",
+            "paperTitle": "济南市2026届高三针对性训练英语试题",
+            "groupId": "group:paper-mock-shandong-jinan-2026-05-third:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jinan-2026-05-third:writing-continuation:5",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 97,
+            "end": 107
+          }
+        },
+        {
+          "exampleId": "w:gift-card#e-d41dd3b8235294df",
+          "text": "● 200 Points: Receive a $10 gift card to a local bookstore or café.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-jiyang-2026-04-joint-exam",
+            "paperTitle": "2026年4月稽阳联谊学校高三联考英语试卷",
+            "groupId": "group:paper-mock-zhejiang-jiyang-2026-04-joint-exam:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-jiyang-2026-04-joint-exam:reading-a:13",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 28,
+            "end": 37
+          }
+        }
+      ],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

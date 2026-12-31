@@ -1,0 +1,109 @@
+{
+  "entryId": "w:unfamiliar",
+  "headword": "unfamiliar",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:familiar",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "familiar",
+        "kind": "base",
+        "entryId": "w:familiar"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnfəˈmɪliə/",
+    "us": "/ˌʌnfəˈmɪliər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unfamiliar#p-main",
+      "ipa": {
+        "uk": "/ˌʌnfəˈmɪliə/",
+        "us": "/ˌʌnfəˈmɪliər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unfamiliar#s1",
+      "pos": "adj.",
+      "glossZh": "不熟悉的；陌生的",
+      "pronunciationId": "w:unfamiliar#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:unfamiliar#e-65d5ac486290f0b4",
+          "text": "She drove on for a while and found herself on an unfamiliar road toward a Canadian town.",
+          "source": {
+            "paperId": "paper-gaokao-2026-i",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国I卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-i:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2026-i:writing-continuation:2",
+              "sentence": 6
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 49,
+            "end": 59
+          }
+        },
+        {
+          "exampleId": "w:unfamiliar#e-bfed2696a5236395",
+          "text": "After six weeks, mice carrying microbes from dog-owning teens spent longer approaching unfamiliar mice and showed greater concern for troubled cage-mates.",
+          "source": {
+            "paperId": "paper-mock-fujian-2026-01-first-quality-test",
+            "paperTitle": "福建省厦门市、龙岩市、三明市、南平市、宁德市、福州市部分学校2026届高中毕业班第一次质量检测英语",
+            "groupId": "group:paper-mock-fujian-2026-01-first-quality-test:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-2026-01-first-quality-test:reading-d:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 87,
+            "end": 97
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

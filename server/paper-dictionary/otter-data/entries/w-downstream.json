@@ -1,0 +1,98 @@
+{
+  "entryId": "w:downstream",
+  "headword": "downstream",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:stream",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "down",
+        "kind": "prefix"
+      },
+      {
+        "text": "stream",
+        "kind": "base",
+        "entryId": "w:stream"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdaʊnˈstriːm/",
+    "us": "/ˌdaʊnˈstriːm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:downstream#p-main",
+      "ipa": {
+        "uk": "/ˌdaʊnˈstriːm/",
+        "us": "/ˌdaʊnˈstriːm/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:downstream#s1",
+      "pos": "adj.",
+      "glossZh": "下游的；顺流而下的",
+      "pronunciationId": "w:downstream#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:downstream#s2",
+      "pos": "adj.",
+      "glossZh": "后续的；受前环节影响的",
+      "pronunciationId": "w:downstream#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:downstream#s3",
+      "pos": "adv.",
+      "glossZh": "向下游；顺流而下",
+      "pronunciationId": "w:downstream#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

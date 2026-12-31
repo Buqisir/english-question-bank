@@ -1,0 +1,63 @@
+{
+  "entryId": "w:take-a-liking-to",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "take",
+      "a",
+      "liking",
+      "to"
+    ],
+    "separable": false,
+    "inflects": true,
+    "alternatives": [
+      [
+        "take",
+        "a",
+        "liking",
+        "to"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-26",
+  "headword": "take a liking to sb/sth",
+  "senses": [
+    {
+      "senseId": "w:take-a-liking-to#s1",
+      "pos": "短语",
+      "glossZh": "喜欢上；对……产生好感",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

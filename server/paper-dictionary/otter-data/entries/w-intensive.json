@@ -1,0 +1,122 @@
+{
+  "entryId": "w:intensive",
+  "headword": "intensive",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:intense",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "intense",
+        "kind": "base",
+        "entryId": "w:intense"
+      },
+      {
+        "text": "ive",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈtensɪv/",
+    "us": "/ɪnˈtensɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:intensive#p-main",
+      "ipa": {
+        "uk": "/ɪnˈtensɪv/",
+        "us": "/ɪnˈtensɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:intensive#s1",
+      "pos": "adj.",
+      "glossZh": "深入细致的",
+      "pronunciationId": "w:intensive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:intensive#s2",
+      "pos": "adj.",
+      "glossZh": "密集的；强化的",
+      "pronunciationId": "w:intensive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:intensive#e-3a9c140346727805",
+          "text": "He spent 13 weeks in intensive care at a hospital and seven months in recovery.",
+          "source": {
+            "paperId": "paper-mock-2026-01-shandong-jinan-gaosan-first",
+            "paperTitle": "济南市2026届高三第一次模拟考试",
+            "groupId": "group:paper-mock-2026-01-shandong-jinan-gaosan-first:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:writing-continuation:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 21,
+            "end": 30
+          }
+        },
+        {
+          "exampleId": "w:intensive#e-d6ffef8e0c5ba42f",
+          "text": "“It’s intensive for a teacher, but great teachers get students to have insight about how something works.",
+          "source": {
+            "paperId": "paper-mock-hubei-eleven-schools-2026-03-senior-three-march-monthly-exam",
+            "paperTitle": "湖北十一校2026届高三三月月考英语试题",
+            "groupId": "group:paper-mock-hubei-eleven-schools-2026-03-senior-three-march-monthly-exam:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-eleven-schools-2026-03-senior-three-march-monthly-exam:seven-choices:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 6,
+            "end": 15
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

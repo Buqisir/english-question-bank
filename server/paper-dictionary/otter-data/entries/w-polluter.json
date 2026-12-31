@@ -1,0 +1,79 @@
+{
+  "entryId": "w:polluter",
+  "headword": "polluter",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:pollute",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "pollute",
+        "kind": "base",
+        "entryId": "w:pollute"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/pəˈluːtə/",
+    "us": "/pəˈluːtər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:polluter#p-main",
+      "ipa": {
+        "uk": "/pəˈluːtə/",
+        "us": "/pəˈluːtər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "polluters",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:polluter#s1",
+      "pos": "n.",
+      "glossZh": "污染者；造成污染的企业",
+      "pronunciationId": "w:polluter#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

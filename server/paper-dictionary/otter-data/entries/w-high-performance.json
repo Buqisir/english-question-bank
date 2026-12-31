@@ -1,0 +1,72 @@
+{
+  "entryId": "w:high-performance",
+  "headword": "high-performance",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "high",
+        "kind": "part",
+        "entryId": "w:high"
+      },
+      {
+        "text": "performance",
+        "kind": "part",
+        "entryId": "w:performance"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌhaɪ pəˈfɔːməns/",
+    "us": "/ˌhaɪ pərˈfɔːrməns/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:high-performance#p-main",
+      "ipa": {
+        "uk": "/ˌhaɪ pəˈfɔːməns/",
+        "us": "/ˌhaɪ pərˈfɔːrməns/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:high-performance#s1",
+      "pos": "adj.",
+      "glossZh": "高性能的",
+      "pronunciationId": "w:high-performance#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

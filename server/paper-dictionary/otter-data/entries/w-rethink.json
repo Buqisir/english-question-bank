@@ -1,0 +1,159 @@
+{
+  "entryId": "w:rethink",
+  "headword": "rethink",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:think",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "think",
+        "kind": "base",
+        "entryId": "w:think"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌriːˈθɪŋk/",
+    "us": "/ˌriːˈθɪŋk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:rethink#p-main",
+      "ipa": {
+        "uk": "/ˌriːˈθɪŋk/",
+        "us": "/ˌriːˈθɪŋk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "动词"
+    },
+    {
+      "pronunciationId": "w:rethink#p-noun",
+      "ipa": {
+        "uk": "/ˈriːθɪŋk/",
+        "us": "/ˈriːθɪŋk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词"
+    }
+  ],
+  "forms": [
+    {
+      "form": "rethinks",
+      "tags": [
+        "present",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "rethinking",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "rethought",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:rethink#s1",
+      "pos": "v.",
+      "glossZh": "重新考虑；反思",
+      "pronunciationId": "w:rethink#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:rethink#e-b003b8e236d6f40e",
+          "text": "“We could plant any trees we want to, if we just rethink our car-centric lifestyle,” she said.",
+          "source": {
+            "paperId": "paper-gaokao-2026-i",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国I卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-i:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2026-i:reading-c:5",
+              "sentence": 5
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 49,
+            "end": 56
+          }
+        },
+        {
+          "exampleId": "w:rethink#e-b3fe1994b571d993",
+          "text": "I’m __54__ that the assistant responded in a way that made me rethink the power of my words.",
+          "source": {
+            "paperId": "paper-gaokao-2021-eight-provinces-jan",
+            "paperTitle": "2021年1月八省联考英语",
+            "groupId": "group:paper-gaokao-2021-eight-provinces-jan:cloze",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-eight-provinces-jan:cloze:8",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 62,
+            "end": 69
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:rethink#s2",
+      "pos": "n.",
+      "glossZh": "重新考虑",
+      "pronunciationId": "w:rethink#p-noun",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

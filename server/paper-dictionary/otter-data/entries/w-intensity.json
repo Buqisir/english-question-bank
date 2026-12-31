@@ -1,0 +1,109 @@
+{
+  "entryId": "w:intensity",
+  "headword": "intensity",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:intense",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "intense",
+        "kind": "base",
+        "entryId": "w:intense"
+      },
+      {
+        "text": "ity",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈtensəti/",
+    "us": "/ɪnˈtensəti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:intensity#p-main",
+      "ipa": {
+        "uk": "/ɪnˈtensəti/",
+        "us": "/ɪnˈtensəti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:intensity#s1",
+      "pos": "n.",
+      "glossZh": "强度；强烈程度",
+      "pronunciationId": "w:intensity#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:intensity#e-801785259981c637",
+          "text": "She identified two distinct groups: high and low intensity speakers.",
+          "source": {
+            "paperId": "paper-gaokao-2023-four-provinces-feb",
+            "paperTitle": "2023年2月四省联考英语",
+            "groupId": "group:paper-gaokao-2023-four-provinces-feb:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-four-provinces-feb:reading-d:3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 49,
+            "end": 58
+          }
+        },
+        {
+          "exampleId": "w:intensity#e-517b8e86a7aa6052",
+          "text": "Energy demand is skyrocketing, electricity costs for customers are rising, and extreme weather events – which often cause grid disruptions – are increasing in frequency and intensity.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-03-seventh",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（七）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 173,
+            "end": 182
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

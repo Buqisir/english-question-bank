@@ -1,0 +1,116 @@
+{
+  "entryId": "w:flashlight",
+  "headword": "flashlight",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "flash",
+        "kind": "part",
+        "entryId": "w:flash"
+      },
+      {
+        "text": "light",
+        "kind": "part",
+        "entryId": "w:light"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈflæʃlaɪt/",
+    "us": "/ˈflæʃlaɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:flashlight#p-main",
+      "ipa": {
+        "uk": "/ˈflæʃlaɪt/",
+        "us": "/ˈflæʃlaɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "flashlights",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:flashlight#s1",
+      "pos": "n.",
+      "glossZh": "手电筒",
+      "pronunciationId": "w:flashlight#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:flashlight#e-92a3164aa8212e7b",
+          "text": "Not exactly simple stuff – energy bars, bottled water, a flashlight, some cash.",
+          "source": {
+            "paperId": "paper-hz-2026-apr-gaosan-quality",
+            "paperTitle": "2025学年第二学期杭州市高三年级教学质量检测",
+            "groupId": "group:paper-hz-2026-apr-gaosan-quality:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 57,
+            "end": 67
+          }
+        },
+        {
+          "exampleId": "w:flashlight#e-03f877d073c6a729",
+          "text": "With a small red flashlight, he checked his star map and adjusted the telescope toward the horizon (地平线).",
+          "source": {
+            "paperId": "paper-mock-fujian-2026-04-provincial-quality-test-a3",
+            "paperTitle": "福建省2026届高中毕业班适应性考试英语（A3 组合版）",
+            "groupId": "group:paper-mock-fujian-2026-04-provincial-quality-test-a3:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a3:writing-continuation:5",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 17,
+            "end": 27
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

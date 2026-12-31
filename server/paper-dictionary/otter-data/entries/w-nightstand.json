@@ -1,0 +1,72 @@
+{
+  "entryId": "w:nightstand",
+  "headword": "nightstand",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "night",
+        "kind": "part",
+        "entryId": "w:night"
+      },
+      {
+        "text": "stand",
+        "kind": "part",
+        "entryId": "w:stand"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈnaɪtstænd/",
+    "us": "/ˈnaɪtstænd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:nightstand#p-main",
+      "ipa": {
+        "uk": "/ˈnaɪtstænd/",
+        "us": "/ˈnaɪtstænd/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:nightstand#s1",
+      "pos": "n.",
+      "glossZh": "床头柜",
+      "pronunciationId": "w:nightstand#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

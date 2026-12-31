@@ -1,0 +1,116 @@
+{
+  "entryId": "w:headlamp",
+  "headword": "headlamp",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "head",
+        "kind": "part",
+        "entryId": "w:head"
+      },
+      {
+        "text": "lamp",
+        "kind": "part",
+        "entryId": "w:lamp"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhedlæmp/",
+    "us": "/ˈhedlæmp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:headlamp#p-main",
+      "ipa": {
+        "uk": "/ˈhedlæmp/",
+        "us": "/ˈhedlæmp/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "headlamps",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:headlamp#s1",
+      "pos": "n.",
+      "glossZh": "头灯；（汽车）前灯",
+      "pronunciationId": "w:headlamp#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:headlamp#e-898d1b1fb1ab8ba0",
+          "text": "Soon, Leibowitz found her own mindset shifting: She learned to love long walks with a headlamp guiding her path, and came to appreciate the “soft, peaceful” appearance of the city in the darkness.",
+          "source": {
+            "paperId": "paper-mock-liaoning-2025-03-northeast-three-schools",
+            "paperTitle": "2025年东北三省三校第一次模拟考试",
+            "groupId": "group:paper-mock-liaoning-2025-03-northeast-three-schools:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-liaoning-2025-03-northeast-three-schools:reading-c:6",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 86,
+            "end": 94
+          }
+        },
+        {
+          "exampleId": "w:headlamp#e-8a50753b57b3f763",
+          "text": "Beyond a few feet of light from the headlamp, it was complete __46__.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-nantong-2026-05-third-survey-test",
+            "paperTitle": "南通市2026届高三第三次调研测试 英语试题",
+            "groupId": "group:paper-mock-jiangsu-nantong-2026-05-third-survey-test:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-nantong-2026-05-third-survey-test:cloze:2",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 36,
+            "end": 44
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

@@ -1,0 +1,109 @@
+{
+  "entryId": "w:scientifically",
+  "headword": "scientifically",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:scientific",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "scientific",
+        "kind": "base",
+        "entryId": "w:scientific"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌsaɪənˈtɪfɪkli/",
+    "us": "/ˌsaɪənˈtɪfɪkli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:scientifically#p-main",
+      "ipa": {
+        "uk": "/ˌsaɪənˈtɪfɪkli/",
+        "us": "/ˌsaɪənˈtɪfɪkli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:scientifically#s1",
+      "pos": "adv.",
+      "glossZh": "科学地",
+      "pronunciationId": "w:scientifically#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:scientifically#e-cc14d001dbbefcd4",
+          "text": "Taichu Calendar marked the beginning of a more structured and scientifically grounded approach to calendrical science in China.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-zhenjiang-2026-02-senior-three-zero-mock",
+            "paperTitle": "镇江市2025-2026学年上学期高三“零模”英语试卷",
+            "groupId": "group:paper-mock-jiangsu-zhenjiang-2026-02-senior-three-zero-mock:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-zhenjiang-2026-02-senior-three-zero-mock:grammar-fill:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 62,
+            "end": 76
+          }
+        },
+        {
+          "exampleId": "w:scientifically#e-a9707970f7bce9d1",
+          "text": "Yet, this familiar event – known scientifically as the triboelectricity effect (摩擦起电效应)—has puzzled scientists for centuries.",
+          "source": {
+            "paperId": "paper-mock-jiangxi-nanchang-2026-04-senior-three-monthly-test",
+            "paperTitle": "南昌市2026届高三年级四月检测 英语试题",
+            "groupId": "group:paper-mock-jiangxi-nanchang-2026-04-senior-three-monthly-test:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangxi-nanchang-2026-04-senior-three-monthly-test:reading-d:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 33,
+            "end": 47
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

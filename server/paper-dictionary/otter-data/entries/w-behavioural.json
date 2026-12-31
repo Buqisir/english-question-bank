@@ -1,0 +1,96 @@
+{
+  "entryId": "w:behavioural",
+  "headword": "behavioural",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [
+    "behavioral"
+  ],
+  "ipa": {
+    "uk": "/bɪˈheɪvjərəl/",
+    "us": "/bɪˈheɪvjərəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:behavioural#p-main",
+      "ipa": {
+        "uk": "/bɪˈheɪvjərəl/",
+        "us": "/bɪˈheɪvjərəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:behavioural#s1",
+      "pos": "adj.",
+      "glossZh": "与行为有关的",
+      "pronunciationId": "w:behavioural#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:behavioural#e-e36b4ab9995f091f",
+          "text": "Russell is a man who thinks deeply and sleeps deeply, and he wants us to stop seeing sleep as an inconvenience, something to be gotten through; a man who wants us to take sleep as the most important behavioral experience that we have.",
+          "source": {
+            "paperId": "paper-gaokao-2020-zhejiang-jan",
+            "paperTitle": "2020 年 1 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2020-zhejiang-jan:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 199,
+            "end": 209
+          }
+        },
+        {
+          "exampleId": "w:behavioural#e-80adeba09914d8a8",
+          "text": "Anik and her colleagues found that students who attended museums showed greater emotional, behavioural and cognitive engagement than before.",
+          "source": {
+            "paperId": "paper-mock-anhui-hefei-2026-02-first",
+            "paperTitle": "2026年合肥市高三第一次教学质量检测英语",
+            "groupId": "group:paper-mock-anhui-hefei-2026-02-first:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-hefei-2026-02-first:reading-c:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 91,
+            "end": 102
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

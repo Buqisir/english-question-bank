@@ -1,0 +1,101 @@
+{
+  "entryId": "w:memoir",
+  "headword": "memoir",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmemwɑː/",
+    "us": "/ˈmemwɑːr/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:memoir#p-main",
+      "ipa": {
+        "uk": "/ˈmemwɑː/",
+        "us": "/ˈmemwɑːr/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "memoirs",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:memoir#s1",
+      "pos": "n.",
+      "glossZh": "回忆录",
+      "pronunciationId": "w:memoir#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:memoir#e-c420edca13f78a3f",
+          "text": "Left in a Reno motel at age nine, Stephen Jon Thompson recounts his journey from foster care to tech success in this inspiring, redemptive (救赎的) memoir.",
+          "source": {
+            "paperId": "paper-mock-chongqing-nankai-2026-m2",
+            "paperTitle": "重庆市高2026届高三第二次质量检测",
+            "groupId": "group:paper-mock-chongqing-nankai-2026-m2:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-a:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 145,
+            "end": 151
+          }
+        },
+        {
+          "exampleId": "w:memoir#e-7f2479828404e7ac",
+          "text": "Having written two memoirs, I know the challenges and pleasures of this work, and I want my students to experience those challenges, too.",
+          "source": {
+            "paperId": "paper-mock-guangdong-six-school-alliance-2025-10-second",
+            "paperTitle": "广东省“六校联盟”2026届高三年级第二次联考英语",
+            "groupId": "group:paper-mock-guangdong-six-school-alliance-2025-10-second:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-six-school-alliance-2025-10-second:seven-choices:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 19,
+            "end": 26
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

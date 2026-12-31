@@ -1,0 +1,141 @@
+{
+  "entryId": "w:misread",
+  "headword": "misread",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:read",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "mis",
+        "kind": "prefix"
+      },
+      {
+        "text": "read",
+        "kind": "base",
+        "entryId": "w:read"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌmɪsˈriːd/",
+    "us": "/ˌmɪsˈriːd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:misread#p-main",
+      "ipa": {
+        "uk": "/ˌmɪsˈriːd/",
+        "us": "/ˌmɪsˈriːd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "原形"
+    },
+    {
+      "pronunciationId": "w:misread#p-past",
+      "ipa": {
+        "uk": "/ˌmɪsˈred/",
+        "us": "/ˌmɪsˈred/"
+      },
+      "ipaSource": "人工核定，资料未收",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "过去式和过去分词",
+      "surfaces": [
+        "misread"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "misreads",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "misreading",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:misread#s1",
+      "pos": "v.",
+      "glossZh": "误读；误解",
+      "pronunciationId": "w:misread#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:misread#e-b0a5c4b3b2c2df26",
+          "text": "Had I misread the date of the event?",
+          "source": {
+            "paperId": "paper-gaokao-2025-eight-provinces-jan",
+            "paperTitle": "2025年高考综合改革适应性演练英语",
+            "groupId": "group:paper-gaokao-2025-eight-provinces-jan:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-eight-provinces-jan:writing-continuation:5",
+              "sentence": 5
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 6,
+            "end": 13
+          }
+        },
+        {
+          "exampleId": "w:misread#e-bc459532513e0fcc",
+          "text": "There are two main ways that people misread sci-fi.",
+          "source": {
+            "paperId": "paper-hz-2026-apr-gaosan-quality",
+            "paperTitle": "2025学年第二学期杭州市高三年级教学质量检测",
+            "groupId": "group:paper-hz-2026-apr-gaosan-quality:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-hz-2026-apr-gaosan-quality:reading-d:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 36,
+            "end": 43
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

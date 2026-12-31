@@ -1,0 +1,142 @@
+{
+  "entryId": "w:shrink",
+  "headword": "shrink",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ʃrɪŋk/",
+    "us": "/ʃrɪŋk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:shrink#p-main",
+      "ipa": {
+        "uk": "/ʃrɪŋk/",
+        "us": "/ʃrɪŋk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "shrinks",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "shrinking",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "shrank",
+      "tags": [
+        "past"
+      ]
+    },
+    {
+      "form": "shrunk",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "shrunken",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:shrink#s1",
+      "pos": "v.",
+      "glossZh": "缩小；收缩",
+      "pronunciationId": "w:shrink#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:shrink#e-10f6d9e42f4660dc",
+          "text": "Zahara’s cheeks flamed, and the world seemed to shrink to the sound of that cruel version of her name.",
+          "source": {
+            "paperId": "paper-hz-2026-apr-gaosan-quality",
+            "paperTitle": "2025学年第二学期杭州市高三年级教学质量检测",
+            "groupId": "group:paper-hz-2026-apr-gaosan-quality:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-hz-2026-apr-gaosan-quality:writing-continuation:6",
+              "sentence": 8
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 48,
+            "end": 54
+          }
+        },
+        {
+          "exampleId": "w:shrink#e-3a48c448c4150366",
+          "text": "As the wild shrinks, zoos are increasingly being looked to as modern-day arks (方舟): the last shelter against a rising tide of extinction.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-10-second",
+            "paperTitle": "重庆市巴蜀中学校高2026届第二次质量检测",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-10-second:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-second:reading-d:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 12,
+            "end": 19
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:shrink#s2",
+      "pos": "v.",
+      "glossZh": "退缩",
+      "pronunciationId": "w:shrink#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

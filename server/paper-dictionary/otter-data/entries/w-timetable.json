@@ -1,0 +1,148 @@
+{
+  "entryId": "w:timetable",
+  "headword": "timetable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "time",
+        "kind": "part",
+        "entryId": "w:time"
+      },
+      {
+        "text": "table",
+        "kind": "part",
+        "entryId": "w:table"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtaɪmteɪbəl/",
+    "us": "/ˈtaɪmteɪbəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:timetable#p-main",
+      "ipa": {
+        "uk": "/ˈtaɪmteɪbəl/",
+        "us": "/ˈtaɪmteɪbəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "timetables",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "timetabling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "timetabled",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:timetable#s1",
+      "pos": "n.",
+      "glossZh": "时刻表；日程表",
+      "pronunciationId": "w:timetable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:timetable#e-0b6d198f57d0aacf",
+          "text": "The good apps are designed to help you fit your studies around your timetable.",
+          "source": {
+            "paperId": "paper-gaokao-2021-eight-provinces-jan",
+            "paperTitle": "2021年1月八省联考英语",
+            "groupId": "group:paper-gaokao-2021-eight-provinces-jan:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-eight-provinces-jan:seven-choices:5",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 68,
+            "end": 77
+          }
+        },
+        {
+          "exampleId": "w:timetable#e-b5b4450a507faf7a",
+          "text": "Well, one day, I made a housework timetable and showed it to Mum.",
+          "source": {
+            "paperId": "paper-mock-shandong-zibo-2026-03-first",
+            "paperTitle": "淄博市2025-2026学年度高三模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-zibo-2026-03-first:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-6",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 34,
+            "end": 43
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:timetable#s2",
+      "pos": "v.",
+      "glossZh": "为……安排时间",
+      "pronunciationId": "w:timetable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

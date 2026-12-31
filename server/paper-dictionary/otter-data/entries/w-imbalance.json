@@ -1,0 +1,119 @@
+{
+  "entryId": "w:imbalance",
+  "headword": "imbalance",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:balance",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "im",
+        "kind": "prefix"
+      },
+      {
+        "text": "balance",
+        "kind": "base",
+        "entryId": "w:balance"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪmˈbæləns/",
+    "us": "/ɪmˈbæləns/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:imbalance#p-main",
+      "ipa": {
+        "uk": "/ɪmˈbæləns/",
+        "us": "/ɪmˈbæləns/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "imbalances",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:imbalance#s1",
+      "pos": "n.",
+      "glossZh": "失衡；不平衡",
+      "pronunciationId": "w:imbalance#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:imbalance#e-2577e78e308ecf2a",
+          "text": "This imbalance, in turn, creates a voltage (电压) potential like the negative and positive terminals of a battery.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-05-ninth-quality-test",
+            "paperTitle": "重庆市高2026届高三年级第九次质量检测 英语学科试题卷",
+            "groupId": "group:paper-mock-cq-nankai-2026-05-ninth-quality-test:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-05-ninth-quality-test:reading-d:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 5,
+            "end": 14
+          }
+        },
+        {
+          "exampleId": "w:imbalance#e-bc21c98297615463",
+          "text": "Battery cells, even from the same production line, vary due to manufacturing tolerances and usage habits, risking imbalance, overcharging, and uneven heating without proper management.",
+          "source": {
+            "paperId": "paper-mock-shandong-zibo-2026-01-senior-three-first-semester-baseline-quality-test",
+            "paperTitle": "淄博市2025-2026学年度第一学期高三摸底质量检测 英语试卷",
+            "groupId": "group:paper-mock-shandong-zibo-2026-01-senior-three-first-semester-baseline-quality-test:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-zibo-2026-01-senior-three-first-semester-baseline-quality-test:reading-a:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 114,
+            "end": 123
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

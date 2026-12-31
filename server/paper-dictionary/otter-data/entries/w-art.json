@@ -1,0 +1,218 @@
+{
+  "entryId": "w:art",
+  "headword": "art",
+  "kind": "word",
+  "lists": [
+    "3000",
+    "3100"
+  ],
+  "yiwuLists": [
+    "yw2022-3",
+    "yw2022-2"
+  ],
+  "variants": [],
+  "ipa": {
+    "uk": "/ɑːt/",
+    "us": "/ɑːrt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:art#p-main",
+      "ipa": {
+        "uk": "/ɑːt/",
+        "us": "/ɑːrt/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "arts",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "ARTs",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 99,
+    "mock": 521
+  },
+  "unassignedCounts": {
+    "gaokao": 1,
+    "mock": 322
+  },
+  "senses": [
+    {
+      "senseId": "w:art#s1",
+      "pos": "n.",
+      "glossZh": "艺术；美术；艺术门类",
+      "pronunciationId": "w:art#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 94,
+        "mock": 185
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:art#e-12eca800edbbfc87",
+          "text": "The image of the reader appears throughout history, in art made long before books as we now know them came into being.",
+          "source": {
+            "paperId": "paper-gaokao-2023-ii",
+            "paperTitle": "2023年普通高等学校招生全国统一考试英语（新课标Ⅱ卷）",
+            "groupId": "group:paper-gaokao-2023-ii:reading-c",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2023-ii:reading-c:1",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 55,
+            "end": 58
+          }
+        },
+        {
+          "exampleId": "w:art#e-8b3baab0dc93ef6c",
+          "text": "Don’t throw away your beginner art.",
+          "source": {
+            "paperId": "paper-gaokao-2023-ii",
+            "paperTitle": "2023年普通高等学校招生全国统一考试英语（新课标Ⅱ卷）",
+            "groupId": "group:paper-gaokao-2023-ii:seven-choices",
+            "locator": {
+              "question": 36,
+              "questionId": "question:paper-gaokao-2023-ii:36",
+              "option": "C",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 31,
+            "end": 34
+          }
+        },
+        {
+          "exampleId": "w:art#e-55117c17bc3bf89d",
+          "text": "What does Kevin think of abstract art?",
+          "source": {
+            "paperId": "paper-gaokao-2024-zhejiang-jan",
+            "paperTitle": "2024年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2024-zhejiang-jan:listening.long-form",
+            "locator": {
+              "question": 14,
+              "questionId": "question:listening:14",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 34,
+            "end": 37
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:art#s3",
+      "pos": "n.",
+      "glossZh": "技巧；技艺",
+      "pronunciationId": "w:art#p-main",
+      "note": "常用 the art of sth/doing sth。",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 4,
+        "mock": 14
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:art#e-fc8ef0fe1cb4b106",
+          "text": "To explain the art of magic.",
+          "source": {
+            "paperId": "paper-gaokao-2021-eight-provinces-jan",
+            "paperTitle": "2021年1月八省联考英语",
+            "groupId": "group:paper-gaokao-2021-eight-provinces-jan:reading-c",
+            "locator": {
+              "question": 28,
+              "questionId": "question:paper-gaokao-2021-eight-provinces-jan:28",
+              "option": "C",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 15,
+            "end": 18
+          }
+        },
+        {
+          "exampleId": "w:art#e-7921a4c1cf3431a5",
+          "text": "An essay on the art of writing.",
+          "source": {
+            "paperId": "paper-gaokao-2023-ii",
+            "paperTitle": "2023年普通高等学校招生全国统一考试英语（新课标Ⅱ卷）",
+            "groupId": "group:paper-gaokao-2023-ii:reading-c",
+            "locator": {
+              "question": 28,
+              "questionId": "question:paper-gaokao-2023-ii:28",
+              "option": "B",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 16,
+            "end": 19
+          }
+        },
+        {
+          "exampleId": "w:art#e-64061066ece69615",
+          "text": "He knew all the kids and their pets by name; he carried in the groceries; he took note of unlocked doors, offered gardening advice and taught more than a few young boys the art of the curveball.",
+          "source": {
+            "paperId": "paper-gaokao-2025-eight-provinces-jan",
+            "paperTitle": "2025年高考综合改革适应性演练英语",
+            "groupId": "group:paper-gaokao-2025-eight-provinces-jan:reading-b",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2025-eight-provinces-jan:reading-b:1",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 173,
+            "end": 176
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [
+    {
+      "glossZh": "Arthur 的昵称、ART 技术缩写、古英语形式",
+      "reason": "同形名称、缩写或过时用法。"
+    }
+  ],
+  "version": 4,
+  "updatedAt": "2026-12-26",
+  "relatedPhrases": [
+    "w:art-is-long-life-is-short",
+    "w:work-of-art"
+  ]
+}

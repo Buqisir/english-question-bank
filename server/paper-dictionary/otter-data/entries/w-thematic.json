@@ -1,0 +1,58 @@
+{
+  "entryId": "w:thematic",
+  "headword": "thematic",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:theme",
+  "variants": [],
+  "ipa": {
+    "uk": "/θɪˈmætɪk/",
+    "us": "/θɪˈmætɪk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:thematic#p-main",
+      "ipa": {
+        "uk": "/θɪˈmætɪk/",
+        "us": "/θɪˈmætɪk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:thematic#s1",
+      "pos": "adj.",
+      "glossZh": "围绕主题的",
+      "pronunciationId": "w:thematic#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

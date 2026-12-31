@@ -1,0 +1,109 @@
+{
+  "entryId": "w:long-distance",
+  "headword": "long-distance",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "long",
+        "kind": "part",
+        "entryId": "w:long"
+      },
+      {
+        "text": "distance",
+        "kind": "part",
+        "entryId": "w:distance"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌlɒŋ ˈdɪstəns/",
+    "us": "/ˌlɔːŋ ˈdɪstəns/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:long-distance#p-main",
+      "ipa": {
+        "uk": "/ˌlɒŋ ˈdɪstəns/",
+        "us": "/ˌlɔːŋ ˈdɪstəns/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:long-distance#s1",
+      "pos": "adj.",
+      "glossZh": "远距离的；长途的",
+      "pronunciationId": "w:long-distance#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:long-distance#e-7fcc7c41ce01ec3c",
+          "text": "Most long-distance trains, especially the sleeping car accommodations, sell out very quickly.",
+          "source": {
+            "paperId": "paper-gaokao-2023-zhejiang-jan",
+            "paperTitle": "2023年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2023-zhejiang-jan:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-zhejiang-jan:seven-choices:2",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 5,
+            "end": 18
+          }
+        },
+        {
+          "exampleId": "w:long-distance#e-0d46f3a9555dcb06",
+          "text": "Here are five ways to sustain (保持) long-distance friendships.",
+          "source": {
+            "paperId": "paper-gaokao-2022-national-b",
+            "paperTitle": "2022 年普通高等学校招生全国统一考试英语（全国乙卷）",
+            "groupId": "group:paper-gaokao-2022-national-b:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-national-b:seven-choices:1",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 35,
+            "end": 48
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

@@ -1,0 +1,116 @@
+{
+  "entryId": "w:collaboration",
+  "headword": "collaboration",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:collaborate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "collaborate",
+        "kind": "base",
+        "entryId": "w:collaborate"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kəˌlæbəˈreɪʃən/",
+    "us": "/kəˌlæbəˈreɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:collaboration#p-main",
+      "ipa": {
+        "uk": "/kəˌlæbəˈreɪʃən/",
+        "us": "/kəˌlæbəˈreɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "collaborations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:collaboration#s1",
+      "pos": "n.",
+      "glossZh": "合作；协作",
+      "pronunciationId": "w:collaboration#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:collaboration#e-d595b5975b85a2e4",
+          "text": "Thanks to collaboration between private reserves, landowners and anti-poaching units, the region has recorded some of the lowest rhino (犀牛) poaching statistics in the country.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（四）英语",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-11-fourth:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:3",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 10,
+            "end": 23
+          }
+        },
+        {
+          "exampleId": "w:collaboration#e-ec0371c718fcff51",
+          "text": "She often works in collaboration with schools, universities, cities, and companies.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-nantong-2026-01-senior-three-academic-quality-monitoring",
+            "paperTitle": "南通市2026届高三学业质量监测英语试卷",
+            "groupId": "group:paper-mock-jiangsu-nantong-2026-01-senior-three-academic-quality-monitoring:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-nantong-2026-01-senior-three-academic-quality-monitoring:reading-b:6",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 19,
+            "end": 32
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

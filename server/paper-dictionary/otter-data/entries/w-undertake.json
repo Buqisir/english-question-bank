@@ -1,0 +1,122 @@
+{
+  "entryId": "w:undertake",
+  "headword": "undertake",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌndəˈteɪk/",
+    "us": "/ˌʌndərˈteɪk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:undertake#p-main",
+      "ipa": {
+        "uk": "/ˌʌndəˈteɪk/",
+        "us": "/ˌʌndərˈteɪk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "undertakes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "undertaking",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "undertook",
+      "tags": [
+        "past"
+      ]
+    },
+    {
+      "form": "undertaken",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:undertake#s1",
+      "pos": "v.",
+      "glossZh": "着手做；承担；从事",
+      "pronunciationId": "w:undertake#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:undertake#e-9e6f53b74fa41137",
+          "text": "Soon, however, they realized what they had undertaken.",
+          "source": {
+            "paperId": "paper-gaokao-2022-national-b",
+            "paperTitle": "2022 年普通高等学校招生全国统一考试英语（全国乙卷）",
+            "groupId": "group:paper-gaokao-2022-national-b:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-national-b:reading-b:2",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 43,
+            "end": 53
+          }
+        },
+        {
+          "exampleId": "w:undertake#e-1adc31465c81ac34",
+          "text": "“At the beginning, some thought I was crazy or that a child could not undertake this type of project,” Jose recalls.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-beidouxing-alliance-2025-12-senior-three-stage-exam",
+            "paperTitle": "2025-2026学年第一学期浙江北斗星盟阶段性考试 高三年级 英语学科试题",
+            "groupId": "group:paper-mock-zhejiang-beidouxing-alliance-2025-12-senior-three-stage-exam:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-beidouxing-alliance-2025-12-senior-three-stage-exam:reading-b:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 70,
+            "end": 79
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

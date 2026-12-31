@@ -1,0 +1,129 @@
+{
+  "entryId": "w:illuminate",
+  "headword": "illuminate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪˈluːmɪneɪt/",
+    "us": "/ɪˈluːmɪneɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:illuminate#p-main",
+      "ipa": {
+        "uk": "/ɪˈluːmɪneɪt/",
+        "us": "/ɪˈluːmɪneɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "illuminates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "illuminating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "illuminated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:illuminate#s1",
+      "pos": "v.",
+      "glossZh": "照亮",
+      "pronunciationId": "w:illuminate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:illuminate#e-a9b1433cf754047b",
+          "text": "They proved its scalability by connecting four of these generator units in series, whose combined power can briefly illuminate 144 LED lights.",
+          "source": {
+            "paperId": "paper-mock-shandong-weifang-2026-02-first",
+            "paperTitle": "潍坊市2026届高考第一次模拟考试 英语",
+            "groupId": "group:paper-mock-shandong-weifang-2026-02-first:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-weifang-2026-02-first:reading-d:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 116,
+            "end": 126
+          }
+        },
+        {
+          "exampleId": "w:illuminate#e-eb266c4de316b2f2",
+          "text": "Reflect Orbital, a startup in Los Angeles, is awaiting regulatory approval to make that dream a reality, with plans to sell the light to illuminate areas on Earth at night.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-z20-plus-alliance-2026-05-senior-three-third-academic-diagnostic",
+            "paperTitle": "Z20⁺名校联盟（浙江省名校新高考研究联盟）2026届高三第三次学情诊断英语试题卷",
+            "groupId": "group:paper-mock-zhejiang-z20-plus-alliance-2026-05-senior-three-third-academic-diagnostic:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-z20-plus-alliance-2026-05-senior-three-third-academic-diagnostic:reading-d:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 137,
+            "end": 147
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:illuminate#s2",
+      "pos": "v.",
+      "glossZh": "阐明",
+      "pronunciationId": "w:illuminate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

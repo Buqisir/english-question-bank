@@ -1,0 +1,122 @@
+{
+  "entryId": "w:tasty",
+  "headword": "tasty",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:taste",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "taste",
+        "kind": "base",
+        "entryId": "w:taste"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈteɪsti/",
+    "us": "/ˈteɪsti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:tasty#p-main",
+      "ipa": {
+        "uk": "/ˈteɪsti/",
+        "us": "/ˈteɪsti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "tastier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "tastiest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:tasty#s1",
+      "pos": "adj.",
+      "glossZh": "美味的；好吃的",
+      "pronunciationId": "w:tasty#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:tasty#e-67ce0b9329d2095e",
+          "text": "From sharing a tasty snack to allocating (分配) resources between nations, having a strategy to divide things fairly will make everyone happier.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-05-ninth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（九）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:seven-choices:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 15,
+            "end": 20
+          }
+        },
+        {
+          "exampleId": "w:tasty#e-a645bcf96c31793c",
+          "text": "And I will miss you, and miss the tasty food and the friendly workmates who helped me pick up a lot of Chinese.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-suzhou-2026-01-senior-three-sunshine-survey",
+            "paperTitle": "苏州市2025-2026学年第一学期学业质量阳光指标调研卷 高三英语",
+            "groupId": "group:paper-mock-jiangsu-suzhou-2026-01-senior-three-sunshine-survey:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 34,
+            "end": 39
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

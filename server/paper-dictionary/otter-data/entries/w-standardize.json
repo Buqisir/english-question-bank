@@ -1,0 +1,119 @@
+{
+  "entryId": "w:standardize",
+  "headword": "standardize",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:standard",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "standard",
+        "kind": "base",
+        "entryId": "w:standard"
+      },
+      {
+        "text": "ize",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [
+    "standardise"
+  ],
+  "ipa": {
+    "uk": "/ˈstændədaɪz/",
+    "us": "/ˈstændərdaɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:standardize#p-main",
+      "ipa": {
+        "uk": "/ˈstændədaɪz/",
+        "us": "/ˈstændərdaɪz/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "standardized",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "standardizes",
+      "tags": [
+        "present",
+        "singular",
+        "third-person"
+      ]
+    },
+    {
+      "form": "standardizing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "standardised",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "standardises",
+      "tags": [
+        "present",
+        "singular",
+        "third-person"
+      ]
+    },
+    {
+      "form": "standardising",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:standardize#s1",
+      "pos": "v.",
+      "glossZh": "使标准化",
+      "pronunciationId": "w:standardize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

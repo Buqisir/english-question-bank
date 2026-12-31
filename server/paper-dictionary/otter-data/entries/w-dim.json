@@ -1,0 +1,107 @@
+{
+  "entryId": "w:dim",
+  "headword": "dim",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪm/",
+    "us": "/dɪm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:dim#p-main",
+      "ipa": {
+        "uk": "/dɪm/",
+        "us": "/dɪm/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "dims",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "dimming",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "dimmed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "dimmer",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "dimmest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:dim#s1",
+      "pos": "adj.",
+      "glossZh": "昏暗的；模糊的；暗淡的",
+      "pronunciationId": "w:dim#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:dim#s2",
+      "pos": "v.",
+      "glossZh": "（使）变暗",
+      "pronunciationId": "w:dim#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,96 @@
+{
+  "entryId": "w:time-honored",
+  "headword": "time-honored",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [
+    "time-honoured"
+  ],
+  "ipa": {
+    "uk": "/ˈtaɪm ɒnəd/",
+    "us": "/ˈtaɪm ɑːnərd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:time-honored#p-main",
+      "ipa": {
+        "uk": "/ˈtaɪm ɒnəd/",
+        "us": "/ˈtaɪm ɑːnərd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:time-honored#s1",
+      "pos": "adj.",
+      "glossZh": "历史悠久的；由来已久的",
+      "pronunciationId": "w:time-honored#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:time-honored#e-3aad905f72a5d48b",
+          "text": "Its Tucson property integrates emerging technologies with time-honored local traditions long used to explore consciousness and shift perspective.",
+          "source": {
+            "paperId": "paper-mock-hubei-eleven-schools-2026-03-senior-three-march-monthly-exam",
+            "paperTitle": "湖北十一校2026届高三三月月考英语试题",
+            "groupId": "group:paper-mock-hubei-eleven-schools-2026-03-senior-three-march-monthly-exam:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-eleven-schools-2026-03-senior-three-march-monthly-exam:reading-a:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 58,
+            "end": 70
+          }
+        },
+        {
+          "exampleId": "w:time-honored#e-014442a9659b596f",
+          "text": "Visitors learn about the seventy-two steps of porcelain making, gaining a deep insight into this time-honored Chinese craft.",
+          "source": {
+            "paperId": "paper-mock-shandong-yantai-2026-05-second-adaptability",
+            "paperTitle": "烟台市2026年高考第二次适应性测试英语试题",
+            "groupId": "group:paper-mock-shandong-yantai-2026-05-second-adaptability:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-yantai-2026-05-second-adaptability:seven-choices:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 97,
+            "end": 109
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

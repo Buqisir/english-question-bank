@@ -1,0 +1,77 @@
+{
+  "entryId": "w:illiterate",
+  "headword": "illiterate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪˈlɪtərət/",
+    "us": "/ɪˈlɪtərət/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:illiterate#p-main",
+      "ipa": {
+        "uk": "/ɪˈlɪtərət/",
+        "us": "/ɪˈlɪtərət/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "illiterates",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:illiterate#s1",
+      "pos": "adj.",
+      "glossZh": "不识字的",
+      "pronunciationId": "w:illiterate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:illiterate#s2",
+      "pos": "n.",
+      "glossZh": "文盲",
+      "pronunciationId": "w:illiterate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

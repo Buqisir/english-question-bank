@@ -1,0 +1,140 @@
+{
+  "entryId": "w:outlet",
+  "headword": "outlet",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈaʊtlet/",
+    "us": "/ˈaʊtlet/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:outlet#p-main",
+      "ipa": {
+        "uk": "/ˈaʊtlet/",
+        "us": "/ˈaʊtlet/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "outlets",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:outlet#s1",
+      "pos": "n.",
+      "glossZh": "（感情、精力的）发泄途径",
+      "pronunciationId": "w:outlet#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:outlet#e-f337f5f048e459e8",
+          "text": "Gunn’s account, Too Cute Labs, started as a creative outlet for the many videos of his dogs doing adorable things.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-05-ninth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（九）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-05-ninth:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:cloze:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 53,
+            "end": 59
+          }
+        },
+        {
+          "exampleId": "w:outlet#e-d76b23d6d6330858",
+          "text": "Side hustles are central to Gen Z’s identity, offering creative or activist outlets that main jobs cannot supply.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（四）英语",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-11-fourth:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-d:6",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 76,
+            "end": 83
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:outlet#s2",
+      "pos": "n.",
+      "glossZh": "专卖店；经销店",
+      "pronunciationId": "w:outlet#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:outlet#s3",
+      "pos": "n.",
+      "glossZh": "出口；电源插座",
+      "pronunciationId": "w:outlet#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:outlet#s4",
+      "pos": "n.",
+      "glossZh": "（media outlet）新闻机构；媒体",
+      "pronunciationId": "w:outlet#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

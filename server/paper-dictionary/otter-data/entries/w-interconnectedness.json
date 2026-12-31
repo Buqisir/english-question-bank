@@ -1,0 +1,72 @@
+{
+  "entryId": "w:interconnectedness",
+  "headword": "interconnectedness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:interconnected",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "interconnected",
+        "kind": "base",
+        "entryId": "w:interconnected"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪntəkəˈnektɪdnəs/",
+    "us": "/ˌɪntərkəˈnektɪdnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:interconnectedness#p-main",
+      "ipa": {
+        "uk": "/ˌɪntəkəˈnektɪdnəs/",
+        "us": "/ˌɪntərkəˈnektɪdnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:interconnectedness#s1",
+      "pos": "n.",
+      "glossZh": "相互关联",
+      "pronunciationId": "w:interconnectedness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

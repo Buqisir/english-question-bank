@@ -1,0 +1,106 @@
+{
+  "entryId": "w:vacuum",
+  "headword": "vacuum",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈvækjuːm/",
+    "us": "/ˈvækjuːm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:vacuum#p-main",
+      "ipa": {
+        "uk": "/ˈvækjuːm/",
+        "us": "/ˈvækjuːm/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "vacuums",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "vacuuming",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "vacuumed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:vacuum#s1",
+      "pos": "n.",
+      "glossZh": "真空",
+      "pronunciationId": "w:vacuum#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:vacuum#s2",
+      "pos": "n.",
+      "glossZh": "吸尘器",
+      "pronunciationId": "w:vacuum#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:vacuum#s3",
+      "pos": "v.",
+      "glossZh": "用吸尘器打扫",
+      "pronunciationId": "w:vacuum#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

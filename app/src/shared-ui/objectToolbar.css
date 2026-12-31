@@ -1,0 +1,62 @@
+/* 对象工具条（ObjectToolbar.tsx，BUB-376）。e2，圆角 12，内边距 4（键圆角 8，同心）。 */
+.eqb-object-toolbar {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  gap: 2px;
+  padding: var(--eqb-space-1);
+  border-radius: var(--eqb-radius-card);
+  background: var(--eqb-color-paper);
+  box-shadow: var(--elev-2);
+  opacity: 1;
+  transition: opacity var(--motion-reveal);
+}
+
+@starting-style {
+  .eqb-object-toolbar {
+    opacity: 0;
+  }
+}
+
+/* 浮在块的右上角外面（默认）。 */
+.eqb-object-toolbar[data-placement='outside'] {
+  right: -8px;
+  bottom: calc(100% + 6px);
+}
+
+/* 块上面紧挨着别的字时，放进块的右上角，标题行下面。 */
+.eqb-object-toolbar[data-placement='inside'] {
+  right: var(--eqb-space-1);
+  top: 20px;
+}
+
+/* 一条（bar）：留在文档流里，调用处决定放哪；里面的东西竖直居中。 */
+.eqb-object-toolbar[data-placement='bar'] {
+  position: relative;
+  align-items: center;
+}
+
+/* 卷面重排中：淡出、点不了。 */
+.eqb-object-toolbar[data-busy] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 操作带（band，2026-12-10）：留在文档流里，一行高 36、竖直居中；名字在左、键在右（调用处摆）。
+   出现只淡入透明度（--motion-state），换内容时调用处换 key 让它原地淡换。
+   覆盖：本条 (0,2,0) 盖过 .eqb-object-toolbar 的 transition（出现用状态档 120，不用 reveal）。 */
+.eqb-object-toolbar[data-placement='band'] {
+  position: relative;
+  align-items: center;
+  min-height: 36px;
+  max-width: 100%;
+  box-sizing: border-box;
+  transition: opacity var(--motion-state);
+}
+
+/* 操作带重排中不淡出、点得到（点了做什么由调用处定）。
+   覆盖：本条 (0,3,0) 盖过上面 [data-busy] (0,2,0) 的 opacity: 0 / pointer-events: none。 */
+.eqb-object-toolbar[data-placement='band'][data-busy] {
+  opacity: 1;
+  pointer-events: auto;
+}

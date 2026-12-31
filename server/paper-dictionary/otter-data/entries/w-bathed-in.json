@@ -1,0 +1,83 @@
+{
+  "entryId": "w:bathed-in",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "bathed",
+      "in"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "bathed",
+        "in"
+      ]
+    ],
+    "contexts": [
+      {
+        "notNear": [
+          "bathroom",
+          "river",
+          "pool",
+          "bath",
+          "tub",
+          "stream",
+          "liquid",
+          "sweat",
+          "sea",
+          "ocean",
+          "lake",
+          "water",
+          "spring",
+          "springs",
+          "milk",
+          "every",
+          "twice",
+          "once",
+          "daily"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "be bathed in",
+  "senses": [
+    {
+      "senseId": "w:bathed-in#s1",
+      "pos": "短语",
+      "glossZh": "沐浴在（光线）中；浸在……里",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

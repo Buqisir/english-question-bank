@@ -1,0 +1,116 @@
+{
+  "entryId": "w:imitate",
+  "headword": "imitate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɪmɪteɪt/",
+    "us": "/ˈɪmɪteɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:imitate#p-main",
+      "ipa": {
+        "uk": "/ˈɪmɪteɪt/",
+        "us": "/ˈɪmɪteɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "imitates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "imitating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "imitated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:imitate#s1",
+      "pos": "v.",
+      "glossZh": "模仿；效仿",
+      "pronunciationId": "w:imitate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:imitate#e-00d20f4ee9d09dd0",
+          "text": "This involved patiently imitating them – chewing wild grass, making deep sounds, and walking on all fours – as a way to build mutual understanding.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-03-sixth-quality-test",
+            "paperTitle": "重庆市高2026届高三第六次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 24,
+            "end": 33
+          }
+        },
+        {
+          "exampleId": "w:imitate#e-8a52871f4a2fe56a",
+          "text": "“I dream that people from all over the world will want to imitate what I do,” Stewart shared.",
+          "source": {
+            "paperId": "paper-mock-henan-zhengzhou-2026-01-first",
+            "paperTitle": "郑州市2026年高中毕业年级第一次质量预测高三英语适应性试题",
+            "groupId": "group:paper-mock-henan-zhengzhou-2026-01-first:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-henan-zhengzhou-2026-01-first:reading-b:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 58,
+            "end": 65
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

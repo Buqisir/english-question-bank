@@ -1,0 +1,57 @@
+{
+  "entryId": "w:kind-hearted",
+  "headword": "kind-hearted",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌkaɪnd ˈhɑːtɪd/",
+    "us": "/ˌkaɪnd ˈhɑːrtɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:kind-hearted#p-main",
+      "ipa": {
+        "uk": "/ˌkaɪnd ˈhɑːtɪd/",
+        "us": "/ˌkaɪnd ˈhɑːrtɪd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:kind-hearted#s1",
+      "pos": "adj.",
+      "glossZh": "善良的；好心肠的",
+      "pronunciationId": "w:kind-hearted#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

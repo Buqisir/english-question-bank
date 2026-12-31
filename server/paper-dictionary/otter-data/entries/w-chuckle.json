@@ -1,0 +1,93 @@
+{
+  "entryId": "w:chuckle",
+  "headword": "chuckle",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtʃʌkəl/",
+    "us": "/ˈtʃʌkəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:chuckle#p-main",
+      "ipa": {
+        "uk": "/ˈtʃʌkəl/",
+        "us": "/ˈtʃʌkəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "chuckles",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "chuckling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "chuckled",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:chuckle#s1",
+      "pos": "v.",
+      "glossZh": "轻声笑；暗笑",
+      "pronunciationId": "w:chuckle#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:chuckle#s2",
+      "pos": "n.",
+      "glossZh": "轻笑",
+      "pronunciationId": "w:chuckle#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

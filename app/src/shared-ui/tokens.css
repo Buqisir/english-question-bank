@@ -1,0 +1,143 @@
+:root {
+  /* 08 雾海色阶（BRAND.md / DESIGN.md §1，2026-10-15）：冷雾白底、石板墨正文与动作。 */
+  --eqb-color-bg: #f1f5f7;
+  --eqb-color-bg-warm: #f1f5f7;
+  --eqb-color-desk: #e6edf0;
+  --eqb-color-paper: #ffffff;
+  --eqb-color-border-subtle: #e6edf1;
+  --eqb-color-border: #dce6eb;
+  --eqb-color-border-strong: #c5d3da;
+  --eqb-color-text: #1b2b33;
+  --eqb-color-text-strong: #1b2b33;
+  /* 淡墨 — 要看清但不是动作：目录未选中项、剪刀。北极星命名表 2026-09-04。
+     整卷页目录先用字面值起草，此处转正为 token 供草稿卷页共用。 */
+  --eqb-color-text-secondary: #3f525b;
+  --eqb-color-text-muted: #5a6c75;
+  --eqb-color-text-faint: #94a4ac;
+  --eqb-color-action: #29424d;
+  --eqb-color-action-hover: #3a5561;
+  /* 点睛色（2026-11-07 Owner 定，BRAND.md §1.5）：取自獭獭的雾薄荷色阶。
+     全站灰阶，强调色每页最多一处，只给"现在最该点的那一下"。
+     accent-fill = 雾薄荷，獭獭本色，给实心主按钮（配墨字 7.9）；
+     accent = 同色相更纯更深的纯薄荷，给回车键、草稿卷小圆点这类细线和小点（对白 3.8）。 */
+  /* 灰态底三档（2026-11-17 Owner 定「D 雾蓝」）：深海蓝 #1F5A7A 半透明叠在底色上，
+     页面底和白卡片上深浅几乎一样（悬停 ΔL* 5.0 / 5.3，选中再悬停 8.0 / 8.5），保留桌色的蓝调。
+     悬停 = 8.7%；选中 = 同悬停，但必须再带一个不靠灰的标记（字重、墨字、下划线、勾、图标、边线）；
+     鼠标停在已选中的项上 = 13.9%，深一档。
+     半透明会叠加：选中项自己有底色时，它下面的滑块要藏掉（FluidHoverList.css「灰态底：别叠两层」）。
+     灰块上的淡墨小字换成次墨（见下面 --eqb-state-lift 那几条），淡墨压在灰上不到 4.5:1。
+     规范和清点见 design/components-2026-11-13/state-fill-2026-11-17/README.md。 */
+  --eqb-color-state-hover: rgba(31, 90, 122, 0.087);
+  --eqb-color-state-selected: rgba(31, 90, 122, 0.087);
+  --eqb-color-state-selected-hover: rgba(31, 90, 122, 0.139);
+  --eqb-color-accent: #11957a;
+  --eqb-color-accent-fill: #72bfa4;
+  --eqb-color-accent-fill-hover: #63b497;
+  --eqb-color-accent-fill-ink: #191d18;
+  --eqb-color-identity: #2c6e56;
+  /* identity 是深薄荷，品牌身份色（BRAND.md §1.5），界面上已经不用：选中、悬停、焦点用灰和墨（第 72、123 条）。
+     --eqb-color-primary（和 identity 同值，没人用）2026-11-17 删掉，那条校验改查 identity（BRAND.md 第 125 条）。 */
+  /* --eqb-color-primary-text / --eqb-color-primary-deep（色板外深绿 #1e4a3a）
+     2026-11-16 删掉：最后几处用的地方都改成墨了（BRAND.md 第 122、123 条）。 */
+  --eqb-color-danger: #dc2626;
+  --eqb-color-danger-soft: rgba(239, 68, 68, 0.08);
+  /* 危险小字：比 danger 深一档，对白 5.60、对页底 5.10、对桌色悬停底 4.73，都过 AA。
+     danger 本身不动，仍给图标、描边、色块用（Owner 2026-11-14 决定 #9）。 */
+  --eqb-color-danger-text: #ca2121;
+  --eqb-color-warning: #E8901A;
+  /* Small warning text: AA on paper and desk-hover; keep the bright mark color. */
+  --eqb-color-warning-text: #965a08;
+  --eqb-color-warning-soft: rgba(232, 144, 26, 0.10);
+  --eqb-color-warning-rgb: 232, 144, 26; /* 供 rgba() alpha 叠层复用；不单独当色值使用 */
+  /* 词汇显色（BUB-739，Owner 2026-12-28）：卷面上像荧光笔的底，字色不变；-swatch 是卡片里 9px 的色块，深一档才看得出。 */
+  --eqb-color-mark-off: #ffbfb8;
+  --eqb-color-mark-off-swatch: #f59a92;
+  --eqb-color-mark-late: #fff0b0;
+  --eqb-color-mark-late-swatch: #f5cf3d;
+  --eqb-color-mark-sense: #cfe0ff;
+  --eqb-color-mark-sense-swatch: #86aef0;
+  --eqb-color-success: #1FA062;
+  --eqb-color-success-soft: rgba(31, 160, 98, 0.10);
+  --eqb-color-success-rgb: 31, 160, 98; /* 供 rgba() alpha 叠层复用；不单独当色值使用 */
+  /* 四档高度（DESIGN.md §4，Owner 2026-11-13 定；数值目测，待测量）。一盏顶光，
+     影子只用墨 rgb(27 43 51)：墨圈给边、接触影贴桌、主影偏移 h 模糊 3h。
+     e0 贴桌 = none；e1 放着（纸、首页搜索）；e2 拿起来（草稿丸等一直在屏上的浮件）；
+     e3 浮着（菜单、弹层、toast、弹窗——只给临时的东西）。 */
+  --elev-1: 0 0 0 1px rgb(27 43 51 / 0.08), 0 1px 2px rgb(27 43 51 / 0.05);
+  --elev-2: 0 0 0 1px rgb(27 43 51 / 0.08), 0 1px 2px rgb(27 43 51 / 0.05), 0 2px 6px rgb(27 43 51 / 0.06);
+  --elev-3: 0 0 0 1px rgb(27 43 51 / 0.08), 0 1px 2px rgb(27 43 51 / 0.05), 0 6px 18px rgb(27 43 51 / 0.1);
+  /* 纸面（DESIGN.md §4「不在四档里的」· Sheet 纸面，Owner 2026-09-15 列为标准）：一条贴地发丝 + 一层远而淡的漫射，
+     只给网页里画成一整张纸的地方（整卷页的纸、生词本的纸、题组详情露一角的纸、草稿卷打开时的 A4 灰块），卡片和浮层不得借用。
+     值和原来各处的字面量一字不差（纯黑，不是四档的墨）。等待第五轮（2026-11-15）从各处字面量收进来（docs/design-gaps.md 2026-11-15 条）。
+     PaperSurface 自己的 .ps-page 阴影（#00000010 / #00000014，透明度 0.063 / 0.078）、草稿卷预览 iframe 里的 .preview-page、
+     写作卷 .pi-writing-page（0.063）值不一样，没收进来。 */
+  --elev-sheet: 0 1px 0 rgba(0, 0, 0, 0.06), 0 12px 32px rgba(0, 0, 0, 0.08);
+
+  /* 空状态插图（迁移第 12 条，2026-11-13，提案 · 单一来源；颜色目测，待测量）：
+     插图 = 这一页图标的平涂版，只用三个角色，不用薄荷。深 = 后片、封面、笔、卷角；
+     浅 = 前片、纸上的字；纸 = 白。 */
+  --eqb-color-ill-deep: #c9d6dd;
+  --eqb-color-ill-mid: #dce6eb;
+  --eqb-color-ill-paper: #ffffff;
+
+  /* 圆角（DESIGN.md §5 The Single-Radius-Family Rule；Owner 2026-11-13 补「按高度选档」「嵌套同心」「胶囊只给标签类」三条）。
+     名字照 DESIGN.md 文件头 rounded: 那一组。只收家族里的值：
+     badge 4 = 高 24px 以下的小件（徽章、小色块）、菜单项；control 8 = 28–44px 的控件（按钮、输入框）、下拉菜单面板；
+     card 12 = 卡片、板、弹窗，浏览页紧凑搜索框；search 16 = 首页搜索框；
+     pill 999px = 胶囊，只给标签类：筛选芯片、只读小标、分段切换、开关，有字的按钮不用（草稿丸 2026-11-14 起算按钮，用 control 8）；
+     circle 50% = 圆形：头像、圆点、短动作的纯图标圆钮。
+     0（卷面直角）不设变量。家族外的值不收，要新档先记 docs/design-gaps.md。 */
+  --eqb-radius-badge: 4px;
+  --eqb-radius-control: 8px;
+  --eqb-radius-card: 12px;
+  --eqb-radius-search: 16px;
+  --eqb-radius-pill: 999px;
+  --eqb-radius-circle: 50%;
+
+  --eqb-font-size-xs: 12px;
+  /* 控件字号（Owner 2026-11-14 定）：DESIGN.md §3 的 UI Compact 档 13px，用在控件类——胶囊（chip.css）、
+     紧凑按钮。别处已有的 13px 字面值这一轮没跟着换，清点见 design/components-2026-11-13/migrate-chip-r2/README.md。 */
+  --eqb-font-size-control: 13px;
+  --eqb-font-size-sm: 14px;
+  --eqb-font-size-md: 16px;
+  --eqb-font-size-lg: 20px;
+  --eqb-font-size-xl: 28px;
+
+  --eqb-space-1: 4px;
+  --eqb-space-2: 8px;
+  --eqb-space-3: 12px;
+  --eqb-space-4: 16px;
+  --eqb-space-5: 24px;
+
+  /* 触屏点击区（DESIGN.md §5「点击区」，Owner 2026-11-20 定）：触屏（pointer: coarse）上，旁边有空地的键用透明 ::after
+     往外扩到这么大，样子不变；挤着的（子页顶栏导航、行里的小图标键）不扩，首页顶栏导航只加高（AppTopbar.css）。鼠标下仍按 24 的底线（WCAG 2.2 2.5.8）。
+     44 是苹果的触控建议、WCAG 2.5.5 的 AAA 档。外扩写成 inset: min(0px, calc(50% - var(--eqb-target-touch) / 2))：够 44 的那一边不伸。 */
+  --eqb-target-touch: 44px;
+
+  /* 等待（DESIGN.md §5「Waiting 等待」：门槛、灰块）。等待第六轮（2026-11-15）从各处字面量收进来（docs/design-gaps.md 2026-11-15 条）：
+     JS 的 useDelayedBusy（门槛、最短停留）、main.tsx 启动壳（灰块对相位）都读这里，CSS 的 waiting.css 灰块、index.css 启动壳门槛也用这里。
+     show-delay 等这么久还没好才出等待的样子；min-visible 出了就至少留这么久；breathe-cycle 灰块一呼一吸一圈。
+     和 --motion-*（动效时长，motion.css）分开：这三个是「等多久」，不是「动多快」。 */
+  --wait-show-delay: 300ms;
+  --wait-min-visible: 500ms;
+  --wait-breathe-cycle: 1800ms;
+
+  /* 版心（DESIGN.md §5「版心」，Owner 2026-12-07 定）：全站正文栏只有两档，加纸面页。
+     标准 1040：找题、浏览、搜索、管理、生词本、过生词、词典。顶栏（Owner 账号八个导航键）一行要约 980，960 会折行。
+     宽 1200：带侧栏或分两栏的页（题组详情、个人空间、听力题本、试卷审核）。纸面页（整卷、草稿卷）宽度跟 A4 走，不用这两档。
+     gutter 是正文栏左右的边距，桌面 24、窄于 600 时 16（Material 3 窗口分档）；measure 是阅读长文的行宽，在版心里靠左。
+     页面不自己写版心宽度，用 shared-ui/PageColumn（scripts/verify-page-width.mjs 把关）。 */
+  --eqb-page-width: 1040px;
+  --eqb-page-width-wide: 1200px;
+  --eqb-page-gutter: 24px;
+  --eqb-measure: 720px;
+  /* 一张 A4 纸在屏幕上的宽（210mm @ 96dpi），和 PaperSurface 的 --ps-page-width 同值。版心里要放一张纸的页面
+     （题组详情）用它定纸的宽，不再把卷面拉满版心（2026-12-07 Owner：详情页卷面一行约 160 字符，「扁扁的」）。 */
+  --eqb-paper-width: 794px;
+}
+
+@media (max-width: 599px) {
+  :root {
+    --eqb-page-gutter: 16px;
+  }
+}

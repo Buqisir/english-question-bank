@@ -1,0 +1,85 @@
+{
+  "entryId": "w:frontline",
+  "headword": "frontline",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [
+    "front-line"
+  ],
+  "ipa": {
+    "uk": "/ˈfrʌntlaɪn/",
+    "us": "/ˈfrʌntlaɪn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:frontline#p-main",
+      "ipa": {
+        "uk": "/ˈfrʌntlaɪn/",
+        "us": "/ˈfrʌntlaɪn/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "frontlines",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "front-lines",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:frontline#s1",
+      "pos": "n.",
+      "glossZh": "前线；第一线",
+      "pronunciationId": "w:frontline#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:frontline#s2",
+      "pos": "adj.",
+      "glossZh": "前线的；一线的",
+      "pronunciationId": "w:frontline#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

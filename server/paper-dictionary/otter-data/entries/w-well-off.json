@@ -1,0 +1,85 @@
+{
+  "entryId": "w:well-off",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "well",
+      "off"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "well",
+        "off"
+      ],
+      [
+        "best",
+        "off"
+      ],
+      [
+        "more",
+        "well",
+        "off"
+      ],
+      [
+        "most",
+        "well",
+        "off"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 2,
+  "updatedAt": "2026-12-15",
+  "headword": "well off",
+  "senses": [
+    {
+      "senseId": "w:well-off#s1",
+      "pos": "短语",
+      "glossZh": "经济宽裕的；富裕的",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:well-off#s2",
+      "pos": "短语",
+      "glossZh": "处境有利的；条件充足的",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

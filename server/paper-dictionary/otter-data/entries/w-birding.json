@@ -1,0 +1,94 @@
+{
+  "entryId": "w:birding",
+  "headword": "birding",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbɜːdɪŋ/",
+    "us": "/ˈbɜːrdɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:birding#p-main",
+      "ipa": {
+        "uk": "/ˈbɜːdɪŋ/",
+        "us": "/ˈbɜːrdɪŋ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:birding#s1",
+      "pos": "n.",
+      "glossZh": "观鸟",
+      "pronunciationId": "w:birding#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:birding#e-73e09baca97f6910",
+          "text": "To understand whether birding also shapes the brain, Erik Wing at York University in Canada and his colleagues conducted an experiment.",
+          "source": {
+            "paperId": "paper-mock-shandong-qingdao-2026-05-second-adaptability",
+            "paperTitle": "青岛市2026年高三年级第二次适应性检测英语试题",
+            "groupId": "group:paper-mock-shandong-qingdao-2026-05-second-adaptability:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-qingdao-2026-05-second-adaptability:reading-c:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 22,
+            "end": 29
+          }
+        },
+        {
+          "exampleId": "w:birding#e-f707c462fed3a130",
+          "text": "Many regard birding as just turning lives into checklist numbers, but even that is harder without knowledge.",
+          "source": {
+            "paperId": "paper-mock-guangdong-guangzhou-2025-08-stage-training",
+            "paperTitle": "2026届广州市高三年级8月阶段训练英语",
+            "groupId": "group:paper-mock-guangdong-guangzhou-2025-08-stage-training:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-guangzhou-2025-08-stage-training:reading-b:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 12,
+            "end": 19
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

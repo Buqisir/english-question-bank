@@ -1,0 +1,97 @@
+{
+  "entryId": "w:scrolling",
+  "headword": "scrolling",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈskrəʊlɪŋ/",
+    "us": "/ˈskroʊlɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:scrolling#p-main",
+      "ipa": {
+        "uk": "/ˈskrəʊlɪŋ/",
+        "us": "/ˈskroʊlɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:scrolling#s1",
+      "pos": "n.",
+      "glossZh": "（屏幕上）滑动浏览；刷屏",
+      "pronunciationId": "w:scrolling#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:scrolling#e-791549d5c8bbd2dc",
+          "text": "The practice necessitates putting away the smartphone, offering a much-needed “dopamine detox（多巴胺戒断）” from the rapid rewards of social media scrolling.",
+          "source": {
+            "paperId": "paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test",
+            "paperTitle": "漳州市2026届高中毕业年级第三次教学质量检测 英语试题",
+            "groupId": "group:paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test:reading-d:3",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 141,
+            "end": 150
+          }
+        },
+        {
+          "exampleId": "w:scrolling#e-386d14aed92a6a36",
+          "text": "Social psychology professor Erin Westgate compares mindless scrolling to “brain candy” — momentarily pleasurable but lacking in meaning.",
+          "source": {
+            "paperId": "paper-mock-jiaxing-2026-apr-m179",
+            "paperTitle": "嘉兴市2026年高三教学测试",
+            "groupId": "group:paper-mock-jiaxing-2026-apr-m179:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiaxing-2026-apr-m179:reading-d:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 60,
+            "end": 69
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

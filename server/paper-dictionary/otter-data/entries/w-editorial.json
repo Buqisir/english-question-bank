@@ -1,0 +1,111 @@
+{
+  "entryId": "w:editorial",
+  "headword": "editorial",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:editor",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "editor",
+        "kind": "base",
+        "entryId": "w:editor"
+      },
+      {
+        "text": "ial",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌedɪˈtɔːriəl/",
+    "us": "/ˌedɪˈtɔːriəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:editorial#p-main",
+      "ipa": {
+        "uk": "/ˌedɪˈtɔːriəl/",
+        "us": "/ˌedɪˈtɔːriəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "editorials",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:editorial#s1",
+      "pos": "adj.",
+      "glossZh": "编辑的；社论的",
+      "pronunciationId": "w:editorial#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:editorial#e-0f38255404240425",
+          "text": "Authored by the expert editorial team behind Babel, the popular language magazine, and assuming no knowledge of linguistics, this book is an invaluable resource for students, teachers and anyone with an interest in language.",
+          "source": {
+            "paperId": "paper-mock-henan-zhengzhou-2026-04-second",
+            "paperTitle": "郑州市2026年高中毕业年级第二次质量预测英语试题",
+            "groupId": "group:paper-mock-henan-zhengzhou-2026-04-second:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-henan-zhengzhou-2026-04-second:reading-a:9",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 23,
+            "end": 32
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:editorial#s2",
+      "pos": "n.",
+      "glossZh": "社论",
+      "pronunciationId": "w:editorial#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

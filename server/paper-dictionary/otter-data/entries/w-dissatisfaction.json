@@ -1,0 +1,109 @@
+{
+  "entryId": "w:dissatisfaction",
+  "headword": "dissatisfaction",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:satisfaction",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "dis",
+        "kind": "prefix"
+      },
+      {
+        "text": "satisfaction",
+        "kind": "base",
+        "entryId": "w:satisfaction"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪsˌsætɪsˈfækʃən/",
+    "us": "/dɪsˌsætɪsˈfækʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:dissatisfaction#p-main",
+      "ipa": {
+        "uk": "/dɪsˌsætɪsˈfækʃən/",
+        "us": "/dɪsˌsætɪsˈfækʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:dissatisfaction#s1",
+      "pos": "n.",
+      "glossZh": "不满；不满意",
+      "pronunciationId": "w:dissatisfaction#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:dissatisfaction#e-d2160cab59851dba",
+          "text": "According to a recent survey, employees reliant on IT support often consider it a major source of job dissatisfaction.",
+          "source": {
+            "paperId": "paper-mock-zj-hangzhou2-2026-mar",
+            "paperTitle": "杭州二中高三年级2026年3月月考",
+            "groupId": "group:paper-mock-zj-hangzhou2-2026-mar:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-hangzhou2-2026-mar:reading-d:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 102,
+            "end": 117
+          }
+        },
+        {
+          "exampleId": "w:dissatisfaction#e-b3c0f129dab3eb91",
+          "text": "Many individuals who enjoy comfortable lives still report continuous dissatisfaction, often accompanied by anxiety or low mood.",
+          "source": {
+            "paperId": "paper-mock-shandong-dezhou-yougao-alliance-2025-11-senior-three-midterm-diagnostic-test-v2",
+            "paperTitle": "2025-2026学年德州市“优高联盟”高三上学期期中诊断性测试 英语学科 试题卷",
+            "groupId": "group:paper-mock-shandong-dezhou-yougao-alliance-2025-11-senior-three-midterm-diagnostic-test-v2:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-dezhou-yougao-alliance-2025-11-senior-three-midterm-diagnostic-test-v2:seven-choices:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 76,
+            "end": 91
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

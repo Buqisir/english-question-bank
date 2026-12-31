@@ -1,0 +1,64 @@
+{
+  "entryId": "w:different-strokes",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "different",
+      "strokes",
+      "for",
+      "different",
+      "folks"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "different",
+        "strokes",
+        "for",
+        "different",
+        "folks"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-26",
+  "headword": "different strokes for different folks",
+  "senses": [
+    {
+      "senseId": "w:different-strokes#s1",
+      "pos": "短语",
+      "glossZh": "各人有各人的喜好；萝卜青菜，各有所爱",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

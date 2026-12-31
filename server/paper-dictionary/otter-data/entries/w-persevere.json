@@ -1,0 +1,116 @@
+{
+  "entryId": "w:persevere",
+  "headword": "persevere",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌpɜːsəˈvɪə/",
+    "us": "/ˌpɜːrsəˈviːr/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:persevere#p-main",
+      "ipa": {
+        "uk": "/ˌpɜːsəˈvɪə/",
+        "us": "/ˌpɜːrsəˈviːr/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "perseveres",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "persevering",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "persevered",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:persevere#s1",
+      "pos": "v.",
+      "glossZh": "坚持不懈",
+      "pronunciationId": "w:persevere#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:persevere#e-985bccb075bd8457",
+          "text": "Previous research has shown that a growth mindset encourages students to persevere through challenges, while a fixed mindset tends to promote early withdrawal.",
+          "source": {
+            "paperId": "paper-mock-shandong-yantai-2026-05-second-adaptability",
+            "paperTitle": "烟台市2026年高考第二次适应性测试英语试题",
+            "groupId": "group:paper-mock-shandong-yantai-2026-05-second-adaptability:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-yantai-2026-05-second-adaptability:reading-d:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 73,
+            "end": 82
+          }
+        },
+        {
+          "exampleId": "w:persevere#e-7b5e671f289d4436",
+          "text": "But we persevered, and things started to improve over time.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-zhenjiang-2025-12-senior-three-first-semester-midterm-quality-monitoring",
+            "paperTitle": "2025~2026学年第一学期镇江市高三期中质量监测英语试题",
+            "groupId": "group:paper-mock-jiangsu-zhenjiang-2025-12-senior-three-first-semester-midterm-quality-monitoring:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 7,
+            "end": 17
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

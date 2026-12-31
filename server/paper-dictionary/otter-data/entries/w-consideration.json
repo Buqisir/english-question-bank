@@ -1,0 +1,180 @@
+{
+  "entryId": "w:consideration",
+  "headword": "consideration",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:consider",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "consider",
+        "kind": "base",
+        "entryId": "w:consider"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kənˌsɪdəˈreɪʃən/",
+    "us": "/kənˌsɪdəˈreɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:consideration#p-main",
+      "ipa": {
+        "uk": "/kənˌsɪdəˈreɪʃən/",
+        "us": "/kənˌsɪdəˈreɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "considerations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:consideration#s1",
+      "pos": "n.",
+      "glossZh": "考虑；思量",
+      "pronunciationId": "w:consideration#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:consideration#e-02f14be3eef03e4f",
+          "text": "● Availability and Commitment: Applicants who can demonstrate their availability to fully participate in the programme sessions and engage actively in the learning activities may be given consideration.",
+          "source": {
+            "paperId": "paper-mock-guangxi-nanning-2026-04-senior-three-teaching-quality-survey",
+            "paperTitle": "南宁市2026年4月高中毕业班教学质量调研英语试卷",
+            "groupId": "group:paper-mock-guangxi-nanning-2026-04-senior-three-teaching-quality-survey:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangxi-nanning-2026-04-senior-three-teaching-quality-survey:reading-a:21",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 188,
+            "end": 201
+          }
+        },
+        {
+          "exampleId": "w:consideration#e-231860247c487c08",
+          "text": "Quality language expands on what toddlers(学步的儿童) know, takes the child’s perspective and past history into consideration, and responds to children’s questions.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-suzhou-wuxi-changzhou-zhenjiang-2026-03-first",
+            "paperTitle": "2025～2026学年度苏锡常镇四市高三教学情况调研（一）英语试题",
+            "groupId": "group:paper-mock-jiangsu-suzhou-wuxi-changzhou-zhenjiang-2026-03-first:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-suzhou-wuxi-changzhou-zhenjiang-2026-03-first:reading-d:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 107,
+            "end": 120
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:consideration#s2",
+      "pos": "n.",
+      "glossZh": "考虑因素；理由",
+      "pronunciationId": "w:consideration#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:consideration#e-1b375237e43f6a73",
+          "text": "While matrix gardens appear wild, they are carefully planned, with cultural needs the first consideration.",
+          "source": {
+            "paperId": "paper-gaokao-2025-zhejiang-jan",
+            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2025-zhejiang-jan:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-zhejiang-jan:reading-c:4",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 92,
+            "end": 105
+          }
+        },
+        {
+          "exampleId": "w:consideration#e-1413fe99cd65240f",
+          "text": "HGSE (Harvard Graduate School of Education) encourages responsible experimentation with generative AI tools, but there are important considerations to keep in mind when using these tools.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-03-sixth-quality-test",
+            "paperTitle": "重庆市高2026届高三第六次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:seven-choices:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 133,
+            "end": 147
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:consideration#s3",
+      "pos": "n.",
+      "glossZh": "体贴；关心",
+      "pronunciationId": "w:consideration#p-main",
+      "note": "show consideration for others。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 4,
+  "updatedAt": "2026-12-28"
+}

@@ -1,0 +1,248 @@
+{
+  "generatedAt": "2026-12-23T13:16:47.728Z",
+  "src": "design/brand-2026-10-13/manual/src",
+  "out": "design/brand-2026-10-13/manual/视觉规范手册-草案0.13-预览.pdf",
+  "font": {
+    "fallback": true,
+    "packages": [
+      "@fontsource-variable/noto-sans-sc@5.3.1",
+      "@fontsource-variable/noto-serif-sc@5.3.1"
+    ]
+  },
+  "pages": [
+    {
+      "page": "00-封面",
+      "images": 2,
+      "failedImages": [],
+      "outOfBoard": [],
+      "clipped": []
+    },
+    {
+      "page": "01-目录",
+      "images": 1,
+      "failedImages": [],
+      "outOfBoard": [],
+      "clipped": []
+    },
+    {
+      "page": "02-北极星与性格",
+      "images": 2,
+      "failedImages": [],
+      "outOfBoard": [],
+      "clipped": []
+    },
+    {
+      "page": "03-形状-克制与反面",
+      "images": 3,
+      "failedImages": [],
+      "outOfBoard": [],
+      "clipped": []
+    },
+    {
+      "page": "04-图形标志",
+      "images": 13,
+      "failedImages": [],
+      "outOfBoard": [],
+      "clipped": []
+    },
+    {
+      "page": "05-用法与禁止",
+      "images": 3,
+      "failedImages": [],
+      "outOfBoard": [],
+      "clipped": []
+    },
+    {
+      "page": "06-五色与色阶",
+      "images": 1,
+      "failedImages": [],
+      "outOfBoard": [],
+      "clipped": []
+    },
+    {
+      "page": "07-写字与搭配",
+      "images": 1,
+      "failedImages": [],
+      "outOfBoard": [],
+      "clipped": []
+    },
+    {
+      "page": "08-三条字道",
+      "images": 4,
+      "failedImages": [],
+      "outOfBoard": [],
+      "clipped": []
+    },
+    {
+      "page": "09-原语-石子-水和巨藻",
+      "images": 6,
+      "failedImages": [],
+      "outOfBoard": [],
+      "clipped": []
+    },
+    {
+      "page": "09b-物件",
+      "images": 12,
+      "failedImages": [],
+      "outOfBoard": [],
+      "clipped": []
+    },
+    {
+      "page": "10-设定与母版",
+      "images": 4,
+      "failedImages": [],
+      "outOfBoard": [],
+      "clipped": [
+        {
+          "text": "",
+          "box": [
+            240,
+            130
+          ],
+          "content": [
+            320,
+            277
+          ]
+        },
+        {
+          "text": "",
+          "box": [
+            176,
+            130
+          ],
+          "content": [
+            349,
+            476
+          ]
+        },
+        {
+          "text": "",
+          "box": [
+            176,
+            130
+          ],
+          "content": [
+            388,
+            235
+          ]
+        }
+      ]
+    },
+    {
+      "page": "11-三视图与小尺寸",
+      "images": 5,
+      "failedImages": [],
+      "outOfBoard": [],
+      "clipped": [
+        {
+          "text": "0眼心1H2.99H",
+          "box": [
+            880,
+            300
+          ],
+          "content": [
+            880,
+            349
+          ]
+        }
+      ]
+    },
+    {
+      "page": "12-表情与状态",
+      "images": 13,
+      "failedImages": [],
+      "outOfBoard": [],
+      "clipped": []
+    },
+    {
+      "page": "13-道具与直立",
+      "images": 19,
+      "failedImages": [],
+      "outOfBoard": [],
+      "clipped": []
+    },
+    {
+      "page": "14-日历与动效",
+      "images": 14,
+      "failedImages": [],
+      "outOfBoard": [],
+      "clipped": [
+        {
+          "text": "",
+          "box": [
+            437,
+            140
+          ],
+          "content": [
+            437,
+            154
+          ]
+        }
+      ]
+    },
+    {
+      "page": "15-场景与禁止项",
+      "images": 3,
+      "failedImages": [],
+      "outOfBoard": [],
+      "clipped": []
+    },
+    {
+      "page": "16-不靠海獭",
+      "images": 14,
+      "failedImages": [],
+      "outOfBoard": [],
+      "clipped": []
+    },
+    {
+      "page": "17-插画体系",
+      "images": 3,
+      "failedImages": [],
+      "outOfBoard": [],
+      "clipped": []
+    },
+    {
+      "page": "18-中图",
+      "images": 4,
+      "failedImages": [],
+      "outOfBoard": [],
+      "clipped": []
+    },
+    {
+      "page": "19-登录页与空态",
+      "images": 5,
+      "failedImages": [],
+      "outOfBoard": [],
+      "clipped": []
+    },
+    {
+      "page": "20-小尺寸与宣传",
+      "images": 5,
+      "failedImages": [],
+      "outOfBoard": [],
+      "clipped": []
+    },
+    {
+      "page": "21-3D-宣传版",
+      "images": 4,
+      "failedImages": [],
+      "outOfBoard": [],
+      "clipped": []
+    },
+    {
+      "page": "22-还没做的",
+      "images": 1,
+      "failedImages": [],
+      "outOfBoard": [],
+      "clipped": []
+    }
+  ],
+  "errors": [],
+  "fontsInstalled": {
+    "PingFang SC": false,
+    "Noto Serif SC": false,
+    "Inter": true
+  },
+  "pdfPages": 24,
+  "preview": true
+}

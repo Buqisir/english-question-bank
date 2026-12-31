@@ -1,0 +1,185 @@
+{
+  "entryId": "w:come-to-an-end",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "came to an end",
+    "comes to an end"
+  ],
+  "pattern": {
+    "tokens": [
+      "come",
+      "to",
+      "an",
+      "end"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "come",
+        "to",
+        "an",
+        "end"
+      ],
+      [
+        "came",
+        "to",
+        "an",
+        "end"
+      ],
+      [
+        "comes",
+        "to",
+        "an",
+        "end"
+      ],
+      [
+        "coming",
+        "to",
+        "an",
+        "end"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "coming to an end",
+      "tags": []
+    }
+  ],
+  "version": 2,
+  "updatedAt": "2026-12-18",
+  "headword": "come to an end",
+  "senses": [
+    {
+      "senseId": "w:come-to-an-end#s1",
+      "pos": "短语",
+      "glossZh": "结束；告终",
+      "origin": "gaokao",
+      "folded": false,
+      "legacySenseIds": [
+        "w:come#s14"
+      ],
+      "examples": [
+        {
+          "exampleId": "w:come-to-an-end#e-34cc8e222dd59310",
+          "text": "The world won’t come to an end in most cases just because you left a few things undone.",
+          "source": {
+            "paperId": "paper-gaokao-2022-zhejiang-jan",
+            "paperTitle": "2022年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2022-zhejiang-jan:seven-choices",
+            "locator": {
+              "paragraph": 9,
+              "paragraphId": "block:paper-gaokao-2022-zhejiang-jan:seven-choices:9",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 16,
+            "end": 30
+          },
+          "parts": [
+            [
+              16,
+              30
+            ]
+          ],
+          "highlightRanges": [
+            [
+              16,
+              30
+            ]
+          ]
+        },
+        {
+          "exampleId": "w:come-to-an-end#e-4994d59789cf1d55",
+          "text": "Terri, who now rents a house with friends in Wandsworth, South West London, says DIY also saves her from losing any deposit when a tenancy (租期) comes to an end.",
+          "source": {
+            "paperId": "paper-gaokao-2023-national-a",
+            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2023-national-a:reading-b",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2023-national-a:reading-b:3",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 144,
+            "end": 159
+          },
+          "parts": [
+            [
+              144,
+              159
+            ]
+          ],
+          "highlightRanges": [
+            [
+              144,
+              159
+            ]
+          ]
+        },
+        {
+          "exampleId": "w:come-to-an-end#e-1b3be6c0535f22f8",
+          "text": "It will come to an end sooner or later.",
+          "source": {
+            "paperId": "paper-gaokao-2022-zhejiang-jan",
+            "paperTitle": "2022年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2022-zhejiang-jan:reading-b",
+            "locator": {
+              "question": 24,
+              "questionId": "question:paper-gaokao-2022-zhejiang-jan:24#option=D",
+              "option": "D",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 8,
+            "end": 22
+          },
+          "parts": [
+            [
+              8,
+              22
+            ]
+          ],
+          "highlightRanges": [
+            [
+              8,
+              22
+            ]
+          ]
+        }
+      ],
+      "counts": {
+        "gaokao": 3,
+        "mock": 2
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 3,
+    "mock": 2
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "gaokao",
+  "folded": false
+}

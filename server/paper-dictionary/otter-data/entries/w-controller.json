@@ -1,0 +1,129 @@
+{
+  "entryId": "w:controller",
+  "headword": "controller",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:control",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "control",
+        "kind": "base",
+        "entryId": "w:control"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kənˈtrəʊlə/",
+    "us": "/kənˈtroʊlər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:controller#p-main",
+      "ipa": {
+        "uk": "/kənˈtrəʊlə/",
+        "us": "/kənˈtroʊlər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "controllers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:controller#s1",
+      "pos": "n.",
+      "glossZh": "控制者",
+      "pronunciationId": "w:controller#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:controller#s2",
+      "pos": "n.",
+      "glossZh": "控制器；（游戏等的）手柄",
+      "pronunciationId": "w:controller#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:controller#e-79a09f8247824ca5",
+          "text": "At an immediate level, this can help them use a User Interface (UI) or an app to trigger on-field smart devices like actuators/motors or temperature controllers.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-shengzhou-2026-may-gaokao-subject-adaptability-exam-v2",
+            "paperTitle": "2026年5月嵊州市高(选)考科目适应性考试英语试题",
+            "groupId": "group:paper-mock-zhejiang-shengzhou-2026-may-gaokao-subject-adaptability-exam-v2:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-shengzhou-2026-may-gaokao-subject-adaptability-exam-v2:reading-a:3",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 149,
+            "end": 160
+          }
+        },
+        {
+          "exampleId": "w:controller#e-2f4d1ac5bf4bc3f6",
+          "text": "A separate controller creates the driving signal to activate the transmitter.",
+          "source": {
+            "paperId": "paper-mock-guangdong-shenzhen-2025-02-first",
+            "paperTitle": "2025年深圳市高三年级第一次调研考试英语",
+            "groupId": "group:paper-mock-guangdong-shenzhen-2025-02-first:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-shenzhen-2025-02-first:reading-d:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 11,
+            "end": 21
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

@@ -1,0 +1,108 @@
+{
+  "entryId": "w:livestream",
+  "headword": "livestream",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "live",
+        "kind": "part",
+        "entryId": "w:live"
+      },
+      {
+        "text": "stream",
+        "kind": "part",
+        "entryId": "w:stream"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈlaɪvstriːm/",
+    "us": "/ˈlaɪvstriːm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:livestream#p-main",
+      "ipa": {
+        "uk": "/ˈlaɪvstriːm/",
+        "us": "/ˈlaɪvstriːm/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "livestreams",
+      "tags": [
+        "present",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "livestreaming",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "livestreamed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:livestream#s1",
+      "pos": "v.",
+      "glossZh": "网络直播",
+      "pronunciationId": "w:livestream#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:livestream#s2",
+      "pos": "n.",
+      "glossZh": "网络直播",
+      "pronunciationId": "w:livestream#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-29"
+}

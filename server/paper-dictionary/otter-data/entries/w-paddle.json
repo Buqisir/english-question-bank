@@ -1,0 +1,170 @@
+{
+  "entryId": "w:paddle",
+  "headword": "paddle",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpædəl/",
+    "us": "/ˈpædəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:paddle#p-main",
+      "ipa": {
+        "uk": "/ˈpædəl/",
+        "us": "/ˈpædəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "paddles",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "paddling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "paddled",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:paddle#s1",
+      "pos": "n.",
+      "glossZh": "桨",
+      "pronunciationId": "w:paddle#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:paddle#e-a8e2182fbc415285",
+          "text": "While he was searching, he came across an old wooden paddle (船桨) with markings that gave him pause: the year 1962, Greek letters.",
+          "source": {
+            "paperId": "paper-mock-shandong-weifang-2026-02-first",
+            "paperTitle": "潍坊市2026届高考第一次模拟考试 英语",
+            "groupId": "group:paper-mock-shandong-weifang-2026-02-first:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-weifang-2026-02-first:reading-b:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 53,
+            "end": 59
+          }
+        },
+        {
+          "exampleId": "w:paddle#e-86ccc767e48a1a2a",
+          "text": "After seeing more than 600 boats or learning to carve paddles(桨) with Anishinaabe artists, visitors can go on a group boat trip around Little Lake.",
+          "source": {
+            "paperId": "paper-mock-anhui-hefei-2025-m1",
+            "paperTitle": "2025年合肥市高三第一次教学质量检测",
+            "groupId": "group:paper-mock-anhui-hefei-2025-m1:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-hefei-2025-m1:reading-a:17",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 54,
+            "end": 61
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:paddle#s2",
+      "pos": "v.",
+      "glossZh": "用桨划（船）；涉水",
+      "pronunciationId": "w:paddle#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:paddle#e-0f585fb29cec5b36",
+          "text": "Soon we were paddling into the open lake.",
+          "source": {
+            "paperId": "paper-mock-shandong-zaozhuang-2026-05-third-mock",
+            "paperTitle": "枣庄市2026届高三第三次模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-zaozhuang-2026-05-third-mock:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-zaozhuang-2026-05-third-mock:cloze:3",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 13,
+            "end": 21
+          }
+        },
+        {
+          "exampleId": "w:paddle#e-7619d294040dd425",
+          "text": "I was in the bow, paddling hard, focused on speed.",
+          "source": {
+            "paperId": "paper-mock-shandong-zibo-2026-03-first",
+            "paperTitle": "淄博市2025-2026学年度高三模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-zibo-2026-03-first:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-zibo-2026-03-first:reading-b:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 18,
+            "end": 26
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 4,
+  "updatedAt": "2026-12-29"
+}

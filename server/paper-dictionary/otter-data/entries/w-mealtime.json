@@ -1,0 +1,79 @@
+{
+  "entryId": "w:mealtime",
+  "headword": "mealtime",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "meal",
+        "kind": "part",
+        "entryId": "w:meal"
+      },
+      {
+        "text": "time",
+        "kind": "part",
+        "entryId": "w:time"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmiːltaɪm/",
+    "us": "/ˈmiːltaɪm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:mealtime#p-main",
+      "ipa": {
+        "uk": "/ˈmiːltaɪm/",
+        "us": "/ˈmiːltaɪm/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "mealtimes",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:mealtime#s1",
+      "pos": "n.",
+      "glossZh": "进餐时间",
+      "pronunciationId": "w:mealtime#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

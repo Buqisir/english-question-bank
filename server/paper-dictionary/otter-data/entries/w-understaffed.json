@@ -1,0 +1,76 @@
+{
+  "entryId": "w:understaffed",
+  "headword": "understaffed",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:staff",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "under",
+        "kind": "prefix"
+      },
+      {
+        "text": "staff",
+        "kind": "base",
+        "entryId": "w:staff"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌndəˈstɑːft/",
+    "us": "/ˌʌndərˈstæft/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:understaffed#p-main",
+      "ipa": {
+        "uk": "/ˌʌndəˈstɑːft/",
+        "us": "/ˌʌndərˈstæft/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:understaffed#s1",
+      "pos": "adj.",
+      "glossZh": "人手不足的",
+      "pronunciationId": "w:understaffed#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

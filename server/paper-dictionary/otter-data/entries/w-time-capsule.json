@@ -1,0 +1,69 @@
+{
+  "entryId": "w:time-capsule",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "time",
+      "capsule"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "time",
+        "capsule"
+      ],
+      [
+        "time",
+        "capsules"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "time capsules",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "time capsule",
+  "senses": [
+    {
+      "senseId": "w:time-capsule#s1",
+      "pos": "n.",
+      "glossZh": "时间胶囊（留给后人打开的物品匣）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

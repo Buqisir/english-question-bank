@@ -1,0 +1,94 @@
+{
+  "entryId": "w:assistance",
+  "headword": "assistance",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈsɪstəns/",
+    "us": "/əˈsɪstəns/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:assistance#p-main",
+      "ipa": {
+        "uk": "/əˈsɪstəns/",
+        "us": "/əˈsɪstəns/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:assistance#s1",
+      "pos": "n.",
+      "glossZh": "帮助；援助",
+      "pronunciationId": "w:assistance#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:assistance#e-66c1f6330b7aa9c6",
+          "text": "Interestingly, AI assistance narrows the gap between high and low-skill users because large language models improve everyone’s performance to some degree.",
+          "source": {
+            "paperId": "paper-mock-fujian-nanping-2026-05-second-adaptability-exam-v2",
+            "paperTitle": "南平市2026届高三年级第二次适应性练习卷 英语试题",
+            "groupId": "group:paper-mock-fujian-nanping-2026-05-second-adaptability-exam-v2:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-nanping-2026-05-second-adaptability-exam-v2:reading-d:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 18,
+            "end": 28
+          }
+        },
+        {
+          "exampleId": "w:assistance#e-f8f3ff241e4deb79",
+          "text": "He also encouraged department-wide discussions to best prepare students for a workplace where they will need to know how to write or code with its assistance.",
+          "source": {
+            "paperId": "paper-mock-guangdong-guangzhou-2026-03-first",
+            "paperTitle": "2026年广州市普通高中毕业班综合测试（一）英语试卷",
+            "groupId": "group:paper-mock-guangdong-guangzhou-2026-03-first:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-guangzhou-2026-03-first:reading-c:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 147,
+            "end": 157
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

@@ -1,0 +1,107 @@
+{
+  "entryId": "w:hippocampus",
+  "headword": "hippocampus",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌhɪpəˈkæmpəs/",
+    "us": "/ˌhɪpəˈkæmpəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:hippocampus#p-main",
+      "ipa": {
+        "uk": "/ˌhɪpəˈkæmpəs/",
+        "us": "/ˌhɪpəˈkæmpəs/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "hippocampi",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "hippocampuses",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:hippocampus#s1",
+      "pos": "n.",
+      "glossZh": "（大脑的）海马体",
+      "pronunciationId": "w:hippocampus#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:hippocampus#e-5a7f6e764eb1ffa3",
+          "text": "In contrast, when people recalled perception-heavy stories, the hippocampi activated along with brain networks outside of the DMN, including the left brain region.",
+          "source": {
+            "paperId": "paper-mock-shandong-weifang-2025-11-senior-three-midterm-diagnostic-monitoring",
+            "paperTitle": "山东省潍坊市2025-2026学年高三上学期期中阶段性诊断监测 英语学科 试题卷",
+            "groupId": "group:paper-mock-shandong-weifang-2025-11-senior-three-midterm-diagnostic-monitoring:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-weifang-2025-11-senior-three-midterm-diagnostic-monitoring:reading-c:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 64,
+            "end": 74
+          }
+        },
+        {
+          "exampleId": "w:hippocampus#e-4755e39bf372497b",
+          "text": "Research suggests that forgetting is an active process involving brain regions like the hippocampus and prefrontal cortex, which help us manage the inflow and outflow of information.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-qicai-alliance-2025-08-senior-three-return-school-exam",
+            "paperTitle": "2025学年第一学期浙江省七彩阳光新高考研究联盟返校联考 高三英语试题",
+            "groupId": "group:paper-mock-zhejiang-qicai-alliance-2025-08-senior-three-return-school-exam:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-qicai-alliance-2025-08-senior-three-return-school-exam:reading-c:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 88,
+            "end": 99
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

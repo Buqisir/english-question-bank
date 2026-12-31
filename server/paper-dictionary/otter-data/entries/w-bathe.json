@@ -1,0 +1,147 @@
+{
+  "entryId": "w:bathe",
+  "headword": "bathe",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/beɪð/",
+    "us": "/beɪð/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:bathe#p-main",
+      "ipa": {
+        "uk": "/beɪð/",
+        "us": "/beɪð/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "bathes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "bathing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "bathed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:bathe#s1",
+      "pos": "v.",
+      "glossZh": "洗澡；给……洗澡",
+      "pronunciationId": "w:bathe#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:bathe#s2",
+      "pos": "v.",
+      "glossZh": "（使）沐浴在（光线）中；笼罩",
+      "pronunciationId": "w:bathe#p-main",
+      "note": "bathed in sunlight。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:bathe#e-d816cda5a459a71d",
+          "text": "When the lights failed, the space was bathed in the soft contrast of candlelight and phone screens.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bayi-2026-01-fifth-monthly",
+            "paperTitle": "重庆八中高2026届1月适应性月考（五）",
+            "groupId": "group:paper-mock-chongqing-bayi-2026-01-fifth-monthly:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bayi-2026-01-fifth-monthly:writing-continuation:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 38,
+            "end": 44
+          }
+        },
+        {
+          "exampleId": "w:bathe#e-d98dc76107165abb",
+          "text": "Bathing in the sun has been considered a health hazard for at least four decades.",
+          "source": {
+            "paperId": "paper-mock-hubei-edongnan-2025-11-senior-three-midterm-joint-exam",
+            "paperTitle": "2025年11月鄂东南省级示范高中教育教学改革联盟学校期中联考 英语学科 试题卷",
+            "groupId": "group:paper-mock-hubei-edongnan-2025-11-senior-three-midterm-joint-exam:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-edongnan-2025-11-senior-three-midterm-joint-exam:reading-d:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 0,
+            "end": 7
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:bathe#s3",
+      "pos": "v.",
+      "glossZh": "浸泡；浸洗",
+      "pronunciationId": "w:bathe#p-main",
+      "note": "bathe the wound。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

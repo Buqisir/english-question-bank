@@ -1,0 +1,68 @@
+{
+  "entryId": "w:speak-of-the-devil",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "speak",
+      "of",
+      "the",
+      "devil"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "speak",
+        "of",
+        "the",
+        "devil"
+      ],
+      [
+        "talk",
+        "of",
+        "the",
+        "devil"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "speak of the devil",
+  "senses": [
+    {
+      "senseId": "w:speak-of-the-devil#s1",
+      "pos": "短语",
+      "glossZh": "说曹操，曹操到",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

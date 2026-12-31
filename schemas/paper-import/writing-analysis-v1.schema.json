@@ -1,0 +1,568 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "writing-analysis-v1.schema.json",
+  "title": "Writing Analysis V1",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schemaVersion", "paperId", "groups"],
+  "properties": {
+    "schemaVersion": { "const": "writing-analysis-v1" },
+    "paperId": { "type": "string", "pattern": "^paper-[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "meta": { "type": "object" },
+    "groups": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": ["writing"],
+        "properties": {
+          "writing": {
+            "type": "object",
+            "required": ["taskType"],
+            "additionalProperties": true,
+            "properties": {
+              "taskType": { "enum": ["application", "continuation"] },
+              "modelAnswer": { "type": "string", "minLength": 1 },
+              "officialModelAnswer": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[\\s\\S]*\\S[\\s\\S]*$"
+              },
+              "reviewCard": {
+                "oneOf": [
+                  { "$ref": "#/$defs/applicationReviewCardV2" },
+                  { "$ref": "#/$defs/legacyApplicationReviewCard" }
+                ]
+              },
+              "applicationAnalysis": { "$ref": "#/$defs/applicationAnalysisV4" },
+              "highlightExpressions": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 5,
+                "items": {
+                  "type": "object",
+                  "required": ["text", "note"],
+                  "additionalProperties": true,
+                  "properties": {
+                    "text": { "type": "string", "minLength": 1 },
+                    "note": { "type": "string", "minLength": 1 }
+                  }
+                }
+              },
+              "continuationDesign": {
+                "type": "object",
+                "required": ["theme", "paragraphs"],
+                "additionalProperties": true,
+                "properties": {
+                  "theme": { "type": "string", "minLength": 1 },
+                  "paragraphs": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": { "type": "string", "minLength": 1 }
+                  }
+                }
+              },
+              "continuationAnalysis": {
+                "type": "object",
+                "additionalProperties": true,
+                "required": ["schemaVersion"],
+                "properties": {
+                  "schemaVersion": {
+                    "enum": ["continuation-analysis-v1", "continuation-analysis-v2", "continuation-analysis-v3"]
+                  }
+                },
+                "oneOf": [
+                  {
+                    "properties": { "schemaVersion": { "const": "continuation-analysis-v1" } },
+                    "required": [
+                      "storyUnderstanding",
+                      "continuationContract",
+                      "narrativeDevelopment",
+                      "languageAlignment",
+                      "paragraphBlueprint"
+                    ]
+                  },
+                  {
+                    "properties": { "schemaVersion": { "const": "continuation-analysis-v2" } },
+                    "required": ["storyUnderstanding", "continuationContract", "developmentPlan"]
+                  },
+                  { "$ref": "#/$defs/continuationAnalysisV3" }
+                ]
+              }
+            },
+            "oneOf": [
+              {
+                "properties": { "taskType": { "const": "application" } },
+                "required": ["taskType"],
+                "allOf": [
+                  {
+                    "not": {
+                      "anyOf": [
+                        { "required": ["continuationDesign"] },
+                        { "required": ["continuationAnalysis"] }
+                      ]
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "reviewCard": {
+                          "properties": {
+                            "schemaVersion": { "const": "application-review-card-v2" }
+                          },
+                          "required": ["schemaVersion"]
+                        }
+                      },
+                      "required": ["reviewCard"]
+                    },
+                    "then": { "not": { "required": ["highlightExpressions"] } }
+                  },
+                  {
+                    "if": { "required": ["applicationAnalysis"] },
+                    "then": {
+                      "required": ["modelAnswer"],
+                      "not": {
+                        "anyOf": [
+                          { "required": ["reviewCard"] },
+                          { "required": ["highlightExpressions"] }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "properties": { "taskType": { "const": "continuation" } },
+                "not": {
+                  "anyOf": [
+                    { "required": ["reviewCard"] },
+                    { "required": ["applicationAnalysis"] }
+                  ]
+                },
+                "oneOf": [
+                  {
+                    "required": ["continuationAnalysis"],
+                    "not": {
+                      "anyOf": [
+                        { "required": ["continuationDesign"] },
+                        { "required": ["highlightExpressions"] }
+                      ]
+                    }
+                  },
+                  {
+                    "required": ["continuationDesign", "highlightExpressions"],
+                    "not": { "required": ["continuationAnalysis"] }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "continuationAnalysisV3": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "reading", "taskCard", "standard", "advanced"],
+      "if": { "properties": { "taskCard": { "required": ["route"] } } },
+      "then": {
+        "properties": {
+          "reading": {
+            "properties": {
+              "questions": {
+                "prefixItems": [
+                  { "properties": { "question": { "const": "人物" } } },
+                  { "properties": { "question": { "const": "视角与风格" } } },
+                  { "properties": { "question": { "const": "待解决问题" } } }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "properties": {
+        "schemaVersion": { "const": "continuation-analysis-v3" },
+        "reading": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["questions", "sourceLinks"],
+          "properties": {
+            "questions": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["question", "answer"],
+                "properties": {
+                  "question": { "$ref": "#/$defs/applicationAnalysisText" },
+                  "answer": { "$ref": "#/$defs/applicationAnalysisText" },
+                  "evidence": {
+                    "type": "array",
+                    "maxItems": 2,
+                    "items": { "$ref": "#/$defs/applicationAnalysisText" }
+                  }
+                }
+              }
+            },
+            "characters": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "role", "lines"],
+                "properties": {
+                  "name": { "$ref": "#/$defs/applicationAnalysisText" },
+                  "role": { "$ref": "#/$defs/applicationAnalysisText" },
+                  "lines": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["label", "text"],
+                      "properties": {
+                        "label": { "enum": ["性格", "想要", "此刻", "表现"] },
+                        "text": { "$ref": "#/$defs/applicationAnalysisText" },
+                        "evidence": { "$ref": "#/$defs/applicationAnalysisText" }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "sourceLinks": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["sourceQuote", "use"],
+                "properties": {
+                  "sourceQuote": { "$ref": "#/$defs/applicationAnalysisText" },
+                  "use": { "$ref": "#/$defs/applicationAnalysisText" }
+                }
+              }
+            }
+          }
+        },
+        "taskCard": {
+          "type": "object",
+          "additionalProperties": false,
+          "maxProperties": 2,
+          "oneOf": [
+            { "required": ["taskRequires", "thisEssayChooses"] },
+            { "required": ["route", "paragraphs"] }
+          ],
+          "properties": {
+            "taskRequires": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 4,
+              "items": { "$ref": "#/$defs/applicationAnalysisText" }
+            },
+            "thisEssayChooses": { "$ref": "#/$defs/applicationAnalysisText" },
+            "route": { "$ref": "#/$defs/applicationAnalysisText" },
+            "paragraphs": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["paragraph", "must", "draft"],
+                  "dependentRequired": { "bridgeQuote": ["bridge"], "bridge": ["bridgeQuote"] },
+                  "properties": {
+                    "paragraph": { "const": 1 },
+                    "must": { "$ref": "#/$defs/applicationAnalysisText" },
+                    "draft": { "$ref": "#/$defs/applicationAnalysisText" },
+                    "bridgeQuote": { "$ref": "#/$defs/applicationAnalysisText" },
+                    "bridge": { "$ref": "#/$defs/applicationAnalysisText" }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["paragraph", "must", "draft"],
+                  "properties": {
+                    "paragraph": { "const": 2 },
+                    "must": { "$ref": "#/$defs/applicationAnalysisText" },
+                    "draft": { "$ref": "#/$defs/applicationAnalysisText" }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "standard": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["essay", "notes", "expressions", "pitfalls"],
+          "properties": {
+            "essay": { "$ref": "#/$defs/applicationAnalysisText" },
+            "notes": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["paragraph", "role", "items"],
+                "properties": {
+                  "paragraph": { "type": "integer", "minimum": 1, "maximum": 2 },
+                  "role": { "$ref": "#/$defs/applicationAnalysisText" },
+                  "items": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 4,
+                    "items": { "$ref": "#/$defs/applicationQuoteNote" }
+                  }
+                }
+              }
+            },
+            "expressions": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["expression", "function"],
+                "properties": {
+                  "expression": { "$ref": "#/$defs/applicationAnalysisText" },
+                  "function": { "$ref": "#/$defs/applicationAnalysisText" }
+                }
+              }
+            },
+            "pitfalls": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["pitfall", "why"],
+                "properties": {
+                  "pitfall": { "$ref": "#/$defs/applicationAnalysisText" },
+                  "why": { "$ref": "#/$defs/applicationAnalysisText" }
+                }
+              }
+            }
+          }
+        },
+        "advanced": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["essay", "beyondStandard"],
+          "properties": {
+            "essay": { "$ref": "#/$defs/applicationAnalysisText" },
+            "beyondStandard": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 3,
+              "items": { "$ref": "#/$defs/applicationQuoteNote" }
+            }
+          }
+        }
+      }
+    },
+    "applicationAnalysisV4": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "taskCard", "standard", "advanced"],
+      "properties": {
+        "schemaVersion": { "const": "application-analysis-v4" },
+        "taskCard": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["taskRequires", "thisEssayChooses"],
+          "properties": {
+            "taskRequires": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4,
+              "items": { "$ref": "#/$defs/applicationAnalysisText" }
+            },
+            "thisEssayChooses": { "$ref": "#/$defs/applicationAnalysisText" },
+            "basics": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["form", "personTense", "readerTone", "goal"],
+              "properties": {
+                "form": { "$ref": "#/$defs/applicationAnalysisText" },
+                "personTense": { "$ref": "#/$defs/applicationAnalysisText" },
+                "readerTone": { "$ref": "#/$defs/applicationAnalysisText" },
+                "goal": { "$ref": "#/$defs/applicationAnalysisText" }
+              }
+            }
+          }
+        },
+        "standard": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["essay", "pointMap", "notes", "expressions"],
+          "properties": {
+            "essay": { "$ref": "#/$defs/applicationAnalysisText" },
+            "pointMap": { "$ref": "#/$defs/applicationPointMap" },
+            "notes": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["paragraph", "role", "items"],
+                "properties": {
+                  "paragraph": { "type": "integer", "minimum": 1 },
+                  "role": { "$ref": "#/$defs/applicationAnalysisText" },
+                  "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 4,
+                    "items": { "$ref": "#/$defs/applicationQuoteNote" }
+                  }
+                }
+              }
+            },
+            "expressions": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["expression", "function"],
+                "properties": {
+                  "expression": { "$ref": "#/$defs/applicationAnalysisText" },
+                  "function": { "$ref": "#/$defs/applicationAnalysisText" }
+                }
+              }
+            }
+          }
+        },
+        "advanced": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["essay", "pointMap", "beyondStandard"],
+          "properties": {
+            "essay": { "$ref": "#/$defs/applicationAnalysisText" },
+            "pointMap": { "$ref": "#/$defs/applicationPointMap" },
+            "beyondStandard": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 3,
+              "items": { "$ref": "#/$defs/applicationQuoteNote" }
+            }
+          }
+        }
+      }
+    },
+    "applicationPointMap": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["point", "quote"],
+        "properties": {
+          "point": { "$ref": "#/$defs/applicationAnalysisText" },
+          "quote": { "$ref": "#/$defs/applicationAnalysisText" }
+        }
+      }
+    },
+    "applicationQuoteNote": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["quote", "explain"],
+      "properties": {
+        "quote": { "$ref": "#/$defs/applicationAnalysisText" },
+        "explain": { "$ref": "#/$defs/applicationAnalysisText" }
+      }
+    },
+    "applicationAnalysisText": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "applicationReviewCardV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "form",
+        "topic",
+        "purpose",
+        "person",
+        "tense",
+        "points",
+        "reader",
+        "relationship",
+        "readerNeeds",
+        "value"
+      ],
+      "properties": {
+        "schemaVersion": { "const": "application-review-card-v2" },
+        "form": { "$ref": "#/$defs/reviewCardText" },
+        "topic": { "$ref": "#/$defs/reviewCardText" },
+        "purpose": { "$ref": "#/$defs/reviewCardText" },
+        "person": { "$ref": "#/$defs/reviewCardText" },
+        "tense": { "$ref": "#/$defs/reviewCardText" },
+        "points": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/reviewCardText" }
+        },
+        "reader": { "$ref": "#/$defs/reviewCardText" },
+        "relationship": { "$ref": "#/$defs/reviewCardText" },
+        "readerNeeds": { "$ref": "#/$defs/reviewCardText" },
+        "value": { "$ref": "#/$defs/reviewCardText" }
+      }
+    },
+    "legacyApplicationReviewCard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form",
+        "topic",
+        "reader",
+        "person",
+        "tense",
+        "type",
+        "points",
+        "readerWho",
+        "readerCares",
+        "readerWants",
+        "value"
+      ],
+      "properties": {
+        "form": { "$ref": "#/$defs/reviewCardText" },
+        "topic": { "$ref": "#/$defs/reviewCardText" },
+        "reader": { "$ref": "#/$defs/reviewCardText" },
+        "person": { "$ref": "#/$defs/reviewCardText" },
+        "tense": { "$ref": "#/$defs/reviewCardText" },
+        "type": { "$ref": "#/$defs/reviewCardText" },
+        "points": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "$ref": "#/$defs/reviewCardText" }
+        },
+        "readerWho": { "$ref": "#/$defs/reviewCardText" },
+        "readerCares": { "$ref": "#/$defs/reviewCardText" },
+        "readerWants": { "$ref": "#/$defs/reviewCardText" },
+        "value": { "$ref": "#/$defs/reviewCardText" }
+      }
+    },
+    "reviewCardText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^(?!\\s)(?!.*\\s$)(?!.*[\\r\\n\\u0085\\u000B\\u000C\\u2028\\u2029<>*_`~#\\[\\]])(?![-+*]\\s)(?!\\d+[.)]\\s)(?!-{3,}$).+$"
+    }
+  }
+}

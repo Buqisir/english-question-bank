@@ -1,0 +1,79 @@
+{
+  "entryId": "w:planting",
+  "headword": "planting",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:plant",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "plant",
+        "kind": "base",
+        "entryId": "w:plant"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈplɑːntɪŋ/",
+    "us": "/ˈplæntɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:planting#p-main",
+      "ipa": {
+        "uk": "/ˈplɑːntɪŋ/",
+        "us": "/ˈplæntɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "plantings",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:planting#s1",
+      "pos": "n.",
+      "glossZh": "种植；栽种",
+      "pronunciationId": "w:planting#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

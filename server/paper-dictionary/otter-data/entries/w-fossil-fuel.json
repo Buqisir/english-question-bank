@@ -1,0 +1,109 @@
+{
+  "entryId": "w:fossil-fuel",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "fossil-fuel"
+  ],
+  "pattern": {
+    "tokens": [
+      "fossil",
+      "fuel"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "fossil",
+        "fuel"
+      ],
+      [
+        "fossil",
+        "fuels"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "fossil fuels",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 2,
+  "updatedAt": "2026-12-28",
+  "headword": "fossil fuel",
+  "senses": [
+    {
+      "senseId": "w:fossil-fuel#s1",
+      "pos": "n.",
+      "glossZh": "化石燃料",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [
+        {
+          "exampleId": "w:fossil-fuel#e-31ef5ea4df669d8c",
+          "text": "While nuclear, wind, and solar energy have played significant roles as alternatives to fossil fuels, hydrogen energy is emerging as a key player in achieving carbon neutrality (碳中和).",
+          "source": {
+            "paperId": "paper-mock-henan-zhengzhou-2026-04-second",
+            "paperTitle": "郑州市2026年高中毕业年级第二次质量预测英语试题",
+            "groupId": "group:paper-mock-henan-zhengzhou-2026-04-second:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-henan-zhengzhou-2026-04-second:reading-d:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 87,
+            "end": 99
+          }
+        },
+        {
+          "exampleId": "w:fossil-fuel#e-3d4c9fdc21b1680a",
+          "text": "Electric vehicles (EVs) are increasingly seen as a key to reducing urban air pollution and reliance on fossil fuels.",
+          "source": {
+            "paperId": "paper-mock-hunan-huaihua-2026-03-nine-school-alliance-second-joint-exam-first-gaokao-mock",
+            "paperTitle": "湖南省2026届高三九校联盟第二次联考&怀化第一次高考模拟考英语试题",
+            "groupId": "group:paper-mock-hunan-huaihua-2026-03-nine-school-alliance-second-joint-exam-first-gaokao-mock:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-hunan-huaihua-2026-03-nine-school-alliance-second-joint-exam-first-gaokao-mock:reading-d:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 103,
+            "end": 115
+          }
+        }
+      ],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "indexTier": "offSyllabus",
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

@@ -1,0 +1,57 @@
+{
+  "entryId": "w:intuition",
+  "headword": "intuition",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪntjuːˈɪʃən/",
+    "us": "/ˌɪntuˈɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:intuition#p-main",
+      "ipa": {
+        "uk": "/ˌɪntjuːˈɪʃən/",
+        "us": "/ˌɪntuˈɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:intuition#s1",
+      "pos": "n.",
+      "glossZh": "直觉",
+      "pronunciationId": "w:intuition#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

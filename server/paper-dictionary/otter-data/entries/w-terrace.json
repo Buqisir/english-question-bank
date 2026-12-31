@@ -1,0 +1,93 @@
+{
+  "entryId": "w:terrace",
+  "headword": "terrace",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈterəs/",
+    "us": "/ˈterəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:terrace#p-main",
+      "ipa": {
+        "uk": "/ˈterəs/",
+        "us": "/ˈterəs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "terraces",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "terracing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "terraced",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:terrace#s1",
+      "pos": "n.",
+      "glossZh": "梯田；露台",
+      "pronunciationId": "w:terrace#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:terrace#s2",
+      "pos": "v.",
+      "glossZh": "使成梯田",
+      "pronunciationId": "w:terrace#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

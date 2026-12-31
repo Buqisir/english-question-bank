@@ -1,0 +1,107 @@
+{
+  "entryId": "w:reindeer",
+  "headword": "reindeer",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈreɪndɪə/",
+    "us": "/ˈreɪndɪr/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:reindeer#p-main",
+      "ipa": {
+        "uk": "/ˈreɪndɪə/",
+        "us": "/ˈreɪndɪr/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "reindeers",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "reindeer",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:reindeer#s1",
+      "pos": "n.",
+      "glossZh": "驯鹿",
+      "pronunciationId": "w:reindeer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:reindeer#e-2bf534934e3ad8e7",
+          "text": "The expansion has attracted criticism, including from the Sámi community, who fear that the division of the land would make reindeer herding hard, threatening the local biodiversity.",
+          "source": {
+            "paperId": "paper-mock-hubei-eleven-school-alliance-2025-12-quality-test",
+            "paperTitle": "2025年秋季学期高三年级12月质量检测英语试题",
+            "groupId": "group:paper-mock-hubei-eleven-school-alliance-2025-12-quality-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-eleven-school-alliance-2025-12-quality-test:reading-c:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 124,
+            "end": 132
+          }
+        },
+        {
+          "exampleId": "w:reindeer#e-4722ecacb6eebda9",
+          "text": "Every spring, a number of Sami follow their reindeer into the valleys of Sarek, living in their well-equipped tents and embracing their cherished traditions.",
+          "source": {
+            "paperId": "paper-mock-shandong-weifang-2025-09-senior-three-opening-survey",
+            "paperTitle": "2025年9月潍坊市高三上学期开学调研监测考试 英语试题",
+            "groupId": "group:paper-mock-shandong-weifang-2025-09-senior-three-opening-survey:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-weifang-2025-09-senior-three-opening-survey:grammar-fill:2",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 44,
+            "end": 52
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

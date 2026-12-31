@@ -1,0 +1,113 @@
+{
+  "entryId": "w:repeatedly",
+  "headword": "repeatedly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:repeat",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "repeat",
+        "kind": "base",
+        "entryId": "w:repeat"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈpiːtɪdli/",
+    "us": "/rɪˈpiːtɪdli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:repeatedly#p-main",
+      "ipa": {
+        "uk": "/rɪˈpiːtɪdli/",
+        "us": "/rɪˈpiːtɪdli/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:repeatedly#s1",
+      "pos": "adv.",
+      "glossZh": "反复地；一再地",
+      "pronunciationId": "w:repeatedly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:repeatedly#e-cc453967ad7fc0c0",
+          "text": "“By repeatedly avoiding opposing views,” researchers warn, “we build avoidance habits that can harden into rigid thinking patterns over time.”",
+          "source": {
+            "paperId": "paper-mock-2026-01-shandong-jinan-gaosan-first",
+            "paperTitle": "济南市2026届高三第一次模拟考试",
+            "groupId": "group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:4",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 4,
+            "end": 14
+          }
+        },
+        {
+          "exampleId": "w:repeatedly#e-c2189e0d8d18dd8d",
+          "text": "While AI offers speed, it also forces users to repeatedly decide whether to trust its suggestions.",
+          "source": {
+            "paperId": "paper-mock-chongqing-kangde-2026-05-may-survey-r3",
+            "paperTitle": "重庆市康德2026年普通高等学校招生全国统一考试5月调研英语试题",
+            "groupId": "group:paper-mock-chongqing-kangde-2026-05-may-survey-r3:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-kangde-2026-05-may-survey-r3:reading-d:4",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 47,
+            "end": 57
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

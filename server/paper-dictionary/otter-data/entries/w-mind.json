@@ -1,0 +1,278 @@
+{
+  "entryId": "w:mind",
+  "headword": "mind",
+  "kind": "word",
+  "lists": [
+    "3000",
+    "3100"
+  ],
+  "yiwuLists": [
+    "yw2022-3"
+  ],
+  "variants": [],
+  "ipa": {
+    "uk": "/maɪnd/",
+    "us": "/maɪnd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:mind#p-main",
+      "ipa": {
+        "uk": "/maɪnd/",
+        "us": "/maɪnd/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "minds",
+      "tags": [
+        "plural",
+        "present",
+        "singular",
+        "third-person"
+      ]
+    },
+    {
+      "form": "minded",
+      "tags": [
+        "participle",
+        "past",
+        "singular",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "minding",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 42,
+    "mock": 377
+  },
+  "unassignedCounts": {
+    "gaokao": 13,
+    "mock": 207
+  },
+  "senses": [
+    {
+      "senseId": "w:mind#s1",
+      "pos": "n.",
+      "glossZh": "头脑；心智",
+      "pronunciationId": "w:mind#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 28,
+        "mock": 156
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:mind#e-28a6a11a01ede067",
+          "text": "Still, continuing to challenge yourself mentally and keeping your mind busy can only help.",
+          "source": {
+            "paperId": "paper-gaokao-2020-zhejiang-jul",
+            "paperTitle": "2020 年 7 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2020-zhejiang-jul:reading-c",
+            "locator": {
+              "paragraph": 6,
+              "paragraphId": "block:paper-gaokao-2020-zhejiang-jul:reading-c:6",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 66,
+            "end": 70
+          }
+        },
+        {
+          "exampleId": "w:mind#e-d28470dd9a6589a6",
+          "text": "He had an inquiring mind.",
+          "source": {
+            "paperId": "paper-gaokao-2023-i",
+            "paperTitle": "2023年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2023-i:reading-b",
+            "locator": {
+              "question": 24,
+              "questionId": "question:paper-gaokao-2023-i:24",
+              "option": "C",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 20,
+            "end": 24
+          }
+        },
+        {
+          "exampleId": "w:mind#e-368a4de43e724170",
+          "text": "“It’s becoming much rarer to zone out and just let the mind wander, but that’s when we think in ways that broaden our minds.",
+          "source": {
+            "paperId": "paper-gaokao-2026-i",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国I卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-i:reading-d",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-gaokao-2026-i:reading-d:5",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 55,
+            "end": 59
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:mind#s2",
+      "pos": "v.",
+      "glossZh": "介意；在意",
+      "pronunciationId": "w:mind#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 1,
+        "mock": 9
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:mind#e-cf7fc2c10776c135",
+          "text": "“I don’t really mind it,” Emil Norby told Modern Farmer magazine.",
+          "source": {
+            "paperId": "paper-gaokao-2020-zhejiang-jan",
+            "paperTitle": "2020 年 1 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2020-zhejiang-jan:reading-b",
+            "locator": {
+              "paragraph": 7,
+              "paragraphId": "block:paper-gaokao-2020-zhejiang-jan:reading-b:7",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 16,
+            "end": 20
+          }
+        },
+        {
+          "exampleId": "w:mind#e-92993a41b2b9035c",
+          "text": "“Mind if I sit here?” she asked with a warm smile.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2025-12-fourth-quality-test",
+            "paperTitle": "重庆市高2026届高三第四次质量检测 英语",
+            "groupId": "group:paper-mock-cq-nankai-2025-12-fourth-quality-test:writing-continuation",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-mock-cq-nankai-2025-12-fourth-quality-test:writing-continuation:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 1,
+            "end": 5
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:mind#s3",
+      "pos": "v.",
+      "glossZh": "当心；留意",
+      "pronunciationId": "w:mind#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 5
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:mind#e-1afb16777f93fad1",
+          "text": "● Mind Your Words and Body Language",
+          "source": {
+            "paperId": "paper-mock-chongqing-kangde-2025-11-senior-three-survey-test",
+            "paperTitle": "2026年普通高等学校招生全国统一考试11月调研测试卷 英语试题卷",
+            "groupId": "group:paper-mock-chongqing-kangde-2025-11-senior-three-survey-test:seven-choices",
+            "locator": {
+              "paragraph": 7,
+              "paragraphId": "block:paper-mock-chongqing-kangde-2025-11-senior-three-survey-test:seven-choices:7",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 2,
+            "end": 6
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:mind#s4",
+      "pos": "v.",
+      "glossZh": "照看",
+      "pronunciationId": "w:mind#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [
+    {
+      "glossZh": "为亡者祈祷；记得（作动词）",
+      "reason": "旧义或方言"
+    }
+  ],
+  "version": 3,
+  "updatedAt": "2026-11-25",
+  "origin": "gaokao",
+  "folded": false,
+  "relatedPhrases": [
+    "w:be-on-ones-mind",
+    "w:bear-in-mind",
+    "w:blow-ones-mind",
+    "w:bring-to-mind",
+    "w:change-ones-mind",
+    "w:come-into-ones-mind",
+    "w:come-to-mind",
+    "w:cross-ones-mind",
+    "w:do-you-mind",
+    "w:have-in-mind",
+    "w:keep-in-mind",
+    "w:keep-sth-in-mind",
+    "w:lose-ones-mind",
+    "w:make-up-ones-mind",
+    "w:mind-game",
+    "w:mind-you",
+    "w:never-mind",
+    "w:open-mind",
+    "w:peace-of-mind",
+    "w:state-of-mind",
+    "w:stick-in-ones-mind",
+    "w:with-an-open-mind",
+    "w:with-sth-in-mind"
+  ]
+}

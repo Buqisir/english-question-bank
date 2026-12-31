@@ -1,0 +1,66 @@
+{
+  "entryId": "w:lineup",
+  "headword": "lineup",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [
+    "line-up"
+  ],
+  "ipa": {
+    "uk": "/ˈlaɪnʌp/",
+    "us": "/ˈlaɪnʌp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:lineup#p-main",
+      "ipa": {
+        "uk": "/ˈlaɪnʌp/",
+        "us": "/ˈlaɪnʌp/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "lineups",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:lineup#s1",
+      "pos": "n.",
+      "glossZh": "阵容；（依次排开的）一组人或事物",
+      "pronunciationId": "w:lineup#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

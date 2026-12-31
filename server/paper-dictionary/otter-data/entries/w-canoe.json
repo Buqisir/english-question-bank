@@ -1,0 +1,133 @@
+{
+  "entryId": "w:canoe",
+  "headword": "canoe",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/kəˈnuː/",
+    "us": "/kəˈnuː/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:canoe#p-main",
+      "ipa": {
+        "uk": "/kəˈnuː/",
+        "us": "/kəˈnuː/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "canoes",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "canoeing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "canoed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:canoe#s1",
+      "pos": "n.",
+      "glossZh": "独木舟；皮划艇",
+      "pronunciationId": "w:canoe#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:canoe#e-890fcdbbebfd10f1",
+          "text": "Then I joined a wilderness canoe (独木舟) trip in northern Quebec – a decision that would challenge everything I believed about time.",
+          "source": {
+            "paperId": "paper-mock-shandong-zibo-2026-03-first",
+            "paperTitle": "淄博市2025-2026学年度高三模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-zibo-2026-03-first:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-zibo-2026-03-first:reading-b:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 27,
+            "end": 32
+          }
+        },
+        {
+          "exampleId": "w:canoe#e-1566baaf905e04f2",
+          "text": "All interns will be provided with training that includes orientation to the park, education program development, First Aid and CPR certification, and canoe and white-water rescue training.",
+          "source": {
+            "paperId": "paper-mock-zj-jinhua-2026-apr-m2",
+            "paperTitle": "金华十校2026年4月高三模拟考试",
+            "groupId": "group:paper-mock-zj-jinhua-2026-apr-m2:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-jinhua-2026-apr-m2:reading-a:15",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 150,
+            "end": 155
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:canoe#s2",
+      "pos": "v.",
+      "glossZh": "划独木舟",
+      "pronunciationId": "w:canoe#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

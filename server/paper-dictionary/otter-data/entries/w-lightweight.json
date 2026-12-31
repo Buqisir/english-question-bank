@@ -1,0 +1,122 @@
+{
+  "entryId": "w:lightweight",
+  "headword": "lightweight",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "light",
+        "kind": "part",
+        "entryId": "w:light"
+      },
+      {
+        "text": "weight",
+        "kind": "part",
+        "entryId": "w:weight"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈlaɪtweɪt/",
+    "us": "/ˈlaɪtweɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:lightweight#p-main",
+      "ipa": {
+        "uk": "/ˈlaɪtweɪt/",
+        "us": "/ˈlaɪtweɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:lightweight#s1",
+      "pos": "adj.",
+      "glossZh": "没分量的；不够扎实的",
+      "pronunciationId": "w:lightweight#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:lightweight#s2",
+      "pos": "adj.",
+      "glossZh": "重量轻的",
+      "pronunciationId": "w:lightweight#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:lightweight#e-87e08e122694a9f2",
+          "text": "The fuels for transport need to be not just green, cheap and powerful, but also lightweight and safe enough to be carried around.",
+          "source": {
+            "paperId": "paper-gaokao-2025-i",
+            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2025-i:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-i:reading-a:4",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 80,
+            "end": 91
+          }
+        },
+        {
+          "exampleId": "w:lightweight#e-9066de0ea76092ed",
+          "text": "The program provides a diverse range of vehicles, including e-bikes with adjustable seats, lightweight e-scooters(电动滑板车), and family cars that can be fitted with child seats upon request.",
+          "source": {
+            "paperId": "paper-mock-2026-01-shandong-jinan-gaosan-first",
+            "paperTitle": "济南市2026届高三第一次模拟考试",
+            "groupId": "group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-a:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 91,
+            "end": 102
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

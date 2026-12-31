@@ -1,0 +1,166 @@
+{
+  "entryId": "w:publication",
+  "headword": "publication",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:public",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "public",
+        "kind": "base",
+        "entryId": "w:public"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌpʌblɪˈkeɪʃən/",
+    "us": "/ˌpʌblɪˈkeɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:publication#p-main",
+      "ipa": {
+        "uk": "/ˌpʌblɪˈkeɪʃən/",
+        "us": "/ˌpʌblɪˈkeɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "publications",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:publication#s1",
+      "pos": "n.",
+      "glossZh": "出版；发表",
+      "pronunciationId": "w:publication#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:publication#e-a7a09e952187b021",
+          "text": "And I went home, and over that weekend I wrote the story, Clifford, the big red dog, and was shocked when it was accepted for publication, because I’d never written anything before.",
+          "source": {
+            "paperId": "paper-gaokao-2020-national-ii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅱ卷）",
+            "groupId": "group:paper-gaokao-2020-national-ii:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 126,
+            "end": 137
+          }
+        },
+        {
+          "exampleId": "w:publication#e-1da577f8b94bb313",
+          "text": "I worried that raising freezer temperatures could damage samples, that reducing cleaning cycles might slow experiments, and that changing long-standing procedures could hurt my publication record.",
+          "source": {
+            "paperId": "paper-mock-anhui-hefei-2026-04-second-teaching-quality-test",
+            "paperTitle": "2026年合肥市高三第二次教学质量检测英语试卷",
+            "groupId": "group:paper-mock-anhui-hefei-2026-04-second-teaching-quality-test:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-hefei-2026-04-second-teaching-quality-test:reading-b:2",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 177,
+            "end": 188
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:publication#s2",
+      "pos": "n.",
+      "glossZh": "出版物；刊物",
+      "pronunciationId": "w:publication#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:publication#e-2d17e73375c209f4",
+          "text": "At the time, I was an early-career researcher focusing on publications and productivity.",
+          "source": {
+            "paperId": "paper-mock-anhui-hefei-2026-04-second-teaching-quality-test",
+            "paperTitle": "2026年合肥市高三第二次教学质量检测英语试卷",
+            "groupId": "group:paper-mock-anhui-hefei-2026-04-second-teaching-quality-test:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-hefei-2026-04-second-teaching-quality-test:reading-b:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 58,
+            "end": 70
+          }
+        },
+        {
+          "exampleId": "w:publication#e-cd28231127100831",
+          "text": "Together, they brought the paper back to life; it’s now a successful publication featuring hundreds of stories in print and online from over 70 contributors.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-03-seventh",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（七）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 69,
+            "end": 80
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

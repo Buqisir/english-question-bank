@@ -1,0 +1,129 @@
+{
+  "entryId": "w:marketplace",
+  "headword": "marketplace",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "market",
+        "kind": "part",
+        "entryId": "w:market"
+      },
+      {
+        "text": "place",
+        "kind": "part",
+        "entryId": "w:place"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmɑːkɪtpleɪs/",
+    "us": "/ˈmɑːrkɪtpleɪs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:marketplace#p-main",
+      "ipa": {
+        "uk": "/ˈmɑːkɪtpleɪs/",
+        "us": "/ˈmɑːrkɪtpleɪs/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "marketplaces",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:marketplace#s1",
+      "pos": "n.",
+      "glossZh": "集市；市场",
+      "pronunciationId": "w:marketplace#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:marketplace#e-4684c7bc137748f9",
+          "text": "My first company was an online marketplace, connecting small, independent artists and makers with customers.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-seven-school-alliance-2025-12-senior-three-joint-exam",
+            "paperTitle": "浙江省七校2025年12月高三联考 英语",
+            "groupId": "group:paper-mock-zhejiang-seven-school-alliance-2025-12-senior-three-joint-exam:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 31,
+            "end": 42
+          }
+        },
+        {
+          "exampleId": "w:marketplace#e-36899d01f2391c53",
+          "text": "One quiet afternoon, while trying to distract（分心） himself, Nick explored Etsy, an online marketplace for handmade goods and noticed that many people were selling wooden sculptures they had carved themselves.",
+          "source": {
+            "paperId": "paper-mock-2026-01-shandong-jinan-gaosan-first",
+            "paperTitle": "济南市2026届高三第一次模拟考试",
+            "groupId": "group:paper-mock-2026-01-shandong-jinan-gaosan-first:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:writing-continuation:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 89,
+            "end": 100
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:marketplace#s2",
+      "pos": "n.",
+      "glossZh": "（商业）市场",
+      "pronunciationId": "w:marketplace#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

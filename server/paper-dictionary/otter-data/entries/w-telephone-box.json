@@ -1,0 +1,99 @@
+{
+  "entryId": "w:telephone-box",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "phone box",
+    "phone boxes"
+  ],
+  "pattern": {
+    "tokens": [
+      "telephone",
+      "box"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "telephone",
+        "box"
+      ],
+      [
+        "telephone",
+        "boxes"
+      ],
+      [
+        "phone",
+        "box"
+      ],
+      [
+        "phone",
+        "boxes"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "telephone boxes",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 2,
+  "updatedAt": "2026-12-28",
+  "headword": "telephone box",
+  "senses": [
+    {
+      "senseId": "w:telephone-box#s1",
+      "pos": "n.",
+      "glossZh": "（公用）电话亭",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [
+        {
+          "exampleId": "w:telephone-box#e-7469462cf117f8d4",
+          "text": "When was the last time you used a telephone box?",
+          "source": {
+            "paperId": "paper-gaokao-2024-zhejiang-jan",
+            "paperTitle": "2024年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2024-zhejiang-jan:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-zhejiang-jan:reading-b:1",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 34,
+            "end": 47
+          }
+        }
+      ],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

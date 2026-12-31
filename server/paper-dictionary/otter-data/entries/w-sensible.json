@@ -1,0 +1,122 @@
+{
+  "entryId": "w:sensible",
+  "headword": "sensible",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:sense",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "sense",
+        "kind": "base",
+        "entryId": "w:sense"
+      },
+      {
+        "text": "ible",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsensɪbəl/",
+    "us": "/ˈsensəbəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sensible#p-main",
+      "ipa": {
+        "uk": "/ˈsensɪbəl/",
+        "us": "/ˈsensəbəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:sensible#s1",
+      "pos": "adj.",
+      "glossZh": "明智的；讲道理的",
+      "pronunciationId": "w:sensible#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:sensible#e-317a8a4ccb914e63",
+          "text": "With sensible policy guidance and proper public application, we can make enormous changes for the good to achieve long-term environmental benefits.",
+          "source": {
+            "paperId": "paper-mock-shandong-weifang-2026-05-third-mock-exam",
+            "paperTitle": "潍坊市2026届高考第三次模拟考试英语学科试题卷",
+            "groupId": "group:paper-mock-shandong-weifang-2026-05-third-mock-exam:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-weifang-2026-05-third-mock-exam:reading-d:5",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 5,
+            "end": 13
+          }
+        },
+        {
+          "exampleId": "w:sensible#e-1d587e2a8726ea01",
+          "text": "When I was a child, I loved dictionaries, and so did every sensible parent in Calcutta.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-10-third",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（三）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-10-third:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-third:reading-d:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 59,
+            "end": 67
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:sensible#s2",
+      "pos": "adj.",
+      "glossZh": "实用舒适的",
+      "pronunciationId": "w:sensible#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:naturalist",
+  "headword": "naturalist",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:natural",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "natural",
+        "kind": "base",
+        "entryId": "w:natural"
+      },
+      {
+        "text": "ist",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈnætʃrəlɪst/",
+    "us": "/ˈnætʃrəlɪst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:naturalist#p-main",
+      "ipa": {
+        "uk": "/ˈnætʃrəlɪst/",
+        "us": "/ˈnætʃrəlɪst/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "naturalists",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:naturalist#s1",
+      "pos": "n.",
+      "glossZh": "博物学家",
+      "pronunciationId": "w:naturalist#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

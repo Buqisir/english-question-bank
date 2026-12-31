@@ -1,0 +1,114 @@
+{
+  "entryId": "w:nonsense",
+  "headword": "nonsense",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈnɒnsəns/",
+    "us": "/ˈnɑːnsens/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:nonsense#p-main",
+      "ipa": {
+        "uk": "/ˈnɒnsəns/",
+        "us": "/ˈnɑːnsens/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "nonsenses",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:nonsense#s1",
+      "pos": "n.",
+      "glossZh": "胡说；废话；没有意义的东西",
+      "pronunciationId": "w:nonsense#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:nonsense#e-1edda5ae30f3d7a4",
+          "text": "Our innate curiosity, instinct for gossip and addiction to messy drama drive us to spend way more time-consuming internet nonsense than we should.",
+          "source": {
+            "paperId": "paper-mock-hubei-wuchang-2026-05",
+            "paperTitle": "武汉市武昌区2026届高三年级5月质量检测英语试题",
+            "groupId": "group:paper-mock-hubei-wuchang-2026-05:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-wuchang-2026-05:reading-d:2",
+              "sentence": 7
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 122,
+            "end": 130
+          }
+        },
+        {
+          "exampleId": "w:nonsense#e-e8260cfdfaaff495",
+          "text": "It felt like writing nonsense at first.",
+          "source": {
+            "paperId": "paper-mock-fujian-quanzhou-2025-09-first-quality-check",
+            "paperTitle": "泉州市2026届高中毕业班质量监测（一）高三英语",
+            "groupId": "group:paper-mock-fujian-quanzhou-2025-09-first-quality-check:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-quanzhou-2025-09-first-quality-check:cloze:3",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 21,
+            "end": 29
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:nonsense#s2",
+      "pos": "int.",
+      "glossZh": "胡说！不可能！",
+      "pronunciationId": "w:nonsense#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

@@ -1,0 +1,116 @@
+{
+  "entryId": "w:instructor",
+  "headword": "instructor",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:instruct",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "instruct",
+        "kind": "base",
+        "entryId": "w:instruct"
+      },
+      {
+        "text": "or",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈstrʌktə/",
+    "us": "/ɪnˈstrʌktər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:instructor#p-main",
+      "ipa": {
+        "uk": "/ɪnˈstrʌktə/",
+        "us": "/ɪnˈstrʌktər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "instructors",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:instructor#s1",
+      "pos": "n.",
+      "glossZh": "教练；指导者",
+      "pronunciationId": "w:instructor#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:instructor#e-8b5eecafca0aca7c",
+          "text": "If you’ve ever worked as an instructor, manager, trainer or coach, you’ll know that there are few better ways to learn new information than to teach it.",
+          "source": {
+            "paperId": "paper-gaokao-2025-zhejiang-jan",
+            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2025-zhejiang-jan:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-zhejiang-jan:seven-choices:8",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 28,
+            "end": 38
+          }
+        },
+        {
+          "exampleId": "w:instructor#e-a47a7bfbce36c7c1",
+          "text": "Join instructors from the Ceramics Program and great potters from Quincy, Cabot and Mather Houses for demonstrations using the potter’s wheel.",
+          "source": {
+            "paperId": "paper-gaokao-2024-national-a",
+            "paperTitle": "2024 年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2024-national-a:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-national-a:reading-a:7",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 5,
+            "end": 16
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

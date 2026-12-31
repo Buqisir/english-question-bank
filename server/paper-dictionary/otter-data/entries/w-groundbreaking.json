@@ -1,0 +1,116 @@
+{
+  "entryId": "w:groundbreaking",
+  "headword": "groundbreaking",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [
+    "ground-breaking"
+  ],
+  "ipa": {
+    "uk": "/ˈɡraʊndbreɪkɪŋ/",
+    "us": "/ˈɡraʊndbreɪkɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:groundbreaking#p-main",
+      "ipa": {
+        "uk": "/ˈɡraʊndbreɪkɪŋ/",
+        "us": "/ˈɡraʊndbreɪkɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "groundbreakings",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:groundbreaking#s2",
+      "pos": "adj.",
+      "glossZh": "开创性的；前所未有的",
+      "pronunciationId": "w:groundbreaking#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:groundbreaking#e-c2148bae63837699",
+          "text": "A ground-breaking, five-year study shows that diet-related changes in human bite led to new speech sounds that are now found in half the world’s languages.",
+          "source": {
+            "paperId": "paper-gaokao-2022-i",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
+            "groupId": "group:paper-gaokao-2022-i:reading-d",
+            "locator": {
+              "paragraphId": "reading-d-1",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 2,
+            "end": 17
+          }
+        },
+        {
+          "exampleId": "w:groundbreaking#e-4010faa6f60c5a46",
+          "text": "But now, independent research conducted by scientists from NASA’s Jet Propulsion Laboratory brought forth ground-breaking technology to help protect eyesight from the harmful effects of solar radiation light.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-03-seventh",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（七）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:7",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 106,
+            "end": 121
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:groundbreaking#s1",
+      "pos": "n.",
+      "glossZh": "破土动工；开始施工",
+      "pronunciationId": "w:groundbreaking#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 4,
+  "updatedAt": "2026-12-28"
+}

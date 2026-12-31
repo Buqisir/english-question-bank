@@ -1,0 +1,145 @@
+{
+  "entryId": "w:variable",
+  "headword": "variable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:vary",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "vary",
+        "kind": "base",
+        "entryId": "w:vary"
+      },
+      {
+        "text": "able",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈveəriəbəl/",
+    "us": "/ˈveriəbəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:variable#p-main",
+      "ipa": {
+        "uk": "/ˈveəriəbəl/",
+        "us": "/ˈveriəbəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "variables",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:variable#s1",
+      "pos": "n.",
+      "glossZh": "变量；可变因素",
+      "pronunciationId": "w:variable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:variable#e-2c57d5ba88723359",
+          "text": "These altered variables such as the duration of the buffet, the size of plates and the diversity of food on offer.",
+          "source": {
+            "paperId": "paper-mock-shandong-heze-2026-05-second-mock",
+            "paperTitle": "菏泽市2026年高三二模考试英语试题",
+            "groupId": "group:paper-mock-shandong-heze-2026-05-second-mock:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-heze-2026-05-second-mock:reading-c:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 14,
+            "end": 23
+          }
+        },
+        {
+          "exampleId": "w:variable#e-7e68c90ee16e9c73",
+          "text": "One way to get around this problem is to conduct large, randomized controlled trials, which involve randomly assigning participants to different groups to control variables.",
+          "source": {
+            "paperId": "paper-mock-guangdong-guangzhou-2025-08-stage-training",
+            "paperTitle": "2026届广州市高三年级8月阶段训练英语",
+            "groupId": "group:paper-mock-guangdong-guangzhou-2025-08-stage-training:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-guangzhou-2025-08-stage-training:reading-c:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 163,
+            "end": 172
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:variable#s2",
+      "pos": "adj.",
+      "glossZh": "可变的；变化不定的",
+      "pronunciationId": "w:variable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:variable#s3",
+      "pos": "adj.",
+      "glossZh": "易变的；不稳定的",
+      "pronunciationId": "w:variable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

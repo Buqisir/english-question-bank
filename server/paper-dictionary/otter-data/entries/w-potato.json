@@ -1,0 +1,138 @@
+{
+  "entryId": "w:potato",
+  "headword": "potato",
+  "kind": "word",
+  "lists": [
+    "3000",
+    "3100"
+  ],
+  "yiwuLists": [
+    "yw2022-3",
+    "yw2022-2"
+  ],
+  "variants": [],
+  "ipa": {
+    "uk": "/pəˈteɪtəʊ/",
+    "us": "/pəˈteɪtoʊ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:potato#p-main",
+      "ipa": {
+        "uk": "/pəˈteɪtəʊ/",
+        "us": "/pəˈteɪtoʊ/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "potatoes",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 3,
+    "mock": 35
+  },
+  "unassignedCounts": {
+    "gaokao": 1,
+    "mock": 2
+  },
+  "senses": [
+    {
+      "senseId": "w:potato#s1",
+      "pos": "n.",
+      "glossZh": "土豆",
+      "pronunciationId": "w:potato#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 2,
+        "mock": 33
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:potato#e-a98aa75476045a99",
+          "text": "She is making a cake out of sand and mud, adding in make-believe carrots, potatoes and meat.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n085",
+            "paperTitle": "苏北七市（南通 泰州 扬州 淮安 徐州 宿迁 连云港）2026届高三第二次调研测试 英语试题卷",
+            "groupId": "group:paper-mock-import-20261026-n085:reading-b",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-mock-import-20261026-n085:reading-b:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 74,
+            "end": 82
+          }
+        },
+        {
+          "exampleId": "w:potato#e-d7b9a2a4acda9a26",
+          "text": "Besides planting seeds, a special method allows growing new plants from parts of other plants, like rose stems or potato tubers – these copies like the mother plant are called plant clones.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-zhenjiang-2026-02-senior-three-zero-mock",
+            "paperTitle": "镇江市2025-2026学年上学期高三“零模”英语试卷",
+            "groupId": "group:paper-mock-jiangsu-zhenjiang-2026-02-senior-three-zero-mock:reading-c",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-mock-jiangsu-zhenjiang-2026-02-senior-three-zero-mock:reading-c:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 114,
+            "end": 120
+          }
+        },
+        {
+          "exampleId": "w:potato#e-0dc4fa1e8c6339a2",
+          "text": "Children grow carrots, potatoes and cucumbers, harvesting and cooking what they plant.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n085",
+            "paperTitle": "苏北七市（南通 泰州 扬州 淮安 徐州 宿迁 连云港）2026届高三第二次调研测试 英语试题卷",
+            "groupId": "group:paper-mock-import-20261026-n085:reading-b",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-mock-import-20261026-n085:reading-b:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 23,
+            "end": 31
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [
+    {
+      "glossZh": "性能很差的设备",
+      "reason": "网络俚语"
+    }
+  ],
+  "version": 3,
+  "updatedAt": "2026-11-25",
+  "origin": "gaokao",
+  "folded": false,
+  "relatedPhrases": [
+    "w:couch-potato"
+  ]
+}

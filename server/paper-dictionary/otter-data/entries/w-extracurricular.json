@@ -1,0 +1,114 @@
+{
+  "entryId": "w:extracurricular",
+  "headword": "extracurricular",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌekstrəkəˈrɪkjələ/",
+    "us": "/ˌekstrəkəˈrɪkjələr/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:extracurricular#p-main",
+      "ipa": {
+        "uk": "/ˌekstrəkəˈrɪkjələ/",
+        "us": "/ˌekstrəkəˈrɪkjələr/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "extracurriculars",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:extracurricular#s1",
+      "pos": "adj.",
+      "glossZh": "课外的",
+      "pronunciationId": "w:extracurricular#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:extracurricular#e-ae0d63eeb9406b7f",
+          "text": "Today, students with elite college desires have extracurricular schedules that demand more time than school itself.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-suzhou-nanjing-nine-schools-2025-12-senior-three-first-round-review-joint-assessment",
+            "paperTitle": "25年12月苏州南京两地市九校高三年级一轮复习学情联合调研英语试题",
+            "groupId": "group:paper-mock-jiangsu-suzhou-nanjing-nine-schools-2025-12-senior-three-first-round-review-joint-assessment:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-suzhou-nanjing-nine-schools-2025-12-senior-three-first-round-review-joint-assessment:seven-choices:3",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 48,
+            "end": 63
+          }
+        },
+        {
+          "exampleId": "w:extracurricular#e-66bb1e718e015a2c",
+          "text": "· Students may work with a class or an extracurricular (课外的) group to make their podcasts.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-jiaxing-2025-12-senior-three-first-mock",
+            "paperTitle": "嘉兴市2026届高三第一次模拟考试英语试题",
+            "groupId": "group:paper-mock-zhejiang-jiaxing-2025-12-senior-three-first-mock:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-jiaxing-2025-12-senior-three-first-mock:reading-a:8",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 39,
+            "end": 54
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:extracurricular#s2",
+      "pos": "n.",
+      "glossZh": "课外活动",
+      "pronunciationId": "w:extracurricular#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

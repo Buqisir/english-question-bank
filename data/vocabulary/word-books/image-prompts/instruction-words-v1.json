@@ -1,0 +1,30 @@
+{
+ "schemaVersion": "instruction-words-v1",
+ "factor": 0.2,
+ "note": "题干和指令里常出现的义项（听力「the speaker / the man / the woman」、阅读「the text / the author / paragraph」、「What does … mean」「best describes」「According to the passage」等）。真题次数多半来自题干，不是正文，排队时分数乘 factor。只列义项，不列整个词条（text 的短信义、mean 的刻薄义照常算）。",
+ "senses": [
+  "w:speaker#s1",
+  "w:text#s1",
+  "w:paragraph#s1",
+  "w:passage#s1",
+  "w:author#s1",
+  "w:writer#s1",
+  "w:man#s1",
+  "w:woman#s1",
+  "w:conversation#s1",
+  "w:word#s1",
+  "w:sentence#s1",
+  "w:title#s1",
+  "w:purpose#s1",
+  "w:best#s1",
+  "w:infer#s1",
+  "w:according-to#s1",
+  "w:probably#s1",
+  "w:mean#s1",
+  "w:describe#s1",
+  "w:main#s1",
+  "w:relationship#s1",
+  "w:question#s1",
+  "w:answer#s1"
+ ]
+}

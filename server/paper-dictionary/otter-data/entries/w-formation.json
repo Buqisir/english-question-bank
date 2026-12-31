@@ -1,0 +1,129 @@
+{
+  "entryId": "w:formation",
+  "headword": "formation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:form",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "form",
+        "kind": "base",
+        "entryId": "w:form"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/fɔːˈmeɪʃən/",
+    "us": "/fɔːrˈmeɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:formation#p-main",
+      "ipa": {
+        "uk": "/fɔːˈmeɪʃən/",
+        "us": "/fɔːrˈmeɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "formations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:formation#s1",
+      "pos": "n.",
+      "glossZh": "形成",
+      "pronunciationId": "w:formation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:formation#e-2baa006164c57b44",
+          "text": "The humidity (湿气) of large rainforests contributes to the formation of rainclouds that may travel to other countries in need of rain.",
+          "source": {
+            "paperId": "paper-gaokao-2020-ii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2020-ii:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2020-ii:reading-d:4",
+              "sentence": 6
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 58,
+            "end": 67
+          }
+        },
+        {
+          "exampleId": "w:formation#e-3afc34d03a5e83b3",
+          "text": "These apps encourage habit building, because the successful formation of a habit ensures your safe and regular return.",
+          "source": {
+            "paperId": "paper-gaokao-2021-eight-provinces-jan",
+            "paperTitle": "2021年1月八省联考英语",
+            "groupId": "group:paper-gaokao-2021-eight-provinces-jan:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-eight-provinces-jan:seven-choices:5",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 67,
+            "end": 76
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:formation#s2",
+      "pos": "n.",
+      "glossZh": "结构；队形",
+      "pronunciationId": "w:formation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

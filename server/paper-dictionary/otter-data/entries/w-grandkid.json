@@ -1,0 +1,64 @@
+{
+  "entryId": "w:grandkid",
+  "headword": "grandkid",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɡrænkɪd/",
+    "us": "/ˈɡrænkɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:grandkid#p-main",
+      "ipa": {
+        "uk": "/ˈɡrænkɪd/",
+        "us": "/ˈɡrænkɪd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "grandkids",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:grandkid#s1",
+      "pos": "n.",
+      "glossZh": "（口语）孙子（女）；外孙（女）",
+      "pronunciationId": "w:grandkid#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

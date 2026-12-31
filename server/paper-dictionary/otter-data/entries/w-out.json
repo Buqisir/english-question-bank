@@ -1,0 +1,1021 @@
+{
+  "entryId": "w:out",
+  "headword": "out",
+  "kind": "word",
+  "lists": [
+    "3000",
+    "3100"
+  ],
+  "yiwuLists": [
+    "yw2022-3",
+    "yw2022-2"
+  ],
+  "variants": [],
+  "ipa": {
+    "uk": "/aʊt/",
+    "us": "/aʊt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:out#p-main",
+      "ipa": {
+        "uk": "/aʊt/",
+        "us": "/aʊt/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 280,
+    "mock": 1610
+  },
+  "unassignedCounts": {
+    "gaokao": 214,
+    "mock": 1545
+  },
+  "senses": [
+    {
+      "senseId": "w:out#s1",
+      "pos": "adv. / prep.",
+      "glossZh": "向外；从……里面出来",
+      "pronunciationId": "w:out#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 53,
+        "mock": 27
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:out#e-8547e7c00924b6c5",
+          "text": "When Jim Grant spotted black smoke coming out of a building on his way to work, he __41__ his car to call 911.",
+          "source": {
+            "paperId": "paper-gaokao-2020-ii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2020-ii:cloze",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2020-ii:cloze:1",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 42,
+            "end": 45
+          }
+        },
+        {
+          "exampleId": "w:out#e-71e4aa5eb77093d9",
+          "text": "Mom lifted me out of the car and __38__ to speak to the driver.",
+          "source": {
+            "paperId": "paper-gaokao-2020-zhejiang-jan",
+            "paperTitle": "2020 年 1 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2020-zhejiang-jan:cloze",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-gaokao-2020-zhejiang-jan:cloze:2",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 14,
+            "end": 17
+          }
+        },
+        {
+          "exampleId": "w:out#e-c5eb6e608e792afb",
+          "text": "Finding nothing in the tank, she climbed out of the water just in time to see Katherine jumping in on the other side.",
+          "source": {
+            "paperId": "paper-gaokao-2024-nine-provinces-jan",
+            "paperTitle": "2024年1月九省联考英语",
+            "groupId": "group:paper-gaokao-2024-nine-provinces-jan:writing-continuation",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-gaokao-2024-nine-provinces-jan:writing-continuation:4",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 41,
+            "end": 44
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:out#s2",
+      "pos": "adv.",
+      "glossZh": "在外；外出",
+      "pronunciationId": "w:out#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 7,
+        "mock": 14
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:out#e-28100df27087edd2",
+          "text": "If I may speak sincerely, the combination of app, language school, Jim, evenings out, and a choice book or two proved extremely effective.",
+          "source": {
+            "paperId": "paper-gaokao-2021-eight-provinces-jan",
+            "paperTitle": "2021年1月八省联考英语",
+            "groupId": "group:paper-gaokao-2021-eight-provinces-jan:seven-choices",
+            "locator": {
+              "paragraph": 8,
+              "paragraphId": "block:paper-gaokao-2021-eight-provinces-jan:seven-choices:8",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 81,
+            "end": 84
+          }
+        },
+        {
+          "exampleId": "w:out#e-1c5e446cf9dda808",
+          "text": "I was unwilling talk with him and often disobeyed his rule of not stay out with my friends too late.",
+          "source": {
+            "paperId": "paper-gaokao-2022-national-a",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2022-national-a:writing-short-error-correction",
+            "locator": {
+              "paragraph": 8,
+              "paragraphId": "block:paper-gaokao-2022-national-a:writing-short-error-correction:8",
+              "sentence": 5
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 71,
+            "end": 74
+          }
+        },
+        {
+          "exampleId": "w:out#e-497d61272e784f1e",
+          "text": "We also have a range of birds and other animals to offer a fun-filled day out for families.",
+          "source": {
+            "paperId": "paper-gaokao-2025-eight-provinces-jan",
+            "paperTitle": "2025年高考综合改革适应性演练英语",
+            "groupId": "group:paper-gaokao-2025-eight-provinces-jan:reading-a",
+            "locator": {
+              "paragraph": 23,
+              "paragraphId": "block:paper-gaokao-2025-eight-provinces-jan:reading-a:23",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 74,
+            "end": 77
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:out#s3",
+      "pos": "prep.",
+      "glossZh": "由……制成",
+      "pronunciationId": "w:out#p-main",
+      "note": "out of。",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 6,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:out#e-f73100c09924550b",
+          "text": "He builds massive sculptures out of plastic garbage, forcing viewers to re-examine their relationship to single-use plastic products.",
+          "source": {
+            "paperId": "paper-gaokao-2021-national-b",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（全国乙卷）",
+            "groupId": "group:paper-gaokao-2021-national-b:reading-c",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2021-national-b:reading-c:1",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 29,
+            "end": 32
+          }
+        },
+        {
+          "exampleId": "w:out#e-49d0e9fdee874e2c",
+          "text": "It makes meals out of unwanted food.",
+          "source": {
+            "paperId": "paper-gaokao-2022-i",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
+            "groupId": "group:paper-gaokao-2022-i:reading-b",
+            "locator": {
+              "question": 26,
+              "questionId": "question:paper-gaokao-2022-i:26",
+              "option": "D",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 15,
+            "end": 18
+          }
+        },
+        {
+          "exampleId": "w:out#e-9026b45409ecdd74",
+          "text": "Nevertheless, it serves as a reminder that there are many ways to address problems of sustainability, and that you can make an amazing meal out of almost anything.",
+          "source": {
+            "paperId": "paper-gaokao-2025-ii",
+            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2025-ii:reading-d",
+            "locator": {
+              "paragraph": 7,
+              "paragraphId": "block:paper-gaokao-2025-ii:reading-d:7",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 140,
+            "end": 143
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:out#s21",
+      "pos": "短语",
+      "glossZh": "体能状态差（out of shape）",
+      "pronunciationId": "w:out#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 2
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:out#e-fa7438e357ded492",
+          "text": "She is out of shape.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-10-sixth",
+            "paperTitle": "重庆市巴蜀中学校高2026届第六次质量检测",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-10-sixth:listening.short-dialogue",
+            "locator": {
+              "question": 4,
+              "questionId": "question:listening:4",
+              "option": "A",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 7,
+            "end": 10
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:out#s23",
+      "pos": "adv.",
+      "glossZh": "出声地；让人听见",
+      "pronunciationId": "w:out#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 2
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:out#e-1691e38b79e0c664",
+          "text": "You might need to read it out to students or it may also serve as a reference point to you, depending on the activities that go with the particular piece of news.",
+          "source": {
+            "paperId": "paper-mock-fujian-fuzhou-2025-08-senior-three-first-quality-test",
+            "paperTitle": "2025-2026学年福州市高三年级第一次质量检测 高三英语试题",
+            "groupId": "group:paper-mock-fujian-fuzhou-2025-08-senior-three-first-quality-test:reading-a",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-mock-fujian-fuzhou-2025-08-senior-three-first-quality-test:reading-a:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 26,
+            "end": 29
+          }
+        },
+        {
+          "exampleId": "w:out#e-44cd91f1bc8fcb1e",
+          "text": "Without looking up, he snapped out, “I don’t believe you want to work.” I hadn’t mentioned work.",
+          "source": {
+            "paperId": "paper-mock-hubei-wuchang-2026-01-senior-three-january-survey-exam",
+            "paperTitle": "武汉市武昌区2026届高三年级元月调研考试 英语试题",
+            "groupId": "group:paper-mock-hubei-wuchang-2026-01-senior-three-january-survey-exam:reading-b",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-mock-hubei-wuchang-2026-01-senior-three-january-survey-exam:reading-b:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 31,
+            "end": 34
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:out#s26",
+      "pos": "短语",
+      "glossZh": "倾诉；吐露（pour out）",
+      "pronunciationId": "w:out#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:out#e-fa4c0fa9f0fef45b",
+          "text": "I found my mother, the woman who had sacrificed her own career and life for my opportunities, and poured out my fears.",
+          "source": {
+            "paperId": "paper-mock-hubei-eight-schools-2025-10-senior-three-monthly-exam",
+            "paperTitle": "湖北省2025-2026学年度上学期高三八校10月月考英语学科试题卷",
+            "groupId": "group:paper-mock-hubei-eight-schools-2025-10-senior-three-monthly-exam:reading-b",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-mock-hubei-eight-schools-2025-10-senior-three-monthly-exam:reading-b:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 105,
+            "end": 108
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:out#s27",
+      "pos": "adj.",
+      "glossZh": "已推出的；可买到的",
+      "pronunciationId": "w:out#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:out#e-c28042ee6731fa5d",
+          "text": "Eufy says its new model, E15 (out in June), is fully “self-driving” – no wires or pegs (钉子) needed, which could make it a game changer.",
+          "source": {
+            "paperId": "paper-mock-hubei-huanggang-2025-09-senior-three-first-mock",
+            "paperTitle": "黄冈市2025年9月高三年级一模考试英语试卷",
+            "groupId": "group:paper-mock-hubei-huanggang-2025-09-senior-three-first-mock:reading-a",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-mock-hubei-huanggang-2025-09-senior-three-first-mock:reading-a:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 30,
+            "end": 33
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:out#s28",
+      "pos": "短语",
+      "glossZh": "逐项列出（list out）",
+      "pronunciationId": "w:out#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:out#e-59e5cf7031bceec3",
+          "text": "A recommendation letter (email to team@fairgaze.com) from your principal or senior English teacher, who may recommend your name to the SSP listing out reasons for recommendation.",
+          "source": {
+            "paperId": "paper-mock-hubei-mingxiao-2025-09",
+            "paperTitle": "湖北省部分名校2025-2026学年度上学期高三9月月考",
+            "groupId": "group:paper-mock-hubei-mingxiao-2025-09:reading-a",
+            "locator": {
+              "paragraph": 16,
+              "paragraphId": "block:paper-mock-hubei-mingxiao-2025-09:reading-a:16",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 147,
+            "end": 150
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:out#s29",
+      "pos": "短语",
+      "glossZh": "不当季（out of season）",
+      "pronunciationId": "w:out#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:out#e-716bd78477df2bc6",
+          "text": "Purchase fruit out of season.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-wuxi-2025-11-senior-three-autumn-midterm-teaching-quality-survey",
+            "paperTitle": "无锡市2025-2026学年秋学期高三期中教学质量调研测试 英语学科 试题卷",
+            "groupId": "group:paper-mock-jiangsu-wuxi-2025-11-senior-three-autumn-midterm-teaching-quality-survey:reading-a",
+            "locator": {
+              "question": 21,
+              "questionId": "question:paper-mock-jiangsu-wuxi-2025-11-senior-three-autumn-midterm-teaching-quality-survey:21",
+              "option": "B",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 15,
+            "end": 18
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:out#s30",
+      "pos": "短语",
+      "glossZh": "隔绝；挡在外面（shut out）",
+      "pronunciationId": "w:out#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:out#e-b33e1c5dd24a3f32",
+          "text": "I play it when I need to block everything else out and get things done.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n085",
+            "paperTitle": "苏北七市（南通 泰州 扬州 淮安 徐州 宿迁 连云港）2026届高三第二次调研测试 英语试题卷",
+            "groupId": "group:paper-mock-import-20261026-n085:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 47,
+            "end": 50
+          }
+        },
+        {
+          "exampleId": "w:out#e-d35f53d0b8410f8a",
+          "text": "Participants should bring strong boots that keep out water and pack a picnic for this all-day adventure.",
+          "source": {
+            "paperId": "paper-mock-fujian-fuzhou-2025-08-senior-three-first-quality-test",
+            "paperTitle": "2025-2026学年福州市高三年级第一次质量检测 高三英语试题",
+            "groupId": "group:paper-mock-fujian-fuzhou-2025-08-senior-three-first-quality-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 49,
+            "end": 52
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:out#s31",
+      "pos": "adv.",
+      "glossZh": "做出来；生产出来",
+      "pronunciationId": "w:out#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 3
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:out#e-cdcf6f6adcb293f9",
+          "text": "Her works turn out the best models.",
+          "source": {
+            "paperId": "paper-mock-shandong-jinan-2025-09-senior-three-opening-baseline",
+            "paperTitle": "济南市2025—2026学年高中三年级上学期开学摸底考试 英语试题",
+            "groupId": "group:paper-mock-shandong-jinan-2025-09-senior-three-opening-baseline:reading-b",
+            "locator": {
+              "question": 27,
+              "questionId": "question:paper-mock-shandong-jinan-2025-09-senior-three-opening-baseline:27",
+              "option": "C",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 15,
+            "end": 18
+          }
+        },
+        {
+          "exampleId": "w:out#e-6c9e2462ad685a79",
+          "text": "Now, a decade on, MacColl can pump out 17 of them in a row.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-jx-county-consortium-2025-10-senior-three-joint-exam",
+            "paperTitle": "2025-2026学年第一学期江浙皖高中(县中)发展共同体高三年级10月联考英语学科试题",
+            "groupId": "group:paper-mock-zhejiang-jx-county-consortium-2025-10-senior-three-joint-exam:reading-b",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-mock-zhejiang-jx-county-consortium-2025-10-senior-three-joint-exam:reading-b:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 35,
+            "end": 38
+          }
+        },
+        {
+          "exampleId": "w:out#e-a8f35989be89287c",
+          "text": "In her youth, Granny squares became the after-dinner routine and soon I was churning out dozens of multicolored squares.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-zhenan-alliance-2025-10-joint-exam",
+            "paperTitle": "2025-2026学年第一学期浙南名校联盟十月联考英语学科试题卷",
+            "groupId": "group:paper-mock-zhejiang-zhenan-alliance-2025-10-joint-exam:reading-b",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-mock-zhejiang-zhenan-alliance-2025-10-joint-exam:reading-b:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 85,
+            "end": 88
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:out#s33",
+      "pos": "短语",
+      "glossZh": "使筋疲力尽（wipe out）",
+      "pronunciationId": "w:out#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:out#e-e6f4d84bbb73ed4a",
+          "text": "When I began to feel slightly better, I got up to do a few basic chores, only to be very quickly wiped out.",
+          "source": {
+            "paperId": "paper-mock-shandong-qingdao-2026-01-senior-three-partial-student-survey",
+            "paperTitle": "青岛市2026年1月高三年级部分学生调研检测 高三英语 适应性试题",
+            "groupId": "group:paper-mock-shandong-qingdao-2026-01-senior-three-partial-student-survey:reading-b",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-mock-shandong-qingdao-2026-01-senior-three-partial-student-survey:reading-b:1",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 103,
+            "end": 106
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:out#s37",
+      "pos": "adj.",
+      "glossZh": "已放学的；已放假的",
+      "pronunciationId": "w:out#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:out#e-983fd8749acc3737",
+          "text": "School’s out.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-tianyu-2025-first-semester-joint-exam",
+            "paperTitle": "2025-2026学年第一学期天域全国名校协作体联考",
+            "groupId": "group:paper-mock-zhejiang-tianyu-2025-first-semester-joint-exam:reading-a",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-mock-zhejiang-tianyu-2025-first-semester-joint-exam:reading-a:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 9,
+            "end": 12
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:out#s38",
+      "pos": "短语",
+      "glossZh": "与……不同步；与……不合拍（out of step with）",
+      "pronunciationId": "w:out#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:out#e-62684b1607f801ea",
+          "text": "I was born in 2010 in the countryside, which may be why I always felt a little out of step with the times.",
+          "source": {
+            "paperId": "paper-mock-zj-jinliqu-2026-mar-m2",
+            "paperTitle": "金丽衢十二校2025-2026学年高三第二次联考",
+            "groupId": "group:paper-mock-zj-jinliqu-2026-mar-m2:reading-b",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-mock-zj-jinliqu-2026-mar-m2:reading-b:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 79,
+            "end": 82
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:out#s39",
+      "pos": "adj.",
+      "glossZh": "熄灭的；不亮的",
+      "pronunciationId": "w:out#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:out#e-2a30fe8c127a2545",
+          "text": "All the overhead lights were out.",
+          "source": {
+            "paperId": "paper-mock-zj-wenzhou-2026-m2",
+            "paperTitle": "温州市普通高中2026届高三第二次适应性考试",
+            "groupId": "group:paper-mock-zj-wenzhou-2026-m2:reading-b",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-mock-zj-wenzhou-2026-m2:reading-b:3",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 29,
+            "end": 32
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:out#s-new-bf317ad55c4b8a78",
+      "pos": "adv.",
+      "glossZh": "（因伤等）不能上场；缺席",
+      "pronunciationId": "w:out#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:out#s-new-1ea32ee796711ca3",
+      "pos": "adv.",
+      "glossZh": "出局；被淘汰",
+      "pronunciationId": "w:out#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:out#s-new-8df7c69fff65ad20",
+      "pos": "adv.",
+      "glossZh": "（用、卖、烧得）一点不剩；（渐渐）消失",
+      "pronunciationId": "w:out#p-main",
+      "note": "run out、sell out、die out。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:out#s-new-40f7577d4a8d51e4",
+      "pos": "adv.",
+      "glossZh": "（做、说、写得）完整详细；到底",
+      "pronunciationId": "w:out#p-main",
+      "note": "write out、hear sb out。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:out#s-new-a0e19757b055e99d",
+      "pos": "adv.",
+      "glossZh": "不处于……；不再……（和 of 连用）",
+      "pronunciationId": "w:out#p-main",
+      "note": "out of order、out of date、out of business。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:out#s-new-6203e1cb31370669",
+      "pos": "adv.",
+      "glossZh": "昏过去；失去知觉",
+      "pronunciationId": "w:out#p-main",
+      "note": "pass out、knock out。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [
+    {
+      "glossZh": "孤立多义短语及派生词 outing",
+      "reason": "语境不足或独立词头"
+    }
+  ],
+  "version": 8,
+  "updatedAt": "2026-12-30",
+  "origin": "gaokao",
+  "folded": false,
+  "relatedPhrases": [
+    "w:act-out",
+    "w:all-out",
+    "w:as-it-turned-out",
+    "w:ask-out",
+    "w:balance-out",
+    "w:be-out-for",
+    "w:block-out",
+    "w:bottle-out",
+    "w:bottom-out",
+    "w:branch-out",
+    "w:break-out",
+    "w:bring-out",
+    "w:burn-out",
+    "w:burst-out",
+    "w:call-out",
+    "w:camp-out",
+    "w:cancel-out",
+    "w:carry-out",
+    "w:carve-out",
+    "w:check-out",
+    "w:chicken-out",
+    "w:clean-out",
+    "w:clear-out",
+    "w:come-out",
+    "w:come-out-of-ones-shell",
+    "w:cross-out",
+    "w:crowd-out",
+    "w:cry-out",
+    "w:cry-out-for",
+    "w:cut-out",
+    "w:day-out",
+    "w:die-out",
+    "w:dine-out",
+    "w:down-and-out",
+    "w:draw-sb-out-of-their-shell",
+    "w:drop-out",
+    "w:drown-out",
+    "w:dry-out",
+    "w:eat-out",
+    "w:empty-out",
+    "w:even-out",
+    "w:fake-out",
+    "w:fall-out",
+    "w:fall-out-of-favour",
+    "w:fall-out-of-use",
+    "w:fan-out",
+    "w:farm-out-sth",
+    "w:feel-out",
+    "w:figure-out",
+    "w:fill-out",
+    "w:find-out",
+    "w:fish-out",
+    "w:force-out",
+    "w:from-here-on-out",
+    "w:get-out",
+    "w:get-out-of",
+    "w:get-out-of-doing-sth",
+    "w:get-out-of-your-comfort-zone",
+    "w:get-the-most-out-of",
+    "w:give-out",
+    "w:go-all-out",
+    "w:go-out",
+    "w:grow-out",
+    "w:grow-out-of",
+    "w:hand-out",
+    "w:hang-out",
+    "w:head-out",
+    "w:help-out",
+    "w:hold-out",
+    "w:in-and-out",
+    "w:iron-sth-out",
+    "w:it-turns-out",
+    "w:it-turns-out-that",
+    "w:jump-out",
+    "w:keep-an-eye-out",
+    "w:kick-sb-out",
+    "w:kit-sb-out",
+    "w:lay-sth-out",
+    "w:leave-out",
+    "w:let-sb-sth-out",
+    "w:live-out",
+    "w:look-out",
+    "w:look-out-for",
+    "w:make-out",
+    "w:map-out",
+    "w:miss-out",
+    "w:miss-out-on-sth",
+    "w:move-out",
+    "w:out-and-about",
+    "w:out-loud",
+    "w:out-of",
+    "w:out-of-business",
+    "w:out-of-context",
+    "w:out-of-date",
+    "w:out-of-hand",
+    "w:out-of-nowhere",
+    "w:out-of-order",
+    "w:out-of-place",
+    "w:out-of-pocket",
+    "w:out-of-sight",
+    "w:out-of-the-blue",
+    "w:out-of-the-picture",
+    "w:out-of-the-way",
+    "w:out-sick",
+    "w:out-there",
+    "w:out-west",
+    "w:pan-out",
+    "w:pass-out",
+    "w:pay-out-of-pocket",
+    "w:phase-out",
+    "w:pick-out",
+    "w:play-out",
+    "w:point-out",
+    "w:pop-out",
+    "w:portion-out",
+    "w:price-out",
+    "w:print-out",
+    "w:pull-out",
+    "w:push-out",
+    "w:put-out",
+    "w:rain-out",
+    "w:reach-out",
+    "w:reach-out-to-sb",
+    "w:read-out",
+    "w:rent-out",
+    "w:ring-out",
+    "w:roll-out",
+    "w:round-out",
+    "w:rule-out",
+    "w:run-out",
+    "w:run-out-of",
+    "w:run-out-of-road",
+    "w:salt-out",
+    "w:screen-out",
+    "w:seek-out",
+    "w:sell-out",
+    "w:send-out",
+    "w:separate-out",
+    "w:set-out",
+    "w:set-out-to-do",
+    "w:shell-out",
+    "w:ship-out",
+    "w:shoot-out",
+    "w:shut-out",
+    "w:single-out",
+    "w:sort-out",
+    "w:space-out",
+    "w:speak-out",
+    "w:spell-out",
+    "w:spread-out",
+    "w:stamp-out",
+    "w:stand-out",
+    "w:start-out",
+    "w:stay-out",
+    "w:step-out",
+    "w:step-out-of",
+    "w:stick-it-out",
+    "w:stick-out",
+    "w:storm-out",
+    "w:straight-out",
+    "w:stress-out",
+    "w:switch-out",
+    "w:take-a-bite-out-of-sth",
+    "w:take-it-out-on-sb",
+    "w:take-out",
+    "w:take-sth-out-of-sth",
+    "w:test-out",
+    "w:thin-out",
+    "w:think-out",
+    "w:throw-out",
+    "w:time-out",
+    "w:top-out",
+    "w:tough-it-out",
+    "w:try-sth-out",
+    "w:tune-sth-out",
+    "w:turn-out",
+    "w:wait-out",
+    "w:walk-out",
+    "w:watch-out",
+    "w:watch-out-for-sth",
+    "w:way-out",
+    "w:wear-out",
+    "w:weed-sth-out",
+    "w:work-out",
+    "w:write-out",
+    "w:zone-out",
+    "w:tire-out",
+    "w:try-out-for",
+    "w:go-out-of-ones-way",
+    "w:pour-out",
+    "w:smooth-out",
+    "w:wipe-out"
+  ]
+}

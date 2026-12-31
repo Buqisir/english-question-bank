@@ -1,0 +1,145 @@
+{
+  "entryId": "w:bypass",
+  "headword": "bypass",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:pass",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "by",
+        "kind": "prefix"
+      },
+      {
+        "text": "pass",
+        "kind": "base",
+        "entryId": "w:pass"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbaɪpɑːs/",
+    "us": "/ˈbaɪpæs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:bypass#p-main",
+      "ipa": {
+        "uk": "/ˈbaɪpɑːs/",
+        "us": "/ˈbaɪpæs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "bypasses",
+      "tags": [
+        "present",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "bypassing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "bypassed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:bypass#s1",
+      "pos": "v.",
+      "glossZh": "绕过障碍",
+      "pronunciationId": "w:bypass#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:bypass#e-578a1bc35c223991",
+          "text": "Teens often feel restricted, and some even bypass controls, which might make them less safe.",
+          "source": {
+            "paperId": "paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test",
+            "paperTitle": "漳州市2026届高中毕业年级第三次教学质量检测 英语试题",
+            "groupId": "group:paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 43,
+            "end": 49
+          }
+        },
+        {
+          "exampleId": "w:bypass#e-3a19997cf0684120",
+          "text": "Tumors (肿瘤) are adaptive and complex; they can find ways to bypass even the most complicated therapies, leaving patients with few options once drug or treatment resistance develops.",
+          "source": {
+            "paperId": "paper-mock-henan-four-cities-2026-01",
+            "paperTitle": "河南省洛阳、许昌、平顶山、济源四市2025—2026学年高三年级第二次质量检测英语试题",
+            "groupId": "group:paper-mock-henan-four-cities-2026-01:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-henan-four-cities-2026-01:reading-d:1",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 60,
+            "end": 66
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:bypass#s2",
+      "pos": "n.",
+      "glossZh": "绕行道路",
+      "pronunciationId": "w:bypass#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

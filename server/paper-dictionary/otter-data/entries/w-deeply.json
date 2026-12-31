@@ -1,0 +1,209 @@
+{
+  "entryId": "w:deeply",
+  "headword": "deeply",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:deep",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "deep",
+        "kind": "base",
+        "entryId": "w:deep"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdiːpli/",
+    "us": "/ˈdiːpli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:deeply#p-main",
+      "ipa": {
+        "uk": "/ˈdiːpli/",
+        "us": "/ˈdiːpli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:deeply#s1",
+      "pos": "adv.",
+      "glossZh": "非常；深深地",
+      "pronunciationId": "w:deeply#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:deeply#e-83193630c5cbba7b",
+          "text": "In college, I thought I might major in journalism or history, but when I took my first literature class, I was deeply attracted to it.",
+          "source": {
+            "paperId": "paper-gaokao-2025-eight-provinces-jan",
+            "paperTitle": "2025年高考综合改革适应性演练英语",
+            "groupId": "group:paper-gaokao-2025-eight-provinces-jan:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 111,
+            "end": 117
+          }
+        },
+        {
+          "exampleId": "w:deeply#e-b6a265186c069605",
+          "text": "Go somewhere only when the landscape, culture or food deeply draws you.",
+          "source": {
+            "paperId": "paper-gaokao-2024-ii",
+            "paperTitle": "2024年普通高等学校招生全国统一考试英语（新课标II卷）",
+            "groupId": "group:paper-gaokao-2024-ii:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-ii:seven-choices:2",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 54,
+            "end": 60
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:deeply#s2",
+      "pos": "adv.",
+      "glossZh": "深深地；深入到很里面",
+      "pronunciationId": "w:deeply#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:deeply#e-5b812559dc464036",
+          "text": "It teaches you simple ways to relax, breathe deeply, and feel peaceful during tests.",
+          "source": {
+            "paperId": "paper-mock-fujian-fuzhou-2026-03-quality-test",
+            "paperTitle": "2025-2026学年福州市高三年级三月质量检测英语试题卷",
+            "groupId": "group:paper-mock-fujian-fuzhou-2026-03-quality-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 45,
+            "end": 51
+          }
+        },
+        {
+          "exampleId": "w:deeply#e-766be119125cec24",
+          "text": "By integrating traditional knowledge and contemporary science, she tries to create solutions that are both innovative and deeply rooted in respect for the natural world.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-zhenjiang-2026-02-senior-three-zero-mock",
+            "paperTitle": "镇江市2025-2026学年上学期高三“零模”英语试卷",
+            "groupId": "group:paper-mock-jiangsu-zhenjiang-2026-02-senior-three-zero-mock:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-zhenjiang-2026-02-senior-three-zero-mock:reading-b:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 122,
+            "end": 128
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:deeply#s3",
+      "pos": "adv.",
+      "glossZh": "深入地；深刻地",
+      "pronunciationId": "w:deeply#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:deeply#e-a9a8dd3154e0d018",
+          "text": "If we want to reconstruct what was actually going on that day, the shield must be questioned and interpreted as deeply and strictly as the written reports.",
+          "source": {
+            "paperId": "paper-gaokao-2023-national-b",
+            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国乙卷）",
+            "groupId": "group:paper-gaokao-2023-national-b:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-national-b:reading-d:2",
+              "sentence": 5
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 112,
+            "end": 118
+          }
+        },
+        {
+          "exampleId": "w:deeply#e-3f0046d5feb45de4",
+          "text": "Russell is a man who thinks deeply and sleeps deeply, and he wants us to stop seeing sleep as an inconvenience, something to be gotten through; a man who wants us to take sleep as the most important behavioral experience that we have.",
+          "source": {
+            "paperId": "paper-gaokao-2020-zhejiang-jan",
+            "paperTitle": "2020 年 1 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2020-zhejiang-jan:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 28,
+            "end": 34
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

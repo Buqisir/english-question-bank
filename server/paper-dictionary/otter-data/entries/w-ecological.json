@@ -1,0 +1,94 @@
+{
+  "entryId": "w:ecological",
+  "headword": "ecological",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌiːkəˈlɒdʒɪkəl/",
+    "us": "/ˌiːkəˈlɑːdʒɪkəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:ecological#p-main",
+      "ipa": {
+        "uk": "/ˌiːkəˈlɒdʒɪkəl/",
+        "us": "/ˌiːkəˈlɑːdʒɪkəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:ecological#s1",
+      "pos": "adj.",
+      "glossZh": "生态学的；生态的",
+      "pronunciationId": "w:ecological#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:ecological#e-e672c785bcde6e9f",
+          "text": "“Ecological design” is the name John gives to what he does.",
+          "source": {
+            "paperId": "paper-gaokao-2023-i",
+            "paperTitle": "2023年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2023-i:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-i:reading-b:6",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 1,
+            "end": 11
+          }
+        },
+        {
+          "exampleId": "w:ecological#e-d34b3eafaadd0a89",
+          "text": "Meanwhile, countries experiencing population growth must remain alert to emerging threats to safeguard their long-term ecological progress and stability.",
+          "source": {
+            "paperId": "paper-mock-anhui-hefei-2026-02-first",
+            "paperTitle": "2026年合肥市高三第一次教学质量检测英语",
+            "groupId": "group:paper-mock-anhui-hefei-2026-02-first:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-hefei-2026-02-first:reading-d:3",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 119,
+            "end": 129
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

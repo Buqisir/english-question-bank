@@ -1,0 +1,64 @@
+{
+  "entryId": "w:for-ones-part",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "for",
+      {
+        "slot": "one's"
+      },
+      "part"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "for",
+        {
+          "slot": "one's"
+        },
+        "part"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "for one's part",
+  "senses": [
+    {
+      "senseId": "w:for-ones-part#s1",
+      "pos": "短语",
+      "glossZh": "就（某人）来说；（某人）这一方",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

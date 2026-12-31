@@ -1,0 +1,72 @@
+{
+  "entryId": "w:flatly",
+  "headword": "flatly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:flat",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "flat",
+        "kind": "base",
+        "entryId": "w:flat"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈflætli/",
+    "us": "/ˈflætli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:flatly#p-main",
+      "ipa": {
+        "uk": "/ˈflætli/",
+        "us": "/ˈflætli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:flatly#s1",
+      "pos": "adv.",
+      "glossZh": "断然地；平淡地",
+      "pronunciationId": "w:flatly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

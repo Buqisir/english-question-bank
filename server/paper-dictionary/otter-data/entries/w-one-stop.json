@@ -1,0 +1,72 @@
+{
+  "entryId": "w:one-stop",
+  "headword": "one-stop",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "one",
+        "kind": "part",
+        "entryId": "w:one"
+      },
+      {
+        "text": "stop",
+        "kind": "part",
+        "entryId": "w:stop"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwʌn stɒp/",
+    "us": "/ˈwʌn stɑːp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:one-stop#p-main",
+      "ipa": {
+        "uk": "/ˈwʌn stɒp/",
+        "us": "/ˈwʌn stɑːp/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:one-stop#s1",
+      "pos": "adj.",
+      "glossZh": "一站式的",
+      "pronunciationId": "w:one-stop#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

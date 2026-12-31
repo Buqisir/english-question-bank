@@ -1,0 +1,94 @@
+{
+  "entryId": "w:longevity",
+  "headword": "longevity",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/lɒnˈdʒevəti/",
+    "us": "/lɑːnˈdʒevəti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:longevity#p-main",
+      "ipa": {
+        "uk": "/lɒnˈdʒevəti/",
+        "us": "/lɑːnˈdʒevəti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:longevity#s1",
+      "pos": "n.",
+      "glossZh": "长寿；寿命",
+      "pronunciationId": "w:longevity#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:longevity#e-ad1901a694f8ada3",
+          "text": "The research does not dismiss the other reasons, rather suggesting longevity is a combination of factors.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n123",
+            "paperTitle": "黄冈市2025年秋季高三年级期末考试英语试卷",
+            "groupId": "group:paper-mock-import-20261026-n123:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-import-20261026-n123:reading-c:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 67,
+            "end": 76
+          }
+        },
+        {
+          "exampleId": "w:longevity#e-3ffdfce1f91b3e6b",
+          "text": "However, greater attention should __64__ (place) on longevity（长寿）.",
+          "source": {
+            "paperId": "paper-gaokao-2020-zhejiang-jan",
+            "paperTitle": "2020 年 1 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2020-zhejiang-jan:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2020-zhejiang-jan:grammar-fill:3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 52,
+            "end": 61
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

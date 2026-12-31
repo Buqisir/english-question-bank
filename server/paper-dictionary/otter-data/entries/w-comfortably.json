@@ -1,0 +1,109 @@
+{
+  "entryId": "w:comfortably",
+  "headword": "comfortably",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:comfortable",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "comfortable",
+        "kind": "base",
+        "entryId": "w:comfortable"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkʌmftəbli/",
+    "us": "/ˈkʌmfərtəbli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:comfortably#p-main",
+      "ipa": {
+        "uk": "/ˈkʌmftəbli/",
+        "us": "/ˈkʌmfərtəbli/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:comfortably#s1",
+      "pos": "adv.",
+      "glossZh": "舒适地；舒服地",
+      "pronunciationId": "w:comfortably#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:comfortably#e-9eba961e2901c7d2",
+          "text": "And Priscilla Dewing reports that her horse, Nappy, “moves more easily and rides more comfortably” after a chiropractic adjustment.",
+          "source": {
+            "paperId": "paper-gaokao-2024-i",
+            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2024-i:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-i:reading-b:3",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 86,
+            "end": 97
+          }
+        },
+        {
+          "exampleId": "w:comfortably#e-2eec3152b118e0cd",
+          "text": "You will like it as the balcony is spacious enough to accommodate seating, so you can enjoy the scenery comfortably.",
+          "source": {
+            "paperId": "paper-mock-shandong-jining-2026-01-senior-three-first-semester-quality-test",
+            "paperTitle": "济宁市2025—2026学年度第一学期高三质量检测英语试题",
+            "groupId": "group:paper-mock-shandong-jining-2026-01-senior-three-first-semester-quality-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-6",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 104,
+            "end": 115
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 4,
+  "updatedAt": "2026-12-29"
+}

@@ -1,0 +1,113 @@
+{
+  "entryId": "w:misplace",
+  "headword": "misplace",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:place",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "mis",
+        "kind": "prefix"
+      },
+      {
+        "text": "place",
+        "kind": "base",
+        "entryId": "w:place"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌmɪsˈpleɪs/",
+    "us": "/ˌmɪsˈpleɪs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:misplace#p-main",
+      "ipa": {
+        "uk": "/ˌmɪsˈpleɪs/",
+        "us": "/ˌmɪsˈpleɪs/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "misplaced",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "misplaces",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "misplacing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:misplace#s1",
+      "pos": "v.",
+      "glossZh": "放错地方；（把信任等）用错地方",
+      "pronunciationId": "w:misplace#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:misplace#e-eff8b44c7f15b9c6",
+          "text": "If you’ve misplaced something, give your brain a minute or two.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-hangzhou-2026-05-adaptability-test",
+            "paperTitle": "杭州第二中学2026年5月高三年级适应性检测英语学科试题卷",
+            "groupId": "group:paper-mock-zhejiang-hangzhou-2026-05-adaptability-test:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-hangzhou-2026-05-adaptability-test:seven-choices:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 10,
+            "end": 19
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

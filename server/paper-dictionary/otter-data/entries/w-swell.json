@@ -1,0 +1,126 @@
+{
+  "entryId": "w:swell",
+  "headword": "swell",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/swel/",
+    "us": "/swel/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:swell#p-main",
+      "ipa": {
+        "uk": "/swel/",
+        "us": "/swel/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "swells",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "swelling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "swelled",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    },
+    {
+      "form": "swollen",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:swell#s1",
+      "pos": "v.",
+      "glossZh": "肿胀；增大；膨胀",
+      "pronunciationId": "w:swell#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:swell#e-55808d4887980b05",
+          "text": "I caught her just in time and noticed her swollen knee.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n123",
+            "paperTitle": "黄冈市2025年秋季高三年级期末考试英语试卷",
+            "groupId": "group:paper-mock-import-20261026-n123:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-import-20261026-n123:writing-continuation:4",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 42,
+            "end": 49
+          }
+        },
+        {
+          "exampleId": "w:swell#e-d2643edb4998bd2a",
+          "text": "“They are burning and swollen (肿胀的),” said Grandfather with a heavy heart.",
+          "source": {
+            "paperId": "paper-mock-jiaxing-2026-apr-m179",
+            "paperTitle": "嘉兴市2026年高三教学测试",
+            "groupId": "group:paper-mock-jiaxing-2026-apr-m179:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiaxing-2026-apr-m179:writing-continuation:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 22,
+            "end": 29
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

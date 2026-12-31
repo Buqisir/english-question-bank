@@ -1,0 +1,109 @@
+{
+  "entryId": "w:hand-drawn",
+  "headword": "hand-drawn",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "hand",
+        "kind": "part",
+        "entryId": "w:hand"
+      },
+      {
+        "text": "drawn",
+        "kind": "part",
+        "entryId": "w:draw"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌhænd ˈdrɔːn/",
+    "us": "/ˌhænd ˈdrɔːn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:hand-drawn#p-main",
+      "ipa": {
+        "uk": "/ˌhænd ˈdrɔːn/",
+        "us": "/ˌhænd ˈdrɔːn/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:hand-drawn#s1",
+      "pos": "adj.",
+      "glossZh": "手绘的",
+      "pronunciationId": "w:hand-drawn#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:hand-drawn#e-fb8fa8c55651823d",
+          "text": "The book is loaded with a remarkable amount of written content, surprising for a comic essay, filled with hand-drawn letters that create an extraordinary rhythm between the illustrations.",
+          "source": {
+            "paperId": "paper-mock-shandong-binzhou-2026-03-first",
+            "paperTitle": "滨州市2026年高考第一次模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-binzhou-2026-03-first:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-binzhou-2026-03-first:reading-b:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 106,
+            "end": 116
+          }
+        },
+        {
+          "exampleId": "w:hand-drawn#e-df7d237f7cfd70cc",
+          "text": "This transformation mirrors her revolutionary approach to education – one that relies not only on textbooks but also on student-crafted learning journals filled with origami folds(折纸), hand-drawn diagrams, and lessons printed on rainbow-colored paper.",
+          "source": {
+            "paperId": "paper-mock-fujian-quanzhou-2025-09-first-quality-check",
+            "paperTitle": "泉州市2026届高中毕业班质量监测（一）高三英语",
+            "groupId": "group:paper-mock-fujian-quanzhou-2025-09-first-quality-check:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-quanzhou-2025-09-first-quality-check:reading-b:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 185,
+            "end": 195
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

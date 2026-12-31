@@ -1,0 +1,76 @@
+{
+  "entryId": "w:structurally",
+  "headword": "structurally",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:structure",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "structure",
+        "kind": "base",
+        "entryId": "w:structure"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈstrʌktʃərəli/",
+    "us": "/ˈstrʌktʃərəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:structurally#p-main",
+      "ipa": {
+        "uk": "/ˈstrʌktʃərəli/",
+        "us": "/ˈstrʌktʃərəli/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:structurally#s1",
+      "pos": "adv.",
+      "glossZh": "在结构上",
+      "pronunciationId": "w:structurally#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

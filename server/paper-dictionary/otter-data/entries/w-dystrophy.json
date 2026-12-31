@@ -1,0 +1,64 @@
+{
+  "entryId": "w:dystrophy",
+  "headword": "dystrophy",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdɪstrəfi/",
+    "us": "/ˈdɪstrəfi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:dystrophy#p-main",
+      "ipa": {
+        "uk": "/ˈdɪstrəfi/",
+        "us": "/ˈdɪstrəfi/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "dystrophies",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:dystrophy#s1",
+      "pos": "n.",
+      "glossZh": "营养不良；萎缩（muscular dystrophy 肌肉萎缩症）",
+      "pronunciationId": "w:dystrophy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

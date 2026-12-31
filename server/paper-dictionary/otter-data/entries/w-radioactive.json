@@ -1,0 +1,94 @@
+{
+  "entryId": "w:radioactive",
+  "headword": "radioactive",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌreɪdiəʊˈæktɪv/",
+    "us": "/ˌreɪdioʊˈæktɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:radioactive#p-main",
+      "ipa": {
+        "uk": "/ˌreɪdiəʊˈæktɪv/",
+        "us": "/ˌreɪdioʊˈæktɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:radioactive#s1",
+      "pos": "adj.",
+      "glossZh": "放射性的",
+      "pronunciationId": "w:radioactive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:radioactive#e-fcf07606b42f220c",
+          "text": "A research team led by the British Antarctic Survey (BAS) analyzed the granites by measuring how radioactive materials inside changed over time.",
+          "source": {
+            "paperId": "paper-mock-hebei-shijiazhuang-2026-03-first-teaching-quality-test",
+            "paperTitle": "2026届石家庄市普通高中学校毕业年级教学质量检测（一）英语试题",
+            "groupId": "group:paper-mock-hebei-shijiazhuang-2026-03-first-teaching-quality-test:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-hebei-shijiazhuang-2026-03-first-teaching-quality-test:reading-d:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 97,
+            "end": 108
+          }
+        },
+        {
+          "exampleId": "w:radioactive#e-2fffa340f7fdc9ce",
+          "text": "Without these radioactive elements, the Earth would have cooled by now.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2024-10-second-quality-test",
+            "paperTitle": "重庆市高2025届高三第二次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2024-10-second-quality-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2024-10-second-quality-test:reading-c:5",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 14,
+            "end": 25
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

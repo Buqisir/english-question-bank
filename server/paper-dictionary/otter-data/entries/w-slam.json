@@ -1,0 +1,93 @@
+{
+  "entryId": "w:slam",
+  "headword": "slam",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/slæm/",
+    "us": "/slæm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:slam#p-main",
+      "ipa": {
+        "uk": "/slæm/",
+        "us": "/slæm/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "slams",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "slamming",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "slammed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:slam#s1",
+      "pos": "v.",
+      "glossZh": "砰地关上；重重放下",
+      "pronunciationId": "w:slam#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:slam#s2",
+      "pos": "n.",
+      "glossZh": "砰的一声；诗歌（或故事）擂台赛",
+      "pronunciationId": "w:slam#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

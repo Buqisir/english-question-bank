@@ -1,0 +1,109 @@
+{
+  "entryId": "w:self-confidence",
+  "headword": "self-confidence",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:confidence",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "self",
+        "kind": "prefix"
+      },
+      {
+        "text": "confidence",
+        "kind": "base",
+        "entryId": "w:confidence"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌself ˈkɒnfɪdəns/",
+    "us": "/ˌself ˈkɑːnfɪdəns/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:self-confidence#p-main",
+      "ipa": {
+        "uk": "/ˌself ˈkɒnfɪdəns/",
+        "us": "/ˌself ˈkɑːnfɪdəns/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:self-confidence#s1",
+      "pos": "n.",
+      "glossZh": "自信（心）",
+      "pronunciationId": "w:self-confidence#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:self-confidence#e-65593f5a98fb4af8",
+          "text": "Volunteering during teenage years has been linked to some major positive effects such as improved grades and increased self-confidence.",
+          "source": {
+            "paperId": "paper-gaokao-2025-ii",
+            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2025-ii:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-ii:seven-choices:8",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 119,
+            "end": 134
+          }
+        },
+        {
+          "exampleId": "w:self-confidence#e-c77b8d39c831750f",
+          "text": "In fact, don’t wait until you’ve made a mistake to try this – it’s a great way to boost self-confidence at any time.",
+          "source": {
+            "paperId": "paper-gaokao-2023-i",
+            "paperTitle": "2023年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2023-i:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-i:seven-choices:6",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 88,
+            "end": 103
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

@@ -1,0 +1,104 @@
+{
+  "entryId": "w:immature",
+  "headword": "immature",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:mature",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "im",
+        "kind": "prefix"
+      },
+      {
+        "text": "mature",
+        "kind": "base",
+        "entryId": "w:mature"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪməˈtʃʊə/",
+    "us": "/ˌɪməˈtʃʊr/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:immature#p-main",
+      "ipa": {
+        "uk": "/ˌɪməˈtʃʊə/",
+        "us": "/ˌɪməˈtʃʊr/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:immature#s1",
+      "pos": "adj.",
+      "glossZh": "未成熟的；未发育完全的",
+      "pronunciationId": "w:immature#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:immature#e-c327a2be0de47e05",
+          "text": "In New Jersey’s suburban intersections, an immature Cooper’s hawk (鹰) was at work.",
+          "source": {
+            "paperId": "paper-mock-shandong-yantai-2026-01-senior-three-first-semester-final-academic-quality-diagnosis",
+            "paperTitle": "烟台市2025—2026学年度第一学期期末学业质量水平诊断 高三英语",
+            "groupId": "group:paper-mock-shandong-yantai-2026-01-senior-three-first-semester-final-academic-quality-diagnosis:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-yantai-2026-01-senior-three-first-semester-final-academic-quality-diagnosis:reading-d:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 43,
+            "end": 51
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:immature#s2",
+      "pos": "adj.",
+      "glossZh": "幼稚的；不成熟的",
+      "pronunciationId": "w:immature#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

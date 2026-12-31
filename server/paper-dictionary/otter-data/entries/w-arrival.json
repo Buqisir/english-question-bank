@@ -1,0 +1,220 @@
+{
+  "entryId": "w:arrival",
+  "headword": "arrival",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:arrive",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "arrive",
+        "kind": "base",
+        "entryId": "w:arrive"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈraɪvəl/",
+    "us": "/əˈraɪvəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:arrival#p-main",
+      "ipa": {
+        "uk": "/əˈraɪvəl/",
+        "us": "/əˈraɪvəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "arrivals",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:arrival#s1",
+      "pos": "n.",
+      "glossZh": "到达；抵达",
+      "pronunciationId": "w:arrival#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:arrival#e-a2bfd2d089c0682c",
+          "text": "Make sure to download your parking pass to your smartphone before arrival.",
+          "source": {
+            "paperId": "paper-gaokao-2026-i",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国I卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-i:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2026-i:reading-a:8",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 66,
+            "end": 73
+          }
+        },
+        {
+          "exampleId": "w:arrival#e-e8f34ed4b2ac0b37",
+          "text": "The annual arrival of the Saint Lukas is another attempt to improve the situation.",
+          "source": {
+            "paperId": "paper-gaokao-2024-national-a",
+            "paperTitle": "2024 年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2024-national-a:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-national-a:reading-c:4",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 11,
+            "end": 18
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:arrival#s2",
+      "pos": "n.",
+      "glossZh": "到来；来临",
+      "pronunciationId": "w:arrival#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:arrival#e-2fb5ebf4616a2aa6",
+          "text": "Port Lympne Reserve, which runs a breeding (繁育) programme, has welcomed the arrival of a rare black rhino calf (犀牛幼崽).",
+          "source": {
+            "paperId": "paper-gaokao-2021-national-a",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（全国甲卷）",
+            "groupId": "group:paper-gaokao-2021-national-a:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-national-a:reading-b:1",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 76,
+            "end": 83
+          }
+        },
+        {
+          "exampleId": "w:arrival#e-5bf6e2a87219df75",
+          "text": "Harry Potter fans are waiting for the arrival of the 2027 HBO TV series.",
+          "source": {
+            "paperId": "paper-mock-shandong-yantai-2026-01-senior-three-first-semester-final-academic-quality-diagnosis",
+            "paperTitle": "烟台市2025—2026学年度第一学期期末学业质量水平诊断 高三英语",
+            "groupId": "group:paper-mock-shandong-yantai-2026-01-senior-three-first-semester-final-academic-quality-diagnosis:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-yantai-2026-01-senior-three-first-semester-final-academic-quality-diagnosis:reading-a:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 38,
+            "end": 45
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:arrival#s3",
+      "pos": "n.",
+      "glossZh": "新到的人或货物",
+      "pronunciationId": "w:arrival#p-main",
+      "note": "new arrivals。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:arrival#e-f82543e5d2802b96",
+          "text": "All students are very friendly with new arrivals.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n093",
+            "paperTitle": "2026年普通高等学校招生全国统一考试(临沂市模拟)英语",
+            "groupId": "group:paper-mock-import-20261026-n093:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 40,
+            "end": 48
+          }
+        },
+        {
+          "exampleId": "w:arrival#e-f5f91298942c3418",
+          "text": "Urgent tasks often come up during the day, meaning early arrivals may end up working just as late as other colleagues.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-jiaxing-2024-09-baseline-test",
+            "paperTitle": "嘉兴市2024年高三基础测试英语试题卷",
+            "groupId": "group:paper-mock-zhejiang-jiaxing-2024-09-baseline-test:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-jiaxing-2024-09-baseline-test:reading-d:4",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 57,
+            "end": 65
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 5,
+  "updatedAt": "2026-12-29"
+}

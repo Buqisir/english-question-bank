@@ -1,0 +1,142 @@
+{
+  "entryId": "w:differentiate",
+  "headword": "differentiate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdɪfəˈrenʃieɪt/",
+    "us": "/ˌdɪfəˈrenʃieɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:differentiate#p-main",
+      "ipa": {
+        "uk": "/ˌdɪfəˈrenʃieɪt/",
+        "us": "/ˌdɪfəˈrenʃieɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "differentiates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "differentiating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "differentiated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:differentiate#s1",
+      "pos": "v.",
+      "glossZh": "使有差别",
+      "pronunciationId": "w:differentiate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:differentiate#s2",
+      "pos": "v.",
+      "glossZh": "区分；区别",
+      "pronunciationId": "w:differentiate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:differentiate#e-2197114141fbe8b3",
+          "text": "It should give you a precise definition of each word, thus differentiating it from other words whose meanings are similar, but not identical.",
+          "source": {
+            "paperId": "paper-gaokao-2024-i",
+            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2024-i:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-i:seven-choices:3",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 66,
+            "end": 81
+          }
+        },
+        {
+          "exampleId": "w:differentiate#e-ef3e359ea07eb43e",
+          "text": "It grows when you can reflect on your emotions, differentiate past from present, and remain solid even when your perceptions are challenged.",
+          "source": {
+            "paperId": "paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test",
+            "paperTitle": "2025-2026学年福州市高三年级五月质量检测英语试题",
+            "groupId": "group:paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test:reading-d:6",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 48,
+            "end": 61
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:differentiate#s3",
+      "pos": "v.",
+      "glossZh": "辨别",
+      "pronunciationId": "w:differentiate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

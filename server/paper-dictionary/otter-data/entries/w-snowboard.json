@@ -1,0 +1,130 @@
+{
+  "entryId": "w:snowboard",
+  "headword": "snowboard",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsnəʊbɔːd/",
+    "us": "/ˈsnoʊbɔːrd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:snowboard#p-main",
+      "ipa": {
+        "uk": "/ˈsnəʊbɔːd/",
+        "us": "/ˈsnoʊbɔːrd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "snowboards",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "snowboarding",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "snowboarded",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:snowboard#s1",
+      "pos": "v.",
+      "glossZh": "单板滑雪",
+      "pronunciationId": "w:snowboard#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:snowboard#e-f1bd873c1552d833",
+          "text": "There wasn't as much snow as expected, but there was still enough to try snowboarding.",
+          "source": {
+            "paperId": "paper-mock-henan-four-cities-2026-01",
+            "paperTitle": "河南省洛阳、许昌、平顶山、济源四市2025—2026学年高三年级第二次质量检测英语试题",
+            "groupId": "group:paper-mock-henan-four-cities-2026-01:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 73,
+            "end": 85
+          }
+        },
+        {
+          "exampleId": "w:snowboard#e-42a57ee7229cdc6f",
+          "text": "Many have posed the question as to how to enter the skiing and snowboarding competition.",
+          "source": {
+            "paperId": "paper-mock-shandong-weifang-2025-11-senior-three-midterm-diagnostic-monitoring",
+            "paperTitle": "山东省潍坊市2025-2026学年高三上学期期中阶段性诊断监测 英语学科 试题卷",
+            "groupId": "group:paper-mock-shandong-weifang-2025-11-senior-three-midterm-diagnostic-monitoring:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 63,
+            "end": 75
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:snowboard#s2",
+      "pos": "n.",
+      "glossZh": "单板滑雪板",
+      "pronunciationId": "w:snowboard#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

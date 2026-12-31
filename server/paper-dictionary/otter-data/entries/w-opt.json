@@ -1,0 +1,116 @@
+{
+  "entryId": "w:opt",
+  "headword": "opt",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɒpt/",
+    "us": "/ɑːpt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:opt#p-main",
+      "ipa": {
+        "uk": "/ɒpt/",
+        "us": "/ɑːpt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "opts",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "opting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "opted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:opt#s1",
+      "pos": "v.",
+      "glossZh": "选择（opt out 选择退出）",
+      "pronunciationId": "w:opt#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:opt#e-4381942ee2740c8c",
+          "text": "In medical settings, the terms “obese（肥胖的）” or “person with obesity” are commonly used, while body-image researchers tend to opt for expressions like “higher weight.”",
+          "source": {
+            "paperId": "paper-mock-anhui-jiangnan-ten-schools-2026-march-senior-three-comprehensive-quality-test",
+            "paperTitle": "「江南十校」2026届高三综合素质检测英语试题卷",
+            "groupId": "group:paper-mock-anhui-jiangnan-ten-schools-2026-march-senior-three-comprehensive-quality-test:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-jiangnan-ten-schools-2026-march-senior-three-comprehensive-quality-test:reading-b:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 125,
+            "end": 128
+          }
+        },
+        {
+          "exampleId": "w:opt#e-4e885e9c755bc3b2",
+          "text": "Customers with batteries can typically reserve some battery capacity just for their personal use or even opt out of VPP events entirely.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-03-seventh",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（七）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-03-seventh:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-d:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 105,
+            "end": 108
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

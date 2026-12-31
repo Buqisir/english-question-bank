@@ -1,0 +1,65 @@
+{
+  "entryId": "w:behalf",
+  "headword": "behalf",
+  "kind": "word",
+  "lists": [
+    "3000",
+    "3100"
+  ],
+  "variants": [],
+  "ipa": {
+    "uk": "/bɪˈhɑːf/",
+    "us": "/bɪˈhæf/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:behalf#p-main",
+      "ipa": {
+        "uk": "/bɪˈhɑːf/",
+        "us": "/bɪˈhæf/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 1,
+    "mock": 3
+  },
+  "unassignedCounts": {
+    "gaokao": 1,
+    "mock": 3
+  },
+  "senses": [
+    {
+      "senseId": "w:behalf#s2",
+      "pos": "noun",
+      "glossZh": "某人的利益或福祉",
+      "pronunciationId": "w:behalf#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-11-25",
+  "origin": "gaokao",
+  "folded": false,
+  "relatedPhrases": [
+    "w:on-behalf-of-sb",
+    "w:on-ones-behalf"
+  ]
+}

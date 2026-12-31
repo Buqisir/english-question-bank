@@ -1,0 +1,131 @@
+{
+  "entryId": "w:simplify",
+  "headword": "simplify",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:simple",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "simple",
+        "kind": "base",
+        "entryId": "w:simple"
+      },
+      {
+        "text": "ify",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsɪmplɪfaɪ/",
+    "us": "/ˈsɪmplɪfaɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:simplify#p-main",
+      "ipa": {
+        "uk": "/ˈsɪmplɪfaɪ/",
+        "us": "/ˈsɪmplɪfaɪ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "simplifies",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "simplifying",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "simplified",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:simplify#s1",
+      "pos": "v.",
+      "glossZh": "简化；使更易理解",
+      "pronunciationId": "w:simplify#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:simplify#e-15d108670180ce1b",
+          "text": "Technology further simplifies this process, facilitating connections between potential carpoolers.",
+          "source": {
+            "paperId": "paper-mock-fujian-fuzhou-2026-03-quality-test",
+            "paperTitle": "2025-2026学年福州市高三年级三月质量检测英语试题卷",
+            "groupId": "group:paper-mock-fujian-fuzhou-2026-03-quality-test:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-fuzhou-2026-03-quality-test:seven-choices:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 19,
+            "end": 29
+          }
+        },
+        {
+          "exampleId": "w:simplify#e-188aa2eaea357f7f",
+          "text": "The map goes far beyond the simplified diagrams you may recall from high school biology class.",
+          "source": {
+            "paperId": "paper-mock-shandong-jining-2026-05-third-mock",
+            "paperTitle": "济宁市2026年高考第三次模拟考试英语学科试题卷",
+            "groupId": "group:paper-mock-shandong-jining-2026-05-third-mock:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jining-2026-05-third-mock:reading-d:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 28,
+            "end": 38
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

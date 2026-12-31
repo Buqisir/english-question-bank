@@ -1,0 +1,109 @@
+{
+  "entryId": "w:southwestern",
+  "headword": "southwestern",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "south",
+        "kind": "part",
+        "entryId": "w:south"
+      },
+      {
+        "text": "western",
+        "kind": "part",
+        "entryId": "w:western"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌsaʊθˈwestən/",
+    "us": "/ˌsaʊθˈwestərn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:southwestern#p-main",
+      "ipa": {
+        "uk": "/ˌsaʊθˈwestən/",
+        "us": "/ˌsaʊθˈwestərn/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:southwestern#s1",
+      "pos": "adj.",
+      "glossZh": "西南的；西南部的",
+      "pronunciationId": "w:southwestern#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:southwestern#e-7a094de75dfe1430",
+          "text": "That caused three rivers to overflow around the city of Mocoa, which is located in the southwestern part of Colombia.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-z20-alliance-2024-12-senior-three-second-joint-exam",
+            "paperTitle": "Z20名校联盟（浙江省名校新高考研究联盟）2025届高三第二次联考",
+            "groupId": "group:paper-mock-zhejiang-z20-alliance-2024-12-senior-three-second-joint-exam:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 87,
+            "end": 99
+          }
+        },
+        {
+          "exampleId": "w:southwestern#e-737f5e825060d7c9",
+          "text": "Giant pandas also serve __64__ an umbrella species(物种), bringing protection to a host of plants and animals in the southwestern and northwestern parts of China.",
+          "source": {
+            "paperId": "paper-gaokao-2022-i",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
+            "groupId": "group:paper-gaokao-2022-i:grammar-fill",
+            "locator": {
+              "paragraphId": "grammar-fill-3",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 115,
+            "end": 127
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

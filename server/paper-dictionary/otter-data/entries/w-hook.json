@@ -1,0 +1,109 @@
+{
+  "entryId": "w:hook",
+  "headword": "hook",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/hʊk/",
+    "us": "/hʊk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:hook#p-main",
+      "ipa": {
+        "uk": "/hʊk/",
+        "us": "/hʊk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "hooks",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "hooking",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "hooked",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:hook#s1",
+      "pos": "n.",
+      "glossZh": "钩子；鱼钩",
+      "pronunciationId": "w:hook#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:hook#s2",
+      "pos": "n.",
+      "glossZh": "（歌曲中）抓耳的部分",
+      "pronunciationId": "w:hook#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:hook#s3",
+      "pos": "v.",
+      "glossZh": "钩住；吸引（be hooked on 着迷于）",
+      "pronunciationId": "w:hook#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

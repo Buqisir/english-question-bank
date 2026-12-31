@@ -1,0 +1,79 @@
+{
+  "entryId": "w:co-owner",
+  "headword": "co-owner",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:owner",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "co",
+        "kind": "prefix"
+      },
+      {
+        "text": "owner",
+        "kind": "base",
+        "entryId": "w:owner"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌkəʊ ˈəʊnə/",
+    "us": "/ˌkoʊ ˈoʊnər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:co-owner#p-main",
+      "ipa": {
+        "uk": "/ˌkəʊ ˈəʊnə/",
+        "us": "/ˌkoʊ ˈoʊnər/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "co-owners",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:co-owner#s1",
+      "pos": "n.",
+      "glossZh": "共同所有者",
+      "pronunciationId": "w:co-owner#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-29"
+}

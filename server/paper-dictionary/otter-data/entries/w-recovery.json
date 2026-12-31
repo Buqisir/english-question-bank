@@ -1,0 +1,216 @@
+{
+  "entryId": "w:recovery",
+  "headword": "recovery",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:recover",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "recover",
+        "kind": "base",
+        "entryId": "w:recover"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈkʌvəri/",
+    "us": "/rɪˈkʌvəri/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:recovery#p-main",
+      "ipa": {
+        "uk": "/rɪˈkʌvəri/",
+        "us": "/rɪˈkʌvəri/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "recoveries",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:recovery#s1",
+      "pos": "n.",
+      "glossZh": "找回；收回",
+      "pronunciationId": "w:recovery#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:recovery#e-9d09fca44e5edf77",
+          "text": "A Disney cruise turned into a real-life recovery drama when a child fell overboard on Sunday afternoon.",
+          "source": {
+            "paperId": "paper-mock-shandong-taian-2026-01-first-semester-quality-assessment",
+            "paperTitle": "山东省泰安市2025-2026学年第一学期普通高中质量检测 高三年级英语试卷",
+            "groupId": "group:paper-mock-shandong-taian-2026-01-first-semester-quality-assessment:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-taian-2026-01-first-semester-quality-assessment:cloze:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 40,
+            "end": 48
+          }
+        },
+        {
+          "exampleId": "w:recovery#e-efc4336ea0dac08d",
+          "text": "The Svetlana-led MIT team’s leap in water recovery technology is a powerful testament to this very truth, one that is anticipated to bring vital solutions to water-scarce regions.",
+          "source": {
+            "paperId": "paper-mock-shandong-yantai-2026-03-first-diagnostic-test",
+            "paperTitle": "烟台市2026年高考第一次诊断性测试英语试题卷",
+            "groupId": "group:paper-mock-shandong-yantai-2026-03-first-diagnostic-test:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-yantai-2026-03-first-diagnostic-test:reading-d:6",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 42,
+            "end": 50
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:recovery#s2",
+      "pos": "n.",
+      "glossZh": "健康恢复；康复",
+      "pronunciationId": "w:recovery#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:recovery#e-787dc28d1dd6a0b0",
+          "text": "He spent 13 weeks in intensive care at a hospital and seven months in recovery.",
+          "source": {
+            "paperId": "paper-mock-2026-01-shandong-jinan-gaosan-first",
+            "paperTitle": "济南市2026届高三第一次模拟考试",
+            "groupId": "group:paper-mock-2026-01-shandong-jinan-gaosan-first:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:writing-continuation:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 70,
+            "end": 78
+          }
+        },
+        {
+          "exampleId": "w:recovery#e-4719dbe859611ad3",
+          "text": "On her day of discharge, we shared in her __50__ at her recovery.",
+          "source": {
+            "paperId": "paper-gaokao-2021-national-b",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（全国乙卷）",
+            "groupId": "group:paper-gaokao-2021-national-b:cloze",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-national-b:cloze:3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 56,
+            "end": 64
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:recovery#s3",
+      "pos": "n.",
+      "glossZh": "（经济、种群、灾后等的）恢复；回升",
+      "pronunciationId": "w:recovery#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:recovery#e-a779ca3a4fd8740a",
+          "text": "Despite all our efforts, the road to recovery is still long.",
+          "source": {
+            "paperId": "paper-mock-shandong-dongying-2026-04-adaptability",
+            "paperTitle": "东营市2026年高三年级4月份适应性测试英语试题",
+            "groupId": "group:paper-mock-shandong-dongying-2026-04-adaptability:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 37,
+            "end": 45
+          }
+        },
+        {
+          "exampleId": "w:recovery#e-694ccef631b5bf0e",
+          "text": "Today’s choices determine tomorrow’s food recovery capacity.",
+          "source": {
+            "paperId": "paper-mock-shandong-weifang-2025-m1",
+            "paperTitle": "2025届潍坊一模",
+            "groupId": "group:paper-mock-shandong-weifang-2025-m1:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-weifang-2025-m1:reading-c:5",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 42,
+            "end": 50
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

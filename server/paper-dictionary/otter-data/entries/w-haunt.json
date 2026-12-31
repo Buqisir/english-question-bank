@@ -1,0 +1,92 @@
+{
+  "entryId": "w:haunt",
+  "headword": "haunt",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/hɔːnt/",
+    "us": "/hɔːnt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:haunt#p-main",
+      "ipa": {
+        "uk": "/hɔːnt/",
+        "us": "/hɔːnt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "haunts",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "haunting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "haunted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:haunt#s1",
+      "pos": "v.",
+      "glossZh": "萦绕；困扰",
+      "pronunciationId": "w:haunt#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:haunt#s2",
+      "pos": "v.",
+      "glossZh": "（鬼魂）出没",
+      "pronunciationId": "w:haunt#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

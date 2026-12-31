@@ -1,0 +1,101 @@
+{
+  "entryId": "w:chemotherapy",
+  "headword": "chemotherapy",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌkiːməʊˈθerəpi/",
+    "us": "/ˌkiːmoʊˈθerəpi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:chemotherapy#p-main",
+      "ipa": {
+        "uk": "/ˌkiːməʊˈθerəpi/",
+        "us": "/ˌkiːmoʊˈθerəpi/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "chemotherapies",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:chemotherapy#s1",
+      "pos": "n.",
+      "glossZh": "化疗",
+      "pronunciationId": "w:chemotherapy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:chemotherapy#e-81a923d64e854b2c",
+          "text": "Doctors have long paired chemotherapy drugs or combined chemotherapy with radiation to boost efficiency and cover more cancer cell populations.",
+          "source": {
+            "paperId": "paper-mock-henan-four-cities-2026-01",
+            "paperTitle": "河南省洛阳、许昌、平顶山、济源四市2025—2026学年高三年级第二次质量检测英语试题",
+            "groupId": "group:paper-mock-henan-four-cities-2026-01:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-henan-four-cities-2026-01:reading-d:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 25,
+            "end": 37
+          }
+        },
+        {
+          "exampleId": "w:chemotherapy#e-a205c0a1b3940d88",
+          "text": "Within two days, chemotherapy (化疗) had started.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-suxichangzhen-2025-m2",
+            "paperTitle": "2025届苏锡常镇二模",
+            "groupId": "group:paper-mock-jiangsu-suxichangzhen-2025-m2:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-suxichangzhen-2025-m2:cloze:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 17,
+            "end": 29
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

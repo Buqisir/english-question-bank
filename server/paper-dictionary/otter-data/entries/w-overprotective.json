@@ -1,0 +1,91 @@
+{
+  "entryId": "w:overprotective",
+  "headword": "overprotective",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:protective",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "over",
+        "kind": "prefix"
+      },
+      {
+        "text": "protective",
+        "kind": "base",
+        "entryId": "w:protective"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌəʊvəprəˈtektɪv/",
+    "us": "/ˌoʊvərprəˈtektɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:overprotective#p-main",
+      "ipa": {
+        "uk": "/ˌəʊvəprəˈtektɪv/",
+        "us": "/ˌoʊvərprəˈtektɪv/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:overprotective#s1",
+      "pos": "adj.",
+      "glossZh": "过度保护的",
+      "pronunciationId": "w:overprotective#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:overprotective#e-6b3df39f5becd886",
+          "text": "Some parents are just being overprotective with their children learning nothing but living in fear of everything studies have found that children who spend more time outside tend to be healthier better adjusted and better at dealing with stress.",
+          "source": {
+            "paperId": "paper-gaokao-2024-i",
+            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2024-i:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 28,
+            "end": 42
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

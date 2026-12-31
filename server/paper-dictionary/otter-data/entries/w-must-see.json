@@ -1,0 +1,92 @@
+{
+  "entryId": "w:must-see",
+  "headword": "must-see",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "must",
+        "kind": "part",
+        "entryId": "w:must"
+      },
+      {
+        "text": "see",
+        "kind": "part",
+        "entryId": "w:see"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌmʌst ˈsiː/",
+    "us": "/ˌmʌst ˈsiː/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:must-see#p-main",
+      "ipa": {
+        "uk": "/ˌmʌst ˈsiː/",
+        "us": "/ˌmʌst ˈsiː/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "must-sees",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:must-see#s1",
+      "pos": "n.",
+      "glossZh": "必看的事物",
+      "pronunciationId": "w:must-see#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:must-see#s2",
+      "pos": "adj.",
+      "glossZh": "必看的",
+      "pronunciationId": "w:must-see#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

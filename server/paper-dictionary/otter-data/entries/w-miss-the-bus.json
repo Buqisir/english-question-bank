@@ -1,0 +1,99 @@
+{
+  "entryId": "w:miss-the-bus",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "miss",
+      "the",
+      "bus"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "miss",
+        "the",
+        "bus"
+      ],
+      [
+        "missed",
+        "the",
+        "bus"
+      ],
+      [
+        "misses",
+        "the",
+        "bus"
+      ],
+      [
+        "missing",
+        "the",
+        "bus"
+      ]
+    ],
+    "contexts": [
+      {
+        "sentence": [
+          "opportunity",
+          "opportunities",
+          "chance",
+          "market",
+          "company",
+          "companies",
+          "investors",
+          "investment",
+          "deal"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "missed the bus",
+      "tags": []
+    },
+    {
+      "form": "missing the bus",
+      "tags": []
+    }
+  ],
+  "version": 2,
+  "updatedAt": "2026-12-18",
+  "headword": "miss the bus",
+  "senses": [
+    {
+      "senseId": "w:miss-the-bus#s1",
+      "pos": "短语",
+      "glossZh": "错失机会",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

@@ -1,0 +1,70 @@
+{
+  "entryId": "w:literal",
+  "headword": "literal",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈlɪtərəl/",
+    "us": "/ˈlɪtərəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:literal#p-main",
+      "ipa": {
+        "uk": "/ˈlɪtərəl/",
+        "us": "/ˈlɪtərəl/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:literal#s1",
+      "pos": "adj.",
+      "glossZh": "字面上的；按原话的",
+      "pronunciationId": "w:literal#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:literal#s2",
+      "pos": "adj.",
+      "glossZh": "真实的；实实在在的",
+      "pronunciationId": "w:literal#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-29"
+}

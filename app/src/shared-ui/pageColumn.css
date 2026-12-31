@@ -1,0 +1,20 @@
+/* 版心（DESIGN.md §5「版心」，Owner 2026-12-07 定）：页面的正文栏和它的顶栏都挂这一个类，
+   宽度、居中、左右边距只在这里写，各页不再各写一个数。
+   standard 1040、wide 1200（tokens.css）；左右边距算在栏里面，栏的外宽 = 正文宽 + 两边边距。
+   纸面页（整卷、草稿卷、生词本打开的那张纸）不挂这个类，顶栏铺满。 */
+.eqb-page-column[data-page-width] {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(var(--eqb-page-width) + 2 * var(--eqb-page-gutter));
+  margin-inline: auto;
+  padding-inline: var(--eqb-page-gutter);
+}
+
+.eqb-page-column[data-page-width="wide"] {
+  max-width: calc(var(--eqb-page-width-wide) + 2 * var(--eqb-page-gutter));
+}
+
+/* 阅读长文（释义、例句、说明）在版心里靠左限宽，不居中缩窄：切页时左边线不跳（GOV.UK 三分之二栏的做法）。 */
+.eqb-measure {
+  max-width: var(--eqb-measure);
+}

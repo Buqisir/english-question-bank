@@ -1,0 +1,173 @@
+{
+  "entryId": "w:personally",
+  "headword": "personally",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:personal",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "personal",
+        "kind": "base",
+        "entryId": "w:personal"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpɜːsənəli/",
+    "us": "/ˈpɜːrsənəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:personally#p-main",
+      "ipa": {
+        "uk": "/ˈpɜːsənəli/",
+        "us": "/ˈpɜːrsənəli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:personally#s1",
+      "pos": "adv.",
+      "glossZh": "就个人而言",
+      "pronunciationId": "w:personally#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:personally#e-f7aa37a1c0fd4801",
+          "text": "You write “Dear Santa” because you don’t know him personally and you want to show him respect.",
+          "source": {
+            "paperId": "paper-gaokao-2022-zhejiang-jun",
+            "paperTitle": "2022 年 6 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2022-zhejiang-jun:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-zhejiang-jun:seven-choices:3",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 57,
+            "end": 67
+          }
+        },
+        {
+          "exampleId": "w:personally#e-30bc8e573eef02dc",
+          "text": "Personally, I felt less stressed and happier.",
+          "source": {
+            "paperId": "paper-mock-hubei-eleven-schools-2026-03-senior-three-march-monthly-exam",
+            "paperTitle": "湖北十一校2026届高三三月月考英语试题",
+            "groupId": "group:paper-mock-hubei-eleven-schools-2026-03-senior-three-march-monthly-exam:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-7",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 0,
+            "end": 10
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:personally#s2",
+      "pos": "adv.",
+      "glossZh": "亲自；本人到场",
+      "pronunciationId": "w:personally#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:personally#e-c80992d836077ee5",
+          "text": "Unlike many sites that publish all submissions, our experienced team personally reviews each poem, selecting a smaller, high-quality collection where outstanding works are featured for years.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-eight-city-2026-05-senior-three-may-survey-test",
+            "paperTitle": "江苏省南通、泰州、扬州、徐州、淮安、连云港、宿迁、盐城八市2026届高三5月份调研测试 英语",
+            "groupId": "group:paper-mock-jiangsu-eight-city-2026-05-senior-three-may-survey-test:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-eight-city-2026-05-senior-three-may-survey-test:reading-a:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 69,
+            "end": 79
+          }
+        },
+        {
+          "exampleId": "w:personally#e-060abc1e6b568672",
+          "text": "Why personally respond to an email when AI can instantly produce automatic replies filled with all the typical greetings and talking-points?",
+          "source": {
+            "paperId": "paper-mock-shandong-jinan-2026-04-second-mock",
+            "paperTitle": "济南市2026届高三第二次模拟考试英语试题卷",
+            "groupId": "group:paper-mock-shandong-jinan-2026-04-second-mock:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jinan-2026-04-second-mock:seven-choices:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 4,
+            "end": 14
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:personally#s3",
+      "pos": "adv.",
+      "glossZh": "（当作）针对个人地；往心里去",
+      "pronunciationId": "w:personally#p-main",
+      "note": "take it personally。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

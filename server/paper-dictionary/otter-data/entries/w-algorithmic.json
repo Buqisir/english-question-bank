@@ -1,0 +1,94 @@
+{
+  "entryId": "w:algorithmic",
+  "headword": "algorithmic",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌælɡəˈrɪðmɪk/",
+    "us": "/ˌælɡəˈrɪðmɪk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:algorithmic#p-main",
+      "ipa": {
+        "uk": "/ˌælɡəˈrɪðmɪk/",
+        "us": "/ˌælɡəˈrɪðmɪk/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:algorithmic#s1",
+      "pos": "adj.",
+      "glossZh": "算法的",
+      "pronunciationId": "w:algorithmic#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:algorithmic#e-79633c553bd67ba6",
+          "text": "In a recent paper, Spiess outlines a conceptual(概念的) design framework modeling how humans respond to algorithmic recommendations – and presents a different approach to building AI tools.",
+          "source": {
+            "paperId": "paper-mock-fujian-putian-2026-01-first-quality-test",
+            "paperTitle": "莆田市2026届高中毕业班第一次质量检测 英语",
+            "groupId": "group:paper-mock-fujian-putian-2026-01-first-quality-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-putian-2026-01-first-quality-test:reading-c:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 101,
+            "end": 112
+          }
+        },
+        {
+          "exampleId": "w:algorithmic#e-3975edec95b031fd",
+          "text": "On the other hand, if users view recommendations as overly complex or irrelevant, they may dismiss them altogether, forgoing any advantages algorithmic recommendations may provide.",
+          "source": {
+            "paperId": "paper-mock-jiangnan-shixiao-2025-10-first-comprehensive-quality-test",
+            "paperTitle": "2025年10月「江南十校」新高三第一次综合素质检测英语学科试题卷",
+            "groupId": "group:paper-mock-jiangnan-shixiao-2025-10-first-comprehensive-quality-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangnan-shixiao-2025-10-first-comprehensive-quality-test:reading-c:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 140,
+            "end": 151
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

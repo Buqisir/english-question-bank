@@ -1,0 +1,79 @@
+{
+  "entryId": "w:firewood",
+  "headword": "firewood",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "fire",
+        "kind": "part",
+        "entryId": "w:fire"
+      },
+      {
+        "text": "wood",
+        "kind": "part",
+        "entryId": "w:wood"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfaɪəwʊd/",
+    "us": "/ˈfaɪərwʊd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:firewood#p-main",
+      "ipa": {
+        "uk": "/ˈfaɪəwʊd/",
+        "us": "/ˈfaɪərwʊd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "firewoods",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:firewood#s1",
+      "pos": "n.",
+      "glossZh": "柴火",
+      "pronunciationId": "w:firewood#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,63 @@
+{
+  "entryId": "w:civil-engineer",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "civil",
+      "engineer"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "civil",
+        "engineer"
+      ],
+      [
+        "civil",
+        "engineers"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-27",
+  "headword": "civil engineer",
+  "senses": [
+    {
+      "senseId": "w:civil-engineer#s1",
+      "pos": "短语",
+      "glossZh": "土木工程师",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "设计、修建道路、桥梁、建筑的工程师。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

@@ -1,0 +1,131 @@
+{
+  "entryId": "w:reframe",
+  "headword": "reframe",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:frame",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "frame",
+        "kind": "base",
+        "entryId": "w:frame"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌriːˈfreɪm/",
+    "us": "/ˌriːˈfreɪm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:reframe#p-main",
+      "ipa": {
+        "uk": "/ˌriːˈfreɪm/",
+        "us": "/ˌriːˈfreɪm/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "reframed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "reframing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "reframes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:reframe#s1",
+      "pos": "v.",
+      "glossZh": "换个角度看待；重新表述",
+      "pronunciationId": "w:reframe#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:reframe#e-d5f15fc67b45f615",
+          "text": "In the mid-20th century, Carl Rogers advocated empathetic listening and unconditional positive regard, reacting against then mainstream practice, which often interpreted, corrected, or reframed clients’ experiences.",
+          "source": {
+            "paperId": "paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test",
+            "paperTitle": "2025-2026学年福州市高三年级五月质量检测英语试题",
+            "groupId": "group:paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test:reading-d:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 185,
+            "end": 193
+          }
+        },
+        {
+          "exampleId": "w:reframe#e-40daec6ebd6c88e5",
+          "text": "We must then teach ourselves, and by extension, our students to reframe those flaws as strengths rather than weaknesses.",
+          "source": {
+            "paperId": "paper-mock-hebei-shijiazhuang-2026-03-first-teaching-quality-test",
+            "paperTitle": "2026届石家庄市普通高中学校毕业年级教学质量检测（一）英语试题",
+            "groupId": "group:paper-mock-hebei-shijiazhuang-2026-03-first-teaching-quality-test:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-hebei-shijiazhuang-2026-03-first-teaching-quality-test:reading-b:6",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 64,
+            "end": 71
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 4,
+  "updatedAt": "2026-12-29"
+}

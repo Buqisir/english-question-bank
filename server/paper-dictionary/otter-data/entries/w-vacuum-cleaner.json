@@ -1,0 +1,70 @@
+{
+  "entryId": "w:vacuum-cleaner",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "vacuum",
+      "cleaner"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "vacuum",
+        "cleaner"
+      ],
+      [
+        "vacuum",
+        "cleaners"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "vacuum cleaners",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "vacuum cleaner",
+  "senses": [
+    {
+      "senseId": "w:vacuum-cleaner#s1",
+      "pos": "n.",
+      "glossZh": "吸尘器",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "indexTier": "offSyllabus",
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

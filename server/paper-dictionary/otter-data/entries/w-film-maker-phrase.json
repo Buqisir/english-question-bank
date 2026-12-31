@@ -1,0 +1,72 @@
+{
+  "entryId": "w:film-maker-phrase",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "film",
+      "maker"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "film",
+        "maker"
+      ],
+      [
+        "film",
+        "makers"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "film makers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "film maker",
+  "senses": [
+    {
+      "senseId": "w:film-maker-phrase#s1",
+      "pos": "短语",
+      "glossZh": "电影制作人；电影创作者",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true,
+  "relatedPhrases": [
+    "w:filmmaker"
+  ]
+}

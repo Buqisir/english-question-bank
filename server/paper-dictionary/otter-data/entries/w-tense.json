@@ -1,0 +1,176 @@
+{
+  "entryId": "w:tense",
+  "headword": "tense",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "morphology": {
+    "kind": "rootOf",
+    "related": {
+      "entryId": "w:tension",
+      "headword": "tension"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/tens/",
+    "us": "/tens/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:tense#p-main",
+      "ipa": {
+        "uk": "/tens/",
+        "us": "/tens/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "tenser",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "tensest",
+      "tags": [
+        "superlative"
+      ]
+    },
+    {
+      "form": "tenses",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "tensed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "tensing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:tense#s1",
+      "pos": "adj.",
+      "glossZh": "身体或精神紧张的",
+      "pronunciationId": "w:tense#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:tense#e-84980c4ee24311ae",
+          "text": "I caught sight of myself in a cafe window the other day, bent over my phone, with my head down and shoulders tense near my ears.",
+          "source": {
+            "paperId": "paper-mock-anhui-hefei-2026-04-second-teaching-quality-test",
+            "paperTitle": "2026年合肥市高三第二次教学质量检测英语试卷",
+            "groupId": "group:paper-mock-anhui-hefei-2026-04-second-teaching-quality-test:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-hefei-2026-04-second-teaching-quality-test:seven-choices:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 109,
+            "end": 114
+          }
+        },
+        {
+          "exampleId": "w:tense#e-bd5790966ee2646f",
+          "text": "The cabin（机舱）grew tense with restless movements and complaints.",
+          "source": {
+            "paperId": "paper-mock-fujian-prestigious-schools-2026-02-entrance-exam",
+            "paperTitle": "福建名校联盟全国优质校2026届高三二月大联考英语试题",
+            "groupId": "group:paper-mock-fujian-prestigious-schools-2026-02-entrance-exam:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-prestigious-schools-2026-02-entrance-exam:writing-continuation:9",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 18,
+            "end": 23
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:tense#s2",
+      "pos": "n.",
+      "glossZh": "时态这一语法概念",
+      "pronunciationId": "w:tense#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:tense#s3",
+      "pos": "n.",
+      "glossZh": "表示时态的动词形式",
+      "pronunciationId": "w:tense#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:tense#s4",
+      "pos": "v.",
+      "glossZh": "（使）绷紧；（使）紧张",
+      "pronunciationId": "w:tense#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

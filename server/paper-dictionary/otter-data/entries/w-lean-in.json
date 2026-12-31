@@ -1,0 +1,88 @@
+{
+  "entryId": "w:lean-in",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "lean",
+      "in"
+    ],
+    "separable": false,
+    "inflects": true,
+    "alternatives": [
+      [
+        "lean",
+        "in"
+      ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          ":edge",
+          "and",
+          "or",
+          "to",
+          "close",
+          "closer",
+          "when",
+          "as",
+          "with",
+          ":ly"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "lean in",
+  "senses": [
+    {
+      "senseId": "w:lean-in#s1",
+      "pos": "短语",
+      "glossZh": "积极投入；主动参与",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:lean-in#s2",
+      "pos": "短语",
+      "glossZh": "身体前倾；凑近",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

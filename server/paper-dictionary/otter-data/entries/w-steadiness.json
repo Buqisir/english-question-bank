@@ -1,0 +1,72 @@
+{
+  "entryId": "w:steadiness",
+  "headword": "steadiness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:steady",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "steady",
+        "kind": "base",
+        "entryId": "w:steady"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈstedɪnəs/",
+    "us": "/ˈstedɪnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:steadiness#p-main",
+      "ipa": {
+        "uk": "/ˈstedɪnəs/",
+        "us": "/ˈstedɪnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:steadiness#s1",
+      "pos": "n.",
+      "glossZh": "稳定；沉稳",
+      "pronunciationId": "w:steadiness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

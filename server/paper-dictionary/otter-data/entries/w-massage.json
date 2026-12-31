@@ -1,0 +1,93 @@
+{
+  "entryId": "w:massage",
+  "headword": "massage",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmæsɑːʒ/",
+    "us": "/məˈsɑːʒ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:massage#p-main",
+      "ipa": {
+        "uk": "/ˈmæsɑːʒ/",
+        "us": "/məˈsɑːʒ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "massages",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "massaging",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "massaged",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:massage#s1",
+      "pos": "n.",
+      "glossZh": "按摩",
+      "pronunciationId": "w:massage#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:massage#s2",
+      "pos": "v.",
+      "glossZh": "按摩；揉",
+      "pronunciationId": "w:massage#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

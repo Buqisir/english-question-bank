@@ -1,0 +1,236 @@
+{
+  "entryId": "w:bring-to-life",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "bring",
+      "to",
+      "life"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "bring",
+        "to",
+        "life"
+      ],
+      [
+        "bringing",
+        "to",
+        "life"
+      ],
+      [
+        "brings",
+        "to",
+        "life"
+      ],
+      [
+        "brought",
+        "to",
+        "life"
+      ],
+      [
+        "bring",
+        {
+          "slot": "sth"
+        },
+        "to",
+        "life"
+      ],
+      [
+        "brings",
+        {
+          "slot": "sth"
+        },
+        "to",
+        "life"
+      ],
+      [
+        "bringing",
+        {
+          "slot": "sth"
+        },
+        "to",
+        "life"
+      ],
+      [
+        "brought",
+        {
+          "slot": "sth"
+        },
+        "to",
+        "life"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "brought to life",
+      "tags": []
+    },
+    {
+      "form": "bring to life",
+      "tags": []
+    },
+    {
+      "form": "brings to life",
+      "tags": []
+    },
+    {
+      "form": "bringing to life",
+      "tags": []
+    }
+  ],
+  "version": 4,
+  "updatedAt": "2026-12-28",
+  "headword": "bring sb/sth to life",
+  "senses": [
+    {
+      "senseId": "w:bring-to-life#s1",
+      "pos": "短语",
+      "glossZh": "赋予生命；使活起来",
+      "origin": "gaokao",
+      "folded": false,
+      "legacySenseIds": [
+        "w:life#s12"
+      ],
+      "examples": [
+        {
+          "exampleId": "w:bring-to-life#e-d5307aa5d561e892",
+          "text": "Meowing starts as soon as a baby cat is brought to life and uses it to get the mother’s attention and be fed.",
+          "source": {
+            "paperId": "paper-gaokao-2024-national-a",
+            "paperTitle": "2024 年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2024-national-a:reading-b",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2024-national-a:reading-b:1",
+              "sentence": 7
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 40,
+            "end": 55
+          },
+          "parts": [
+            [
+              40,
+              55
+            ]
+          ],
+          "highlightRanges": [
+            [
+              40,
+              55
+            ]
+          ]
+        }
+      ],
+      "counts": {
+        "gaokao": 1,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:bring-to-life#s2",
+      "pos": "短语",
+      "glossZh": "使恢复生命或知觉",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:bring-to-life#s3",
+      "pos": "短语",
+      "glossZh": "使变得生动或有活力；使虚构形象栩栩如生",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [
+        "w:bring#s10"
+      ],
+      "examples": [
+        {
+          "exampleId": "w:bring-to-life#e-673669a06a50cf98",
+          "text": "When seeing it brought to life, they can build a thorough understanding in discussing the staging and interpretations of stage directions.",
+          "source": {
+            "paperId": "paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test",
+            "paperTitle": "2025-2026学年福州市高三年级五月质量检测英语试题",
+            "groupId": "group:paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test:seven-choices:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 22,
+            "end": 37
+          }
+        },
+        {
+          "exampleId": "w:bring-to-life#e-c56d2f783debe816",
+          "text": "This was more than __65__ ancient book brought to life – it was a celebration of Chinese wisdom and its spirit of sharing with the world.",
+          "source": {
+            "paperId": "paper-mock-guangdong-guangzhou-2026-03-first",
+            "paperTitle": "2026年广州市普通高中毕业班综合测试（一）英语试卷",
+            "groupId": "group:paper-mock-guangdong-guangzhou-2026-03-first:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-guangzhou-2026-03-first:grammar-fill:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 39,
+            "end": 54
+          }
+        }
+      ],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:bring-to-life#s-new-8676231da62af059",
+      "pos": "短语",
+      "glossZh": "把（构想、设想等）变成现实",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 1,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "gaokao",
+  "folded": false
+}

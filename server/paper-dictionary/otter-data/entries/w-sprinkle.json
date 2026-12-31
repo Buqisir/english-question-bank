@@ -1,0 +1,93 @@
+{
+  "entryId": "w:sprinkle",
+  "headword": "sprinkle",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsprɪŋkəl/",
+    "us": "/ˈsprɪŋkəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sprinkle#p-main",
+      "ipa": {
+        "uk": "/ˈsprɪŋkəl/",
+        "us": "/ˈsprɪŋkəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "sprinkles",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "sprinkling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "sprinkled",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:sprinkle#s1",
+      "pos": "v.",
+      "glossZh": "撒；洒",
+      "pronunciationId": "w:sprinkle#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:sprinkle#s2",
+      "pos": "n.",
+      "glossZh": "少量",
+      "pronunciationId": "w:sprinkle#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

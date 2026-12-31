@@ -1,0 +1,62 @@
+{
+  "entryId": "w:ins-and-outs",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "ins and outs"
+  ],
+  "pattern": {
+    "tokens": [
+      "ins",
+      "and",
+      "outs"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "ins",
+        "and",
+        "outs"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "the ins and outs (of sth)",
+  "senses": [
+    {
+      "senseId": "w:ins-and-outs#s1",
+      "pos": "短语",
+      "glossZh": "来龙去脉；方方面面的细节",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

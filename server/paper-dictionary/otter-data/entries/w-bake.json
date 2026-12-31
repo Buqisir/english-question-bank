@@ -1,0 +1,116 @@
+{
+  "entryId": "w:bake",
+  "headword": "bake",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/beɪk/",
+    "us": "/beɪk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:bake#p-main",
+      "ipa": {
+        "uk": "/beɪk/",
+        "us": "/beɪk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "bakes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "baking",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "baked",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:bake#s1",
+      "pos": "v.",
+      "glossZh": "烘焙；烤",
+      "pronunciationId": "w:bake#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:bake#e-05ad50d0cddb1c31",
+          "text": "My life as a tax-paying employed person began in middle school, when, for three whole days, I worked in a baking factory.",
+          "source": {
+            "paperId": "paper-gaokao-2021-i",
+            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2021-i:cloze",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-i:cloze:1",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 106,
+            "end": 112
+          }
+        },
+        {
+          "exampleId": "w:bake#e-2f18740687c5d95e",
+          "text": "It might be the time when you helped a friend with their homework, when you did the ironing without being asked, or when you baked cookies after the family had had a tiring day.",
+          "source": {
+            "paperId": "paper-gaokao-2023-i",
+            "paperTitle": "2023年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2023-i:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-i:seven-choices:5",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 125,
+            "end": 130
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

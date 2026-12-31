@@ -1,0 +1,89 @@
+{
+  "entryId": "w:rid",
+  "headword": "rid",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪd/",
+    "us": "/rɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:rid#p-main",
+      "ipa": {
+        "uk": "/rɪd/",
+        "us": "/rɪd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "rids",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "ridding",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "ridded",
+      "tags": [
+        "past",
+        "participle",
+        "third-person",
+        "plural",
+        "subjunctive"
+      ]
+    },
+    {
+      "form": "rid",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:rid#s1",
+      "pos": "v.",
+      "glossZh": "使摆脱；去除（get rid of 除掉）",
+      "pronunciationId": "w:rid#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

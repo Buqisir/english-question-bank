@@ -1,0 +1,72 @@
+{
+  "entryId": "w:craziness",
+  "headword": "craziness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:crazy",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "crazy",
+        "kind": "base",
+        "entryId": "w:crazy"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkreɪzɪnəs/",
+    "us": "/ˈkreɪzɪnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:craziness#p-main",
+      "ipa": {
+        "uk": "/ˈkreɪzɪnəs/",
+        "us": "/ˈkreɪzɪnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:craziness#s1",
+      "pos": "n.",
+      "glossZh": "疯狂；疯狂的事",
+      "pronunciationId": "w:craziness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

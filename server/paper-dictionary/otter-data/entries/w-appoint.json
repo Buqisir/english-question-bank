@@ -1,0 +1,130 @@
+{
+  "entryId": "w:appoint",
+  "headword": "appoint",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈpɔɪnt/",
+    "us": "/əˈpɔɪnt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:appoint#p-main",
+      "ipa": {
+        "uk": "/əˈpɔɪnt/",
+        "us": "/əˈpɔɪnt/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "appointed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "appointing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "appoints",
+      "tags": [
+        "present",
+        "singular",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:appoint#s1",
+      "pos": "v.",
+      "glossZh": "任命；委派",
+      "pronunciationId": "w:appoint#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:appoint#e-d130e02d9cced6b7",
+          "text": "He realised that something needed to change, and, being a London media type, appointed himself “marketing director for Nature”.",
+          "source": {
+            "paperId": "paper-gaokao-2021-zhejiang-jun",
+            "paperTitle": "2021 年 6 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2021-zhejiang-jun:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-zhejiang-jun:reading-b:2",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 77,
+            "end": 86
+          }
+        },
+        {
+          "exampleId": "w:appoint#e-b8063c17095f4e82",
+          "text": "During the event, 10 representatives of model workers and craftsmen were appointed __60__ “labor education teachers”.",
+          "source": {
+            "paperId": "paper-mock-henan-zhengzhou-2026-01-first",
+            "paperTitle": "郑州市2026年高中毕业年级第一次质量预测高三英语适应性试题",
+            "groupId": "group:paper-mock-henan-zhengzhou-2026-01-first:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-henan-zhengzhou-2026-01-first:grammar-fill:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 73,
+            "end": 82
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:appoint#s2",
+      "pos": "v.",
+      "glossZh": "确定（时间、地点）",
+      "pronunciationId": "w:appoint#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

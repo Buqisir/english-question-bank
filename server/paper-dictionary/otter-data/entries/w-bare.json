@@ -1,0 +1,141 @@
+{
+  "entryId": "w:bare",
+  "headword": "bare",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/beə/",
+    "us": "/ber/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:bare#p-main",
+      "ipa": {
+        "uk": "/beə/",
+        "us": "/ber/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "bares",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "baring",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "bared",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "barer",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "barest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:bare#s1",
+      "pos": "adj.",
+      "glossZh": "光秃的；赤裸的；空的",
+      "pronunciationId": "w:bare#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:bare#e-bbf559d9fc5e17f9",
+          "text": "Before sunrise, Beijing parks look ordinary in winter – bare trees, empty benches, a few early risers.",
+          "source": {
+            "paperId": "paper-hz-2026-apr-gaosan-quality",
+            "paperTitle": "2025学年第二学期杭州市高三年级教学质量检测",
+            "groupId": "group:paper-hz-2026-apr-gaosan-quality:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-hz-2026-apr-gaosan-quality:grammar-fill:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 56,
+            "end": 60
+          }
+        },
+        {
+          "exampleId": "w:bare#e-871bd709fae7655c",
+          "text": "When I checked the cupboard, the shelves were just as bare; there were no daily necessities left at home.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-04-seventh-quality-test",
+            "paperTitle": "重庆市高2026届高三第七次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-04-seventh-quality-test:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:writing-continuation:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 54,
+            "end": 58
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:bare#s2",
+      "pos": "v.",
+      "glossZh": "露出",
+      "pronunciationId": "w:bare#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

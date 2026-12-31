@@ -1,0 +1,101 @@
+{
+  "entryId": "w:millisecond",
+  "headword": "millisecond",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmɪlisekənd/",
+    "us": "/ˈmɪlisekənd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:millisecond#p-main",
+      "ipa": {
+        "uk": "/ˈmɪlisekənd/",
+        "us": "/ˈmɪlisekənd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "milliseconds",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:millisecond#s1",
+      "pos": "n.",
+      "glossZh": "毫秒",
+      "pronunciationId": "w:millisecond#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:millisecond#e-822e5c5a84681d41",
+          "text": "Its AI-powered visual system, trained on a vast database of plant images, acts as a smart “eye” that can distinguish weeds from crops in milliseconds.",
+          "source": {
+            "paperId": "paper-mock-guangdong-2026-04-second",
+            "paperTitle": "2026年普通高等学校招生全国统一考试模拟测试（二）英语试题",
+            "groupId": "group:paper-mock-guangdong-2026-04-second:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-2026-04-second:reading-d:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 137,
+            "end": 149
+          }
+        },
+        {
+          "exampleId": "w:millisecond#e-e69a7324443daa3f",
+          "text": "By matching these measurements with high-speed videos, the scientists tracked the woodpeckers’ taps down to every four milliseconds.",
+          "source": {
+            "paperId": "paper-mock-zj-jinliqu-2026-mar-m2",
+            "paperTitle": "金丽衢十二校2025-2026学年高三第二次联考",
+            "groupId": "group:paper-mock-zj-jinliqu-2026-mar-m2:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-jinliqu-2026-mar-m2:reading-d:3",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 119,
+            "end": 131
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

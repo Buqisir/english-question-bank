@@ -1,0 +1,159 @@
+{
+  "entryId": "w:artistic",
+  "headword": "artistic",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:artist",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "artist",
+        "kind": "base",
+        "entryId": "w:artist"
+      },
+      {
+        "text": "ic",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɑːˈtɪstɪk/",
+    "us": "/ɑːrˈtɪstɪk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:artistic#p-main",
+      "ipa": {
+        "uk": "/ɑːˈtɪstɪk/",
+        "us": "/ɑːrˈtɪstɪk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:artistic#s1",
+      "pos": "adj.",
+      "glossZh": "有艺术创造力的",
+      "pronunciationId": "w:artistic#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:artistic#e-a35bc0f55abd834f",
+          "text": "Each ARTS FIRST festival is a unique annual celebration of the Harvard community’s artistic creativity.",
+          "source": {
+            "paperId": "paper-gaokao-2024-national-a",
+            "paperTitle": "2024 年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2024-national-a:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-national-a:reading-a:1",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 83,
+            "end": 91
+          }
+        },
+        {
+          "exampleId": "w:artistic#e-d4ea49a12bdf00f0",
+          "text": "So I decided to dig out the artistic side of me to make a change.",
+          "source": {
+            "paperId": "paper-mock-hubei-five-cities-2025-09-senior-three-first-quality-monitoring",
+            "paperTitle": "湖北省十堰、荆门、恩施、咸宁、黄石五地市州2026届高三第一次质量监测 英语试题",
+            "groupId": "group:paper-mock-hubei-five-cities-2025-09-senior-three-first-quality-monitoring:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 28,
+            "end": 36
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:artistic#s2",
+      "pos": "adj.",
+      "glossZh": "艺术的；艺术家特有的",
+      "pronunciationId": "w:artistic#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:artistic#e-85bf86af98cf69a0",
+          "text": "While they were told the study was about cognitive processes, participants were asked about interests, with around half saying they had an artistic hobby.",
+          "source": {
+            "paperId": "paper-gaokao-2026-i",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国I卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-i:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2026-i:reading-d:3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 139,
+            "end": 147
+          }
+        },
+        {
+          "exampleId": "w:artistic#e-ae450732e0623c58",
+          "text": "They make me feel valued and respected, no matter my level of artistic ability.",
+          "source": {
+            "paperId": "paper-gaokao-2023-ii",
+            "paperTitle": "2023年普通高等学校招生全国统一考试英语（新课标Ⅱ卷）",
+            "groupId": "group:paper-gaokao-2023-ii:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-ii:seven-choices:5",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 62,
+            "end": 70
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

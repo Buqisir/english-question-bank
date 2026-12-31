@@ -1,0 +1,101 @@
+{
+  "entryId": "w:quilt",
+  "headword": "quilt",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/kwɪlt/",
+    "us": "/kwɪlt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:quilt#p-main",
+      "ipa": {
+        "uk": "/kwɪlt/",
+        "us": "/kwɪlt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "quilts",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:quilt#s1",
+      "pos": "n.",
+      "glossZh": "被子",
+      "pronunciationId": "w:quilt#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:quilt#e-a39a5a8b4eb53c41",
+          "text": "They moved in with a local family, the Harrisons, and, like them, had little privacy, rare baths, and a blanket of snow on their quilt when they woke up in the morning.",
+          "source": {
+            "paperId": "paper-gaokao-2022-national-b",
+            "paperTitle": "2022 年普通高等学校招生全国统一考试英语（全国乙卷）",
+            "groupId": "group:paper-gaokao-2022-national-b:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-national-b:reading-b:3",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 129,
+            "end": 134
+          }
+        },
+        {
+          "exampleId": "w:quilt#e-0fa034062392696f",
+          "text": "It houses the nation’s premier collection of American folk art from the 18th century through the present, right here in New York City and is dedicated to the appreciation of traditional folk art, with works ranging from giant weathervanes to Amish quilts, and to the creative expressions of contemporary self-taught artists from the United States and abroad.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2025-03-seventh-quality-test",
+            "paperTitle": "重庆市高2025届高三第七次质量检测 高三英语试题卷",
+            "groupId": "group:paper-mock-cq-nankai-2025-03-seventh-quality-test:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2025-03-seventh-quality-test:reading-a:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 248,
+            "end": 254
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

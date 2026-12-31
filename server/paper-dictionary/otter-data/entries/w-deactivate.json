@@ -1,0 +1,79 @@
+{
+  "entryId": "w:deactivate",
+  "headword": "deactivate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdiːˈæktɪveɪt/",
+    "us": "/ˌdiːˈæktɪveɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:deactivate#p-main",
+      "ipa": {
+        "uk": "/ˌdiːˈæktɪveɪt/",
+        "us": "/ˌdiːˈæktɪveɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "deactivates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "deactivating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "deactivated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:deactivate#s1",
+      "pos": "v.",
+      "glossZh": "停用；关闭",
+      "pronunciationId": "w:deactivate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

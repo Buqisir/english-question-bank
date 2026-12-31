@@ -1,0 +1,96 @@
+{
+  "entryId": "w:non-verbal",
+  "headword": "non-verbal",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [
+    "nonverbal"
+  ],
+  "ipa": {
+    "uk": "/ˌnɒn ˈvɜːbəl/",
+    "us": "/ˌnɑːn ˈvɜːrbəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:non-verbal#p-main",
+      "ipa": {
+        "uk": "/ˌnɒn ˈvɜːbəl/",
+        "us": "/ˌnɑːn ˈvɜːrbəl/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:non-verbal#s1",
+      "pos": "adj.",
+      "glossZh": "非语言的",
+      "pronunciationId": "w:non-verbal#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:non-verbal#e-858aa88069898d0b",
+          "text": "“Moreover, the meanings seem to not go beyond what other animals convey with non-verbal communication.",
+          "source": {
+            "paperId": "paper-gaokao-2021-zhejiang-jan",
+            "paperTitle": "2021 年 1 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2021-zhejiang-jan:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-zhejiang-jan:reading-c:7",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 77,
+            "end": 87
+          }
+        },
+        {
+          "exampleId": "w:non-verbal#e-8b655fe3b3a24765",
+          "text": "However, it only processes social life as data, lacking the genuine empathy and nonverbal communication skills needed for real relationships.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bayi-2026-01-fifth-monthly",
+            "paperTitle": "重庆八中高2026届1月适应性月考（五）",
+            "groupId": "group:paper-mock-chongqing-bayi-2026-01-fifth-monthly:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bayi-2026-01-fifth-monthly:seven-choices:6",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 80,
+            "end": 89
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

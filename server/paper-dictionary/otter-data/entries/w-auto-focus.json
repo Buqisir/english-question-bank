@@ -1,0 +1,88 @@
+{
+  "entryId": "w:auto-focus",
+  "headword": "auto-focus",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:focus",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "auto",
+        "kind": "prefix"
+      },
+      {
+        "text": "focus",
+        "kind": "base",
+        "entryId": "w:focus"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɔːtəʊ fəʊkəs/",
+    "us": "/ˈɔːtoʊ foʊkəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:auto-focus#p-main",
+      "ipa": {
+        "uk": "/ˈɔːtəʊ fəʊkəs/",
+        "us": "/ˈɔːtoʊ foʊkəs/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:auto-focus#s1",
+      "pos": "n.",
+      "glossZh": "自动对焦",
+      "pronunciationId": "w:auto-focus#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:auto-focus#s2",
+      "pos": "adj.",
+      "glossZh": "自动对焦的",
+      "pronunciationId": "w:auto-focus#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-29",
+  "relatedPhrases": [
+    "w:auto-focus-phrase"
+  ]
+}

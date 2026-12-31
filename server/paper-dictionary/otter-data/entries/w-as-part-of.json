@@ -1,0 +1,97 @@
+{
+  "entryId": "w:as-part-of",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "as",
+      "part",
+      "of"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "as",
+        "part",
+        "of"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 2,
+  "updatedAt": "2026-12-28",
+  "headword": "as part of",
+  "senses": [
+    {
+      "senseId": "w:as-part-of#s1",
+      "pos": "短语",
+      "glossZh": "作为……的一部分",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [
+        {
+          "exampleId": "w:as-part-of#e-e47501a3c6b3c72d",
+          "text": "Think of your first draft as a path cut out of the jungle – as part of an exploration, not as a complete highway.",
+          "source": {
+            "paperId": "paper-gaokao-2022-ii",
+            "paperTitle": "2022年普通高等学校招生全国统一考试（新高考全国Ⅱ卷）英语",
+            "groupId": "group:paper-gaokao-2022-ii:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-ii:seven-choices:3",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 60,
+            "end": 70
+          }
+        },
+        {
+          "exampleId": "w:as-part-of#e-6da2f68186552264",
+          "text": "Be sure to pay a visit as part of your stay in the city.",
+          "source": {
+            "paperId": "paper-gaokao-2022-national-a",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2022-national-a:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-national-a:reading-a:15",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 23,
+            "end": 33
+          }
+        }
+      ],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

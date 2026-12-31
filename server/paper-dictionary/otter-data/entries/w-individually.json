@@ -1,0 +1,109 @@
+{
+  "entryId": "w:individually",
+  "headword": "individually",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:individual",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "individual",
+        "kind": "base",
+        "entryId": "w:individual"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪndɪˈvɪdʒuəli/",
+    "us": "/ˌɪndɪˈvɪdʒuəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:individually#p-main",
+      "ipa": {
+        "uk": "/ˌɪndɪˈvɪdʒuəli/",
+        "us": "/ˌɪndɪˈvɪdʒuəli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:individually#s1",
+      "pos": "adv.",
+      "glossZh": "分别地；各自地",
+      "pronunciationId": "w:individually#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:individually#e-b0fe74cfed8dd045",
+          "text": "In the first, 95 undergraduate women were individually invited into a lab to ostensibly（表面上）participate in a study about movie viewership.",
+          "source": {
+            "paperId": "paper-gaokao-2020-i",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2020-i:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2020-i:reading-d:2",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 42,
+            "end": 54
+          }
+        },
+        {
+          "exampleId": "w:individually#e-fac3645904dc901e",
+          "text": "Yes, selling items individually can sometimes bring in more, but often comes with multiple listings, messages with strangers, fees and frustration.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-05-tenth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（十）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-05-tenth:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-a:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 19,
+            "end": 31
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

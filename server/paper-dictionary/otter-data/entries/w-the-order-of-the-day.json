@@ -1,0 +1,64 @@
+{
+  "entryId": "w:the-order-of-the-day",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "the",
+      "order",
+      "of",
+      "the",
+      "day"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "the",
+        "order",
+        "of",
+        "the",
+        "day"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "the order of the day",
+  "senses": [
+    {
+      "senseId": "w:the-order-of-the-day#s1",
+      "pos": "短语",
+      "glossZh": "当下最常见（或最合适）的事；头等要事",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

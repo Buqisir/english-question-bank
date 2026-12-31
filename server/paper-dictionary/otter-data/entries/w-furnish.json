@@ -1,0 +1,79 @@
+{
+  "entryId": "w:furnish",
+  "headword": "furnish",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfɜːnɪʃ/",
+    "us": "/ˈfɜːrnɪʃ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:furnish#p-main",
+      "ipa": {
+        "uk": "/ˈfɜːnɪʃ/",
+        "us": "/ˈfɜːrnɪʃ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "furnishes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "furnishing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "furnished",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:furnish#s1",
+      "pos": "v.",
+      "glossZh": "为……配备家具；提供",
+      "pronunciationId": "w:furnish#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,103 @@
+{
+  "entryId": "w:archaeology",
+  "headword": "archaeology",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [
+    "archeology"
+  ],
+  "ipa": {
+    "uk": "/ˌɑːkiˈɒlədʒi/",
+    "us": "/ˌɑːrkiˈɑːlədʒi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:archaeology#p-main",
+      "ipa": {
+        "uk": "/ˌɑːkiˈɒlədʒi/",
+        "us": "/ˌɑːrkiˈɑːlədʒi/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "archaeologies",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:archaeology#s1",
+      "pos": "n.",
+      "glossZh": "考古学",
+      "pronunciationId": "w:archaeology#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:archaeology#e-9d6ced6652b1fb4b",
+          "text": "Luckily, new chemical and biomolecular methods in archaeology have kind of reopened the door to continue to study these things.",
+          "source": {
+            "paperId": "paper-mock-shandong-jining-2026-03-first",
+            "paperTitle": "济宁市2026年高考第一次模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-jining-2026-03-first:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jining-2026-03-first:seven-choices:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 50,
+            "end": 61
+          }
+        },
+        {
+          "exampleId": "w:archaeology#e-40981b403f7d9152",
+          "text": "In the weeks since I began my pharmacy degree, I had met people with jobs and PhDs in different branches of science I had never considered – neuroscience, archaeology, and even astrophysics.",
+          "source": {
+            "paperId": "paper-mock-anhui-hefei-2025-m1",
+            "paperTitle": "2025年合肥市高三第一次教学质量检测",
+            "groupId": "group:paper-mock-anhui-hefei-2025-m1:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-hefei-2025-m1:reading-b:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 155,
+            "end": 166
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

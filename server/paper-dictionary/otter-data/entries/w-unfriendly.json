@@ -1,0 +1,109 @@
+{
+  "entryId": "w:unfriendly",
+  "headword": "unfriendly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:friendly",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "friendly",
+        "kind": "base",
+        "entryId": "w:friendly"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnˈfrendli/",
+    "us": "/ˌʌnˈfrendli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unfriendly#p-main",
+      "ipa": {
+        "uk": "/ˌʌnˈfrendli/",
+        "us": "/ˌʌnˈfrendli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unfriendly#s1",
+      "pos": "adj.",
+      "glossZh": "不友好的；带敌意的",
+      "pronunciationId": "w:unfriendly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:unfriendly#e-fd4a6b3a3248e835",
+          "text": "The man I had once assumed was unfriendly turned out to be a retired doctor with a dry sense of humour.",
+          "source": {
+            "paperId": "paper-mock-guangdong-shenzhen-2026-04-second",
+            "paperTitle": "2026年深圳市高三年级第二次调研考试英语试题",
+            "groupId": "group:paper-mock-guangdong-shenzhen-2026-04-second:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-shenzhen-2026-04-second:seven-choices:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 31,
+            "end": 41
+          }
+        },
+        {
+          "exampleId": "w:unfriendly#e-a6d8eb5a7729b7af",
+          "text": "Gradually, our conversations became less unfriendly.",
+          "source": {
+            "paperId": "paper-mock-anhui-six-schools-2025-02-spring-quality-test",
+            "paperTitle": "安徽六校2025年春季素质检测考试高三年级英语试题",
+            "groupId": "group:paper-mock-anhui-six-schools-2025-02-spring-quality-test:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2025-02-spring-quality-test:writing-continuation:7",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 41,
+            "end": 51
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

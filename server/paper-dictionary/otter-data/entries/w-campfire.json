@@ -1,0 +1,116 @@
+{
+  "entryId": "w:campfire",
+  "headword": "campfire",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "camp",
+        "kind": "part",
+        "entryId": "w:camp"
+      },
+      {
+        "text": "fire",
+        "kind": "part",
+        "entryId": "w:fire"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkæmpfaɪə/",
+    "us": "/ˈkæmpfaɪər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:campfire#p-main",
+      "ipa": {
+        "uk": "/ˈkæmpfaɪə/",
+        "us": "/ˈkæmpfaɪər/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "campfires",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:campfire#s1",
+      "pos": "n.",
+      "glossZh": "露营篝火",
+      "pronunciationId": "w:campfire#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:campfire#e-61773ac03ae892bf",
+          "text": "Then you will spend the night Australian style, by the campfire in a sleeping bag.",
+          "source": {
+            "paperId": "paper-mock-shandong-jining-2026-04-second-mock",
+            "paperTitle": "济宁市2026年高考第二次模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-jining-2026-04-second-mock:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 55,
+            "end": 63
+          }
+        },
+        {
+          "exampleId": "w:campfire#e-e46e78f8bc812827",
+          "text": "On a cool, starry night in mid-September 1870, four men relaxed before a campfire along the Firehole River in __63__ is now northwestern Wyoming.",
+          "source": {
+            "paperId": "paper-gaokao-2024-national-a",
+            "paperTitle": "2024 年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2024-national-a:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-national-a:grammar-fill:1",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 73,
+            "end": 81
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

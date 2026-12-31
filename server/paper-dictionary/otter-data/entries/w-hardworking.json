@@ -1,0 +1,96 @@
+{
+  "entryId": "w:hardworking",
+  "headword": "hardworking",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [
+    "hard-working"
+  ],
+  "ipa": {
+    "uk": "/ˌhɑːdˈwɜːkɪŋ/",
+    "us": "/ˌhɑːrdˈwɜːrkɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:hardworking#p-main",
+      "ipa": {
+        "uk": "/ˌhɑːdˈwɜːkɪŋ/",
+        "us": "/ˌhɑːrdˈwɜːrkɪŋ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:hardworking#s1",
+      "pos": "adj.",
+      "glossZh": "勤奋的",
+      "pronunciationId": "w:hardworking#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:hardworking#e-d2f945f8da633227",
+          "text": "Tom, a hard-working junior high school student, was buried in thick review books and exercise papers all day long.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-05-ninth-quality-test",
+            "paperTitle": "重庆市高2026届高三年级第九次质量检测 英语学科试题卷",
+            "groupId": "group:paper-mock-cq-nankai-2026-05-ninth-quality-test:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-05-ninth-quality-test:writing-continuation:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 7,
+            "end": 19
+          }
+        },
+        {
+          "exampleId": "w:hardworking#e-490110cca55d1e06",
+          "text": "As more and more foreigners start to study the Chinese language and experience Chinese culture, the world will have a better understanding of China and its rich history, its hard-working people, its development through __65__ (innovate), and its inclusiveness.",
+          "source": {
+            "paperId": "paper-gaokao-2025-eight-provinces-jan",
+            "paperTitle": "2025年高考综合改革适应性演练英语",
+            "groupId": "group:paper-gaokao-2025-eight-provinces-jan:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-eight-provinces-jan:grammar-fill:4",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 174,
+            "end": 186
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

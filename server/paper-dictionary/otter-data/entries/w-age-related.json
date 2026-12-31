@@ -1,0 +1,109 @@
+{
+  "entryId": "w:age-related",
+  "headword": "age-related",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "age",
+        "kind": "part",
+        "entryId": "w:age"
+      },
+      {
+        "text": "related",
+        "kind": "part",
+        "entryId": "w:relate"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈeɪdʒ rɪleɪtɪd/",
+    "us": "/ˈeɪdʒ rɪleɪtɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:age-related#p-main",
+      "ipa": {
+        "uk": "/ˈeɪdʒ rɪleɪtɪd/",
+        "us": "/ˈeɪdʒ rɪleɪtɪd/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:age-related#s1",
+      "pos": "adj.",
+      "glossZh": "与年龄有关的",
+      "pronunciationId": "w:age-related#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:age-related#e-41b9eabd355d7230",
+          "text": "Research suggests that engaging your curiosity in new activities can help protect against age-related cognitive (认知的) decline.",
+          "source": {
+            "paperId": "paper-mock-fujian-xiamen-2026-03-senior-three-mock-test",
+            "paperTitle": "厦门市2026届高中毕业班模拟测试",
+            "groupId": "group:paper-mock-fujian-xiamen-2026-03-senior-three-mock-test:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-xiamen-2026-03-senior-three-mock-test:seven-choices:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 90,
+            "end": 101
+          }
+        },
+        {
+          "exampleId": "w:age-related#e-2937686be855f436",
+          "text": "While confirming that a moderate amount of language learning in adults does not boost core executive functions, it delays the onset of age-related mental deterioration（恶化）.",
+          "source": {
+            "paperId": "paper-mock-shandong-prestigious-school-exam-alliance-2025-10-senior-three-stage-test",
+            "paperTitle": "山东名校考试联盟2025年10月高三年级阶段性检测 英语学科",
+            "groupId": "group:paper-mock-shandong-prestigious-school-exam-alliance-2025-10-senior-three-stage-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-prestigious-school-exam-alliance-2025-10-senior-three-stage-test:reading-c:1",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 135,
+            "end": 146
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

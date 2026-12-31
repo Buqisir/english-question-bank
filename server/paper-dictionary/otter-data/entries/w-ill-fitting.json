@@ -1,0 +1,72 @@
+{
+  "entryId": "w:ill-fitting",
+  "headword": "ill-fitting",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "ill",
+        "kind": "part",
+        "entryId": "w:ill"
+      },
+      {
+        "text": "fitting",
+        "kind": "part",
+        "entryId": "w:fit"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪl ˈfɪtɪŋ/",
+    "us": "/ˌɪl ˈfɪtɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:ill-fitting#p-main",
+      "ipa": {
+        "uk": "/ˌɪl ˈfɪtɪŋ/",
+        "us": "/ˌɪl ˈfɪtɪŋ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:ill-fitting#s1",
+      "pos": "adj.",
+      "glossZh": "不合身的",
+      "pronunciationId": "w:ill-fitting#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

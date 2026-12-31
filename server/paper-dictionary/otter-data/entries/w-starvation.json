@@ -1,0 +1,72 @@
+{
+  "entryId": "w:starvation",
+  "headword": "starvation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:starve",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "starve",
+        "kind": "base",
+        "entryId": "w:starve"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/stɑːˈveɪʃən/",
+    "us": "/stɑːrˈveɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:starvation#p-main",
+      "ipa": {
+        "uk": "/stɑːˈveɪʃən/",
+        "us": "/stɑːrˈveɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:starvation#s1",
+      "pos": "n.",
+      "glossZh": "饥饿；挨饿",
+      "pronunciationId": "w:starvation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

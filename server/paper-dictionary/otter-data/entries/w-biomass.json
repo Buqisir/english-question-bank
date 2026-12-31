@@ -1,0 +1,101 @@
+{
+  "entryId": "w:biomass",
+  "headword": "biomass",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbaɪəʊmæs/",
+    "us": "/ˈbaɪoʊmæs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:biomass#p-main",
+      "ipa": {
+        "uk": "/ˈbaɪəʊmæs/",
+        "us": "/ˈbaɪoʊmæs/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "biomasses",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:biomass#s1",
+      "pos": "n.",
+      "glossZh": "生物量；生物质",
+      "pronunciationId": "w:biomass#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:biomass#e-fdd3149f0b5feb48",
+          "text": "The long-term analysis of Australia’s rainforests from 1971 to 2019 revealed that the forests’ woody biomass – its hard branches and trunks – has been shrinking since around the year 2000.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n090",
+            "paperTitle": "德州市2026年高考诊断性测试英语试题",
+            "groupId": "group:paper-mock-import-20261026-n090:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-import-20261026-n090:reading-d:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 101,
+            "end": 108
+          }
+        },
+        {
+          "exampleId": "w:biomass#e-5f35dcb5a6c2d14f",
+          "text": "By examining woody biomass from the rainforest, which typically holds a large amount of carbon, researchers found the forest is releasing more carbon than it absorbs, and this switch happened about 25 years ago.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-nanjing-yancheng-2026-01-first-semester-final-survey",
+            "paperTitle": "南京市、盐城市2025-2026学年度第一学期期末调研测试 高三英语",
+            "groupId": "group:paper-mock-jiangsu-nanjing-yancheng-2026-01-first-semester-final-survey:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-nanjing-yancheng-2026-01-first-semester-final-survey:reading-c:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 19,
+            "end": 26
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

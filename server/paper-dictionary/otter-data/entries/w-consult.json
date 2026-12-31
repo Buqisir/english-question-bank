@@ -1,0 +1,246 @@
+{
+  "entryId": "w:consult",
+  "headword": "consult",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "morphology": {
+    "kind": "rootOf",
+    "related": {
+      "entryId": "w:consultation",
+      "headword": "consultation"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kənˈsʌlt/",
+    "us": "/kənˈsʌlt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:consult#p-main",
+      "ipa": {
+        "uk": "/kənˈsʌlt/",
+        "us": "/kənˈsʌlt/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "动词"
+    },
+    {
+      "pronunciationId": "w:consult#p-noun",
+      "ipa": {
+        "uk": "/ˈkɒnsʌlt/",
+        "us": "/ˈkɑːnsʌlt/"
+      },
+      "ipaSource": "人工核定，资料未收",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词"
+    }
+  ],
+  "forms": [
+    {
+      "form": "consults",
+      "tags": [
+        "present",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "consulting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "consulted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:consult#s1",
+      "pos": "v.",
+      "glossZh": "共同商量；征求意见",
+      "pronunciationId": "w:consult#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:consult#e-f527479952f6e0c8",
+          "text": "I’ve consulted with my financial advisor my mother, and she says I should charge more since I cook and clean too.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-hangzhou-2025-11-first-semester-teaching-quality-test",
+            "paperTitle": "2025-2026学年第一学期杭州市高三年级教学质量检测英语学科试题卷",
+            "groupId": "group:paper-mock-zhejiang-hangzhou-2025-11-first-semester-teaching-quality-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-7",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 5,
+            "end": 14
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:consult#s2",
+      "pos": "v.",
+      "glossZh": "向某人征求意见",
+      "pronunciationId": "w:consult#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:consult#e-46704629d08d3502",
+          "text": "I then consulted Tracey Woodruff of UC San Francisco.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-04-eighth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（八）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:seven-choices:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 7,
+            "end": 16
+          }
+        },
+        {
+          "exampleId": "w:consult#e-76900d0f50cb5a89",
+          "text": "Could you please tell me which doctor I should consult?",
+          "source": {
+            "paperId": "paper-mock-zhejiang-2026-02-gaosan-fanxiao-liankao",
+            "paperTitle": "2025-2026学年第二学期浙南名校、七彩阳光、精诚联盟、金兰教育高三返校联考英语学科试题卷",
+            "groupId": "group:paper-mock-zhejiang-2026-02-gaosan-fanxiao-liankao:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 47,
+            "end": 54
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:consult#s3",
+      "pos": "v.",
+      "glossZh": "查阅资料",
+      "pronunciationId": "w:consult#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:consult#e-6db798fed65ca493",
+          "text": "Health specialist Jess Whitmore says wearables have become essential tools for top athletes, who now consult their data as naturally as they tie their boots.",
+          "source": {
+            "paperId": "paper-mock-guangdong-2026-03-first",
+            "paperTitle": "2026年普通高等学校招生全国统一考试模拟测试（一）英语试卷",
+            "groupId": "group:paper-mock-guangdong-2026-03-first:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-2026-03-first:reading-c:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 101,
+            "end": 108
+          }
+        },
+        {
+          "exampleId": "w:consult#e-b646c57857918605",
+          "text": "Key activities like using home-sharing platforms, purchasing airfare online and consulting travel information websites show infrequent usage, highlighting the industry’s struggle to fully adopt a digital-first approach.",
+          "source": {
+            "paperId": "paper-mock-guangdong-foshan-2026-01-first",
+            "paperTitle": "2025~2026学年佛山市普通高中教学质量检测（一）英语试题",
+            "groupId": "group:paper-mock-guangdong-foshan-2026-01-first:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-foshan-2026-01-first:reading-a:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 80,
+            "end": 90
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:consult#s4",
+      "pos": "v.",
+      "glossZh": "考虑；顾及",
+      "pronunciationId": "w:consult#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:consult#s5",
+      "pos": "n.",
+      "glossZh": "专业咨询或就诊",
+      "pronunciationId": "w:consult#p-noun",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 4,
+  "updatedAt": "2026-12-29"
+}

@@ -1,0 +1,276 @@
+{
+  "entryId": "w:progress",
+  "headword": "progress",
+  "kind": "word",
+  "lists": [
+    "3000",
+    "3100"
+  ],
+  "yiwuLists": [
+    "yw2022-3"
+  ],
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈprəʊɡres/",
+    "us": "/ˈprɑːɡres/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:progress#p-main",
+      "ipa": {
+        "uk": "/ˈprəʊɡres/",
+        "us": "/ˈprɑːɡres/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）",
+      "label": "名词"
+    },
+    {
+      "pronunciationId": "w:progress#p-verb",
+      "ipa": {
+        "uk": "/prəˈɡres/",
+        "us": "/prəˈɡres/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）",
+      "label": "动词"
+    }
+  ],
+  "forms": [
+    {
+      "form": "progresses",
+      "tags": [
+        "plural",
+        "present",
+        "singular",
+        "third-person"
+      ]
+    },
+    {
+      "form": "Progresses",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "progressed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "progressing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 24,
+    "mock": 178
+  },
+  "unassignedCounts": {
+    "gaokao": 1,
+    "mock": 16
+  },
+  "senses": [
+    {
+      "senseId": "w:progress#s1",
+      "pos": "n.",
+      "glossZh": "进步；进展；进度",
+      "pronunciationId": "w:progress#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 23,
+        "mock": 146
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:progress#e-bd552e4edbe6f575",
+          "text": "I owe the speed of progress I made in Italian to the support from Jim, my partner in study time.",
+          "source": {
+            "paperId": "paper-gaokao-2021-eight-provinces-jan",
+            "paperTitle": "2021年1月八省联考英语",
+            "groupId": "group:paper-gaokao-2021-eight-provinces-jan:seven-choices",
+            "locator": {
+              "paragraph": 7,
+              "paragraphId": "block:paper-gaokao-2021-eight-provinces-jan:seven-choices:7",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 19,
+            "end": 27
+          }
+        },
+        {
+          "exampleId": "w:progress#e-28a2e14a9b58cb38",
+          "text": "Celebrate progress and keep refining（改进）toward a happy productive existence.",
+          "source": {
+            "paperId": "paper-gaokao-2022-zhejiang-jan",
+            "paperTitle": "2022年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2022-zhejiang-jan:seven-choices",
+            "locator": {
+              "paragraph": 9,
+              "paragraphId": "block:paper-gaokao-2022-zhejiang-jan:seven-choices:9",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 10,
+            "end": 18
+          }
+        },
+        {
+          "exampleId": "w:progress#e-a00ccdb26d7b191d",
+          "text": "Progress can be slow, and you’ll wonder if it’s all sinking in.",
+          "source": {
+            "paperId": "paper-gaokao-2026-ii",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国II卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-ii:seven-choices",
+            "locator": {
+              "question": 36,
+              "questionId": "question:paper-gaokao-2026-ii:36",
+              "option": "F",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 0,
+            "end": 8
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:progress#s4",
+      "pos": "v.",
+      "glossZh": "继续推进",
+      "pronunciationId": "w:progress#p-verb",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 14
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:progress#e-ecfb1f66969ee3e5",
+          "text": "As summer progressed, I found myself arriving earlier each day.",
+          "source": {
+            "paperId": "paper-mock-shandong-dongying-2026-04-adaptability",
+            "paperTitle": "东营市2026年高三年级4月份适应性测试英语试题",
+            "groupId": "group:paper-mock-shandong-dongying-2026-04-adaptability:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-dongying-2026-04-adaptability:writing-continuation:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 10,
+            "end": 20
+          }
+        },
+        {
+          "exampleId": "w:progress#e-fb11b17d4f3b995f",
+          "text": "At lab meetings, the conversation progressed so quickly that by the time I understood a question, the discussion had already moved on.",
+          "source": {
+            "paperId": "paper-mock-zj-huliqu-2026-apr-m2",
+            "paperTitle": "湖州、衢州、丽水2026年4月三地市高三教学质量检测",
+            "groupId": "group:paper-mock-zj-huliqu-2026-apr-m2:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-huliqu-2026-apr-m2:reading-b:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 34,
+            "end": 44
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:progress#s5",
+      "pos": "v.",
+      "glossZh": "进步",
+      "pronunciationId": "w:progress#p-verb",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 2
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:progress#e-e8c3bc7f91931b58",
+          "text": "They begin in the shallow pool where we focus on fundamental skills, and gradually move to deeper water as they progress.",
+          "source": {
+            "paperId": "paper-mock-chongqing-kangde-2025-11-senior-three-survey-test",
+            "paperTitle": "2026年普通高等学校招生全国统一考试11月调研测试卷 英语试题卷",
+            "groupId": "group:paper-mock-chongqing-kangde-2025-11-senior-three-survey-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 112,
+            "end": 120
+          }
+        },
+        {
+          "exampleId": "w:progress#e-710b4edc892710b4",
+          "text": "This approach helps everyone progress more effectively.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2025-09-first-quality-test",
+            "paperTitle": "重庆市高2026届高三第一次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2025-09-first-quality-test:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2025-09-first-quality-test:seven-choices:3",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 29,
+            "end": 37
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [
+    {
+      "glossZh": "君主巡行",
+      "reason": "历史专门义"
+    }
+  ],
+  "version": 6,
+  "updatedAt": "2026-12-28",
+  "origin": "gaokao",
+  "folded": false,
+  "relatedPhrases": [
+    "w:in-progress",
+    "w:work-in-progress"
+  ]
+}

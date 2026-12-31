@@ -1,0 +1,92 @@
+{
+  "entryId": "w:offender",
+  "headword": "offender",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:offend",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "offend",
+        "kind": "base",
+        "entryId": "w:offend"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈfendə/",
+    "us": "/əˈfendər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:offender#p-main",
+      "ipa": {
+        "uk": "/əˈfendə/",
+        "us": "/əˈfendər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "offenders",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:offender#s1",
+      "pos": "n.",
+      "glossZh": "肇事者",
+      "pronunciationId": "w:offender#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:offender#s2",
+      "pos": "n.",
+      "glossZh": "违法者",
+      "pronunciationId": "w:offender#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

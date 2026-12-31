@@ -1,0 +1,521 @@
+{
+  "entryId": "w:know",
+  "headword": "know",
+  "kind": "word",
+  "lists": [
+    "3000",
+    "3100"
+  ],
+  "yiwuLists": [
+    "yw2022-3",
+    "yw2022-2"
+  ],
+  "variants": [],
+  "ipa": {
+    "uk": "/nəʊ/",
+    "us": "/noʊ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:know#p-main",
+      "ipa": {
+        "uk": "/nəʊ/",
+        "us": "/noʊ/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "knew",
+      "tags": [
+        "past",
+        "singular",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "knowing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "known",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "knows",
+      "tags": [
+        "present",
+        "singular",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 175,
+    "mock": 1075
+  },
+  "unassignedCounts": {
+    "gaokao": 24,
+    "mock": 904
+  },
+  "senses": [
+    {
+      "senseId": "w:know#s1",
+      "pos": "v.",
+      "glossZh": "知道；明白",
+      "pronunciationId": "w:know#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 112,
+        "mock": 143
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:know#e-f61b5a6a0283ecb6",
+          "text": "And when your employees begin adding smiling emojis to their business communication, you’ll know you have succeeded in improving your work culture.",
+          "source": {
+            "paperId": "paper-gaokao-2020-national-ii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅱ卷）",
+            "groupId": "group:paper-gaokao-2020-national-ii:seven-choices",
+            "locator": {
+              "paragraph": 6,
+              "paragraphId": "block:paper-gaokao-2020-national-ii:seven-choices:7",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 92,
+            "end": 96
+          }
+        },
+        {
+          "exampleId": "w:know#e-99795532837c60c1",
+          "text": "He remembered landmarks, but since he didn’t know his town’s name, finding a small neighborhood in a vast country proved to be impossible.",
+          "source": {
+            "paperId": "paper-gaokao-2021-zhejiang-jan",
+            "paperTitle": "2021 年 1 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2021-zhejiang-jan:reading-a",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2021-zhejiang-jan:reading-a:3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 45,
+            "end": 49
+          }
+        },
+        {
+          "exampleId": "w:know#e-0fddfe8c5e6363af",
+          "text": "Little do they know that as they do so, a burst of energy is sent up to street level to help charge an electric car.",
+          "source": {
+            "paperId": "paper-gaokao-2026-ii",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国II卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-ii:reading-d",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2026-ii:reading-d:1",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 15,
+            "end": 19
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:know#s2",
+      "pos": "v.",
+      "glossZh": "认识；熟悉",
+      "pronunciationId": "w:know#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 17,
+        "mock": 19
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:know#e-feb579fba76aaf1b",
+          "text": "How do you know the host",
+          "source": {
+            "paperId": "paper-gaokao-2021-national-b",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（全国乙卷）",
+            "groupId": "group:paper-gaokao-2021-national-b:seven-choices",
+            "locator": {
+              "question": 36,
+              "questionId": "question:paper-gaokao-2021-national-b:36",
+              "option": "A",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 11,
+            "end": 15
+          }
+        },
+        {
+          "exampleId": "w:know#e-cb516c9f9ab040fa",
+          "text": "The streets in which people live should be a tight pattern of crossed sidewalks, which allow people to meet, talk, and get to know one another.",
+          "source": {
+            "paperId": "paper-gaokao-2025-eight-provinces-jan",
+            "paperTitle": "2025年高考综合改革适应性演练英语",
+            "groupId": "group:paper-gaokao-2025-eight-provinces-jan:reading-c",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2025-eight-provinces-jan:reading-c:3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 126,
+            "end": 130
+          }
+        },
+        {
+          "exampleId": "w:know#e-29325eb9ff536f7e",
+          "text": "They are also safe places to be, because the higher density means that there are more “eyes on the street”: shopkeepers and locals who know their area and maintain a close watch over the neighbourhood.",
+          "source": {
+            "paperId": "paper-gaokao-2025-eight-provinces-jan",
+            "paperTitle": "2025年高考综合改革适应性演练英语",
+            "groupId": "group:paper-gaokao-2025-eight-provinces-jan:reading-c",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-gaokao-2025-eight-provinces-jan:reading-c:5",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 135,
+            "end": 139
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:know#s3",
+      "pos": "v.",
+      "glossZh": "懂得怎样做",
+      "pronunciationId": "w:know#p-main",
+      "note": "常接 how to do。",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 13,
+        "mock": 4
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:know#e-4393c68ae1c82a99",
+          "text": "However, you need to know how to use them properly to really benefit.",
+          "source": {
+            "paperId": "paper-gaokao-2021-eight-provinces-jan",
+            "paperTitle": "2021年1月八省联考英语",
+            "groupId": "group:paper-gaokao-2021-eight-provinces-jan:seven-choices",
+            "locator": {
+              "question": 36,
+              "questionId": "question:paper-gaokao-2021-eight-provinces-jan:36",
+              "option": "G",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 21,
+            "end": 25
+          }
+        },
+        {
+          "exampleId": "w:know#e-8cfd32011e78bc61",
+          "text": "The very best communicators are those who know how to adjust their language to match their audience.",
+          "source": {
+            "paperId": "paper-gaokao-2022-zhejiang-jun",
+            "paperTitle": "2022 年 6 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2022-zhejiang-jun:seven-choices",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-gaokao-2022-zhejiang-jun:seven-choices:5",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 42,
+            "end": 46
+          }
+        },
+        {
+          "exampleId": "w:know#e-f049f6bb907a92e6",
+          "text": "Suddenly it occurred to me that he did not even know how to use a dictionary.",
+          "source": {
+            "paperId": "paper-gaokao-2026-i",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国I卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-i:reading-b",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2026-i:reading-b:1",
+              "sentence": 7
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 48,
+            "end": 52
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:know#s4",
+      "pos": "v.",
+      "glossZh": "体验过；熟悉某种感受",
+      "pronunciationId": "w:know#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 8,
+        "mock": 3
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:know#e-00c1696c66ef70a1",
+          "text": "In this way, they know how it feels to walk a long distance carrying heavy bottles.",
+          "source": {
+            "paperId": "paper-gaokao-2020-zhejiang-jan",
+            "paperTitle": "2020 年 1 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2020-zhejiang-jan:seven-choices",
+            "locator": {
+              "question": 31,
+              "questionId": "question:paper-gaokao-2020-zhejiang-jan:31",
+              "option": "G",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 18,
+            "end": 22
+          }
+        },
+        {
+          "exampleId": "w:know#e-2f7f6b687b21946e",
+          "text": "We all know that unpleasant feeling when we’re talking about something interesting and halfway through our sentence we’re interrupted.",
+          "source": {
+            "paperId": "paper-gaokao-2023-four-provinces-feb",
+            "paperTitle": "2023年2月四省联考英语",
+            "groupId": "group:paper-gaokao-2023-four-provinces-feb:reading-d",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2023-four-provinces-feb:reading-d:1",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 7,
+            "end": 11
+          }
+        },
+        {
+          "exampleId": "w:know#e-d00015ed542cba8a",
+          "text": "You may know the “feel-good” emotions that come with helping others, but there are even more unexpected ways volunteering will positively affect the whole family.",
+          "source": {
+            "paperId": "paper-gaokao-2025-ii",
+            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2025-ii:seven-choices",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-gaokao-2025-ii:seven-choices:2",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 15,
+            "end": 19
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:know#s5",
+      "pos": "v.",
+      "glossZh": "分辨",
+      "pronunciationId": "w:know#p-main",
+      "note": "know A from B。",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 1,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:know#e-9f9f3d2dc450abde",
+          "text": "You don’t know left from right!” These __53__ made the father very angry.",
+          "source": {
+            "paperId": "paper-gaokao-2023-four-provinces-feb",
+            "paperTitle": "2023年2月四省联考英语",
+            "groupId": "group:paper-gaokao-2023-four-provinces-feb:cloze",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-gaokao-2023-four-provinces-feb:cloze:4",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 10,
+            "end": 14
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:know#s12",
+      "pos": "v.",
+      "glossZh": "不受……限制（know no bounds 等）",
+      "pronunciationId": "w:know#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 2
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:know#e-040e61ef2d26e3ba",
+          "text": "Education knows no boundaries.",
+          "source": {
+            "paperId": "paper-mock-fujian-putian-2026-01-first-quality-test",
+            "paperTitle": "莆田市2026届高中毕业班第一次质量检测 英语",
+            "groupId": "group:paper-mock-fujian-putian-2026-01-first-quality-test:reading-b",
+            "locator": {
+              "question": 27,
+              "questionId": "question:paper-mock-fujian-putian-2026-01-first-quality-test:27",
+              "option": "D",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 10,
+            "end": 15
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:know#s-new-3d5ac578ad56dd7b",
+      "pos": "adj.",
+      "form": "known",
+      "glossZh": "（known）有名的；出名的",
+      "note": "internationally known、widely known。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:know#e-5f21c72a6ed1e1e8",
+          "text": "Issaya Siamese Club is internationally known Thai chef lan Kittichai’s first flagship Bangkok restaurant.",
+          "source": {
+            "paperId": "paper-gaokao-2023-national-a",
+            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2023-national-a:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-national-a:reading-a:6",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 39,
+            "end": 44
+          }
+        },
+        {
+          "exampleId": "w:know#e-aaf6c8bbf36e3518",
+          "text": "In around 80 A.D., the Romans built the Colosseum, which remains the world’s best known stadium and continues to inform contemporary design.",
+          "source": {
+            "paperId": "paper-gaokao-2021-national-b",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（全国乙卷）",
+            "groupId": "group:paper-gaokao-2021-national-b:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-national-b:reading-a:2",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 82,
+            "end": 87
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:know#s-new-3aeb29d51d8365d4",
+      "pos": "adj.",
+      "form": "knowing",
+      "glossZh": "心照不宣的；会意的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [
+    {
+      "glossZh": "知情状态（名词）",
+      "reason": "通常见于 in the know，无真题例证"
+    }
+  ],
+  "version": 6,
+  "updatedAt": "2026-12-28",
+  "origin": "gaokao",
+  "folded": false,
+  "relatedPhrases": [
+    "w:get-to-know",
+    "w:i-know-it-when-i-see-it",
+    "w:know-better",
+    "w:know-of",
+    "w:let-sb-know",
+    "w:what-do-you-know",
+    "w:you-know",
+    "w:you-know-it",
+    "w:you-know-what",
+    "w:you-never-know"
+  ]
+}

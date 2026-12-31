@@ -1,0 +1,69 @@
+{
+  "entryId": "w:go-out-of-ones-way",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "go",
+      "out",
+      "of",
+      {
+        "slot": "one's"
+      },
+      "way"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "go",
+        "out",
+        "of",
+        {
+          "slot": "one's"
+        },
+        "way"
+      ]
+    ],
+    "inflects": true
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "go out of one's way",
+  "senses": [
+    {
+      "senseId": "w:go-out-of-ones-way#s1",
+      "pos": "短语",
+      "glossZh": "特地；不怕麻烦地",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:biodegradability",
+  "headword": "biodegradability",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:biodegradable",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "biodegradable",
+        "kind": "base",
+        "entryId": "w:biodegradable"
+      },
+      {
+        "text": "ity",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌbaɪəʊdɪˌɡreɪdəˈbɪləti/",
+    "us": "/ˌbaɪoʊdɪˌɡreɪdəˈbɪləti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:biodegradability#p-main",
+      "ipa": {
+        "uk": "/ˌbaɪəʊdɪˌɡreɪdəˈbɪləti/",
+        "us": "/ˌbaɪoʊdɪˌɡreɪdəˈbɪləti/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:biodegradability#s1",
+      "pos": "n.",
+      "glossZh": "生物可降解性",
+      "pronunciationId": "w:biodegradability#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

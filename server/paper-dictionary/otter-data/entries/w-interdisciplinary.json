@@ -1,0 +1,113 @@
+{
+  "entryId": "w:interdisciplinary",
+  "headword": "interdisciplinary",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:discipline",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "inter",
+        "kind": "prefix"
+      },
+      {
+        "text": "discipline",
+        "kind": "base",
+        "entryId": "w:discipline"
+      },
+      {
+        "text": "ary",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪntəˈdɪsəplɪnəri/",
+    "us": "/ˌɪntərˈdɪsəpləneri/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:interdisciplinary#p-main",
+      "ipa": {
+        "uk": "/ˌɪntəˈdɪsəplɪnəri/",
+        "us": "/ˌɪntərˈdɪsəpləneri/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:interdisciplinary#s1",
+      "pos": "adj.",
+      "glossZh": "跨学科的",
+      "pronunciationId": "w:interdisciplinary#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:interdisciplinary#e-a4bb314ebbc72369",
+          "text": "“A visit to a museum can relate closely to courses in many subjects, such as history, science and art, and stimulate interdisciplinary approaches.”",
+          "source": {
+            "paperId": "paper-mock-anhui-hefei-2026-02-first",
+            "paperTitle": "2026年合肥市高三第一次教学质量检测英语",
+            "groupId": "group:paper-mock-anhui-hefei-2026-02-first:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-hefei-2026-02-first:reading-c:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 117,
+            "end": 134
+          }
+        },
+        {
+          "exampleId": "w:interdisciplinary#e-a57afef7b7ac5e36",
+          "text": "SCH’s interdisciplinary nature, the revival of The Campus Lantern began as a Center for Entrepreneurial Leadership (CEL) project.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-03-seventh",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（七）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-03-seventh:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-b:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 6,
+            "end": 23
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

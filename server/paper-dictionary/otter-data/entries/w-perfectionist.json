@@ -1,0 +1,133 @@
+{
+  "entryId": "w:perfectionist",
+  "headword": "perfectionist",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:perfect",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "perfect",
+        "kind": "base",
+        "entryId": "w:perfect"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      },
+      {
+        "text": "ist",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/pəˈfekʃənɪst/",
+    "us": "/pərˈfekʃənɪst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:perfectionist#p-main",
+      "ipa": {
+        "uk": "/pəˈfekʃənɪst/",
+        "us": "/pərˈfekʃənɪst/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "perfectionists",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:perfectionist#s1",
+      "pos": "n.",
+      "glossZh": "完美主义者",
+      "pronunciationId": "w:perfectionist#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:perfectionist#e-96a4cf7d3a7cd5c7",
+          "text": "High conscientiousness is related to lower job performance, especially in simple jobs where it doesn’t pay to be a perfectionist.",
+          "source": {
+            "paperId": "paper-gaokao-2022-zhejiang-jun",
+            "paperTitle": "2022 年 6 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2022-zhejiang-jun:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-zhejiang-jun:reading-c:2",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 115,
+            "end": 128
+          }
+        },
+        {
+          "exampleId": "w:perfectionist#e-f78485f8baf1fabc",
+          "text": "Perfectionists love to begin new projects, because as long as you haven’t done any work on a project, it’s possible to believe that the end result might match the ideal in your mind.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-hangzhou-2025-11-first-semester-teaching-quality-test",
+            "paperTitle": "2025-2026学年第一学期杭州市高三年级教学质量检测英语学科试题卷",
+            "groupId": "group:paper-mock-zhejiang-hangzhou-2025-11-first-semester-teaching-quality-test:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-hangzhou-2025-11-first-semester-teaching-quality-test:reading-d:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 0,
+            "end": 14
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:perfectionist#s2",
+      "pos": "adj.",
+      "glossZh": "追求完美的",
+      "pronunciationId": "w:perfectionist#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

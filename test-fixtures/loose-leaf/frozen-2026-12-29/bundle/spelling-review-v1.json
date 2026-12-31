@@ -1,0 +1,4024 @@
+{
+  "schemaVersion": "source-text-review-v5",
+  "materializationSha256": "sha256:e26380a6b809a2d45650765d152f32856807bfa48475dc12e96acc4ecb347582",
+  "reviewedBy": "import_agent",
+  "reviewedAt": "2026-12-01T00:00:00.000Z",
+  "targets": [
+    {
+      "jsonPointer": "/groups/0/blocks/0/content/0/text",
+      "before": "The library keeps one small promise to every reader in town.",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 1,
+        "region": {
+          "x": 0.1,
+          "y": 0.13,
+          "width": 0.59,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/0/questions/0/stem",
+      "before": "Which choice fits item 21?",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 1,
+        "region": {
+          "x": 0.1,
+          "y": 0.15,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/0/questions/0/options/0/text",
+      "before": "Alpha.",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 1,
+        "region": {
+          "x": 0.1,
+          "y": 0.15,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/0/questions/0/options/1/text",
+      "before": "Bravo.",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 1,
+        "region": {
+          "x": 0.1,
+          "y": 0.15,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/0/questions/0/options/2/text",
+      "before": "Charlie",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 1,
+        "region": {
+          "x": 0.1,
+          "y": 0.15,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/0/questions/0/options/3/text",
+      "before": "Delta.",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 1,
+        "region": {
+          "x": 0.1,
+          "y": 0.15,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/0/questions/1/stem",
+      "before": "Which choice fits item 22?",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 1,
+        "region": {
+          "x": 0.1,
+          "y": 0.25,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/0/questions/1/options/0/text",
+      "before": "Alpha",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 1,
+        "region": {
+          "x": 0.1,
+          "y": 0.25,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/0/questions/1/options/1/text",
+      "before": "Bravo",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 1,
+        "region": {
+          "x": 0.1,
+          "y": 0.25,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/0/questions/1/options/2/text",
+      "before": "Charlie",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 1,
+        "region": {
+          "x": 0.1,
+          "y": 0.25,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/0/questions/1/options/3/text",
+      "before": "Delta",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 1,
+        "region": {
+          "x": 0.1,
+          "y": 0.25,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/0/questions/2/stem",
+      "before": "Which choice fits item 23?",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 1,
+        "region": {
+          "x": 0.1,
+          "y": 0.35,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/0/questions/2/options/0/text",
+      "before": "Alpha",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 1,
+        "region": {
+          "x": 0.1,
+          "y": 0.35,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/0/questions/2/options/1/text",
+      "before": "Bravo",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 1,
+        "region": {
+          "x": 0.1,
+          "y": 0.35,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/0/questions/2/options/2/text",
+      "before": "Charlie",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 1,
+        "region": {
+          "x": 0.1,
+          "y": 0.35,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/0/questions/2/options/3/text",
+      "before": "Delta",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 1,
+        "region": {
+          "x": 0.1,
+          "y": 0.35,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/1/blocks/0/content/0/text",
+      "before": "A small garden grew behind the old school building, and it didn't need much care.",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 2,
+        "region": {
+          "x": 0.1,
+          "y": 0.05,
+          "width": 0.7895,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/1/blocks/1/content/0/text",
+      "before": "How the Garden Began",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 2,
+        "region": {
+          "x": 0.1,
+          "y": 0.07,
+          "width": 0.21,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/1/blocks/2/content/0/text",
+      "before": "Neighbours brought seeds, tools and plenty of water.",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 2,
+        "region": {
+          "x": 0.1,
+          "y": 0.09,
+          "width": 0.514,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/1/blocks/3/content/0/text",
+      "before": "Everyone shared the vegtables at the end of the year.",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 2,
+        "region": {
+          "x": 0.1,
+          "y": 0.11,
+          "width": 0.5235,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/1/questions/0/stem",
+      "before": "Which choice fits item 24?",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 2,
+        "region": {
+          "x": 0.1,
+          "y": 0.13,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/1/questions/0/options/0/text",
+      "before": "Alpha",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 2,
+        "region": {
+          "x": 0.1,
+          "y": 0.13,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/1/questions/0/options/1/text",
+      "before": "Bravo",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 2,
+        "region": {
+          "x": 0.1,
+          "y": 0.13,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/1/questions/0/options/2/text",
+      "before": "Charlie",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 2,
+        "region": {
+          "x": 0.1,
+          "y": 0.13,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/1/questions/0/options/3/text",
+      "before": "Delta",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 2,
+        "region": {
+          "x": 0.1,
+          "y": 0.13,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/1/questions/1/stem",
+      "before": "Which choice fits item 25?",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 2,
+        "region": {
+          "x": 0.1,
+          "y": 0.23,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/1/questions/1/options/0/text",
+      "before": "Alpha",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 2,
+        "region": {
+          "x": 0.1,
+          "y": 0.23,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/1/questions/1/options/1/text",
+      "before": "Bravo",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 2,
+        "region": {
+          "x": 0.1,
+          "y": 0.23,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/1/questions/1/options/2/text",
+      "before": "Charlie",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 2,
+        "region": {
+          "x": 0.1,
+          "y": 0.23,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/1/questions/1/options/3/text",
+      "before": "Delta",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 2,
+        "region": {
+          "x": 0.1,
+          "y": 0.23,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/1/questions/2/stem",
+      "before": "Which choice fits item 26?",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 2,
+        "region": {
+          "x": 0.1,
+          "y": 0.33,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/1/questions/2/options/0/text",
+      "before": "Alpha",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 2,
+        "region": {
+          "x": 0.1,
+          "y": 0.33,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/1/questions/2/options/1/text",
+      "before": "Bravo",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 2,
+        "region": {
+          "x": 0.1,
+          "y": 0.33,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/1/questions/2/options/2/text",
+      "before": "Charlie",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 2,
+        "region": {
+          "x": 0.1,
+          "y": 0.33,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/1/questions/2/options/3/text",
+      "before": "Delta",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 2,
+        "region": {
+          "x": 0.1,
+          "y": 0.33,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/1/questions/3/stem",
+      "before": "Which choice fits item 27?",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 2,
+        "region": {
+          "x": 0.1,
+          "y": 0.43,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/1/questions/3/options/0/text",
+      "before": "Alpha",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 2,
+        "region": {
+          "x": 0.1,
+          "y": 0.43,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/1/questions/3/options/1/text",
+      "before": "Bravo",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 2,
+        "region": {
+          "x": 0.1,
+          "y": 0.43,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/1/questions/3/options/2/text",
+      "before": "Charlie",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 2,
+        "region": {
+          "x": 0.1,
+          "y": 0.43,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/1/questions/3/options/3/text",
+      "before": "Delta",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 2,
+        "region": {
+          "x": 0.1,
+          "y": 0.43,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/2/blocks/0/content/0/text",
+      "before": "Many birds return to the quiet lake each spring and they",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 3,
+        "region": {
+          "x": 0.1,
+          "y": 0.05,
+          "width": 0.552,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/2/blocks/1/content/0/text",
+      "before": "rest on the water until the sun goes down.",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 3,
+        "region": {
+          "x": 0.1,
+          "y": 0.07,
+          "width": 0.41900000000000004,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/2/blocks/2/content/0/text",
+      "before": "Season Birds",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 3,
+        "region": {
+          "x": 0.1,
+          "y": 0.09,
+          "width": 0.134,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/2/blocks/3/content/0/text",
+      "before": "Spring Geese",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 3,
+        "region": {
+          "x": 0.1,
+          "y": 0.11,
+          "width": 0.134,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/2/blocks/4/content/0/text",
+      "before": "Autumn Swans",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 3,
+        "region": {
+          "x": 0.1,
+          "y": 0.13,
+          "width": 0.134,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/2/questions/0/stem",
+      "before": "Which choice fits item 28?",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 3,
+        "region": {
+          "x": 0.1,
+          "y": 0.15,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/2/questions/0/options/0/text",
+      "before": "Alpha",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 3,
+        "region": {
+          "x": 0.1,
+          "y": 0.15,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/2/questions/0/options/1/text",
+      "before": "Bravo",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 3,
+        "region": {
+          "x": 0.1,
+          "y": 0.15,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/2/questions/0/options/2/text",
+      "before": "Charlie",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 3,
+        "region": {
+          "x": 0.1,
+          "y": 0.15,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/2/questions/0/options/3/text",
+      "before": "Delta",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 3,
+        "region": {
+          "x": 0.1,
+          "y": 0.15,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/2/questions/1/stem",
+      "before": "Which choice fits item 29?",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 3,
+        "region": {
+          "x": 0.1,
+          "y": 0.25,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/2/questions/1/options/0/text",
+      "before": "Alpha",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 3,
+        "region": {
+          "x": 0.1,
+          "y": 0.25,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/2/questions/1/options/1/text",
+      "before": "Bravo",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 3,
+        "region": {
+          "x": 0.1,
+          "y": 0.25,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/2/questions/1/options/2/text",
+      "before": "Charlie",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 3,
+        "region": {
+          "x": 0.1,
+          "y": 0.25,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/2/questions/1/options/3/text",
+      "before": "Delta",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 3,
+        "region": {
+          "x": 0.1,
+          "y": 0.25,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/2/questions/2/stem",
+      "before": "Which choice fits item 30?",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 3,
+        "region": {
+          "x": 0.1,
+          "y": 0.35,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/2/questions/2/options/0/text",
+      "before": "Alpha",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 3,
+        "region": {
+          "x": 0.1,
+          "y": 0.35,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/2/questions/2/options/1/text",
+      "before": "Bravo",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 3,
+        "region": {
+          "x": 0.1,
+          "y": 0.35,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/2/questions/2/options/2/text",
+      "before": "Charlie",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 3,
+        "region": {
+          "x": 0.1,
+          "y": 0.35,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/2/questions/2/options/3/text",
+      "before": "Delta",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 3,
+        "region": {
+          "x": 0.1,
+          "y": 0.35,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/2/questions/3/stem",
+      "before": "Which choice fits item 31?",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 3,
+        "region": {
+          "x": 0.1,
+          "y": 0.45,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/2/questions/3/options/0/text",
+      "before": "Alpha",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 3,
+        "region": {
+          "x": 0.1,
+          "y": 0.45,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/2/questions/3/options/1/text",
+      "before": "Bravo",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 3,
+        "region": {
+          "x": 0.1,
+          "y": 0.45,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/2/questions/3/options/2/text",
+      "before": "Charlie",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 3,
+        "region": {
+          "x": 0.1,
+          "y": 0.45,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/2/questions/3/options/3/text",
+      "before": "Delta",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 3,
+        "region": {
+          "x": 0.1,
+          "y": 0.45,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/3/blocks/0/content/0/text",
+      "before": "最佳选项。Scientists tested a simple tool that slowly cleans",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 3,
+        "region": {
+          "x": 0.1,
+          "y": 0.57,
+          "width": 0.5425,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/3/blocks/1/content/0/text",
+      "before": "river water without any power.",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 4,
+        "region": {
+          "x": 0.1,
+          "y": 0.03,
+          "width": 0.30500000000000005,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/3/blocks/2/content/0/text",
+      "before": "The tool costs very little,",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 4,
+        "region": {
+          "x": 0.1,
+          "y": 0.05,
+          "width": 0.30000000000000004,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/3/blocks/3/content/0/text",
+      "before": "Children learn to use it inone day.",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 4,
+        "region": {
+          "x": 0.1,
+          "y": 0.07,
+          "width": 0.35250000000000004,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/3/blocks/4/content/0/text",
+      "before": "so villages can afford it.",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 4,
+        "region": {
+          "x": 0.41,
+          "y": 0.05,
+          "width": 0.27999999999999997,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/3/blocks/5/content/0/text",
+      "before": "It works in rain and sun alike.",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 4,
+        "region": {
+          "x": 0.1,
+          "y": 0.11,
+          "width": 0.3145,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/3/questions/0/stem",
+      "before": "Which choice fits item 32?",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 4,
+        "region": {
+          "x": 0.1,
+          "y": 0.13,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/3/questions/0/options/0/text",
+      "before": "Alpha",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 4,
+        "region": {
+          "x": 0.1,
+          "y": 0.13,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/3/questions/0/options/1/text",
+      "before": "Bravo",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 4,
+        "region": {
+          "x": 0.1,
+          "y": 0.13,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/3/questions/0/options/2/text",
+      "before": "Charlie",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 4,
+        "region": {
+          "x": 0.1,
+          "y": 0.13,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/3/questions/0/options/3/text",
+      "before": "Delta",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 4,
+        "region": {
+          "x": 0.1,
+          "y": 0.13,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/3/questions/1/stem",
+      "before": "Which choice fits item 33?",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 4,
+        "region": {
+          "x": 0.1,
+          "y": 0.23,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/3/questions/1/options/0/text",
+      "before": "Alpha",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 4,
+        "region": {
+          "x": 0.1,
+          "y": 0.23,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/3/questions/1/options/1/text",
+      "before": "Bravo",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 4,
+        "region": {
+          "x": 0.1,
+          "y": 0.23,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/3/questions/1/options/2/text",
+      "before": "Charlie",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 4,
+        "region": {
+          "x": 0.1,
+          "y": 0.23,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/3/questions/1/options/3/text",
+      "before": "Delta",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 4,
+        "region": {
+          "x": 0.1,
+          "y": 0.23,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/3/questions/2/stem",
+      "before": "Which choice fits item 34?",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 4,
+        "region": {
+          "x": 0.1,
+          "y": 0.33,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/3/questions/2/options/0/text",
+      "before": "Alpha",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 4,
+        "region": {
+          "x": 0.1,
+          "y": 0.33,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/3/questions/2/options/1/text",
+      "before": "Bravo",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 4,
+        "region": {
+          "x": 0.1,
+          "y": 0.33,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/3/questions/2/options/2/text",
+      "before": "Charlie",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 4,
+        "region": {
+          "x": 0.1,
+          "y": 0.33,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/3/questions/2/options/3/text",
+      "before": "Delta",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 4,
+        "region": {
+          "x": 0.1,
+          "y": 0.33,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/3/questions/3/stem",
+      "before": "Which choice fits item 35?",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 4,
+        "region": {
+          "x": 0.1,
+          "y": 0.43,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/3/questions/3/options/0/text",
+      "before": "Alpha",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 4,
+        "region": {
+          "x": 0.1,
+          "y": 0.43,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/3/questions/3/options/1/text",
+      "before": "Bravo",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 4,
+        "region": {
+          "x": 0.1,
+          "y": 0.43,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/3/questions/3/options/2/text",
+      "before": "Charlie",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 4,
+        "region": {
+          "x": 0.1,
+          "y": 0.43,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/3/questions/3/options/3/text",
+      "before": "Delta",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 4,
+        "region": {
+          "x": 0.1,
+          "y": 0.43,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/4/blocks/0/content/0/text",
+      "before": "The seven-choices source text has ",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 5,
+        "region": {
+          "x": 0.1,
+          "y": 0.07,
+          "width": 0.552,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/4/blocks/0/content/2/text",
+      "before": " for learners.",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 5,
+        "region": {
+          "x": 0.1,
+          "y": 0.07,
+          "width": 0.552,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/4/blocks/1/content/0/text",
+      "before": "The seven-choices source text has ",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 5,
+        "region": {
+          "x": 0.1,
+          "y": 0.09,
+          "width": 0.552,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/4/blocks/1/content/2/text",
+      "before": " for learners.",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 5,
+        "region": {
+          "x": 0.1,
+          "y": 0.09,
+          "width": 0.552,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/4/blocks/2/content/0/text",
+      "before": "The seven-choices source text has ",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 5,
+        "region": {
+          "x": 0.1,
+          "y": 0.11,
+          "width": 0.552,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/4/blocks/2/content/2/text",
+      "before": " for learners.",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 5,
+        "region": {
+          "x": 0.1,
+          "y": 0.11,
+          "width": 0.552,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/4/blocks/3/content/0/text",
+      "before": "The seven-choices source text has ",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 5,
+        "region": {
+          "x": 0.1,
+          "y": 0.13,
+          "width": 0.552,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/4/blocks/3/content/2/text",
+      "before": " for learners.",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 5,
+        "region": {
+          "x": 0.1,
+          "y": 0.13,
+          "width": 0.552,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/4/blocks/4/content/0/text",
+      "before": "The seven-choices source text has ",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 5,
+        "region": {
+          "x": 0.1,
+          "y": 0.15,
+          "width": 0.552,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/4/blocks/4/content/2/text",
+      "before": " for learners.",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 5,
+        "region": {
+          "x": 0.1,
+          "y": 0.15,
+          "width": 0.552,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/4/optionBank/0/text",
+      "before": "A option sentence for the first place.",
+      "sourceLocator": null,
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/4/optionBank/1/text",
+      "before": "A option sentence for the second place.",
+      "sourceLocator": null,
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/4/optionBank/2/text",
+      "before": "A option sentence for the third place.",
+      "sourceLocator": null,
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/4/optionBank/3/text",
+      "before": "A option sentence for the fourth place.",
+      "sourceLocator": null,
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/4/optionBank/4/text",
+      "before": "A option sentence for the fifth place.",
+      "sourceLocator": null,
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/4/optionBank/5/text",
+      "before": "A option sentence for the sixth place.",
+      "sourceLocator": null,
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/4/optionBank/6/text",
+      "before": "A option sentence for the last place.",
+      "sourceLocator": null,
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/blocks/0/content/0/text",
+      "before": "The cloze source text says: ",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.09,
+          "width": 0.8,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/blocks/0/content/2/text",
+      "before": " and ",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.09,
+          "width": 0.8,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/blocks/0/content/4/text",
+      "before": " and ",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.09,
+          "width": 0.8,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/blocks/0/content/6/text",
+      "before": " and ",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.09,
+          "width": 0.8,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/blocks/0/content/8/text",
+      "before": " and ",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.09,
+          "width": 0.8,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/blocks/0/content/10/text",
+      "before": " and ",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.09,
+          "width": 0.8,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/blocks/0/content/12/text",
+      "before": " and ",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.09,
+          "width": 0.8,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/blocks/0/content/14/text",
+      "before": " and ",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.09,
+          "width": 0.8,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/blocks/0/content/16/text",
+      "before": " and ",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.09,
+          "width": 0.8,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/blocks/0/content/18/text",
+      "before": " and ",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.09,
+          "width": 0.8,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/blocks/0/content/20/text",
+      "before": " and ",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.09,
+          "width": 0.8,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/blocks/0/content/22/text",
+      "before": " and ",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.09,
+          "width": 0.8,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/blocks/0/content/24/text",
+      "before": " and ",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.09,
+          "width": 0.8,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/blocks/0/content/26/text",
+      "before": " and ",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.09,
+          "width": 0.8,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/blocks/0/content/28/text",
+      "before": " and ",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.09,
+          "width": 0.8,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/0/options/0/text",
+      "before": "Alpha",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.11,
+          "width": 0.30500000000000005,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/0/options/1/text",
+      "before": "Bravo",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.11,
+          "width": 0.30500000000000005,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/0/options/2/text",
+      "before": "Charlie",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.11,
+          "width": 0.30500000000000005,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/0/options/3/text",
+      "before": "Delta",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.11,
+          "width": 0.30500000000000005,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/1/options/0/text",
+      "before": "Alpha",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.21,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/1/options/1/text",
+      "before": "Bravo",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.21,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/1/options/2/text",
+      "before": "Charlie",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.21,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/1/options/3/text",
+      "before": "Delta",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.21,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/2/options/0/text",
+      "before": "Alpha",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.31,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/2/options/1/text",
+      "before": "Bravo",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.31,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/2/options/2/text",
+      "before": "Charlie",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.31,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/2/options/3/text",
+      "before": "Delta",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.31,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/3/options/0/text",
+      "before": "Alpha",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.41,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/3/options/1/text",
+      "before": "Bravo",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.41,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/3/options/2/text",
+      "before": "Charlie",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.41,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/3/options/3/text",
+      "before": "Delta",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.41,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/4/options/0/text",
+      "before": "Alpha",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.51,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/4/options/1/text",
+      "before": "Bravo",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.51,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/4/options/2/text",
+      "before": "Charlie",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.51,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/4/options/3/text",
+      "before": "Delta",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 6,
+        "region": {
+          "x": 0.1,
+          "y": 0.51,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/5/options/0/text",
+      "before": "Alpha",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 7,
+        "region": {
+          "x": 0.1,
+          "y": 0.03,
+          "width": 0.30500000000000005,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/5/options/1/text",
+      "before": "Bravo",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 7,
+        "region": {
+          "x": 0.1,
+          "y": 0.03,
+          "width": 0.30500000000000005,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/5/options/2/text",
+      "before": "Charlie",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 7,
+        "region": {
+          "x": 0.1,
+          "y": 0.03,
+          "width": 0.30500000000000005,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/5/options/3/text",
+      "before": "Delta",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 7,
+        "region": {
+          "x": 0.1,
+          "y": 0.03,
+          "width": 0.30500000000000005,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/6/options/0/text",
+      "before": "Alpha",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 7,
+        "region": {
+          "x": 0.1,
+          "y": 0.13,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/6/options/1/text",
+      "before": "Bravo",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 7,
+        "region": {
+          "x": 0.1,
+          "y": 0.13,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/6/options/2/text",
+      "before": "Charlie",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 7,
+        "region": {
+          "x": 0.1,
+          "y": 0.13,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/6/options/3/text",
+      "before": "Delta",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 7,
+        "region": {
+          "x": 0.1,
+          "y": 0.13,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/7/options/0/text",
+      "before": "Alpha",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 7,
+        "region": {
+          "x": 0.1,
+          "y": 0.23,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/7/options/1/text",
+      "before": "Bravo",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 7,
+        "region": {
+          "x": 0.1,
+          "y": 0.23,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/7/options/2/text",
+      "before": "Charlie",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 7,
+        "region": {
+          "x": 0.1,
+          "y": 0.23,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/7/options/3/text",
+      "before": "Delta",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 7,
+        "region": {
+          "x": 0.1,
+          "y": 0.23,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/8/options/0/text",
+      "before": "Alpha",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 7,
+        "region": {
+          "x": 0.1,
+          "y": 0.33,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/8/options/1/text",
+      "before": "Bravo",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 7,
+        "region": {
+          "x": 0.1,
+          "y": 0.33,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/8/options/2/text",
+      "before": "Charlie",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 7,
+        "region": {
+          "x": 0.1,
+          "y": 0.33,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/8/options/3/text",
+      "before": "Delta",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 7,
+        "region": {
+          "x": 0.1,
+          "y": 0.33,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/9/options/0/text",
+      "before": "Alpha",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 7,
+        "region": {
+          "x": 0.1,
+          "y": 0.43,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/9/options/1/text",
+      "before": "Bravo",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 7,
+        "region": {
+          "x": 0.1,
+          "y": 0.43,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/9/options/2/text",
+      "before": "Charlie",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 7,
+        "region": {
+          "x": 0.1,
+          "y": 0.43,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/9/options/3/text",
+      "before": "Delta",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 7,
+        "region": {
+          "x": 0.1,
+          "y": 0.43,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/10/options/0/text",
+      "before": "Alpha",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 7,
+        "region": {
+          "x": 0.1,
+          "y": 0.53,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/10/options/1/text",
+      "before": "Bravo",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 7,
+        "region": {
+          "x": 0.1,
+          "y": 0.53,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/10/options/2/text",
+      "before": "Charlie",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 7,
+        "region": {
+          "x": 0.1,
+          "y": 0.53,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/10/options/3/text",
+      "before": "Delta",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 7,
+        "region": {
+          "x": 0.1,
+          "y": 0.53,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/11/options/0/text",
+      "before": "Alpha",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 7,
+        "region": {
+          "x": 0.1,
+          "y": 0.63,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/11/options/1/text",
+      "before": "Bravo",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 7,
+        "region": {
+          "x": 0.1,
+          "y": 0.63,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/11/options/2/text",
+      "before": "Charlie",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 7,
+        "region": {
+          "x": 0.1,
+          "y": 0.63,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/11/options/3/text",
+      "before": "Delta",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 7,
+        "region": {
+          "x": 0.1,
+          "y": 0.63,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/12/options/0/text",
+      "before": "Alpha",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 7,
+        "region": {
+          "x": 0.1,
+          "y": 0.73,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/12/options/1/text",
+      "before": "Bravo",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 7,
+        "region": {
+          "x": 0.1,
+          "y": 0.73,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/12/options/2/text",
+      "before": "Charlie",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 7,
+        "region": {
+          "x": 0.1,
+          "y": 0.73,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/12/options/3/text",
+      "before": "Delta",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 7,
+        "region": {
+          "x": 0.1,
+          "y": 0.73,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/13/options/0/text",
+      "before": "Alpha",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 8,
+        "region": {
+          "x": 0.1,
+          "y": 0.03,
+          "width": 0.30500000000000005,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/13/options/1/text",
+      "before": "Bravo",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 8,
+        "region": {
+          "x": 0.1,
+          "y": 0.03,
+          "width": 0.30500000000000005,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/13/options/2/text",
+      "before": "Charlie",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 8,
+        "region": {
+          "x": 0.1,
+          "y": 0.03,
+          "width": 0.30500000000000005,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/13/options/3/text",
+      "before": "Delta",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 8,
+        "region": {
+          "x": 0.1,
+          "y": 0.03,
+          "width": 0.30500000000000005,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/14/options/0/text",
+      "before": "Alpha",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 8,
+        "region": {
+          "x": 0.1,
+          "y": 0.13,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/14/options/1/text",
+      "before": "Bravo",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 8,
+        "region": {
+          "x": 0.1,
+          "y": 0.13,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/14/options/2/text",
+      "before": "Charlie",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 8,
+        "region": {
+          "x": 0.1,
+          "y": 0.13,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/5/questions/14/options/3/text",
+      "before": "Delta",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 8,
+        "region": {
+          "x": 0.1,
+          "y": 0.13,
+          "width": 0.30500000000000005,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/6/blocks/0/content/0/text",
+      "before": "The grammar-fill source text helps: ",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 8,
+        "region": {
+          "x": 0.1,
+          "y": 0.27,
+          "width": 0.8,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/6/blocks/0/content/2/text",
+      "before": "(learn) and ",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 8,
+        "region": {
+          "x": 0.1,
+          "y": 0.27,
+          "width": 0.8,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/6/blocks/0/content/4/text",
+      "before": " and ",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 8,
+        "region": {
+          "x": 0.1,
+          "y": 0.27,
+          "width": 0.8,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/6/blocks/0/content/6/text",
+      "before": "(learn) and ",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 8,
+        "region": {
+          "x": 0.1,
+          "y": 0.27,
+          "width": 0.8,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/6/blocks/0/content/8/text",
+      "before": " and ",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 8,
+        "region": {
+          "x": 0.1,
+          "y": 0.27,
+          "width": 0.8,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/6/blocks/0/content/10/text",
+      "before": "(learn) and ",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 8,
+        "region": {
+          "x": 0.1,
+          "y": 0.27,
+          "width": 0.8,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/6/blocks/0/content/12/text",
+      "before": " and ",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 8,
+        "region": {
+          "x": 0.1,
+          "y": 0.27,
+          "width": 0.8,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/6/blocks/0/content/14/text",
+      "before": "(learn) and ",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 8,
+        "region": {
+          "x": 0.1,
+          "y": 0.27,
+          "width": 0.8,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/6/blocks/0/content/16/text",
+      "before": " and ",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 8,
+        "region": {
+          "x": 0.1,
+          "y": 0.27,
+          "width": 0.8,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/6/blocks/0/content/18/text",
+      "before": "(learn) and ",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 8,
+        "region": {
+          "x": 0.1,
+          "y": 0.27,
+          "width": 0.8,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/6/questions/0/prompt",
+      "before": "learn",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 8,
+        "region": {
+          "x": 0.1,
+          "y": 0.27,
+          "width": 0.8,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/6/questions/2/prompt",
+      "before": "learn",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 8,
+        "region": {
+          "x": 0.1,
+          "y": 0.27,
+          "width": 0.8,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/6/questions/4/prompt",
+      "before": "learn",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 8,
+        "region": {
+          "x": 0.1,
+          "y": 0.27,
+          "width": 0.8,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/6/questions/6/prompt",
+      "before": "learn",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 8,
+        "region": {
+          "x": 0.1,
+          "y": 0.27,
+          "width": 0.8,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/6/questions/8/prompt",
+      "before": "learn",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 8,
+        "region": {
+          "x": 0.1,
+          "y": 0.27,
+          "width": 0.8,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/7/blocks/0/content/0/text",
+      "before": "假定你是李华，请给Chris写一封邮件。",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 9,
+        "region": {
+          "x": 0.1,
+          "y": 0.07,
+          "width": 0.21,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/7/blocks/2/content/0/text",
+      "before": "1. Share the meeting time;",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 9,
+        "region": {
+          "x": 0.1,
+          "y": 0.11,
+          "width": 0.267,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/7/blocks/3/content/0/text",
+      "before": "2. Invite new members.",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 9,
+        "region": {
+          "x": 0.1,
+          "y": 0.13,
+          "width": 0.229,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/7/blocks/7/content/0/text",
+      "before": "Dear Chris,",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 9,
+        "region": {
+          "x": 0.1,
+          "y": 0.21,
+          "width": 0.1245,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/7/blocks/8/content/0/text",
+      "before": "Yours,",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 9,
+        "region": {
+          "x": 0.1,
+          "y": 0.23,
+          "width": 0.07699999999999999,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/7/blocks/9/content/0/text",
+      "before": "Li Hua",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 9,
+        "region": {
+          "x": 0.1,
+          "y": 0.25,
+          "width": 0.07699999999999999,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/7/writingTask/prompt",
+      "before": "假定你是李华，请给Chris写一封邮件。",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 9,
+        "region": {
+          "x": 0.1,
+          "y": 0.07,
+          "width": 0.21,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/7/writingTask/givenSkeleton/0/text",
+      "before": "Dear Chris,",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 9,
+        "region": {
+          "x": 0.1,
+          "y": 0.07,
+          "width": 0.21,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/7/writingTask/givenSkeleton/1/text",
+      "before": "Yours,",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 9,
+        "region": {
+          "x": 0.1,
+          "y": 0.07,
+          "width": 0.21,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/7/writingTask/givenSkeleton/2/text",
+      "before": "Li Hua",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 9,
+        "region": {
+          "x": 0.1,
+          "y": 0.07,
+          "width": 0.21,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/7/writingTask/officialModelAnswer",
+      "before": "Dear Chris,\nJoin us on Friday to read and share new ideas.\nYours,\nLi Hua",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 9,
+        "region": {
+          "x": 0.1,
+          "y": 0.07,
+          "width": 0.21,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/8/blocks/1/content/0/text",
+      "before": "Story material tells how Mia found a lost notebook.",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 9,
+        "region": {
+          "x": 0.1,
+          "y": 0.31,
+          "width": 0.5045,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/8/blocks/2/content/0/text",
+      "before": "The owner name was written on its first page.",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 9,
+        "region": {
+          "x": 0.1,
+          "y": 0.33,
+          "width": 0.4475,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/8/blocks/6/content/0/text",
+      "before": "Paragraph one starter.",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 9,
+        "region": {
+          "x": 0.1,
+          "y": 0.41,
+          "width": 0.229,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/8/blocks/7/content/0/text",
+      "before": "Paragraph two starter.",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 9,
+        "region": {
+          "x": 0.1,
+          "y": 0.43,
+          "width": 0.229,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/8/writingTask/material/0",
+      "before": "Story material tells how Mia found a lost notebook.",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 9,
+        "region": {
+          "x": 0.1,
+          "y": 0.29,
+          "width": 0.25750000000000006,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/8/writingTask/material/1",
+      "before": "The owner name was written on its first page.",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 9,
+        "region": {
+          "x": 0.1,
+          "y": 0.29,
+          "width": 0.25750000000000006,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/8/writingTask/starters/0",
+      "before": "Paragraph one starter.",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 9,
+        "region": {
+          "x": 0.1,
+          "y": 0.29,
+          "width": 0.25750000000000006,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/8/writingTask/starters/1",
+      "before": "Paragraph two starter.",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 9,
+        "region": {
+          "x": 0.1,
+          "y": 0.29,
+          "width": 0.25750000000000006,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/groups/8/writingTask/officialModelAnswer",
+      "before": "Paragraph one starter. The teacher soon found its owner.\nParagraph two starter. They became good friends.",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "questions",
+        "page": 9,
+        "region": {
+          "x": 0.1,
+          "y": 0.29,
+          "width": 0.25750000000000006,
+          "height": 0.014000000000000012
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/answers/35/value",
+      "before": "Learning",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "answers",
+        "page": 1,
+        "region": {
+          "x": 0.1,
+          "y": 0.11,
+          "width": 0.799,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/answers/36/value",
+      "before": "quick ly",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "answers",
+        "page": 1,
+        "region": {
+          "x": 0.1,
+          "y": 0.11,
+          "width": 0.799,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/answers/37/value",
+      "before": "on",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "answers",
+        "page": 1,
+        "region": {
+          "x": 0.1,
+          "y": 0.11,
+          "width": 0.799,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/answers/38/value",
+      "before": "the",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "answers",
+        "page": 1,
+        "region": {
+          "x": 0.1,
+          "y": 0.11,
+          "width": 0.799,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/answers/39/value",
+      "before": "Path",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "answers",
+        "page": 1,
+        "region": {
+          "x": 0.1,
+          "y": 0.11,
+          "width": 0.799,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/answers/40/value",
+      "before": "and",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "answers",
+        "page": 1,
+        "region": {
+          "x": 0.1,
+          "y": 0.11,
+          "width": 0.799,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/answers/41/value",
+      "before": "shared",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "answers",
+        "page": 1,
+        "region": {
+          "x": 0.1,
+          "y": 0.11,
+          "width": 0.799,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/answers/43/value",
+      "before": "kind",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "answers",
+        "page": 1,
+        "region": {
+          "x": 0.1,
+          "y": 0.11,
+          "width": 0.799,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    },
+    {
+      "jsonPointer": "/answers/44/value",
+      "before": "note",
+      "sourceLocator": {
+        "kind": "page_region",
+        "documentId": "answers",
+        "page": 1,
+        "region": {
+          "x": 0.1,
+          "y": 0.11,
+          "width": 0.799,
+          "height": 0.013999999999999999
+        }
+      },
+      "decision": "unchanged",
+      "note": "",
+      "corrections": []
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "entryId": "w:restart",
+  "headword": "restart",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌriːˈstɑːt/",
+    "us": "/ˌriːˈstɑːrt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:restart#p-main",
+      "ipa": {
+        "uk": "/ˌriːˈstɑːt/",
+        "us": "/ˌriːˈstɑːrt/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "动词"
+    },
+    {
+      "pronunciationId": "w:restart#p-noun",
+      "ipa": {
+        "uk": "/ˈriːstɑːt/",
+        "us": "/ˈriːstɑːrt/"
+      },
+      "ipaSource": "人工核定，资料未收",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词"
+    }
+  ],
+  "forms": [
+    {
+      "form": "restarts",
+      "tags": [
+        "present",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "restarting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "restarted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:restart#s1",
+      "pos": "v.",
+      "glossZh": "重新开始",
+      "pronunciationId": "w:restart#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:restart#e-6f8ba659b7466924",
+          "text": "Lastly, due to repairs earlier today, train services on the T1 Western Line have restarted but are running up to twenty minutes late.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（四）英语",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-11-fourth:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 81,
+            "end": 90
+          }
+        },
+        {
+          "exampleId": "w:restart#e-d5835e68fbf94e42",
+          "text": "Microsoft has signed a long-term deal to restart a nuclear reactor at Three Mile Island to supply its data centres.",
+          "source": {
+            "paperId": "paper-mock-fujian-xiamen-2026-03-senior-three-mock-test",
+            "paperTitle": "厦门市2026届高中毕业班模拟测试",
+            "groupId": "group:paper-mock-fujian-xiamen-2026-03-senior-three-mock-test:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-xiamen-2026-03-senior-three-mock-test:reading-d:6",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 41,
+            "end": 48
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:restart#s2",
+      "pos": "n.",
+      "glossZh": "重新开始；重启",
+      "pronunciationId": "w:restart#p-noun",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

@@ -1,0 +1,101 @@
+{
+  "entryId": "w:turbine",
+  "headword": "turbine",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtɜːbaɪn/",
+    "us": "/ˈtɜːrbaɪn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:turbine#p-main",
+      "ipa": {
+        "uk": "/ˈtɜːbaɪn/",
+        "us": "/ˈtɜːrbaɪn/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "turbines",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:turbine#s1",
+      "pos": "n.",
+      "glossZh": "涡轮机",
+      "pronunciationId": "w:turbine#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:turbine#e-9d02e34f870a778a",
+          "text": "Scientists seeking further improvements in power efficiency noticed that a significant portion of energy is wasted generating steam to drive turbines（涡轮机）.",
+          "source": {
+            "paperId": "paper-mock-shandong-jining-2026-03-first",
+            "paperTitle": "济宁市2026年高考第一次模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-jining-2026-03-first:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jining-2026-03-first:reading-c:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 141,
+            "end": 149
+          }
+        },
+        {
+          "exampleId": "w:turbine#e-824bb468beb43192",
+          "text": "The coal plant’s turbine blades (涡轮叶片) and connected generator could then turn that heat into backup energy.",
+          "source": {
+            "paperId": "paper-mock-chongqing-nankai-2026-m2",
+            "paperTitle": "重庆市高2026届高三第二次质量检测",
+            "groupId": "group:paper-mock-chongqing-nankai-2026-m2:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-nankai-2026-m2:reading-d:2",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 17,
+            "end": 24
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

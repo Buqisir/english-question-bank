@@ -1,0 +1,18 @@
+/* 横滑的一行：还能滑的那一边淡出 28px（useScrollFade.ts 写 data-fade-*）。 */
+[data-fade-end] {
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+
+[data-fade-start] {
+  mask-image: linear-gradient(to right, transparent, #000 28px);
+}
+
+[data-fade-start][data-fade-end] {
+  mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+}
+
+/* 键盘停在里面时不淡：焦点圈要看得全。 */
+[data-fade-start]:has(:focus-visible),
+[data-fade-end]:has(:focus-visible) {
+  mask-image: none;
+}

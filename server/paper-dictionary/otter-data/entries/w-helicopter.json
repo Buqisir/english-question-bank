@@ -1,0 +1,164 @@
+{
+  "entryId": "w:helicopter",
+  "headword": "helicopter",
+  "kind": "word",
+  "lists": [
+    "3100"
+  ],
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhelɪkɒptə/",
+    "us": "/ˈhelɪkɑːptər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:helicopter#p-main",
+      "ipa": {
+        "uk": "/ˈhelɪkɒptə/",
+        "us": "/ˈhelɪkɑːptər/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "helicopters",
+      "tags": [
+        "plural",
+        "present",
+        "singular",
+        "third-person"
+      ]
+    },
+    {
+      "form": "helicoptered",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "helicoptering",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 2,
+    "mock": 14
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 5
+  },
+  "senses": [
+    {
+      "senseId": "w:helicopter#s1",
+      "pos": "n.",
+      "glossZh": "直升机",
+      "pronunciationId": "w:helicopter#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 2,
+        "mock": 9
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:helicopter#e-16eaec40b8e8b5d3",
+          "text": "He told me a helicopter was on its way, but it would be 30 minutes before it arrived.",
+          "source": {
+            "paperId": "paper-gaokao-2020-zhejiang-jul",
+            "paperTitle": "2020 年 7 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2020-zhejiang-jul:writing-continuation",
+            "locator": {
+              "paragraph": 8,
+              "paragraphId": "block:paper-gaokao-2020-zhejiang-jul:writing-continuation:8",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 13,
+            "end": 23
+          }
+        },
+        {
+          "exampleId": "w:helicopter#e-1b0ad249de942205",
+          "text": "At that very moment, the helicopter arrived.",
+          "source": {
+            "paperId": "paper-gaokao-2020-zhejiang-jul",
+            "paperTitle": "2020 年 7 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2020-zhejiang-jul:writing-continuation",
+            "locator": {
+              "paragraph": 15,
+              "paragraphId": "block:paper-gaokao-2020-zhejiang-jul:writing-continuation:15",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 25,
+            "end": 35
+          }
+        },
+        {
+          "exampleId": "w:helicopter#e-991ee81272f5b2f1",
+          "text": "As I watched him being flown off the mountain by helicopter, relief flooded through me – and then reality hit.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-nantong-2026-01-senior-three-academic-quality-monitoring",
+            "paperTitle": "南通市2026届高三学业质量监测英语试卷",
+            "groupId": "group:paper-mock-jiangsu-nantong-2026-01-senior-three-academic-quality-monitoring:writing-continuation",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-mock-jiangsu-nantong-2026-01-senior-three-academic-quality-monitoring:writing-continuation:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 49,
+            "end": 59
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:helicopter#s3",
+      "pos": "v.",
+      "glossZh": "用直升机运送",
+      "pronunciationId": "w:helicopter#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [
+    {
+      "glossZh": "混凝土抹平机、带翼果实、旋转舞步",
+      "reason": "专门用法或罕见俗称"
+    }
+  ],
+  "version": 4,
+  "updatedAt": "2026-12-29",
+  "origin": "gaokao",
+  "folded": false,
+  "relatedPhrases": [
+    "w:helicopter-mom",
+    "w:helicopter-parent"
+  ]
+}

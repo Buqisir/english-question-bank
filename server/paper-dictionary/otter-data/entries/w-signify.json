@@ -1,0 +1,94 @@
+{
+  "entryId": "w:signify",
+  "headword": "signify",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:sign",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "sign",
+        "kind": "base",
+        "entryId": "w:sign"
+      },
+      {
+        "text": "ify",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsɪɡnɪfaɪ/",
+    "us": "/ˈsɪɡnɪfaɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:signify#p-main",
+      "ipa": {
+        "uk": "/ˈsɪɡnɪfaɪ/",
+        "us": "/ˈsɪɡnɪfaɪ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "signifies",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "signifying",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "signified",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:signify#s1",
+      "pos": "v.",
+      "glossZh": "表示；意味着",
+      "pronunciationId": "w:signify#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

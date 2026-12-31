@@ -1,0 +1,72 @@
+{
+  "entryId": "w:free-range",
+  "headword": "free-range",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "free",
+        "kind": "part",
+        "entryId": "w:free"
+      },
+      {
+        "text": "range",
+        "kind": "part",
+        "entryId": "w:range"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌfriː ˈreɪndʒ/",
+    "us": "/ˌfriː ˈreɪndʒ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:free-range#p-main",
+      "ipa": {
+        "uk": "/ˌfriː ˈreɪndʒ/",
+        "us": "/ˌfriː ˈreɪndʒ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:free-range#s1",
+      "pos": "adj.",
+      "glossZh": "散养的；放养的",
+      "pronunciationId": "w:free-range#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

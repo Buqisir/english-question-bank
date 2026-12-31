@@ -1,0 +1,101 @@
+{
+  "entryId": "w:gunshot",
+  "headword": "gunshot",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɡʌnʃɒt/",
+    "us": "/ˈɡʌnʃɑːt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:gunshot#p-main",
+      "ipa": {
+        "uk": "/ˈɡʌnʃɒt/",
+        "us": "/ˈɡʌnʃɑːt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "gunshots",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:gunshot#s1",
+      "pos": "n.",
+      "glossZh": "枪声；射击",
+      "pronunciationId": "w:gunshot#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:gunshot#e-0a6ca4574482c5f9",
+          "text": "From the Australian side, we have only a wooden shield (盾) dropped by a man in flight after his first experience of gunshot.",
+          "source": {
+            "paperId": "paper-gaokao-2023-national-b",
+            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国乙卷）",
+            "groupId": "group:paper-gaokao-2023-national-b:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-national-b:reading-d:2",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 116,
+            "end": 123
+          }
+        },
+        {
+          "exampleId": "w:gunshot#e-851e618991b0a329",
+          "text": "The production features gunshots, flash lighting and stage fireworks.",
+          "source": {
+            "paperId": "paper-mock-hebei-shijiazhuang-2026-04-second-teaching-quality-test",
+            "paperTitle": "石家庄市2026届普通高中学校毕业年级教学质量检测（二）英语试卷",
+            "groupId": "group:paper-mock-hebei-shijiazhuang-2026-04-second-teaching-quality-test:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-hebei-shijiazhuang-2026-04-second-teaching-quality-test:reading-a:10",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 24,
+            "end": 32
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

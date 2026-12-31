@@ -1,0 +1,109 @@
+{
+  "entryId": "w:world-famous",
+  "headword": "world-famous",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "world",
+        "kind": "part",
+        "entryId": "w:world"
+      },
+      {
+        "text": "famous",
+        "kind": "part",
+        "entryId": "w:famous"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌwɜːld ˈfeɪməs/",
+    "us": "/ˌwɜːrld ˈfeɪməs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:world-famous#p-main",
+      "ipa": {
+        "uk": "/ˌwɜːld ˈfeɪməs/",
+        "us": "/ˌwɜːrld ˈfeɪməs/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:world-famous#s1",
+      "pos": "adj.",
+      "glossZh": "世界闻名的",
+      "pronunciationId": "w:world-famous#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:world-famous#e-a0d7de7cf35357c7",
+          "text": "Our world-famous restaurant chain is designed with the South American rainforests in mind.",
+          "source": {
+            "paperId": "paper-mock-shandong-jinan-2026-05-third",
+            "paperTitle": "济南市2026届高三针对性训练英语试题",
+            "groupId": "group:paper-mock-shandong-jinan-2026-05-third:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 4,
+            "end": 16
+          }
+        },
+        {
+          "exampleId": "w:world-famous#e-dd0b56585dc200bd",
+          "text": "Since 2023, her over 200 bilingual videos __57__ (make) Haikou’s volcanic lychees world-famous, showing digital tools can renew traditional farming.",
+          "source": {
+            "paperId": "paper-mock-liaoning-2025-09-senior-three-joint-exam",
+            "paperTitle": "辽宁省名校联盟2025年高三9月份联合考试英语试题",
+            "groupId": "group:paper-mock-liaoning-2025-09-senior-three-joint-exam:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-liaoning-2025-09-senior-three-joint-exam:grammar-fill:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 82,
+            "end": 94
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

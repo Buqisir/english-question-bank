@@ -1,0 +1,79 @@
+{
+  "entryId": "w:eruption",
+  "headword": "eruption",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:erupt",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "erupt",
+        "kind": "base",
+        "entryId": "w:erupt"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪˈrʌpʃən/",
+    "us": "/ɪˈrʌpʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:eruption#p-main",
+      "ipa": {
+        "uk": "/ɪˈrʌpʃən/",
+        "us": "/ɪˈrʌpʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "eruptions",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:eruption#s1",
+      "pos": "n.",
+      "glossZh": "（火山）喷发；爆发",
+      "pronunciationId": "w:eruption#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

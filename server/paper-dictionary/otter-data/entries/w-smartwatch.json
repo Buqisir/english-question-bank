@@ -1,0 +1,116 @@
+{
+  "entryId": "w:smartwatch",
+  "headword": "smartwatch",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "smart",
+        "kind": "part",
+        "entryId": "w:smart"
+      },
+      {
+        "text": "watch",
+        "kind": "part",
+        "entryId": "w:watch"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsmɑːtwɒtʃ/",
+    "us": "/ˈsmɑːrtwɑːtʃ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:smartwatch#p-main",
+      "ipa": {
+        "uk": "/ˈsmɑːtwɒtʃ/",
+        "us": "/ˈsmɑːrtwɑːtʃ/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "smartwatches",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:smartwatch#s1",
+      "pos": "n.",
+      "glossZh": "智能手表",
+      "pronunciationId": "w:smartwatch#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:smartwatch#e-68b7cb500c95429e",
+          "text": "“The PE office has recently been equipped with a set of smartwatches.",
+          "source": {
+            "paperId": "paper-mock-guangdong-shantou-2026-01-final",
+            "paperTitle": "汕头市2025-2026学年度普通高中毕业班教学质量监测英语",
+            "groupId": "group:paper-mock-guangdong-shantou-2026-01-final:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-shantou-2026-01-final:writing-continuation:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 56,
+            "end": 68
+          }
+        },
+        {
+          "exampleId": "w:smartwatch#e-d710c2b5210b32d3",
+          "text": "Linda, have you ever considered getting a smartwatch?",
+          "source": {
+            "paperId": "paper-mock-guangxi-nanning-2026-04-senior-three-teaching-quality-survey",
+            "paperTitle": "南宁市2026年4月高中毕业班教学质量调研英语试卷",
+            "groupId": "group:paper-mock-guangxi-nanning-2026-04-senior-three-teaching-quality-survey:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-6",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 42,
+            "end": 52
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

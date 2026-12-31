@@ -1,0 +1,50 @@
+/* 小海湾整页（人文关怀 K1）。颜色、间距只用 tokens.css 和桌面色阶变量，行沿用个人空间首页的排法。 */
+.cove-lists { display: grid; gap: 28px; margin-top: 8px; }
+.cove-lists > section { align-content: start; display: grid; gap: 8px; min-width: 0; }
+
+@media (min-width: 960px) {
+  .cove-lists { gap: 40px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.cove-list-title {
+  color: var(--desk-muted);
+  font-size: 13px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.cove-line {
+  align-items: center;
+  color: var(--desk-ink);
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  text-align: left;
+}
+
+.cove-line-figure {
+  display: grid;
+  height: 44px;
+  place-items: center;
+  width: 44px;
+}
+
+.cove-line-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cove-line-meta {
+  color: var(--desk-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cove-line-sentence {
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.cove-older { justify-self: start; }

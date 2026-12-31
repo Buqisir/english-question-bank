@@ -1,0 +1,94 @@
+{
+  "entryId": "w:decompose",
+  "headword": "decompose",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:compose",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "de",
+        "kind": "prefix"
+      },
+      {
+        "text": "compose",
+        "kind": "base",
+        "entryId": "w:compose"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdiːkəmˈpəʊz/",
+    "us": "/ˌdiːkəmˈpoʊz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:decompose#p-main",
+      "ipa": {
+        "uk": "/ˌdiːkəmˈpəʊz/",
+        "us": "/ˌdiːkəmˈpoʊz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "decomposes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "decomposing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "decomposed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:decompose#s1",
+      "pos": "v.",
+      "glossZh": "分解；腐烂",
+      "pronunciationId": "w:decompose#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

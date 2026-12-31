@@ -1,0 +1,86 @@
+{
+  "entryId": "w:we-have-all-been-there",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "we've",
+      "all",
+      "been",
+      "there"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "we've",
+        "all",
+        "been",
+        "there"
+      ],
+      [
+        "we",
+        "have",
+        "all",
+        "been",
+        "there"
+      ],
+      [
+        "been",
+        "there",
+        "done",
+        "that"
+      ]
+    ],
+    "inflects": true,
+    "contexts": [
+      {
+        "after": [
+          ":edge",
+          "before",
+          "at",
+          "and"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "we've all been there",
+  "senses": [
+    {
+      "senseId": "w:we-have-all-been-there#s1",
+      "pos": "短语",
+      "glossZh": "（表示理解）大家都有过这种经历",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

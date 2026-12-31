@@ -1,0 +1,79 @@
+{
+  "entryId": "w:subtract",
+  "headword": "subtract",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/səbˈtrækt/",
+    "us": "/səbˈtrækt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:subtract#p-main",
+      "ipa": {
+        "uk": "/səbˈtrækt/",
+        "us": "/səbˈtrækt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "subtracts",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "subtracting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "subtracted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:subtract#s1",
+      "pos": "v.",
+      "glossZh": "减去",
+      "pronunciationId": "w:subtract#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

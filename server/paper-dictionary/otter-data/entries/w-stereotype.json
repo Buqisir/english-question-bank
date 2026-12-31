@@ -1,0 +1,130 @@
+{
+  "entryId": "w:stereotype",
+  "headword": "stereotype",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsteriətaɪp/",
+    "us": "/ˈsteriətaɪp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:stereotype#p-main",
+      "ipa": {
+        "uk": "/ˈsteriətaɪp/",
+        "us": "/ˈsteriətaɪp/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "stereotypes",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "stereotyping",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "stereotyped",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:stereotype#s1",
+      "pos": "n.",
+      "glossZh": "刻板印象；成见",
+      "pronunciationId": "w:stereotype#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:stereotype#e-96568e5fc1c8e8c3",
+          "text": "The stereotypes commonly associated with men, such as competitiveness and dominance, are more valued than those associated with women.",
+          "source": {
+            "paperId": "paper-gaokao-2025-zhejiang-jan",
+            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2025-zhejiang-jan:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-zhejiang-jan:reading-d:3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 4,
+            "end": 15
+          }
+        },
+        {
+          "exampleId": "w:stereotype#e-54235e184af238f8",
+          "text": "Even more worryingly, the biased perceptions persisted for at least one week after the experiment, whereas the text group’s stereotypes faded within 48 hours.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-county-teaching-research-alliance-2026-05-senior-three-second-semester-mock-exam",
+            "paperTitle": "2025-2026学年第二学期浙江省县域教研联盟高三年级模拟考试英语试题",
+            "groupId": "group:paper-mock-zhejiang-county-teaching-research-alliance-2026-05-senior-three-second-semester-mock-exam:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-county-teaching-research-alliance-2026-05-senior-three-second-semester-mock-exam:reading-d:2",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 124,
+            "end": 135
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:stereotype#s2",
+      "pos": "v.",
+      "glossZh": "对……形成刻板印象",
+      "pronunciationId": "w:stereotype#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

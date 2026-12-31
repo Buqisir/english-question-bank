@@ -1,0 +1,129 @@
+{
+  "entryId": "w:generator",
+  "headword": "generator",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:generate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "generate",
+        "kind": "base",
+        "entryId": "w:generate"
+      },
+      {
+        "text": "or",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdʒenəreɪtə/",
+    "us": "/ˈdʒenəreɪtər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:generator#p-main",
+      "ipa": {
+        "uk": "/ˈdʒenəreɪtə/",
+        "us": "/ˈdʒenəreɪtər/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "generators",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:generator#s1",
+      "pos": "n.",
+      "glossZh": "发电机；能量转换设备",
+      "pronunciationId": "w:generator#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:generator#e-7315516fe68d002e",
+          "text": "This steam powers machines connected to generators, creating clean electricity.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-03-sixth-quality-test",
+            "paperTitle": "重庆市高2026届高三第六次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-c:8",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 40,
+            "end": 50
+          }
+        },
+        {
+          "exampleId": "w:generator#e-a3d95032141ceee1",
+          "text": "Chaotan One, the world’s first commercial power generator that uses supercritical carbon dioxide (sCO₂), has begun operations in China.",
+          "source": {
+            "paperId": "paper-mock-shandong-jining-2026-03-first",
+            "paperTitle": "济宁市2026年高考第一次模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-jining-2026-03-first:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jining-2026-03-first:reading-c:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 48,
+            "end": 57
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:generator#s2",
+      "pos": "n.",
+      "glossZh": "（生成图像、视频等的）生成工具",
+      "pronunciationId": "w:generator#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 4,
+  "updatedAt": "2026-12-29"
+}

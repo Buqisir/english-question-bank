@@ -1,0 +1,67 @@
+/* ⓘ 说明键和「第一次用到」提示（InfoButton.tsx / FirstUseTip.tsx，docs/cuts/ui-hint-layers/spec.md）。
+   浮层本身是 Popover（e3，圆角 12）；这里只管里面的字和宽度。 */
+
+.eqb-info-button.eqb-button {
+  color: var(--eqb-color-text-faint);
+  vertical-align: middle;
+}
+
+@media (hover: hover) {
+  .eqb-info-button.eqb-button:hover {
+    color: var(--eqb-color-text);
+  }
+}
+
+.eqb-info-button.eqb-button:focus-visible,
+.eqb-info-button.eqb-button[aria-expanded='true'] {
+  color: var(--eqb-color-text);
+}
+
+.eqb-info-popover {
+  width: max-content;
+  max-width: min(300px, calc(100vw - 24px));
+  padding: var(--eqb-space-3) var(--eqb-space-4);
+  color: var(--eqb-color-text);
+  font-size: var(--eqb-font-size-control);
+  line-height: 1.7;
+}
+
+.eqb-info-popover-title {
+  margin: 0 0 var(--eqb-space-1);
+  font-weight: 600;
+}
+
+.eqb-info-popover-body,
+.eqb-info-popover-body p {
+  margin: 0;
+  color: var(--eqb-color-text-secondary);
+}
+
+.eqb-info-popover-body p + p {
+  margin-top: var(--eqb-space-1);
+}
+
+.eqb-first-use-tip-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--eqb-space-2);
+}
+
+/* 就地版（variant="inline"）：桌色底一块，不浮起来，不盖住旁边的内容。 */
+.eqb-first-use-tip-inline {
+  margin-top: var(--eqb-space-2);
+  padding: var(--eqb-space-2) var(--eqb-space-3);
+  border-radius: var(--eqb-radius-control);
+  background: var(--eqb-color-bg);
+  font-size: var(--eqb-font-size-control);
+  line-height: 1.7;
+}
+
+/* 触屏点击区扩到 44：Button 小号默认不扩（怕压到挨着的键），ⓘ 旁边都是标题文字，没有挨着的键，照中号的办法用透明 ::after 往外扩。 */
+@media (pointer: coarse) {
+  .eqb-info-button.eqb-button::after {
+    content: '';
+    position: absolute;
+    inset: min(0px, calc(50% - var(--eqb-target-touch) / 2));
+  }
+}

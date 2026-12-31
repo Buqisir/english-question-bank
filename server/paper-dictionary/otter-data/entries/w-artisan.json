@@ -1,0 +1,101 @@
+{
+  "entryId": "w:artisan",
+  "headword": "artisan",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɑːtɪˈzæn/",
+    "us": "/ˈɑːrtəzən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:artisan#p-main",
+      "ipa": {
+        "uk": "/ˌɑːtɪˈzæn/",
+        "us": "/ˈɑːrtəzən/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "artisans",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:artisan#s1",
+      "pos": "n.",
+      "glossZh": "工匠；手艺人",
+      "pronunciationId": "w:artisan#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:artisan#e-881e8cec56d8b1c0",
+          "text": "The experience follows a clear process guided by skilled artisans.",
+          "source": {
+            "paperId": "paper-mock-shandong-yantai-2026-05-second-adaptability",
+            "paperTitle": "烟台市2026年高考第二次适应性测试英语试题",
+            "groupId": "group:paper-mock-shandong-yantai-2026-05-second-adaptability:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-yantai-2026-05-second-adaptability:seven-choices:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 57,
+            "end": 65
+          }
+        },
+        {
+          "exampleId": "w:artisan#e-02480e8de4b8fdfd",
+          "text": "Huangshan-based lacquerware artisan Gan Erke has devoted his life to reviving (复兴) ancient lacquer techniques.",
+          "source": {
+            "paperId": "paper-mock-hebei-shijiazhuang-2025-m2",
+            "paperTitle": "石家庄市2025届普通高中毕业年级教学质量检测（二）",
+            "groupId": "group:paper-mock-hebei-shijiazhuang-2025-m2:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-hebei-shijiazhuang-2025-m2:grammar-fill:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 28,
+            "end": 35
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

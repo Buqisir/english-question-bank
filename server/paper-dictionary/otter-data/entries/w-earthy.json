@@ -1,0 +1,85 @@
+{
+  "entryId": "w:earthy",
+  "headword": "earthy",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:earth",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "earth",
+        "kind": "base",
+        "entryId": "w:earth"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɜːθi/",
+    "us": "/ˈɜːrθi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:earthy#p-main",
+      "ipa": {
+        "uk": "/ˈɜːθi/",
+        "us": "/ˈɜːrθi/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "earthier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "earthiest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:earthy#s1",
+      "pos": "adj.",
+      "glossZh": "朴实的；有泥土气息的",
+      "pronunciationId": "w:earthy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

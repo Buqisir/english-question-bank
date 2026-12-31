@@ -1,0 +1,72 @@
+{
+  "entryId": "w:top-class",
+  "headword": "top-class",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "top",
+        "kind": "part",
+        "entryId": "w:top"
+      },
+      {
+        "text": "class",
+        "kind": "part",
+        "entryId": "w:class"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌtɒp ˈklɑːs/",
+    "us": "/ˌtɑːp ˈklæs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:top-class#p-main",
+      "ipa": {
+        "uk": "/ˌtɒp ˈklɑːs/",
+        "us": "/ˌtɑːp ˈklæs/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:top-class#s1",
+      "pos": "adj.",
+      "glossZh": "顶尖的；最高水平的",
+      "pronunciationId": "w:top-class#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-29"
+}

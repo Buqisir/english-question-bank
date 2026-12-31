@@ -1,0 +1,93 @@
+{
+  "entryId": "w:plunge",
+  "headword": "plunge",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/plʌndʒ/",
+    "us": "/plʌndʒ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:plunge#p-main",
+      "ipa": {
+        "uk": "/plʌndʒ/",
+        "us": "/plʌndʒ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "plunges",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "plunging",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "plunged",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:plunge#s1",
+      "pos": "v.",
+      "glossZh": "骤降；猛跌；纵身跳入",
+      "pronunciationId": "w:plunge#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:plunge#s2",
+      "pos": "n.",
+      "glossZh": "骤降；跳入（take the plunge 下定决心去做）",
+      "pronunciationId": "w:plunge#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

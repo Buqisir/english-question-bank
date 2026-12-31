@@ -1,0 +1,116 @@
+{
+  "entryId": "w:admittedly",
+  "headword": "admittedly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:admit",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "admit",
+        "kind": "base",
+        "entryId": "w:admit"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ədˈmɪtɪdli/",
+    "us": "/ədˈmɪtɪdli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:admittedly#p-main",
+      "ipa": {
+        "uk": "/ədˈmɪtɪdli/",
+        "us": "/ədˈmɪtɪdli/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:admittedly#s1",
+      "pos": "adv.",
+      "glossZh": "诚然；不可否认",
+      "pronunciationId": "w:admittedly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:admittedly#e-1848dfb0b246f74b",
+          "text": "While admittedly simple advice, it removes the pressure to constantly run after the latest amazing diet or fear seemingly harmful foods.",
+          "source": {
+            "paperId": "paper-mock-hubei-yuanchuang-2025-12-senior-three-first-joint-exam",
+            "paperTitle": "26届湖北圆创第一次联考 英语",
+            "groupId": "group:paper-mock-hubei-yuanchuang-2025-12-senior-three-first-joint-exam:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-yuanchuang-2025-12-senior-three-first-joint-exam:reading-c:5",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 6,
+            "end": 16
+          }
+        },
+        {
+          "exampleId": "w:admittedly#e-fb0eebd36b2ebb1f",
+          "text": "Admittedly, not everyone can hang out with elephants, but look at that bird landing on your feeder, and at that squirrel chasing the bird away from the feeder.",
+          "source": {
+            "paperId": "paper-mock-t8-joint-2026-04-joint-assessment",
+            "paperTitle": "2026届T8高三部分重点中学4月联合测评英语试卷",
+            "groupId": "group:paper-mock-t8-joint-2026-04-joint-assessment:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-t8-joint-2026-04-joint-assessment:reading-b:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 0,
+            "end": 10
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

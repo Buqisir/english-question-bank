@@ -1,0 +1,109 @@
+{
+  "entryId": "w:availability",
+  "headword": "availability",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:available",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "available",
+        "kind": "base",
+        "entryId": "w:available"
+      },
+      {
+        "text": "ity",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˌveɪləˈbɪləti/",
+    "us": "/əˌveɪləˈbɪləti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:availability#p-main",
+      "ipa": {
+        "uk": "/əˌveɪləˈbɪləti/",
+        "us": "/əˌveɪləˈbɪləti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:availability#s1",
+      "pos": "n.",
+      "glossZh": "可用性；有空",
+      "pronunciationId": "w:availability#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:availability#e-468014bbdbcb02d4",
+          "text": "We offer scholarships to low-income schools and youth organizations, subject to availability.",
+          "source": {
+            "paperId": "paper-gaokao-2022-ii",
+            "paperTitle": "2022年普通高等学校招生全国统一考试（新高考全国Ⅱ卷）英语",
+            "groupId": "group:paper-gaokao-2022-ii:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-ii:reading-a:6",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 80,
+            "end": 92
+          }
+        },
+        {
+          "exampleId": "w:availability#e-b18fb7051f90289e",
+          "text": "One of the greatest blessings of modern life is the easy availability and accessibility of everyday necessities.",
+          "source": {
+            "paperId": "paper-mock-fujian-putian-2026-05-adaptability-exam",
+            "paperTitle": "莆田市2026届高中毕业班适应性练习 英语试题",
+            "groupId": "group:paper-mock-fujian-putian-2026-05-adaptability-exam:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-putian-2026-05-adaptability-exam:reading-c:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 57,
+            "end": 69
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

@@ -1,0 +1,109 @@
+{
+  "entryId": "w:world-class",
+  "headword": "world-class",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "world",
+        "kind": "part",
+        "entryId": "w:world"
+      },
+      {
+        "text": "class",
+        "kind": "part",
+        "entryId": "w:class"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌwɜːld ˈklɑːs/",
+    "us": "/ˌwɜːrld ˈklæs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:world-class#p-main",
+      "ipa": {
+        "uk": "/ˌwɜːld ˈklɑːs/",
+        "us": "/ˌwɜːrld ˈklæs/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:world-class#s1",
+      "pos": "adj.",
+      "glossZh": "世界顶尖的",
+      "pronunciationId": "w:world-class#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:world-class#e-464a90b33ba09348",
+          "text": "In 1997 at the age of 19, Sinclair began to learn from Tak Yamaura, a world-class Japanese Bonsai master.",
+          "source": {
+            "paperId": "paper-mock-hubei-wuchang-2026-01-senior-three-january-survey-exam",
+            "paperTitle": "武汉市武昌区2026届高三年级元月调研考试 英语试题",
+            "groupId": "group:paper-mock-hubei-wuchang-2026-01-senior-three-january-survey-exam:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 70,
+            "end": 81
+          }
+        },
+        {
+          "exampleId": "w:world-class#e-d36915d89358cd96",
+          "text": "He’s a world-class performer who plays over 40 instruments, and he currently serves as President of the Georgia National Speakers’ Association.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-jinhua-yiwu-shaoxing-keqiao-2026-05-adaptability-exam",
+            "paperTitle": "金华义乌市、绍兴柯桥区 2026 年 5 月浙江省普通高中适应性考试英语试题",
+            "groupId": "group:paper-mock-zhejiang-jinhua-yiwu-shaoxing-keqiao-2026-05-adaptability-exam:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 7,
+            "end": 18
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

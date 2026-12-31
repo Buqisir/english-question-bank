@@ -1,0 +1,111 @@
+{
+  "entryId": "w:after-school",
+  "headword": "after-school",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "after",
+        "kind": "part",
+        "entryId": "w:after"
+      },
+      {
+        "text": "school",
+        "kind": "part",
+        "entryId": "w:school"
+      }
+    ]
+  },
+  "variants": [
+    "afterschool"
+  ],
+  "ipa": {
+    "uk": "/ˌɑːftə ˈskuːl/",
+    "us": "/ˌæftər ˈskuːl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:after-school#p-main",
+      "ipa": {
+        "uk": "/ˌɑːftə ˈskuːl/",
+        "us": "/ˌæftər ˈskuːl/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:after-school#s1",
+      "pos": "adj.",
+      "glossZh": "课后的；放学后的",
+      "pronunciationId": "w:after-school#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:after-school#e-08a0d2b0c32479c9",
+          "text": "Hey, David, have you checked out the new after-school clubs this term?",
+          "source": {
+            "paperId": "paper-mock-fujian-xiamen-2026-05-third-adaptability-exam",
+            "paperTitle": "厦门市2026届高中毕业班适应性练习 英语试题",
+            "groupId": "group:paper-mock-fujian-xiamen-2026-05-third-adaptability-exam:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 41,
+            "end": 53
+          }
+        },
+        {
+          "exampleId": "w:after-school#e-7e565db37fda1e0a",
+          "text": "Later on, Jack devoted all his after-school hours to the app.",
+          "source": {
+            "paperId": "paper-mock-guangdong-shantou-2026-01-final",
+            "paperTitle": "汕头市2025-2026学年度普通高中毕业班教学质量监测英语",
+            "groupId": "group:paper-mock-guangdong-shantou-2026-01-final:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-shantou-2026-01-final:writing-continuation:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 31,
+            "end": 43
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

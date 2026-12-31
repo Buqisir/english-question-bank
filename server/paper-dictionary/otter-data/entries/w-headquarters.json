@@ -1,0 +1,94 @@
+{
+  "entryId": "w:headquarters",
+  "headword": "headquarters",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌhedˈkwɔːtəz/",
+    "us": "/ˈhedkwɔːrtərz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:headquarters#p-main",
+      "ipa": {
+        "uk": "/ˌhedˈkwɔːtəz/",
+        "us": "/ˈhedkwɔːrtərz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:headquarters#s1",
+      "pos": "n.",
+      "glossZh": "总部",
+      "pronunciationId": "w:headquarters#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:headquarters#e-75fd219d4a5ff5bd",
+          "text": "The dramatic 26-foot-tall piece, created in 1970, now hangs in the seven-story atrium of General Motors’ new global headquarters, in Detroit, according to an announcement from the company.",
+          "source": {
+            "paperId": "paper-mock-hubei-huanggang-2026-03-senior-three-second-mock",
+            "paperTitle": "黄冈市2026年3月高三年级模拟考试英语试题",
+            "groupId": "group:paper-mock-hubei-huanggang-2026-03-senior-three-second-mock:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-huanggang-2026-03-senior-three-second-mock:reading-c:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 116,
+            "end": 128
+          }
+        },
+        {
+          "exampleId": "w:headquarters#e-3dab88c99a20c3f7",
+          "text": "In 2021, Frances Haugen, a Facebook product manager secretly took ten thousand pages of documents and internal messages out of Facebook headquarters.",
+          "source": {
+            "paperId": "paper-mock-shandong-prestigious-school-alliance-2025-11-senior-three-midterm-test",
+            "paperTitle": "山东名校考试联盟2025—2026学年高三年级上学期期中检测 英语学科 试题卷",
+            "groupId": "group:paper-mock-shandong-prestigious-school-alliance-2025-11-senior-three-midterm-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-prestigious-school-alliance-2025-11-senior-three-midterm-test:reading-c:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 136,
+            "end": 148
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

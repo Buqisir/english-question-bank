@@ -1,0 +1,143 @@
+{
+  "entryId": "w:microwave",
+  "headword": "microwave",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:wave",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "micro",
+        "kind": "prefix"
+      },
+      {
+        "text": "wave",
+        "kind": "base",
+        "entryId": "w:wave"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmaɪkrəʊweɪv/",
+    "us": "/ˈmaɪkroʊweɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:microwave#p-main",
+      "ipa": {
+        "uk": "/ˈmaɪkrəʊweɪv/",
+        "us": "/ˈmaɪkroʊweɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "microwaves",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "microwaving",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "microwaved",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:microwave#s1",
+      "pos": "n.",
+      "glossZh": "微波（电磁波）",
+      "pronunciationId": "w:microwave#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:microwave#s2",
+      "pos": "n.",
+      "glossZh": "微波炉",
+      "pronunciationId": "w:microwave#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:microwave#e-d527072a21966ed9",
+          "text": "Who cares if neighbours can hear you singing along to a microwave?",
+          "source": {
+            "paperId": "paper-gaokao-2026-zhejiang-jan",
+            "paperTitle": "2026年1月普通高等学校招生全国统一考试英语试卷",
+            "groupId": "group:paper-gaokao-2026-zhejiang-jan:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2026-zhejiang-jan:grammar-fill:3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 56,
+            "end": 65
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:microwave#s3",
+      "pos": "v.",
+      "glossZh": "用微波炉加热",
+      "pronunciationId": "w:microwave#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

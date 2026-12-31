@@ -1,0 +1,72 @@
+{
+  "entryId": "w:fruitless",
+  "headword": "fruitless",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:fruit",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "fruit",
+        "kind": "base",
+        "entryId": "w:fruit"
+      },
+      {
+        "text": "less",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfruːtləs/",
+    "us": "/ˈfruːtləs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:fruitless#p-main",
+      "ipa": {
+        "uk": "/ˈfruːtləs/",
+        "us": "/ˈfruːtləs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:fruitless#s1",
+      "pos": "adj.",
+      "glossZh": "徒劳的；无结果的",
+      "pronunciationId": "w:fruitless#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

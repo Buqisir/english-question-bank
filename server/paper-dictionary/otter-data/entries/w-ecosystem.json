@@ -1,0 +1,114 @@
+{
+  "entryId": "w:ecosystem",
+  "headword": "ecosystem",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈiːkəʊsɪstəm/",
+    "us": "/ˈiːkoʊsɪstəm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:ecosystem#p-main",
+      "ipa": {
+        "uk": "/ˈiːkəʊsɪstəm/",
+        "us": "/ˈiːkoʊsɪstəm/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "ecosystems",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:ecosystem#s1",
+      "pos": "n.",
+      "glossZh": "生态系统",
+      "pronunciationId": "w:ecosystem#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:ecosystem#e-38f3c745a5ed014d",
+          "text": "Little by little, these different kinds of life got used to one another and formed their own ecosystem.",
+          "source": {
+            "paperId": "paper-gaokao-2023-i",
+            "paperTitle": "2023年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2023-i:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-i:reading-b:3",
+              "sentence": 5
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 93,
+            "end": 102
+          }
+        },
+        {
+          "exampleId": "w:ecosystem#e-9537d534012835e6",
+          "text": "You’ve heard that plastic is polluting the oceans – between 4.8 and 12.7 million tonnes enter ocean ecosystems every year.",
+          "source": {
+            "paperId": "paper-gaokao-2021-national-b",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（全国乙卷）",
+            "groupId": "group:paper-gaokao-2021-national-b:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-national-b:reading-c:1",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 100,
+            "end": 110
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:ecosystem#s2",
+      "pos": "n.",
+      "glossZh": "生物与环境的相互联系",
+      "pronunciationId": "w:ecosystem#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

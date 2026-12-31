@@ -1,0 +1,116 @@
+{
+  "entryId": "w:rooftop",
+  "headword": "rooftop",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "roof",
+        "kind": "part",
+        "entryId": "w:roof"
+      },
+      {
+        "text": "top",
+        "kind": "part",
+        "entryId": "w:top"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈruːftɒp/",
+    "us": "/ˈruːftɑːp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:rooftop#p-main",
+      "ipa": {
+        "uk": "/ˈruːftɒp/",
+        "us": "/ˈruːftɑːp/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "rooftops",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:rooftop#s1",
+      "pos": "n.",
+      "glossZh": "屋顶上的区域",
+      "pronunciationId": "w:rooftop#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:rooftop#e-a34d9cc039c9df88",
+          "text": "Right across the street, Sonder Lüm Hotel offers spacious rooms and a rooftop pool.",
+          "source": {
+            "paperId": "paper-gaokao-2026-i",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国I卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-i:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2026-i:reading-a:6",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 70,
+            "end": 77
+          }
+        },
+        {
+          "exampleId": "w:rooftop#e-f6ca21766038a11e",
+          "text": "There’s also an area on the rooftop for hanging out with other travelers during the summer.",
+          "source": {
+            "paperId": "paper-gaokao-2021-i",
+            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2021-i:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-i:reading-a:5",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 28,
+            "end": 35
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

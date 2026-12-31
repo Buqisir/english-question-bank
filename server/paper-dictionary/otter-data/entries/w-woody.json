@@ -1,0 +1,85 @@
+{
+  "entryId": "w:woody",
+  "headword": "woody",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:wood",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "wood",
+        "kind": "base",
+        "entryId": "w:wood"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwʊdi/",
+    "us": "/ˈwʊdi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:woody#p-main",
+      "ipa": {
+        "uk": "/ˈwʊdi/",
+        "us": "/ˈwʊdi/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "woodier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "woodiest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:woody#s1",
+      "pos": "adj.",
+      "glossZh": "木质的；多树木的",
+      "pronunciationId": "w:woody#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

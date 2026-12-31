@@ -1,0 +1,83 @@
+{
+  "entryId": "w:make-it-up-to-sb",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "make",
+      "it",
+      "up",
+      "to",
+      {
+        "slot": "sb"
+      }
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "make",
+        "it",
+        "up",
+        "to",
+        {
+          "slot": "sb"
+        }
+      ],
+      [
+        "make",
+        "it",
+        "up",
+        "for",
+        "you"
+      ],
+      [
+        "make",
+        "it",
+        "up",
+        "next",
+        "time"
+      ]
+    ],
+    "inflects": true
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "make it up to sb",
+  "senses": [
+    {
+      "senseId": "w:make-it-up-to-sb#s1",
+      "pos": "短语",
+      "glossZh": "（向某人）补偿；弥补",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

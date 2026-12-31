@@ -1,0 +1,72 @@
+{
+  "entryId": "w:interspecies",
+  "headword": "interspecies",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:species",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "inter",
+        "kind": "prefix"
+      },
+      {
+        "text": "species",
+        "kind": "base",
+        "entryId": "w:species"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪntəˈspiːʃiːz/",
+    "us": "/ˌɪntərˈspiːʃiːz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:interspecies#p-main",
+      "ipa": {
+        "uk": "/ˌɪntəˈspiːʃiːz/",
+        "us": "/ˌɪntərˈspiːʃiːz/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:interspecies#s1",
+      "pos": "adj.",
+      "glossZh": "物种间的",
+      "pronunciationId": "w:interspecies#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

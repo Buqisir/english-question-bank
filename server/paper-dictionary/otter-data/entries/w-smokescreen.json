@@ -1,0 +1,75 @@
+{
+  "entryId": "w:smokescreen",
+  "headword": "smokescreen",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [
+    "smoke-screen"
+  ],
+  "ipa": {
+    "uk": "/ˈsməʊkskriːn/",
+    "us": "/ˈsmoʊkskriːn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:smokescreen#p-main",
+      "ipa": {
+        "uk": "/ˈsməʊkskriːn/",
+        "us": "/ˈsmoʊkskriːn/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "smokescreens",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "smoke-screens",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "relatedPhrases": [
+    "w:smoke-screen"
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:smokescreen#s1",
+      "pos": "n.",
+      "glossZh": "烟幕；掩盖真相的手段",
+      "pronunciationId": "w:smokescreen#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

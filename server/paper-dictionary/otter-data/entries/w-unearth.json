@@ -1,0 +1,131 @@
+{
+  "entryId": "w:unearth",
+  "headword": "unearth",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:earth",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "earth",
+        "kind": "base",
+        "entryId": "w:earth"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnˈɜːθ/",
+    "us": "/ˌʌnˈɜːrθ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unearth#p-main",
+      "ipa": {
+        "uk": "/ˌʌnˈɜːθ/",
+        "us": "/ˌʌnˈɜːrθ/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "unearthed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "unearthing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "unearths",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unearth#s1",
+      "pos": "v.",
+      "glossZh": "出土；发掘；发现",
+      "pronunciationId": "w:unearth#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:unearth#e-cad0db9d964fa1e1",
+          "text": "Christie’s course is the result not of recently unearthed video footage, but artificial intelligence.",
+          "source": {
+            "paperId": "paper-mock-tianyu-2026-m4",
+            "paperTitle": "2025-2026学年第二学期天域全国名校协作体联考",
+            "groupId": "group:paper-mock-tianyu-2026-m4:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-tianyu-2026-m4:reading-c:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 48,
+            "end": 57
+          }
+        },
+        {
+          "exampleId": "w:unearth#e-bdffe9a86757d4f9",
+          "text": "You don’t have to unearth the answer right away.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-qiangji-alliance-2024-08-senior-three-joint-exam",
+            "paperTitle": "浙江强基联盟2024年8月高三联考英语试题",
+            "groupId": "group:paper-mock-zhejiang-qiangji-alliance-2024-08-senior-three-joint-exam:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-qiangji-alliance-2024-08-senior-three-joint-exam:seven-choices:6",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 18,
+            "end": 25
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

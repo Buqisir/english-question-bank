@@ -1,0 +1,583 @@
+{
+  "entryId": "w:down",
+  "headword": "down",
+  "kind": "word",
+  "lists": [
+    "3000",
+    "3100"
+  ],
+  "yiwuLists": [
+    "yw2022-3",
+    "yw2022-2"
+  ],
+  "variants": [],
+  "ipa": {
+    "uk": "/daʊn/",
+    "us": "/daʊn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:down#p-main",
+      "ipa": {
+        "uk": "/daʊn/",
+        "us": "/daʊn/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "more down",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "most down",
+      "tags": [
+        "superlative"
+      ]
+    },
+    {
+      "form": "farther down",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "farthest down",
+      "tags": [
+        "superlative"
+      ]
+    },
+    {
+      "form": "further down",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "furthest down",
+      "tags": [
+        "superlative"
+      ]
+    },
+    {
+      "form": "downs",
+      "tags": [
+        "plural",
+        "present",
+        "singular",
+        "third-person"
+      ]
+    },
+    {
+      "form": "downed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "downing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 113,
+    "mock": 720
+  },
+  "unassignedCounts": {
+    "gaokao": 42,
+    "mock": 611
+  },
+  "senses": [
+    {
+      "senseId": "w:down#s1",
+      "pos": "adv. / prep.",
+      "glossZh": "向下；在较低处；沿着",
+      "pronunciationId": "w:down#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 54,
+        "mock": 60
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:down#e-61b43f569a2e9e0a",
+          "text": "Grant didn’t wait,clutching (抓牢) the baby to his chest and __51__ the boy alongside, Grant ran down the hallway.",
+          "source": {
+            "paperId": "paper-gaokao-2020-ii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2020-ii:cloze",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-gaokao-2020-ii:cloze:4",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 95,
+            "end": 99
+          }
+        },
+        {
+          "exampleId": "w:down#e-6e4bfffa603fbc05",
+          "text": "The alarm rang at 6 a.m. The pair went down the stairs quietly to the kitchen.",
+          "source": {
+            "paperId": "paper-gaokao-2021-i",
+            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2021-i:writing-continuation",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-gaokao-2021-i:writing-continuation:4",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 39,
+            "end": 43
+          }
+        },
+        {
+          "exampleId": "w:down#e-6a9cc7e77b8ea22e",
+          "text": "Here is a picture of Dorothy Woodruff, on her horse, looking down from a hill top: “When the sun slipped behind the mountains, it shed a rosy glow all around them.",
+          "source": {
+            "paperId": "paper-gaokao-2022-national-b",
+            "paperTitle": "2022 年普通高等学校招生全国统一考试英语（全国乙卷）",
+            "groupId": "group:paper-gaokao-2022-national-b:reading-b",
+            "locator": {
+              "paragraph": 6,
+              "paragraphId": "block:paper-gaokao-2022-national-b:reading-b:6",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 61,
+            "end": 65
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:down#s2",
+      "pos": "adv. / adj.",
+      "glossZh": "下降；到较低程度或数量",
+      "pronunciationId": "w:down#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 16,
+        "mock": 39
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:down#e-b0818617f79849f9",
+          "text": "To study why she could keep her weight down.",
+          "source": {
+            "paperId": "paper-gaokao-2020-i",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2020-i:reading-d",
+            "locator": {
+              "question": 34,
+              "questionId": "question:paper-gaokao-2020-i:34",
+              "option": "D",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 39,
+            "end": 43
+          }
+        },
+        {
+          "exampleId": "w:down#e-3ebb94ccdd59f289",
+          "text": "This time, she turned down the fire so it cooked nicely.",
+          "source": {
+            "paperId": "paper-gaokao-2021-i",
+            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2021-i:writing-continuation",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-gaokao-2021-i:writing-continuation:4",
+              "sentence": 11
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 22,
+            "end": 26
+          }
+        },
+        {
+          "exampleId": "w:down#e-ab1d628fba95ba45",
+          "text": "They cut down on their production.",
+          "source": {
+            "paperId": "paper-gaokao-2022-national-b",
+            "paperTitle": "2022 年普通高等学校招生全国统一考试英语（全国乙卷）",
+            "groupId": "group:paper-gaokao-2022-national-b:reading-d",
+            "locator": {
+              "question": 33,
+              "questionId": "question:paper-gaokao-2022-national-b:33",
+              "option": "C",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 9,
+            "end": 13
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:down#s15",
+      "pos": "n.",
+      "glossZh": "下降；低谷",
+      "pronunciationId": "w:down#p-main",
+      "note": "ups and downs 指「起伏」。",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 1,
+        "mock": 2
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:down#e-64583f458a83eac6",
+          "text": "Mountains to Seas: Ups and Downs",
+          "source": {
+            "paperId": "paper-gaokao-2026-ii",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国II卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-ii:reading-c",
+            "locator": {
+              "question": 31,
+              "questionId": "question:paper-gaokao-2026-ii:31",
+              "option": "D",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 27,
+            "end": 32
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:down#s16",
+      "pos": "adj.",
+      "glossZh": "情绪低落的；沮丧的",
+      "pronunciationId": "w:down#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:down#e-f60c757c5c7cdc65",
+          "text": "Every night, I felt down because we didn’t finish everything as planned.",
+          "source": {
+            "paperId": "paper-mock-shandong-weifang-2026-04-second-mock",
+            "paperTitle": "2026届山东省潍坊市高考第二次模拟考试英语试卷",
+            "groupId": "group:paper-mock-shandong-weifang-2026-04-second-mock:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-weifang-2026-04-second-mock:writing-continuation:5",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 20,
+            "end": 24
+          }
+        },
+        {
+          "exampleId": "w:down#e-eebf3d88cd3b2e13",
+          "text": "I’m not going to let it get me down.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-beidouxing-alliance-2026-05-second-semester-stage-exam",
+            "paperTitle": "2025-2026学年第二学期浙江北斗星盟阶段性考试 高三年级英语学科试题",
+            "groupId": "group:paper-mock-zhejiang-beidouxing-alliance-2026-05-second-semester-stage-exam:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-beidouxing-alliance-2026-05-second-semester-stage-exam:reading-d:5",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 31,
+            "end": 35
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:down#s17",
+      "pos": "n.",
+      "glossZh": "羽绒；绒毛",
+      "pronunciationId": "w:down#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:down#s18",
+      "pos": "v.",
+      "glossZh": "一口气喝下",
+      "pronunciationId": "w:down#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:down#s21",
+      "pos": "adv.",
+      "glossZh": "（wipe down）把表面擦干净",
+      "pronunciationId": "w:down#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:down#e-90644206aace5485",
+          "text": "Each summer, Bell and her husband __51__ for five hours into the hills to wipe down beds, clean windows and pull out weeds.",
+          "source": {
+            "paperId": "paper-mock-guangdong-shenzhen-2026-04-second",
+            "paperTitle": "2026年深圳市高三年级第二次调研考试英语试题",
+            "groupId": "group:paper-mock-guangdong-shenzhen-2026-04-second:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-shenzhen-2026-04-second:cloze:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 79,
+            "end": 83
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:down#s24",
+      "pos": "adv.",
+      "glossZh": "（lock down）锁定；确定",
+      "pronunciationId": "w:down#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:down#e-8fac4091236bdde9",
+          "text": "In selected regions, fishing nets bear unique identifiers, enabling the precise tracking of their ownership by individuals or commercial fisheries post-recovery and instantly locking down whoever is at fault.",
+          "source": {
+            "paperId": "paper-mock-shandong-yantai-2026-03-first-diagnostic-test",
+            "paperTitle": "烟台市2026年高考第一次诊断性测试英语试题卷",
+            "groupId": "group:paper-mock-shandong-yantai-2026-03-first-diagnostic-test:reading-c",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-mock-shandong-yantai-2026-03-first-diagnostic-test:reading-c:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 183,
+            "end": 187
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:down#s-new-f742bbda76e18de3",
+      "pos": "adj.",
+      "glossZh": "（机器、系统）停止运转的",
+      "pronunciationId": "w:down#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:down#e-8553cf376a6e88fa",
+          "text": "Credit cards are useless if the system's down.",
+          "source": {
+            "paperId": "paper-hz-2026-apr-gaosan-quality",
+            "paperTitle": "2025学年第二学期杭州市高三年级教学质量检测",
+            "groupId": "group:paper-hz-2026-apr-gaosan-quality:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 41,
+            "end": 45
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:down#s-new-5434f113f851cd0c",
+      "pos": "adv.",
+      "glossZh": "（比分）落后",
+      "pronunciationId": "w:down#p-main",
+      "note": "down by one point。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:down#e-741e0d89b991c381",
+          "text": "Jake’s team was down by just one point.",
+          "source": {
+            "paperId": "paper-mock-shandong-yantai-2026-03-first-diagnostic-test",
+            "paperTitle": "烟台市2026年高考第一次诊断性测试英语试题卷",
+            "groupId": "group:paper-mock-shandong-yantai-2026-03-first-diagnostic-test:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-yantai-2026-03-first-diagnostic-test:writing-continuation:3",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 16,
+            "end": 20
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [
+    {
+      "glossZh": "下夸克、橄榄球攻防回合、赌场轮班、北爱尔兰郡名等",
+      "reason": "专门术语、俚语或专名"
+    }
+  ],
+  "version": 7,
+  "updatedAt": "2026-12-28",
+  "origin": "gaokao",
+  "folded": false,
+  "relatedPhrases": [
+    "w:back-down",
+    "w:be-down-to-sth",
+    "w:bear-down",
+    "w:beat-down",
+    "w:boil-down-to",
+    "w:boil-sth-down-to-sth",
+    "w:break-down",
+    "w:bring-down",
+    "w:burn-down",
+    "w:calm-down",
+    "w:clean-down",
+    "w:close-down",
+    "w:come-down",
+    "w:come-down-to",
+    "w:come-down-with",
+    "w:cool-down",
+    "w:count-down",
+    "w:cut-down",
+    "w:cut-down-on",
+    "w:deep-down",
+    "w:die-down",
+    "w:down-and-out",
+    "w:down-the-road",
+    "w:down-to",
+    "w:down-with",
+    "w:drag-sb-down",
+    "w:drive-down",
+    "w:face-down",
+    "w:fall-down",
+    "w:fall-down-on",
+    "w:get-down",
+    "w:get-down-to",
+    "w:get-down-to-business",
+    "w:go-down",
+    "w:go-down-a-rabbit-hole",
+    "w:hand-down",
+    "w:knock-sb-sth-down-over",
+    "w:let-down-ones-guard",
+    "w:let-sb-down",
+    "w:lie-down",
+    "w:look-down",
+    "w:look-down-on",
+    "w:nail-down",
+    "w:note-down",
+    "w:pass-down",
+    "w:play-down",
+    "w:pull-down",
+    "w:push-down",
+    "w:put-down",
+    "w:put-down-roots",
+    "w:put-down-to",
+    "w:quiet-down",
+    "w:roll-down",
+    "w:run-down",
+    "w:scarf-down",
+    "w:set-down",
+    "w:settle-down",
+    "w:shut-down",
+    "w:sit-down",
+    "w:slow-down",
+    "w:strike-down",
+    "w:take-down",
+    "w:talk-down",
+    "w:talk-down-to",
+    "w:tear-down",
+    "w:throw-down",
+    "w:tone-down",
+    "w:touch-down",
+    "w:track-down",
+    "w:turn-sth-down",
+    "w:turn-sth-upside-down",
+    "w:up-and-down",
+    "w:upside-down",
+    "w:wash-sth-down",
+    "w:water-sth-down",
+    "w:wear-down",
+    "w:weigh-sb-down",
+    "w:wind-down",
+    "w:write-down"
+  ]
+}

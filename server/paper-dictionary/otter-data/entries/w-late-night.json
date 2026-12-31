@@ -1,0 +1,109 @@
+{
+  "entryId": "w:late-night",
+  "headword": "late-night",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "late",
+        "kind": "part",
+        "entryId": "w:late"
+      },
+      {
+        "text": "night",
+        "kind": "part",
+        "entryId": "w:night"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈleɪt naɪt/",
+    "us": "/ˈleɪt naɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:late-night#p-main",
+      "ipa": {
+        "uk": "/ˈleɪt naɪt/",
+        "us": "/ˈleɪt naɪt/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:late-night#s1",
+      "pos": "adj.",
+      "glossZh": "深夜的；熬夜的",
+      "pronunciationId": "w:late-night#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:late-night#e-9aa40536142d9e85",
+          "text": "They show how habits like late-night eating or drinking directly influence recovery and readiness for the next day.",
+          "source": {
+            "paperId": "paper-mock-guangdong-2026-03-first",
+            "paperTitle": "2026年普通高等学校招生全国统一考试模拟测试（一）英语试卷",
+            "groupId": "group:paper-mock-guangdong-2026-03-first:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-2026-03-first:reading-c:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 26,
+            "end": 36
+          }
+        },
+        {
+          "exampleId": "w:late-night#e-3a33a3efefae4b76",
+          "text": "But what was meant to be a fun day of mountain biking quickly turned into a stressful, late-night rescue when my husband broke his leg on the trail.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-nantong-2026-01-senior-three-academic-quality-monitoring",
+            "paperTitle": "南通市2026届高三学业质量监测英语试卷",
+            "groupId": "group:paper-mock-jiangsu-nantong-2026-01-senior-three-academic-quality-monitoring:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-nantong-2026-01-senior-three-academic-quality-monitoring:writing-continuation:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 87,
+            "end": 97
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

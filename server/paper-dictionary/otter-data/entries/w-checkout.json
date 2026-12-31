@@ -1,0 +1,148 @@
+{
+  "entryId": "w:checkout",
+  "headword": "checkout",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "check",
+        "kind": "part",
+        "entryId": "w:check"
+      },
+      {
+        "text": "out",
+        "kind": "part",
+        "entryId": "w:out"
+      }
+    ],
+    "phrase": {
+      "entryId": "w:check-out",
+      "headword": "check (sb/sth) out"
+    }
+  },
+  "variants": [
+    "check-out"
+  ],
+  "ipa": {
+    "uk": "/ˈtʃekaʊt/",
+    "us": "/ˈtʃekaʊt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:checkout#p-main",
+      "ipa": {
+        "uk": "/ˈtʃekaʊt/",
+        "us": "/ˈtʃekaʊt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "checkouts",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:checkout#s1",
+      "pos": "n.",
+      "glossZh": "酒店退房；退房时间",
+      "pronunciationId": "w:checkout#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:checkout#s2",
+      "pos": "n.",
+      "glossZh": "商店或图书馆结账",
+      "pronunciationId": "w:checkout#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:checkout#e-ecf73a1e0d3564f0",
+          "text": "Grocery stores try to have enough employees at checkout to get all their customers through with minimum delay.",
+          "source": {
+            "paperId": "paper-gaokao-2021-zhejiang-jan",
+            "paperTitle": "2021 年 1 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2021-zhejiang-jan:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-zhejiang-jan:seven-choices:5",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 47,
+            "end": 55
+          }
+        },
+        {
+          "exampleId": "w:checkout#e-973c7a5820fa5096",
+          "text": "We can meet at the checkout in 5 minutes.",
+          "source": {
+            "paperId": "paper-mock-hubei-huanggang-2025-09-senior-three-first-mock",
+            "paperTitle": "黄冈市2025年9月高三年级一模考试英语试卷",
+            "groupId": "group:paper-mock-hubei-huanggang-2025-09-senior-three-first-mock:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-6",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 19,
+            "end": 27
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:checkout#s3",
+      "pos": "n.",
+      "glossZh": "网购结算",
+      "pronunciationId": "w:checkout#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 4,
+  "updatedAt": "2026-12-29"
+}

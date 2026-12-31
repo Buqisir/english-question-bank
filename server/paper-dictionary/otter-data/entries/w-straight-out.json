@@ -1,0 +1,135 @@
+{
+  "entryId": "w:straight-out",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "straight",
+      "out"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "straight",
+        "out"
+      ]
+    ],
+    "contexts": [
+      {
+        "sentence": [
+          "say",
+          "says",
+          "said",
+          "saying",
+          "tell",
+          "tells",
+          "told",
+          "telling",
+          "ask",
+          "asks",
+          "asked",
+          "asking",
+          "refuse",
+          "refuses",
+          "refused",
+          "refusing",
+          "admit",
+          "admits",
+          "admitted",
+          "deny",
+          "denies",
+          "denied",
+          "lie",
+          "lied",
+          "reject",
+          "rejected",
+          "declare",
+          "declared"
+        ],
+        "notBefore": [
+          "go",
+          "goes",
+          "going",
+          "went",
+          "gone",
+          "walk",
+          "walks",
+          "walked",
+          "walking",
+          "run",
+          "runs",
+          "ran",
+          "running",
+          "come",
+          "comes",
+          "came",
+          "coming",
+          "get",
+          "gets",
+          "got",
+          "head",
+          "headed",
+          "rush",
+          "rushed",
+          "drive",
+          "drove",
+          "step",
+          "stepped",
+          "look",
+          "looked",
+          "stare",
+          "stared"
+        ],
+        "notAfter": [
+          "of",
+          "the",
+          "into",
+          "to",
+          "from",
+          "onto"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 2,
+  "updatedAt": "2026-12-27",
+  "headword": "straight out",
+  "senses": [
+    {
+      "senseId": "w:straight-out#s1",
+      "pos": "短语",
+      "glossZh": "直截了当地；毫不掩饰地",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "常修饰 say、tell 或 ask。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

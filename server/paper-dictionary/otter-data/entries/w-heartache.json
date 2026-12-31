@@ -1,0 +1,116 @@
+{
+  "entryId": "w:heartache",
+  "headword": "heartache",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "heart",
+        "kind": "part",
+        "entryId": "w:heart"
+      },
+      {
+        "text": "ache",
+        "kind": "part",
+        "entryId": "w:ache"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhɑːteɪk/",
+    "us": "/ˈhɑːrteɪk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:heartache#p-main",
+      "ipa": {
+        "uk": "/ˈhɑːteɪk/",
+        "us": "/ˈhɑːrteɪk/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "heartaches",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:heartache#s1",
+      "pos": "n.",
+      "glossZh": "心痛；悲伤",
+      "pronunciationId": "w:heartache#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:heartache#e-3da310e18236ea51",
+          "text": "Grief can bring waves of heartache – but for most people, those feelings gradually fade.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-qiangji-alliance-2026-05-senior-three-joint-exam",
+            "paperTitle": "浙江强基联盟2026年5月高三联考英语试卷",
+            "groupId": "group:paper-mock-zhejiang-qiangji-alliance-2026-05-senior-three-joint-exam:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-qiangji-alliance-2026-05-senior-three-joint-exam:reading-d:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 25,
+            "end": 34
+          }
+        },
+        {
+          "exampleId": "w:heartache#e-ce699026e02db356",
+          "text": "With her poetic touch, Aida Salazar shows how a youngster persevered through violence and heartache to become a leader standing against the Mexican government.",
+          "source": {
+            "paperId": "paper-mock-liaoning-2024-12-famous-schools-joint",
+            "paperTitle": "辽宁省名校联盟2024年高三12月份联合考试",
+            "groupId": "group:paper-mock-liaoning-2024-12-famous-schools-joint:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-liaoning-2024-12-famous-schools-joint:reading-a:13",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 90,
+            "end": 99
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

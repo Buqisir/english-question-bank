@@ -1,0 +1,79 @@
+{
+  "entryId": "w:first-timer",
+  "headword": "first-timer",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "first",
+        "kind": "part",
+        "entryId": "w:first"
+      },
+      {
+        "text": "timer",
+        "kind": "part",
+        "entryId": "w:timer"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌfɜːst ˈtaɪmə/",
+    "us": "/ˌfɜːrst ˈtaɪmər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:first-timer#p-main",
+      "ipa": {
+        "uk": "/ˌfɜːst ˈtaɪmə/",
+        "us": "/ˌfɜːrst ˈtaɪmər/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "first-timers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:first-timer#s1",
+      "pos": "n.",
+      "glossZh": "初次参加的人；新手",
+      "pronunciationId": "w:first-timer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:pour-out",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "pour",
+      "out"
+    ],
+    "separable": true,
+    "inflects": true,
+    "alternatives": [
+      [
+        "pour",
+        "out"
+      ],
+      [
+        "pour",
+        {
+          "slot": "sth"
+        },
+        "out"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "pour (sth) out",
+  "senses": [
+    {
+      "senseId": "w:pour-out#s1",
+      "pos": "短语",
+      "glossZh": "倾诉；吐露",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:pour-out#s2",
+      "pos": "短语",
+      "glossZh": "（液体、人群等）涌出；倒出",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

@@ -1,0 +1,119 @@
+{
+  "entryId": "w:finalist",
+  "headword": "finalist",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:final",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "final",
+        "kind": "base",
+        "entryId": "w:final"
+      },
+      {
+        "text": "ist",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfaɪnəlɪst/",
+    "us": "/ˈfaɪnəlɪst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:finalist#p-main",
+      "ipa": {
+        "uk": "/ˈfaɪnəlɪst/",
+        "us": "/ˈfaɪnəlɪst/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "finalists",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:finalist#s1",
+      "pos": "n.",
+      "glossZh": "决赛入围者",
+      "pronunciationId": "w:finalist#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:finalist#e-0cd7a734a20e2659",
+          "text": "After several intense rounds, only three finalists remained: Faizan, 14-year-old Sarvadnya Kadam, and 11-year-old Sarv Dharavane.",
+          "source": {
+            "paperId": "paper-mock-guangdong-shantou-2026-01-final",
+            "paperTitle": "汕头市2025-2026学年度普通高中毕业班教学质量监测英语",
+            "groupId": "group:paper-mock-guangdong-shantou-2026-01-final:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-shantou-2026-01-final:reading-b:2",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 41,
+            "end": 50
+          }
+        },
+        {
+          "exampleId": "w:finalist#e-f15e43a7c0201237",
+          "text": "For her innovation, Heller was a finalist in the 2025 Regeneron International Science and Engineering Fair, the world’s largest global science competition for high school students.",
+          "source": {
+            "paperId": "paper-mock-shandong-heze-2026-05-second-mock",
+            "paperTitle": "菏泽市2026年高三二模考试英语试题",
+            "groupId": "group:paper-mock-shandong-heze-2026-05-second-mock:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-heze-2026-05-second-mock:reading-b:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 33,
+            "end": 41
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

@@ -1,0 +1,82 @@
+{
+  "entryId": "w:attractant",
+  "headword": "attractant",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:attract",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "attract",
+        "kind": "base",
+        "entryId": "w:attract"
+      },
+      {
+        "text": "ant",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈtræktənt/",
+    "us": "/əˈtræktənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:attractant#p-main",
+      "ipa": {
+        "uk": "/əˈtræktənt/",
+        "us": "/əˈtræktənt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "attractants",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:attractant#s1",
+      "pos": "n.",
+      "glossZh": "引诱物；引诱剂",
+      "pronunciationId": "w:attractant#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

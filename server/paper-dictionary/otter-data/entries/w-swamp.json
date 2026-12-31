@@ -1,0 +1,93 @@
+{
+  "entryId": "w:swamp",
+  "headword": "swamp",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/swɒmp/",
+    "us": "/swɑːmp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:swamp#p-main",
+      "ipa": {
+        "uk": "/swɒmp/",
+        "us": "/swɑːmp/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "swamps",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "swamping",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "swamped",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:swamp#s1",
+      "pos": "n.",
+      "glossZh": "沼泽",
+      "pronunciationId": "w:swamp#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:swamp#s2",
+      "pos": "v.",
+      "glossZh": "使应接不暇；淹没",
+      "pronunciationId": "w:swamp#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

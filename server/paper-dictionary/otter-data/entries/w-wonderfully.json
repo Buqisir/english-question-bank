@@ -1,0 +1,72 @@
+{
+  "entryId": "w:wonderfully",
+  "headword": "wonderfully",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:wonderful",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "wonderful",
+        "kind": "base",
+        "entryId": "w:wonderful"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwʌndəfəli/",
+    "us": "/ˈwʌndərfəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:wonderfully#p-main",
+      "ipa": {
+        "uk": "/ˈwʌndəfəli/",
+        "us": "/ˈwʌndərfəli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:wonderfully#s1",
+      "pos": "adv.",
+      "glossZh": "精彩地；出色地",
+      "pronunciationId": "w:wonderfully#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

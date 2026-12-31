@@ -1,0 +1,57 @@
+{
+  "entryId": "w:gorgeous",
+  "headword": "gorgeous",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɡɔːdʒəs/",
+    "us": "/ˈɡɔːrdʒəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:gorgeous#p-main",
+      "ipa": {
+        "uk": "/ˈɡɔːdʒəs/",
+        "us": "/ˈɡɔːrdʒəs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:gorgeous#s1",
+      "pos": "adj.",
+      "glossZh": "非常漂亮的；极好的",
+      "pronunciationId": "w:gorgeous#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

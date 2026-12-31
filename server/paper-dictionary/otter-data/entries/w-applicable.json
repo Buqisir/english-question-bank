@@ -1,0 +1,94 @@
+{
+  "entryId": "w:applicable",
+  "headword": "applicable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈplɪkəbəl/",
+    "us": "/əˈplɪkəbəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:applicable#p-main",
+      "ipa": {
+        "uk": "/əˈplɪkəbəl/",
+        "us": "/əˈplɪkəbəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:applicable#s1",
+      "pos": "adj.",
+      "glossZh": "适用的",
+      "pronunciationId": "w:applicable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:applicable#e-83fec725f8c0eac3",
+          "text": "She also admitted that a relatively small number of women were studied, all of whom were from Sweden, so the results might not be applicable to other groups.",
+          "source": {
+            "paperId": "paper-gaokao-2022-zhejiang-jan",
+            "paperTitle": "2022年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2022-zhejiang-jan:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-zhejiang-jan:reading-c:6",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 130,
+            "end": 140
+          }
+        },
+        {
+          "exampleId": "w:applicable#e-d48ff06d40f5a3dc",
+          "text": "When it comes to education, the sunk costs theory doesn’t seem applicable.",
+          "source": {
+            "paperId": "paper-mock-guangdong-2025-12-second-joint-survey",
+            "paperTitle": "广东省2026届普通高中毕业班第二次调研考试英语",
+            "groupId": "group:paper-mock-guangdong-2025-12-second-joint-survey:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-2025-12-second-joint-survey:reading-c:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 63,
+            "end": 73
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

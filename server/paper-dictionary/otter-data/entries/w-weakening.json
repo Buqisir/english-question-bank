@@ -1,0 +1,83 @@
+{
+  "entryId": "w:weakening",
+  "headword": "weakening",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:weak",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "weak",
+        "kind": "base",
+        "entryId": "w:weak"
+      },
+      {
+        "text": "en",
+        "kind": "suffix"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwiːkənɪŋ/",
+    "us": "/ˈwiːkənɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:weakening#p-main",
+      "ipa": {
+        "uk": "/ˈwiːkənɪŋ/",
+        "us": "/ˈwiːkənɪŋ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "weakenings",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:weakening#s1",
+      "pos": "n.",
+      "glossZh": "变弱；削弱",
+      "pronunciationId": "w:weakening#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

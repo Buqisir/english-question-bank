@@ -1,0 +1,94 @@
+{
+  "entryId": "w:undervalue",
+  "headword": "undervalue",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:value",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "under",
+        "kind": "prefix"
+      },
+      {
+        "text": "value",
+        "kind": "base",
+        "entryId": "w:value"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌndəˈvæljuː/",
+    "us": "/ˌʌndərˈvæljuː/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:undervalue#p-main",
+      "ipa": {
+        "uk": "/ˌʌndəˈvæljuː/",
+        "us": "/ˌʌndərˈvæljuː/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "undervalued",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "undervalues",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "undervaluing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:undervalue#s1",
+      "pos": "v.",
+      "glossZh": "低估；轻视",
+      "pronunciationId": "w:undervalue#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

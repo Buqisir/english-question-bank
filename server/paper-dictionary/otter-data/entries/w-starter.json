@@ -1,0 +1,92 @@
+{
+  "entryId": "w:starter",
+  "headword": "starter",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:start",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "start",
+        "kind": "base",
+        "entryId": "w:start"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈstɑːtə/",
+    "us": "/ˈstɑːrtər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:starter#p-main",
+      "ipa": {
+        "uk": "/ˈstɑːtə/",
+        "us": "/ˈstɑːrtər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "starters",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:starter#s1",
+      "pos": "n.",
+      "glossZh": "（正餐前的）开胃菜",
+      "pronunciationId": "w:starter#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:starter#s2",
+      "pos": "n.",
+      "glossZh": "发起者；初学者；（for starters）首先",
+      "pronunciationId": "w:starter#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

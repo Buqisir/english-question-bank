@@ -1,0 +1,72 @@
+{
+  "entryId": "w:role-playing",
+  "headword": "role-playing",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "role",
+        "kind": "part",
+        "entryId": "w:role"
+      },
+      {
+        "text": "playing",
+        "kind": "part",
+        "entryId": "w:play"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈrəʊl pleɪɪŋ/",
+    "us": "/ˈroʊl pleɪɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:role-playing#p-main",
+      "ipa": {
+        "uk": "/ˈrəʊl pleɪɪŋ/",
+        "us": "/ˈroʊl pleɪɪŋ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:role-playing#s1",
+      "pos": "n.",
+      "glossZh": "角色扮演",
+      "pronunciationId": "w:role-playing#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

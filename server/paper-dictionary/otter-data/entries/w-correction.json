@@ -1,0 +1,79 @@
+{
+  "entryId": "w:correction",
+  "headword": "correction",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:correct",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "correct",
+        "kind": "base",
+        "entryId": "w:correct"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kəˈrekʃən/",
+    "us": "/kəˈrekʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:correction#p-main",
+      "ipa": {
+        "uk": "/kəˈrekʃən/",
+        "us": "/kəˈrekʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "corrections",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:correction#s1",
+      "pos": "n.",
+      "glossZh": "纠正；改正",
+      "pronunciationId": "w:correction#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

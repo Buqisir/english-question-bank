@@ -1,0 +1,68 @@
+{
+  "entryId": "w:flat-out",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "flat",
+      "out"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "flat",
+        "out"
+      ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "the",
+          "a",
+          ":be"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "flat out",
+  "senses": [
+    {
+      "senseId": "w:flat-out#s1",
+      "pos": "短语",
+      "glossZh": "竭尽全力地；开足马力地",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "work flat out。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

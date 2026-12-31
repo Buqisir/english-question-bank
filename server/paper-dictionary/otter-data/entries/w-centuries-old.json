@@ -1,0 +1,109 @@
+{
+  "entryId": "w:centuries-old",
+  "headword": "centuries-old",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "centuries",
+        "kind": "part",
+        "entryId": "w:century"
+      },
+      {
+        "text": "old",
+        "kind": "part",
+        "entryId": "w:old"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌsentʃəriz ˈəʊld/",
+    "us": "/ˌsentʃəriz ˈoʊld/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:centuries-old#p-main",
+      "ipa": {
+        "uk": "/ˌsentʃəriz ˈəʊld/",
+        "us": "/ˌsentʃəriz ˈoʊld/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:centuries-old#s1",
+      "pos": "adj.",
+      "glossZh": "有几百年历史的",
+      "pronunciationId": "w:centuries-old#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:centuries-old#e-0f17f408e3406380",
+          "text": "The demonstration of brewing and sharing offered a practical entry point into a centuries-old practice without losing the essence of gongfu cha.",
+          "source": {
+            "paperId": "paper-mock-guangdong-shantou-2026-03-first",
+            "paperTitle": "2026年汕头市普通高考第一次模拟考试英语",
+            "groupId": "group:paper-mock-guangdong-shantou-2026-03-first:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-shantou-2026-03-first:grammar-fill:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 80,
+            "end": 93
+          }
+        },
+        {
+          "exampleId": "w:centuries-old#e-16ec4ffae6f12e29",
+          "text": "The winter rain poured down onto centuries-old stones, turning the road into skating rinks（滑冰场）.",
+          "source": {
+            "paperId": "paper-mock-shandong-taian-2026-01-first-semester-quality-assessment",
+            "paperTitle": "山东省泰安市2025-2026学年第一学期普通高中质量检测 高三年级英语试卷",
+            "groupId": "group:paper-mock-shandong-taian-2026-01-first-semester-quality-assessment:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-taian-2026-01-first-semester-quality-assessment:writing-continuation:2",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 33,
+            "end": 46
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

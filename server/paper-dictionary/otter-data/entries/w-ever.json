@@ -1,0 +1,262 @@
+{
+  "entryId": "w:ever",
+  "headword": "ever",
+  "kind": "word",
+  "lists": [
+    "3000",
+    "3100"
+  ],
+  "yiwuLists": [
+    "yw2022-3"
+  ],
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈevə/",
+    "us": "/ˈevər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:ever#p-main",
+      "ipa": {
+        "uk": "/ˈevə/",
+        "us": "/ˈevər/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 30,
+    "mock": 173
+  },
+  "unassignedCounts": {
+    "gaokao": 6,
+    "mock": 37
+  },
+  "senses": [
+    {
+      "senseId": "w:ever#s1",
+      "pos": "adv.",
+      "glossZh": "曾经",
+      "pronunciationId": "w:ever#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 19,
+        "mock": 95
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:ever#e-c54f9dde2710a19a",
+          "text": "By the time 250,000 were on the bridge, engineers noticed something terrible: the roadway was flattening under what turned out to be the heaviest load it had ever been asked to carry.",
+          "source": {
+            "paperId": "paper-gaokao-2020-ii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2020-ii:reading-c",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2020-ii:reading-c:1",
+              "sentence": 5
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 158,
+            "end": 162
+          }
+        },
+        {
+          "exampleId": "w:ever#e-d9e4b49eb5200ff5",
+          "text": "My husband and I agreed they were the best fruit we had ever eaten.",
+          "source": {
+            "paperId": "paper-gaokao-2021-i",
+            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2021-i:seven-choices",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-gaokao-2021-i:seven-choices:4",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 56,
+            "end": 60
+          }
+        },
+        {
+          "exampleId": "w:ever#e-5e26ce3c666e1b3c",
+          "text": "Ever watched your child try to get out of doing housework by making excuses?",
+          "source": {
+            "paperId": "paper-gaokao-2026-ii",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国II卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-ii:seven-choices",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-gaokao-2026-ii:seven-choices:2",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 0,
+            "end": 4
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:ever#s2",
+      "pos": "adv.",
+      "glossZh": "在任何时候",
+      "pronunciationId": "w:ever#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 4,
+        "mock": 40
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:ever#e-ab49650351cd5740",
+          "text": "If you ever get the impression that your dog can \"tell\" whether you look content or annoyed, you may be onto something.",
+          "source": {
+            "paperId": "paper-gaokao-2021-zhejiang-jun",
+            "paperTitle": "2021 年 6 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2021-zhejiang-jun:reading-c",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2021-zhejiang-jun:reading-c:1",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 7,
+            "end": 11
+          }
+        },
+        {
+          "exampleId": "w:ever#e-3476dccea7e7e7bb",
+          "text": "Do you ever get to the train station and realize you forgot to bring something to read?",
+          "source": {
+            "paperId": "paper-gaokao-2024-ii",
+            "paperTitle": "2024年普通高等学校招生全国统一考试英语（新课标II卷）",
+            "groupId": "group:paper-gaokao-2024-ii:reading-b",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2024-ii:reading-b:1",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 7,
+            "end": 11
+          }
+        },
+        {
+          "exampleId": "w:ever#e-a052a10ad3e9da15",
+          "text": "If I ever get trapped outside my house again, my local telephone box will, sadly no longer be able to connect me with my keys.",
+          "source": {
+            "paperId": "paper-gaokao-2024-zhejiang-jan",
+            "paperTitle": "2024年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2024-zhejiang-jan:reading-b",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-gaokao-2024-zhejiang-jan:reading-b:5",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 5,
+            "end": 9
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:ever#s3",
+      "pos": "adv.",
+      "glossZh": "愈加",
+      "pronunciationId": "w:ever#p-main",
+      "note": "如 ever smarter。",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 1,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:ever#e-a49be4165a7ba79d",
+          "text": "The average bear, it seems, is getting ever smarter.",
+          "source": {
+            "paperId": "paper-gaokao-2021-eight-provinces-jan",
+            "paperTitle": "2021年1月八省联考英语",
+            "groupId": "group:paper-gaokao-2021-eight-provinces-jan:reading-d",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2021-eight-provinces-jan:reading-d:1",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 39,
+            "end": 43
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:ever#s-new-fd3b7e13e4f183ea",
+      "pos": "adv.",
+      "glossZh": "究竟；到底（加强疑问）",
+      "pronunciationId": "w:ever#p-main",
+      "note": "How did you ever do it?",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:ever#s-new-1134b599f7e30b87",
+      "pos": "adv.",
+      "glossZh": "一直；总是",
+      "pronunciationId": "w:ever#p-main",
+      "note": "as ever、ever since。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 6,
+  "updatedAt": "2026-12-30",
+  "origin": "gaokao",
+  "folded": false,
+  "relatedPhrases": [
+    "w:as-ever",
+    "w:ever-since",
+    "w:ever-so",
+    "w:if-ever",
+    "w:more-than-ever"
+  ]
+}

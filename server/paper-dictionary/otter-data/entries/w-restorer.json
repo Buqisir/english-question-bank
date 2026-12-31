@@ -1,0 +1,79 @@
+{
+  "entryId": "w:restorer",
+  "headword": "restorer",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:restore",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "restore",
+        "kind": "base",
+        "entryId": "w:restore"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈstɔːrə/",
+    "us": "/rɪˈstɔːrər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:restorer#p-main",
+      "ipa": {
+        "uk": "/rɪˈstɔːrə/",
+        "us": "/rɪˈstɔːrər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "restorers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:restorer#s1",
+      "pos": "n.",
+      "glossZh": "修复者；修复师",
+      "pronunciationId": "w:restorer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

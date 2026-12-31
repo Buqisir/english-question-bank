@@ -1,0 +1,79 @@
+{
+  "entryId": "w:dissuade",
+  "headword": "dissuade",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪˈsweɪd/",
+    "us": "/dɪˈsweɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:dissuade#p-main",
+      "ipa": {
+        "uk": "/dɪˈsweɪd/",
+        "us": "/dɪˈsweɪd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "dissuades",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "dissuading",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "dissuaded",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:dissuade#s1",
+      "pos": "v.",
+      "glossZh": "劝阻",
+      "pronunciationId": "w:dissuade#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

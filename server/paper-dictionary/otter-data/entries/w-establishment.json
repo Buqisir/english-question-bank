@@ -1,0 +1,142 @@
+{
+  "entryId": "w:establishment",
+  "headword": "establishment",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:establish",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "establish",
+        "kind": "base",
+        "entryId": "w:establish"
+      },
+      {
+        "text": "ment",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪˈstæblɪʃmənt/",
+    "us": "/ɪˈstæblɪʃmənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:establishment#p-main",
+      "ipa": {
+        "uk": "/ɪˈstæblɪʃmənt/",
+        "us": "/ɪˈstæblɪʃmənt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "establishments",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:establishment#s1",
+      "pos": "n.",
+      "glossZh": "建立；确立",
+      "pronunciationId": "w:establishment#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:establishment#e-3473c7be262e484a",
+          "text": "In recent years, Sint-Paulus’ practice has led to the establishment of BLES – a network of experts in outdoor play and learning.",
+          "source": {
+            "paperId": "paper-mock-shanxi-taiyuan-2026-03-first",
+            "paperTitle": "太原市2026年高三年级模拟考试（一）",
+            "groupId": "group:paper-mock-shanxi-taiyuan-2026-03-first:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shanxi-taiyuan-2026-03-first:reading-c:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 54,
+            "end": 67
+          }
+        },
+        {
+          "exampleId": "w:establishment#e-1e60a7d5503344ed",
+          "text": "The establishment of online reading platforms and the setup of overseas localization and development ecosystems have led to Chinese online literature continuously expanding its global influence.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2025-03-seventh-quality-test",
+            "paperTitle": "重庆市高2025届高三第七次质量检测 高三英语试题卷",
+            "groupId": "group:paper-mock-cq-nankai-2025-03-seventh-quality-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2025-03-seventh-quality-test:reading-c:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 4,
+            "end": 17
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:establishment#s2",
+      "pos": "n.",
+      "glossZh": "机构；营业场所",
+      "pronunciationId": "w:establishment#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:establishment#s3",
+      "pos": "n.",
+      "glossZh": "统治阶层；既有权威",
+      "pronunciationId": "w:establishment#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

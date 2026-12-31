@@ -1,0 +1,93 @@
+{
+  "entryId": "w:squeak",
+  "headword": "squeak",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/skwiːk/",
+    "us": "/skwiːk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:squeak#p-main",
+      "ipa": {
+        "uk": "/skwiːk/",
+        "us": "/skwiːk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "squeaks",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "squeaking",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "squeaked",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:squeak#s1",
+      "pos": "v.",
+      "glossZh": "吱吱叫；嘎吱作响",
+      "pronunciationId": "w:squeak#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:squeak#s2",
+      "pos": "n.",
+      "glossZh": "吱吱声",
+      "pronunciationId": "w:squeak#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

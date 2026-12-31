@@ -1,0 +1,91 @@
+{
+  "entryId": "w:interlibrary",
+  "headword": "interlibrary",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:library",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "inter",
+        "kind": "prefix"
+      },
+      {
+        "text": "library",
+        "kind": "base",
+        "entryId": "w:library"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪntəˈlaɪbrəri/",
+    "us": "/ˌɪntərˈlaɪbreri/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:interlibrary#p-main",
+      "ipa": {
+        "uk": "/ˌɪntəˈlaɪbrəri/",
+        "us": "/ˌɪntərˈlaɪbreri/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:interlibrary#s1",
+      "pos": "adj.",
+      "glossZh": "图书馆之间的；馆际的",
+      "pronunciationId": "w:interlibrary#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:interlibrary#e-f3ae44173497e31a",
+          "text": "Interlibrary loan is not available to former students, guest borrowers or fee-card holders.",
+          "source": {
+            "paperId": "paper-gaokao-2025-zhejiang-jan",
+            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2025-zhejiang-jan:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-zhejiang-jan:reading-a:3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 0,
+            "end": 12
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

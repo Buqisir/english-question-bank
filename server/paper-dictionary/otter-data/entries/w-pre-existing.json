@@ -1,0 +1,118 @@
+{
+  "entryId": "w:pre-existing",
+  "headword": "pre-existing",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:exist",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "pre",
+        "kind": "prefix"
+      },
+      {
+        "text": "exist",
+        "kind": "base",
+        "entryId": "w:exist"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [
+    "preexisting"
+  ],
+  "ipa": {
+    "uk": "/ˌpriːɪɡˈzɪstɪŋ/",
+    "us": "/ˌpriːɪɡˈzɪstɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:pre-existing#p-main",
+      "ipa": {
+        "uk": "/ˌpriːɪɡˈzɪstɪŋ/",
+        "us": "/ˌpriːɪɡˈzɪstɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:pre-existing#s1",
+      "pos": "adj.",
+      "glossZh": "早已存在的",
+      "pronunciationId": "w:pre-existing#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:pre-existing#e-5ceceab7051305de",
+          "text": "So Ross turned to AI tools: self-learning programs, software that could take preexisting information and make predictions about the future.",
+          "source": {
+            "paperId": "paper-mock-henan-four-cities-2026-01",
+            "paperTitle": "河南省洛阳、许昌、平顶山、济源四市2025—2026学年高三年级第二次质量检测英语试题",
+            "groupId": "group:paper-mock-henan-four-cities-2026-01:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-henan-four-cities-2026-01:reading-c:5",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 77,
+            "end": 88
+          }
+        },
+        {
+          "exampleId": "w:pre-existing#e-1187c54b6d7f357d",
+          "text": "The highest-tier(级) Ultimate plan can also include preexisting conditions(既往症状) coverage if you buy the policy within 21 days of the first fee you put on the trip.",
+          "source": {
+            "paperId": "paper-mock-hunan-huaihua-2026-03-nine-school-alliance-second-joint-exam-first-gaokao-mock",
+            "paperTitle": "湖南省2026届高三九校联盟第二次联考&怀化第一次高考模拟考英语试题",
+            "groupId": "group:paper-mock-hunan-huaihua-2026-03-nine-school-alliance-second-joint-exam-first-gaokao-mock:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-hunan-huaihua-2026-03-nine-school-alliance-second-joint-exam-first-gaokao-mock:reading-a:2",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 51,
+            "end": 62
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

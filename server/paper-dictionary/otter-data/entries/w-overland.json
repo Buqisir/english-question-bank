@@ -1,0 +1,85 @@
+{
+  "entryId": "w:overland",
+  "headword": "overland",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:land",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "over",
+        "kind": "prefix"
+      },
+      {
+        "text": "land",
+        "kind": "base",
+        "entryId": "w:land"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈəʊvəlænd/",
+    "us": "/ˈoʊvərlænd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:overland#p-main",
+      "ipa": {
+        "uk": "/ˈəʊvəlænd/",
+        "us": "/ˈoʊvərlænd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:overland#s1",
+      "pos": "adv.",
+      "glossZh": "经由陆路",
+      "pronunciationId": "w:overland#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:overland#s2",
+      "pos": "adj.",
+      "glossZh": "陆路的",
+      "pronunciationId": "w:overland#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

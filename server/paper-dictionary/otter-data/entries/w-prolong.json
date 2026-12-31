@@ -1,0 +1,79 @@
+{
+  "entryId": "w:prolong",
+  "headword": "prolong",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/prəʊˈlɒŋ/",
+    "us": "/proʊˈlɔːŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:prolong#p-main",
+      "ipa": {
+        "uk": "/prəʊˈlɒŋ/",
+        "us": "/proʊˈlɔːŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "prolongs",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "prolonging",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "prolonged",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:prolong#s1",
+      "pos": "v.",
+      "glossZh": "延长",
+      "pronunciationId": "w:prolong#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,114 @@
+{
+  "entryId": "w:inconsistency",
+  "headword": "inconsistency",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪnkənˈsɪstənsi/",
+    "us": "/ˌɪnkənˈsɪstənsi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:inconsistency#p-main",
+      "ipa": {
+        "uk": "/ˌɪnkənˈsɪstənsi/",
+        "us": "/ˌɪnkənˈsɪstənsi/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "inconsistencies",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:inconsistency#s1",
+      "pos": "n.",
+      "glossZh": "不一致；前后不符",
+      "pronunciationId": "w:inconsistency#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:inconsistency#e-7f28d51dc8f7acef",
+          "text": "As people rely more on results without questioning them, a dangerous inconsistency emerges: improved performance paired with reduced self-assessment capability.",
+          "source": {
+            "paperId": "paper-mock-fujian-nanping-2026-05-second-adaptability-exam-v2",
+            "paperTitle": "南平市2026届高三年级第二次适应性练习卷 英语试题",
+            "groupId": "group:paper-mock-fujian-nanping-2026-05-second-adaptability-exam-v2:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-nanping-2026-05-second-adaptability-exam-v2:reading-d:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 69,
+            "end": 82
+          }
+        },
+        {
+          "exampleId": "w:inconsistency#e-9cd6bbdd1ee99b7b",
+          "text": "In turn, our minds unconsciously adjust our attitudes to reduce the discomfort this inconsistency brings on.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-nantong-2026-05-third-survey-test",
+            "paperTitle": "南通市2026届高三第三次调研测试 英语试题",
+            "groupId": "group:paper-mock-jiangsu-nantong-2026-05-third-survey-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-nantong-2026-05-third-survey-test:reading-c:2",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 84,
+            "end": 97
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:inconsistency#s2",
+      "pos": "n.",
+      "glossZh": "逻辑矛盾",
+      "pronunciationId": "w:inconsistency#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

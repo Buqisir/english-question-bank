@@ -1,0 +1,195 @@
+{
+  "entryId": "w:competitive",
+  "headword": "competitive",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:compete",
+  "variants": [],
+  "ipa": {
+    "uk": "/kəmˈpetɪtɪv/",
+    "us": "/kəmˈpetɪtɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:competitive#p-main",
+      "ipa": {
+        "uk": "/kəmˈpetɪtɪv/",
+        "us": "/kəmˈpetɪtɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:competitive#s1",
+      "pos": "adj.",
+      "glossZh": "竞争性的；与竞争有关的",
+      "pronunciationId": "w:competitive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:competitive#e-236062c8b40953a8",
+          "text": "Well, the training is very competitive, weightlifting and running every day.",
+          "source": {
+            "paperId": "paper-gaokao-2023-i",
+            "paperTitle": "2023年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2023-i:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 27,
+            "end": 38
+          }
+        },
+        {
+          "exampleId": "w:competitive#e-95721b1abe42cebc",
+          "text": "By developing “future-proof” skills – often called durable and soft skills – you can establish yourself as an irreplaceable professional in a competitive, tech-driven market.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bayi-2026-01-fifth-monthly",
+            "paperTitle": "重庆八中高2026届1月适应性月考（五）",
+            "groupId": "group:paper-mock-chongqing-bayi-2026-01-fifth-monthly:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bayi-2026-01-fifth-monthly:seven-choices:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 142,
+            "end": 153
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:competitive#s2",
+      "pos": "adj.",
+      "glossZh": "好胜的；喜欢竞争的",
+      "pronunciationId": "w:competitive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:competitive#e-d347ae35dbf3dd0e",
+          "text": "I’d say that it is better than running with a friend, especially as most people are competitive, and that’s not what you want when you’re just starting.",
+          "source": {
+            "paperId": "paper-mock-shandong-taian-2026-04-second-round-test",
+            "paperTitle": "2026年山东省泰安市高三二轮4月检测英语试题卷",
+            "groupId": "group:paper-mock-shandong-taian-2026-04-second-round-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 84,
+            "end": 95
+          }
+        },
+        {
+          "exampleId": "w:competitive#e-04bfa604a43acbbf",
+          "text": "I’ve always been competitive and focused on my own work.",
+          "source": {
+            "paperId": "paper-mock-jiangxi-sanxin-2026-dec-joint-exam",
+            "paperTitle": "2025年「三新」协同教研共同体高三联考",
+            "groupId": "group:paper-mock-jiangxi-sanxin-2026-dec-joint-exam:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-6",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 17,
+            "end": 28
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:competitive#s3",
+      "pos": "adj.",
+      "glossZh": "有竞争力的",
+      "pronunciationId": "w:competitive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:competitive#e-64d0b034d6c18f2d",
+          "text": "Although the technology is still developing, early signs suggest it could make drug discovery faster, cheaper and more competitive.",
+          "source": {
+            "paperId": "paper-mock-zj-huliqu-2026-apr-m2",
+            "paperTitle": "湖州、衢州、丽水2026年4月三地市高三教学质量检测",
+            "groupId": "group:paper-mock-zj-huliqu-2026-apr-m2:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-huliqu-2026-apr-m2:reading-d:2",
+              "sentence": 6
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 119,
+            "end": 130
+          }
+        },
+        {
+          "exampleId": "w:competitive#e-a2c2cdb86fc7e152",
+          "text": "In this way, I have options beyond the traditional journalism major career paths and will be more competitive in the job market.",
+          "source": {
+            "paperId": "paper-mock-fujian-quanzhou-2025-09-first-quality-check",
+            "paperTitle": "泉州市2026届高中毕业班质量监测（一）高三英语",
+            "groupId": "group:paper-mock-fujian-quanzhou-2025-09-first-quality-check:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 98,
+            "end": 109
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:steakhouse",
+  "headword": "steakhouse",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "steak",
+        "kind": "part",
+        "entryId": "w:steak"
+      },
+      {
+        "text": "house",
+        "kind": "part",
+        "entryId": "w:house"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsteɪkhaʊs/",
+    "us": "/ˈsteɪkhaʊs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:steakhouse#p-main",
+      "ipa": {
+        "uk": "/ˈsteɪkhaʊs/",
+        "us": "/ˈsteɪkhaʊs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "steakhouses",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:steakhouse#s1",
+      "pos": "n.",
+      "glossZh": "牛排馆；牛排餐厅",
+      "pronunciationId": "w:steakhouse#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

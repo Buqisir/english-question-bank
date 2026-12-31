@@ -1,0 +1,86 @@
+{
+  "entryId": "w:talk-sb-into",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "talk",
+      {
+        "slot": "sb"
+      },
+      "into"
+    ],
+    "separable": false,
+    "inflects": true,
+    "alternatives": [
+      [
+        "talk",
+        {
+          "slot": "sb"
+        },
+        "into"
+      ]
+    ],
+    "contexts": [
+      {
+        "notInside": [
+          "finally",
+          "turned",
+          "turns",
+          "soon",
+          "quickly",
+          "turning",
+          "got",
+          "developed",
+          "suddenly"
+        ],
+        "notNext": [
+          "the night",
+          "the early",
+          "the evening",
+          "the small"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "talk sb into (doing) sth",
+  "senses": [
+    {
+      "senseId": "w:talk-sb-into#s1",
+      "pos": "短语",
+      "glossZh": "说服某人做某事",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

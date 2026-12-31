@@ -1,0 +1,64 @@
+{
+  "entryId": "w:you-can-say-that-again",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "you",
+      "can",
+      "say",
+      "that",
+      "again"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "you",
+        "can",
+        "say",
+        "that",
+        "again"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "you can say that again",
+  "senses": [
+    {
+      "senseId": "w:you-can-say-that-again#s1",
+      "pos": "短语",
+      "glossZh": "说得对；我完全同意",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

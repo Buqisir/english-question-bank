@@ -1,0 +1,72 @@
+{
+  "entryId": "w:blue-sky",
+  "headword": "blue-sky",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "blue",
+        "kind": "part",
+        "entryId": "w:blue"
+      },
+      {
+        "text": "sky",
+        "kind": "part",
+        "entryId": "w:sky"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbluː skaɪ/",
+    "us": "/ˈbluː skaɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:blue-sky#p-main",
+      "ipa": {
+        "uk": "/ˈbluː skaɪ/",
+        "us": "/ˈbluː skaɪ/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:blue-sky#s1",
+      "pos": "adj.",
+      "glossZh": "大胆设想的；探索性的",
+      "pronunciationId": "w:blue-sky#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-29"
+}

@@ -1,0 +1,159 @@
+{
+  "entryId": "w:sadly",
+  "headword": "sadly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:sad",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "sad",
+        "kind": "base",
+        "entryId": "w:sad"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsædli/",
+    "us": "/ˈsædli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sadly#p-main",
+      "ipa": {
+        "uk": "/ˈsædli/",
+        "us": "/ˈsædli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:sadly#s1",
+      "pos": "adv.",
+      "glossZh": "悲伤地",
+      "pronunciationId": "w:sadly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:sadly#e-9d63ba725d2fd8a7",
+          "text": "I feared that I would never return to rock climbing or bouldering and said to Nick sadly, “A piece of me would slip away.",
+          "source": {
+            "paperId": "paper-mock-jiangxi-nanchang-2025-m1",
+            "paperTitle": "南昌市2025届高三第一次模拟测试",
+            "groupId": "group:paper-mock-jiangxi-nanchang-2025-m1:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangxi-nanchang-2025-m1:reading-b:2",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 83,
+            "end": 88
+          }
+        },
+        {
+          "exampleId": "w:sadly#e-e2d3fd874a8fddd3",
+          "text": "Paragraph 1: Suddenly, she saw a little boy sitting sadly in the corner who couldn’t walk.",
+          "source": {
+            "paperId": "paper-mock-sichuan-leshan-zigong-yibin-2025-m2",
+            "paperTitle": "四川省宜宾、自贡、乐山等三市普通高中2022级第二次诊断性测试英语",
+            "groupId": "group:paper-mock-sichuan-leshan-zigong-yibin-2025-m2:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-sichuan-leshan-zigong-yibin-2025-m2:writing-continuation:10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 52,
+            "end": 57
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:sadly#s2",
+      "pos": "adv.",
+      "glossZh": "遗憾的是；不幸的是",
+      "pronunciationId": "w:sadly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:sadly#e-2aa93c5c68bea10c",
+          "text": "If I ever get trapped outside my house again, my local telephone box will, sadly no longer be able to connect me with my keys.",
+          "source": {
+            "paperId": "paper-gaokao-2024-zhejiang-jan",
+            "paperTitle": "2024年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2024-zhejiang-jan:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-zhejiang-jan:reading-b:5",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 75,
+            "end": 80
+          }
+        },
+        {
+          "exampleId": "w:sadly#e-5ed7a80ee7e90eee",
+          "text": "That way if you’ve left the stadium before then, we’ll send your prize, but sadly we can’t return drawings.",
+          "source": {
+            "paperId": "paper-mock-chongqing-2026-01-first-joint-diagnostic-test",
+            "paperTitle": "2026年重庆高三第一次联合诊断检测英语",
+            "groupId": "group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 76,
+            "end": 81
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

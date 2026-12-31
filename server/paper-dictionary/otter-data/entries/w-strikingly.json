@@ -1,0 +1,113 @@
+{
+  "entryId": "w:strikingly",
+  "headword": "strikingly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:strike",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "strike",
+        "kind": "base",
+        "entryId": "w:strike"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈstraɪkɪŋli/",
+    "us": "/ˈstraɪkɪŋli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:strikingly#p-main",
+      "ipa": {
+        "uk": "/ˈstraɪkɪŋli/",
+        "us": "/ˈstraɪkɪŋli/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:strikingly#s1",
+      "pos": "adv.",
+      "glossZh": "显著地；惊人地",
+      "pronunciationId": "w:strikingly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:strikingly#e-70b69f5dd94e2ffa",
+          "text": "More strikingly, Verrucchi argues time’s direction may come from quantum measurement.",
+          "source": {
+            "paperId": "paper-mock-shandong-zibo-2026-03-first",
+            "paperTitle": "淄博市2025-2026学年度高三模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-zibo-2026-03-first:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-zibo-2026-03-first:reading-d:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 5,
+            "end": 15
+          }
+        },
+        {
+          "exampleId": "w:strikingly#e-63c5a7bb5f89e350",
+          "text": "While traditional methods like camera traps and GPS tags are useful, low-cost, solar-powered microphones have proven strikingly effective in revealing what’s living in some of the planet’s most densely inhabited and biodiverse environments.",
+          "source": {
+            "paperId": "paper-mock-shandong-binzhou-2026-05-second-mock",
+            "paperTitle": "滨州市2026年高考第二次模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-binzhou-2026-05-second-mock:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-binzhou-2026-05-second-mock:reading-d:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 117,
+            "end": 127
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

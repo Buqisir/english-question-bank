@@ -1,0 +1,162 @@
+@import "./shared-ui/tokens.css";
+@import "./shared-ui/motion.css";
+
+:root {
+  --ink: var(--eqb-color-text);
+  --ink-strong: var(--eqb-color-text-strong);
+  --ink-soft: var(--eqb-color-text-secondary); /* 淡墨：目录未选中项、剪刀 */
+  --muted: var(--eqb-color-text-muted);
+  --surface: var(--eqb-color-bg);
+  --surface-strong: var(--eqb-color-desk);
+  --panel: var(--eqb-color-paper);
+  --line: var(--eqb-color-border-subtle);
+  --line-strong: var(--eqb-color-border-strong);
+  --action: var(--eqb-color-action);
+  --action-hover: var(--eqb-color-action-hover);
+
+  /* 动效时长、曲线和角色在 shared-ui/motion.css（上面 @import），登录页在 App.css 之前挂载也拿得到。 */
+
+  --blue-soft: var(--eqb-color-desk);
+  --blue-text: var(--eqb-color-text-muted);
+  --mint-soft: var(--eqb-color-success-soft);
+  --mint-text: var(--eqb-color-success);
+  --amber-soft: var(--eqb-color-warning-soft);
+  --amber-text: var(--eqb-color-warning);
+  --coral-soft: var(--eqb-color-danger-soft);
+  --coral-text: var(--eqb-color-danger);
+
+  /* ─── Paper family（原暖纸系；owner 2026-08-28 改判：页基底回首页中性
+   * #f6f6f4，「纸」的隐喻由白色纸面独立承担，色温边界取消——见 DESIGN.md
+   * §2 The Warm-Paper Boundary 修订注记）。--paper-ink/border 暖墨色家族
+   * 暂保留（rail/讲评栏文字边线在中性底上仍成立），日后想完全中性化再议。 */
+  --paper-bg: #f6f6f4; /* 整卷/讲评页页基底，与首页同一中性白；工具页 chrome 不得用（走 --surface 系） */
+  /* 草稿卷预览纸桌 = 奶绿桌面（北极星口诀：桌面是奶绿，纸是纯白）。原先
+   * 复用 --paper-bg 的中性白让纸和桌几乎同色，纸不像放在桌上；整卷页
+   * (.paper-browse-shell) 早已是奶绿，这里对齐它。不进工具页 chrome。 */
+  --paper-desk-bg: var(--eqb-color-bg);
+  --paper-ink: #4a4438; /* 暖纸系正文/次级墨色（rail 项、答案行）；工具页正文仍用 --ink */
+  --paper-ink-rgb: 74, 68, 56; /* 与 --paper-ink 同值，供 rgba() alpha 叠层复用；不单独当色值使用 */
+  --paper-ink-muted: #6f6a60; /* 暖纸系弱墨：讲评栏译文、题型、答案行、小节标；工具页弱墨仍用 --muted */
+  --paper-ink-strong: #2c2820; /* 暖纸系强调墨色（标题、选中态）；工具页的强调色见 tokens.css 的 --eqb-color-accent* */
+  --paper-ink-strong-rgb: 44, 40, 32; /* 与 --paper-ink-strong 同值；不单独当色值使用 */
+  --paper-border: #e6e2d7; /* 暖纸系边线（讲评栏面板边）；工具页边线仍用 --line */
+
+  font-family:
+    Inter, "PingFang SC", "Hiragino Sans GB", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  color: var(--ink);
+  background: var(--surface);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 4px;
+}
+
+/* Shared accessibility helper. Keep this in the entrypoint stylesheet so
+ * standalone QA/public mounts hide semantic-only labels just like App.tsx. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--line-strong);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  background: var(--surface);
+  /* 常显滚动条（Windows、Mac 设成「始终显示」）时先留好滚动条的槽：页面高度跨过一屏
+     （展开卷行、换一批、短页换长页）不再整页连顶栏横跳 8px（BUB-500，R1 壳不动 / R3 先留位置）。
+     覆盖式滚动条（手机、Mac 默认）不占槽，没有代价。只留一侧，不用 both-edges。
+     Dialog 锁滚动不碰 overflow（拦滚动输入），滚动条一直在。
+     Owner 的 Mac Chrome 148（常显滚动条）上 scrollbar-gutter 对根滚动没生效（诊断 htmlW 1470、按钮仍跳 8px），
+     所以再加 overflow-y: scroll 让滚动条一直在：不满一屏时只是一条空轨道（轨道透明，和留槽看起来一样）。 */
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--surface);
+}
+
+a {
+  color: inherit;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* 扫码听写启动壳的灰块（publicVocabularyBootShell.tsx PublicVocabularyDictationBootShell，等待第五轮 2026-11-15）。
+ * 门槛：启动壳不跑 JS 计时，等 --wait-show-delay（300ms，tokens.css；useDelayedBusy 读同一个变量，DESIGN §5「门槛」）再出——
+ * 动画什么都不演，只是延迟期间（backwards）停在 0% 那一帧：看不见。延迟一过就是本来的样子。
+ * 这一层不占位置（display: contents），题板、控制区仍是 .vocabulary-dictation-shell 这一格网格的两项，和真页面同位。 */
+.public-vocabulary-boot-skeleton {
+  display: contents;
+}
+
+.public-vocabulary-boot-skeleton > * {
+  animation: public-vocabulary-boot-reveal 1ms linear var(--wait-show-delay) backwards; /* 1ms 只是让延迟生效的技术步长，不演任何动效，token-exempt */
+}
+
+/* 覆盖：vocabularyDictationPage.css 在「减少动态效果」下用 .vocabulary-dictation-page * { animation: none !important }
+ * 停掉所有动画，会连这条门槛也停掉（灰块一挂上就出）。门槛不是动效，本条 (0,2,0) + !important 盖过它 (0,1,0)。 */
+@media (prefers-reduced-motion: reduce) {
+  .vocabulary-dictation-page .public-vocabulary-boot-skeleton > * {
+    animation: public-vocabulary-boot-reveal 1ms linear var(--wait-show-delay) backwards !important; /* 同上，token-exempt */
+  }
+}
+
+/* 冷启动启动壳（BUB-332；BUB-583 起是獭石标志从水里浮上来，scripts/brand/scenes.mjs 的 boot）：auth/AppBootShell.tsx 和
+ * index.html 里各一份同样的标记，居中。启动失败、扫码页读不到时也用这块底（里面放 EmptyState）。
+ * 底色和登录页同一个雾白（LoginPage.css --login-bg），退出或登录过期换成登录页时不跳色。
+ * 门槛沿用 .public-vocabulary-boot-skeleton 那条：整块等 --wait-show-delay 再出。 */
+.app-boot-shell {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  background: #F4F8FA;
+}
+
+.app-boot-shell .app-boot-shell-body {
+  animation: public-vocabulary-boot-reveal 1ms linear var(--wait-show-delay) backwards; /* 1ms 只是让延迟生效的技术步长，token-exempt */
+}
+
+/* 画布 240 × 150，按 160 宽画出来标志约 80 宽，和原来的 65 × 42 相近，周围多出水面（样稿 Owner 2026-12-22 看过）。 */
+.app-boot-shell-mark {
+  display: block;
+  width: 160px;
+  height: 100px;
+}
+
+@keyframes public-vocabulary-boot-reveal {
+  from, to { visibility: hidden; }
+}

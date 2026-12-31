@@ -1,0 +1,88 @@
+{
+ "schemaVersion": "word-books-teaching-examples-v2",
+ "note": "词书卡上教学例句的两处人工决定。added：Owner 批过的新写句（status new-owner-approved 才上卡），直接挂在 senseId 上。hidden：避开宗教、暴力的句子（规划 12-18 定），判了义项但不上卡。其余例句的义项在 teaching-example-senses-v1.json。hiddenExam：单独看读不懂、或看不出这个意思的真题句，学生的卡上不出（build-runtime-books.mjs）。",
+ "added": [
+  {
+   "senseId": "w:bless#s1",
+   "example": {
+    "id": "gaokao-frequency-2446-bless:n1",
+    "english": "\"Bless you!\" said Tom when his friend sneezed.",
+    "chinese": "朋友打喷嚏时，汤姆说：“祝福你！”",
+    "highlight": "Bless",
+    "status": "new-owner-approved"
+   }
+  },
+  {
+   "senseId": "w:commit#s1",
+   "example": {
+    "id": "gaokao-frequency-2440-commit:n1",
+    "english": "The police caught the man who committed the robbery.",
+    "chinese": "警察抓住了那个实施抢劫的人。",
+    "highlight": "committed",
+    "status": "new-owner-approved"
+   }
+  },
+  {
+   "senseId": "w:strike#s16",
+   "example": {
+    "id": "gaokao-frequency-1531-strike:n1",
+    "english": "He struck the ball hard.",
+    "chinese": "他用力击球。",
+    "highlight": "struck",
+    "status": "new-owner-approved"
+   }
+  }
+ ],
+ "hidden": [
+  {
+   "id": "gaokao-frequency-2446-bless:a",
+   "english": "May God bless you and keep you safe."
+  },
+  {
+   "id": "gaokao-frequency-2446-bless:b",
+   "english": "We bless the new couple with happiness."
+  },
+  {
+   "id": "gaokao-frequency-2446-bless:c",
+   "english": "The priest blessed the house."
+  },
+  {
+   "id": "gaokao-frequency-2696-pray:b",
+   "english": "She prays every morning."
+  },
+  {
+   "id": "gaokao-frequency-2696-pray:c",
+   "english": "We pray that you will recover soon."
+  },
+  {
+   "id": "gaokao-frequency-2440-commit:a",
+   "english": "He was arrested for committing a serious crime."
+  },
+  {
+   "id": "gaokao-frequency-2440-commit:b",
+   "english": "The police believe the same man committed both robberies."
+  },
+  {
+   "id": "gaokao-frequency-2440-commit:c",
+   "english": "It is important not to commit any illegal acts."
+  },
+  {
+   "id": "gaokao-frequency-2928-abuse:b",
+   "english": "The child was abused by his stepfather."
+  },
+  {
+   "id": "gaokao-frequency-2928-abuse:c",
+   "english": "Drug abuse is a serious problem in society."
+  },
+  {
+   "id": "gaokao-frequency-1531-strike:a",
+   "english": "The boxer struck his opponent with a powerful blow."
+  }
+ ],
+ "hiddenExam": [
+  { "exampleId": "w:section#e-f92152b144973a04", "reason": "说的是表上的一栏，不是篇章的一节" },
+  { "exampleId": "w:medium#e-f1591aa1e77ce76c", "reason": "单独看像在说一种语言手段，看不出「媒介」" },
+  { "exampleId": "w:material#e-6788e8c13e0bd35a", "reason": "离了原文不知道 him 是谁" },
+  { "exampleId": "w:independent#e-88eae0b9b5617690", "reason": "independent study 是「自主研究」这门课，看不出「不受人支配」" }
+ ]
+}

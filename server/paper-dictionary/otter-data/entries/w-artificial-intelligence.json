@@ -1,0 +1,101 @@
+{
+  "entryId": "w:artificial-intelligence",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "artificial-intelligence"
+  ],
+  "pattern": {
+    "tokens": [
+      "artificial",
+      "intelligence"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "artificial",
+        "intelligence"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 3,
+  "updatedAt": "2026-12-28",
+  "headword": "artificial intelligence",
+  "senses": [
+    {
+      "senseId": "w:artificial-intelligence#s1",
+      "pos": "n.",
+      "glossZh": "人工智能",
+      "note": "缩写：AI。",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [
+        {
+          "exampleId": "w:artificial-intelligence#e-1c2768d30f01a9f0",
+          "text": "She says it is essential that we keep control of artificial intelligence, or risk being sidelined and perhaps even worse.",
+          "source": {
+            "paperId": "paper-gaokao-2024-ii",
+            "paperTitle": "2024年普通高等学校招生全国统一考试英语（新课标II卷）",
+            "groupId": "group:paper-gaokao-2024-ii:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-ii:reading-d:3",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 49,
+            "end": 72
+          }
+        },
+        {
+          "exampleId": "w:artificial-intelligence#e-5f42614260cc0f99",
+          "text": "And that’s why, however astonishing Project Debater may seem, the tradition that began with Socrates and Confucius will not end with artificial intelligence.",
+          "source": {
+            "paperId": "paper-gaokao-2023-zhejiang-jan",
+            "paperTitle": "2023年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2023-zhejiang-jan:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-zhejiang-jan:reading-c:5",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 133,
+            "end": 156
+          }
+        }
+      ],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true,
+  "relatedPhrases": [
+    "w:ai"
+  ]
+}

@@ -1,0 +1,13 @@
+/* 个人空间「我的进展」（MyProgressSection.tsx）。层的外框和层名用首页的 .my-space-layer / .my-space-layer-label，本子在 shared-ui/deskObjects。 */
+.my-progress-title {
+  color: var(--eqb-color-text-secondary);
+  font-size: var(--eqb-font-size-sm);
+  font-weight: 500;
+  margin: 0 4px 0 0;
+}
+
+.my-progress-skeleton {
+  display: grid;
+  gap: var(--eqb-space-3);
+  padding: var(--eqb-space-4);
+}

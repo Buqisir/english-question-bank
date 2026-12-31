@@ -1,0 +1,72 @@
+{
+  "entryId": "w:excellently",
+  "headword": "excellently",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:excellent",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "excellent",
+        "kind": "base",
+        "entryId": "w:excellent"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈeksələntli/",
+    "us": "/ˈeksələntli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:excellently#p-main",
+      "ipa": {
+        "uk": "/ˈeksələntli/",
+        "us": "/ˈeksələntli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:excellently#s1",
+      "pos": "adv.",
+      "glossZh": "出色地；非常好地",
+      "pronunciationId": "w:excellently#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

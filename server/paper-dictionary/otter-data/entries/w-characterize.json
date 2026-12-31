@@ -1,0 +1,167 @@
+{
+  "entryId": "w:characterize",
+  "headword": "characterize",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:character",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "character",
+        "kind": "base",
+        "entryId": "w:character"
+      },
+      {
+        "text": "ize",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [
+    "characterise"
+  ],
+  "ipa": {
+    "uk": "/ˈkærəktəraɪz/",
+    "us": "/ˈkerəktəraɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:characterize#p-main",
+      "ipa": {
+        "uk": "/ˈkærəktəraɪz/",
+        "us": "/ˈkerəktəraɪz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "characterizes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "characterizing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "characterized",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "characterises",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "characterising",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "characterised",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:characterize#s1",
+      "pos": "v.",
+      "glossZh": "把……描述为",
+      "pronunciationId": "w:characterize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:characterize#s2",
+      "pos": "v.",
+      "glossZh": "构成……的典型特征",
+      "pronunciationId": "w:characterize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:characterize#e-e03cf756a5d16b4b",
+          "text": "Ticklishness (怕痒), a universal yet puzzling human response characterized by laughter or squirming upon light touch, has long intrigued scientists.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-04-seventh-quality-test",
+            "paperTitle": "重庆市高2026届高三第七次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-04-seventh-quality-test:reading-d:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 59,
+            "end": 72
+          }
+        },
+        {
+          "exampleId": "w:characterize#e-2c844ba834263959",
+          "text": "The photograph is an example of System 1 thinking, characterized by its rapid, intuitive(直觉的), and largely unconscious nature.",
+          "source": {
+            "paperId": "paper-mock-hubei-wuchang-2026-01-senior-three-january-survey-exam",
+            "paperTitle": "武汉市武昌区2026届高三年级元月调研考试 英语试题",
+            "groupId": "group:paper-mock-hubei-wuchang-2026-01-senior-three-january-survey-exam:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-wuchang-2026-01-senior-three-january-survey-exam:reading-d:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 51,
+            "end": 64
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

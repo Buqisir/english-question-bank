@@ -1,0 +1,104 @@
+{
+  "entryId": "w:make-inferences",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "make an inference"
+  ],
+  "pattern": {
+    "tokens": [
+      "make",
+      "inferences"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "make",
+        "inferences"
+      ],
+      [
+        "made",
+        "inferences"
+      ],
+      [
+        "making",
+        "inferences"
+      ],
+      [
+        "makes",
+        "inferences"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "make an inference",
+      "tags": []
+    },
+    {
+      "form": "makes an inference",
+      "tags": []
+    },
+    {
+      "form": "made an inference",
+      "tags": []
+    },
+    {
+      "form": "making an inference",
+      "tags": []
+    },
+    {
+      "form": "make inferences",
+      "tags": []
+    },
+    {
+      "form": "made inferences",
+      "tags": []
+    },
+    {
+      "form": "making inferences",
+      "tags": []
+    },
+    {
+      "form": "makes inferences",
+      "tags": []
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-10",
+  "headword": "make inferences",
+  "senses": [
+    {
+      "senseId": "w:make-inferences#s1",
+      "pos": "短语",
+      "glossZh": "推理；作出推断",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

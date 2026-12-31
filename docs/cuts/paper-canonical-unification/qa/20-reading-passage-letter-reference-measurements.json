@@ -1,0 +1,188 @@
+{
+  "schemaVersion": "reading-passage-letter-reference-measurements-v2",
+  "authority": {
+    "readme": "docs/product/exam-paper-format-reference/README.md",
+    "standard": "docs/product/exam-paper-format-standards.md",
+    "measurementMethod": "Tesseract 5.5.2 --psm 6 TSV word boxes on the exact digest-bound JPEG bytes. Local scale is the median step between nearby Latin-line baseline proxies in the same crop; a line baseline proxy is the median lower edge of its ordinary-height Latin word boxes, excluding taller Chinese gloss or descender outliers. Passage-letter distances are divided by that local step before any renderer target is selected.",
+    "coordinateSystem": "JPEG pixels from top-left; boxes are x,y,width,height; baselineProxyY is the selected median Latin glyph-box lower edge.",
+    "scaleBoundary": "JPEG pixels are used only inside each crop to form dimensionless ratios. No JPEG pixel is treated as a Screen CSS pixel or converted to a PDF point.",
+    "renderedMappingMethod": "Multiply the dimensionless golden ratio by the actual public artifact's fixed body baseline step: computed 24px on Screen and measured 18pt in exact A4 Chromium PDF."
+  },
+  "tolerances": {
+    "horizontalImageCenterOffsetPx": 12,
+    "letterGlyphHeightPx": 1,
+    "localBaselineStepPx": 1,
+    "goldenBaselineStepRatio": 0.05,
+    "screenHorizontalCenterPx": 0.5,
+    "screenFollowingBaselineStepPx": 0.75,
+    "screenPrecedingBaselineStepPx": 1.25,
+    "pdfHorizontalCenterPt": 0.5,
+    "pdfFollowingBaselineStepPt": 0.5,
+    "pdfPrecedingBaselineStepPt": 1
+  },
+  "normalizedContract": {
+    "letterGlyphHeightPx": 13,
+    "scaleReference": "median nearby Latin baseline-proxy step in the same digest-bound crop",
+    "headingToLetterBaselineStepRatio": 1,
+    "priorContentToLetterBaselineStepRatio": 2,
+    "letterToFirstPassageBaselineStepRatio": 1,
+    "screen": {
+      "observedBodyBaselineStepPx": 24,
+      "headingToLetterTargetPx": 24,
+      "priorContentToLetterTargetPx": 48,
+      "letterToFirstPassageTargetPx": 24,
+      "formula": "targetPx = goldenBaselineStepRatio * observedBodyBaselineStepPx"
+    },
+    "printPdf": {
+      "observedBodyBaselineStepPt": 18,
+      "headingToLetterTargetPt": 18,
+      "priorContentToLetterTargetPt": 36,
+      "letterToFirstPassageTargetPt": 18,
+      "formula": "targetPt = goldenBaselineStepRatio * observedBodyBaselineStepPt"
+    },
+    "extraLetterToPassageMargin": "none"
+  },
+  "references": [
+    {
+      "file": "docs/product/exam-paper-format-reference/images/page-03-reading-a-start.jpeg",
+      "sha256": "d602f8e4757be05a84762d387268cbf9b1e0734b62c37e2349de4d9d566ff272",
+      "pixelWidth": 866,
+      "pixelHeight": 1161,
+      "passageLetter": {
+        "value": "A",
+        "box": { "x": 427, "y": 848, "width": 13, "height": 13 },
+        "baselineProxyY": 861,
+        "imageCenterOffsetPx": 0.5
+      },
+      "preceding": {
+        "kind": "reading-instruction",
+        "inkBottomY": 830,
+        "inkBottomToLetterInkTopPx": 18
+      },
+      "following": {
+        "kind": "passage-title",
+        "latinLineTopY": 879,
+        "letterToLatinLineTopDeltaPx": 31,
+        "letterInkBottomToLatinLineInkTopPx": 18
+      },
+      "localScale": {
+        "baselineProxySamplesY": [892, 924, 956, 987, 1019],
+        "baselineStepPx": 32,
+        "precedingBaselineProxyY": 830,
+        "precedingToLetterBaselineDeltaPx": 31,
+        "precedingToLetterBaselineStepRatio": 0.96875,
+        "followingBaselineProxyY": 892,
+        "letterToFollowingBaselineDeltaPx": 31,
+        "letterToFollowingBaselineStepRatio": 0.96875
+      },
+      "firstBodyLatinLineTopY": 910
+    },
+    {
+      "file": "docs/product/exam-paper-format-reference/images/page-04-reading-a-b.jpeg",
+      "sha256": "79378d6d9e9664282687d0d36226d10b0462f1b55a51fa2dfd93512756222d8a",
+      "pixelWidth": 866,
+      "pixelHeight": 1161,
+      "passageLetter": {
+        "value": "B",
+        "box": { "x": 416, "y": 835, "width": 12, "height": 13 },
+        "baselineProxyY": 848,
+        "imageCenterOffsetPx": -11
+      },
+      "preceding": {
+        "kind": "prior-passage-final-option-line",
+        "inkBottomY": 790,
+        "inkBottomToLetterInkTopPx": 45
+      },
+      "following": {
+        "kind": "first-passage-line",
+        "latinLineTopY": 866,
+        "letterToLatinLineTopDeltaPx": 31,
+        "letterInkBottomToLatinLineInkTopPx": 18
+      },
+      "localScale": {
+        "baselineProxySamplesY": [880, 911, 942, 974],
+        "baselineStepPx": 31,
+        "precedingBaselineProxyY": 786,
+        "precedingToLetterBaselineDeltaPx": 62,
+        "precedingToLetterBaselineStepRatio": 2,
+        "followingBaselineProxyY": 880,
+        "letterToFollowingBaselineDeltaPx": 32,
+        "letterToFollowingBaselineStepRatio": 1.032258
+      }
+    },
+    {
+      "file": "docs/product/exam-paper-format-reference/images/page-05-reading-b-c.jpeg",
+      "sha256": "dd46050919138eac5e92507b433433d71ba7bc05a8f848fe794480fd1ee3bf90",
+      "pixelWidth": 866,
+      "pixelHeight": 1161,
+      "passageLetter": {
+        "value": "C",
+        "box": { "x": 424, "y": 911, "width": 12, "height": 13 },
+        "baselineProxyY": 924,
+        "imageCenterOffsetPx": -3
+      },
+      "preceding": {
+        "kind": "prior-passage-final-option-line",
+        "inkBottomY": 864,
+        "inkBottomToLetterInkTopPx": 47
+      },
+      "following": {
+        "kind": "first-passage-line",
+        "latinLineTopY": 942,
+        "letterToLatinLineTopDeltaPx": 31,
+        "letterInkBottomToLatinLineInkTopPx": 18
+      },
+      "localScale": {
+        "baselineProxySamplesY": [956, 987, 1019, 1051],
+        "baselineStepPx": 32,
+        "precedingBaselineProxyY": 861,
+        "precedingToLetterBaselineDeltaPx": 63,
+        "precedingToLetterBaselineStepRatio": 1.96875,
+        "followingBaselineProxyY": 956,
+        "letterToFollowingBaselineDeltaPx": 32,
+        "letterToFollowingBaselineStepRatio": 1
+      }
+    },
+    {
+      "file": "docs/product/exam-paper-format-reference/images/page-06-reading-c-d.jpeg",
+      "sha256": "34716c179a4da5269e26da48fb0de087b6f2318c408aa61e792ba2c8ee235676",
+      "pixelWidth": 866,
+      "pixelHeight": 1161,
+      "passageLetter": {
+        "value": "D",
+        "box": { "x": 429, "y": 947, "width": 14, "height": 13 },
+        "baselineProxyY": 960,
+        "imageCenterOffsetPx": 3
+      },
+      "preceding": {
+        "kind": "prior-passage-final-option-line",
+        "inkBottomY": 902,
+        "inkBottomToLetterInkTopPx": 45
+      },
+      "following": {
+        "kind": "first-passage-line",
+        "latinLineTopY": 977,
+        "letterToLatinLineTopDeltaPx": 30,
+        "letterInkBottomToLatinLineInkTopPx": 17
+      },
+      "localScale": {
+        "baselineProxySamplesY": [991, 1021, 1052, 1083],
+        "baselineStepPx": 31,
+        "precedingBaselineProxyY": 898,
+        "precedingToLetterBaselineDeltaPx": 62,
+        "precedingToLetterBaselineStepRatio": 2,
+        "followingBaselineProxyY": 991,
+        "letterToFollowingBaselineDeltaPx": 31,
+        "letterToFollowingBaselineStepRatio": 1
+      }
+    },
+    {
+      "file": "docs/product/exam-paper-format-reference/images/page-07-reading-d.jpeg",
+      "sha256": "e3372945269c6bcf9cdebe916ebc1f1120cb206a13ba093c3863ba45d7836487",
+      "pixelWidth": 866,
+      "pixelHeight": 1161,
+      "passageLetter": null,
+      "continuationOf": "D"
+    }
+  ]
+}

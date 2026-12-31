@@ -1,0 +1,61 @@
+{
+  "entryId": "w:from-the-rooftops",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "from",
+      "the",
+      "rooftops"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "from",
+        "the",
+        "rooftops"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "from the rooftops",
+  "senses": [
+    {
+      "senseId": "w:from-the-rooftops#s1",
+      "pos": "短语",
+      "glossZh": "（大声宣扬）人人皆知地；到处",
+      "note": "shout sth from the rooftops。",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

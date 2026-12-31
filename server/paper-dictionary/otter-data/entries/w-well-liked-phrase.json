@@ -1,0 +1,76 @@
+{
+  "entryId": "w:well-liked-phrase",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "well",
+      "liked"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "well",
+        "liked"
+      ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "as"
+        ]
+      },
+      {
+        "before": [
+          "as"
+        ],
+        "after": [
+          "as"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "well liked",
+  "senses": [
+    {
+      "senseId": "w:well-liked-phrase#s1",
+      "pos": "短语",
+      "glossZh": "受人喜爱的；人缘好的",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true,
+  "relatedPhrases": [
+    "w:well-liked"
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "entryId": "w:attendance",
+  "headword": "attendance",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:attend",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "attend",
+        "kind": "base",
+        "entryId": "w:attend"
+      },
+      {
+        "text": "ance",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈtendəns/",
+    "us": "/əˈtendəns/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:attendance#p-main",
+      "ipa": {
+        "uk": "/əˈtendəns/",
+        "us": "/əˈtendəns/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:attendance#s1",
+      "pos": "n.",
+      "glossZh": "出席；到场",
+      "pronunciationId": "w:attendance#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:attendance#e-8e33aa2b9d18525b",
+          "text": "I won’t take attendance, but since part of your grade depends on participation, I encourage you to come to class.",
+          "source": {
+            "paperId": "paper-gaokao-2026-zhejiang-jan",
+            "paperTitle": "2026年1月普通高等学校招生全国统一考试英语试卷",
+            "groupId": "group:paper-gaokao-2026-zhejiang-jan:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 13,
+            "end": 23
+          }
+        },
+        {
+          "exampleId": "w:attendance#e-ccb85661166f435b",
+          "text": "I won’t call roll every time, but attendance is still important because you will be working in pairs for most of the projects.",
+          "source": {
+            "paperId": "paper-mock-chongqing-kangde-2026-05-may-survey-r3",
+            "paperTitle": "重庆市康德2026年普通高等学校招生全国统一考试5月调研英语试题",
+            "groupId": "group:paper-mock-chongqing-kangde-2026-05-may-survey-r3:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 34,
+            "end": 44
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:attendance#s2",
+      "pos": "n.",
+      "glossZh": "出席者；出席人数",
+      "pronunciationId": "w:attendance#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

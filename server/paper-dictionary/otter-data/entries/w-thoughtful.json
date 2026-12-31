@@ -1,0 +1,159 @@
+{
+  "entryId": "w:thoughtful",
+  "headword": "thoughtful",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:thought",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "thought",
+        "kind": "base",
+        "entryId": "w:thought"
+      },
+      {
+        "text": "ful",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈθɔːtfəl/",
+    "us": "/ˈθɔːtfəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:thoughtful#p-main",
+      "ipa": {
+        "uk": "/ˈθɔːtfəl/",
+        "us": "/ˈθɔːtfəl/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:thoughtful#s1",
+      "pos": "adj.",
+      "glossZh": "深思熟虑的；认真考虑的",
+      "pronunciationId": "w:thoughtful#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:thoughtful#e-828263b99de55dbf",
+          "text": "It could be challenging, thoughtful, or it could retell your point in a different way.",
+          "source": {
+            "paperId": "paper-gaokao-2023-four-provinces-feb",
+            "paperTitle": "2023年2月四省联考英语",
+            "groupId": "group:paper-gaokao-2023-four-provinces-feb:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 25,
+            "end": 35
+          }
+        },
+        {
+          "exampleId": "w:thoughtful#e-2f820604e8a1ba72",
+          "text": "I considered this when I met a thoughtful young businessman named Anthony.",
+          "source": {
+            "paperId": "paper-gaokao-2022-national-a",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2022-national-a:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-national-a:reading-d:7",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 31,
+            "end": 41
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:thoughtful#s2",
+      "pos": "adj.",
+      "glossZh": "体贴的；周到的",
+      "pronunciationId": "w:thoughtful#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:thoughtful#e-2c23e0435e22a1fa",
+          "text": "They find comfort in the thoughtful and healthy aspects of everyday Chinese life.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-jingcheng-alliance-2026-may-adaptive-joint-exam",
+            "paperTitle": "2025-2026学年第二学期浙江省精诚联盟适应性联考高三英语学科练习",
+            "groupId": "group:paper-mock-zhejiang-jingcheng-alliance-2026-may-adaptive-joint-exam:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 25,
+            "end": 35
+          }
+        },
+        {
+          "exampleId": "w:thoughtful#e-f40763b9bc25bed9",
+          "text": "A well-loved guitar or a thoughtful gift can carry emotional significance.",
+          "source": {
+            "paperId": "paper-mock-hubei-mingxiao-2025-09",
+            "paperTitle": "湖北省部分名校2025-2026学年度上学期高三9月月考",
+            "groupId": "group:paper-mock-hubei-mingxiao-2025-09:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-mingxiao-2025-09:seven-choices:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 25,
+            "end": 35
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

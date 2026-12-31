@@ -1,0 +1,106 @@
+{
+  "entryId": "w:blaze",
+  "headword": "blaze",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/bleɪz/",
+    "us": "/bleɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:blaze#p-main",
+      "ipa": {
+        "uk": "/bleɪz/",
+        "us": "/bleɪz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "blazes",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "blazing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "blazed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:blaze#s1",
+      "pos": "n.",
+      "glossZh": "大火；火焰",
+      "pronunciationId": "w:blaze#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:blaze#s2",
+      "pos": "v.",
+      "glossZh": "熊熊燃烧；闪耀",
+      "pronunciationId": "w:blaze#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:blaze#s3",
+      "pos": "v.",
+      "glossZh": "飞速掠过",
+      "pronunciationId": "w:blaze#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

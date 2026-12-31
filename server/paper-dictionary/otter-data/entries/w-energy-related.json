@@ -1,0 +1,72 @@
+{
+  "entryId": "w:energy-related",
+  "headword": "energy-related",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "energy",
+        "kind": "part",
+        "entryId": "w:energy"
+      },
+      {
+        "text": "related",
+        "kind": "part",
+        "entryId": "w:relate"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌenədʒi rɪˈleɪtɪd/",
+    "us": "/ˌenərdʒi rɪˈleɪtɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:energy-related#p-main",
+      "ipa": {
+        "uk": "/ˌenədʒi rɪˈleɪtɪd/",
+        "us": "/ˌenərdʒi rɪˈleɪtɪd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:energy-related#s1",
+      "pos": "adj.",
+      "glossZh": "与能源有关的",
+      "pronunciationId": "w:energy-related#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

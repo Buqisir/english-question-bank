@@ -1,0 +1,72 @@
+{
+  "entryId": "w:high-frequency",
+  "headword": "high-frequency",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "high",
+        "kind": "part",
+        "entryId": "w:high"
+      },
+      {
+        "text": "frequency",
+        "kind": "part",
+        "entryId": "w:frequency"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌhaɪ ˈfriːkwənsi/",
+    "us": "/ˌhaɪ ˈfriːkwənsi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:high-frequency#p-main",
+      "ipa": {
+        "uk": "/ˌhaɪ ˈfriːkwənsi/",
+        "us": "/ˌhaɪ ˈfriːkwənsi/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:high-frequency#s1",
+      "pos": "adj.",
+      "glossZh": "高频的",
+      "pronunciationId": "w:high-frequency#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

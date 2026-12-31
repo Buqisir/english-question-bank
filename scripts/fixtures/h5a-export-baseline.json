@@ -1,0 +1,95 @@
+{
+  "schemaVersion": "h5a-export-baseline-v1",
+  "capturedAt": "2026-05-24T04:35:00.000Z",
+  "source": "Captured before H5-A implementation extraction from the pre-extraction export helper behaviour, using deterministic render/package/pdf test doubles for byte-stable assertions.",
+  "fixedTimestampPrefix": "2026-05-24T04-00-00",
+  "detailByGroupId": {
+    "g-h5a-reading": {
+      "id": "g-h5a-reading",
+      "title": "H5A Reading Fixture",
+      "source": "H5-A Fixture Source",
+      "groupType": "reading",
+      "defaultScore": 2.5,
+      "passage": {
+        "title": "Fixture Passage",
+        "materialText": "First paragraph.\nSecond paragraph.",
+        "summary": ""
+      },
+      "questions": [
+        {
+          "id": "q-h5a-1",
+          "questionNo": "21",
+          "stem": "What is tested?",
+          "answer": "A",
+          "explanation": "The export path is tested.",
+          "note": "",
+          "options": [
+            { "label": "A", "content": "Export behaviour" },
+            { "label": "B", "content": "Search behaviour" },
+            { "label": "C", "content": "Import behaviour" },
+            { "label": "D", "content": "AI behaviour" }
+          ]
+        }
+      ]
+    }
+  },
+  "inputs": {
+    "printHtml": {
+      "title": "H5A Print Fixture",
+      "versionType": "student",
+      "printStyle": "exam",
+      "questionNumberStart": 21,
+      "items": [
+        {
+          "questionGroupId": "g-h5a-reading",
+          "score": 2.5,
+          "sectionTitle": "Reading A",
+          "note": ""
+        }
+      ],
+      "blocks": [
+        { "type": "section_header", "title": "第一部分 阅读理解" },
+        {
+          "type": "question_group",
+          "questionGroupId": "g-h5a-reading",
+          "score": 2.5,
+          "sectionTitle": "Reading A"
+        }
+      ]
+    },
+    "printPdf": {
+      "title": "H5A Print Fixture",
+      "versionType": "teacher",
+      "printStyle": "exam",
+      "questionNumberStart": 21,
+      "items": [
+        {
+          "questionGroupId": "g-h5a-reading",
+          "score": 2.5,
+          "sectionTitle": "Reading A",
+          "note": "Teacher note"
+        }
+      ],
+      "blocks": [
+        { "type": "section_header", "title": "第一部分 阅读理解" },
+        {
+          "type": "question_group",
+          "questionGroupId": "g-h5a-reading",
+          "score": 2.5,
+          "sectionTitle": "Reading A"
+        }
+      ]
+    }
+  },
+  "expected": {
+    "printHtml": {
+      "fileName": "H5A Print Fixture-学生版-精排.html",
+      "bodyUtf8": "html:H5A Print Fixture:student:exam:21:1:2"
+    },
+    "printPdf": {
+      "fileName": "H5A Print Fixture-教师版-精排.pdf",
+      "outputPathSuffix": "2026-05-24T04-00-00-H5A Print Fixture-教师版-精排.pdf",
+      "bodyUtf8": "pdf:html:H5A Print Fixture:teacher:exam:21:1:2"
+    }
+  }
+}

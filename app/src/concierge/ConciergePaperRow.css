@@ -1,0 +1,437 @@
+/* 卷行 ConciergePaperRow：卷头、命中篇章、展开的目录。 */
+
+/* ========================================================================
+   Concierge passage stream — inline expand area.
+   ======================================================================== */
+.concierge-row-expand {
+  /* 灰态底（2026-11-17 Owner 照截图统一）：灰块最小 28、圆角 8；用负外边距抵掉多出来的尺寸，外边距盒和原来一样大，旁边的排版不动。
+     原 22×22、margin-top 1px：现 28×28，上 1−3=−2、其余 −3。 */
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  margin: -2px -3px -3px;
+  border: none;
+  background: transparent;
+  color: var(--desk-muted);
+  font-size: 13px;
+  line-height: 1;
+  border-radius: var(--eqb-radius-control);
+  cursor: pointer;
+  transition: background var(--motion-state), color var(--motion-state);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.concierge-row-expand:hover {
+  background: var(--eqb-color-state-hover);
+  color: var(--desk-ink);
+}
+
+/* 点击区域补到 24×24（WCAG 2.2 2.5.8，清点 button-21 量到 22×22；构件收尾 2026-11-15）：一块透明的 ::after 往四边各伸到
+ * 凑够 24（min(0px, 50% − 12px)：本身已经够 24 的那一边不伸），样子不变。键在卷行里，Row 已经给它 position: relative（row.css）。
+ * 24px 没有变量，缺口见 docs/design-gaps.md。 */
+.concierge-row-expand {
+  position: relative;
+}
+
+.concierge-row-expand::after {
+  content: '';
+  position: absolute;
+  inset: min(0px, calc(50% - 12px));
+}
+
+.concierge-row-expand:focus-visible {
+  background: var(--eqb-color-state-hover);
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.concierge-row-expand.open {
+  color: var(--desk-ink);
+}
+
+/* ========================================================================
+   Concierge V1.1 — paper-bucket rows + inline group cards.
+   Reuses neutral paper / ink palette from the V1 stream.
+   ======================================================================== */
+/* 卷行列表板（首页出结果、最近上新、浏览页每个年份）：2026-11-15 起是共用构件 shared-ui/Row 的 RowList
+   （板、竖排、行间 1px --desk-line 分隔线都在 row.css / surface.css），原来这里的排法和分隔线两条删了。
+   类名 concierge-paper-list 留作脚本钩子。 */
+/* Paper-level row. The article is one flex column (header + optional
+   passage list) so the expand tint can live on the header only — passages
+   stay rows of the same outer .concierge-paper-list card. */
+.concierge-paper-row {
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  outline: none;
+  border-radius: 0;
+  transition: background var(--motion-state), box-shadow var(--motion-state);
+}
+
+/* 行头是 shared-ui/Row（2026-11-15）：最小高 48、内衬 10 / 14（首页 12 / 16）、定位、整行目标的手形光标、
+   焦点环、按下都在 row.css，这里原来那几条（padding、min-height、position、article 上的 cursor）删了。 */
+.concierge-paper-row-head {
+  display: grid;
+  /* ui-search-feel 刀⑤ #3 — title column used to be capped narrow
+     (minmax(160,220)) while the meta column took the leftover 1fr and sat
+     mostly empty (audit: long headlines ellipsis while the right side is
+     blank). Flip the share: headline flexes with the row, meta gets a
+     modest cap since its content (hitcount/grouptypes/topics) rarely
+     needs more than that. */
+  grid-template-columns: 64px minmax(220px, 1fr) minmax(160px, 320px) auto;
+  align-items: center;
+  gap: 16px;
+  background: transparent;
+  transition: background var(--motion-state);
+}
+
+.concierge-paper-row:focus-within .concierge-paper-row-head,
+.concierge-paper-row:focus-visible .concierge-paper-row-head {
+  box-shadow: none;
+}
+
+.concierge-paper-row:focus-visible {
+  /* ui-p1-shell CR SW-1: the shared focus-ring token. */
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
+
+/* 卷头的灰块（2026-11-17 Owner 定）：不再是整条直角贴边，和别的行一样四边收 4、圆角 8。
+   画在 ::before 上，卷头本身的盒子、排版都不动；和行列表的悬停滑块（同样收 4）对齐。 */
+.concierge-paper-row-head {
+  position: relative;
+  isolation: isolate;
+}
+
+.concierge-paper-row-head::before {
+  content: '';
+  position: absolute;
+  inset: var(--eqb-space-1);
+  z-index: -1;
+  border-radius: var(--eqb-radius-control);
+  background: transparent;
+  pointer-events: none;
+}
+
+.concierge-paper-row:focus-within .concierge-paper-row-head::before,
+.concierge-paper-row:focus-visible .concierge-paper-row-head::before {
+  background: var(--eqb-color-state-hover);
+}
+
+.concierge-paper-row.is-expanded .concierge-paper-row-head::before {
+  background: var(--eqb-color-state-selected);
+}
+
+/* home-editorial round 2 (方向 C) — feed rows drop the leading year column
+   (the year group head above them already carries it); the first grid
+   track disappears rather than sitting empty. Search rows (variant=search,
+   ungrouped) keep the year column exactly as round 1 shipped it. */
+/* 首页找题改版第 5 条（2026-12-07）：搜索结果行和浏览行同一种（不再有左侧大年份格、中间「命中 N 个篇章 / 推荐理由」一栏）。 */
+.concierge-paper-row .concierge-paper-row-head {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.concierge-paper-row .concierge-row-expand {
+  display: none;
+}
+
+.concierge-paper-row .concierge-paper-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.concierge-row-chevron {
+  color: var(--desk-muted);
+  display: grid;
+  place-items: center;
+  transform: rotate(-90deg);
+  transition: transform var(--motion-turn), color var(--motion-state);
+}
+
+.concierge-paper-row-head[data-fluid-hover-active] .concierge-row-chevron,
+.concierge-paper-row:focus-within .concierge-row-chevron,
+.concierge-paper-row.is-expanded .concierge-row-chevron {
+  color: var(--eqb-color-text);
+}
+
+.concierge-paper-row.is-expanded .concierge-row-chevron {
+  transform: rotate(0deg);
+}
+
+/* 窄屏：三列 grid 会把中列挤成 0 宽（文字竖排溢出），改为标题+操作一行、
+   命中信息整行铺下方 */
+@media (max-width: 640px) {
+  .concierge-paper-row .concierge-paper-row-head {
+    grid-template-columns: 1fr auto;
+    gap: 8px 12px;
+  }
+}
+
+.concierge-paper-anchor {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.concierge-paper-anchor-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.concierge-paper-title-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.concierge-paper-headline {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--eqb-color-text);
+  letter-spacing: 0.02em;
+  /* Paper names wrap instead of truncating: a teacher must read the whole name. */
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.concierge-paper-row[data-canonical] .concierge-paper-title-line {
+  flex-wrap: wrap;
+}
+
+.concierge-paper-row[data-canonical] .concierge-paper-headline {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* home-editorial — 卷种标注 C·宋体墨字 (owner 2026-07-09 拍板): 真题/模拟
+   render in a serif face, ink-muted, wide tracking, no border/fill. */
+.concierge-paper-sourcetype {
+  flex: 0 0 auto;
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--eqb-color-text-muted);
+  letter-spacing: 0;
+  background: var(--eqb-color-desk);
+  border: 0;
+  border-radius: 4px;
+  padding: 1px 6px;
+  line-height: 1.5;
+}
+
+.concierge-paper-row-head[data-fluid-hover-active] .concierge-paper-sourcetype,
+.concierge-paper-row:focus-within .concierge-paper-sourcetype,
+.concierge-paper-row.is-expanded .concierge-paper-sourcetype {
+  background: #FFFFFF;
+}
+
+/* 首页找题改版（2026-12-07）：搜索结果行首的年份，和首页「最近上新」行首年份同一档。 */
+.concierge-paper-inline-year {
+  flex: 0 0 auto;
+  font-size: 13px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--desk-muted);
+}
+
+/* 搜索结果：卷行下面最多两篇命中的篇章，名称 + 一句摘要，命中词加底色（Algolia Snippet / Open Library 的做法）。 */
+.concierge-paper-hits {
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.concierge-paper-hit {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--eqb-color-text-muted);
+}
+
+.concierge-paper-hit-name {
+  flex: 0 0 auto;
+  color: var(--eqb-color-text);
+  font-weight: 500;
+}
+
+.concierge-paper-hit-why {
+  /* 服务器检索的理由行（BUB-502）：「讲到：塑料污染」「原文出现 microplastic」，跟在篇章名后、摘要前。 */
+  /* 不让摘要把它挤成「讲..」：摘要先缩，理由最多占半行。 */
+  flex: 0 0 auto;
+  max-width: 50%;
+  color: var(--eqb-color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.concierge-paper-hit-text {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.concierge-paper-hit-more {
+  font-size: 12px;
+}
+
+/* 找原卷（F1）：命中句照原文换行，最多两行（手机三行），英文字照正文的字。 */
+.concierge-paper-hit-excerpt {
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  color: var(--eqb-color-text);
+}
+
+.concierge-paper-hit-excerpt .concierge-paper-hit-text {
+  white-space: normal;
+}
+
+/* 摘录里的空位照卷面画：编号居中、下面一条线（同 PaperSurface 的 .ps-paper-blank）。 */
+.concierge-excerpt-blank {
+  display: inline-block;
+  min-width: 3.2em;
+  margin: 0 2px;
+  text-align: center;
+  border-bottom: 1px solid currentColor;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+@media (max-width: 640px) {
+  .concierge-paper-hit-excerpt {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+}
+
+/* home-editorial — 主题升位: plain text line under the headline, replacing
+   the retired pill chips. */
+.concierge-paper-topics-line {
+  margin: 0;
+  font-size: 13px;
+  color: var(--eqb-color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.concierge-paper-hitcount {
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--eqb-color-text-muted);
+}
+
+.concierge-paper-row[data-variant='feed'] .concierge-paper-hitcount {
+  display: inline;
+}
+
+.concierge-paper-row[data-variant='feed'] .concierge-paper-actions .concierge-paper-hitcount,
+.concierge-paper-row[data-variant='feed'] .concierge-paper-anchor-text + .concierge-paper-hitcount {
+  display: inline;
+}
+
+.concierge-paper-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.concierge-paper-detail {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+/* Passage list is not a nested card — same outer paper-list surface. */
+.concierge-group-index {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  max-width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* 组头: 第X部分 语言运用 etc — quiet eyebrow, not a bar. */
+.concierge-group-section-head {
+  padding: 12px 14px 4px 28px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--eqb-color-text-muted);
+  letter-spacing: 0.04em;
+  background: transparent;
+  border: 0;
+}
+
+.concierge-group-index-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.concierge-group-index-rows > li + li {
+  border-top: 1px solid var(--eqb-color-border-subtle);
+}
+
+/* 灰态底（2026-11-17 Owner 照截图统一）：卷行里展开的题组列表，悬停灰块和板里的行一样往里收 4px、8 圆角。 */
+.concierge-group-index.fluid-hover-list {
+  --fh-inset-x: var(--eqb-space-1);
+  --fh-inset-y: var(--eqb-space-1);
+}
+
+/* 灰态底：展开着的卷头常亮，鼠标停上去深一档，不然和悬停一样看不出变化。 */
+.concierge-paper-row.is-expanded .concierge-paper-row-head[data-fluid-hover-active]::before {
+  background: var(--eqb-color-state-selected-hover);
+}
+
+/* 首页浏览卷行（2026-12-07 Owner 定 C 版）：桌面一卷一行，卷名和代表主题并排；窄屏回成两行。
+ * 行高、内衬走共享 Row 的 dense 档（row.css）。 */
+.concierge-paper-row[data-variant='feed'] .concierge-paper-anchor-text { flex-direction: row; align-items: baseline; gap: 16px; }
+
+.concierge-paper-row[data-variant='feed'] .concierge-paper-title-line { flex: 0 0 auto; }
+
+.concierge-paper-row[data-variant='feed'] .concierge-paper-topics-line { min-width: 0; }
+
+.concierge-paper-indraft { font-size: 12px; color: var(--eqb-color-accent); font-weight: 500; white-space: nowrap; }
+
+.concierge-paper-indraft[data-at='title'] { display: none; }
+
+/* 社区「N 人用过」（规划 C1）：次要文字，不加图标和颜色；和「草稿卷已用」一样宽屏在行尾、窄屏挪到卷名这一行。 */
+.concierge-paper-usedby { font-size: 12px; color: var(--eqb-color-text-muted); white-space: nowrap; }
+
+.concierge-paper-usedby[data-at='title'] { display: none; }
+
+@media (max-width: 640px) {
+  .concierge-paper-indraft[data-at='title'] { display: inline; }
+  .concierge-paper-indraft[data-at='actions'] { display: none; }
+  .concierge-paper-usedby[data-at='title'] { display: inline; }
+  .concierge-paper-usedby[data-at='actions'] { display: none; }
+  .concierge-paper-row[data-variant='feed'] .concierge-paper-anchor-text { flex-direction: column; align-items: stretch; gap: 2px; }
+}

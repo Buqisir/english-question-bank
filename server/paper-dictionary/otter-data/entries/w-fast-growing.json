@@ -1,0 +1,109 @@
+{
+  "entryId": "w:fast-growing",
+  "headword": "fast-growing",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "fast",
+        "kind": "part",
+        "entryId": "w:fast"
+      },
+      {
+        "text": "growing",
+        "kind": "part",
+        "entryId": "w:grow"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌfɑːst ˈɡrəʊɪŋ/",
+    "us": "/ˌfæst ˈɡroʊɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:fast-growing#p-main",
+      "ipa": {
+        "uk": "/ˌfɑːst ˈɡrəʊɪŋ/",
+        "us": "/ˌfæst ˈɡroʊɪŋ/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:fast-growing#s1",
+      "pos": "adj.",
+      "glossZh": "快速增长的；长得快的",
+      "pronunciationId": "w:fast-growing#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:fast-growing#e-f577c6e2aac89c7d",
+          "text": "Bellevue, a fast-growing city just east of Seattle, uses a system that is gaining popularity around the US: intersection(十字路口) signals that can adjust in real time to traffic conditions.",
+          "source": {
+            "paperId": "paper-gaokao-2020-zhejiang-jul",
+            "paperTitle": "2020 年 7 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2020-zhejiang-jul:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2020-zhejiang-jul:reading-b:2",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 12,
+            "end": 24
+          }
+        },
+        {
+          "exampleId": "w:fast-growing#e-8ee3f17111d13b69",
+          "text": "They must recognize that there is another, fast-growing vulnerable (脆弱的) group to look after.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-wuxi-2026-01-senior-three-first-semester-final-quality-survey",
+            "paperTitle": "无锡市2025-2026学年第一学期高三期末质量调研 英语",
+            "groupId": "group:paper-mock-jiangsu-wuxi-2026-01-senior-three-first-semester-final-quality-survey:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-wuxi-2026-01-senior-three-first-semester-final-quality-survey:reading-c:4",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 43,
+            "end": 55
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

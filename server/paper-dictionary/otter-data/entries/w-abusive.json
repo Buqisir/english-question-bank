@@ -1,0 +1,85 @@
+{
+  "entryId": "w:abusive",
+  "headword": "abusive",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:abuse",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "abuse",
+        "kind": "base",
+        "entryId": "w:abuse"
+      },
+      {
+        "text": "ive",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈbjuːsɪv/",
+    "us": "/əˈbjuːsɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:abusive#p-main",
+      "ipa": {
+        "uk": "/əˈbjuːsɪv/",
+        "us": "/əˈbjuːsɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:abusive#s1",
+      "pos": "adj.",
+      "glossZh": "辱骂性的；言语恶毒的",
+      "pronunciationId": "w:abusive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:abusive#s2",
+      "pos": "adj.",
+      "glossZh": "虐待性的；造成身心伤害的",
+      "pronunciationId": "w:abusive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

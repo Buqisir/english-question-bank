@@ -1,0 +1,229 @@
+{
+  "entryId": "w:expression",
+  "headword": "expression",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:express",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "express",
+        "kind": "base",
+        "entryId": "w:express"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪkˈspreʃən/",
+    "us": "/ɪkˈspreʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:expression#p-main",
+      "ipa": {
+        "uk": "/ɪkˈspreʃən/",
+        "us": "/ɪkˈspreʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "expressions",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:expression#s1",
+      "pos": "n.",
+      "glossZh": "表达；表现",
+      "pronunciationId": "w:expression#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:expression#e-ba763a7f72431ddd",
+          "text": "In addition, the way that toddlers demonstrate that they like other children is markedly different from what adults think of as expressions of friendship.",
+          "source": {
+            "paperId": "paper-gaokao-2024-nine-provinces-jan",
+            "paperTitle": "2024年1月九省联考英语",
+            "groupId": "group:paper-gaokao-2024-nine-provinces-jan:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-nine-provinces-jan:reading-d:2",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 128,
+            "end": 139
+          }
+        },
+        {
+          "exampleId": "w:expression#e-0d3bf028b98b79fe",
+          "text": "Held in Xi’an this year, the festival also offers the city a chance to present its ancient heritage in conversation with modern artistic expression.",
+          "source": {
+            "paperId": "paper-mock-anhui-hefei-2026-04-second-teaching-quality-test",
+            "paperTitle": "2026年合肥市高三第二次教学质量检测英语试卷",
+            "groupId": "group:paper-mock-anhui-hefei-2026-04-second-teaching-quality-test:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-hefei-2026-04-second-teaching-quality-test:reading-a:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 137,
+            "end": 147
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:expression#s2",
+      "pos": "n.",
+      "glossZh": "措辞；表达方式",
+      "pronunciationId": "w:expression#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:expression#e-b82c5547b9a755ce",
+          "text": "In medical settings, the terms “obese（肥胖的）” or “person with obesity” are commonly used, while body-image researchers tend to opt for expressions like “higher weight.”",
+          "source": {
+            "paperId": "paper-mock-anhui-jiangnan-ten-schools-2026-march-senior-three-comprehensive-quality-test",
+            "paperTitle": "「江南十校」2026届高三综合素质检测英语试题卷",
+            "groupId": "group:paper-mock-anhui-jiangnan-ten-schools-2026-march-senior-three-comprehensive-quality-test:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-jiangnan-ten-schools-2026-march-senior-three-comprehensive-quality-test:reading-b:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 133,
+            "end": 144
+          }
+        },
+        {
+          "exampleId": "w:expression#e-173bdfbc158c83f9",
+          "text": "The visual approach helps you understand natural English expressions better by showing them in real-life contexts.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-03-sixth-quality-test",
+            "paperTitle": "重庆市高2026届高三第六次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-03-sixth-quality-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 57,
+            "end": 68
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:expression#s3",
+      "pos": "n.",
+      "glossZh": "表情；神情",
+      "pronunciationId": "w:expression#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:expression#e-5fd069640b3dee50",
+          "text": "At the school clinic, a doctor, with a serious expression on his face, handed me a medical report.",
+          "source": {
+            "paperId": "paper-gaokao-2026-ii",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国II卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-ii:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2026-ii:writing-continuation:5",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 47,
+            "end": 57
+          }
+        },
+        {
+          "exampleId": "w:expression#e-e2001ace9676d104",
+          "text": "\"With our study, we think we can now confidently conclude that at least some dogs can distinguish human facial expressions,\" Muller told Live Science.",
+          "source": {
+            "paperId": "paper-gaokao-2021-zhejiang-jun",
+            "paperTitle": "2021 年 6 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2021-zhejiang-jun:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-zhejiang-jun:reading-c:5",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 111,
+            "end": 122
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:expression#s4",
+      "pos": "n.",
+      "glossZh": "（基因的）表达",
+      "pronunciationId": "w:expression#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:doubtfully",
+  "headword": "doubtfully",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:doubtful",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "doubtful",
+        "kind": "base",
+        "entryId": "w:doubtful"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdaʊtfəli/",
+    "us": "/ˈdaʊtfəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:doubtfully#p-main",
+      "ipa": {
+        "uk": "/ˈdaʊtfəli/",
+        "us": "/ˈdaʊtfəli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:doubtfully#s1",
+      "pos": "adv.",
+      "glossZh": "怀疑地；不确定地",
+      "pronunciationId": "w:doubtfully#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

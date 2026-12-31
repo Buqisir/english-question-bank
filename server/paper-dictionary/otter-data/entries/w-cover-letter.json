@@ -1,0 +1,69 @@
+{
+  "entryId": "w:cover-letter",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "cover",
+      "letter"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "cover",
+        "letter"
+      ],
+      [
+        "cover",
+        "letters"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "cover letters",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "cover letter",
+  "senses": [
+    {
+      "senseId": "w:cover-letter#s1",
+      "pos": "n.",
+      "glossZh": "（随简历寄的）求职信；附信",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

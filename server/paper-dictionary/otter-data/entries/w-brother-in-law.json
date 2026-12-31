@@ -1,0 +1,84 @@
+{
+  "entryId": "w:brother-in-law",
+  "headword": "brother-in-law",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "brother",
+        "kind": "part",
+        "entryId": "w:brother"
+      },
+      {
+        "text": "in",
+        "kind": "part",
+        "entryId": "w:in"
+      },
+      {
+        "text": "law",
+        "kind": "part",
+        "entryId": "w:law"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbrʌðər ɪn lɔː/",
+    "us": "/ˈbrʌðər ɪn lɔː/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:brother-in-law#p-main",
+      "ipa": {
+        "uk": "/ˈbrʌðər ɪn lɔː/",
+        "us": "/ˈbrʌðər ɪn lɔː/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "brothers-in-law",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:brother-in-law#s1",
+      "pos": "n.",
+      "glossZh": "姐夫；妹夫；大伯；小叔；内兄弟",
+      "pronunciationId": "w:brother-in-law#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-29"
+}

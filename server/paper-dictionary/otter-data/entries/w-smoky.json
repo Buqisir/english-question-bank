@@ -1,0 +1,111 @@
+{
+  "entryId": "w:smoky",
+  "headword": "smoky",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:smoke",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "smoke",
+        "kind": "base",
+        "entryId": "w:smoke"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsməʊki/",
+    "us": "/ˈsmoʊki/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:smoky#p-main",
+      "ipa": {
+        "uk": "/ˈsməʊki/",
+        "us": "/ˈsmoʊki/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "smokier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "smokiest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:smoky#s1",
+      "pos": "adj.",
+      "glossZh": "烟雾弥漫的",
+      "pronunciationId": "w:smoky#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:smoky#s2",
+      "pos": "adj.",
+      "glossZh": "冒烟的",
+      "pronunciationId": "w:smoky#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:smoky#s3",
+      "pos": "adj.",
+      "glossZh": "烟熏味的",
+      "pronunciationId": "w:smoky#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

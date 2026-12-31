@@ -1,0 +1,79 @@
+{
+  "entryId": "w:detector",
+  "headword": "detector",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:detect",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "detect",
+        "kind": "base",
+        "entryId": "w:detect"
+      },
+      {
+        "text": "or",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪˈtektə/",
+    "us": "/dɪˈtektər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:detector#p-main",
+      "ipa": {
+        "uk": "/dɪˈtektə/",
+        "us": "/dɪˈtektər/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "detectors",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:detector#s1",
+      "pos": "n.",
+      "glossZh": "探测器",
+      "pronunciationId": "w:detector#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,116 @@
+{
+  "entryId": "w:sensitivity",
+  "headword": "sensitivity",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:sensitive",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "sensitive",
+        "kind": "base",
+        "entryId": "w:sensitive"
+      },
+      {
+        "text": "ity",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌsensɪˈtɪvəti/",
+    "us": "/ˌsensəˈtɪvəti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sensitivity#p-main",
+      "ipa": {
+        "uk": "/ˌsensɪˈtɪvəti/",
+        "us": "/ˌsensəˈtɪvəti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "sensitivities",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:sensitivity#s1",
+      "pos": "n.",
+      "glossZh": "敏感性；敏感程度",
+      "pronunciationId": "w:sensitivity#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:sensitivity#e-f5600bf11444f52d",
+          "text": "Rejection sensitivity means often expecting others to reject you, even when there is no real sign of it.",
+          "source": {
+            "paperId": "paper-mock-guangdong-2026-03-first",
+            "paperTitle": "2026年普通高等学校招生全国统一考试模拟测试（一）英语试卷",
+            "groupId": "group:paper-mock-guangdong-2026-03-first:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-2026-03-first:seven-choices:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 10,
+            "end": 21
+          }
+        },
+        {
+          "exampleId": "w:sensitivity#e-51db340b841ff774",
+          "text": "We’re beginning to realize that we shouldn’t call them risky genes, but sensitivity genes.",
+          "source": {
+            "paperId": "paper-mock-shandong-qingdao-2026-05-second-adaptability",
+            "paperTitle": "青岛市2026年高三年级第二次适应性检测英语试题",
+            "groupId": "group:paper-mock-shandong-qingdao-2026-05-second-adaptability:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-qingdao-2026-05-second-adaptability:reading-d:2",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 72,
+            "end": 83
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

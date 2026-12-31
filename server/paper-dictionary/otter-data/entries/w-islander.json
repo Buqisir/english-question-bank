@@ -1,0 +1,79 @@
+{
+  "entryId": "w:islander",
+  "headword": "islander",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:island",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "island",
+        "kind": "base",
+        "entryId": "w:island"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈaɪləndə/",
+    "us": "/ˈaɪləndər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:islander#p-main",
+      "ipa": {
+        "uk": "/ˈaɪləndə/",
+        "us": "/ˈaɪləndər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "islanders",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:islander#s1",
+      "pos": "n.",
+      "glossZh": "岛民",
+      "pronunciationId": "w:islander#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

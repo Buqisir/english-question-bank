@@ -1,0 +1,86 @@
+{
+  "entryId": "w:cheesy",
+  "headword": "cheesy",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtʃiːzi/",
+    "us": "/ˈtʃiːzi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:cheesy#p-main",
+      "ipa": {
+        "uk": "/ˈtʃiːzi/",
+        "us": "/ˈtʃiːzi/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "cheesier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "cheesiest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:cheesy#s1",
+      "pos": "adj.",
+      "glossZh": "奶酪的；与奶酪有关的",
+      "pronunciationId": "w:cheesy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:cheesy#s2",
+      "pos": "adj.",
+      "glossZh": "俗套煽情的；肉麻的",
+      "pronunciationId": "w:cheesy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

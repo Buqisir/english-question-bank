@@ -1,0 +1,130 @@
+{
+  "entryId": "w:inspect",
+  "headword": "inspect",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈspekt/",
+    "us": "/ɪnˈspekt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:inspect#p-main",
+      "ipa": {
+        "uk": "/ɪnˈspekt/",
+        "us": "/ɪnˈspekt/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "inspected",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "inspecting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "inspects",
+      "tags": [
+        "present",
+        "singular",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:inspect#s1",
+      "pos": "v.",
+      "glossZh": "检查；审视",
+      "pronunciationId": "w:inspect#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:inspect#e-3ab0b70847ccddbe",
+          "text": "The more regularly they can be inspected, the more railway safety, reliability and on-time performance will be improved.",
+          "source": {
+            "paperId": "paper-gaokao-2022-national-b",
+            "paperTitle": "2022 年普通高等学校招生全国统一考试英语（全国乙卷）",
+            "groupId": "group:paper-gaokao-2022-national-b:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-national-b:reading-c:2",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 31,
+            "end": 40
+          }
+        },
+        {
+          "exampleId": "w:inspect#e-f28c0659b262c3d4",
+          "text": "Bonds, who bought his first cattle almost 50 years ago, still has each of his cowboys inspect 300 or 400 cattle daily and look for signs that an animal is getting sick.",
+          "source": {
+            "paperId": "paper-gaokao-2021-ii",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2021-ii:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-ii:reading-d:4",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 86,
+            "end": 93
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:inspect#s2",
+      "pos": "v.",
+      "glossZh": "视察；正式检查",
+      "pronunciationId": "w:inspect#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

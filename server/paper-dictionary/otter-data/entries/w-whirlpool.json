@@ -1,0 +1,64 @@
+{
+  "entryId": "w:whirlpool",
+  "headword": "whirlpool",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwɜːlpuːl/",
+    "us": "/ˈwɜːrlpuːl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:whirlpool#p-main",
+      "ipa": {
+        "uk": "/ˈwɜːlpuːl/",
+        "us": "/ˈwɜːrlpuːl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "whirlpools",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:whirlpool#s1",
+      "pos": "n.",
+      "glossZh": "旋涡；按摩浴缸",
+      "pronunciationId": "w:whirlpool#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

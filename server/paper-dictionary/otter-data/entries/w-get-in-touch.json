@@ -1,0 +1,105 @@
+{
+  "entryId": "w:get-in-touch",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "get",
+      "in",
+      "touch"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "get",
+        "in",
+        "touch"
+      ],
+      [
+        "gets",
+        "in",
+        "touch"
+      ],
+      [
+        "getting",
+        "in",
+        "touch"
+      ],
+      [
+        "got",
+        "in",
+        "touch"
+      ],
+      [
+        "gotten",
+        "in",
+        "touch"
+      ],
+      [
+        "be",
+        "in",
+        "touch"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "getting in touch",
+      "tags": []
+    },
+    {
+      "form": "got in touch",
+      "tags": []
+    },
+    {
+      "form": "gets in touch",
+      "tags": []
+    },
+    {
+      "form": "gotten in touch",
+      "tags": []
+    }
+  ],
+  "version": 4,
+  "updatedAt": "2026-12-28",
+  "headword": "get in touch",
+  "senses": [
+    {
+      "senseId": "w:get-in-touch#s1",
+      "pos": "短语",
+      "glossZh": "联系；取得联系",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "relatedPhrases": [
+    "w:get-in-touch-with"
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

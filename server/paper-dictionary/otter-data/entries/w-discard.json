@@ -1,0 +1,144 @@
+{
+  "entryId": "w:discard",
+  "headword": "discard",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪsˈkɑːd/",
+    "us": "/dɪsˈkɑːrd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:discard#p-main",
+      "ipa": {
+        "uk": "/dɪsˈkɑːd/",
+        "us": "/dɪsˈkɑːrd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "动词"
+    },
+    {
+      "pronunciationId": "w:discard#p-noun",
+      "ipa": {
+        "uk": "/ˈdɪskɑːd/",
+        "us": "/ˈdɪskɑːrd/"
+      },
+      "ipaSource": "人工核定，资料未收",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词"
+    }
+  ],
+  "forms": [
+    {
+      "form": "discards",
+      "tags": [
+        "present",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "discarding",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "discarded",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:discard#s1",
+      "pos": "v.",
+      "glossZh": "丢掉；舍弃",
+      "pronunciationId": "w:discard#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:discard#e-9b0564361fe15850",
+          "text": "Each year, approximately 1 million tons of such gear are discarded at sea, accounting for up to 86% of large marine floating plastics.",
+          "source": {
+            "paperId": "paper-mock-shandong-yantai-2026-03-first-diagnostic-test",
+            "paperTitle": "烟台市2026年高考第一次诊断性测试英语试题卷",
+            "groupId": "group:paper-mock-shandong-yantai-2026-03-first-diagnostic-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-yantai-2026-03-first-diagnostic-test:reading-c:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 57,
+            "end": 66
+          }
+        },
+        {
+          "exampleId": "w:discard#e-0692762ea0c1c817",
+          "text": "In a virtual environment, the AI rapidly tests billions of structural combinations, discarding unworkable designs and keeping excellent ones.",
+          "source": {
+            "paperId": "paper-mock-shandong-yantai-2026-05-second-adaptability",
+            "paperTitle": "烟台市2026年高考第二次适应性测试英语试题",
+            "groupId": "group:paper-mock-shandong-yantai-2026-05-second-adaptability:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-yantai-2026-05-second-adaptability:reading-c:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 84,
+            "end": 94
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:discard#s2",
+      "pos": "n.",
+      "glossZh": "被丢弃的东西",
+      "pronunciationId": "w:discard#p-noun",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

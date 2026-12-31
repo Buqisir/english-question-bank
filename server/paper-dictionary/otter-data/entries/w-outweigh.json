@@ -1,0 +1,144 @@
+{
+  "entryId": "w:outweigh",
+  "headword": "outweigh",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:weigh",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "out",
+        "kind": "prefix"
+      },
+      {
+        "text": "weigh",
+        "kind": "base",
+        "entryId": "w:weigh"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌaʊtˈweɪ/",
+    "us": "/ˌaʊtˈweɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:outweigh#p-main",
+      "ipa": {
+        "uk": "/ˌaʊtˈweɪ/",
+        "us": "/ˌaʊtˈweɪ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "outweighs",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "outweighing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "outweighed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:outweigh#s1",
+      "pos": "v.",
+      "glossZh": "重量超过",
+      "pronunciationId": "w:outweigh#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:outweigh#s2",
+      "pos": "v.",
+      "glossZh": "重要性或价值超过",
+      "pronunciationId": "w:outweigh#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:outweigh#e-160c3bc60322ed25",
+          "text": "Sparing ourselves from distress can be protective, yet when avoidance becomes habitual, the costs can outweigh the benefits.",
+          "source": {
+            "paperId": "paper-mock-fujian-prestigious-schools-2026-02-entrance-exam",
+            "paperTitle": "福建名校联盟全国优质校2026届高三二月大联考英语试题",
+            "groupId": "group:paper-mock-fujian-prestigious-schools-2026-02-entrance-exam:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-prestigious-schools-2026-02-entrance-exam:reading-d:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 102,
+            "end": 110
+          }
+        },
+        {
+          "exampleId": "w:outweigh#e-d28b1afa1e009187",
+          "text": "The evidence shows that pet-friendly facilities, support with activities, and attentive service outweigh add-ons.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-zhenjiang-2026-02-senior-three-zero-mock",
+            "paperTitle": "镇江市2025-2026学年上学期高三“零模”英语试卷",
+            "groupId": "group:paper-mock-jiangsu-zhenjiang-2026-02-senior-three-zero-mock:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-zhenjiang-2026-02-senior-three-zero-mock:reading-d:4",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 96,
+            "end": 104
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

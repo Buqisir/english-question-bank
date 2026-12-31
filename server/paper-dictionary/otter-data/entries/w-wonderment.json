@@ -1,0 +1,72 @@
+{
+  "entryId": "w:wonderment",
+  "headword": "wonderment",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:wonder",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "wonder",
+        "kind": "base",
+        "entryId": "w:wonder"
+      },
+      {
+        "text": "ment",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwʌndəmənt/",
+    "us": "/ˈwʌndərmənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:wonderment#p-main",
+      "ipa": {
+        "uk": "/ˈwʌndəmənt/",
+        "us": "/ˈwʌndərmənt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:wonderment#s1",
+      "pos": "n.",
+      "glossZh": "惊奇；惊叹",
+      "pronunciationId": "w:wonderment#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

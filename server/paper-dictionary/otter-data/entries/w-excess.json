@@ -1,0 +1,128 @@
+{
+  "entryId": "w:excess",
+  "headword": "excess",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈekses/",
+    "us": "/ˈekses/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:excess#p-main",
+      "ipa": {
+        "uk": "/ˈekses/",
+        "us": "/ˈekses/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "形容词"
+    },
+    {
+      "pronunciationId": "w:excess#p-noun",
+      "ipa": {
+        "uk": "/ɪkˈses/",
+        "us": "/ɪkˈses/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词"
+    }
+  ],
+  "forms": [
+    {
+      "form": "excesses",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:excess#s1",
+      "pos": "adj.",
+      "glossZh": "过量的；多余的",
+      "pronunciationId": "w:excess#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:excess#e-2ff07e5c894f86a3",
+          "text": "You can also automate shutoffs and create a weekly schedule to avoid excess energy use.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-beidouxing-alliance-2026-05-second-semester-stage-exam",
+            "paperTitle": "2025-2026学年第二学期浙江北斗星盟阶段性考试 高三年级英语学科试题",
+            "groupId": "group:paper-mock-zhejiang-beidouxing-alliance-2026-05-second-semester-stage-exam:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-beidouxing-alliance-2026-05-second-semester-stage-exam:reading-a:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 69,
+            "end": 75
+          }
+        },
+        {
+          "exampleId": "w:excess#e-aead33919331ea3f",
+          "text": "(That relationship isn’t straightforward either, though; studies have shown that removing this “excess” fat doesn’t improve metabolic health.)",
+          "source": {
+            "paperId": "paper-mock-hunan-jiuxiao-2025-m1",
+            "paperTitle": "湖南省2025届高三九校联盟第一次联考英语",
+            "groupId": "group:paper-mock-hunan-jiuxiao-2025-m1:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-hunan-jiuxiao-2025-m1:reading-c:3",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 96,
+            "end": 102
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:excess#s2",
+      "pos": "n.",
+      "glossZh": "过量；过度",
+      "pronunciationId": "w:excess#p-noun",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

@@ -1,0 +1,92 @@
+{
+  "entryId": "w:cram",
+  "headword": "cram",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/kræm/",
+    "us": "/kræm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:cram#p-main",
+      "ipa": {
+        "uk": "/kræm/",
+        "us": "/kræm/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "crams",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "cramming",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "crammed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:cram#s1",
+      "pos": "v.",
+      "glossZh": "（考前）突击学习",
+      "pronunciationId": "w:cram#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:cram#s2",
+      "pos": "v.",
+      "glossZh": "把……塞进",
+      "pronunciationId": "w:cram#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

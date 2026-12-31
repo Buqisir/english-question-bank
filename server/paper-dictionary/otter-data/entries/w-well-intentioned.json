@@ -1,0 +1,76 @@
+{
+  "entryId": "w:well-intentioned",
+  "headword": "well-intentioned",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌwel ɪnˈtenʃənd/",
+    "us": "/ˌwel ɪnˈtenʃənd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:well-intentioned#p-main",
+      "ipa": {
+        "uk": "/ˌwel ɪnˈtenʃənd/",
+        "us": "/ˌwel ɪnˈtenʃənd/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:well-intentioned#s1",
+      "pos": "adj.",
+      "glossZh": "出于好意的",
+      "pronunciationId": "w:well-intentioned#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:well-intentioned#e-947826f8a101eb6d",
+          "text": "This new fundamental change reveals that well-intentioned actions can have unintended consequences, making the path to sustainability far more nuanced (复杂).",
+          "source": {
+            "paperId": "paper-mock-zhejiang-zhuji-2025-12-first",
+            "paperTitle": "诸暨市2025年12月高三诊断性考试英语试题",
+            "groupId": "group:paper-mock-zhejiang-zhuji-2025-12-first:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-zhuji-2025-12-first:reading-c:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 41,
+            "end": 57
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

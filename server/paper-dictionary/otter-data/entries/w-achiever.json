@@ -1,0 +1,79 @@
+{
+  "entryId": "w:achiever",
+  "headword": "achiever",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:achieve",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "achieve",
+        "kind": "base",
+        "entryId": "w:achieve"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈtʃiːvə/",
+    "us": "/əˈtʃiːvər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:achiever#p-main",
+      "ipa": {
+        "uk": "/əˈtʃiːvə/",
+        "us": "/əˈtʃiːvər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "achievers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:achiever#s1",
+      "pos": "n.",
+      "glossZh": "有成就的人",
+      "pronunciationId": "w:achiever#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

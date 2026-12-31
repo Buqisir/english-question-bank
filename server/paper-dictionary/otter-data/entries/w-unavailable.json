@@ -1,0 +1,109 @@
+{
+  "entryId": "w:unavailable",
+  "headword": "unavailable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:available",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "available",
+        "kind": "base",
+        "entryId": "w:available"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnəˈveɪləbəl/",
+    "us": "/ˌʌnəˈveɪləbəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unavailable#p-main",
+      "ipa": {
+        "uk": "/ˌʌnəˈveɪləbəl/",
+        "us": "/ˌʌnəˈveɪləbəl/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unavailable#s1",
+      "pos": "adj.",
+      "glossZh": "无法获得的；没空的",
+      "pronunciationId": "w:unavailable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:unavailable#e-bc9ed8049531867f",
+          "text": "Continued silence may lead others to assume that you are not interested or that you are emotionally unavailable.",
+          "source": {
+            "paperId": "paper-mock-shandong-qingdao-2026-03-first-adaptive-test",
+            "paperTitle": "青岛市2026年高三年级第一次适应性检测英语试题",
+            "groupId": "group:paper-mock-shandong-qingdao-2026-03-first-adaptive-test:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-qingdao-2026-03-first-adaptive-test:seven-choices:4",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 100,
+            "end": 111
+          }
+        },
+        {
+          "exampleId": "w:unavailable#e-f96b493df893f667",
+          "text": "It looks like I am unavailable on that day.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2024-10-second-quality-test",
+            "paperTitle": "重庆市高2025届高三第二次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2024-10-second-quality-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 19,
+            "end": 30
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

@@ -1,0 +1,80 @@
+/* 选中框（草稿卷第二轮，Owner 2026-12-10 定稿「听你的」，规划线程「完善草稿卷的界面和操作」方案文档「选中态：最终想法」）。
+ *
+ * 卷面上「这一块被选中了」的框：雾蓝 #1F5A7A 1.5px 不透明实线，圆角 6，框里不铺底，没有光圈。
+ * 框上不写字（Owner 2026-12-11 定）：名字只在操作带和结构栏高亮的那一行。试过实心角标（12-10「显得有点廉价」）
+ * 和骑线白底小签：大题标题紧贴每个大题的第一组，没有放小签的空白，只能时有时无，像毛病，所以去掉。
+ * 悬停是 1px 线、30%。选中后不再「落地闪」：框跟着那一组走，本身就说明它在这儿。
+ *
+ * 为什么换（12-06 那一版是清亮蓝 1.75px 50% + 5px 光圈 + 圆角 10）：半透明的线细了像卡片发丝边、粗了发虚、加光圈成一团蓝雾；
+ * 对比度不到 3:1 要靠别的提示补；光圈是全站「默认扁平、不做装饰光晕」唯一的例外；跨页两截看不出是同一组。
+ * 参照 Figma、tldraw、Canva：线细但完全不透明、颜色饱和、不发光。
+ * 对比度（按 WCAG 公式算，截图取色核对）：#1F5A7A 对白纸 7.5:1、对桌面 #F1F5F7 6.8:1（WCAG 非文本 3:1 自己站得住）。
+ *
+ * 线用「不模糊的内描边」（box-shadow inset 0 0 0 宽度，没有模糊半径）画，不用 border：Chrome 在 1 倍屏上会把 1.5px 的 border
+ * 截成 1px，和悬停线一样粗；内描边按真实宽度抗锯齿，1 倍屏和 2 倍屏都是 1.5px。它只是一条线，不是光圈。
+ *
+ * 线按屏幕像素画：草稿卷卷面在 iframe 里按缩放档位缩小放大，框是画在卷面外面那一层上的（叠加层画法），
+ * 线粗不跟着卷面缩放。
+ *
+ * 动效：框是单独一层，切换选中时只渐变透明度（--motion-state，120ms）：旧框淡出、新框淡入同时进行。悬停换成选中时线粗直接换，不渐变。
+ *
+ * 用法：
+ * - 块自己画：给可选的块加 .eqb-selectable，选中时 data-selected="true"。被选的元素自己要有 position（这里给 relative）。
+ * - 叠加层：块不在自己手里时（草稿卷卷面在 iframe 里）在块上面另放一个不接鼠标的 .eqb-selection-ring，
+ *   调用处按块的位置给 top / left / width / height，用 data-state 切换 none / hover / selected。
+ *   框线要落在上一行字和本块之间的空白里，离上一行至少 3px（调用处算位置时保证）。
+ * 读屏用 aria-pressed / aria-current，框 aria-hidden。
+ *
+ * 草稿卷卷面在 iframe 里，这份样式也要原样带进 iframe（draftPaperPreviewHtml.ts 用 ?raw 引入），所以只用这里定义的变量。 */
+
+:root {
+  --eqb-select-ink: 31 90 122;      /* 雾蓝本色（--eqb-color-state-selected 的那个色，不透明） */
+  --eqb-select-width: 1.5px;        /* 选中线 */
+  --eqb-select-hover-width: 1px;    /* 悬停线 */
+  --eqb-select-hover: 0.3;          /* 悬停线的不透明度 */
+  --eqb-select-gap: 3px;            /* 框离内容多远（.eqb-selectable 用；叠加层由调用处定） */
+  --eqb-select-radius: 6px;         /* 框的圆角 */
+}
+
+.eqb-selectable {
+  position: relative;
+}
+
+.eqb-selectable::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * (var(--eqb-select-gap) + var(--eqb-select-width)));
+  box-shadow: inset 0 0 0 var(--eqb-select-hover-width) rgb(var(--eqb-select-ink) / var(--eqb-select-hover));
+  border-radius: var(--eqb-select-radius);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-state);
+}
+
+.eqb-selectable:hover::after {
+  opacity: 1;
+}
+
+.eqb-selectable[data-selected='true']::after {
+  box-shadow: inset 0 0 0 var(--eqb-select-width) rgb(var(--eqb-select-ink));
+  opacity: 1;
+}
+
+.eqb-selection-ring {
+  position: absolute;
+  box-sizing: border-box;
+  box-shadow: inset 0 0 0 var(--eqb-select-hover-width) rgb(var(--eqb-select-ink) / var(--eqb-select-hover));
+  border-radius: var(--eqb-select-radius);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-state);
+}
+
+.eqb-selection-ring[data-state='hover'] {
+  opacity: 1;
+}
+
+.eqb-selection-ring[data-state='selected'] {
+  box-shadow: inset 0 0 0 var(--eqb-select-width) rgb(var(--eqb-select-ink));
+  opacity: 1;
+}

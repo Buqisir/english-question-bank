@@ -1,0 +1,6528 @@
+{
+ "note": "同词性义项对的登记（BUB-518，规划线程 12-21 定），由 entry-lint.mjs 的 sensePairProblems 读。baseline：这条检查之前已升的词条，逐对判过该留；pending：已定要并、等套用到词条的，套用后删掉；judged：之后新升的，两个义项各一句例句（examples）加释义互换后为什么读不通（swap），写不出就并；causative：两条动词释义只差「使」字但确实要分的，写理由；sameGloss：去掉括号后文字一样但确实要分的，写理由。baseline 不再往里加。",
+ "causative": {
+  "w:benefit": {
+   "s2/s3": "主语不同：事物使人受益／人从中受益"
+  },
+  "w:break": {
+   "s1/s3": "使损坏与打断、终止是两回事，只是都有「打破」",
+   "s1/s4": "使损坏与打破纪录是两回事"
+  },
+  "w:bring": {
+   "s1/s2": "把东西带到某处／带来结果或变化"
+  },
+  "w:get": {
+   "s4/s40": "自己到达／使别人到达"
+  },
+  "w:worry": {
+   "s1/s2": "主语不同：人担心／事情使人担心"
+  }
+ },
+ "sameGloss": {
+  "w:at": {
+   "s1/s2": "地点／时间，两种用法分开教"
+  },
+  "w:enter": {
+   "s1/s10": "真的走进某处／进入市场、领域这类比喻"
+  },
+  "w:frank": {
+   "s2/s3": "名／姓，指的不是同一类人名"
+  },
+  "w:from": {
+   "s1/s11": "从某地出发／从某个角度看"
+  },
+  "w:get": {
+   "s7/s8": "自己变得／使别的东西变得，句子结构不同（get cold／get it ready）"
+  },
+  "w:of": {
+   "s1/s2": "所属／数量类别，语法功能不同",
+   "s1/s4": "所属／动作涉及的对象，语法功能不同",
+   "s2/s4": "数量类别／动作涉及的对象，语法功能不同"
+  },
+  "w:return": {
+   "s1/s18": "人回来／程序返回数据"
+  },
+  "w:she": {
+   "s1/s3": "指人／拟人指船"
+  },
+  "w:short": {
+   "s1/s2": "时间／长度",
+   "s1/s3": "时间／篇幅",
+   "s2/s3": "长度／篇幅"
+  }
+ },
+ "judged": {
+  "w:cooler": {
+   "s1/s2": {
+    "examples": {
+     "w:cooler#s1": "They packed drinks in a cooler for the picnic.",
+     "w:cooler#s2": "The machine needs a cooler to stop it overheating."
+    },
+    "swap": "野餐带的是装饮料的箱子；机器要的是降温装置，不是箱子"
+   }
+  },
+  "w:refreshment": {
+   "s1/s2": {
+    "examples": {
+     "w:refreshment#s1": "Refreshments were served after the talk.",
+     "w:refreshment#s2": "A walk by the sea brought refreshment to her mind."
+    },
+    "swap": "会后端上来的是茶点；海边散步带来的是精神，不是吃的"
+   }
+  },
+  "w:watercolor": {
+   "s1/s2": {
+    "examples": {
+     "w:watercolor#s1": "She bought a box of watercolor and two brushes.",
+     "w:watercolor#s2": "A watercolor of the old bridge hangs in the hall."
+    },
+    "swap": "挂在厅里的是画，不是颜料；买来的一盒是颜料，不是画"
+   }
+  },
+  "w:acceptance": {
+   "s1/s4": {
+    "examples": {
+     "w:acceptance#s1": "Her acceptance of the gift pleased him.",
+     "w:acceptance#s4": "She got a letter of acceptance from the university."
+    },
+    "swap": "收下礼物不是「录取」；大学寄来的信说的是「录取」，不只是「接受」"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:acceptance#s2": "There is growing acceptance of the idea that sleep matters.",
+     "w:acceptance#s4": "She got a letter of acceptance from the university."
+    },
+    "swap": "对看法是「认同」，不能「录取」；大学的信也不是「认同」"
+   },
+   "s3/s4": {
+    "examples": {
+     "w:acceptance#s3": "He longed for acceptance by the older boys.",
+     "w:acceptance#s4": "She got a letter of acceptance from the university."
+    },
+    "swap": "被大男孩接纳不是「录用」；大学的信讲的是录取这件事"
+   }
+  },
+  "w:agreeable": {
+   "s1/s2": {
+    "examples": {
+     "w:agreeable#s1": "We spent an agreeable evening by the lake.",
+     "w:agreeable#s2": "He is an agreeable neighbour who never argues."
+    },
+    "swap": "傍晚不能「随和」；说邻居是讲脾气，不是「令人愉快的时光」"
+   }
+  },
+  "w:atmospheric": {
+   "s1/s2": {
+    "examples": {
+     "w:atmospheric#s1": "The candles made the old hall wonderfully atmospheric.",
+     "w:atmospheric#s2": "Atmospheric pressure drops as you climb."
+    },
+    "swap": "气压不能说「有氛围的压力」；大厅也不是「大气层的」"
+   }
+  },
+  "w:backyard": {
+   "s1/s2": {
+    "examples": {
+     "w:backyard#s1": "We planted tomatoes in our backyard.",
+     "w:backyard#s2": "You can find great nature walks right in your own backyard."
+    },
+    "swap": "步道不在「房后院子」里；番茄也不是种在「住处附近」"
+   }
+  },
+  "w:bitterness": {
+   "s1/s2": {
+    "examples": {
+     "w:bitterness#s1": "He spoke of his old boss with bitterness.",
+     "w:bitterness#s2": "A little sugar takes away the bitterness of the coffee."
+    },
+    "swap": "咖啡没有「怨恨」；说起老板也不是「苦味」"
+   }
+  },
+  "w:bore": {
+   "s1/s2": {
+    "examples": {
+     "w:bore#s1": "I won't bore you with the details.",
+     "w:bore#s2": "The machine bores a hole through the rock."
+    },
+    "swap": "细节不会把人「钻透」；机器钻岩石，不是「使岩石厌烦」"
+   }
+  },
+  "w:brainwave": {
+   "s1/s2": {
+    "examples": {
+     "w:brainwave#s1": "I had a sudden brainwave and knew how to fix it.",
+     "w:brainwave#s2": "The machine records each brainwave while you sleep."
+    },
+    "swap": "机器记录不了「好主意」；突然想到的也不是「脑电波」"
+   }
+  },
+  "w:camper": {
+   "s1/s2": {
+    "examples": {
+     "w:camper#s1": "Each camper brought a sleeping bag.",
+     "w:camper#s2": "They drove across the country in an old camper."
+    },
+    "swap": "不能开着「营员」上路；带睡袋的也不是「房车」"
+   }
+  },
+  "w:classical": {
+   "s1/s2": {
+    "examples": {
+     "w:classical#s1": "It is a classical example of how a small mistake grows.",
+     "w:classical#s2": "She listens to classical music while she paints."
+    },
+    "swap": "音乐不能说「一流典范的音乐」来指莫扎特那一类；典型例子也不是「古典的例子」"
+   }
+  },
+  "w:closely": {
+   "s1/s2": {
+    "examples": {
+     "w:closely#s1": "The two problems are closely related.",
+     "w:closely#s2": "Look closely at the picture and you will find a cat."
+    },
+    "swap": "「仔细地相关」不通；看画也不能「紧密地看」"
+   }
+  },
+  "w:colourful": {
+   "s1/s2": {
+    "examples": {
+     "w:colourful#s1": "The market was full of colourful umbrellas.",
+     "w:colourful#s2": "She told us colourful stories about her years at sea."
+    },
+    "swap": "伞不能是「有趣的」这个意思，故事也没有颜色，不能说「色彩鲜艳的故事」"
+   }
+  },
+  "w:concentration": {
+   "s1/s2": {
+    "examples": {
+     "w:concentration#s1": "The noise broke my concentration.",
+     "w:concentration#s2": "The concentration of salt in the lake is rising."
+    },
+    "swap": "湖里的盐没有「专注」；噪声打断的也不是「浓度」"
+   }
+  },
+  "w:confuse": {
+   "s1/s2": {
+    "examples": {
+     "w:confuse#s1": "The instructions confused everyone in the class.",
+     "w:confuse#s2": "People often confuse the twins with each other."
+    },
+    "swap": "说明书没有把谁「误认」成谁；双胞胎是被认错，不是「感到困惑」"
+   }
+  },
+  "w:confusion": {
+   "s1/s2": {
+    "examples": {
+     "w:confusion#s1": "He looked at me in confusion.",
+     "w:confusion#s2": "The fire caused confusion in the street."
+    },
+    "swap": "人的表情是「困惑」，不是「混乱」；街上是乱成一团，不是「困惑」"
+   }
+  },
+  "w:controller": {
+   "s1/s2": {
+    "examples": {
+     "w:controller#s1": "The air traffic controller guided the plane down.",
+     "w:controller#s2": "He picked up the game controller and pressed a button."
+    },
+    "swap": "游戏手柄不是「人」；引导飞机的也不是「手柄」"
+   }
+  },
+  "w:criticism": {
+   "s1/s2": {
+    "examples": {
+     "w:criticism#s1": "He could not accept any criticism of his work habits.",
+     "w:criticism#s2": "She studied literary criticism at university."
+    },
+    "swap": "「文学指责」不通；工作习惯受到的也不是「文学评论」"
+   }
+  },
+  "w:curiosity": {
+   "s1/s2": {
+    "examples": {
+     "w:curiosity#s1": "The child asked questions out of curiosity.",
+     "w:curiosity#s2": "The old clock was a curiosity that visitors loved to photograph."
+    },
+    "swap": "能拍照的是东西，不是「好奇心」；提问也不是出于「稀奇的东西」"
+   }
+  },
+  "w:decidedly": {
+   "s1/s2": {
+    "examples": {
+     "w:decidedly#s1": "The room was decidedly colder than before.",
+     "w:decidedly#s2": "\"I will go,\" she said decidedly."
+    },
+    "swap": "「明显地说」变了意思；房间也不能「果断地」变冷"
+   }
+  },
+  "w:disable": {
+   "s1/s2": {
+    "examples": {
+     "w:disable#s1": "You can disable the alarm by pressing this button.",
+     "w:disable#s2": "The disease can disable a healthy adult in weeks."
+    },
+    "swap": "人不能被「停用」；警报也不会「伤残」"
+   }
+  },
+  "w:discourage": {
+   "s1/s2": {
+    "examples": {
+     "w:discourage#s1": "Don't let one bad mark discourage you.",
+     "w:discourage#s2": "The school discourages phone use in class."
+    },
+    "swap": "不能「使手机使用泄气」；一次低分也不是「劝阻你」"
+   }
+  },
+  "w:doorway": {
+   "s1/s2": {
+    "examples": {
+     "w:doorway#s1": "She stood in the doorway and waved.",
+     "w:doorway#s2": "Reading was his doorway to a wider world."
+    },
+    "swap": "人不能站在「途径」里；通向世界的也不是真的「门口」"
+   }
+  },
+  "w:easily": {
+   "s1/s2": {
+    "examples": {
+     "w:easily#s1": "She solved the puzzle easily.",
+     "w:easily#s2": "He is easily the best player in the team."
+    },
+    "swap": "「毫不费力地是最好的球员」不通；解谜也不是「无疑地解开」"
+   }
+  },
+  "w:economically": {
+   "s1/s2": {
+    "examples": {
+     "w:economically#s1": "She cooks economically and wastes nothing.",
+     "w:economically#s2": "The region is economically dependent on tourism."
+    },
+    "swap": "「节省地依赖旅游」不通；做饭也不是「在经济上」"
+   }
+  },
+  "w:embarrassment": {
+   "s1/s2": {
+    "examples": {
+     "w:embarrassment#s1": "Her face turned red with embarrassment.",
+     "w:embarrassment#s2": "His loud jokes made him an embarrassment to his family."
+    },
+    "swap": "脸红是因为「难堪」的感觉，不是「难堪的人」；他对家人来说是个人，不是一种感觉"
+   }
+  },
+  "w:energetically": {
+   "s1/s2": {
+    "examples": {
+     "w:energetically#s1": "The children danced energetically all evening.",
+     "w:energetically#s2": "Running uphill is energetically costly."
+    },
+    "swap": "「充满活力地费劲」不通；跳舞也不是「在能量消耗上」"
+   }
+  },
+  "w:excite": {
+   "s1/s2": {
+    "examples": {
+     "w:excite#s1": "The news excited the children.",
+     "w:excite#s2": "The case has excited a lot of public interest."
+    },
+    "swap": "孩子不是被「引发」出来的；兴趣是被「激起」，不是「变得兴奋」"
+   }
+  },
+  "w:existence": {
+   "s1/s2": {
+    "examples": {
+     "w:existence#s1": "Scientists proved the existence of water on the planet.",
+     "w:existence#s2": "The family led a simple existence in the mountains."
+    },
+    "swap": "「过着简单的存在」不通；证明的是有水，不是水的「生活」"
+   }
+  },
+  "w:fascination": {
+   "s1/s2": {
+    "examples": {
+     "w:fascination#s1": "She listened in fascination.",
+     "w:fascination#s2": "The city holds a fascination for artists."
+    },
+    "swap": "她是听得「着迷」，不是听出「魅力」；城市有「魅力」，城市自己不会「着迷」"
+   }
+  },
+  "w:fast-moving": {
+   "s1/s2": {
+    "examples": {
+     "w:fast-moving#s1": "Stay away from the fast-moving water.",
+     "w:fast-moving#s2": "It is hard to keep up in the fast-moving world of fashion."
+    },
+    "swap": "时尚圈不是「移动迅速」；水流也不是「发展迅速」"
+   }
+  },
+  "w:feedback": {
+   "s1/s2": {
+    "examples": {
+     "w:feedback#s1": "The teacher wrote helpful feedback on my essay.",
+     "w:feedback#s2": "The robot adjusts its steps using feedback from its sensors."
+    },
+    "swap": "传感器给的不是「评价」；作文上写的也不是「信号」"
+   }
+  },
+  "w:generative": {
+   "s1/s2": {
+    "examples": {
+     "w:generative#s1": "Generative tools can write text and draw pictures.",
+     "w:generative#s2": "Even failure can be generative if we learn from it."
+    },
+    "swap": "失败不是「生成式人工智能」；软件工具说的是一类技术，不是夸它有创造力"
+   }
+  },
+  "w:generator": {
+   "s1/s2": {
+    "examples": {
+     "w:generator#s1": "The hospital has its own generator in case the power fails.",
+     "w:generator#s2": "I made this picture with an online image generator."
+    },
+    "swap": "图片不是「发电机」做的；停电时靠的也不是「生成工具」"
+   }
+  },
+  "w:give": {
+   "s-new-16508f072de33999/s1": {
+    "examples": {
+     "w:give#s1": "I was about 13 when an uncle gave me a copy of Jostein Gaarder’s Sophie’s World.",
+     "w:give#s-new-16508f072de33999": "Encouraged by his words, I agreed to give it a try."
+    },
+    "swap": "「试一下」给不出实物；书是真的交到手里，不是「做一个动作」"
+   },
+   "s-new-16508f072de33999/s3": {
+    "examples": {
+     "w:give#s3": "She gave a speech to the whole school.",
+     "w:give#s-new-16508f072de33999": "Just before we left, my father gave me a hug."
+    },
+    "swap": "拥抱不能「发表」；give a speech 仍归「发表（讲话）」"
+   },
+   "s-new-16508f072de33999/s5": {
+    "examples": {
+     "w:give#s5": "But Jeff’s hand touched the hot burner and he gave a cry of pain.",
+     "w:give#s-new-16508f072de33999": "Just before we left, my father gave me a hug."
+    },
+    "swap": "拥抱不是声音；give a cry、give a laugh 仍归「发出（声音）」"
+   }
+  },
+  "w:goodness": {
+   "s1/s2": {
+    "examples": {
+     "w:goodness#s1": "I believe in the goodness of ordinary people.",
+     "w:goodness#s2": "Thank goodness, you are safe!"
+    },
+    "swap": "喊「谢善良，你没事」不通；普通人的也不是「天哪」"
+   }
+  },
+  "w:grader": {
+   "s1/s2": {
+    "examples": {
+     "w:grader#s1": "The grader gave my essay full marks.",
+     "w:grader#s2": "My brother is a fifth grader."
+    },
+    "swap": "「五年级评分者」不通；给作文打分的也不是「年级学生」"
+   }
+  },
+  "w:high-impact": {
+   "s1/s2": {
+    "examples": {
+     "w:high-impact#s1": "Running is a high-impact sport that can hurt your knees.",
+     "w:high-impact#s2": "Focus on high-impact tasks and leave the small ones for later."
+    },
+    "swap": "任务不会「冲击身体」；跑步伤膝也不是说「成效显著」"
+   }
+  },
+  "w:imagery": {
+   "s1/s2": {
+    "examples": {
+     "w:imagery#s1": "The poem is full of imagery of the sea.",
+     "w:imagery#s2": "Satellite imagery shows the forest is shrinking."
+    },
+    "swap": "卫星拍的不是「意象」；诗里的也不是拍下的「影像」"
+   }
+  },
+  "w:inclusion": {
+   "s1/s2": {
+    "examples": {
+     "w:inclusion#s1": "The inclusion of her poem in the book surprised her.",
+     "w:inclusion#s2": "The school works hard on the inclusion of disabled students in every activity."
+    },
+    "swap": "诗是被「收进去」，不是被「包容」；学校做的是接纳人，不只是列进名单"
+   }
+  },
+  "w:insecurity": {
+   "s1/s2": {
+    "examples": {
+     "w:insecurity#s1": "His jokes hide a deep insecurity about his looks.",
+     "w:insecurity#s2": "Food insecurity affects millions of families."
+    },
+    "swap": "「粮食不安全感」不通；对长相也谈不上「无保障」"
+   }
+  },
+  "w:instruct": {
+   "s1/s2": {
+    "examples": {
+     "w:instruct#s1": "She instructs beginners in chess every Saturday.",
+     "w:instruct#s2": "The sign instructs visitors to keep off the grass."
+    },
+    "swap": "牌子不会「教会」游客，是「吩咐」；教下棋也不是「下命令」"
+   }
+  },
+  "w:invisible": {
+   "s1/s2": {
+    "examples": {
+     "w:invisible#s1": "The gas is invisible, so you cannot see the leak.",
+     "w:invisible#s2": "Cleaners often feel invisible to the people they work for."
+    },
+    "swap": "清洁工不是真的「看不见」；气体也不是「被忽视」"
+   }
+  },
+  "w:legendary": {
+   "s1/s2": {
+    "examples": {
+     "w:legendary#s1": "The team hired a legendary coach.",
+     "w:legendary#s2": "They searched for the legendary city under the sea."
+    },
+    "swap": "教练真有其人，不是「传说中的」；海底城也不是「极其出色」"
+   }
+  },
+  "w:lightly": {
+   "s1/s2": {
+    "examples": {
+     "w:lightly#s1": "She knocked lightly on the door.",
+     "w:lightly#s2": "This is not a decision to be taken lightly."
+    },
+    "swap": "「轻轻地做决定」不通；敲门也不是「不当回事」"
+   }
+  },
+  "w:management": {
+   "s1/s2": {
+    "examples": {
+     "w:management#s1": "Good time management helps you study better.",
+     "w:management#s2": "The management has decided to close the shop on Mondays."
+    },
+    "swap": "「时间管理层」不通；做决定的是人，不是「经营」"
+   }
+  },
+  "w:mindful": {
+   "s1/s2": {
+    "examples": {
+     "w:mindful#s1": "Be mindful of the wet floor.",
+     "w:mindful#s2": "Ten minutes of mindful breathing can calm you down."
+    },
+    "swap": "不能说「留意的呼吸」；对湿地板也不是「正念」"
+   }
+  },
+  "w:normally": {
+   "s1/s2": {
+    "examples": {
+     "w:normally#s1": "I normally get up at six.",
+     "w:normally#s2": "After the repair, the machine works normally again."
+    },
+    "swap": "机器修好后是「正常地」运转，不是「通常」；六点起床也不是「正常地」起"
+   }
+  },
+  "w:pay": {
+   "s-new-c7a6b40b790ea493/s1": {
+    "examples": {
+     "w:pay#s1": "Farmer paid the printing costs herself.",
+     "w:pay#s-new-c7a6b40b790ea493": "Be sure to pay a visit as part of your stay in the city."
+    },
+    "swap": "拜访、注意都不花钱，不能「支付」；印刷费也不是「给予」"
+   }
+  },
+  "w:printer": {
+   "s1/s2": {
+    "examples": {
+     "w:printer#s1": "The printer is out of paper again.",
+     "w:printer#s2": "He took the pages to a printer who made books."
+    },
+    "swap": "做书的是人或厂，不是「打印机」；缺纸的也不是「印刷商」"
+   }
+  },
+  "w:processor": {
+   "s1/s2": {
+    "examples": {
+     "w:processor#s1": "The new phone has a faster processor.",
+     "w:processor#s2": "The fish are sold to a food processor in the next town."
+    },
+    "swap": "鱼不会卖给「处理器」；手机里也没有「加工商」"
+   }
+  },
+  "w:publicly": {
+   "s1/s2": {
+    "examples": {
+     "w:publicly#s1": "He publicly thanked his teacher at the meeting.",
+     "w:publicly#s2": "The museum is publicly funded, so entry is free."
+    },
+    "swap": "博物馆是用公共资金办的，不是「当众」资助；道谢也不是「由公共资金」"
+   }
+  },
+  "w:readable": {
+   "s1/s2": {
+    "examples": {
+     "w:readable#s1": "The book is short and very readable.",
+     "w:readable#s2": "Save the file in a machine-readable format."
+    },
+    "swap": "不是说格式「写得好读」；书也不是「机器能读取」"
+   }
+  },
+  "w:realization": {
+   "s1/s2": {
+    "examples": {
+     "w:realization#s1": "The sudden realization that he was lost frightened him.",
+     "w:realization#s2": "The new school is the realization of her lifelong dream."
+    },
+    "swap": "「她梦想的领悟」不通；意识到迷路也不是「实现」"
+   }
+  },
+  "w:reception": {
+   "s1/s3": {
+    "examples": {
+     "w:reception#s1": "The mountain village has poor phone reception.",
+     "w:reception#s3": "Please leave your key at reception when you check out."
+    },
+    "swap": "手机信号不能说「前台」，钥匙也不能交给「接收」"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:reception#s2": "They held a wedding reception for eighty guests.",
+     "w:reception#s3": "Ask at reception if you need an extra towel."
+    },
+    "swap": "婚宴不能说「前台」，要毛巾也不是去问「招待会」"
+   }
+  },
+  "w:remotely": {
+   "s1/s2": {
+    "examples": {
+     "w:remotely#s1": "The camera can be controlled remotely.",
+     "w:remotely#s2": "I am not remotely interested in cars."
+    },
+    "swap": "「远程地感兴趣」不通；相机也不是「稍微地」控制"
+   }
+  },
+  "w:removal": {
+   "s1/s2": {
+    "examples": {
+     "w:removal#s1": "The removal of the old paint took hours.",
+     "w:removal#s2": "They hired a removal van to move to the new flat."
+    },
+    "swap": "搬家车不是「清除车」；油漆也不会「搬家」"
+   }
+  },
+  "w:residential": {
+   "s1/s2": {
+    "examples": {
+     "w:residential#s1": "They live on a quiet residential street.",
+     "w:residential#s2": "The summer camp is a five-day residential course."
+    },
+    "swap": "「住宅的课程」不通；街道也不「提供住宿」"
+   }
+  },
+  "w:sender": {
+   "s1/s2": {
+    "examples": {
+     "w:sender#s1": "The letter was returned to the sender.",
+     "w:sender#s2": "A small signal sender is fixed to the bird's leg."
+    },
+    "swap": "绑在鸟腿上的不是「寄件人」；信也不会退给「发射装置」"
+   }
+  },
+  "w:seriousness": {
+   "s1/s2": {
+    "examples": {
+     "w:seriousness#s1": "He spoke with great seriousness.",
+     "w:seriousness#s2": "People did not realise the seriousness of the problem."
+    },
+    "swap": "问题没有「认真郑重」；说话的样子也不是「严重性」"
+   }
+  },
+  "w:specifically": {
+   "s1/s2": {
+    "examples": {
+     "w:specifically#s1": "She specifically said that the door must stay locked.",
+     "w:specifically#s2": "The course is designed specifically for beginners."
+    },
+    "swap": "「明确地为新手设计」不通；「专门地说门要锁好」也不是「说得明确」"
+   }
+  },
+  "w:startup": {
+   "s1/s2": {
+    "examples": {
+     "w:startup#s1": "She works for a small startup in Beijing.",
+     "w:startup#s2": "The startup of the engine takes only two seconds."
+    },
+    "swap": "发动机没有「初创公司」；她也不是在「启动」里上班"
+   }
+  },
+  "w:strictly": {
+   "s1/s2": {
+    "examples": {
+     "w:strictly#s1": "Phones are strictly forbidden in the exam room.",
+     "w:strictly#s2": "This lift is strictly for hospital staff."
+    },
+    "swap": "「仅仅被禁止」变了意思；电梯是「只供」医院职工用，不是「严格地」供"
+   }
+  },
+  "w:take": {
+   "s-new-c525d669b3747c77/s1": {
+    "examples": {
+     "w:take#s1": "I expressed my thanks and then took the pencil case.",
+     "w:take#s-new-c525d669b3747c77": "She jumped back into the water and swam over to take a look behind the box."
+    },
+    "swap": "「看一眼」不能「拿」；笔盒是真的拿走"
+   },
+   "s-new-c525d669b3747c77/s5": {
+    "examples": {
+     "w:take#s5": "The journey takes two hours.",
+     "w:take#s-new-c525d669b3747c77": "She jumped back into the water and swam over to take a look behind the box."
+    },
+    "swap": "「耗时一眼」不通；路程要两小时也不是「做一次」"
+   },
+   "s-new-c525d669b3747c77/s-new-c675988c2ebfaa23": {
+    "examples": {
+     "w:take#s-new-c675988c2ebfaa23": "We must take measures to protect the river.",
+     "w:take#s-new-c525d669b3747c77": "She jumped back into the water and swam over to take a look behind the box."
+    },
+    "swap": "措施是「采取」；看一眼不能「采取」"
+   }
+  },
+  "w:tire": {
+   "s1/s2": {
+    "examples": {
+     "w:tire#s1": "The long walk tired the old man.",
+     "w:tire#s2": "She never tires of telling that story."
+    },
+    "swap": "走路让人「疲倦」，不是「厌倦」；讲故事讲不「厌」，说「不疲倦」就丢了 of 后面的对象"
+   }
+  },
+  "w:transit": {
+   "s1/s4": {
+    "examples": {
+     "w:transit#s1": "The ship made a safe transit of the canal.",
+     "w:transit#s4": "Many people in the city use public transit to get to work."
+    },
+    "swap": "「使用公共经过」不通；船是「穿过」运河，不是「公共交通」"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:transit#s2": "The goods were damaged in transit.",
+     "w:transit#s4": "The city is spending more on transit, adding two new bus lines."
+    },
+    "swap": "货物在「运输途中」受损，不是坐公交；城市花钱的是公交系统，不是「转运」"
+   }
+  },
+  "w:understandable": {
+   "s1/s2": {
+    "examples": {
+     "w:understandable#s1": "He explained the rule in simple, understandable words.",
+     "w:understandable#s2": "It is understandable that she was angry."
+    },
+    "swap": "「她生气很容易看懂」不对，是说情有可原；用词也不是「情有可原」"
+   }
+  },
+  "w:unforgiving": {
+   "s1/s2": {
+    "examples": {
+     "w:unforgiving#s1": "She was proud and unforgiving, and never spoke to him again.",
+     "w:unforgiving#s2": "Few plants can live in this unforgiving desert."
+    },
+    "swap": "沙漠不会「不原谅」；人也不能说「环境恶劣」"
+   }
+  },
+  "w:unlikely": {
+   "s1/s2": {
+    "examples": {
+     "w:unlikely#s1": "It is unlikely to rain tomorrow.",
+     "w:unlikely#s2": "The two rivals became unlikely friends."
+    },
+    "swap": "他们已经是朋友，不是「不太可能」；下雨也不能说「出人意料的」"
+   }
+  },
+  "w:visualize": {
+   "s1/s2": {
+    "examples": {
+     "w:visualize#s1": "Close your eyes and visualize a quiet beach.",
+     "w:visualize#s2": "The software visualizes the data as a coloured map."
+    },
+    "swap": "软件不会「想象」数据；闭上眼也不能「用图形呈现」海滩"
+   }
+  },
+  "w:workable": {
+   "s1/s2": {
+    "examples": {
+     "w:workable#s1": "We need a workable plan by Friday.",
+     "w:workable#s2": "Add water until the clay is soft and workable."
+    },
+    "swap": "陶土不能「可行」；方案也不能「可塑」"
+   }
+  },
+  "w:bargain": {
+   "s1/s2": {
+    "examples": {
+     "w:bargain#s1": "This coat was a real bargain.",
+     "w:bargain#s2": "She kept her side of the bargain."
+    },
+    "swap": "前者说的是买得划算的东西，后者说的是双方说定的事，互换后读不通。"
+   }
+  },
+  "w:blessing": {
+   "s1/s2": {
+    "examples": {
+     "w:blessing#s1": "The old man gave the couple his blessing.",
+     "w:blessing#s2": "Losing that job was a blessing in disguise."
+    },
+    "swap": "前者是对人的祝愿，后者是一件好事，互换后都读不通。"
+   }
+  },
+  "w:belonging": {
+   "s1/s2": {
+    "examples": {
+     "w:belonging#s1": "Pack your belongings.",
+     "w:belonging#s2": "A club gives students a sense of belonging."
+    },
+    "swap": "前者是东西，后者是归属的感觉，互换后都读不通。"
+   }
+  },
+  "w:swear": {
+   "s1/s2": {
+    "examples": {
+     "w:swear#s1": "I swear I told the truth.",
+     "w:swear#s2": "Do not swear at the driver."
+    },
+    "swap": "前者说的是说的是真话，后者说的是骂人，互换后读不通。"
+   },
+   "s1/s3": {
+    "examples": {
+     "w:swear#s1": "I swear I told the truth.",
+     "w:swear#s3": "She swears by this app."
+    },
+    "swap": "前者说的是说的是真话，后者说的是极其信赖，互换后读不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:swear#s2": "Do not swear at the driver.",
+     "w:swear#s3": "She swears by this app."
+    },
+    "swap": "前者说的是骂人，后者说的是极其信赖，互换后读不通。"
+   }
+  },
+  "w:squeeze": {
+   "s1/s2": {
+    "examples": {
+     "w:squeeze#s1": "She squeezed the orange.",
+     "w:squeeze#s2": "We squeezed into the small car."
+    },
+    "swap": "前者说的是用力压，后者说的是勉强放进，互换后读不通。"
+   }
+  },
+  "w:embrace": {
+   "s1/s2": {
+    "examples": {
+     "w:embrace#s1": "Many schools embrace new technology.",
+     "w:embrace#s2": "She embraced her son at the airport."
+    },
+    "swap": "前者说的是乐意接受，后者说的是用手臂抱，互换后读不通。"
+   }
+  },
+  "w:zoom": {
+   "s1/s2": {
+    "examples": {
+     "w:zoom#s1": "Cars zoomed past us.",
+     "w:zoom#s2": "Zoom in to see the details."
+    },
+    "swap": "前者说的是跑得很快，后者说的是画面放大缩小，互换后读不通。"
+   }
+  },
+  "w:vain": {
+   "s1/s2": {
+    "examples": {
+     "w:vain#s1": "All his efforts were in vain.",
+     "w:vain#s2": "She is vain about her looks."
+    },
+    "swap": "前者说的是没有结果，后者说的是人爱虚荣，互换后读不通。"
+   }
+  },
+  "w:tongue": {
+   "s1/s2": {
+    "examples": {
+     "w:tongue#s1": "The hot soup burnt my tongue.",
+     "w:tongue#s2": "English is not her mother tongue."
+    },
+    "swap": "前者说的是嘴里的器官，后者说的是说的话，互换后读不通。"
+   }
+  },
+  "w:echo": {
+   "s2/s3": {
+    "examples": {
+     "w:echo#s2": "The bell echoed through the valley.",
+     "w:echo#s3": "He echoed his teacher's words."
+    },
+    "swap": "前者说的是声音回荡，后者说的是照着说，互换后读不通。"
+   }
+  },
+  "w:compromise": {
+   "s1/s2": {
+    "examples": {
+     "w:compromise#s1": "They had to compromise on the price.",
+     "w:compromise#s2": "Never compromise your safety."
+    },
+    "swap": "前者说的是各退一步，后者说的是使受损，互换后读不通。"
+   }
+  },
+  "w:chase": {
+   "s1/s2": {
+    "examples": {
+     "w:chase#s1": "The dog chased the ball.",
+     "w:chase#s2": "He chased success all his life."
+    },
+    "swap": "前者说的是跑着追，后者说的是努力争取，互换后读不通。"
+   }
+  },
+  "w:fierce": {
+   "s1/s2": {
+    "examples": {
+     "w:fierce#s1": "The competition was fierce.",
+     "w:fierce#s2": "A fierce dog guarded the house."
+    },
+    "swap": "前者说的是竞争、争论强烈，后者说的是人或动物凶，互换后读不通。"
+   }
+  },
+  "w:regulation": {
+   "s1/s2": {
+    "examples": {
+     "w:regulation#s1": "Drivers must follow safety regulations.",
+     "w:regulation#s2": "The regulation of body heat is important."
+    },
+    "swap": "前者说的是要遵守的条文，后者说的是控制调节的过程，互换后读不通。"
+   }
+  },
+  "w:necessity": {
+   "s1/s2": {
+    "examples": {
+     "w:necessity#s1": "Food is a necessity.",
+     "w:necessity#s2": "She saw the necessity of learning English."
+    },
+    "swap": "前者说的是东西，后者说的是有没有必要，互换后读不通。"
+   }
+  },
+  "w:crack": {
+   "s2/s3": {
+    "examples": {
+     "w:crack#s2": "The ice cracked under his feet.",
+     "w:crack#s3": "The police cracked down on fake goods."
+    },
+    "swap": "前者说的是东西裂开，后者说的是严厉查处，互换后读不通。"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:crack#s2": "The ice cracked under his feet.",
+     "w:crack#s4": "It took them a week to crack the code."
+    },
+    "swap": "前者说的是东西裂开，后者说的是解开密码或难题，互换后读不通。"
+   },
+   "s3/s4": {
+    "examples": {
+     "w:crack#s3": "The police cracked down on fake goods.",
+     "w:crack#s4": "It took them a week to crack the code."
+    },
+    "swap": "前者说的是严厉查处，后者说的是解开密码或难题，互换后读不通。"
+   },
+   "s1/s5": {
+    "examples": {
+     "w:crack#s1": "There is a crack in the cup.",
+     "w:crack#s5": "We heard a loud crack and the branch fell."
+    },
+    "swap": "一个是看得见的缝，一个是听到的响声"
+   }
+  },
+  "w:spoil": {
+   "s1/s2": {
+    "examples": {
+     "w:spoil#s1": "The rain spoiled our picnic.",
+     "w:spoil#s2": "They spoil their only child."
+    },
+    "swap": "前者说的是使变糟，后者说的是对人太好，互换后读不通。"
+   },
+   "s1/s3": {
+    "examples": {
+     "w:spoil#s1": "The rain spoiled our picnic.",
+     "w:spoil#s3": "Milk spoils quickly in hot weather."
+    },
+    "swap": "前者说的是使变糟，后者说的是食物坏掉，互换后读不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:spoil#s2": "They spoil their only child.",
+     "w:spoil#s3": "Milk spoils quickly in hot weather."
+    },
+    "swap": "前者说的是对人太好，后者说的是食物坏掉，互换后读不通。"
+   }
+  },
+  "w:hazy": {
+   "s1/s2": {
+    "examples": {
+     "w:hazy#s1": "The hills looked hazy in the morning light.",
+     "w:hazy#s2": "My memory of that day is hazy."
+    },
+    "swap": "前者说的是天气或景物，后者说的是记忆或想法，互换后读不通。"
+   }
+  },
+  "w:drift": {
+   "s1/s2": {
+    "examples": {
+     "w:drift#s1": "The boat drifted down the river.",
+     "w:drift#s2": "The two friends drifted apart."
+    },
+    "swap": "前者说的是在水上、空中慢慢移动，后者说的是关系变淡，互换后读不通。"
+   },
+   "s3/s4": {
+    "examples": {
+     "w:drift#s3": "The drift of the boat took us far from the shore.",
+     "w:drift#s4": "The car was stuck in a deep drift after the snowstorm."
+    },
+    "swap": "一个是漂走这件事，一个是积起来的雪"
+   }
+  },
+  "w:agent": {
+   "s1/s2": {
+    "examples": {
+     "w:agent#s1": "A travel agent booked the tickets.",
+     "w:agent#s2": "The secret agent followed the man."
+    },
+    "swap": "前者说的是代办事务的人，后者说的是搞情报的人，互换后读不通。"
+   },
+   "s1/s3": {
+    "examples": {
+     "w:agent#s1": "A travel agent booked the tickets.",
+     "w:agent#s3": "The AI agent booked a table for me."
+    },
+    "swap": "前者说的是代办事务的人，后者说的是程序，互换后读不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:agent#s2": "The secret agent followed the man.",
+     "w:agent#s3": "The AI agent booked a table for me."
+    },
+    "swap": "前者说的是搞情报的人，后者说的是程序，互换后读不通。"
+   },
+   "s1/s4": {
+    "examples": {
+     "w:agent#s1": "Her agent got her a part in the film.",
+     "w:agent#s4": "A customer service agent answered my call."
+    },
+    "swap": "替演员谈工作的人不是接电话的客服"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:agent#s2": "The agent followed the spy across the city.",
+     "w:agent#s4": "A customer service agent answered my call."
+    },
+    "swap": "跟踪间谍的不是客服"
+   },
+   "s3/s4": {
+    "examples": {
+     "w:agent#s3": "An AI agent can book the tickets for you.",
+     "w:agent#s4": "A customer service agent answered my call."
+    },
+    "swap": "一个是程序，一个是真人"
+   }
+  },
+  "w:weave": {
+   "s1/s2": {
+    "examples": {
+     "w:weave#s1": "She weaves baskets by hand.",
+     "w:weave#s2": "We had to weave through the crowd."
+    },
+    "swap": "前者说的是用线、草编东西，后者说的是在人群里绕着走，互换后读不通。"
+   }
+  },
+  "w:wipe": {
+   "s1/s2": {
+    "examples": {
+     "w:wipe#s1": "She wiped the table with a cloth.",
+     "w:wipe#s2": "The disease wiped out the whole herd."
+    },
+    "swap": "前者说的是用布或手擦，后者说的是一个不剩，互换后读不通。"
+   }
+  },
+  "w:whisperer": {
+   "s1/s2": {
+    "examples": {
+     "w:whisperer#s1": "The whisperer in the back row was asked to stop.",
+     "w:whisperer#s2": "The horse whisperer calmed the frightened animal."
+    },
+    "swap": "前者说的是说话的声音，后者说的是驯养动物的本领，互换后读不通。"
+   }
+  },
+  "w:uproot": {
+   "s1/s2": {
+    "examples": {
+     "w:uproot#s1": "The storm uprooted several trees.",
+     "w:uproot#s2": "The family was uprooted when the factory closed."
+    },
+    "swap": "前者说的是植物，后者说的是人的住处，互换后读不通。"
+   }
+  },
+  "w:twist": {
+   "s1/s2": {
+    "examples": {
+     "w:twist#s1": "She twisted the lid off the jar.",
+     "w:twist#s2": "He twisted my words."
+    },
+    "swap": "前者说的是用手拧，后者说的是改变原意，互换后读不通。"
+   }
+  },
+  "w:trace": {
+   "s1/s2": {
+    "examples": {
+     "w:trace#s1": "The custom can be traced back to the Tang Dynasty.",
+     "w:trace#s2": "She traced the letters with her finger."
+    },
+    "swap": "前者说的是查源头，后者说的是沿着线条画，互换后读不通。"
+   }
+  },
+  "w:tick": {
+   "s1/s2": {
+    "examples": {
+     "w:tick#s1": "He found a tick on the dog.",
+     "w:tick#s2": "Put a tick next to the right answer."
+    },
+    "swap": "前者说的是小虫，后者说的是记号或声音，互换后读不通。"
+   },
+   "s3/s4": {
+    "examples": {
+     "w:tick#s3": "Tick the correct box.",
+     "w:tick#s4": "The clock ticked loudly."
+    },
+    "swap": "前者说的是做记号，后者说的是发出声音，互换后读不通。"
+   }
+  },
+  "w:terrific": {
+   "s1/s2": {
+    "examples": {
+     "w:terrific#s1": "We had a terrific time at the beach.",
+     "w:terrific#s2": "The car was going at a terrific speed."
+    },
+    "swap": "前者说的是质量好，后者说的是程度高，互换后读不通。"
+   }
+  },
+  "w:technically": {
+   "s1/s2": {
+    "examples": {
+     "w:technically#s1": "Technically, a tomato is a fruit.",
+     "w:technically#s2": "The plan is technically possible."
+    },
+    "swap": "前者说的是按严格的定义，后者说的是从技术角度，互换后读不通。"
+   }
+  },
+  "w:stir": {
+   "s1/s2": {
+    "examples": {
+     "w:stir#s1": "Stir the soup slowly.",
+     "w:stir#s2": "The song stirred old memories."
+    },
+    "swap": "前者说的是用勺子搅，后者说的是引起感情，互换后读不通。"
+   }
+  },
+  "w:spin": {
+   "s1/s2": {
+    "examples": {
+     "w:spin#s1": "The wheel began to spin.",
+     "w:spin#s2": "Grandpa could spin a story out of anything."
+    },
+    "swap": "前者说的是转圈，后者说的是把故事讲出来，互换后读不通。"
+   }
+  },
+  "w:spark": {
+   "s2/s3": {
+    "examples": {
+     "w:spark#s2": "A spark from the fire burned the rug.",
+     "w:spark#s3": "Her writing has a special spark."
+    },
+    "swap": "前者说的是火星，后者说的是人的活力或才气，互换后读不通。"
+   }
+  },
+  "w:seal": {
+   "s2/s3": {
+    "examples": {
+     "w:seal#s2": "A seal lay on the ice.",
+     "w:seal#s3": "The letter had a red seal on it."
+    },
+    "swap": "前者说的是动物，后者说的是盖或贴在文件上的东西，互换后读不通。"
+   }
+  },
+  "w:regulate": {
+   "s1/s2": {
+    "examples": {
+     "w:regulate#s1": "Sweating regulates body heat.",
+     "w:regulate#s2": "The law regulates the use of drones."
+    },
+    "swap": "前者说的是使保持合适的程度，后者说的是用规定管，互换后读不通。"
+   }
+  },
+  "w:rail": {
+   "s1/s2": {
+    "examples": {
+     "w:rail#s1": "We went to the city by rail.",
+     "w:rail#s2": "He held on to the rail of the stairs."
+    },
+    "swap": "前者说的是火车走的路，后者说的是手扶的杆，互换后读不通。"
+   }
+  },
+  "w:persist": {
+   "s1/s2": {
+    "examples": {
+     "w:persist#s1": "She persisted and finally passed the exam.",
+     "w:persist#s2": "The rain persisted all day."
+    },
+    "swap": "前者说的是人不放弃，后者说的是情况没有停，互换后读不通。"
+   }
+  },
+  "w:offensive": {
+   "s1/s2": {
+    "examples": {
+     "w:offensive#s1": "His joke was offensive.",
+     "w:offensive#s2": "The team changed its offensive plan."
+    },
+    "swap": "前者说的是让人不舒服，后者说的是攻击一方，互换后读不通。"
+   }
+  },
+  "w:mover": {
+   "s1/s2": {
+    "examples": {
+     "w:mover#s1": "The movers carried the piano downstairs.",
+     "w:mover#s2": "The turtle is a slow mover."
+    },
+    "swap": "前者说的是替人搬家的人，后者说的是动起来的样子，互换后读不通。"
+   }
+  },
+  "w:mole": {
+   "s1/s2": {
+    "examples": {
+     "w:mole#s1": "She has a mole on her cheek.",
+     "w:mole#s2": "A mole dug holes in the garden."
+    },
+    "swap": "前者说的是皮肤上的，后者说的是动物，互换后读不通。"
+   }
+  },
+  "w:misplaced": {
+   "s1/s2": {
+    "examples": {
+     "w:misplaced#s1": "She found the misplaced keys under the sofa.",
+     "w:misplaced#s2": "His trust in the stranger was misplaced."
+    },
+    "swap": "前者说的是东西的位置，后者说的是给错了人的感情，互换后读不通。"
+   }
+  },
+  "w:intolerance": {
+   "s1/s2": {
+    "examples": {
+     "w:intolerance#s1": "The writer fought against religious intolerance.",
+     "w:intolerance#s2": "He has an intolerance to milk."
+    },
+    "swap": "前者说的是对人的态度，后者说的是身体对食物的反应，互换后读不通。"
+   }
+  },
+  "w:innocence": {
+   "s1/s2": {
+    "examples": {
+     "w:innocence#s1": "The film shows the innocence of childhood.",
+     "w:innocence#s2": "The letter proved her innocence."
+    },
+    "swap": "前者说的是性格，后者说的是有没有犯罪，互换后读不通。"
+   }
+  },
+  "w:endure": {
+   "s1/s2": {
+    "examples": {
+     "w:endure#s1": "She endured great pain.",
+     "w:endure#s2": "Their friendship will endure."
+    },
+    "swap": "前者说的是人忍着，后者说的是长久存在，互换后读不通。"
+   }
+  },
+  "w:drain": {
+   "s1/s2": {
+    "examples": {
+     "w:drain#s1": "Drain the water from the pasta.",
+     "w:drain#s2": "The long day drained me."
+    },
+    "swap": "前者说的是把水弄走，后者说的是用光力气、资源，互换后读不通。"
+   }
+  },
+  "w:dip": {
+   "s1/s2": {
+    "examples": {
+     "w:dip#s1": "Dip the bread in the soup.",
+     "w:dip#s2": "The sun dipped below the hills."
+    },
+    "swap": "前者说的是放进液体里，后者说的是往下降，互换后读不通。"
+   }
+  },
+  "w:degrade": {
+   "s1/s2": {
+    "examples": {
+     "w:degrade#s1": "He felt degraded by their words.",
+     "w:degrade#s2": "Plastic degrades very slowly."
+    },
+    "swap": "前者说的是伤人尊严，后者说的是东西分解、变差，互换后读不通。"
+   }
+  },
+  "w:dash": {
+   "s1/s2": {
+    "examples": {
+     "w:dash#s1": "He dashed across the road.",
+     "w:dash#s2": "She dashed off a short note."
+    },
+    "swap": "前者说的是跑得很快，后者说的是写得很快，互换后读不通。"
+   },
+   "s1/s4": {
+    "examples": {
+     "w:dash#s1": "He dashed across the road.",
+     "w:dash#s4": "The rain dashed our hopes of a picnic."
+    },
+    "swap": "一个是人跑，一个是让希望落空"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:dash#s2": "She dashed off a note to her mother.",
+     "w:dash#s4": "The rain dashed our hopes of a picnic."
+    },
+    "swap": "一个是匆匆写，一个是让希望落空"
+   }
+  },
+  "w:cultivate": {
+   "s1/s2": {
+    "examples": {
+     "w:cultivate#s1": "Reading cultivates imagination.",
+     "w:cultivate#s2": "Farmers cultivate rice here."
+    },
+    "swap": "前者说的是养成能力、习惯，后者说的是种庄稼，互换后读不通。"
+   }
+  },
+  "w:convention": {
+   "s1/s2": {
+    "examples": {
+     "w:convention#s1": "By convention, the bride wears white.",
+     "w:convention#s2": "Teachers met at the annual convention."
+    },
+    "swap": "前者说的是大家习惯的做法，后者说的是会议，互换后读不通。"
+   }
+  },
+  "w:companion": {
+   "s1/s2": {
+    "examples": {
+     "w:companion#s1": "His dog was his only companion.",
+     "w:companion#s2": "The book is a companion to the TV series."
+    },
+    "swap": "前者说的是陪在身边的人或动物，后者说的是和另一样东西配着用的，互换后读不通。"
+   }
+  },
+  "w:chargeable": {
+   "s1/s2": {
+    "examples": {
+     "w:chargeable#s1": "Extra bags are chargeable.",
+     "w:chargeable#s2": "The lamp has a chargeable battery."
+    },
+    "swap": "前者说的是付钱，后者说的是用电，互换后读不通。"
+   }
+  },
+  "w:bush": {
+   "s1/s2": {
+    "examples": {
+     "w:bush#s1": "A bird sat in the bush.",
+     "w:bush#s2": "They spent a week in the African bush."
+    },
+    "swap": "前者说的是一丛植物，后者说的是一大片荒野，互换后读不通。"
+   }
+  },
+  "w:boast": {
+   "s1/s2": {
+    "examples": {
+     "w:boast#s1": "He boasts about his car.",
+     "w:boast#s2": "The town boasts a fine museum."
+    },
+    "swap": "前者说的是人说大话，后者说的是某地有某物，互换后读不通。"
+   }
+  },
+  "w:aggressive": {
+   "s1/s2": {
+    "examples": {
+     "w:aggressive#s1": "The dog became aggressive.",
+     "w:aggressive#s2": "She is an aggressive player."
+    },
+    "swap": "前者说的是有攻击性，后者说的是做事主动大胆，互换后读不通。"
+   }
+  },
+  "w:insensitive": {
+   "s1/s2": {
+    "examples": {
+     "w:insensitive#s1": "It was insensitive to joke about her loss.",
+     "w:insensitive#s2": "His skin is insensitive to cold."
+    },
+    "swap": "前者说的是待人，后者说的是身体或仪器的感觉，互换后读不通。"
+   }
+  },
+  "w:bitterly": {
+   "s1/s2": {
+    "examples": {
+     "w:bitterly#s1": "She cried bitterly.",
+     "w:bitterly#s2": "It was bitterly cold outside."
+    },
+    "swap": "前句说哭得伤心，后句说冷的程度，互换后都读不通。"
+   }
+  },
+  "w:surrender": {
+   "s1/s2": {
+    "examples": {
+     "w:surrender#s1": "The soldiers surrendered at dawn.",
+     "w:surrender#s2": "He had to surrender his passport."
+    },
+    "swap": "前者说的是打仗认输，后者说的是把东西给出去，互换后读不通。"
+   }
+  },
+  "w:summit": {
+   "s1/s2": {
+    "examples": {
+     "w:summit#s1": "They reached the summit at dawn.",
+     "w:summit#s2": "World leaders met at the summit."
+    },
+    "swap": "前者说的是山的最高处，后者说的是会议，互换后读不通。"
+   }
+  },
+  "w:starter": {
+   "s1/s2": {
+    "examples": {
+     "w:starter#s1": "I had soup as a starter.",
+     "w:starter#s2": "A good question is a useful conversation starter."
+    },
+    "swap": "前者是一道菜，后者是引起开始的事物，互换后都读不通。"
+   }
+  },
+  "w:inclusive": {
+   "s1/s2": {
+    "examples": {
+     "w:inclusive#s1": "The school offers an inclusive environment.",
+     "w:inclusive#s2": "The price is inclusive of meals."
+    },
+    "swap": "前者说的是接纳各种人，后者说的是费用、内容都算进去，互换后读不通。"
+   }
+  },
+  "w:makeup": {
+   "s2/s3": {
+    "examples": {
+     "w:makeup#s2": "She wears no makeup at school.",
+     "w:makeup#s3": "The makeup of the class changed this year."
+    },
+    "swap": "前者说的是抹在脸上的东西，后者说的是由哪些部分组成，互换后读不通。"
+   }
+  },
+  "w:check-in-word": {
+   "s1/s2": {
+    "examples": {
+     "w:check-in-word#s1": "The hotel check-in starts at two.",
+     "w:check-in-word#s2": "We have a weekly check-in with our coach."
+    },
+    "swap": "前者说的是到店到场时办的登记，后者说的是隔一段时间聊一次近况，互换后读不通。"
+   }
+  },
+  "w:span": {
+   "s1/s2": {
+    "examples": {
+     "w:span#s1": "The project spans ten years.",
+     "w:span#s2": "A bridge spans the river."
+    },
+    "swap": "前者说的是包括一段时间或范围，后者说的是桥架在上面，互换后读不通。"
+   }
+  },
+  "w:accessible": {
+   "s1/s4": {
+    "examples": {
+     "w:accessible#s1": "The village is accessible only by boat.",
+     "w:accessible#s4": "Cheap phones have made the internet accessible to most families."
+    },
+    "swap": "说村子坐船才「容易得到」不通，网络「容易到达」也不通。"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:accessible#s2": "The museum is fully accessible to wheelchair users.",
+     "w:accessible#s4": "Cheap phones have made the internet accessible to most families."
+    },
+    "swap": "坐轮椅的人要的是能进出；网络「无障碍」就成了给残障人士改造过的意思。"
+   },
+   "s3/s4": {
+    "examples": {
+     "w:accessible#s3": "The writer made a hard subject accessible to children.",
+     "w:accessible#s4": "Cheap phones have made the internet accessible to most families."
+    },
+    "swap": "难懂的学科是「容易理解」，不是「容易得到」；家庭得到网络和看不看得懂无关。"
+   }
+  },
+  "w:arrival": {
+   "s1/s3": {
+    "examples": {
+     "w:arrival#s1": "We called home on our arrival at the airport.",
+     "w:arrival#s3": "The zoo gave its new arrival, a baby panda, a name."
+    },
+    "swap": "「在我们新到的人时打电话」不通；给「抵达」起名字也不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:arrival#s2": "The arrival of the smartphone changed our lives.",
+     "w:arrival#s3": "The zoo gave its new arrival, a baby panda, a name."
+    },
+    "swap": "改变生活的是智能手机的出现，不是新到的人；熊猫宝宝不能说成「来临」。"
+   }
+  },
+  "w:bathe": {
+   "s1/s2": {
+    "examples": {
+     "w:bathe#s1": "She bathes the baby every evening.",
+     "w:bathe#s2": "The hills were bathed in soft morning light."
+    },
+    "swap": "给婴儿洗澡不是「笼罩」；山「洗澡」在晨光里不通。"
+   },
+   "s1/s3": {
+    "examples": {
+     "w:bathe#s1": "She bathes the baby every evening.",
+     "w:bathe#s3": "Bathe the wound in warm salt water."
+    },
+    "swap": "洗的是伤口的一处，不是给伤口洗澡；婴儿每晚「浸泡」意思变了。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:bathe#s2": "The hills were bathed in soft morning light.",
+     "w:bathe#s3": "Bathe the wound in warm salt water."
+    },
+    "swap": "山不能「浸泡」在光里；伤口也不是被盐水「笼罩」。"
+   }
+  },
+  "w:breakdown": {
+   "s1/s4": {
+    "examples": {
+     "w:breakdown#s1": "The bus had a breakdown on the way to school.",
+     "w:breakdown#s4": "Bacteria speed up the breakdown of dead leaves."
+    },
+    "swap": "汽车「降解」不通；枯叶「出故障」不通。"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:breakdown#s2": "The report gives a breakdown of the costs by month.",
+     "w:breakdown#s4": "Bacteria speed up the breakdown of dead leaves."
+    },
+    "swap": "按月列出费用的是明细；细菌加快的不是明细。"
+   },
+   "s3/s4": {
+    "examples": {
+     "w:breakdown#s3": "He suffered a breakdown after losing his job.",
+     "w:breakdown#s4": "Bacteria speed up the breakdown of dead leaves."
+    },
+    "swap": "人不能「降解」；枯叶不会「精神崩溃」。"
+   }
+  },
+  "w:citation": {
+   "s1/s3": {
+    "examples": {
+     "w:citation#s1": "Citation of other people's work is a rule in science.",
+     "w:citation#s3": "The nurse received a citation for bravery."
+    },
+    "swap": "引用别人的研究不是「嘉奖」；护士不会因勇敢得到「引用」。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:citation#s2": "The essay ends with a list of twelve citations.",
+     "w:citation#s3": "The nurse received a citation for bravery."
+    },
+    "swap": "文末列的是参考文献，不是十二个嘉奖；护士得到的不是文献。"
+   }
+  },
+  "w:closure": {
+   "s1/s3": {
+    "examples": {
+     "w:closure#s1": "The manager announced the closure of the talks.",
+     "w:closure#s3": "The storm led to the closure of three schools."
+    },
+    "swap": "会谈「停止开放」不通；学校因暴风雪「收尾」不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:closure#s2": "Saying goodbye gave her a sense of closure.",
+     "w:closure#s3": "The storm led to the closure of three schools."
+    },
+    "swap": "告别带来的是心里放下，不是停止开放；学校关门不是心理上的了结。"
+   }
+  },
+  "w:connection": {
+   "s1/s4": {
+    "examples": {
+     "w:connection#s1": "The internet connection in the hotel was slow.",
+     "w:connection#s4": "Our train was late, so we missed our connection."
+    },
+    "swap": "网速慢的是连接，不是转车；误了的是下一班车，不是「联结」。"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:connection#s2": "There is a clear connection between sleep and memory.",
+     "w:connection#s4": "Our train was late, so we missed our connection."
+    },
+    "swap": "睡眠和记忆之间是关联，不能「换乘」；误了「关联」不通。"
+   },
+   "s3/s4": {
+    "examples": {
+     "w:connection#s3": "She felt a deep connection with her grandmother.",
+     "w:connection#s4": "Our train was late, so we missed our connection."
+    },
+    "swap": "对外婆的是亲近感；火车晚点误了的不是亲近感。"
+   }
+  },
+  "w:consideration": {
+   "s1/s3": {
+    "examples": {
+     "w:consideration#s1": "After careful consideration, he took the job.",
+     "w:consideration#s3": "He turned the music down out of consideration for his neighbours."
+    },
+    "swap": "接受工作前是反复思量，不是体贴；调低音乐是出于关心邻居，不是出于「思量」。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:consideration#s2": "Price is an important consideration when buying a car.",
+     "w:consideration#s3": "He turned the music down out of consideration for his neighbours."
+    },
+    "swap": "价格是一个考虑因素，不是「体贴」；「出于考虑因素为邻居」不通。"
+   }
+  },
+  "w:distinction": {
+   "s1/s3": {
+    "examples": {
+     "w:distinction#s1": "The book draws a distinction between needs and wants.",
+     "w:distinction#s3": "She passed the exam with distinction."
+    },
+    "swap": "需要和想要之间是区别，不是「荣誉」；考试以「区别」通过不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:distinction#s2": "The distinction of true from false is not always easy.",
+     "w:distinction#s3": "She passed the exam with distinction."
+    },
+    "swap": "分清真假是区分，不是优异；考试以「区分」通过不通。"
+   }
+  },
+  "w:engagement": {
+   "s1/s3": {
+    "examples": {
+     "w:engagement#s1": "The engagement of the gears made a loud click.",
+     "w:engagement#s3": "The trip was his first real engagement with another culture."
+    },
+    "swap": "齿轮是啮合，不能「交往」；和另一种文化「啮合」不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:engagement#s2": "Group games raise student engagement in class.",
+     "w:engagement#s3": "The trip was his first real engagement with another culture."
+    },
+    "swap": "小组游戏提高的是课堂投入度；第一次和另一种文化的是接触，不是「参与度」。"
+   }
+  },
+  "w:functional": {
+   "s1/s3": {
+    "examples": {
+     "w:functional#s1": "The old clock is still functional.",
+     "w:functional#s3": "Doctors found a functional change in the patient's heart."
+    },
+    "swap": "旧钟还能走，不是「功能性的」；心脏「运转正常的变化」不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:functional#s2": "The kitchen is plain but functional.",
+     "w:functional#s3": "Doctors found a functional change in the patient's heart."
+    },
+    "swap": "厨房朴素但实用；病人心脏的变化不是「实用的」。"
+   }
+  },
+  "w:hopefully": {
+   "s1/s2": {
+    "examples": {
+     "w:hopefully#s1": "Hopefully, the rain will stop soon.",
+     "w:hopefully#s2": "The dog looked up hopefully at the food."
+    },
+    "swap": "雨不会「满怀希望地」停；狗抬头看不是说话人的「但愿」。"
+   }
+  },
+  "w:narrowly": {
+   "s1/s3": {
+    "examples": {
+     "w:narrowly#s1": "The law defines the word too narrowly.",
+     "w:narrowly#s3": "The guard watched the stranger narrowly."
+    },
+    "swap": "给词下定义太窄，不是太「仔细」；警卫「狭隘地」看着陌生人不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:narrowly#s2": "The car narrowly missed the tree.",
+     "w:narrowly#s3": "The guard watched the stranger narrowly."
+    },
+    "swap": "车是险些撞树，不是「仔细地」没撞；警卫「险些」看着不通。"
+   }
+  },
+  "w:overtime": {
+   "s1/s3": {
+    "examples": {
+     "w:overtime#s1": "She did ten hours of overtime last week.",
+     "w:overtime#s3": "They scored the winning goal in overtime."
+    },
+    "swap": "每周十小时的是加班；进球在加时赛，不在「加班时间」。"
+   }
+  },
+  "w:production": {
+   "s1/s3": {
+    "examples": {
+     "w:production#s1": "The factory started production in May.",
+     "w:production#s3": "The school is putting on a production of a famous play."
+    },
+    "swap": "工厂五月开始的是生产；学校排的是一出戏，不是「制造」。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:production#s2": "Rice production rose by ten percent.",
+     "w:production#s3": "The school is putting on a production of a famous play."
+    },
+    "swap": "大米涨的是产量；学校上演的不是「产量」。"
+   }
+  },
+  "w:punishment": {
+   "s1/s3": {
+    "examples": {
+     "w:punishment#s1": "No television for a week was his punishment.",
+     "w:punishment#s3": "These boots can take a lot of punishment on rocky paths."
+    },
+    "swap": "不许看电视是受罚；靴子经得起的是磨损，不是挨罚。"
+   }
+  },
+  "w:renew": {
+   "s1/s4": {
+    "examples": {
+     "w:renew#s1": "A good night's sleep renewed her strength.",
+     "w:renew#s4": "You can renew your library books online."
+    },
+    "swap": "睡一觉恢复的是体力，不能「续期」；书不是「恢复如新」，是延长借期。"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:renew#s2": "The hotel renews the towels every day.",
+     "w:renew#s4": "You can renew your library books online."
+    },
+    "swap": "毛巾是换新的，不是「续借」；续借的书没有换成另一本。"
+   }
+  },
+  "w:rental": {
+   "s1/s4": {
+    "examples": {
+     "w:rental#s1": "The car outside is a rental.",
+     "w:rental#s4": "The shop makes most of its money from bike rental."
+    },
+    "swap": "停在外面的是一辆租来的车，不是「租赁」这件事；店靠出租自行车赚钱，不是靠「租来的东西」。"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:rental#s2": "The monthly rental is eight hundred dollars.",
+     "w:rental#s4": "The shop makes most of its money from bike rental."
+    },
+    "swap": "八百美元是租金；bike rental 是出租业务，不是「自行车租金」这笔钱。"
+   }
+  },
+  "w:takeaway": {
+   "s1/s3": {
+    "examples": {
+     "w:takeaway#s1": "We ordered a Chinese takeaway for dinner.",
+     "w:takeaway#s3": "The main takeaway from the talk is to start small."
+    },
+    "swap": "点的是外卖，不是「要点」；讲座的「外卖」不通。"
+   }
+  },
+  "w:terribly": {
+   "s1/s2": {
+    "examples": {
+     "w:terribly#s1": "I'm terribly sorry for being late.",
+     "w:terribly#s2": "The team played terribly and lost."
+    },
+    "swap": "道歉是「非常」抱歉，不是「糟糕地」抱歉；球队「非常」踢球不通。"
+   }
+  },
+  "w:virtually": {
+   "s1/s3": {
+    "examples": {
+     "w:virtually#s1": "The hall was virtually empty.",
+     "w:virtually#s3": "Students can visit the museum virtually from home."
+    },
+    "swap": "大厅是几乎空了，不是「在网上」空了；学生在家「几乎」参观意思反了。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:virtually#s2": "By refusing to answer, he virtually admitted it.",
+     "w:virtually#s3": "Students can visit the museum virtually from home."
+    },
+    "swap": "不回答实际上等于承认，和上网无关；学生在家参观靠的是网络。"
+   }
+  },
+  "w:conductor": {
+   "s1/s3": {
+    "examples": {
+     "w:conductor#s1": "The conductor raised his baton and the orchestra began.",
+     "w:conductor#s3": "The conductor checked our tickets on the train."
+    },
+    "swap": "查票的是列车员，不是乐队指挥；举指挥棒的也不会是售票员。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:conductor#s2": "Copper is a good conductor of electricity.",
+     "w:conductor#s3": "The conductor checked our tickets on the train."
+    },
+    "swap": "铜能导电，不是列车员；查票的是人，不是导体。"
+   }
+  },
+  "w:footprint": {
+   "s1/s3": {
+    "examples": {
+     "w:footprint#s1": "We followed the animal's footprints in the snow.",
+     "w:footprint#s3": "The new machine has a small footprint and fits in the corner."
+    },
+    "swap": "雪地上跟着走的是脚印，不是占地面积；机器省地方，说「脚印小」不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:footprint#s2": "Flying less is one way to cut your carbon footprint.",
+     "w:footprint#s3": "The new machine has a small footprint and fits in the corner."
+    },
+    "swap": "少坐飞机减的是排放影响，不是占地；机器放得进墙角说的是地方，不是影响。"
+   }
+  },
+  "w:critically": {
+   "s1/s3": {
+    "examples": {
+     "w:critically#s1": "He looked critically at his own work before handing it in.",
+     "w:critically#s3": "Sleep is critically important for growing children."
+    },
+    "swap": "看自己作品的是带着批判的眼光，不是「至关重要地看」；睡眠重要到什么程度，和批判无关。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:critically#s2": "Two passengers were critically injured in the crash.",
+     "w:critically#s3": "Sleep is critically important for growing children."
+    },
+    "swap": "伤势是危重，说「至关重要地受伤」不通；睡眠也不是病情危急。"
+   }
+  },
+  "w:cutting": {
+   "s1/s2": {
+    "examples": {
+     "w:cutting#s1": "She grew the rose from a cutting.",
+     "w:cutting#s2": "He kept a newspaper cutting about the match."
+    },
+    "swap": "插枝是植物的一段，剪报是报纸上剪下的文章，互换后都读不通。"
+   },
+   "s3/s4": {
+    "examples": {
+     "w:cutting#s3": "He made a cutting remark about her work.",
+     "w:cutting#s4": "Keep your fingers away from the cutting edge."
+    },
+    "swap": "说话伤人的是话，切东西的是刃，互换读不通"
+   }
+  },
+  "w:logger": {
+   "s1/s2": {
+    "examples": {
+     "w:logger#s1": "The loggers cut down the old trees.",
+     "w:logger#s2": "A data logger records the temperature."
+    },
+    "swap": "一个是砍树的人，一个是记数据的仪器，互换后都读不通。"
+   }
+  },
+  "w:odds": {
+   "s1/s2": {
+    "examples": {
+     "w:odds#s1": "The odds are that she will win.",
+     "w:odds#s2": "He succeeded against all the odds."
+    },
+    "swap": "前句说可能性大小，后句说要克服的困难，互换后都读不通。"
+   }
+  },
+  "w:shot": {
+   "s1/s2": {
+    "examples": {
+     "w:shot#s1": "She took a shot of the sunset.",
+     "w:shot#s2": "His last shot missed the basket."
+    },
+    "swap": "前者是拍下的画面，后者是投或射的动作，互换后都读不通。"
+   },
+   "s1/s3": {
+    "examples": {
+     "w:shot#s1": "She took a shot of the sunset.",
+     "w:shot#s3": "He ordered a shot of whisky."
+    },
+    "swap": "照片和一杯酒完全不同，互换后读不通。"
+   },
+   "s1/s4": {
+    "examples": {
+     "w:shot#s1": "She took a shot of the sunset.",
+     "w:shot#s4": "The nurse gave him a flu shot."
+    },
+    "swap": "拍照和打针不是一回事，互换后读不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:shot#s2": "His last shot missed the basket.",
+     "w:shot#s3": "He ordered a shot of whisky."
+    },
+    "swap": "投篮和一杯酒不是一回事，互换后读不通。"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:shot#s2": "His last shot missed the basket.",
+     "w:shot#s4": "The nurse gave him a flu shot."
+    },
+    "swap": "投篮和打针不是一回事，互换后读不通。"
+   },
+   "s3/s4": {
+    "examples": {
+     "w:shot#s3": "He ordered a shot of whisky.",
+     "w:shot#s4": "The nurse gave him a flu shot."
+    },
+    "swap": "一杯酒和打针不是一回事，互换后读不通。"
+   },
+   "s1/s5": {
+    "examples": {
+     "w:shot#s1": "The photographer took a great shot of the sunset.",
+     "w:shot#s5": "With enough practice, Lily has a real shot at the school team."
+    },
+    "swap": "前者说的是照片镜头，后者说的是做成一件事的机会，互换后读不通。"
+   },
+   "s2/s5": {
+    "examples": {
+     "w:shot#s2": "He scored with his last shot of the game.",
+     "w:shot#s5": "With enough practice, Lily has a real shot at the school team."
+    },
+    "swap": "前者说的是投篮射门，后者说的是做成一件事的机会，互换后读不通。"
+   },
+   "s3/s5": {
+    "examples": {
+     "w:shot#s3": "He drank a shot of whisky at the bar.",
+     "w:shot#s5": "With enough practice, Lily has a real shot at the school team."
+    },
+    "swap": "前者说的是一杯酒，后者说的是做成一件事的机会，互换后读不通。"
+   },
+   "s4/s5": {
+    "examples": {
+     "w:shot#s4": "The nurse gave the baby a shot.",
+     "w:shot#s5": "With enough practice, Lily has a real shot at the school team."
+    },
+    "swap": "前者说的是打针，后者说的是做成一件事的机会，互换后读不通。"
+   }
+  },
+  "w:stock": {
+   "s1/s2": {
+    "examples": {
+     "w:stock#s1": "The shop has a large stock of books.",
+     "w:stock#s2": "He bought stocks in the company."
+    },
+    "swap": "前者说的是店里、仓里的东西，后者说的是可以买卖的公司份额，互换后读不通。"
+   }
+  },
+  "w:stroke": {
+   "s1/s2": {
+    "examples": {
+     "w:stroke#s1": "The old man had a stroke last year.",
+     "w:stroke#s2": "She swam with strong strokes."
+    },
+    "swap": "前者是疾病，后者是划水动作，互换后都读不通。"
+   },
+   "s1/s3": {
+    "examples": {
+     "w:stroke#s1": "The old man had a stroke last year.",
+     "w:stroke#s3": "She finished the painting with one stroke of the brush."
+    },
+    "swap": "前者是疾病，后者是画的一笔，互换后都读不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:stroke#s2": "She swam with strong strokes.",
+     "w:stroke#s3": "She finished the painting with one stroke of the brush."
+    },
+    "swap": "前者在水里划，后者用笔画，互换后都读不通。"
+   }
+  },
+  "w:code": {
+   "s1/s2": {
+    "examples": {
+     "w:code#s1": "He wrote the code for the app.",
+     "w:code#s2": "Students must follow the dress code."
+    },
+    "swap": "前者说的是字符或程序，后者说的是要遵守的规矩，互换后读不通。"
+   }
+  },
+  "w:stem": {
+   "s1/s3": {
+    "examples": {
+     "w:stem#s1": "Water moves up the stem to the leaves.",
+     "w:stem#s3": "She teaches STEM subjects at the school."
+    },
+    "swap": "前者说的是植物的一部分，后者说的是学科，互换后读不通。"
+   }
+  },
+  "w:yuan": {
+   "s1/s2": {
+    "examples": {
+     "w:yuan#s1": "The ticket costs fifty yuan.",
+     "w:yuan#s2": "Kublai Khan founded the Yuan Dynasty."
+    },
+    "swap": "前者说的是钱的单位，后者说的是朝代名，互换后读不通。"
+   }
+  },
+  "w:pursuit": {
+   "s1/s2": {
+    "examples": {
+     "w:pursuit#s1": "The pursuit of happiness is a basic right.",
+     "w:pursuit#s2": "Painting is one of her favourite pursuits."
+    },
+    "swap": "前者说的是争取的行动，后者说的是闲时做的事，互换后读不通。"
+   }
+  },
+  "w:navigate": {
+   "s1/s2": {
+    "examples": {
+     "w:navigate#s1": "Birds navigate by the stars.",
+     "w:navigate#s2": "She helps students navigate college life."
+    },
+    "swap": "前者说的是辨认方向，后者说的是处理难事，互换后读不通。"
+   }
+  },
+  "w:foster": {
+   "s1/s2": {
+    "examples": {
+     "w:foster#s1": "Reading fosters imagination.",
+     "w:foster#s2": "They fostered three children."
+    },
+    "swap": "前者说的是使某种品质发展，后者说的是照顾孩子或动物，互换后读不通。"
+   }
+  },
+  "w:dull": {
+   "s1/s2": {
+    "examples": {
+     "w:dull#s1": "The lecture was dull.",
+     "w:dull#s2": "The sky was dull and grey."
+    },
+    "swap": "前者说的是没意思，后者说的是颜色、光线不亮，互换后读不通。"
+   },
+   "s1/s4": {
+    "examples": {
+     "w:dull#s1": "The film was so dull that I fell asleep.",
+     "w:dull#s4": "This knife is too dull to cut bread."
+    },
+    "swap": "一个说没意思，一个说刀不快"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:dull#s2": "It was a dull, grey morning.",
+     "w:dull#s4": "This knife is too dull to cut bread."
+    },
+    "swap": "一个说光线暗，一个说刀不快"
+   }
+  },
+  "w:gear": {
+   "s1/s2": {
+    "examples": {
+     "w:gear#s1": "Pack your camping gear.",
+     "w:gear#s2": "The bike has three gears."
+    },
+    "swap": "前者说的是成套的东西，后者说的是机械部件，互换后读不通。"
+   }
+  },
+  "w:grid": {
+   "s1/s2": {
+    "examples": {
+     "w:grid#s1": "Draw a grid on the paper.",
+     "w:grid#s2": "The grid supplies power to the city."
+    },
+    "swap": "前者说的是画的格子，后者说的是供电系统，互换后读不通。"
+   }
+  },
+  "w:nerve": {
+   "s1/s2": {
+    "examples": {
+     "w:nerve#s1": "The accident damaged a nerve in his hand.",
+     "w:nerve#s2": "She took a deep breath to calm her nerves."
+    },
+    "swap": "前者说的是身体里的组织，后者说的是心情，互换后读不通。"
+   },
+   "s1/s3": {
+    "examples": {
+     "w:nerve#s1": "The accident damaged a nerve in his hand.",
+     "w:nerve#s3": "He lost his nerve at the last minute."
+    },
+    "swap": "前者说的是身体里的组织，后者说的是胆量，互换后读不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:nerve#s2": "She took a deep breath to calm her nerves.",
+     "w:nerve#s3": "He lost his nerve at the last minute."
+    },
+    "swap": "前者说的是心情，后者说的是胆量，互换后读不通。"
+   }
+  },
+  "w:literacy": {
+   "s1/s2": {
+    "examples": {
+     "w:literacy#s1": "The literacy rate has risen.",
+     "w:literacy#s2": "Computer literacy is important for work."
+    },
+    "swap": "前者说的是能不能读写，后者说的是某个领域的基本能力，互换后读不通。"
+   }
+  },
+  "w:gut": {
+   "s1/s2": {
+    "examples": {
+     "w:gut#s1": "The food moves from the stomach to the gut.",
+     "w:gut#s2": "My gut told me to wait."
+    },
+    "swap": "前者说的是身体里的器官，后者说的是心里的感觉，互换后读不通。"
+   },
+   "s1/s3": {
+    "examples": {
+     "w:gut#s1": "The food moves from the stomach to the gut.",
+     "w:gut#s3": "It takes guts to say no."
+    },
+    "swap": "前者说的是身体里的器官，后者说的是胆量，互换后读不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:gut#s2": "My gut told me to wait.",
+     "w:gut#s3": "It takes guts to say no."
+    },
+    "swap": "前者说的是心里的感觉，后者说的是胆量，互换后读不通。"
+   }
+  },
+  "w:pitch": {
+   "s1/s2": {
+    "examples": {
+     "w:pitch#s1": "Her voice has a high pitch.",
+     "w:pitch#s2": "The players ran onto the pitch."
+    },
+    "swap": "前者说的是声音高低，后者说的是比赛场地，互换后读不通。"
+   },
+   "s1/s3": {
+    "examples": {
+     "w:pitch#s1": "Her voice has a high pitch.",
+     "w:pitch#s3": "He made a sales pitch to the company."
+    },
+    "swap": "前者说的是声音高低，后者说的是劝人接受的话，互换后读不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:pitch#s2": "The players ran onto the pitch.",
+     "w:pitch#s3": "He made a sales pitch to the company."
+    },
+    "swap": "前者说的是比赛场地，后者说的是劝人接受的话，互换后读不通。"
+   },
+   "s4/s5": {
+    "examples": {
+     "w:pitch#s4": "He pitched the ball to me.",
+     "w:pitch#s5": "The class is pitched at beginners."
+    },
+    "swap": "前者说的是扔球，后者说的是定在某个难度，互换后读不通。"
+   },
+   "s4/s6": {
+    "examples": {
+     "w:pitch#s4": "He pitched the ball to me.",
+     "w:pitch#s6": "She pitched her idea to the boss."
+    },
+    "swap": "前者说的是扔球，后者说的是说服别人，互换后读不通。"
+   },
+   "s5/s6": {
+    "examples": {
+     "w:pitch#s5": "The class is pitched at beginners.",
+     "w:pitch#s6": "She pitched her idea to the boss."
+    },
+    "swap": "前者说的是定在某个难度，后者说的是说服别人，互换后读不通。"
+   },
+   "s1/s7": {
+    "examples": {
+     "w:pitch#s1": "She sang at a high pitch.",
+     "w:pitch#s7": "The road was as black as pitch."
+    },
+    "swap": "音高没有颜色，沥青没有高低音，互换读不通"
+   },
+   "s2/s7": {
+    "examples": {
+     "w:pitch#s2": "The players walked onto the pitch.",
+     "w:pitch#s7": "The road was as black as pitch."
+    },
+    "swap": "球员走上的是球场，比作黑色的是沥青，互换读不通"
+   },
+   "s3/s7": {
+    "examples": {
+     "w:pitch#s3": "He gave a sales pitch to the investors.",
+     "w:pitch#s7": "The road was as black as pitch."
+    },
+    "swap": "推销是一段话，沥青是东西，互换读不通"
+   }
+  },
+  "w:colony": {
+   "s1/s2": {
+    "examples": {
+     "w:colony#s1": "A colony of ants lives under the tree.",
+     "w:colony#s2": "The country was once a British colony."
+    },
+    "swap": "前者说的是一群动物，后者说的是被别国统治的地方，互换后读不通。"
+   }
+  },
+  "w:avenue": {
+   "s1/s2": {
+    "examples": {
+     "w:avenue#s1": "The shop is on Fifth Avenue.",
+     "w:avenue#s2": "We explored every avenue to solve it."
+    },
+    "swap": "前者说的是街道，后者说的是办法，互换后读不通。"
+   }
+  },
+  "w:pro": {
+   "s1/s2": {
+    "examples": {
+     "w:pro#s1": "She plays like a pro.",
+     "w:pro#s2": "Every plan has pros and cons."
+    },
+    "swap": "前者说的是人，后者说的是好处，互换后读不通。"
+   }
+  },
+  "w:viral": {
+   "s1/s2": {
+    "examples": {
+     "w:viral#s1": "The doctor treated a viral infection.",
+     "w:viral#s2": "The video went viral overnight."
+    },
+    "swap": "前者说的是致病的病毒，后者说的是网络走红，互换后读不通。"
+   }
+  },
+  "w:patch": {
+   "s1/s2": {
+    "examples": {
+     "w:patch#s1": "He sewed a patch on his jacket.",
+     "w:patch#s2": "They went through a rough patch."
+    },
+    "swap": "前者说的是一小块东西，后者说的是一段日子，互换后读不通。"
+   }
+  },
+  "w:installation": {
+   "s1/s2": {
+    "examples": {
+     "w:installation#s1": "The installation of the machine took a day.",
+     "w:installation#s2": "The museum has a light installation."
+    },
+    "swap": "前者说的是装上去的过程，后者说的是做成的作品或设施，互换后读不通。"
+   }
+  },
+  "w:retreat": {
+   "s2/s3": {
+    "examples": {
+     "w:retreat#s2": "The army made a retreat.",
+     "w:retreat#s3": "She joined a weekend reading retreat."
+    },
+    "swap": "前者说的是往后退的动作，后者说的是安静休息的活动，互换后读不通。"
+   }
+  },
+  "w:bulb": {
+   "s1/s2": {
+    "examples": {
+     "w:bulb#s1": "The bulb in the lamp is broken.",
+     "w:bulb#s2": "Plant the tulip bulbs in autumn."
+    },
+    "swap": "前者说的是发光的东西，后者说的是埋在土里的植物部分，互换后读不通。"
+   }
+  },
+  "w:strain": {
+   "s1/s2": {
+    "examples": {
+     "w:strain#s1": "Hard exercise puts a strain on the heart.",
+     "w:strain#s2": "Scientists found a new strain of the virus."
+    },
+    "swap": "前者说的是受到的压力，后者说的是一个种类，互换后读不通。"
+   }
+  },
+  "w:script": {
+   "s1/s2": {
+    "examples": {
+     "w:script#s1": "The actors read the script.",
+     "w:script#s2": "The letter was written in Arabic script."
+    },
+    "swap": "前者说的是照着说的文字，后者说的是书写的字体或文字，互换后读不通。"
+   }
+  },
+  "w:horizon": {
+   "s1/s2": {
+    "examples": {
+     "w:horizon#s1": "The sun sank below the horizon.",
+     "w:horizon#s2": "Travel broadens your horizons."
+    },
+    "swap": "前者说的是天地相接的线，后者说的是见识的范围，互换后读不通。"
+   }
+  },
+  "w:drum": {
+   "s1/s2": {
+    "examples": {
+     "w:drum#s1": "He plays the drum in the school band.",
+     "w:drum#s2": "The oil was stored in large drums."
+    },
+    "swap": "前者说的是敲的乐器，后者说的是装东西的容器，互换后读不通。"
+   }
+  },
+  "w:beam": {
+   "s1/s2": {
+    "examples": {
+     "w:beam#s1": "The roof rests on wooden beams.",
+     "w:beam#s2": "A beam of light fell on the floor."
+    },
+    "swap": "前者说的是一根木头或杆，后者说的是一道光，互换后读不通。"
+   }
+  },
+  "w:thread": {
+   "s1/s2": {
+    "examples": {
+     "w:thread#s1": "She needs a needle and thread.",
+     "w:thread#s2": "I lost the thread of the story."
+    },
+    "swap": "前者说的是缝东西的线，后者说的是故事的头绪，互换后读不通。"
+   }
+  },
+  "w:absorption": {
+   "s1/s2": {
+    "examples": {
+     "w:absorption#s1": "Plants help the absorption of carbon.",
+     "w:absorption#s2": "Her absorption in the book was complete."
+    },
+    "swap": "前者说的是吸进去，后者说的是人很专心，互换后读不通。"
+   }
+  },
+  "w:persistent": {
+   "s1/s2": {
+    "examples": {
+     "w:persistent#s1": "The persistent rain ruined our plans.",
+     "w:persistent#s2": "A persistent student never gives up."
+    },
+    "swap": "前者说的是情况一直不停，后者说的是人不放弃，互换后读不通。"
+   }
+  },
+  "w:orientation": {
+   "s1/s2": {
+    "examples": {
+     "w:orientation#s1": "The two cultures have different social orientations.",
+     "w:orientation#s2": "New students must attend orientation."
+    },
+    "swap": "前者说的是倾向哪一边，后者说的是新人参加的活动，互换后读不通。"
+   }
+  },
+  "w:mate": {
+   "s1/s2": {
+    "examples": {
+     "w:mate#s1": "He went out with his mates.",
+     "w:mate#s2": "The bird sang to attract a mate."
+    },
+    "swap": "前者说的是一起玩的人，后者说的是一对中的另一只，互换后读不通。"
+   }
+  },
+  "w:laundry": {
+   "s1/s2": {
+    "examples": {
+     "w:laundry#s1": "She did the laundry on Sunday.",
+     "w:laundry#s2": "He took his suit to the laundry."
+    },
+    "swap": "前者说的是衣服，后者说的是地方，互换后读不通。"
+   }
+  },
+  "w:straw": {
+   "s1/s2": {
+    "examples": {
+     "w:straw#s1": "He drank the juice through a straw.",
+     "w:straw#s2": "The roof was made of straw."
+    },
+    "swap": "前者说的是喝东西用的管子，后者说的是干草，互换后读不通。"
+   }
+  },
+  "w:toss": {
+   "s1/s2": {
+    "examples": {
+     "w:toss#s1": "He tossed the ball to me.",
+     "w:toss#s2": "She tossed and turned all night."
+    },
+    "swap": "前者说的是用手扔，后者说的是睡不着，互换后读不通。"
+   }
+  },
+  "w:vessel": {
+   "s1/s2": {
+    "examples": {
+     "w:vessel#s1": "Blood flows through the vessels.",
+     "w:vessel#s2": "A fishing vessel left the port."
+    },
+    "swap": "前者说的是体内的管子，后者说的是水上的交通工具，互换后读不通。"
+   }
+  },
+  "w:exclusive": {
+   "s1/s2": {
+    "examples": {
+     "w:exclusive#s1": "Members get exclusive offers.",
+     "w:exclusive#s2": "The club is exclusive and unfriendly."
+    },
+    "swap": "前者说的是只有特定的人能得到，后者说的是不让别人加入，互换后读不通。"
+   },
+   "s1/s3": {
+    "examples": {
+     "w:exclusive#s1": "Members have exclusive use of the pool.",
+     "w:exclusive#s3": "Read pages 5 to 10 exclusive, that is, pages 6 to 9."
+    },
+    "swap": "一个说只给某些人用，一个说两头的数不算"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:exclusive#s2": "It is an exclusive club that turns most people away.",
+     "w:exclusive#s3": "Read pages 5 to 10 exclusive, that is, pages 6 to 9."
+    },
+    "swap": "一个说不让外人进，一个说两头的数不算"
+   }
+  },
+  "w:distressed": {
+   "s1/s2": {
+    "examples": {
+     "w:distressed#s1": "She looked distressed at the news.",
+     "w:distressed#s2": "He wore distressed jeans."
+    },
+    "swap": "前者说的是人的心情，后者说的是衣物的样子，互换后读不通。"
+   }
+  },
+  "w:diner": {
+   "s1/s2": {
+    "examples": {
+     "w:diner#s1": "The diners enjoyed the soup.",
+     "w:diner#s2": "We ate at a roadside diner."
+    },
+    "swap": "前者说的是人，后者说的是地方，互换后读不通。"
+   },
+   "s1/s3": {
+    "examples": {
+     "w:diner#s1": "The diners were enjoying their soup.",
+     "w:diner#s3": "The train’s diner serves breakfast until ten."
+    },
+    "swap": "一个是人，一个是车厢"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:diner#s2": "We stopped at a roadside diner for burgers.",
+     "w:diner#s3": "The train’s diner serves breakfast until ten."
+    },
+    "swap": "一个在路边，一个在火车上"
+   }
+  },
+  "w:snap": {
+   "s1/s2": {
+    "examples": {
+     "w:snap#s1": "She snapped a photo of the bird.",
+     "w:snap#s2": "The branch snapped in the wind."
+    },
+    "swap": "前者说的是照相，后者说的是断开，互换后读不通。"
+   },
+   "s1/s3": {
+    "examples": {
+     "w:snap#s1": "She snapped a photo of the bird.",
+     "w:snap#s3": "\"Go away!\" he snapped."
+    },
+    "swap": "前者说的是照相，后者说的是说话很凶，互换后读不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:snap#s2": "The branch snapped in the wind.",
+     "w:snap#s3": "\"Go away!\" he snapped."
+    },
+    "swap": "前者说的是断开，后者说的是说话很凶，互换后读不通。"
+   },
+   "s1/s5": {
+    "examples": {
+     "w:snap#s1": "She snapped a photo of the bird.",
+     "w:snap#s5": "The soldiers snapped to attention."
+    },
+    "swap": "拍的是照片，后面接动作或状态的是猛地一动，互换读不通"
+   },
+   "s2/s5": {
+    "examples": {
+     "w:snap#s2": "The branch snapped in the wind.",
+     "w:snap#s5": "The soldiers snapped to attention."
+    },
+    "swap": "断的是树枝，士兵是猛地立正，没有断，互换读不通"
+   },
+   "s3/s5": {
+    "examples": {
+     "w:snap#s3": "\"Go away!\" he snapped.",
+     "w:snap#s5": "The soldiers snapped to attention."
+    },
+    "swap": "一个是说话凶，一个是动作快，互换读不通"
+   }
+  },
+  "w:shrink": {
+   "s1/s2": {
+    "examples": {
+     "w:shrink#s1": "The village is shrinking.",
+     "w:shrink#s2": "She did not shrink from the fight."
+    },
+    "swap": "前者说的是变小，后者说的是因害怕往后缩，互换后读不通。"
+   }
+  },
+  "w:pin": {
+   "s1/s2": {
+    "examples": {
+     "w:pin#s1": "She fixed the cloth with a pin.",
+     "w:pin#s2": "He dropped a pin on the map."
+    },
+    "swap": "前者说的是小针，后者说的是地图上的点，互换后读不通。"
+   }
+  },
+  "w:stumble": {
+   "s1/s2": {
+    "examples": {
+     "w:stumble#s1": "He stumbled over a stone.",
+     "w:stumble#s2": "She stumbled over her words."
+    },
+    "swap": "前者说的是脚下不稳，后者说的是说话不顺，互换后读不通。"
+   },
+   "s1/s3": {
+    "examples": {
+     "w:stumble#s1": "He stumbled over a stone.",
+     "w:stumble#s3": "I stumbled upon an old book."
+    },
+    "swap": "前者说的是脚下不稳，后者说的是碰巧发现，互换后读不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:stumble#s2": "She stumbled over her words.",
+     "w:stumble#s3": "I stumbled upon an old book."
+    },
+    "swap": "前者说的是说话不顺，后者说的是碰巧发现，互换后读不通。"
+   }
+  },
+  "w:graphic": {
+   "s1/s2": {
+    "examples": {
+     "w:graphic#s1": "He studies graphic design.",
+     "w:graphic#s2": "She gave a graphic account of the war."
+    },
+    "swap": "前者说的是和图画有关，后者说的是描写得很具体，互换后读不通。"
+   }
+  },
+  "w:torch": {
+   "s1/s2": {
+    "examples": {
+     "w:torch#s1": "They lit a torch with fire.",
+     "w:torch#s2": "Turn on the torch and look inside."
+    },
+    "swap": "前者说的是烧着的，后者说的是用电的，互换后读不通。"
+   }
+  },
+  "w:shuttle": {
+   "s2/s3": {
+    "examples": {
+     "w:shuttle#s2": "A shuttle runs between the hotel and the airport.",
+     "w:shuttle#s3": "The space shuttle returned to Earth."
+    },
+    "swap": "前者说的是来回跑的车，后者说的是上太空的，互换后读不通。"
+   }
+  },
+  "w:premium": {
+   "s2/s3": {
+    "examples": {
+     "w:premium#s2": "He pays a yearly insurance premium.",
+     "w:premium#s3": "Buyers pay a premium for organic food."
+    },
+    "swap": "前者说的是保险的钱，后者说的是多出来的钱，互换后读不通。"
+   }
+  },
+  "w:hint": {
+   "s1/s2": {
+    "examples": {
+     "w:hint#s1": "He gave me a hint about the answer.",
+     "w:hint#s2": "There was a hint of a smile on her face."
+    },
+    "swap": "前者说的是给的线索，后者说的是一点点，互换后读不通。"
+   }
+  },
+  "w:crown": {
+   "s1/s2": {
+    "examples": {
+     "w:crown#s1": "The queen wore a crown.",
+     "w:crown#s2": "The dentist put a crown on his tooth."
+    },
+    "swap": "前者说的是戴在头上的，后者说的是牙上的，互换后读不通。"
+   },
+   "s1/s4": {
+    "examples": {
+     "w:crown#s1": "The queen wore a gold crown.",
+     "w:crown#s4": "The land belongs to the Crown."
+    },
+    "swap": "戴在头上的是帽子一样的东西，拥有土地的是王室政府"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:crown#s2": "The dentist put a crown on my tooth.",
+     "w:crown#s4": "The land belongs to the Crown."
+    },
+    "swap": "牙医做的是牙套，不是王国政府"
+   }
+  },
+  "w:crane": {
+   "s1/s2": {
+    "examples": {
+     "w:crane#s1": "The crane lifted the steel.",
+     "w:crane#s2": "A crane stood in the water."
+    },
+    "swap": "前者说的是机器，后者说的是鸟，互换后读不通。"
+   }
+  },
+  "w:jet": {
+   "s1/s2": {
+    "examples": {
+     "w:jet#s1": "He flew in a private jet.",
+     "w:jet#s2": "A jet of water hit the wall."
+    },
+    "swap": "前者是飞机，后者是喷出的水或气，互换后都读不通。"
+   }
+  },
+  "w:palm": {
+   "s1/s2": {
+    "examples": {
+     "w:palm#s1": "He held the coin in his palm.",
+     "w:palm#s2": "Palms grow along the beach."
+    },
+    "swap": "前者说的是手的部分，后者说的是树，互换后读不通。"
+   }
+  },
+  "w:animated": {
+   "s1/s2": {
+    "examples": {
+     "w:animated#s1": "We watched an animated film.",
+     "w:animated#s2": "They had an animated talk."
+    },
+    "swap": "前者说的是片子类型，后者说的是说话有劲，互换后读不通。"
+   }
+  },
+  "w:shed": {
+   "s1/s2": {
+    "examples": {
+     "w:shed#s1": "The lamp shed a soft light.",
+     "w:shed#s2": "The dog sheds hair in summer."
+    },
+    "swap": "前者说的是照出光（shed light on 阐明），后者说的是掉下来，互换后读不通。"
+   }
+  },
+  "w:ounce": {
+   "s1/s2": {
+    "examples": {
+     "w:ounce#s1": "Add an ounce of butter.",
+     "w:ounce#s2": "He used every ounce of strength."
+    },
+    "swap": "前者说的是一个重量单位，后者说的是很小的一份，互换后读不通。"
+   }
+  },
+  "w:bold": {
+   "s1/s2": {
+    "examples": {
+     "w:bold#s1": "She made a bold decision.",
+     "w:bold#s2": "The poster uses bold colors."
+    },
+    "swap": "前者说的是人或做法，后者说的是颜色、线条，互换后读不通。"
+   }
+  },
+  "w:outlet": {
+   "s1/s2": {
+    "examples": {
+     "w:outlet#s1": "Running is an outlet for his anger.",
+     "w:outlet#s2": "The brand opened a new outlet."
+    },
+    "swap": "前者说的是释放情绪的办法，后者说的是商店，互换后读不通。"
+   },
+   "s1/s3": {
+    "examples": {
+     "w:outlet#s1": "Running is an outlet for his anger.",
+     "w:outlet#s3": "Plug the lamp into the outlet."
+    },
+    "swap": "前者说的是释放情绪的办法，后者说的是墙上的插孔或出水口，互换后读不通。"
+   },
+   "s1/s4": {
+    "examples": {
+     "w:outlet#s1": "Running is an outlet for his anger.",
+     "w:outlet#s4": "The story appeared in several media outlets."
+    },
+    "swap": "前者说的是释放情绪的办法，后者说的是报纸、电视台这类机构，互换后读不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:outlet#s2": "The brand opened a new outlet.",
+     "w:outlet#s3": "Plug the lamp into the outlet."
+    },
+    "swap": "前者说的是商店，后者说的是墙上的插孔或出水口，互换后读不通。"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:outlet#s2": "The brand opened a new outlet.",
+     "w:outlet#s4": "The story appeared in several media outlets."
+    },
+    "swap": "前者说的是商店，后者说的是报纸、电视台这类机构，互换后读不通。"
+   },
+   "s3/s4": {
+    "examples": {
+     "w:outlet#s3": "Plug the lamp into the outlet.",
+     "w:outlet#s4": "The story appeared in several media outlets."
+    },
+    "swap": "前者说的是墙上的插孔或出水口，后者说的是报纸、电视台这类机构，互换后读不通。"
+   }
+  },
+  "w:cabin": {
+   "s1/s2": {
+    "examples": {
+     "w:cabin#s1": "They stayed in a cabin in the woods.",
+     "w:cabin#s2": "Passengers left the cabin quickly."
+    },
+    "swap": "前者说的是房子，后者说的是机舱、船舱，互换后读不通。"
+   }
+  },
+  "w:breeze": {
+   "s1/s2": {
+    "examples": {
+     "w:breeze#s1": "A cool breeze came from the sea.",
+     "w:breeze#s2": "The test was a breeze."
+    },
+    "swap": "前者说的是风，后者说的是事情很容易，互换后读不通。"
+   }
+  },
+  "w:deposit": {
+   "s1/s2": {
+    "examples": {
+     "w:deposit#s1": "We paid a deposit on the flat.",
+     "w:deposit#s2": "Rich deposits of iron lie underground."
+    },
+    "swap": "前者说的是钱，后者说的是地下积起来的东西，互换后读不通。"
+   }
+  },
+  "w:circular": {
+   "s1/s2": {
+    "examples": {
+     "w:circular#s1": "They sat at a circular table.",
+     "w:circular#s2": "The city wants a circular economy."
+    },
+    "swap": "前者说的是形状，后者说的是东西反复利用，互换后读不通。"
+   }
+  },
+  "w:assemble": {
+   "s1/s2": {
+    "examples": {
+     "w:assemble#s1": "He assembled the desk by himself.",
+     "w:assemble#s2": "The students assembled in the hall."
+    },
+    "swap": "前者说的是把零件拼起来，后者说的是人聚到一起，互换后读不通。"
+   }
+  },
+  "w:extract": {
+   "s1/s2": {
+    "examples": {
+     "w:extract#s1": "They extract oil from the seeds.",
+     "w:extract#s2": "He extracted a passage from the novel."
+    },
+    "swap": "前者说的是把物质取出来，后者说的是把文字摘出来，互换后读不通。"
+   }
+  },
+  "w:clip": {
+   "s1/s2": {
+    "examples": {
+     "w:clip#s1": "We watched a clip from the film.",
+     "w:clip#s2": "She put a clip in her hair."
+    },
+    "swap": "前者说的是一小段内容，后者说的是夹东西的用具，互换后读不通。"
+   }
+  },
+  "w:hardware": {
+   "s1/s2": {
+    "examples": {
+     "w:hardware#s1": "The new hardware runs faster.",
+     "w:hardware#s2": "He bought nails at the hardware store."
+    },
+    "swap": "前者说的是电脑设备，后者说的是钉子、工具，互换后读不通。"
+   }
+  },
+  "w:monarch": {
+   "s1/s2": {
+    "examples": {
+     "w:monarch#s1": "The monarch ruled for forty years.",
+     "w:monarch#s2": "A monarch landed on the flower."
+    },
+    "swap": "前者说的是人，后者说的是蝴蝶，互换后读不通。"
+   }
+  },
+  "w:hustle": {
+   "s1/s2": {
+    "examples": {
+     "w:hustle#s1": "He left the hustle of the city.",
+     "w:hustle#s2": "Her weekend hustle is selling cakes."
+    },
+    "swap": "前者说的是热闹忙乱的样子，后者说的是一份副业，互换后读不通。"
+   }
+  },
+  "w:vacuum": {
+   "s1/s2": {
+    "examples": {
+     "w:vacuum#s1": "Sound cannot travel through a vacuum.",
+     "w:vacuum#s2": "The vacuum is in the closet."
+    },
+    "swap": "前者说的是没有空气的空间，后者说的是打扫的机器，互换后读不通。"
+   }
+  },
+  "w:illuminate": {
+   "s1/s2": {
+    "examples": {
+     "w:illuminate#s1": "Lamps illuminated the street.",
+     "w:illuminate#s2": "The book illuminates his ideas."
+    },
+    "swap": "前者说的是用光照，后者说的是把道理讲清楚，互换后读不通。"
+   }
+  },
+  "w:horn": {
+   "s1/s2": {
+    "examples": {
+     "w:horn#s1": "The deer has long horns.",
+     "w:horn#s2": "The driver sounded his horn."
+    },
+    "swap": "前者说的是长在头上的，后者说的是车上发声的，互换后读不通。"
+   },
+   "s1/s3": {
+    "examples": {
+     "w:horn#s1": "The deer has long horns.",
+     "w:horn#s3": "She plays the horn in a band."
+    },
+    "swap": "前者说的是长在头上的，后者说的是乐器，互换后读不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:horn#s2": "The driver sounded his horn.",
+     "w:horn#s3": "She plays the horn in a band."
+    },
+    "swap": "前者说的是车上发声的，后者说的是乐器，互换后读不通。"
+   }
+  },
+  "w:booth": {
+   "s1/s2": {
+    "examples": {
+     "w:booth#s1": "He called from a phone booth.",
+     "w:booth#s2": "We set up a booth at the fair."
+    },
+    "swap": "前者说的是打电话、投票的小间，后者说的是卖东西、展览的地方，互换后读不通。"
+   }
+  },
+  "w:acquisition": {
+   "s1/s2": {
+    "examples": {
+     "w:acquisition#s1": "The acquisition of language takes years.",
+     "w:acquisition#s2": "The painting is the museum's latest acquisition."
+    },
+    "swap": "前者说的是学到、得到的过程，后者说的是买进来的东西，互换后读不通。"
+   }
+  },
+  "w:inject": {
+   "s1/s2": {
+    "examples": {
+     "w:inject#s1": "The nurse injected the medicine.",
+     "w:inject#s2": "New players injected energy into the team."
+    },
+    "swap": "前者说的是用针打进去，后者说的是带来活力、资金等，互换后读不通。"
+   }
+  },
+  "w:inheritance": {
+   "s1/s2": {
+    "examples": {
+     "w:inheritance#s1": "The house was part of her inheritance.",
+     "w:inheritance#s2": "The inheritance of folk songs matters."
+    },
+    "swap": "前者说的是得到的财物，后者说的是一代传一代，互换后读不通。"
+   }
+  },
+  "w:dense": {
+   "s1/s2": {
+    "examples": {
+     "w:dense#s1": "They walked through a dense forest.",
+     "w:dense#s2": "Gold is a dense metal."
+    },
+    "swap": "前者说的是东西挨得很紧，后者说的是同样大小更重，互换后读不通。"
+   }
+  },
+  "w:commission": {
+   "s1/s2": {
+    "examples": {
+     "w:commission#s1": "The commission met on Monday.",
+     "w:commission#s2": "He earns a commission on each sale."
+    },
+    "swap": "前者说的是一群负责某事的人，后者说的是钱或委托的活儿，互换后读不通。"
+   }
+  },
+  "w:array": {
+   "s1/s2": {
+    "examples": {
+     "w:array#s1": "The shop sells an array of cheeses.",
+     "w:array#s2": "The panels form a large array on the roof."
+    },
+    "swap": "前者说的是东西种类多，后者说的是排成行列的一组设备，互换后读不通。"
+   }
+  },
+  "w:blaze": {
+   "s2/s3": {
+    "examples": {
+     "w:blaze#s2": "The fire blazed all night.",
+     "w:blaze#s3": "A sports car blazed past us."
+    },
+    "swap": "前者说的是火或光很亮，后者说的是跑得飞快，互换后读不通。"
+   }
+  },
+  "w:thesis": {
+   "s1/s2": {
+    "examples": {
+     "w:thesis#s1": "She wrote her thesis on birds.",
+     "w:thesis#s2": "The first paragraph states the thesis."
+    },
+    "swap": "前者说的是写成的文章，后者说的是要证明的看法，互换后读不通。"
+   }
+  },
+  "w:convert": {
+   "s1/s2": {
+    "examples": {
+     "w:convert#s1": "The machine converts heat into power.",
+     "w:convert#s2": "He was converted to the new faith."
+    },
+    "swap": "前者说的是把东西变成别的，后者说的是人的信仰变了，互换后读不通。"
+   }
+  },
+  "w:impulse": {
+   "s1/s2": {
+    "examples": {
+     "w:impulse#s1": "She bought the hat on impulse.",
+     "w:impulse#s2": "Nerves carry impulses to the brain."
+    },
+    "swap": "前者说的是人的念头，后者说的是体内或电路里的信号，互换后读不通。"
+   }
+  },
+  "w:limb": {
+   "s1/s2": {
+    "examples": {
+     "w:limb#s1": "He broke a limb in the fall.",
+     "w:limb#s2": "A bird sat on a limb of the oak."
+    },
+    "swap": "前者说的是人和动物的，后者说的是树上的，互换后读不通。"
+   }
+  },
+  "w:exploit": {
+   "s1/s2": {
+    "examples": {
+     "w:exploit#s1": "The country exploits its wind power.",
+     "w:exploit#s2": "The factory exploited its workers."
+    },
+    "swap": "前者说的是把资源用起来，后者说的是占别人便宜，互换后读不通。"
+   }
+  },
+  "w:icon": {
+   "s1/s2": {
+    "examples": {
+     "w:icon#s1": "The singer became a youth icon.",
+     "w:icon#s2": "Click the icon on the screen."
+    },
+    "swap": "前者说的是人或物受人崇拜，后者说的是屏幕上的小图，互换后读不通。"
+   }
+  },
+  "w:faculty": {
+   "s1/s2": {
+    "examples": {
+     "w:faculty#s1": "The faculty met the new students.",
+     "w:faculty#s2": "Sight is one of our faculties."
+    },
+    "swap": "前者说的是学校里的人或部门，后者说的是人的本领，互换后读不通。"
+   }
+  },
+  "w:dribble": {
+   "s1/s2": {
+    "examples": {
+     "w:dribble#s1": "He dribbled past two players.",
+     "w:dribble#s2": "Milk dribbled down his chin."
+    },
+    "swap": "前者说的是踢球、打球，后者说的是液体慢慢流，互换后读不通。"
+   }
+  },
+  "w:betray": {
+   "s1/s2": {
+    "examples": {
+     "w:betray#s1": "He betrayed his best friend.",
+     "w:betray#s2": "Her voice betrayed her fear."
+    },
+    "swap": "前者说的是对不起别人，后者说的是不小心露出感情，互换后读不通。"
+   }
+  },
+  "w:tin": {
+   "s1/s2": {
+    "examples": {
+     "w:tin#s1": "She keeps biscuits in a tin.",
+     "w:tin#s2": "The toy was made of tin."
+    },
+    "swap": "前者说的是装东西的盒子，后者说的是金属，互换后读不通。"
+   }
+  },
+  "w:soar": {
+   "s1/s2": {
+    "examples": {
+     "w:soar#s1": "Prices soared last year.",
+     "w:soar#s2": "An eagle soared above us."
+    },
+    "swap": "前者说的是数量、价格，后者说的是飞起来、高兴起来，互换后读不通。"
+   }
+  },
+  "w:glare": {
+   "s1/s2": {
+    "examples": {
+     "w:glare#s1": "She glared at the rude man.",
+     "w:glare#s2": "The sun glared down on us."
+    },
+    "swap": "前者说的是生气地看，后者说的是光线太强，互换后读不通。"
+   }
+  },
+  "w:asset": {
+   "s1/s2": {
+    "examples": {
+     "w:asset#s1": "The company sold its assets.",
+     "w:asset#s2": "Patience is an asset for a teacher."
+    },
+    "swap": "前者说的是财产，后者说的是有用的长处，互换后读不通。"
+   }
+  },
+  "w:gulf": {
+   "s1/s2": {
+    "examples": {
+     "w:gulf#s1": "Ships crossed the gulf.",
+     "w:gulf#s2": "The gulf between rich and poor grew."
+    },
+    "swap": "前者说的是一片海，后者说的是人和人之间的差距，互换后读不通。"
+   }
+  },
+  "w:sophisticated": {
+   "s1/s2": {
+    "examples": {
+     "w:sophisticated#s1": "The lab has sophisticated machines.",
+     "w:sophisticated#s2": "She is a sophisticated traveler."
+    },
+    "swap": "前者说的是机器、方法，后者说的是人有阅历，互换后读不通。"
+   }
+  },
+  "w:hook": {
+   "s1/s2": {
+    "examples": {
+     "w:hook#s1": "He hung his coat on a hook.",
+     "w:hook#s2": "The song has a catchy hook."
+    },
+    "swap": "前者说的是钩东西的，后者说的是音乐里的，互换后读不通。"
+   }
+  },
+  "w:suite": {
+   "s1/s2": {
+    "examples": {
+     "w:suite#s1": "They booked a hotel suite.",
+     "w:suite#s2": "The app is part of a software suite."
+    },
+    "swap": "前者说的是房间，后者说的是成套的东西，互换后读不通。"
+   }
+  },
+  "w:bachelor": {
+   "s1/s2": {
+    "examples": {
+     "w:bachelor#s1": "He is a Bachelor of Arts.",
+     "w:bachelor#s2": "He was a bachelor until he was forty."
+    },
+    "swap": "前者说的是学位，后者说的是没结婚的男子，互换后读不通。"
+   }
+  },
+  "w:calf": {
+   "s1/s2": {
+    "examples": {
+     "w:calf#s1": "The cow stood beside her calf.",
+     "w:calf#s2": "He hurt his calf while running."
+    },
+    "swap": "前者说的是动物，后者说的是腿的一部分，互换后读不通。"
+   }
+  },
+  "w:terminal": {
+   "s1/s2": {
+    "examples": {
+     "w:terminal#s1": "The bus stops at the airport terminal.",
+     "w:terminal#s2": "Connect the wire to the battery terminal."
+    },
+    "swap": "前者说的是乘车乘机的地方，后者说的是电器上的，互换后读不通。"
+   }
+  },
+  "w:bid": {
+   "s1/s2": {
+    "examples": {
+     "w:bid#s1": "He bid ten dollars for the lamp.",
+     "w:bid#s2": "She bid farewell to her friends."
+    },
+    "swap": "前者说的是说愿付多少钱，后者说的是告别，互换后读不通。"
+   }
+  },
+  "w:gobble": {
+   "s1/s2": {
+    "examples": {
+     "w:gobble#s1": "He gobbled the cake in seconds.",
+     "w:gobble#s2": "The turkey gobbled loudly."
+    },
+    "swap": "前者说的是吃东西，后者说的是火鸡发声，互换后读不通。"
+   }
+  },
+  "w:suck": {
+   "s1/s2": {
+    "examples": {
+     "w:suck#s1": "The baby sucked his thumb.",
+     "w:suck#s2": "I suck at dancing."
+    },
+    "swap": "前者说的是用嘴吸，后者说的是做得差，互换后读不通。"
+   }
+  },
+  "w:execution": {
+   "s1/s2": {
+    "examples": {
+     "w:execution#s1": "The execution of the plan went well.",
+     "w:execution#s2": "The king ordered his execution."
+    },
+    "swap": "前者说的是把计划做出来，后者说的是把人处死，互换后读不通。"
+   }
+  },
+  "w:acute": {
+   "s1/s2": {
+    "examples": {
+     "w:acute#s1": "The town has an acute water shortage.",
+     "w:acute#s2": "He had an acute illness."
+    },
+    "swap": "前者说的是问题的程度，后者说的是病来得突然，互换后读不通。"
+   },
+   "s1/s3": {
+    "examples": {
+     "w:acute#s1": "The town has an acute water shortage.",
+     "w:acute#s3": "Dogs have an acute sense of smell."
+    },
+    "swap": "前者说的是问题的程度，后者说的是感觉灵敏，互换后读不通。"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:acute#s2": "He had an acute illness.",
+     "w:acute#s3": "Dogs have an acute sense of smell."
+    },
+    "swap": "前者说的是病来得突然，后者说的是感觉灵敏，互换后读不通。"
+   }
+  },
+  "w:stake": {
+   "s1/s2": {
+    "examples": {
+     "w:stake#s1": "The stakes are high in this game.",
+     "w:stake#s2": "Tie the plant to a stake."
+    },
+    "swap": "前者说的是可能的得失，后者说的是插在地里的，互换后读不通。"
+   }
+  },
+  "w:vice-president": {
+   "s1/s2": {
+    "examples": {
+     "w:vice-president#s1": "The vice president took over when the president fell ill.",
+     "w:vice-president#s2": "She is vice president of sales at a toy company."
+    },
+    "swap": "前者是国家的副职，后者是公司里管一块业务的职位，互换后身份就错了。"
+   }
+  },
+  "w:cleaner": {
+   "s1/s2": {
+    "examples": {
+     "w:cleaner#s1": "She found work as a cleaner in a small hotel.",
+     "w:cleaner#s2": "The spilled juice came off easily with a glass cleaner."
+    },
+    "swap": "旅馆里的工作是人做的「清洁工」，不是「清洁剂」；擦果汁用的是「清洁剂」，不是「清洁工」"
+   },
+   "s1/s3": {
+    "examples": {
+     "w:cleaner#s1": "She found work as a cleaner in a small hotel.",
+     "w:cleaner#s3": "I picked up my coat from the cleaner’s after school."
+    },
+    "swap": "旅馆里的工作是「清洁工」，不是「干洗店」；取大衣的地方是「干洗店」，不是「清洁工」"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:cleaner#s2": "The spilled juice came off easily with a glass cleaner.",
+     "w:cleaner#s3": "I picked up my coat from the cleaner’s after school."
+    },
+    "swap": "擦果汁的是「清洁剂」，不是「干洗店」；取大衣去的是「干洗店」，不是「清洁剂」"
+   }
+  },
+  "w:accommodate": {
+   "s1/s4": {
+    "examples": {
+     "w:accommodate#s1": "He soon accommodated himself to the cold.",
+     "w:accommodate#s4": "The school tries to accommodate every student’s needs."
+    },
+    "swap": "需要是被满足，不是「使需要适应」"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:accommodate#s2": "The hall can accommodate 300 guests.",
+     "w:accommodate#s4": "The school tries to accommodate every student’s needs."
+    },
+    "swap": "礼堂装得下客人，不是「满足客人」；需要也不能「装得下」"
+   }
+  },
+  "w:biological": {
+   "s1/s3": {
+    "examples": {
+     "w:biological#s1": "She is doing biological research.",
+     "w:biological#s3": "He never met his biological mother."
+    },
+    "swap": "「生物学的母亲」读不通，说的是血缘"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:biological#s2": "Everyone has a biological clock.",
+     "w:biological#s3": "He never met his biological mother."
+    },
+    "swap": "生物钟说身体，不能说「亲生的钟」"
+   }
+  },
+  "w:broadly": {
+   "s1/s3": {
+    "examples": {
+     "w:broadly#s1": "She smiled broadly at us.",
+     "w:broadly#s3": "The idea is now broadly accepted."
+    },
+    "swap": "「开怀地接受」不是原意"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:broadly#s2": "Broadly speaking, the plan worked.",
+     "w:broadly#s3": "The idea is now broadly accepted."
+    },
+    "swap": "说的是接受的人多，不是说得笼统"
+   }
+  },
+  "w:counter": {
+   "s1/s5": {
+    "examples": {
+     "w:counter#s1": "He put a red counter on the board.",
+     "w:counter#s5": "The counter shows how many people have entered."
+    },
+    "swap": "筹码不会显示人数"
+   },
+   "s2/s5": {
+    "examples": {
+     "w:counter#s2": "Please pay at the counter.",
+     "w:counter#s5": "The counter shows how many people have entered."
+    },
+    "swap": "柜台不会显示人数"
+   }
+  },
+  "w:distribute": {
+   "s1/s3": {
+    "examples": {
+     "w:distribute#s1": "Volunteers distributed food to the families.",
+     "w:distribute#s3": "The weight is evenly distributed over the four wheels."
+    },
+    "swap": "重量不是分发给轮子的"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:distribute#s2": "The leaflets were distributed in the street.",
+     "w:distribute#s3": "The weight is evenly distributed over the four wheels."
+    },
+    "swap": "重量不能「发放」"
+   }
+  },
+  "w:expression": {
+   "s1/s4": {
+    "examples": {
+     "w:expression#s1": "Dance is a form of expression.",
+     "w:expression#s4": "Stress can change gene expression."
+    },
+    "swap": "基因表达是起作用、合成产物，不是表露想法"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:expression#s2": "“Break a leg” is a common expression.",
+     "w:expression#s4": "Stress can change gene expression."
+    },
+    "swap": "不是措辞"
+   },
+   "s3/s4": {
+    "examples": {
+     "w:expression#s3": "She had a puzzled expression on her face.",
+     "w:expression#s4": "Stress can change gene expression."
+    },
+    "swap": "不是脸上的神情"
+   }
+  },
+  "w:heady": {
+   "s1/s3": {
+    "examples": {
+     "w:heady#s1": "The flowers gave off a heady smell.",
+     "w:heady#s3": "Children asked heady questions about time and space."
+    },
+    "swap": "问题难懂，不是气味醉人"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:heady#s2": "Those were the heady days of early success.",
+     "w:heady#s3": "Children asked heady questions about time and space."
+    },
+    "swap": "问题费脑筋，不是令人振奋"
+   }
+  },
+  "w:negatively": {
+   "s1/s3": {
+    "examples": {
+     "w:negatively#s1": "Lack of sleep affects us negatively.",
+     "w:negatively#s3": "Sleep is negatively related to stress."
+    },
+    "swap": "说的是一个升一个降，不是坏影响"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:negatively#s2": "He answered negatively.",
+     "w:negatively#s3": "Sleep is negatively related to stress."
+    },
+    "swap": "数据之间没有「否定」"
+   }
+  },
+  "w:positively": {
+   "s1/s3": {
+    "examples": {
+     "w:positively#s1": "Try to think positively.",
+     "w:positively#s3": "Reading time is positively related to test scores."
+    },
+    "swap": "说的是同升同降，不是心态积极"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:positively#s2": "She answered positively.",
+     "w:positively#s3": "Reading time is positively related to test scores."
+    },
+    "swap": "数据之间没有「肯定」"
+   }
+  },
+  "w:recommendation": {
+   "s1/s4": {
+    "examples": {
+     "w:recommendation#s1": "The restaurant was her recommendation.",
+     "w:recommendation#s4": "I bought the book on her recommendation."
+    },
+    "swap": "on her recommendation 说举荐这件事，不是被推荐的东西"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:recommendation#s2": "My teacher wrote me a recommendation for college.",
+     "w:recommendation#s4": "I bought the book on her recommendation."
+    },
+    "swap": "不是一封信"
+   },
+   "s3/s4": {
+    "examples": {
+     "w:recommendation#s3": "The report makes three recommendations on safety.",
+     "w:recommendation#s4": "I bought the book on her recommendation."
+    },
+    "swap": "不是报告里的建议条目"
+   }
+  },
+  "w:reflective": {
+   "s1/s3": {
+    "examples": {
+     "w:reflective#s1": "Cyclists wear reflective jackets.",
+     "w:reflective#s3": "The essay is reflective of his own childhood."
+    },
+    "swap": "文章不会反光"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:reflective#s2": "He was in a reflective mood.",
+     "w:reflective#s3": "The essay is reflective of his own childhood."
+    },
+    "swap": "reflective of 后面跟被反映的事，不是人在沉思"
+   }
+  },
+  "w:reproduce": {
+   "s1/s3": {
+    "examples": {
+     "w:reproduce#s1": "The painting was reproduced on a card.",
+     "w:reproduce#s3": "Other labs could not reproduce the result."
+    },
+    "swap": "实验结果是再做出来，不是复印"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:reproduce#s2": "Rabbits reproduce quickly.",
+     "w:reproduce#s3": "Other labs could not reproduce the result."
+    },
+    "swap": "不是生育后代"
+   }
+  },
+  "w:reviewer": {
+   "s1/s3": {
+    "examples": {
+     "w:reviewer#s1": "A newspaper reviewer praised the novel.",
+     "w:reviewer#s3": "Two reviewers checked the paper before it was published."
+    },
+    "swap": "审论文的不是给报刊写评论的"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:reviewer#s2": "The film reviewer gave it four stars.",
+     "w:reviewer#s3": "Two reviewers checked the paper before it was published."
+    },
+    "swap": "审论文的不评艺术作品"
+   }
+  },
+  "w:sharpen": {
+   "s1/s3": {
+    "examples": {
+     "w:sharpen#s1": "He sharpened the knife.",
+     "w:sharpen#s3": "The course will sharpen your thinking skills."
+    },
+    "swap": "能力不能磨出刀刃"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:sharpen#s2": "The curve sharpens near the bridge.",
+     "w:sharpen#s3": "The course will sharpen your thinking skills."
+    },
+    "swap": "这里有人去提高能力，不是自己变尖"
+   }
+  },
+  "w:simply": {
+   "s1/s3": {
+    "examples": {
+     "w:simply#s1": "She explained it simply.",
+     "w:simply#s3": "The view was simply wonderful."
+    },
+    "swap": "「简单地美妙」读不通"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:simply#s2": "I simply wanted to help.",
+     "w:simply#s3": "The view was simply wonderful."
+    },
+    "swap": "「只是美妙」把称赞说成了贬低"
+   }
+  },
+  "w:fellowship": {
+   "s1/s2": {
+    "examples": {
+     "w:fellowship#s1": "They enjoyed the fellowship of other hikers.",
+     "w:fellowship#s2": "She won a research fellowship."
+    },
+    "swap": "前者是人与人的情谊，后者是资助，互换后都读不通。"
+   }
+  },
+  "w:flyer": {
+   "s1/s2": {
+    "examples": {
+     "w:flyer#s1": "He handed out flyers for the concert.",
+     "w:flyer#s2": "Frequent flyers can use the lounge."
+    },
+    "swap": "前者是传单，后者是人，互换后都读不通。"
+   }
+  },
+  "w:instrumentation": {
+   "s1/s2": {
+    "examples": {
+     "w:instrumentation#s1": "The spacecraft's instrumentation measures heat.",
+     "w:instrumentation#s2": "The song has rich instrumentation."
+    },
+    "swap": "前者是测量用的仪器，后者是音乐里乐器的安排，互换后都读不通。"
+   }
+  },
+  "w:oversight": {
+   "s1/s2": {
+    "examples": {
+     "w:oversight#s1": "The program needs human oversight.",
+     "w:oversight#s2": "The mistake was a simple oversight."
+    },
+    "swap": "前者是有人看管，后者是没注意到，意思相反，互换后都读不通。"
+   }
+  },
+  "w:polarization": {
+   "s1/s2": {
+    "examples": {
+     "w:polarization#s1": "Social media increases political polarization.",
+     "w:polarization#s2": "The lens uses polarization to block glare."
+    },
+    "swap": "前者说意见对立，后者说光的性质，互换后都读不通。"
+   }
+  },
+  "w:polarized": {
+   "s1/s2": {
+    "examples": {
+     "w:polarized#s1": "Voters are deeply polarized on this issue.",
+     "w:polarized#s2": "These sunglasses block polarized light."
+    },
+    "swap": "前者说的是人们的意见，后者说的是光，互换后都读不通。"
+   }
+  },
+  "w:projection": {
+   "s1/s2": {
+    "examples": {
+     "w:projection#s1": "The show uses digital projections on the wall.",
+     "w:projection#s2": "Sales projections for next year look good."
+    },
+    "swap": "前者是投出的画面，后者是估计的数字，互换后都读不通。"
+   }
+  },
+  "w:provision": {
+   "s1/s2": {
+    "examples": {
+     "w:provision#s1": "The charity is in charge of the provision of food.",
+     "w:provision#s2": "A provision in the contract protects workers."
+    },
+    "swap": "前者是供给，后者是条文，互换后都读不通。"
+   }
+  },
+  "w:screening": {
+   "s1/s2": {
+    "examples": {
+     "w:screening#s1": "Health screening can save lives.",
+     "w:screening#s2": "The screening of the film starts at eight."
+    },
+    "swap": "前者是查病，后者是放电影，互换后都读不通。"
+   }
+  },
+  "w:shady": {
+   "s1/s2": {
+    "examples": {
+     "w:shady#s1": "We sat under a shady tree.",
+     "w:shady#s2": "He bought it from a shady dealer."
+    },
+    "swap": "前者说有树荫，后者说人不可靠，互换后都读不通。"
+   }
+  },
+  "w:sheer": {
+   "s1/s2": {
+    "examples": {
+     "w:sheer#s1": "He won by sheer hard work.",
+     "w:sheer#s2": "The path ended at a sheer cliff."
+    },
+    "swap": "前者表示程度，后者说地势，互换后都读不通。"
+   }
+  },
+  "w:stuffy": {
+   "s1/s2": {
+    "examples": {
+     "w:stuffy#s1": "The room was hot and stuffy.",
+     "w:stuffy#s2": "The dinner was formal and stuffy."
+    },
+    "swap": "前者说空气不流通，后者说气氛拘谨，互换后都读不通。"
+   }
+  },
+  "w:superpower": {
+   "s1/s2": {
+    "examples": {
+     "w:superpower#s1": "Flying is my dream superpower.",
+     "w:superpower#s2": "The country became a superpower."
+    },
+    "swap": "前者是一种能力，后者是国家，互换后都读不通。"
+   }
+  },
+  "w:suspension": {
+   "s1/s2": {
+    "examples": {
+     "w:suspension#s1": "The car has a soft suspension.",
+     "w:suspension#s2": "Bad weather led to the suspension of flights."
+    },
+    "swap": "前者是悬挂装置，后者是停下不做，互换后都读不通。"
+   }
+  },
+  "w:teller": {
+   "s1/s2": {
+    "examples": {
+     "w:teller#s1": "The bank teller counted the money.",
+     "w:teller#s2": "Grandpa was a great story teller."
+    },
+    "swap": "前者在银行工作，后者讲故事，互换后都读不通。"
+   }
+  },
+  "w:tender": {
+   "s1/s2": {
+    "examples": {
+     "w:tender#s1": "The meat was tender.",
+     "w:tender#s2": "She gave him a tender smile."
+    },
+    "swap": "前者说食物，后者说态度，互换后都读不通。"
+   }
+  },
+  "w:buck": {
+   "s1/s2": {
+    "examples": {
+     "w:buck#s1": "The hat cost ten bucks.",
+     "w:buck#s2": "A buck ran out of the trees."
+    },
+    "swap": "前者说的是钱，后者说的是动物，互换后读不通。"
+   }
+  },
+  "w:mold": {
+   "s1/s2": {
+    "examples": {
+     "w:mold#s1": "Mold grew on the bread.",
+     "w:mold#s2": "Pour the jelly into a mold."
+    },
+    "swap": "前者说的是长出来的脏东西，后者说的是做形状的工具，互换后读不通。"
+   }
+  },
+  "w:plaque": {
+   "s1/s2": {
+    "examples": {
+     "w:plaque#s1": "A plaque on the wall names the writer.",
+     "w:plaque#s2": "Plaque builds up on teeth."
+    },
+    "swap": "前者说的是墙上的牌子，后者说的是身体里长的东西，互换后读不通。"
+   }
+  },
+  "w:salon": {
+   "s1/s2": {
+    "examples": {
+     "w:salon#s1": "Writers met at her weekly salon.",
+     "w:salon#s2": "She had her hair cut at a salon."
+    },
+    "swap": "前者说的是聚会，后者说的是店，互换后读不通。"
+   }
+  },
+  "w:fig": {
+   "s1/s2": {
+    "examples": {
+     "w:fig#s1": "She picked a ripe fig from the tree.",
+     "w:fig#s2": "The results are shown in Fig. 2."
+    },
+    "swap": "前者说的是吃的水果，后者说的是书里带编号的图，互换后读不通。"
+   }
+  },
+  "w:foil": {
+   "s1/s2": {
+    "examples": {
+     "w:foil#s1": "Wrap the fish in foil.",
+     "w:foil#s2": "She won a medal in the foil."
+    },
+    "swap": "前者说的是包东西的金属薄片，后者说的是运动用的剑，互换后读不通。"
+   }
+  },
+  "w:graze": {
+   "s1/s2": {
+    "examples": {
+     "w:graze#s1": "The sheep grazed on the hill.",
+     "w:graze#s2": "The ball grazed his arm."
+    },
+    "swap": "前者说的是动物吃东西，后者说的是轻轻碰到，互换后读不通。"
+   }
+  },
+  "w:chop": {
+   "s2/s3": {
+    "examples": {
+     "w:chop#s2": "He cooked a lamb chop for dinner.",
+     "w:chop#s3": "The young singer showed off her chops on stage."
+    },
+    "swap": "前者说的是动作或肉，后者说的是人的本领，互换后读不通。"
+   }
+  },
+  "w:iris": {
+   "s1/s2": {
+    "examples": {
+     "w:iris#s1": "The iris gives the eye its color.",
+     "w:iris#s2": "Purple irises grew by the pond."
+    },
+    "swap": "前者说的是眼睛的部分，后者说的是花，互换后读不通。"
+   }
+  },
+  "w:racket": {
+   "s1/s2": {
+    "examples": {
+     "w:racket#s1": "He bought a new tennis racket.",
+     "w:racket#s2": "The children made a racket upstairs."
+    },
+    "swap": "前者说的是打球用的，后者说的是声音，互换后读不通。"
+   }
+  },
+  "w:margin": {
+   "s1/s2": {
+    "examples": {
+     "w:margin#s1": "She wrote notes in the margin.",
+     "w:margin#s2": "We won by a narrow margin."
+    },
+    "swap": "前者说的是书页的边，后者说的是相差多少，互换后读不通。"
+   }
+  },
+  "w:astronomical": {
+   "s1/s2": {
+    "examples": {
+     "w:astronomical#s1": "They built an astronomical tool.",
+     "w:astronomical#s2": "The price was astronomical."
+    },
+    "swap": "前者说的是和星空有关，后者说的是数目大得惊人，互换后读不通。"
+   }
+  },
+  "w:flush": {
+   "s1/s2": {
+    "examples": {
+     "w:flush#s1": "Her face flushed with anger.",
+     "w:flush#s2": "Please flush the toilet."
+    },
+    "swap": "前者说的是人的脸，后者说的是用水冲，互换后读不通。"
+   }
+  },
+  "w:toll": {
+   "s1/s2": {
+    "examples": {
+     "w:toll#s1": "The war took a heavy toll.",
+     "w:toll#s2": "Drivers pay a toll at the bridge."
+    },
+    "swap": "前者说的是坏的影响，后者说的是钱，互换后读不通。"
+   }
+  },
+  "w:transcript": {
+   "s1/s2": {
+    "examples": {
+     "w:transcript#s1": "Read the transcript of the interview.",
+     "w:transcript#s2": "The college asked for her transcript."
+    },
+    "swap": "前者说的是说话写成的文字，后者说的是学校里的分数，互换后读不通。"
+   }
+  },
+  "w:complication": {
+   "s1/s2": {
+    "examples": {
+     "w:complication#s1": "He had complications after surgery.",
+     "w:complication#s2": "Money was another complication."
+    },
+    "swap": "前者说的是病情，后者说的是事情更难办，互换后读不通。"
+   }
+  },
+  "w:cape": {
+   "s1/s2": {
+    "examples": {
+     "w:cape#s1": "The hero wears a red cape.",
+     "w:cape#s2": "The ship sailed round the cape."
+    },
+    "swap": "前者说的是穿的，后者说的是伸进海里的陆地，互换后读不通。"
+   }
+  },
+  "w:explosive": {
+   "s1/s2": {
+    "examples": {
+     "w:explosive#s1": "The factory stores explosive gas.",
+     "w:explosive#s2": "The report made explosive claims about the bank."
+    },
+    "swap": "前者说的是会炸开的，后者说的是消息、说法影响大，互换后读不通。"
+   }
+  },
+  "w:blast": {
+   "s1/s2": {
+    "examples": {
+     "w:blast#s1": "Music blasted from the car.",
+     "w:blast#s2": "The rocket blasted off."
+    },
+    "swap": "前者说的是声音、爆炸，后者说的是火箭起飞，互换后读不通。"
+   }
+  },
+  "w:cricket": {
+   "s1/s2": {
+    "examples": {
+     "w:cricket#s1": "He plays cricket after school.",
+     "w:cricket#s2": "A cricket sang in the grass."
+    },
+    "swap": "前者说的是运动，后者说的是昆虫，互换后读不通。"
+   }
+  },
+  "w:lace": {
+   "s2/s3": {
+    "examples": {
+     "w:lace#s2": "Her words were laced with sadness.",
+     "w:lace#s3": "He laced up his boots."
+    },
+    "swap": "前者说的是带着某种感情或东西，后者说的是把鞋带系好，互换后读不通。"
+   }
+  },
+  "w:spine": {
+   "s1/s2": {
+    "examples": {
+     "w:spine#s1": "He hurt his spine in the fall.",
+     "w:spine#s2": "The title is on the spine of the book."
+    },
+    "swap": "前者说的是身体的，后者说的是书的，互换后读不通。"
+   }
+  },
+  "w:viable": {
+   "s1/s2": {
+    "examples": {
+     "w:viable#s1": "Is this a viable plan?",
+     "w:viable#s2": "Only half of the seeds were viable."
+    },
+    "swap": "前者说的是计划、做法，后者说的是有生命的东西，互换后读不通。"
+   }
+  },
+  "w:haunt": {
+   "s1/s2": {
+    "examples": {
+     "w:haunt#s1": "The memory haunted him for years.",
+     "w:haunt#s2": "People say a ghost haunts the house."
+    },
+    "swap": "前者说的是心里放不下，后者说的是鬼怪故事，互换后读不通。"
+   }
+  },
+  "w:cultivation": {
+   "s1/s2": {
+    "examples": {
+     "w:cultivation#s1": "The cultivation of good habits takes time.",
+     "w:cultivation#s2": "The land is used for rice cultivation."
+    },
+    "swap": "前者说的是人的品质，后者说的是种地，互换后读不通。"
+   }
+  },
+  "w:descent": {
+   "s1/s2": {
+    "examples": {
+     "w:descent#s1": "The descent from the peak took hours.",
+     "w:descent#s2": "She is of Irish descent."
+    },
+    "swap": "前者说的是往下走，后者说的是祖上是哪里人，互换后读不通。"
+   }
+  },
+  "w:condense": {
+   "s1/s2": {
+    "examples": {
+     "w:condense#s1": "Steam condensed on the window.",
+     "w:condense#s2": "He condensed the report to one page."
+    },
+    "swap": "前者说的是气变成水，后者说的是变短，互换后读不通。"
+   }
+  },
+  "w:threshold": {
+   "s1/s2": {
+    "examples": {
+     "w:threshold#s1": "She has a low threshold for pain.",
+     "w:threshold#s2": "He stood on the threshold."
+    },
+    "swap": "前者说的是到某一点才起作用，后者说的是门口，互换后读不通。"
+   }
+  },
+  "w:cabinet": {
+   "s1/s2": {
+    "examples": {
+     "w:cabinet#s1": "The cups are in the cabinet.",
+     "w:cabinet#s2": "The cabinet met this morning."
+    },
+    "swap": "前者说的是家具，后者说的是政府，互换后读不通。"
+   }
+  },
+  "w:whip": {
+   "s1/s2": {
+    "examples": {
+     "w:whip#s1": "The wind whipped the flag.",
+     "w:whip#s2": "She whipped the cream."
+    },
+    "swap": "前者说的是动作快，后者说的是做吃的，互换后读不通。"
+   }
+  },
+  "w:shelve": {
+   "s1/s2": {
+    "examples": {
+     "w:shelve#s1": "She shelved the books neatly.",
+     "w:shelve#s2": "They shelved the plan for a year."
+    },
+    "swap": "前者说的是书和物品，后者说的是计划，互换后读不通。"
+   }
+  },
+  "w:chord": {
+   "s1/s2": {
+    "examples": {
+     "w:chord#s1": "He played a simple chord.",
+     "w:chord#s2": "Her words struck a chord with me."
+    },
+    "swap": "前者说的是音乐，后者说的是打动人，互换后读不通。"
+   }
+  },
+  "w:administer": {
+   "s1/s2": {
+    "examples": {
+     "w:administer#s1": "The nurse administered the drug.",
+     "w:administer#s2": "The office administers the fund."
+    },
+    "swap": "前者说的是给人用药，后者说的是管事情，互换后读不通。"
+   }
+  },
+  "w:butt": {
+   "s1/s2": {
+    "examples": {
+     "w:butt#s1": "He fell on his butt.",
+     "w:butt#s2": "He threw away the cigarette butt."
+    },
+    "swap": "前者说的是身体的部分，后者说的是剩下的一头，互换后读不通。"
+   }
+  },
+  "w:conjunction": {
+   "s1/s2": {
+    "examples": {
+     "w:conjunction#s1": "\"And\" is a conjunction.",
+     "w:conjunction#s2": "We held the show in conjunction with a school."
+    },
+    "swap": "前者说的是语法，后者说的是一起做，互换后读不通。"
+   }
+  },
+  "w:cram": {
+   "s1/s2": {
+    "examples": {
+     "w:cram#s1": "He crammed for the test all night.",
+     "w:cram#s2": "She crammed the clothes into a bag."
+    },
+    "swap": "前者说的是学习，后者说的是放东西，互换后读不通。"
+   }
+  },
+  "w:dashboard": {
+   "s1/s2": {
+    "examples": {
+     "w:dashboard#s1": "The keys are on the dashboard.",
+     "w:dashboard#s2": "The dashboard shows today's sales."
+    },
+    "swap": "前者说的是车里，后者说的是电脑屏幕上，互换后读不通。"
+   }
+  },
+  "w:personally": {
+   "s1/s3": {
+    "examples": {
+     "w:personally#s1": "Personally, I prefer tea.",
+     "w:personally#s3": "Don't take his words personally."
+    },
+    "swap": "一个是说话人表明自己的看法，一个是把别人的话当成冲着自己来的；「别就个人而言他的话」读不通"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:personally#s2": "The manager thanked us personally.",
+     "w:personally#s3": "Don't take his words personally."
+    },
+    "swap": "一个是本人出面做，一个是觉得在说自己；「别亲自对待他的话」意思变了"
+   }
+  },
+  "w:anchor": {
+   "s1/s3": {
+    "examples": {
+     "w:anchor#s1": "The ship dropped its anchor near the beach.",
+     "w:anchor#s3": "The news anchor read the headlines."
+    },
+    "swap": "一个是船上的铁锚，一个是念新闻的人"
+   }
+  },
+  "w:backside": {
+   "s1/s2": {
+    "examples": {
+     "w:backside#s1": "There is a map on the backside of the card.",
+     "w:backside#s2": "He slipped and landed on his backside."
+    },
+    "swap": "一个是卡片的背面，一个是人的身体部位"
+   }
+  },
+  "w:brightness": {
+   "s1/s3": {
+    "examples": {
+     "w:brightness#s1": "The brightness of the sun hurt my eyes.",
+     "w:brightness#s3": "The teacher praised the boy for his brightness."
+    },
+    "swap": "一个说光，一个说人聪明；「太阳的聪明」读不通"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:brightness#s2": "Turn down the brightness of the screen.",
+     "w:brightness#s3": "The teacher praised the boy for his brightness."
+    },
+    "swap": "屏幕调的是明暗，不是聪明"
+   }
+  },
+  "w:compensation": {
+   "s1/s2": {
+    "examples": {
+     "w:compensation#s1": "The airline paid her compensation for the lost bag.",
+     "w:compensation#s2": "The job offers good compensation and long holidays."
+    },
+    "swap": "一个是赔损失，一个是付给员工的报酬"
+   }
+  },
+  "w:decay": {
+   "s1/s3": {
+    "examples": {
+     "w:decay#s1": "The fallen leaves slowly decayed.",
+     "w:decay#s3": "The element decays into lead over millions of years."
+    },
+    "swap": "树叶是腐烂，元素是放出射线变成别的元素"
+   }
+  },
+  "w:deliberate": {
+   "s1/s2": {
+    "examples": {
+     "w:deliberate#s1": "It was a deliberate lie, not a mistake.",
+     "w:deliberate#s2": "The old man took slow and deliberate steps."
+    },
+    "swap": "一个说存心，一个说不慌不忙；「从容的谎」意思变了"
+   }
+  },
+  "w:deliberately": {
+   "s1/s2": {
+    "examples": {
+     "w:deliberately#s1": "She deliberately broke the window.",
+     "w:deliberately#s2": "He spoke slowly and deliberately."
+    },
+    "swap": "一个说存心，一个说不慌不忙；「慢慢地、故意地说」意思变了"
+   }
+  },
+  "w:delicacy": {
+   "s1/s2": {
+    "examples": {
+     "w:delicacy#s1": "Snails are a delicacy in France.",
+     "w:delicacy#s2": "The delicacy of the petals means they tear easily."
+    },
+    "swap": "一个是好吃的东西，一个是容易弄坏"
+   }
+  },
+  "w:effective": {
+   "s1/s3": {
+    "examples": {
+     "w:effective#s1": "The medicine is effective against colds.",
+     "w:effective#s3": "The new rules are effective from May 1."
+    },
+    "swap": "一个说管用，一个说从哪天起算"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:effective#s2": "It was an effective speech that won many votes.",
+     "w:effective#s3": "The new rules are effective from May 1."
+    },
+    "swap": "一个说有说服力，一个说从哪天起算"
+   }
+  },
+  "w:garage": {
+   "s1/s2": {
+    "examples": {
+     "w:garage#s1": "She parked the car in the garage.",
+     "w:garage#s2": "The garage repaired my car in two days."
+    },
+    "swap": "一个是停车的地方，一个是修车的店"
+   }
+  },
+  "w:genetics": {
+   "s1/s2": {
+    "examples": {
+     "w:genetics#s1": "He studies genetics at university.",
+     "w:genetics#s2": "Your height depends partly on your genetics."
+    },
+    "swap": "一个是学科，一个是人自带的遗传特征"
+   }
+  },
+  "w:growth": {
+   "s1/s3": {
+    "examples": {
+     "w:growth#s1": "Milk is good for children’s growth.",
+     "w:growth#s3": "The doctor removed a growth from his neck."
+    },
+    "swap": "一个是长大，一个是身上长出的肿块"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:growth#s2": "The country has seen strong economic growth.",
+     "w:growth#s3": "The doctor removed a growth from his neck."
+    },
+    "swap": "一个是数量变多，一个是身上长出的肿块"
+   }
+  },
+  "w:happily": {
+   "s1/s3": {
+    "examples": {
+     "w:happily#s1": "The children played happily in the garden.",
+     "w:happily#s3": "Happily, no one was hurt in the crash."
+    },
+    "swap": "一个说玩得高兴，一个是说话人觉得幸运"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:happily#s2": "I would happily help you move house.",
+     "w:happily#s3": "Happily, no one was hurt in the crash."
+    },
+    "swap": "一个说愿意，一个是说话人觉得幸运"
+   }
+  },
+  "w:harbor": {
+   "s2/s3": {
+    "examples": {
+     "w:harbor#s2": "He still harbors a secret wish to act.",
+     "w:harbor#s3": "The old wall harbors dozens of birds."
+    },
+    "swap": "一个是心里存着想法，一个是给鸟住的地方"
+   }
+  },
+  "w:harmonize": {
+   "s1/s2": {
+    "examples": {
+     "w:harmonize#s1": "The new building harmonizes with the old street.",
+     "w:harmonize#s2": "The sisters harmonized while their father played the guitar."
+    },
+    "swap": "一个说看着相配，一个说一起唱不同声部"
+   }
+  },
+  "w:landmark": {
+   "s1/s3": {
+    "examples": {
+     "w:landmark#s1": "The old tree is a landmark for drivers.",
+     "w:landmark#s3": "The law was a landmark in the fight for equal rights."
+    },
+    "swap": "一个是认路用的东西，一个是重大事件"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:landmark#s2": "The tower is the most famous landmark in the city.",
+     "w:landmark#s3": "The law was a landmark in the fight for equal rights."
+    },
+    "swap": "一个是建筑，一个是重大事件"
+   }
+  },
+  "w:literate": {
+   "s1/s2": {
+    "examples": {
+     "w:literate#s1": "Only half of the villagers were literate.",
+     "w:literate#s2": "Students need to be computer literate."
+    },
+    "swap": "一个说会读写，一个说懂电脑"
+   }
+  },
+  "w:maker": {
+   "s1/s2": {
+    "examples": {
+     "w:maker#s1": "The film maker won a prize.",
+     "w:maker#s2": "Put some water in the coffee maker."
+    },
+    "swap": "一个是人，一个是机器"
+   }
+  },
+  "w:oral": {
+   "s1/s2": {
+    "examples": {
+     "w:oral#s1": "We have an oral exam in English today.",
+     "w:oral#s2": "Brushing your teeth is good for oral health."
+    },
+    "swap": "一个说用嘴讲，一个说嘴里的健康"
+   }
+  },
+  "w:overcharge": {
+   "s1/s2": {
+    "examples": {
+     "w:overcharge#s1": "The taxi driver overcharged us by ten dollars.",
+     "w:overcharge#s2": "If you overcharge the battery, it may get hot."
+    },
+    "swap": "一个是多要钱，一个是电充过头"
+   }
+  },
+  "w:pharmacy": {
+   "s1/s2": {
+    "examples": {
+     "w:pharmacy#s1": "I bought some medicine at the pharmacy.",
+     "w:pharmacy#s2": "She is studying pharmacy at college."
+    },
+    "swap": "一个是买药的店，一个是学的专业"
+   }
+  },
+  "w:picker": {
+   "s1/s2": {
+    "examples": {
+     "w:picker#s1": "The apple pickers start work at dawn.",
+     "w:picker#s2": "Use this litter picker so you don’t have to bend down."
+    },
+    "swap": "一个是人，一个是夹东西的工具"
+   }
+  },
+  "w:presence": {
+   "s1/s3": {
+    "examples": {
+     "w:presence#s1": "Tests showed the presence of lead in the water.",
+     "w:presence#s3": "The actor has a strong stage presence."
+    },
+    "swap": "一个说有这东西，一个说人的气场"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:presence#s2": "He was nervous in the presence of the king.",
+     "w:presence#s3": "The actor has a strong stage presence."
+    },
+    "swap": "一个说在某人面前，一个说人的气场"
+   }
+  },
+  "w:prime": {
+   "s1/s4": {
+    "examples": {
+     "w:prime#s1": "The shop is in a prime spot.",
+     "w:prime#s4": "Seven is a prime number."
+    },
+    "swap": "一个说位置最好，一个是数学里的质数"
+   }
+  },
+  "w:promotion": {
+   "s1/s4": {
+    "examples": {
+     "w:promotion#s1": "She got a promotion to manager.",
+     "w:promotion#s4": "The group works for the promotion of world peace."
+    },
+    "swap": "一个是升职，一个是让和平往前走"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:promotion#s2": "He travelled a lot for the promotion of his new book.",
+     "w:promotion#s4": "The group works for the promotion of world peace."
+    },
+    "swap": "一个是让人知道新书，一个是让和平往前走"
+   },
+   "s3/s4": {
+    "examples": {
+     "w:promotion#s3": "The shop has a promotion on shoes this week.",
+     "w:promotion#s4": "The group works for the promotion of world peace."
+    },
+    "swap": "一个是打折活动，一个是让和平往前走"
+   }
+  },
+  "w:pump": {
+   "s1/s3": {
+    "examples": {
+     "w:pump#s1": "The heart pumps blood around the body.",
+     "w:pump#s3": "He pumped his fist when he won."
+    },
+    "swap": "一个是把血送出去，一个是用力挥拳"
+   }
+  },
+  "w:reader": {
+   "s1/s3": {
+    "examples": {
+     "w:reader#s1": "The writer gets letters from her readers.",
+     "w:reader#s3": "The class uses a simple English reader."
+    },
+    "swap": "一个是人，一个是课本一样的书"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:reader#s2": "I read the novel on my e-book reader.",
+     "w:reader#s3": "The class uses a simple English reader."
+    },
+    "swap": "一个是机器，一个是课本一样的书"
+   }
+  },
+  "w:recorder": {
+   "s1/s3": {
+    "examples": {
+     "w:recorder#s1": "He switched on the tape recorder.",
+     "w:recorder#s3": "He was a careful recorder of village life."
+    },
+    "swap": "一个是机器，一个是人"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:recorder#s2": "She learned to play the recorder at school.",
+     "w:recorder#s3": "He was a careful recorder of village life."
+    },
+    "swap": "一个是乐器，一个是人"
+   }
+  },
+  "w:regulator": {
+   "s1/s2": {
+    "examples": {
+     "w:regulator#s1": "The regulator fined the bank for breaking the rules.",
+     "w:regulator#s2": "The sea is a regulator of the climate."
+    },
+    "swap": "一个是管银行的机构，一个是起调节作用的东西"
+   }
+  },
+  "w:resignation": {
+   "s1/s2": {
+    "examples": {
+     "w:resignation#s1": "He handed in his resignation on Monday.",
+     "w:resignation#s2": "She accepted the bad news with resignation."
+    },
+    "swap": "一个是交上去的辞呈，一个是只好接受的心情"
+   }
+  },
+  "w:rider": {
+   "s1/s2": {
+    "examples": {
+     "w:rider#s1": "The rider fell off his horse.",
+     "w:rider#s2": "Bus riders can now pay by phone."
+    },
+    "swap": "一个骑在马上，一个坐在公交车里"
+   }
+  },
+  "w:scholar": {
+   "s1/s2": {
+    "examples": {
+     "w:scholar#s1": "The scholar has written ten books on history.",
+     "w:scholar#s2": "The young scholars ran home when the school bell rang."
+    },
+    "swap": "一个是做学问的人，一个是上学的孩子"
+   }
+  },
+  "w:sketch": {
+   "s1/s3": {
+    "examples": {
+     "w:sketch#s1": "He drew a quick sketch of the house.",
+     "w:sketch#s3": "The students performed a comedy sketch."
+    },
+    "swap": "一个是画，一个是演的短剧"
+   }
+  },
+  "w:slight": {
+   "s1/s5": {
+    "examples": {
+     "w:slight#s1": "There is a slight smell of gas.",
+     "w:slight#s5": "She was a slight girl with long hair."
+    },
+    "swap": "一个说程度轻，一个说人瘦小"
+   }
+  },
+  "w:sniff": {
+   "s1/s3": {
+    "examples": {
+     "w:sniff#s1": "The dog sniffed the bag.",
+     "w:sniff#s3": "The boy sniffed and wiped away his tears."
+    },
+    "swap": "一个是闻东西，一个是哭时抽鼻子"
+   }
+  },
+  "w:sticky": {
+   "s1/s4": {
+    "examples": {
+     "w:sticky#s1": "My fingers were sticky with honey.",
+     "w:sticky#s4": "It was a hot, sticky night and no one could sleep."
+    },
+    "swap": "一个说粘手，一个说天气闷热"
+   },
+   "s2/s4": {
+    "examples": {
+     "w:sticky#s2": "He found himself in a sticky situation.",
+     "w:sticky#s4": "It was a hot, sticky night and no one could sleep."
+    },
+    "swap": "一个说事情难办，一个说天气闷热"
+   }
+  },
+  "w:tolerance": {
+   "s1/s2": {
+    "examples": {
+     "w:tolerance#s1": "We should show tolerance towards other beliefs.",
+     "w:tolerance#s2": "The parts are made to a tolerance of 0.1 millimetres."
+    },
+    "swap": "一个是对人宽容，一个是零件允许差多少"
+   }
+  },
+  "w:trail": {
+   "s1/s3": {
+    "examples": {
+     "w:trail#s1": "We walked along a mountain trail.",
+     "w:trail#s3": "The hunters followed the trail of the bear."
+    },
+    "swap": "一个是给人走的小路，一个是熊留下的脚印"
+   }
+  },
+  "w:translator": {
+   "s1/s2": {
+    "examples": {
+     "w:translator#s1": "She works as a translator for a publisher.",
+     "w:translator#s2": "The tourist typed the question into his pocket translator."
+    },
+    "swap": "一个是人，一个是机器"
+   }
+  },
+  "w:widely": {
+   "s1/s3": {
+    "examples": {
+     "w:widely#s1": "He has travelled widely in Asia.",
+     "w:widely#s3": "She smiled widely and waved at us."
+    },
+    "swap": "一个说走过很多地方，一个说笑时嘴张得大"
+   },
+   "s2/s3": {
+    "examples": {
+     "w:widely#s2": "The writer is widely known.",
+     "w:widely#s3": "She smiled widely and waved at us."
+    },
+    "swap": "一个说很多人知道，一个说笑时嘴张得大"
+   }
+  },
+  "w:playbook": {
+   "s1/s2": {
+    "examples": {
+     "w:playbook#s1": "The company is rewriting the traditional playbook.",
+     "w:playbook#s2": "Read the whole playbook to learn your part."
+    },
+    "swap": "一个是一套做法，一个是演出用的剧本"
+   }
+  },
+  "w:accomplished": {
+   "s1/s2": {
+    "examples": {
+     "w:accomplished#s1": "She is an accomplished pianist.",
+     "w:accomplished#s2": "I felt accomplished after cleaning the whole house."
+    },
+    "swap": "一个说别人公认她弹得好，一个说自己心里满足；「有成就感的钢琴家」意思变了"
+   }
+  },
+  "w:discharge": {
+   "s2/s4": {
+    "examples": {
+     "w:discharge#s2": "He discharged his duties well.",
+     "w:discharge#s4": "The patient was discharged on Monday."
+    },
+    "swap": "病人不能「被履行义务」，职责也不能「出院」"
+   },
+   "s3/s4": {
+    "examples": {
+     "w:discharge#s3": "The factory discharges waste water into the river.",
+     "w:discharge#s4": "The patient was discharged on Monday."
+    },
+    "swap": "排放的是水、气，出院的是人，互换读不通"
+   }
+  },
+  "w:prompt": {
+   "s1/s4": {
+    "examples": {
+     "w:prompt#s1": "The rain prompted us to leave early.",
+     "w:prompt#s4": "I prompted the AI in English."
+    },
+    "swap": "一个是引起行动，一个是给提示、输入提示词，互换读不通"
+   }
+  }
+ },
+ "pending": {
+  "w:absolute": [
+   "s2/s3"
+  ],
+  "w:abstraction": [
+   "s1/s2"
+  ],
+  "w:acceptance": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:accidentally": [
+   "s1/s2"
+  ],
+  "w:accusation": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:addictive": [
+   "s1/s2"
+  ],
+  "w:admirable": [
+   "s1/s2"
+  ],
+  "w:adulthood": [
+   "s1/s2"
+  ],
+  "w:archive": [
+   "s1/s2"
+  ],
+  "w:arrival": [
+   "s1/s2"
+  ],
+  "w:attraction": [
+   "s1/s2"
+  ],
+  "w:attractive": [
+   "s1/s2"
+  ],
+  "w:await": [
+   "s1/s2"
+  ],
+  "w:awaken": [
+   "s1/s2"
+  ],
+  "w:awareness": [
+   "s1/s2"
+  ],
+  "w:basically": [
+   "s1/s2"
+  ],
+  "w:biochemical": [
+   "s1/s2"
+  ],
+  "w:bottomless": [
+   "s1/s2"
+  ],
+  "w:brighten": [
+   "s1/s3"
+  ],
+  "w:brightness": [
+   "s1/s2"
+  ],
+  "w:cater": [
+   "s1/s2"
+  ],
+  "w:celebration": [
+   "s1/s2"
+  ],
+  "w:certification": [
+   "s1/s2"
+  ],
+  "w:checkout": [
+   "s2/s3"
+  ],
+  "w:childcare": [
+   "s1/s2"
+  ],
+  "w:clinical": [
+   "s1/s2"
+  ],
+  "w:combination": [
+   "s1/s2"
+  ],
+  "w:confirmation": [
+   "s1/s2"
+  ],
+  "w:connection": [
+   "s2/s3"
+  ],
+  "w:connectivity": [
+   "s1/s2"
+  ],
+  "w:considerable": [
+   "s1/s2"
+  ],
+  "w:consistently": [
+   "s1/s2"
+  ],
+  "w:constructive": [
+   "s1/s2"
+  ],
+  "w:consult": [
+   "s1/s2"
+  ],
+  "w:continually": [
+   "s1/s2"
+  ],
+  "w:daylight": [
+   "s1/s2"
+  ],
+  "w:deepen": [
+   "s1/s2",
+   "s1/s3",
+   "s1/s4",
+   "s2/s3",
+   "s2/s4",
+   "s3/s4"
+  ],
+  "w:deeply": [
+   "s1/s3"
+  ],
+  "w:define": [
+   "s2/s4"
+  ],
+  "w:definite": [
+   "s1/s2"
+  ],
+  "w:demonstration": [
+   "s1/s2"
+  ],
+  "w:developer": [
+   "s1/s2"
+  ],
+  "w:devotion": [
+   "s1/s2"
+  ],
+  "w:differentiate": [
+   "s2/s3"
+  ],
+  "w:directly": [
+   "s1/s2"
+  ],
+  "w:disadvantage": [
+   "s1/s2"
+  ],
+  "w:disagreement": [
+   "s1/s2"
+  ],
+  "w:disbelief": [
+   "s1/s2"
+  ],
+  "w:distinction": [
+   "s1/s2"
+  ],
+  "w:distinctive": [
+   "s1/s2"
+  ],
+  "w:distribute": [
+   "s1/s2"
+  ],
+  "w:diver": [
+   "s1/s2"
+  ],
+  "w:diversity": [
+   "s1/s2"
+  ],
+  "w:dominant": [
+   "s1/s2"
+  ],
+  "w:doorstep": [
+   "s1/s2"
+  ],
+  "w:doubtful": [
+   "s1/s3"
+  ],
+  "w:ecosystem": [
+   "s1/s2"
+  ],
+  "w:effective": [
+   "s1/s2"
+  ],
+  "w:emptiness": [
+   "s1/s2"
+  ],
+  "w:encouragement": [
+   "s1/s2"
+  ],
+  "w:ending": [
+   "s1/s2"
+  ],
+  "w:endless": [
+   "s1/s2"
+  ],
+  "w:enjoyment": [
+   "s1/s2"
+  ],
+  "w:enlarge": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:equally": [
+   "s1/s2"
+  ],
+  "w:exception": [
+   "s1/s2"
+  ],
+  "w:explanation": [
+   "s1/s2"
+  ],
+  "w:explode": [
+   "s1/s5"
+  ],
+  "w:exploration": [
+   "s1/s2"
+  ],
+  "w:explorer": [
+   "s1/s2"
+  ],
+  "w:faithful": [
+   "s1/s2"
+  ],
+  "w:familiarity": [
+   "s1/s2"
+  ],
+  "w:fatty": [
+   "s1/s2"
+  ],
+  "w:fictional": [
+   "s1/s2"
+  ],
+  "w:fingerprint": [
+   "s1/s2"
+  ],
+  "w:fluency": [
+   "s1/s2"
+  ],
+  "w:forgiveness": [
+   "s1/s2"
+  ],
+  "w:freely": [
+   "s1/s2"
+  ],
+  "w:freezer": [
+   "s1/s2"
+  ],
+  "w:geometric": [
+   "s1/s2"
+  ],
+  "w:gladly": [
+   "s1/s2"
+  ],
+  "w:govern": [
+   "s2/s3"
+  ],
+  "w:harden": [
+   "s1/s2"
+  ],
+  "w:haven": [
+   "s1/s2"
+  ],
+  "w:heady": [
+   "s1/s2"
+  ],
+  "w:helpless": [
+   "s1/s2"
+  ],
+  "w:hesitation": [
+   "s1/s2"
+  ],
+  "w:historical": [
+   "s1/s2"
+  ],
+  "w:honorable": [
+   "s1/s2"
+  ],
+  "w:identification": [
+   "s1/s2"
+  ],
+  "w:imagination": [
+   "s1/s2"
+  ],
+  "w:imperfection": [
+   "s1/s2"
+  ],
+  "w:improper": [
+   "s1/s2"
+  ],
+  "w:improvement": [
+   "s1/s2"
+  ],
+  "w:inconsistency": [
+   "s1/s2"
+  ],
+  "w:indication": [
+   "s1/s2"
+  ],
+  "w:indirect": [
+   "s1/s2"
+  ],
+  "w:industrial": [
+   "s1/s2"
+  ],
+  "w:inference": [
+   "s1/s2"
+  ],
+  "w:inspect": [
+   "s1/s2"
+  ],
+  "w:intelligence": [
+   "s1/s2"
+  ],
+  "w:intensely": [
+   "s1/s2"
+  ],
+  "w:intensify": [
+   "s1/s2"
+  ],
+  "w:intensive": [
+   "s1/s2"
+  ],
+  "w:interpretation": [
+   "s1/s2"
+  ],
+  "w:judgment": [
+   "s1/s3"
+  ],
+  "w:landmark": [
+   "s1/s2"
+  ],
+  "w:layout": [
+   "s1/s3"
+  ],
+  "w:lengthen": [
+   "s1/s2"
+  ],
+  "w:lessen": [
+   "s1/s2"
+  ],
+  "w:lifeless": [
+   "s1/s2"
+  ],
+  "w:lighten": [
+   "s1/s2"
+  ],
+  "w:likewise": [
+   "s1/s2"
+  ],
+  "w:limitation": [
+   "s1/s2"
+  ],
+  "w:loosen": [
+   "s1/s2"
+  ],
+  "w:manageable": [
+   "s1/s2"
+  ],
+  "w:meaningless": [
+   "s1/s2"
+  ],
+  "w:mechanical": [
+   "s1/s2"
+  ],
+  "w:mindless": [
+   "s1/s2"
+  ],
+  "w:modification": [
+   "s1/s2"
+  ],
+  "w:motivation": [
+   "s1/s2"
+  ],
+  "w:muddy": [
+   "s3/s4"
+  ],
+  "w:multiply": [
+   "s1/s3"
+  ],
+  "w:mutually": [
+   "s1/s2"
+  ],
+  "w:mysterious": [
+   "s1/s2"
+  ],
+  "w:noticeable": [
+   "s1/s2"
+  ],
+  "w:offender": [
+   "s1/s2"
+  ],
+  "w:orderly": [
+   "s1/s2"
+  ],
+  "w:outer": [
+   "s1/s2"
+  ],
+  "w:outright": [
+   "s2/s3"
+  ],
+  "w:outsider": [
+   "s1/s2"
+  ],
+  "w:particularly": [
+   "s1/s2"
+  ],
+  "w:passionate": [
+   "s1/s2"
+  ],
+  "w:passively": [
+   "s1/s2"
+  ],
+  "w:playful": [
+   "s1/s2"
+  ],
+  "w:poisonous": [
+   "s1/s2"
+  ],
+  "w:prayer": [
+   "s1/s2"
+  ],
+  "w:preparation": [
+   "s1/s2"
+  ],
+  "w:presence": [
+   "s1/s2"
+  ],
+  "w:promotion": [
+   "s2/s3"
+  ],
+  "w:protection": [
+   "s1/s2"
+  ],
+  "w:purposeful": [
+   "s1/s2"
+  ],
+  "w:quicken": [
+   "s2/s3"
+  ],
+  "w:reasonable": [
+   "s1/s2"
+  ],
+  "w:recollection": [
+   "s1/s2"
+  ],
+  "w:recommendation": [
+   "s1/s3"
+  ],
+  "w:reduction": [
+   "s1/s2"
+  ],
+  "w:relation": [
+   "s1/s2"
+  ],
+  "w:relaxation": [
+   "s1/s2"
+  ],
+  "w:relic": [
+   "s1/s2"
+  ],
+  "w:remark": [
+   "s1/s2"
+  ],
+  "w:reopen": [
+   "s1/s2"
+  ],
+  "w:representation": [
+   "s1/s2"
+  ],
+  "w:residence": [
+   "s1/s2"
+  ],
+  "w:resist": [
+   "s1/s3"
+  ],
+  "w:respondent": [
+   "s1/s2"
+  ],
+  "w:restriction": [
+   "s1/s2"
+  ],
+  "w:retirement": [
+   "s1/s2"
+  ],
+  "w:reunion": [
+   "s1/s2"
+  ],
+  "w:reviewer": [
+   "s1/s2"
+  ],
+  "w:rhythmic": [
+   "s1/s2"
+  ],
+  "w:routinely": [
+   "s1/s2"
+  ],
+  "w:safely": [
+   "s1/s2"
+  ],
+  "w:sandy": [
+   "s1/s2"
+  ],
+  "w:separation": [
+   "s1/s2"
+  ],
+  "w:sharp-eyed": [
+   "s1/s2"
+  ],
+  "w:sharpen": [
+   "s1/s2"
+  ],
+  "w:shorten": [
+   "s1/s2"
+  ],
+  "w:similarity": [
+   "s1/s2"
+  ],
+  "w:similarly": [
+   "s1/s2"
+  ],
+  "w:slight": [
+   "s3/s4"
+  ],
+  "w:smoky": [
+   "s1/s2"
+  ],
+  "w:specialize": [
+   "s1/s2"
+  ],
+  "w:sponsorship": [
+   "s1/s2"
+  ],
+  "w:starve": [
+   "s1/s4"
+  ],
+  "w:statement": [
+   "s1/s2"
+  ],
+  "w:static": [
+   "s1/s2"
+  ],
+  "w:stimulation": [
+   "s1/s2"
+  ],
+  "w:storage": [
+   "s1/s2"
+  ],
+  "w:straighten": [
+   "s1/s2"
+  ],
+  "w:strongly": [
+   "s1/s2"
+  ],
+  "w:summarize": [
+   "s1/s2"
+  ],
+  "w:sunrise": [
+   "s1/s2"
+  ],
+  "w:survivor": [
+   "s1/s2"
+  ],
+  "w:symbolize": [
+   "s1/s2"
+  ],
+  "w:tense": [
+   "s2/s3"
+  ],
+  "w:thinker": [
+   "s1/s2"
+  ],
+  "w:tighten": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:tightly": [
+   "s1/s2"
+  ],
+  "w:timely": [
+   "s1/s2"
+  ],
+  "w:transformation": [
+   "s1/s2"
+  ],
+  "w:trip": [
+   "s2/s3"
+  ],
+  "w:truly": [
+   "s1/s2"
+  ],
+  "w:uncertain": [
+   "s1/s2"
+  ],
+  "w:unclear": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:uncover": [
+   "s2/s3"
+  ],
+  "w:unemployment": [
+   "s1/s2"
+  ],
+  "w:unity": [
+   "s1/s2"
+  ],
+  "w:unlike": [
+   "s1/s2"
+  ],
+  "w:unofficial": [
+   "s1/s2"
+  ],
+  "w:unseen": [
+   "s1/s2"
+  ],
+  "w:unspoken": [
+   "s1/s2"
+  ],
+  "w:useless": [
+   "s1/s2"
+  ],
+  "w:variable": [
+   "s2/s3"
+  ],
+  "w:virtually": [
+   "s1/s2"
+  ],
+  "w:visibility": [
+   "s1/s2"
+  ],
+  "w:vitality": [
+   "s1/s2"
+  ],
+  "w:waterfront": [
+   "s1/s2"
+  ],
+  "w:weaken": [
+   "s1/s2"
+  ],
+  "w:whichever": [
+   "s1/s2",
+   "s3/s4"
+  ],
+  "w:whoever": [
+   "s1/s2"
+  ],
+  "w:wholly": [
+   "s1/s2"
+  ],
+  "w:widely": [
+   "s1/s2"
+  ],
+  "w:widen": [
+   "s1/s2"
+  ],
+  "w:worsen": [
+   "s1/s2"
+  ],
+  "w:wrongly": [
+   "s1/s2"
+  ],
+  "w:yearly": [
+   "s1/s2"
+  ],
+  "w:youthful": [
+   "s1/s2"
+  ]
+ },
+ "baseline": {
+  "w:absolute": [
+   "s1/s2",
+   "s1/s3"
+  ],
+  "w:abstraction": [
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:abusive": [
+   "s1/s2"
+  ],
+  "w:accessibility": [
+   "s1/s2"
+  ],
+  "w:accessible": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:accommodate": [
+   "s1/s2"
+  ],
+  "w:admission": [
+   "s1/s2"
+  ],
+  "w:adoption": [
+   "s1/s2"
+  ],
+  "w:alcoholic": [
+   "s1/s2"
+  ],
+  "w:amazingly": [
+   "s1/s2"
+  ],
+  "w:annoyance": [
+   "s1/s2"
+  ],
+  "w:anticipation": [
+   "s1/s2"
+  ],
+  "w:apparent": [
+   "s1/s2"
+  ],
+  "w:appearance": [
+   "s1/s2"
+  ],
+  "w:appoint": [
+   "s1/s2"
+  ],
+  "w:appreciation": [
+   "s1/s2"
+  ],
+  "w:approval": [
+   "s1/s2"
+  ],
+  "w:architecture": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:argument": [
+   "s1/s3"
+  ],
+  "w:arrange": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:artistic": [
+   "s1/s2"
+  ],
+  "w:assignment": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:associate": [
+   "s1/s2",
+   "s-new-9c1a4e974d27d3a2/s4"
+  ],
+  "w:athletic": [
+   "s1/s2"
+  ],
+  "w:attachment": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:attendance": [
+   "s1/s2"
+  ],
+  "w:attentive": [
+   "s1/s2"
+  ],
+  "w:attraction": [
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:awaken": [
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:awkwardness": [
+   "s1/s2"
+  ],
+  "w:badly": [
+   "s1/s2"
+  ],
+  "w:baggage": [
+   "s1/s2"
+  ],
+  "w:belly": [
+   "s1/s2"
+  ],
+  "w:biological": [
+   "s1/s2"
+  ],
+  "w:bittersweet": [
+   "s1/s2"
+  ],
+  "w:blindly": [
+   "s1/s2"
+  ],
+  "w:blueprint": [
+   "s1/s2"
+  ],
+  "w:bottleneck": [
+   "s1/s2"
+  ],
+  "w:bottomless": [
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:breakdown": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:breathless": [
+   "s1/s2"
+  ],
+  "w:briefly": [
+   "s1/s2"
+  ],
+  "w:brighten": [
+   "s1/s2",
+   "s2/s3"
+  ],
+  "w:brilliance": [
+   "s1/s2"
+  ],
+  "w:broadly": [
+   "s1/s2"
+  ],
+  "w:calculator": [
+   "s1/s2"
+  ],
+  "w:capitalize": [
+   "s1/s2"
+  ],
+  "w:cater": [
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:championship": [
+   "s1/s2"
+  ],
+  "w:changeable": [
+   "s1/s2"
+  ],
+  "w:characterize": [
+   "s1/s2"
+  ],
+  "w:checkout": [
+   "s1/s2",
+   "s1/s3"
+  ],
+  "w:cheerful": [
+   "s1/s2"
+  ],
+  "w:cheesy": [
+   "s1/s2"
+  ],
+  "w:citation": [
+   "s1/s2"
+  ],
+  "w:classified": [
+   "s1/s2"
+  ],
+  "w:classy": [
+   "s1/s2"
+  ],
+  "w:clearly": [
+   "s1/s2"
+  ],
+  "w:climber": [
+   "s1/s2"
+  ],
+  "w:closeness": [
+   "s1/s2"
+  ],
+  "w:closure": [
+   "s1/s2"
+  ],
+  "w:collective": [
+   "s1/s2"
+  ],
+  "w:combination": [
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:comforter": [
+   "s1/s2"
+  ],
+  "w:comparable": [
+   "s1/s2"
+  ],
+  "w:competitive": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:competitor": [
+   "s1/s2"
+  ],
+  "w:conception": [
+   "s1/s2"
+  ],
+  "w:conductor": [
+   "s1/s2"
+  ],
+  "w:connection": [
+   "s1/s2",
+   "s1/s3"
+  ],
+  "w:conserve": [
+   "s1/s2"
+  ],
+  "w:consideration": [
+   "s1/s2"
+  ],
+  "w:construct": [
+   "s1/s2"
+  ],
+  "w:consult": [
+   "s1/s3",
+   "s1/s4",
+   "s2/s3",
+   "s2/s4",
+   "s3/s4"
+  ],
+  "w:consumer": [
+   "s1/s2"
+  ],
+  "w:container": [
+   "s1/s2"
+  ],
+  "w:continuous": [
+   "s1/s2"
+  ],
+  "w:contribute": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:contributor": [
+   "s1/s2"
+  ],
+  "w:conversational": [
+   "s1/s2"
+  ],
+  "w:cooker": [
+   "s1/s2"
+  ],
+  "w:cooperative": [
+   "s2/s3"
+  ],
+  "w:cornerstone": [
+   "s1/s2"
+  ],
+  "w:counter": [
+   "s1/s2"
+  ],
+  "w:creation": [
+   "s1/s2"
+  ],
+  "w:critically": [
+   "s1/s2"
+  ],
+  "w:crossroads": [
+   "s1/s2"
+  ],
+  "w:curiously": [
+   "s1/s2"
+  ],
+  "w:darkness": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:deadly": [
+   "s1/s2"
+  ],
+  "w:decisive": [
+   "s1/s2"
+  ],
+  "w:decoration": [
+   "s1/s2"
+  ],
+  "w:deeply": [
+   "s1/s2",
+   "s2/s3"
+  ],
+  "w:defender": [
+   "s1/s2"
+  ],
+  "w:defensive": [
+   "s1/s2"
+  ],
+  "w:define": [
+   "s1/s2",
+   "s1/s3",
+   "s1/s4",
+   "s2/s3",
+   "s3/s4"
+  ],
+  "w:degradation": [
+   "s1/s2"
+  ],
+  "w:delivery": [
+   "s1/s2"
+  ],
+  "w:depression": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:desperately": [
+   "s1/s2"
+  ],
+  "w:destroyer": [
+   "s1/s2"
+  ],
+  "w:determination": [
+   "s1/s2"
+  ],
+  "w:differentiate": [
+   "s1/s2",
+   "s1/s3"
+  ],
+  "w:directly": [
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:discharge": [
+   "s2/s3"
+  ],
+  "w:disconnect": [
+   "s2/s3"
+  ],
+  "w:disorder": [
+   "s1/s2"
+  ],
+  "w:disorganized": [
+   "s1/s2"
+  ],
+  "w:displace": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:dissection": [
+   "s1/s2"
+  ],
+  "w:dissolve": [
+   "s1/s2"
+  ],
+  "w:disturbance": [
+   "s1/s2"
+  ],
+  "w:doubtful": [
+   "s1/s2",
+   "s2/s3"
+  ],
+  "w:downfall": [
+   "s1/s2"
+  ],
+  "w:downstream": [
+   "s1/s2"
+  ],
+  "w:dresser": [
+   "s1/s2"
+  ],
+  "w:dusty": [
+   "s1/s2"
+  ],
+  "w:economical": [
+   "s1/s2"
+  ],
+  "w:effectively": [
+   "s1/s2"
+  ],
+  "w:elect": [
+   "s1/s2"
+  ],
+  "w:elegance": [
+   "s1/s2"
+  ],
+  "w:elementary": [
+   "s1/s2"
+  ],
+  "w:emotional": [
+   "s1/s2"
+  ],
+  "w:emotionally": [
+   "s1/s2"
+  ],
+  "w:empower": [
+   "s1/s2"
+  ],
+  "w:enclosed": [
+   "s1/s2"
+  ],
+  "w:energize": [
+   "s1/s2"
+  ],
+  "w:engagement": [
+   "s1/s2"
+  ],
+  "w:enrich": [
+   "s1/s2"
+  ],
+  "w:entertain": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:environmental": [
+   "s1/s2"
+  ],
+  "w:equality": [
+   "s1/s2"
+  ],
+  "w:equip": [
+   "s1/s2"
+  ],
+  "w:establishment": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:evergreen": [
+   "s2/s3"
+  ],
+  "w:excel": [
+   "s1/s2"
+  ],
+  "w:excitement": [
+   "s1/s2"
+  ],
+  "w:exhaustion": [
+   "s1/s2"
+  ],
+  "w:exhibit": [
+   "s1/s2",
+   "s3/s4"
+  ],
+  "w:experimental": [
+   "s1/s2"
+  ],
+  "w:explosion": [
+   "s1/s2"
+  ],
+  "w:expression": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:extreme": [
+   "s1/s2"
+  ],
+  "w:fairly": [
+   "s1/s2"
+  ],
+  "w:familiarity": [
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:fearful": [
+   "s1/s2"
+  ],
+  "w:firmly": [
+   "s1/s2"
+  ],
+  "w:fishery": [
+   "s1/s2"
+  ],
+  "w:fitness": [
+   "s1/s2"
+  ],
+  "w:flatten": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:flexibility": [
+   "s1/s2"
+  ],
+  "w:flourish": [
+   "s1/s2"
+  ],
+  "w:follower": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:footprint": [
+   "s1/s2"
+  ],
+  "w:formation": [
+   "s1/s2"
+  ],
+  "w:formative": [
+   "s1/s2"
+  ],
+  "w:founder": [
+   "s2/s3"
+  ],
+  "w:frankly": [
+   "s1/s2"
+  ],
+  "w:functional": [
+   "s1/s2"
+  ],
+  "w:gateway": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:getaway": [
+   "s1/s2"
+  ],
+  "w:golden": [
+   "s1/s2",
+   "s1/s3",
+   "s1/s4",
+   "s2/s3",
+   "s2/s4",
+   "s3/s4"
+  ],
+  "w:govern": [
+   "s1/s2",
+   "s1/s3"
+  ],
+  "w:graduation": [
+   "s1/s2"
+  ],
+  "w:grassy": [
+   "s1/s2"
+  ],
+  "w:growth": [
+   "s1/s2"
+  ],
+  "w:guardian": [
+   "s1/s2"
+  ],
+  "w:haircut": [
+   "s1/s2"
+  ],
+  "w:handful": [
+   "s1/s2"
+  ],
+  "w:handy": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:happily": [
+   "s1/s2"
+  ],
+  "w:harden": [
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:heavily": [
+   "s1/s2"
+  ],
+  "w:high-pressure": [
+   "s1/s2"
+  ],
+  "w:highly": [
+   "s1/s2"
+  ],
+  "w:historically": [
+   "s1/s2"
+  ],
+  "w:holder": [
+   "s1/s2"
+  ],
+  "w:home-grown": [
+   "s1/s2"
+  ],
+  "w:honestly": [
+   "s1/s2"
+  ],
+  "w:hopeful": [
+   "s1/s2"
+  ],
+  "w:hopeless": [
+   "s1/s2"
+  ],
+  "w:hunger": [
+   "s1/s2"
+  ],
+  "w:hunter": [
+   "s1/s2"
+  ],
+  "w:identification": [
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:ignorant": [
+   "s1/s2"
+  ],
+  "w:illustration": [
+   "s1/s2"
+  ],
+  "w:immature": [
+   "s1/s2"
+  ],
+  "w:immediate": [
+   "s1/s2"
+  ],
+  "w:impatient": [
+   "s1/s2"
+  ],
+  "w:implication": [
+   "s1/s2"
+  ],
+  "w:inactive": [
+   "s1/s2"
+  ],
+  "w:incredibly": [
+   "s1/s2"
+  ],
+  "w:inequality": [
+   "s1/s2"
+  ],
+  "w:inform": [
+   "s1/s2"
+  ],
+  "w:initiate": [
+   "s1/s2"
+  ],
+  "w:inquiry": [
+   "s1/s2"
+  ],
+  "w:insecure": [
+   "s1/s2"
+  ],
+  "w:inspiration": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:instrumental": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:intake": [
+   "s1/s2"
+  ],
+  "w:intelligence": [
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:interface": [
+   "s1/s2"
+  ],
+  "w:interpreter": [
+   "s1/s2"
+  ],
+  "w:intersection": [
+   "s1/s2"
+  ],
+  "w:intolerant": [
+   "s1/s2"
+  ],
+  "w:invitation": [
+   "s1/s2"
+  ],
+  "w:judgment": [
+   "s1/s2",
+   "s2/s3"
+  ],
+  "w:juicy": [
+   "s1/s2"
+  ],
+  "w:keeper": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:keystone": [
+   "s1/s2"
+  ],
+  "w:killer": [
+   "s2/s3"
+  ],
+  "w:layout": [
+   "s1/s2",
+   "s2/s3"
+  ],
+  "w:lecturer": [
+   "s1/s2"
+  ],
+  "w:left-hand": [
+   "s1/s2"
+  ],
+  "w:leftover": [
+   "s1/s2"
+  ],
+  "w:legally": [
+   "s1/s2"
+  ],
+  "w:lemonade": [
+   "s1/s2"
+  ],
+  "w:lifeline": [
+   "s1/s2"
+  ],
+  "w:lighten": [
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:lightweight": [
+   "s1/s2"
+  ],
+  "w:literal": [
+   "s1/s2"
+  ],
+  "w:locally": [
+   "s1/s2"
+  ],
+  "w:locate": [
+   "s1/s2"
+  ],
+  "w:lookout": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:lover": [
+   "s1/s2"
+  ],
+  "w:low-impact": [
+   "s1/s2"
+  ],
+  "w:magical": [
+   "s1/s2"
+  ],
+  "w:magician": [
+   "s1/s2"
+  ],
+  "w:mailbox": [
+   "s1/s2"
+  ],
+  "w:marker": [
+   "s1/s2"
+  ],
+  "w:marketplace": [
+   "s1/s2"
+  ],
+  "w:mathematical": [
+   "s1/s2"
+  ],
+  "w:measurement": [
+   "s1/s2"
+  ],
+  "w:mechanical": [
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:messy": [
+   "s1/s2"
+  ],
+  "w:microwave": [
+   "s1/s2"
+  ],
+  "w:mislead": [
+   "s1/s2"
+  ],
+  "w:misty": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:mobility": [
+   "s1/s2"
+  ],
+  "w:moderation": [
+   "s1/s2"
+  ],
+  "w:morally": [
+   "s1/s2"
+  ],
+  "w:muddy": [
+   "s1/s2",
+   "s3/s5",
+   "s4/s5"
+  ],
+  "w:multiply": [
+   "s1/s2",
+   "s2/s3"
+  ],
+  "w:musical": [
+   "s2/s3"
+  ],
+  "w:narrowly": [
+   "s1/s2"
+  ],
+  "w:naturally": [
+   "s1/s2"
+  ],
+  "w:negatively": [
+   "s1/s2"
+  ],
+  "w:normalize": [
+   "s1/s2"
+  ],
+  "w:novelty": [
+   "s1/s2"
+  ],
+  "w:nursery": [
+   "s1/s2"
+  ],
+  "w:observation": [
+   "s1/s2"
+  ],
+  "w:observer": [
+   "s1/s2"
+  ],
+  "w:offline": [
+   "s1/s2"
+  ],
+  "w:offload": [
+   "s1/s2"
+  ],
+  "w:offshore": [
+   "s1/s2"
+  ],
+  "w:open-ended": [
+   "s1/s2"
+  ],
+  "w:openness": [
+   "s1/s2"
+  ],
+  "w:operational": [
+   "s1/s2"
+  ],
+  "w:opposition": [
+   "s1/s2"
+  ],
+  "w:organizer": [
+   "s1/s2"
+  ],
+  "w:originate": [
+   "s1/s2"
+  ],
+  "w:outfit": [
+   "s1/s2"
+  ],
+  "w:outlook": [
+   "s1/s2"
+  ],
+  "w:outward": [
+   "s2/s3"
+  ],
+  "w:outweigh": [
+   "s1/s2"
+  ],
+  "w:overlook": [
+   "s1/s2"
+  ],
+  "w:overnight": [
+   "s1/s2"
+  ],
+  "w:overturn": [
+   "s1/s2"
+  ],
+  "w:ownership": [
+   "s1/s2"
+  ],
+  "w:painful": [
+   "s1/s2"
+  ],
+  "w:painfully": [
+   "s1/s2"
+  ],
+  "w:painter": [
+   "s1/s2"
+  ],
+  "w:partial": [
+   "s1/s2"
+  ],
+  "w:partnership": [
+   "s1/s2"
+  ],
+  "w:pathway": [
+   "s1/s2"
+  ],
+  "w:peaceful": [
+   "s1/s2"
+  ],
+  "w:perception": [
+   "s1/s2"
+  ],
+  "w:perfectly": [
+   "s1/s2"
+  ],
+  "w:personally": [
+   "s1/s2"
+  ],
+  "w:philosophical": [
+   "s1/s2"
+  ],
+  "w:physical": [
+   "s1/s2"
+  ],
+  "w:placement": [
+   "s1/s2"
+  ],
+  "w:planner": [
+   "s1/s2"
+  ],
+  "w:plantation": [
+   "s1/s2"
+  ],
+  "w:planter": [
+   "s1/s2"
+  ],
+  "w:poetic": [
+   "s1/s2"
+  ],
+  "w:pointer": [
+   "s1/s2"
+  ],
+  "w:portion": [
+   "s1/s2"
+  ],
+  "w:positively": [
+   "s1/s2"
+  ],
+  "w:possess": [
+   "s1/s2"
+  ],
+  "w:possibly": [
+   "s1/s2"
+  ],
+  "w:practically": [
+   "s1/s2"
+  ],
+  "w:prayer": [
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:prioritize": [
+   "s1/s2"
+  ],
+  "w:producer": [
+   "s1/s2"
+  ],
+  "w:production": [
+   "s1/s2"
+  ],
+  "w:productive": [
+   "s1/s2"
+  ],
+  "w:professionally": [
+   "s1/s2"
+  ],
+  "w:progressive": [
+   "s1/s2"
+  ],
+  "w:promotion": [
+   "s1/s2",
+   "s1/s3"
+  ],
+  "w:propose": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:protective": [
+   "s1/s2"
+  ],
+  "w:protector": [
+   "s1/s2"
+  ],
+  "w:provincial": [
+   "s1/s2"
+  ],
+  "w:psychological": [
+   "s1/s2"
+  ],
+  "w:publication": [
+   "s1/s2"
+  ],
+  "w:publicity": [
+   "s1/s2"
+  ],
+  "w:quicken": [
+   "s1/s2",
+   "s1/s3"
+  ],
+  "w:reactive": [
+   "s1/s2"
+  ],
+  "w:reader": [
+   "s1/s2"
+  ],
+  "w:readily": [
+   "s1/s2"
+  ],
+  "w:reasonably": [
+   "s1/s2"
+  ],
+  "w:receiver": [
+   "s1/s2"
+  ],
+  "w:reception": [
+   "s1/s2"
+  ],
+  "w:reclaim": [
+   "s1/s2"
+  ],
+  "w:recommendation": [
+   "s1/s2",
+   "s2/s3"
+  ],
+  "w:reconnect": [
+   "s1/s2"
+  ],
+  "w:reconstruct": [
+   "s1/s2"
+  ],
+  "w:recorder": [
+   "s1/s2"
+  ],
+  "w:recovery": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:redirect": [
+   "s1/s2",
+   "s3/s4"
+  ],
+  "w:refine": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:refined": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:reflection": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:reflective": [
+   "s1/s2"
+  ],
+  "w:reinvent": [
+   "s1/s2"
+  ],
+  "w:remarkably": [
+   "s1/s2"
+  ],
+  "w:renew": [
+   "s1/s2"
+  ],
+  "w:renewable": [
+   "s1/s2"
+  ],
+  "w:rental": [
+   "s1/s2"
+  ],
+  "w:replacement": [
+   "s1/s2"
+  ],
+  "w:replay": [
+   "s2/s3"
+  ],
+  "w:reproduce": [
+   "s1/s2"
+  ],
+  "w:reproduction": [
+   "s1/s2"
+  ],
+  "w:reservation": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:resist": [
+   "s1/s2",
+   "s2/s3"
+  ],
+  "w:resistant": [
+   "s1/s2"
+  ],
+  "w:restless": [
+   "s1/s2"
+  ],
+  "w:revision": [
+   "s1/s2"
+  ],
+  "w:revisit": [
+   "s1/s2"
+  ],
+  "w:revolutionary": [
+   "s1/s2"
+  ],
+  "w:roadblock": [
+   "s1/s2"
+  ],
+  "w:rocky": [
+   "s1/s2"
+  ],
+  "w:rosy": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:roughly": [
+   "s1/s2"
+  ],
+  "w:runner": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:runoff": [
+   "s1/s2"
+  ],
+  "w:sadly": [
+   "s1/s2"
+  ],
+  "w:scanner": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:secondhand": [
+   "s1/s2"
+  ],
+  "w:selection": [
+   "s1/s2"
+  ],
+  "w:sensation": [
+   "s1/s2"
+  ],
+  "w:sensible": [
+   "s1/s2"
+  ],
+  "w:seriously": [
+   "s1/s2"
+  ],
+  "w:server": [
+   "s1/s2"
+  ],
+  "w:settlement": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:severity": [
+   "s1/s2"
+  ],
+  "w:shaky": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:short-sighted": [
+   "s1/s2"
+  ],
+  "w:shortcut": [
+   "s1/s2"
+  ],
+  "w:shortly": [
+   "s1/s2"
+  ],
+  "w:showcase": [
+   "s2/s3"
+  ],
+  "w:sickness": [
+   "s1/s2"
+  ],
+  "w:sideline": [
+   "s1/s2"
+  ],
+  "w:signature": [
+   "s1/s2"
+  ],
+  "w:significance": [
+   "s1/s2"
+  ],
+  "w:simply": [
+   "s1/s2"
+  ],
+  "w:sitter": [
+   "s1/s2"
+  ],
+  "w:skater": [
+   "s1/s2"
+  ],
+  "w:skilled": [
+   "s1/s2"
+  ],
+  "w:slippery": [
+   "s1/s2"
+  ],
+  "w:smoky": [
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:so-called": [
+   "s1/s2"
+  ],
+  "w:socialize": [
+   "s1/s2"
+  ],
+  "w:soften": [
+   "s1/s2"
+  ],
+  "w:solidify": [
+   "s1/s2"
+  ],
+  "w:specialty": [
+   "s1/s2"
+  ],
+  "w:spiritual": [
+   "s1/s2"
+  ],
+  "w:spotlight": [
+   "s1/s2"
+  ],
+  "w:springboard": [
+   "s1/s2"
+  ],
+  "w:statement": [
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:steamer": [
+   "s1/s2"
+  ],
+  "w:sticky": [
+   "s1/s2"
+  ],
+  "w:stormy": [
+   "s1/s2"
+  ],
+  "w:submission": [
+   "s1/s2"
+  ],
+  "w:sunset": [
+   "s1/s2"
+  ],
+  "w:surely": [
+   "s1/s2"
+  ],
+  "w:sweaty": [
+   "s1/s2"
+  ],
+  "w:sweetness": [
+   "s1/s2"
+  ],
+  "w:symbolic": [
+   "s1/s2"
+  ],
+  "w:symbolically": [
+   "s1/s2"
+  ],
+  "w:sympathize": [
+   "s1/s2"
+  ],
+  "w:thankfully": [
+   "s1/s2"
+  ],
+  "w:thoughtful": [
+   "s1/s2"
+  ],
+  "w:thoughtfully": [
+   "s1/s2"
+  ],
+  "w:throwaway": [
+   "s1/s2"
+  ],
+  "w:toolbox": [
+   "s1/s2"
+  ],
+  "w:trainer": [
+   "s1/s2"
+  ],
+  "w:transit": [
+   "s1/s2"
+  ],
+  "w:translation": [
+   "s1/s2"
+  ],
+  "w:transplant": [
+   "s2/s3"
+  ],
+  "w:turner": [
+   "s1/s2"
+  ],
+  "w:ultimate": [
+   "s1/s2"
+  ],
+  "w:unaccompanied": [
+   "s1/s2"
+  ],
+  "w:unaffected": [
+   "s1/s2"
+  ],
+  "w:unchecked": [
+   "s1/s2"
+  ],
+  "w:uncomfortable": [
+   "s1/s2"
+  ],
+  "w:uncommon": [
+   "s1/s2"
+  ],
+  "w:unconcerned": [
+   "s1/s2"
+  ],
+  "w:unconscious": [
+   "s1/s2"
+  ],
+  "w:uncover": [
+   "s1/s2",
+   "s1/s3"
+  ],
+  "w:underline": [
+   "s2/s3"
+  ],
+  "w:underlying": [
+   "s1/s2"
+  ],
+  "w:uneven": [
+   "s1/s2"
+  ],
+  "w:unfold": [
+   "s1/s2"
+  ],
+  "w:unhappy": [
+   "s1/s2"
+  ],
+  "w:unlock": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:unpack": [
+   "s1/s2"
+  ],
+  "w:unpaid": [
+   "s1/s2"
+  ],
+  "w:untouched": [
+   "s1/s2"
+  ],
+  "w:unused": [
+   "s1/s2"
+  ],
+  "w:upside": [
+   "s1/s2"
+  ],
+  "w:usable": [
+   "s1/s2"
+  ],
+  "w:usage": [
+   "s1/s2"
+  ],
+  "w:viewpoint": [
+   "s1/s2"
+  ],
+  "w:violent": [
+   "s1/s2"
+  ],
+  "w:violently": [
+   "s1/s2"
+  ],
+  "w:visionary": [
+   "s2/s3"
+  ],
+  "w:walker": [
+   "s1/s2"
+  ],
+  "w:warmly": [
+   "s1/s2"
+  ],
+  "w:warmth": [
+   "s1/s2"
+  ],
+  "w:watery": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:wavelength": [
+   "s1/s2"
+  ],
+  "w:weakness": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:weighty": [
+   "s1/s2"
+  ],
+  "w:wide-eyed": [
+   "s1/s2"
+  ],
+  "w:wildly": [
+   "s1/s2"
+  ],
+  "w:withdrawal": [
+   "s1/s2",
+   "s1/s3",
+   "s2/s3"
+  ],
+  "w:wooden": [
+   "s1/s2"
+  ],
+  "w:woodwork": [
+   "s1/s2"
+  ],
+  "w:workshop": [
+   "s1/s2"
+  ],
+  "w:worn-out": [
+   "s1/s2"
+  ],
+  "w:yearbook": [
+   "s1/s2"
+  ]
+ }
+}

@@ -1,0 +1,154 @@
+{
+  "entryId": "w:personalize",
+  "headword": "personalize",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:personal",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "personal",
+        "kind": "base",
+        "entryId": "w:personal"
+      },
+      {
+        "text": "ize",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [
+    "personalise"
+  ],
+  "ipa": {
+    "uk": "/ˈpɜːsənəlaɪz/",
+    "us": "/ˈpɜːrsənəlaɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:personalize#p-main",
+      "ipa": {
+        "uk": "/ˈpɜːsənəlaɪz/",
+        "us": "/ˈpɜːrsənəlaɪz/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "personalized",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    },
+    {
+      "form": "personalizing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "personalizes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "personalises",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "personalising",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "personalised",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:personalize#s1",
+      "pos": "v.",
+      "glossZh": "使个性化；按个人需要定制",
+      "pronunciationId": "w:personalize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:personalize#e-97c58f1fdd88b9fd",
+          "text": "She adds: “I’ve moved house many times and I always like to personalise my room and put up pictures.",
+          "source": {
+            "paperId": "paper-gaokao-2023-national-a",
+            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2023-national-a:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-national-a:reading-b:3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 60,
+            "end": 71
+          }
+        },
+        {
+          "exampleId": "w:personalize#e-77955052b65a5d34",
+          "text": "Since I had my own toiletries(洗漱用品),I was able to start personalizing my routine to be more sustainable.",
+          "source": {
+            "paperId": "paper-gaokao-2023-zhejiang-jan",
+            "paperTitle": "2023年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2023-zhejiang-jan:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-zhejiang-jan:reading-b:5",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 56,
+            "end": 69
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

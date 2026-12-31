@@ -1,0 +1,109 @@
+{
+  "entryId": "w:transformative",
+  "headword": "transformative",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:formative",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "trans",
+        "kind": "prefix"
+      },
+      {
+        "text": "formative",
+        "kind": "base",
+        "entryId": "w:formative"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/trænsˈfɔːmətɪv/",
+    "us": "/trænsˈfɔːrmətɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:transformative#p-main",
+      "ipa": {
+        "uk": "/trænsˈfɔːmətɪv/",
+        "us": "/trænsˈfɔːrmətɪv/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:transformative#s1",
+      "pos": "adj.",
+      "glossZh": "带来巨大变化的",
+      "pronunciationId": "w:transformative#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:transformative#e-ec42939f86b9632b",
+          "text": "Across all participants, those in the beauty group reported an average of 23% higher levels of “transformative and self-transcendent feelings” – such as feeling moved, enlightened and inspired – than the control group.",
+          "source": {
+            "paperId": "paper-gaokao-2026-i",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国I卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-i:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2026-i:reading-d:4",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 96,
+            "end": 110
+          }
+        },
+        {
+          "exampleId": "w:transformative#e-ca76de6063fdbe93",
+          "text": "“One of the most transformative lessons I’ve learned is to ‘poeticize error,’” Chung says.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-05-ninth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（九）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-05-ninth:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-b:4",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 17,
+            "end": 31
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

@@ -1,0 +1,69 @@
+{
+  "entryId": "w:super-bowl",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "Super",
+      "Bowl"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "Super",
+        "Bowl"
+      ],
+      [
+        "Super",
+        "Bowls"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "Super Bowls",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "Super Bowl",
+  "senses": [
+    {
+      "senseId": "w:super-bowl#s1",
+      "pos": "n.",
+      "glossZh": "超级碗（美国职业橄榄球年度总决赛）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

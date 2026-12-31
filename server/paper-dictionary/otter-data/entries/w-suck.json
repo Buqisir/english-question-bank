@@ -1,0 +1,92 @@
+{
+  "entryId": "w:suck",
+  "headword": "suck",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/sʌk/",
+    "us": "/sʌk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:suck#p-main",
+      "ipa": {
+        "uk": "/sʌk/",
+        "us": "/sʌk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "sucks",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "sucking",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "sucked",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:suck#s1",
+      "pos": "v.",
+      "glossZh": "吮吸",
+      "pronunciationId": "w:suck#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:suck#s2",
+      "pos": "v.",
+      "glossZh": "（口语）很糟；不擅长",
+      "pronunciationId": "w:suck#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

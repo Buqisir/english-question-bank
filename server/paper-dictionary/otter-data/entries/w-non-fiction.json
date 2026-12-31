@@ -1,0 +1,111 @@
+{
+  "entryId": "w:non-fiction",
+  "headword": "non-fiction",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:fiction",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "non",
+        "kind": "prefix"
+      },
+      {
+        "text": "fiction",
+        "kind": "base",
+        "entryId": "w:fiction"
+      }
+    ]
+  },
+  "variants": [
+    "nonfiction"
+  ],
+  "ipa": {
+    "uk": "/ˌnɒn ˈfɪkʃən/",
+    "us": "/ˌnɑːn ˈfɪkʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:non-fiction#p-main",
+      "ipa": {
+        "uk": "/ˌnɒn ˈfɪkʃən/",
+        "us": "/ˌnɑːn ˈfɪkʃən/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:non-fiction#s1",
+      "pos": "n.",
+      "glossZh": "非虚构作品；纪实文学",
+      "pronunciationId": "w:non-fiction#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:non-fiction#e-57167e5a1afc43de",
+          "text": "This includes, but is not limited to: visual art, graphic art, photography, poetry, short story, non-fiction, etc.",
+          "source": {
+            "paperId": "paper-gaokao-2026-zhejiang-jan",
+            "paperTitle": "2026年1月普通高等学校招生全国统一考试英语试卷",
+            "groupId": "group:paper-gaokao-2026-zhejiang-jan:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2026-zhejiang-jan:reading-a:1",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 97,
+            "end": 108
+          }
+        },
+        {
+          "exampleId": "w:non-fiction#e-2bd5a521c493fbf1",
+          "text": "So what inspired you to write non-fiction?",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-05-ninth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（九）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-05-ninth:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 30,
+            "end": 41
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 4,
+  "updatedAt": "2026-12-29"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:entail",
+  "headword": "entail",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/enˈteɪl/",
+    "us": "/enˈteɪl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:entail#p-main",
+      "ipa": {
+        "uk": "/enˈteɪl/",
+        "us": "/enˈteɪl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "entails",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "entailing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "entailed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:entail#s1",
+      "pos": "v.",
+      "glossZh": "牵涉；使成为必要",
+      "pronunciationId": "w:entail#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

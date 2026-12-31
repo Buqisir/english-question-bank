@@ -1,0 +1,131 @@
+{
+  "entryId": "w:classify",
+  "headword": "classify",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:class",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "class",
+        "kind": "base",
+        "entryId": "w:class"
+      },
+      {
+        "text": "ify",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈklæsɪfaɪ/",
+    "us": "/ˈklæsəfaɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:classify#p-main",
+      "ipa": {
+        "uk": "/ˈklæsɪfaɪ/",
+        "us": "/ˈklæsəfaɪ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "classifies",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "classifying",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "classified",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:classify#s1",
+      "pos": "v.",
+      "glossZh": "分类；归类",
+      "pronunciationId": "w:classify#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:classify#e-9157f3286b34f2e6",
+          "text": "They found the roar hidden between grunts (呼噜声) and full-throated roars, which was distinct enough to be classified as its own sound.",
+          "source": {
+            "paperId": "paper-mock-shandong-qingdao-2026-01-senior-three-partial-student-survey",
+            "paperTitle": "青岛市2026年1月高三年级部分学生调研检测 高三英语 适应性试题",
+            "groupId": "group:paper-mock-shandong-qingdao-2026-01-senior-three-partial-student-survey:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-qingdao-2026-01-senior-three-partial-student-survey:reading-c:2",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 105,
+            "end": 115
+          }
+        },
+        {
+          "exampleId": "w:classify#e-9cbadf77f943524d",
+          "text": "As a result, these children were legally classified as blind, even though some could still tell light from dark.",
+          "source": {
+            "paperId": "paper-mock-shandong-taian-2026-04-second-round-test",
+            "paperTitle": "2026年山东省泰安市高三二轮4月检测英语试题卷",
+            "groupId": "group:paper-mock-shandong-taian-2026-04-second-round-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-taian-2026-04-second-round-test:reading-c:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 41,
+            "end": 51
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

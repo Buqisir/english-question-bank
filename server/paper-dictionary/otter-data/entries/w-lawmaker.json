@@ -1,0 +1,79 @@
+{
+  "entryId": "w:lawmaker",
+  "headword": "lawmaker",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "law",
+        "kind": "part",
+        "entryId": "w:law"
+      },
+      {
+        "text": "maker",
+        "kind": "part",
+        "entryId": "w:maker"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈlɔːmeɪkə/",
+    "us": "/ˈlɔːmeɪkər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:lawmaker#p-main",
+      "ipa": {
+        "uk": "/ˈlɔːmeɪkə/",
+        "us": "/ˈlɔːmeɪkər/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "lawmakers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:lawmaker#s1",
+      "pos": "n.",
+      "glossZh": "立法者；议员",
+      "pronunciationId": "w:lawmaker#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

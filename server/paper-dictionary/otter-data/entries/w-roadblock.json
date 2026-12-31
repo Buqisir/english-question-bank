@@ -1,0 +1,95 @@
+{
+  "entryId": "w:roadblock",
+  "headword": "roadblock",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "road",
+        "kind": "part",
+        "entryId": "w:road"
+      },
+      {
+        "text": "block",
+        "kind": "part",
+        "entryId": "w:block"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈrəʊdblɒk/",
+    "us": "/ˈroʊdblɑːk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:roadblock#p-main",
+      "ipa": {
+        "uk": "/ˈrəʊdblɒk/",
+        "us": "/ˈroʊdblɑːk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "roadblocks",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:roadblock#s1",
+      "pos": "n.",
+      "glossZh": "路障",
+      "pronunciationId": "w:roadblock#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:roadblock#s2",
+      "pos": "n.",
+      "glossZh": "障碍；阻碍",
+      "pronunciationId": "w:roadblock#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

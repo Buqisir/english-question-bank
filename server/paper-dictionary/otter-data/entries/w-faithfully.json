@@ -1,0 +1,76 @@
+{
+  "entryId": "w:faithfully",
+  "headword": "faithfully",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:faith",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "faith",
+        "kind": "base",
+        "entryId": "w:faith"
+      },
+      {
+        "text": "ful",
+        "kind": "suffix"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfeɪθfəli/",
+    "us": "/ˈfeɪθfəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:faithfully#p-main",
+      "ipa": {
+        "uk": "/ˈfeɪθfəli/",
+        "us": "/ˈfeɪθfəli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:faithfully#s1",
+      "pos": "adv.",
+      "glossZh": "忠实地；如约地",
+      "pronunciationId": "w:faithfully#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

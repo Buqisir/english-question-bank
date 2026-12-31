@@ -1,0 +1,72 @@
+{
+  "entryId": "w:decades-long",
+  "headword": "decades-long",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "decades",
+        "kind": "part",
+        "entryId": "w:decade"
+      },
+      {
+        "text": "long",
+        "kind": "part",
+        "entryId": "w:long"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdekeɪdz ˈlɒŋ/",
+    "us": "/ˌdekeɪdz ˈlɔːŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:decades-long#p-main",
+      "ipa": {
+        "uk": "/ˌdekeɪdz ˈlɒŋ/",
+        "us": "/ˌdekeɪdz ˈlɔːŋ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:decades-long#s1",
+      "pos": "adj.",
+      "glossZh": "长达几十年的",
+      "pronunciationId": "w:decades-long#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

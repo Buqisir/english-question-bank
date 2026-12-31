@@ -1,0 +1,135 @@
+{
+  "entryId": "w:familiarity",
+  "headword": "familiarity",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:familiar",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "familiar",
+        "kind": "base",
+        "entryId": "w:familiar"
+      },
+      {
+        "text": "ity",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/fəˌmɪliˈærəti/",
+    "us": "/fəˌmɪliˈærəti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:familiarity#p-main",
+      "ipa": {
+        "uk": "/fəˌmɪliˈærəti/",
+        "us": "/fəˌmɪliˈærəti/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:familiarity#s1",
+      "pos": "n.",
+      "glossZh": "亲密；熟稔",
+      "pronunciationId": "w:familiarity#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:familiarity#s2",
+      "pos": "n.",
+      "glossZh": "过分亲昵",
+      "pronunciationId": "w:familiarity#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:familiarity#s3",
+      "pos": "n.",
+      "glossZh": "熟悉；了解",
+      "pronunciationId": "w:familiarity#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:familiarity#e-25d5ff0a2fce75d9",
+          "text": "The conventional explanation for this is that the scarcity of lefties means right-handed athletes lack familiarity with them as opponents.",
+          "source": {
+            "paperId": "paper-mock-hubei-eleven-schools-2026-03-senior-three-march-monthly-exam",
+            "paperTitle": "湖北十一校2026届高三三月月考英语试题",
+            "groupId": "group:paper-mock-hubei-eleven-schools-2026-03-senior-three-march-monthly-exam:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-eleven-schools-2026-03-senior-three-march-monthly-exam:reading-d:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 103,
+            "end": 114
+          }
+        },
+        {
+          "exampleId": "w:familiarity#e-35278bd212afa00e",
+          "text": "But familiarity is not the same as mastery.",
+          "source": {
+            "paperId": "paper-mock-jiangxi-ganzhou-2026-03-baseline-exam",
+            "paperTitle": "赣州市2026年高三年级摸底考试英语试题",
+            "groupId": "group:paper-mock-jiangxi-ganzhou-2026-03-baseline-exam:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 4,
+            "end": 15
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

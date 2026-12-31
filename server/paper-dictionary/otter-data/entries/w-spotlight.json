@@ -1,0 +1,202 @@
+{
+  "entryId": "w:spotlight",
+  "headword": "spotlight",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "spot",
+        "kind": "part",
+        "entryId": "w:spot"
+      },
+      {
+        "text": "light",
+        "kind": "part",
+        "entryId": "w:light"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈspɒtlaɪt/",
+    "us": "/ˈspɑːtlaɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:spotlight#p-main",
+      "ipa": {
+        "uk": "/ˈspɒtlaɪt/",
+        "us": "/ˈspɑːtlaɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "spotlights",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "spotlighting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "spotlighted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "spotlit",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:spotlight#s1",
+      "pos": "n.",
+      "glossZh": "聚光灯",
+      "pronunciationId": "w:spotlight#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:spotlight#e-d0fc405b5ed0dbbe",
+          "text": "• Spotlight precision light: A focused light that reduces light waste and improves clearness for close-up work.",
+          "source": {
+            "paperId": "paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test",
+            "paperTitle": "2025-2026学年福州市高三年级五月质量检测英语试题",
+            "groupId": "group:paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-fuzhou-2026-05-senior-three-quality-test:reading-a:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 2,
+            "end": 11
+          }
+        },
+        {
+          "exampleId": "w:spotlight#e-3c544c3a084de305",
+          "text": "But I __41__ his uniqueness right away – while other champion dogs enjoyed holding their heads high in the spotlight, Henry would stay with children off stage.",
+          "source": {
+            "paperId": "paper-mock-shanxi-taiyuan-2025-m1",
+            "paperTitle": "2025年太原市高三年级模拟考试（一）英语试题",
+            "groupId": "group:paper-mock-shanxi-taiyuan-2025-m1:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-shanxi-taiyuan-2025-m1:cloze:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 107,
+            "end": 116
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:spotlight#s2",
+      "pos": "n.",
+      "glossZh": "关注焦点",
+      "pronunciationId": "w:spotlight#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:spotlight#e-0dcc85a60c294cc6",
+          "text": "For understudies who are finally getting a turn in the spotlight, though, those little slips offer rare moments of recognition.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（四）英语",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-11-fourth:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-c:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 55,
+            "end": 64
+          }
+        },
+        {
+          "exampleId": "w:spotlight#e-ae323e850db5ec82",
+          "text": "But its time in the spotlight may be here.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-xuzhou-huaian-suqian-lianyungang-2026-01-senior-three-first-survey-test",
+            "paperTitle": "江苏省徐州、淮安、宿迁、连云港四地市2026届高三年级第一次调研测试英语试卷",
+            "groupId": "group:paper-mock-jiangsu-xuzhou-huaian-suqian-lianyungang-2026-01-senior-three-first-survey-test:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-xuzhou-huaian-suqian-lianyungang-2026-01-senior-three-first-survey-test:reading-d:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 20,
+            "end": 29
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:spotlight#s3",
+      "pos": "v.",
+      "glossZh": "用聚光灯照亮",
+      "pronunciationId": "w:spotlight#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 4,
+  "updatedAt": "2026-12-29"
+}

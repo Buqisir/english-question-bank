@@ -1,0 +1,79 @@
+{
+  "entryId": "w:treetop",
+  "headword": "treetop",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "tree",
+        "kind": "part",
+        "entryId": "w:tree"
+      },
+      {
+        "text": "top",
+        "kind": "part",
+        "entryId": "w:top"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtriːtɒp/",
+    "us": "/ˈtriːtɑːp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:treetop#p-main",
+      "ipa": {
+        "uk": "/ˈtriːtɒp/",
+        "us": "/ˈtriːtɑːp/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "treetops",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:treetop#s1",
+      "pos": "n.",
+      "glossZh": "树梢",
+      "pronunciationId": "w:treetop#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

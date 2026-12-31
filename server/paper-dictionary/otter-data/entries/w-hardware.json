@@ -1,0 +1,107 @@
+{
+  "entryId": "w:hardware",
+  "headword": "hardware",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhɑːdweə/",
+    "us": "/ˈhɑːrdwer/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:hardware#p-main",
+      "ipa": {
+        "uk": "/ˈhɑːdweə/",
+        "us": "/ˈhɑːrdwer/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:hardware#s1",
+      "pos": "n.",
+      "glossZh": "（计算机）硬件",
+      "pronunciationId": "w:hardware#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:hardware#e-dd03fa3efd617df7",
+          "text": "After confirming sample safety, we carefully raised freezer temperatures, reduced consumables, encouraged equipment repair, and extended the lifespan of computer hardware.",
+          "source": {
+            "paperId": "paper-mock-anhui-hefei-2026-04-second-teaching-quality-test",
+            "paperTitle": "2026年合肥市高三第二次教学质量检测英语试卷",
+            "groupId": "group:paper-mock-anhui-hefei-2026-04-second-teaching-quality-test:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-hefei-2026-04-second-teaching-quality-test:reading-b:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 162,
+            "end": 170
+          }
+        },
+        {
+          "exampleId": "w:hardware#e-3141bfa5542bc586",
+          "text": "QKD offers a solution, but it has a weakness: hardware must be perfect.",
+          "source": {
+            "paperId": "paper-mock-wuhan-2026-03-sanyue-diaoyan",
+            "paperTitle": "武汉市2026届高中毕业生三月调研考试英语试题",
+            "groupId": "group:paper-mock-wuhan-2026-03-sanyue-diaoyan:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-wuhan-2026-03-sanyue-diaoyan:reading-d:2",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 46,
+            "end": 54
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:hardware#s2",
+      "pos": "n.",
+      "glossZh": "五金器具",
+      "pronunciationId": "w:hardware#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

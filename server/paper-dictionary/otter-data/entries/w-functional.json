@@ -1,0 +1,209 @@
+{
+  "entryId": "w:functional",
+  "headword": "functional",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:function",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "function",
+        "kind": "base",
+        "entryId": "w:function"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfʌŋkʃənəl/",
+    "us": "/ˈfʌŋkʃənəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:functional#p-main",
+      "ipa": {
+        "uk": "/ˈfʌŋkʃənəl/",
+        "us": "/ˈfʌŋkʃənəl/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:functional#s1",
+      "pos": "adj.",
+      "glossZh": "运转正常的",
+      "pronunciationId": "w:functional#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:functional#e-994fd1902dd6aec0",
+          "text": "All these stadiums are still functional, still open and still hosting the biggest events in world sport.",
+          "source": {
+            "paperId": "paper-gaokao-2021-national-b",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（全国乙卷）",
+            "groupId": "group:paper-gaokao-2021-national-b:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-national-b:reading-a:5",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 29,
+            "end": 39
+          }
+        },
+        {
+          "exampleId": "w:functional#e-880fd2f03a4b611f",
+          "text": "“We can print them at never-before-seen complexities, but they are not yet fully functional vessels.",
+          "source": {
+            "paperId": "paper-mock-hubei-wuhan-2026-04-senior-three-april-survey-exam",
+            "paperTitle": "2026届武汉市高三四月调研考试 英语试题卷",
+            "groupId": "group:paper-mock-hubei-wuhan-2026-04-senior-three-april-survey-exam:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-wuhan-2026-04-senior-three-april-survey-exam:reading-d:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 81,
+            "end": 91
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:functional#s2",
+      "pos": "adj.",
+      "glossZh": "实用的；有用途的",
+      "pronunciationId": "w:functional#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:functional#e-9755c114e8420b11",
+          "text": "The only issue is the functional room, too hot with no air flow.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n123",
+            "paperTitle": "黄冈市2025年秋季高三年级期末考试英语试卷",
+            "groupId": "group:paper-mock-import-20261026-n123:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 22,
+            "end": 32
+          }
+        },
+        {
+          "exampleId": "w:functional#e-b20c3aa774ceafa8",
+          "text": "The second group, meanwhile, contributed around 20% of the genes, many of which are located far away from the functional regions of the genome.",
+          "source": {
+            "paperId": "paper-mock-shandong-jining-2026-04-second-mock",
+            "paperTitle": "济宁市2026年高考第二次模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-jining-2026-04-second-mock:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jining-2026-04-second-mock:reading-c:4",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 110,
+            "end": 120
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:functional#s3",
+      "pos": "adj.",
+      "glossZh": "功能的；功能性的",
+      "pronunciationId": "w:functional#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:functional#e-a9fabbc456b28224",
+          "text": "● Flexibility: Enhance joint range of motion and posture, prevent injuries, and preserve functional independence.",
+          "source": {
+            "paperId": "paper-mock-guangdong-guangzhou-2025-12-survey",
+            "paperTitle": "2026届广州市高三年级调研测试英语",
+            "groupId": "group:paper-mock-guangdong-guangzhou-2025-12-survey:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-guangzhou-2025-12-survey:reading-a:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 89,
+            "end": 99
+          }
+        },
+        {
+          "exampleId": "w:functional#e-b68972d053e645ea",
+          "text": "Functional biosphere integrity refers to the plant world’s ability to co-regulate (共调) the state of the Earth system.",
+          "source": {
+            "paperId": "paper-mock-hunan-changjun-2025-10-monthly-exam-2",
+            "paperTitle": "长郡中学2026届高三月考试卷（二）英语学科试题卷",
+            "groupId": "group:paper-mock-hunan-changjun-2025-10-monthly-exam-2:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-hunan-changjun-2025-10-monthly-exam-2:reading-d:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 0,
+            "end": 10
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 5,
+  "updatedAt": "2026-12-29"
+}

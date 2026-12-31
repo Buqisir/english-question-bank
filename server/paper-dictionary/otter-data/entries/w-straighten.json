@@ -1,0 +1,144 @@
+{
+  "entryId": "w:straighten",
+  "headword": "straighten",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:straight",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "straight",
+        "kind": "base",
+        "entryId": "w:straight"
+      },
+      {
+        "text": "en",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈstreɪtən/",
+    "us": "/ˈstreɪtən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:straighten#p-main",
+      "ipa": {
+        "uk": "/ˈstreɪtən/",
+        "us": "/ˈstreɪtən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "straightens",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "straightening",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "straightened",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:straighten#s1",
+      "pos": "v.",
+      "glossZh": "使变直",
+      "pronunciationId": "w:straighten#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:straighten#e-ce531ee497e6bd0d",
+          "text": "Dad managed to straighten the wheel and stay on the road.",
+          "source": {
+            "paperId": "paper-mock-guangxi-nanning-2026-04-senior-three-teaching-quality-survey",
+            "paperTitle": "南宁市2026年4月高中毕业班教学质量调研英语试卷",
+            "groupId": "group:paper-mock-guangxi-nanning-2026-04-senior-three-teaching-quality-survey:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangxi-nanning-2026-04-senior-three-teaching-quality-survey:writing-continuation:6",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 15,
+            "end": 25
+          }
+        },
+        {
+          "exampleId": "w:straighten#e-abdd4f02695bf89e",
+          "text": "And for centuries rivers have been slowly artificially straightened to stop water from flooding and spilling onto farmland and houses.",
+          "source": {
+            "paperId": "paper-mock-zj-qiangji-2026-mar",
+            "paperTitle": "浙江强基联盟2026年3月高三联考",
+            "groupId": "group:paper-mock-zj-qiangji-2026-mar:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-qiangji-2026-mar:reading-d:2",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 55,
+            "end": 67
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:straighten#s2",
+      "pos": "v.",
+      "glossZh": "变直",
+      "pronunciationId": "w:straighten#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

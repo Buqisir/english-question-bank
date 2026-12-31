@@ -1,0 +1,85 @@
+{
+  "entryId": "w:chatty",
+  "headword": "chatty",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:chat",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "chat",
+        "kind": "base",
+        "entryId": "w:chat"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtʃæti/",
+    "us": "/ˈtʃæti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:chatty#p-main",
+      "ipa": {
+        "uk": "/ˈtʃæti/",
+        "us": "/ˈtʃæti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "chattier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "chattiest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:chatty#s1",
+      "pos": "adj.",
+      "glossZh": "爱聊天的；话多的",
+      "pronunciationId": "w:chatty#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

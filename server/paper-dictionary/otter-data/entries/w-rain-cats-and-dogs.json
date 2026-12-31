@@ -1,0 +1,75 @@
+{
+  "entryId": "w:rain-cats-and-dogs",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "rain",
+      "cats",
+      "and",
+      "dogs"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "rain",
+        "cats",
+        "and",
+        "dogs"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "rained cats and dogs",
+      "tags": []
+    },
+    {
+      "form": "raining cats and dogs",
+      "tags": []
+    },
+    {
+      "form": "rains cats and dogs",
+      "tags": []
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "rain cats and dogs",
+  "senses": [
+    {
+      "senseId": "w:rain-cats-and-dogs#s1",
+      "pos": "短语",
+      "glossZh": "下倾盆大雨",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

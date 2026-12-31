@@ -1,0 +1,101 @@
+{
+  "entryId": "w:notification",
+  "headword": "notification",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌnəʊtɪfɪˈkeɪʃən/",
+    "us": "/ˌnoʊtɪfɪˈkeɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:notification#p-main",
+      "ipa": {
+        "uk": "/ˌnəʊtɪfɪˈkeɪʃən/",
+        "us": "/ˌnoʊtɪfɪˈkeɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "notifications",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:notification#s1",
+      "pos": "n.",
+      "glossZh": "通知",
+      "pronunciationId": "w:notification#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:notification#e-8e58ba5d24ece5da",
+          "text": "Recommended strategies include limiting daily screen time, turning off non-essential notifications, and creating tech-free periods or spaces.",
+          "source": {
+            "paperId": "paper-mock-guangdong-shantou-2026-01-final",
+            "paperTitle": "汕头市2025-2026学年度普通高中毕业班教学质量监测英语",
+            "groupId": "group:paper-mock-guangdong-shantou-2026-01-final:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-shantou-2026-01-final:reading-c:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 85,
+            "end": 98
+          }
+        },
+        {
+          "exampleId": "w:notification#e-3c47da6c8cec2fd7",
+          "text": "With dozens of notifications (通知) from apps, emails, and social media updates, it could be hard not to look at your phone for longer than five minutes.",
+          "source": {
+            "paperId": "paper-mock-jiaxing-2026-apr-m179",
+            "paperTitle": "嘉兴市2026年高三教学测试",
+            "groupId": "group:paper-mock-jiaxing-2026-apr-m179:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiaxing-2026-apr-m179:reading-b:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 15,
+            "end": 28
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

@@ -1,0 +1,103 @@
+{
+  "entryId": "w:great-wall",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "Great Wall of China"
+  ],
+  "pattern": {
+    "tokens": [
+      "Great",
+      "Wall"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "Great",
+        "Wall"
+      ],
+      [
+        "Great",
+        "Wall",
+        "of",
+        "China"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 2,
+  "updatedAt": "2026-12-28",
+  "headword": "Great Wall",
+  "senses": [
+    {
+      "senseId": "w:great-wall#s1",
+      "pos": "n.",
+      "glossZh": "（中国的）长城",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [
+        {
+          "exampleId": "w:great-wall#e-06f6e606c0bcbacc",
+          "text": "Some of us want to hike further up the great wall just to that next watch tower, is that cool?",
+          "source": {
+            "paperId": "paper-mock-zhejiang-hangzhou-2025-11-first-semester-teaching-quality-test",
+            "paperTitle": "2025-2026学年第一学期杭州市高三年级教学质量检测英语学科试题卷",
+            "groupId": "group:paper-mock-zhejiang-hangzhou-2025-11-first-semester-teaching-quality-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-6",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 39,
+            "end": 49
+          }
+        },
+        {
+          "exampleId": "w:great-wall#e-e6350eb6b2a02749",
+          "text": "But the best part was the virtual tour of the Great Wall.",
+          "source": {
+            "paperId": "paper-mock-shandong-heze-2026-03-first",
+            "paperTitle": "菏泽市2026年高三一模考试英语试题",
+            "groupId": "group:paper-mock-shandong-heze-2026-03-first:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 46,
+            "end": 56
+          }
+        }
+      ],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

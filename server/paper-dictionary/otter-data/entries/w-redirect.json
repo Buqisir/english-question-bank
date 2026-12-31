@@ -1,0 +1,174 @@
+{
+  "entryId": "w:redirect",
+  "headword": "redirect",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:direct",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "direct",
+        "kind": "base",
+        "entryId": "w:direct"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌriːdɪˈrekt/",
+    "us": "/ˌriːdɪˈrekt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:redirect#p-main",
+      "ipa": {
+        "uk": "/ˌriːdɪˈrekt/",
+        "us": "/ˌriːdɪˈrekt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "redirects",
+      "tags": [
+        "present",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "redirecting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "redirected",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:redirect#s1",
+      "pos": "v.",
+      "glossZh": "重新改变方向",
+      "pronunciationId": "w:redirect#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:redirect#e-1efe2e68ef8dcb09",
+          "text": "If you enter through the wrong access point, you’ll be turned around and redirected – so plan ahead.",
+          "source": {
+            "paperId": "paper-gaokao-2026-i",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国I卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-i:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2026-i:reading-a:8",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 73,
+            "end": 83
+          }
+        },
+        {
+          "exampleId": "w:redirect#e-ae8db0a0f5ce8c95",
+          "text": "If only the effort they put into avoiding responsibility could be redirected into, well, actual responsibility.",
+          "source": {
+            "paperId": "paper-gaokao-2026-ii",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国II卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-ii:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2026-ii:seven-choices:2",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 66,
+            "end": 76
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:redirect#s2",
+      "pos": "v.",
+      "glossZh": "更换地址或指针",
+      "pronunciationId": "w:redirect#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:redirect#s3",
+      "pos": "n.",
+      "glossZh": "重新引导；改道",
+      "pronunciationId": "w:redirect#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:redirect#s4",
+      "pos": "n.",
+      "glossZh": "地址重定向",
+      "pronunciationId": "w:redirect#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

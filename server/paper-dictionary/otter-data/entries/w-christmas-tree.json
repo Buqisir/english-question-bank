@@ -1,0 +1,69 @@
+{
+  "entryId": "w:christmas-tree",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "Christmas",
+      "tree"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "Christmas",
+        "tree"
+      ],
+      [
+        "Christmas",
+        "trees"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "Christmas trees",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "Christmas tree",
+  "senses": [
+    {
+      "senseId": "w:christmas-tree#s1",
+      "pos": "n.",
+      "glossZh": "圣诞树",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

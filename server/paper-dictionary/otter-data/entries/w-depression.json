@@ -1,0 +1,135 @@
+{
+  "entryId": "w:depression",
+  "headword": "depression",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:depress",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "depress",
+        "kind": "base",
+        "entryId": "w:depress"
+      },
+      {
+        "text": "ion",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪˈpreʃən/",
+    "us": "/dəˈpreʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:depression#p-main",
+      "ipa": {
+        "uk": "/dɪˈpreʃən/",
+        "us": "/dəˈpreʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:depression#s1",
+      "pos": "n.",
+      "glossZh": "抑郁；抑郁症",
+      "pronunciationId": "w:depression#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:depression#e-fce175822cf61dba",
+          "text": "But what if their weight loss came from grief, stress, depression or a medication that finally brought balance to their body chemistry?",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-03-sixth-quality-test",
+            "paperTitle": "重庆市高2026届高三第六次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-d:1",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 55,
+            "end": 65
+          }
+        },
+        {
+          "exampleId": "w:depression#e-b93f6ddad7c2e9d3",
+          "text": "But constant high levels of cortisol disturb the brain and bodily systems, increasing the risk of anxiety, depression, heart disease, diabetes and obesity.",
+          "source": {
+            "paperId": "paper-mock-guangdong-foshan-2026-01-first",
+            "paperTitle": "2025~2026学年佛山市普通高中教学质量检测（一）英语试题",
+            "groupId": "group:paper-mock-guangdong-foshan-2026-01-first:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-foshan-2026-01-first:reading-d:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 107,
+            "end": 117
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:depression#s2",
+      "pos": "n.",
+      "glossZh": "低洼地",
+      "pronunciationId": "w:depression#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:depression#s3",
+      "pos": "n.",
+      "glossZh": "经济衰退",
+      "pronunciationId": "w:depression#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

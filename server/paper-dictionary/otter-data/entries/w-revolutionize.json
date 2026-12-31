@@ -1,0 +1,154 @@
+{
+  "entryId": "w:revolutionize",
+  "headword": "revolutionize",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:revolution",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "revolution",
+        "kind": "base",
+        "entryId": "w:revolution"
+      },
+      {
+        "text": "ize",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [
+    "revolutionise"
+  ],
+  "ipa": {
+    "uk": "/ˌrevəˈluːʃənaɪz/",
+    "us": "/ˌrevəˈluːʃənaɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:revolutionize#p-main",
+      "ipa": {
+        "uk": "/ˌrevəˈluːʃənaɪz/",
+        "us": "/ˌrevəˈluːʃənaɪz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "revolutionizes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "revolutionizing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "revolutionized",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "revolutionises",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "revolutionising",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "revolutionised",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:revolutionize#s1",
+      "pos": "v.",
+      "glossZh": "彻底改变；使革命化",
+      "pronunciationId": "w:revolutionize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:revolutionize#e-9539118c4a2aab44",
+          "text": "The method could also be used to revolutionize communications in space.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n123",
+            "paperTitle": "黄冈市2025年秋季高三年级期末考试英语试卷",
+            "groupId": "group:paper-mock-import-20261026-n123:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-import-20261026-n123:reading-d:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 33,
+            "end": 46
+          }
+        },
+        {
+          "exampleId": "w:revolutionize#e-53efe1645de0fe70",
+          "text": "The discovery of GFP – green fluorescent protein (绿色荧光蛋白) — in jellyfish in 1962 revolutionized science.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-suzhou-wuxi-changzhou-zhenjiang-2026-05-senior-three-teaching-survey-2",
+            "paperTitle": "2025～2026学年度苏锡常镇四市高三教学情况调研（二）英语试题",
+            "groupId": "group:paper-mock-jiangsu-suzhou-wuxi-changzhou-zhenjiang-2026-05-senior-three-teaching-survey-2:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-suzhou-wuxi-changzhou-zhenjiang-2026-05-senior-three-teaching-survey-2:reading-d:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 81,
+            "end": 95
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 4,
+  "updatedAt": "2026-12-29"
+}

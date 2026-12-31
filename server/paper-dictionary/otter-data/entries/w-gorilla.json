@@ -1,0 +1,101 @@
+{
+  "entryId": "w:gorilla",
+  "headword": "gorilla",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɡəˈrɪlə/",
+    "us": "/ɡəˈrɪlə/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:gorilla#p-main",
+      "ipa": {
+        "uk": "/ɡəˈrɪlə/",
+        "us": "/ɡəˈrɪlə/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "gorillas",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:gorilla#s1",
+      "pos": "n.",
+      "glossZh": "大猩猩",
+      "pronunciationId": "w:gorilla#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:gorilla#e-98bbfc8bb7a49cd9",
+          "text": "With no formal scientific training, she pioneered a new way of study: integration, aiming to bridge the divide between humans and gorillas (大猩猩).",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-03-sixth-quality-test",
+            "paperTitle": "重庆市高2026届高三第六次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-03-sixth-quality-test:reading-b:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 130,
+            "end": 138
+          }
+        },
+        {
+          "exampleId": "w:gorilla#e-489cf2e143e81345",
+          "text": "Yet he urgently warns, “Without tackling the 800-pound gorilla of climate change, much restoration work could be wiped out.”",
+          "source": {
+            "paperId": "paper-mock-zj-2026-xinzhendi-2",
+            "paperTitle": "浙江省新阵地教育联盟2026届第二次联考",
+            "groupId": "group:paper-mock-zj-2026-xinzhendi-2:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-2026-xinzhendi-2:reading-c:5",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 55,
+            "end": 62
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

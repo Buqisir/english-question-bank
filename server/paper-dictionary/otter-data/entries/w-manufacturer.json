@@ -1,0 +1,101 @@
+{
+  "entryId": "w:manufacturer",
+  "headword": "manufacturer",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌmænjʊˈfæktʃərə/",
+    "us": "/ˌmænjəˈfæktʃərər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:manufacturer#p-main",
+      "ipa": {
+        "uk": "/ˌmænjʊˈfæktʃərə/",
+        "us": "/ˌmænjəˈfæktʃərər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "manufacturers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:manufacturer#s1",
+      "pos": "n.",
+      "glossZh": "制造商",
+      "pronunciationId": "w:manufacturer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:manufacturer#e-240d61f446b7eece",
+          "text": "It comes after more than half of soft drinks sold in shops have had their sugar levels cut by manufacturers（制造商) so they can avoid paying the tax.",
+          "source": {
+            "paperId": "paper-gaokao-2022-national-b",
+            "paperTitle": "2022 年普通高等学校招生全国统一考试英语（全国乙卷）",
+            "groupId": "group:paper-gaokao-2022-national-b:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-national-b:reading-d:4",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 94,
+            "end": 107
+          }
+        },
+        {
+          "exampleId": "w:manufacturer#e-aacd0aa434657afe",
+          "text": "Guarantee length – both performance and product guarantees – reflects a manufacturer’s confidence in long-term performance and expected degradation (退化).",
+          "source": {
+            "paperId": "paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test",
+            "paperTitle": "漳州市2026届高中毕业年级第三次教学质量检测 英语试题",
+            "groupId": "group:paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test:reading-a:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 72,
+            "end": 84
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

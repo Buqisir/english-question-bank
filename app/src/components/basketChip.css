@@ -1,0 +1,69 @@
+/* 右下角的草稿丸，App 和整卷页都用。 */
+
+/* ── 草稿丸：右下的浮件（胶囊构件那一批，2026-11-14） ─────────────
+ * 键本身是 shared-ui/Button（墨字 strong；首页 lg 36，别的页 sm 28）：字 13/500、悬停垫桌色、键盘焦点环、按下缩放、
+ * 禁用变淡、圆角 8 都由 button.css 管。这里只留浮件该有的几样：钉在右下、白底、e2、一圈透明边。
+ * 圆角：原来是胶囊（999px）。DESIGN.md §5 圆角细则 2026-11-14 改成「草稿丸能点，算按钮，归 Button，用 8px」，
+ * 构件收尾（2026-11-15）照改，删掉这里的胶囊圆角，用 Button 自己的 --eqb-radius-control。
+ * 覆盖：本条 (0,3,0) 盖过 button.css 的 .eqb-button (0,1,0) 的透明底、0 边，和 .eqb-button[data-size='sm'] (0,2,0)
+ * 的 8px 内边距（写成 [data-size] 多一档特指度，不靠两份 css 谁后加载），因为草稿丸是浮在内容上的白件，左右多留点（照原来，没改）；
+ * 悬停的桌色底那条是 (0,4,0)，照旧赢过这里的白底。 */
+.eqb-button.basket-chip[data-size] {
+  position: fixed;
+  right: var(--eqb-space-5);
+  bottom: var(--eqb-space-5);
+  z-index: 22;
+  gap: var(--eqb-space-2);
+  padding: 0 var(--eqb-space-3);
+  border: 1px solid transparent;
+  background: var(--eqb-color-paper);
+  box-shadow: var(--elev-2);
+}
+
+/* 首页没东西时不浮起来：回到板，边线回来（DESIGN.md §4 板不投影），字换次要灰，变淡到 0.8。
+ * 覆盖：本条 (0,6,0) 盖过 button.css .eqb-button:disabled 的 opacity 0.55 (0,2,0) 和上面那条 (0,3,0) 的影子、边色。 */
+.app-shell:has(.concierge-desk) .eqb-button.basket-chip[data-size]:disabled {
+  border-color: var(--eqb-color-border);
+  box-shadow: none;
+  color: var(--eqb-color-text-muted);
+  opacity: 0.8;
+}
+
+/* 首页「接着做」第一行就是这份草稿卷，不再浮一个一样的键；手机上它还会压住列表。搜索结果、浏览、详情页照旧。
+ * 首页没有草稿卷内容时这个键本来点不动，也不出。 */
+.app-shell:has(.home-sections) .eqb-button.basket-chip[data-size] {
+  display: none;
+}
+
+/* 右下角浮着草稿卷键的页，底部多留一截：滚到底时最后一行的键（详情页相似篇章的「加入草稿卷」）不被它压住。 */
+.app-shell.home-mode-ai:has(.basket-chip):not(:has(.home-sections)) {
+  padding-bottom: 72px;
+}
+
+@media (max-width: 640px) {
+  .app-shell:has(.basket-chip):not(:has(.home-sections)) {
+    padding-bottom: 72px;
+  }
+}
+
+/* 筛选胶囊在触屏上加高到 36 的那条搬进了 shared-ui/chip.css。 */
+/* 草稿卷里有题时的点睛小圆点：全站唯一常驻的强调色，每加一组跳一下。 */
+.basket-chip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--eqb-color-accent);
+  flex: none;
+  /* motion-signature：加卷计数的小点冒一下（先放大到 1.35 再落回），一次性的确认，不走角色。减少动态效果时不动（下面）。 */
+  animation: basket-chip-dot-pop var(--motion-entrance) var(--ease-out);
+}
+
+@keyframes basket-chip-dot-pop {
+  0% { transform: scale(0.4); }
+  60% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .basket-chip-dot { animation: none; }
+}

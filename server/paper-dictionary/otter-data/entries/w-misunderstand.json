@@ -1,0 +1,131 @@
+{
+  "entryId": "w:misunderstand",
+  "headword": "misunderstand",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:understand",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "mis",
+        "kind": "prefix"
+      },
+      {
+        "text": "understand",
+        "kind": "base",
+        "entryId": "w:understand"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌmɪsʌndəˈstænd/",
+    "us": "/ˌmɪsʌndərˈstænd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:misunderstand#p-main",
+      "ipa": {
+        "uk": "/ˌmɪsʌndəˈstænd/",
+        "us": "/ˌmɪsʌndərˈstænd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "misunderstands",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "misunderstanding",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "misunderstood",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:misunderstand#s1",
+      "pos": "v.",
+      "glossZh": "误解；误会",
+      "pronunciationId": "w:misunderstand#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:misunderstand#e-f00db85e3cabe936",
+          "text": "Many people now misunderstand emotional intelligence as almost everything desirable in a person’s makeup that cannot be measured by an IQ test, such as character, motivation, confidence, mental stability, optimism and “people skills.”",
+          "source": {
+            "paperId": "paper-gaokao-2021-i",
+            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2021-i:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-i:reading-d:1",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 16,
+            "end": 29
+          }
+        },
+        {
+          "exampleId": "w:misunderstand#e-b70df878794f62d5",
+          "text": "A number of __53__ ruled out that the children misunderstood what they were being asked.",
+          "source": {
+            "paperId": "paper-gaokao-2022-national-b",
+            "paperTitle": "2022 年普通高等学校招生全国统一考试英语（全国乙卷）",
+            "groupId": "group:paper-gaokao-2022-national-b:cloze",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-national-b:cloze:6",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 47,
+            "end": 60
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

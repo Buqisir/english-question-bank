@@ -1,0 +1,82 @@
+{
+  "entryId": "w:rotate",
+  "headword": "rotate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/rəʊˈteɪt/",
+    "us": "/ˈroʊteɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:rotate#p-main",
+      "ipa": {
+        "uk": "/rəʊˈteɪt/",
+        "us": "/ˈroʊteɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "rotates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "rotating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "rotated",
+      "tags": [
+        "participle",
+        "past",
+        "third-person",
+        "plural",
+        "subjunctive"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:rotate#s1",
+      "pos": "v.",
+      "glossZh": "（使）旋转；（使）轮换",
+      "pronunciationId": "w:rotate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

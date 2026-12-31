@@ -1,0 +1,79 @@
+{
+  "entryId": "w:sandbag",
+  "headword": "sandbag",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "sand",
+        "kind": "part",
+        "entryId": "w:sand"
+      },
+      {
+        "text": "bag",
+        "kind": "part",
+        "entryId": "w:bag"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsændbæɡ/",
+    "us": "/ˈsændbæɡ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sandbag#p-main",
+      "ipa": {
+        "uk": "/ˈsændbæɡ/",
+        "us": "/ˈsændbæɡ/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "sandbags",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:sandbag#s1",
+      "pos": "n.",
+      "glossZh": "沙袋",
+      "pronunciationId": "w:sandbag#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

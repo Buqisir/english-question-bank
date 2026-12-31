@@ -1,0 +1,142 @@
+{
+  "entryId": "w:digitize",
+  "headword": "digitize",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "variants": [
+    "digitise"
+  ],
+  "ipa": {
+    "uk": "/ˈdɪdʒɪtaɪz/",
+    "us": "/ˈdɪdʒɪtaɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:digitize#p-main",
+      "ipa": {
+        "uk": "/ˈdɪdʒɪtaɪz/",
+        "us": "/ˈdɪdʒɪtaɪz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "digitized",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "digitizing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "digitizes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "digitising",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "digitised",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "digitises",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:digitize#s1",
+      "pos": "v.",
+      "glossZh": "使数字化",
+      "pronunciationId": "w:digitize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:digitize#e-9dc2658861facc19",
+          "text": "Interlibrary Loan (ILL) provides teachers, students and staff with access to books that are checked out or not owned by our own libraries, as well as digitized copies of articles and book chapters from our collection.",
+          "source": {
+            "paperId": "paper-gaokao-2025-zhejiang-jan",
+            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2025-zhejiang-jan:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-zhejiang-jan:reading-a:1",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 150,
+            "end": 159
+          }
+        },
+        {
+          "exampleId": "w:digitize#e-1f7caf888e1eb223",
+          "text": "We’ve digitised most books for online access, preserving them for the future.",
+          "source": {
+            "paperId": "paper-mock-fujian-quanzhou-2026-03-first-simulation-exam",
+            "paperTitle": "泉州市2026届高中毕业班模拟考试（一）高三英语",
+            "groupId": "group:paper-mock-fujian-quanzhou-2026-03-first-simulation-exam:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 6,
+            "end": 15
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

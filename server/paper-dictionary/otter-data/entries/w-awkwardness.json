@@ -1,0 +1,122 @@
+{
+  "entryId": "w:awkwardness",
+  "headword": "awkwardness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:awkward",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "awkward",
+        "kind": "base",
+        "entryId": "w:awkward"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɔːkwədnəs/",
+    "us": "/ˈɔːkwərdnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:awkwardness#p-main",
+      "ipa": {
+        "uk": "/ˈɔːkwədnəs/",
+        "us": "/ˈɔːkwərdnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:awkwardness#s1",
+      "pos": "n.",
+      "glossZh": "笨拙",
+      "pronunciationId": "w:awkwardness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:awkwardness#s2",
+      "pos": "n.",
+      "glossZh": "尴尬；不自在",
+      "pronunciationId": "w:awkwardness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:awkwardness#e-b9f673377b5be22e",
+          "text": "Now I simply count to five, approach the friendliest-looking person with a “hello”, and any initial awkwardness quickly fades.",
+          "source": {
+            "paperId": "paper-mock-shandong-jining-2026-03-first",
+            "paperTitle": "济宁市2026年高考第一次模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-jining-2026-03-first:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jining-2026-03-first:reading-b:6",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 100,
+            "end": 111
+          }
+        },
+        {
+          "exampleId": "w:awkwardness#e-f75cfe048b749c3f",
+          "text": "People favor humor, as it lights up daily moments, eases awkwardness and makes every interaction warm and enjoyable.",
+          "source": {
+            "paperId": "paper-mock-zj-ningbo-2026-mar",
+            "paperTitle": "宁波“十校”2026届高三3月联考",
+            "groupId": "group:paper-mock-zj-ningbo-2026-mar:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-ningbo-2026-mar:seven-choices:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 57,
+            "end": 68
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

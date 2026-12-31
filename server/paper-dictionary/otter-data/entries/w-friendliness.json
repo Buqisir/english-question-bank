@@ -1,0 +1,109 @@
+{
+  "entryId": "w:friendliness",
+  "headword": "friendliness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:friendly",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "friendly",
+        "kind": "base",
+        "entryId": "w:friendly"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfrendlɪnəs/",
+    "us": "/ˈfrendlɪnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:friendliness#p-main",
+      "ipa": {
+        "uk": "/ˈfrendlɪnəs/",
+        "us": "/ˈfrendlɪnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:friendliness#s1",
+      "pos": "n.",
+      "glossZh": "友好；亲切",
+      "pronunciationId": "w:friendliness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:friendliness#e-87c48fa58ea775d0",
+          "text": "This is a quick look at life in Uzbekistan, made of friendliness and warmth, but also its darker side of society.",
+          "source": {
+            "paperId": "paper-gaokao-2020-i",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2020-i:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2020-i:reading-c:4",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 52,
+            "end": 64
+          }
+        },
+        {
+          "exampleId": "w:friendliness#e-5d2cef0436666160",
+          "text": "As a matter of fact, these short conversations are a good way for people to say hello and express friendliness.",
+          "source": {
+            "paperId": "paper-gaokao-2020-national-ii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅱ卷）",
+            "groupId": "group:paper-gaokao-2020-national-ii:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 98,
+            "end": 110
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

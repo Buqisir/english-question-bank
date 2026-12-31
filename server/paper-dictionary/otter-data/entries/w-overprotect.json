@@ -1,0 +1,94 @@
+{
+  "entryId": "w:overprotect",
+  "headword": "overprotect",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:protect",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "over",
+        "kind": "prefix"
+      },
+      {
+        "text": "protect",
+        "kind": "base",
+        "entryId": "w:protect"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌəʊvəprəˈtekt/",
+    "us": "/ˌoʊvərprəˈtekt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:overprotect#p-main",
+      "ipa": {
+        "uk": "/ˌəʊvəprəˈtekt/",
+        "us": "/ˌoʊvərprəˈtekt/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "overprotected",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "overprotecting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "overprotects",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:overprotect#s1",
+      "pos": "v.",
+      "glossZh": "过度保护",
+      "pronunciationId": "w:overprotect#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

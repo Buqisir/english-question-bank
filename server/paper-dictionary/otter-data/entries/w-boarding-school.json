@@ -1,0 +1,62 @@
+{
+  "entryId": "w:boarding-school",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "boarding",
+      "school"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "boarding",
+        "school"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "boarding schools",
+      "tags": []
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-11",
+  "headword": "boarding school",
+  "senses": [
+    {
+      "senseId": "w:boarding-school#s1",
+      "pos": "短语",
+      "glossZh": "寄宿学校",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

@@ -1,0 +1,105 @@
+{
+  "entryId": "w:progressive",
+  "headword": "progressive",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:progress",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "progress",
+        "kind": "base",
+        "entryId": "w:progress"
+      },
+      {
+        "text": "ive",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/prəˈɡresɪv/",
+    "us": "/prəˈɡresɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:progressive#p-main",
+      "ipa": {
+        "uk": "/prəˈɡresɪv/",
+        "us": "/prəˈɡresɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "progressives",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:progressive#s1",
+      "pos": "adj.",
+      "glossZh": "进步的；先进的",
+      "pronunciationId": "w:progressive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:progressive#s2",
+      "pos": "adj.",
+      "glossZh": "逐渐增加的；逐步发展的",
+      "pronunciationId": "w:progressive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:progressive#s3",
+      "pos": "n.",
+      "glossZh": "进步派人士",
+      "pronunciationId": "w:progressive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

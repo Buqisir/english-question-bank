@@ -1,0 +1,159 @@
+{
+  "entryId": "w:environmental",
+  "headword": "environmental",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:environment",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "environment",
+        "kind": "base",
+        "entryId": "w:environment"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˌvaɪrənˈmentəl/",
+    "us": "/ɪnˌvaɪrənˈmentəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:environmental#p-main",
+      "ipa": {
+        "uk": "/ɪnˌvaɪrənˈmentəl/",
+        "us": "/ɪnˌvaɪrənˈmentəl/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:environmental#s1",
+      "pos": "adj.",
+      "glossZh": "环境的",
+      "pronunciationId": "w:environmental#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:environmental#e-c82f278fc143f9bf",
+          "text": "That makes food waste an environmental problem.",
+          "source": {
+            "paperId": "paper-gaokao-2022-i",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
+            "groupId": "group:paper-gaokao-2022-i:reading-b",
+            "locator": {
+              "paragraphId": "reading-b-3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 25,
+            "end": 38
+          }
+        },
+        {
+          "exampleId": "w:environmental#e-1ea9474af18b908f",
+          "text": "Of course, our brains can decline as we grow older for lots of reasons – including other environmental influences or genetic factors.",
+          "source": {
+            "paperId": "paper-gaokao-2020-zhejiang-jul",
+            "paperTitle": "2020 年 7 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2020-zhejiang-jul:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2020-zhejiang-jul:reading-c:6",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 89,
+            "end": 102
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:environmental#s2",
+      "pos": "adj.",
+      "glossZh": "环保的",
+      "pronunciationId": "w:environmental#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:environmental#e-86edb9ec3f1ec860",
+          "text": "During that time, increasing environmental awareness made it desirable.",
+          "source": {
+            "paperId": "paper-gaokao-2021-national-b",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（全国乙卷）",
+            "groupId": "group:paper-gaokao-2021-national-b:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-national-b:grammar-fill:2",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 29,
+            "end": 42
+          }
+        },
+        {
+          "exampleId": "w:environmental#e-5d01d4f5e00f20cb",
+          "text": "The group also works with a junior school on environmental awareness projects, helping young students learn to mend their connection to the natural world.",
+          "source": {
+            "paperId": "paper-mock-fujian-2026-04-provincial-quality-test-a1",
+            "paperTitle": "福建省2026届高中毕业班适应性考试英语（A1 组合版）",
+            "groupId": "group:paper-mock-fujian-2026-04-provincial-quality-test-a1:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a1:reading-b:4",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 45,
+            "end": 58
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

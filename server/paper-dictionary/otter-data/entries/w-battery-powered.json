@@ -1,0 +1,72 @@
+{
+  "entryId": "w:battery-powered",
+  "headword": "battery-powered",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "battery",
+        "kind": "part",
+        "entryId": "w:battery"
+      },
+      {
+        "text": "powered",
+        "kind": "part",
+        "entryId": "w:power"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbætri paʊəd/",
+    "us": "/ˈbætəri paʊərd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:battery-powered#p-main",
+      "ipa": {
+        "uk": "/ˈbætri paʊəd/",
+        "us": "/ˈbætəri paʊərd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:battery-powered#s1",
+      "pos": "adj.",
+      "glossZh": "电池供电的",
+      "pronunciationId": "w:battery-powered#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

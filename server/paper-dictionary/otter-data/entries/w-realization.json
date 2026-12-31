@@ -1,0 +1,122 @@
+{
+  "entryId": "w:realization",
+  "headword": "realization",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [
+    "realisation"
+  ],
+  "ipa": {
+    "uk": "/ˌriːəlaɪˈzeɪʃən/",
+    "us": "/ˌriːələˈzeɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:realization#p-main",
+      "ipa": {
+        "uk": "/ˌriːəlaɪˈzeɪʃən/",
+        "us": "/ˌriːələˈzeɪʃən/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "realizations",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "realisations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:realization#s1",
+      "pos": "n.",
+      "glossZh": "意识；领悟",
+      "pronunciationId": "w:realization#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:realization#e-7a5685fad2544f01",
+          "text": "The realization that this is a precious land, to be respected by humans, was one of the biggest things that hit home to Ginni.",
+          "source": {
+            "paperId": "paper-gaokao-2022-national-a",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2022-national-a:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-national-a:reading-c:5",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 4,
+            "end": 15
+          }
+        },
+        {
+          "exampleId": "w:realization#e-1d25f9937ec79269",
+          "text": "The first fortnight was tough – terrible pain and the rapid realization that running 200 marathons in 200 days would not be a walk in the park.",
+          "source": {
+            "paperId": "paper-mock-guangdong-foshan-2026-01-first",
+            "paperTitle": "2025~2026学年佛山市普通高中教学质量检测（一）英语试题",
+            "groupId": "group:paper-mock-guangdong-foshan-2026-01-first:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-foshan-2026-01-first:reading-b:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 60,
+            "end": 71
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:realization#s2",
+      "pos": "n.",
+      "glossZh": "（梦想、目标的）实现",
+      "pronunciationId": "w:realization#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 5,
+  "updatedAt": "2026-12-29"
+}

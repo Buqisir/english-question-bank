@@ -1,0 +1,94 @@
+{
+  "entryId": "w:insignificant",
+  "headword": "insignificant",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪnsɪɡˈnɪfɪkənt/",
+    "us": "/ˌɪnsɪɡˈnɪfɪkənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:insignificant#p-main",
+      "ipa": {
+        "uk": "/ˌɪnsɪɡˈnɪfɪkənt/",
+        "us": "/ˌɪnsɪɡˈnɪfɪkənt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:insignificant#s1",
+      "pos": "adj.",
+      "glossZh": "不重要的；影响很小的",
+      "pronunciationId": "w:insignificant#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:insignificant#e-8ba0368aee812d64",
+          "text": "The differences between most of the groups were statistically insignificant; however, the participants in the 70 decibels group – those exposed to a level of noise similar to background chatter in a coffee shop – significantly outperformed the other groups.",
+          "source": {
+            "paperId": "paper-gaokao-2021-national-b",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（全国乙卷）",
+            "groupId": "group:paper-gaokao-2021-national-b:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-national-b:reading-d:2",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 62,
+            "end": 75
+          }
+        },
+        {
+          "exampleId": "w:insignificant#e-13200f13c3407808",
+          "text": "He had seen so many small things that he previously would have considered insignificant, but now he can see what they mean to people.",
+          "source": {
+            "paperId": "paper-mock-shandong-weifang-2026-02-first",
+            "paperTitle": "潍坊市2026届高考第一次模拟考试 英语",
+            "groupId": "group:paper-mock-shandong-weifang-2026-02-first:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-weifang-2026-02-first:reading-b:5",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 74,
+            "end": 87
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

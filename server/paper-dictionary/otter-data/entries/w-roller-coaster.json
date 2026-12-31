@@ -1,0 +1,130 @@
+{
+  "entryId": "w:roller-coaster",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "rollercoaster",
+    "roller-coaster"
+  ],
+  "pattern": {
+    "tokens": [
+      "roller",
+      "coaster"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "roller",
+        "coaster"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "roller coasters",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "rollercoasters",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "roller-coasters",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 2,
+  "updatedAt": "2026-12-28",
+  "headword": "roller coaster",
+  "senses": [
+    {
+      "senseId": "w:roller-coaster#s1",
+      "pos": "n.",
+      "glossZh": "过山车",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [
+        {
+          "exampleId": "w:roller-coaster#e-80edd8a0e2b4f1d2",
+          "text": "Much like the thrill of a roller coaster ride, the perceived danger – now under our command – becomes an internal part of the pleasure.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-01-fifth-quality-test",
+            "paperTitle": "重庆市高2026届高三第五次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-01-fifth-quality-test:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-01-fifth-quality-test:reading-d:3",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 26,
+            "end": 40
+          }
+        },
+        {
+          "exampleId": "w:roller-coaster#e-17b9ff240fbf37ff",
+          "text": "No, not a roller coaster ride, but something way cooler.",
+          "source": {
+            "paperId": "paper-mock-shandong-liaocheng-jining-2025-11-senior-three-first-semester-midterm-teaching-quality-test",
+            "paperTitle": "山东省聊城、济宁两地市2025~2026学年度第一学期期中教学质量检测 高三英语试题",
+            "groupId": "group:paper-mock-shandong-liaocheng-jining-2025-11-senior-three-first-semester-midterm-teaching-quality-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 10,
+            "end": 24
+          }
+        }
+      ],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:roller-coaster#s2",
+      "pos": "n.",
+      "glossZh": "（情绪、局势等的）大起大落",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

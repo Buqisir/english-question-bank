@@ -1,0 +1,194 @@
+{
+  "entryId": "w:overlook",
+  "headword": "overlook",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌəʊvəˈlʊk/",
+    "us": "/ˌoʊvərˈlʊk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:overlook#p-main",
+      "ipa": {
+        "uk": "/ˌəʊvəˈlʊk/",
+        "us": "/ˌoʊvərˈlʊk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "动词"
+    },
+    {
+      "pronunciationId": "w:overlook#p-noun",
+      "ipa": {
+        "uk": "/ˈəʊvəlʊk/",
+        "us": "/ˈoʊvərlʊk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词"
+    }
+  ],
+  "forms": [
+    {
+      "form": "overlooks",
+      "tags": [
+        "present",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "overlooking",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "overlooked",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:overlook#s1",
+      "pos": "v.",
+      "glossZh": "俯瞰",
+      "pronunciationId": "w:overlook#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:overlook#e-05f96e8abb27b24e",
+          "text": "The open-air guest center overlooks a waterfall and a gorge (峡谷) full of tropical greenery.",
+          "source": {
+            "paperId": "paper-mock-jiangxi-nanchang-2026-04-senior-three-monthly-test",
+            "paperTitle": "南昌市2026届高三年级四月检测 英语试题",
+            "groupId": "group:paper-mock-jiangxi-nanchang-2026-04-senior-three-monthly-test:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangxi-nanchang-2026-04-senior-three-monthly-test:seven-choices:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 26,
+            "end": 35
+          }
+        },
+        {
+          "exampleId": "w:overlook#e-01b6329cef911a8e",
+          "text": "It’s on the top floor, and it overlooks a back street.",
+          "source": {
+            "paperId": "paper-mock-shandong-qilu-2026-second-joint-exam",
+            "paperTitle": "齐鲁名校大联考2026届山东省高三第二次学业水平联合检测 英语学科试题卷",
+            "groupId": "group:paper-mock-shandong-qilu-2026-second-joint-exam:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 30,
+            "end": 39
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:overlook#s2",
+      "pos": "v.",
+      "glossZh": "漏看；忽略",
+      "pronunciationId": "w:overlook#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:overlook#e-18533a892ebeae78",
+          "text": "With all the fancy fashion frames out there, it can be easy to overlook what really matters – the lenses(镜片).",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-03-seventh",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（七）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:6",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 63,
+            "end": 71
+          }
+        },
+        {
+          "exampleId": "w:overlook#e-fbb4fb3a467570bc",
+          "text": "Travellers today are more aware of their impact on local community, but the problems caused by travel souvenirs are often overlooked.",
+          "source": {
+            "paperId": "paper-mock-fujian-fuzhou-2026-03-quality-test",
+            "paperTitle": "2025-2026学年福州市高三年级三月质量检测英语试题卷",
+            "groupId": "group:paper-mock-fujian-fuzhou-2026-03-quality-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-fuzhou-2026-03-quality-test:reading-c:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 122,
+            "end": 132
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:overlook#s3",
+      "pos": "n.",
+      "glossZh": "观景台",
+      "pronunciationId": "w:overlook#p-noun",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 4,
+  "updatedAt": "2026-12-29"
+}

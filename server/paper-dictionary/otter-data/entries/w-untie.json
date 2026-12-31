@@ -1,0 +1,82 @@
+{
+  "entryId": "w:untie",
+  "headword": "untie",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnˈtaɪ/",
+    "us": "/ˌʌnˈtaɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:untie#p-main",
+      "ipa": {
+        "uk": "/ˌʌnˈtaɪ/",
+        "us": "/ˌʌnˈtaɪ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "untying",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "untied",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    },
+    {
+      "form": "unties",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:untie#s1",
+      "pos": "v.",
+      "glossZh": "解开；松开",
+      "pronunciationId": "w:untie#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

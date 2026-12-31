@@ -1,0 +1,94 @@
+{
+  "entryId": "w:infinite",
+  "headword": "infinite",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɪnfɪnɪt/",
+    "us": "/ˈɪnfɪnɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:infinite#p-main",
+      "ipa": {
+        "uk": "/ˈɪnfɪnɪt/",
+        "us": "/ˈɪnfɪnɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:infinite#s1",
+      "pos": "adj.",
+      "glossZh": "无限的；无穷的",
+      "pronunciationId": "w:infinite#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:infinite#e-1fa59e85ef69cd33",
+          "text": "Overcome with the anxiety, I suddenly thought of the sentence my mother quoted to me: “Man has infinite（无限的）capabilities, limitless opportunities and ceaseless occupation.”",
+          "source": {
+            "paperId": "paper-mock-shandong-jining-2026-03-first",
+            "paperTitle": "济宁市2026年高考第一次模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-jining-2026-03-first:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jining-2026-03-first:writing-continuation:12",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 95,
+            "end": 103
+          }
+        },
+        {
+          "exampleId": "w:infinite#e-9efc6527a040afb8",
+          "text": "Every year on March 14th, math enthusiasts around the world celebrate Pi Day – an entire day dedicated to the infinite, irrational number that starts with 3.14.",
+          "source": {
+            "paperId": "paper-mock-shandong-weifang-2026-02-first",
+            "paperTitle": "潍坊市2026届高考第一次模拟考试 英语",
+            "groupId": "group:paper-mock-shandong-weifang-2026-02-first:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 110,
+            "end": 118
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

@@ -1,0 +1,114 @@
+{
+  "entryId": "w:lay-down",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "lay",
+      "down"
+    ],
+    "separable": true,
+    "inflects": true,
+    "alternatives": [
+      [
+        "lay",
+        "down"
+      ],
+      [
+        "lay",
+        {
+          "slot": "sth"
+        },
+        "down"
+      ]
+    ],
+    "contexts": [
+      {
+        "notIs": [
+          "lay"
+        ]
+      },
+      {
+        "is": [
+          "lay"
+        ],
+        "after": [
+          ":det",
+          "rules",
+          "plans"
+        ]
+      },
+      {
+        "is": [
+          "lay"
+        ],
+        "inside": [
+          "her",
+          "him",
+          "it",
+          "them",
+          "the",
+          "his",
+          "my",
+          "your",
+          "their",
+          "a",
+          ":plural"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-26",
+  "headword": "lay sth down",
+  "senses": [
+    {
+      "senseId": "w:lay-down#s1",
+      "pos": "短语",
+      "glossZh": "制定，规定（规则、原则等）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:lay-down#s2",
+      "pos": "短语",
+      "glossZh": "放下",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

@@ -1,0 +1,102 @@
+{
+  "entryId": "w:down-syndrome",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "Down's syndrome"
+  ],
+  "pattern": {
+    "tokens": [
+      "Down",
+      "syndrome"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "Down",
+        "syndrome"
+      ],
+      [
+        "Down's",
+        "syndrome"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 2,
+  "updatedAt": "2026-12-28",
+  "headword": "Down syndrome",
+  "senses": [
+    {
+      "senseId": "w:down-syndrome#s1",
+      "pos": "n.",
+      "glossZh": "唐氏综合征",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [
+        {
+          "exampleId": "w:down-syndrome#e-45ca43d1ae89741b",
+          "text": "Scientists have found new clues about how the brains of people with Down syndrome（唐氏综合征）develop differently from a very early age, in a study led by UCL researchers.",
+          "source": {
+            "paperId": "paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test",
+            "paperTitle": "漳州市2026届高中毕业年级第三次教学质量检测 英语试题",
+            "groupId": "group:paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test:reading-c:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 68,
+            "end": 81
+          }
+        },
+        {
+          "exampleId": "w:down-syndrome#e-5a8dd3342cde0af1",
+          "text": "Wyatt Smuszko, a teenager with Down syndrome (唐氏综合症), felt lonely as he grew.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-ningbo-2025-11-first-mock",
+            "paperTitle": "宁波市2025学年第一学期高考模拟考试英语学科试题卷",
+            "groupId": "group:paper-mock-zhejiang-ningbo-2025-11-first-mock:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-ningbo-2025-11-first-mock:cloze:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 31,
+            "end": 44
+          }
+        }
+      ],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "indexTier": "offSyllabus",
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

@@ -1,0 +1,94 @@
+{
+  "entryId": "w:ultra-processed",
+  "headword": "ultra-processed",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌltrə ˈprəʊsest/",
+    "us": "/ˌʌltrə ˈprɑːsest/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:ultra-processed#p-main",
+      "ipa": {
+        "uk": "/ˌʌltrə ˈprəʊsest/",
+        "us": "/ˌʌltrə ˈprɑːsest/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:ultra-processed#s1",
+      "pos": "adj.",
+      "glossZh": "深度加工的",
+      "pronunciationId": "w:ultra-processed#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:ultra-processed#e-a4424c51feaaaca8",
+          "text": "A particular target is “ultra-processed foods” (UPFs), heavily processed foods like ice-cream or instant noodles.",
+          "source": {
+            "paperId": "paper-mock-jiangxi-nanchang-2025-m1",
+            "paperTitle": "南昌市2025届高三第一次模拟测试",
+            "groupId": "group:paper-mock-jiangxi-nanchang-2025-m1:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangxi-nanchang-2025-m1:reading-d:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 24,
+            "end": 39
+          }
+        },
+        {
+          "exampleId": "w:ultra-processed#e-56c8daf01848ce7d",
+          "text": "According to a recent report by the US Centers for Disease Control, ultra-processed foods (UPFs) now make up 53% of the average American adult’s diet – and 62% of a child’s.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n093",
+            "paperTitle": "2026年普通高等学校招生全国统一考试(临沂市模拟)英语",
+            "groupId": "group:paper-mock-import-20261026-n093:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-import-20261026-n093:reading-c:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 68,
+            "end": 83
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

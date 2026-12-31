@@ -1,0 +1,1300 @@
+.draft-workbench-shell,
+.topbar:has(+ .draft-workbench-shell) {
+  --paper-desk-bg: var(--desk-page);
+  --panel: var(--desk-surface);
+  --surface-strong: var(--desk-hover);
+  --ink: var(--desk-ink);
+  --ink-soft: var(--desk-muted);
+  --muted: var(--desk-muted);
+  --line: var(--desk-line);
+  --line-strong: var(--desk-border);
+}
+
+.topbar:has(+ .draft-workbench-shell) {
+  background: var(--desk-page);
+}
+
+.draft-workbench-shell {
+  min-height: 100vh;
+  /* header-unify DP-3 打回收账（owner 面板选取器实指 2026-07-14）：
+     shell 的冷灰 padding 框是「头下灰缝」的另一半病灶（plan 只删了
+     desk 的 margin-top）——shell 即桌：零内边距 + 暖桌底，头/纸之间
+     只剩 desk 自己的 24px 暖纸带，与解析页 paper-browse-shell 同构。 */
+  background: var(--paper-desk-bg);
+  color: var(--ink);
+  padding: 0;
+}
+
+/* ui-p1-panels #9 (shell 刀交办) — draft 家族按钮/输入/选择控件此前落回
+   浏览器默认焦点环（audit P1-1 "draft 家族按钮回落浏览器默认"）。接入
+   与 shell 刀同值的 2px 实色 outline token（对比度过 3:1 非文本门槛，
+   优于全站现有的 0 0 0 3px rgba(44,110,86,0.20) 软环，约 1.2:1）。 */
+.draft-workbench-shell button:focus-visible,
+.draft-workbench-shell input:not(.eqb-search-input):focus-visible,
+.draft-workbench-shell select:focus-visible {
+  /* 焦点框用动作色石板墨，和全站一致（BRAND.md 第 123 条）；写 token 不写色值，
+     这个文件的色值守卫（verify-draft-workbench-visual-unify.mjs）保持零硬编码。 */
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+/* 共用搜索框（加题右栏，BUB-467）的焦点环画在整条 .eqb-search 上（search.css :focus-within），里面的输入框不再套一圈方框。 */
+
+/* workbench-header-unify Locked Decision 1/2: `.draft-toolbar` and its
+   nav/doc/output group clusters (UI 门面刀 F3) retired whole — the fields
+   they held (title, student, recent-drafts, save-status, version toggle,
+   export menu) now live in AppTopbar's actionsSlot / "⋯" menu (see
+   DraftPaperWorkbench.tsx). Their own field/control CSS below
+   is reused in the slim topbar (卷名 ▾ / 卷面设置 SidePanel); only the
+   container it sat in is gone. */
+
+/* 字段构件（2026-11-14）：「学生（可选）」（今在卷面设置侧栏）用 shared-ui/Field.tsx 的 TextField，
+   标签、边、高、焦点都在 shared-ui/field.css；原来 .draft-student-field / .draft-recent-select(-field) 那几条删掉，类名留给脚本认。
+   学生框原来定宽 120，现在跟面板一样宽（面板最窄 220）。 */
+
+.draft-save-status {
+  color: var(--muted);
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+/* 「保存中」原来用亮琥珀 --eqb-color-warning（#E8901A），12px 小字对页底只有 2.27:1，不过 WCAG AA。
+ * 构件收尾（2026-11-15）换成同色相深一档、给小字用的 --eqb-color-warning-text（#965A08，对页底 5.09:1），没新加颜色。 */
+.draft-save-status.saving {
+  color: var(--eqb-color-warning-text);
+}
+
+.draft-save-status.saved {
+  color: var(--muted);
+}
+
+/* 「已保存，卷面没刷新」（2026-12-02）：存上了，不是出错，但卷面落后了，要老师留意。用给小字的提醒色
+   --eqb-color-warning-text（和「保存中」同一个色，对页底 5.09:1）。
+   覆盖：.draft-save-status.preview-outdated（0,2,0）与上面 .saved / idle 同级，写在后面，压过 .saved 的灰字。 */
+.draft-save-status.preview-outdated {
+  color: var(--eqb-color-warning-text);
+}
+
+/* 「保存失败」原来用 --eqb-color-danger（#DC2626），对页底 4.40:1，也差一点；同理换成给小字用的
+ * --eqb-color-danger-text（#CA2121，对页底 5.10:1，Owner 2026-11-14 决定 #9 定的危险小字色）。 */
+.draft-save-status.error {
+  color: var(--eqb-color-danger-text);
+}
+
+/* 字段构件（2026-11-14）：「A4 / A3」是 shared-ui/OptionField.tsx 的 SegmentedField，样子全在 shared-ui/field.css。
+   草稿卷不再选「PDF 版本」（draft-paper-v2 spec 第 2 节）。类名 draft-form-toggle 留给脚本认。 */
+
+/* 草稿卷的提示行（.draft-error / .draft-success / .draft-empty-export / .draft-warning）
+   都换成了 shared-ui/Notice，颜色、字号、图标由 notice.css 给；类名留着给脚本认。
+   它们放在 .draft-notice-slot 里：卷头行之下、纸面之上，左右边距和纸对齐，不再贴着窗口左边。 */
+.draft-notice-slot .eqb-notice {
+  margin: 0 auto;
+  max-width: 820px;
+}
+
+/* 打开草稿卷时（还没有卷面、没有目录栏）：提示行在桌面正中那一栏，离顶 24px。
+   覆盖：本条 (0,2,0) 盖过下面 .draft-notice-slot (0,1,0) 的左右内边距（含 ≤900px 那条），
+   因为这时没有目录栏，不用给它让出 212px。 */
+.draft-notice-slot.is-page {
+  padding: var(--eqb-space-5) var(--eqb-space-4) 0;
+}
+
+/* 提示行和纸对齐，不再横跨整个窗口（shell 没有内边距）。左内边距照桌面网格算：
+   24 + 目录 164 + 间距 24；宽屏 A4 时纸在视口居中，提示行也居中。 */
+.draft-notice-slot {
+  padding: 14px 24px 0 212px;
+}
+
+@media (min-width: 1200px) {
+  .draft-workbench-shell:has(.draft-paper-col:not(.is-a3)) .draft-notice-slot {
+    padding-left: 24px;
+  }
+}
+
+@media (max-width: 900px) {
+  .draft-notice-slot {
+    padding: 12px 48px 0 10px;
+  }
+}
+
+/* draft-desk-a: 备课桌骨架重构（docs/cuts/draft-desk-a/plan.md，原型
+ * prototype.html 拍板）。`.draft-preview-desk` 从"左侧预览卡片"升格为
+ * 满幅暖纸桌本体——纸列 + 右侧目录 rail 都在桌面网格内，删除旧的卡片
+ * 边框/圆角/内部滚动（overflow:auto 退役，改由桌面随页面自然滚动承载
+ * 翻页，见 DraftPaperWorkbench.tsx 的 iframe 自适应高度实现）。暖纸桌
+ * token（--paper-desk-bg）现为奶绿桌面；rail 走淡墨，不再借 --paper-ink。 */
+/* workbench-header-unify Locked Decision 3/4 (owner v2.1/v2.5 实点): the
+   18px margin-top was the "小灰" cold-底 sliver between the white topbar and
+   the warm desk — retired so the desk runs straight to the topbar (解析页
+   同构). padding-top stays 24px, unchanged — same value paper-browse-shell
+   uses (paperBrowsePage.css), which is the actual v2.5 acceptance target
+   now that the meta-row that used to sit above it has retired too. */
+/* ui-northstar 草稿卷: 目录搬到纸的左边，与整卷页同侧（整卷页是
+   `120px 1fr`，同样的 gap 24px 和 padding）。两页都是「一份卷子 + 一份
+   目录」，此前一页目录在左一页在右，老师换页得重新找目录。宽度比整卷页
+   宽，因为这里每行还带序号和题数（整卷页只有 A/B/C 这种短标签）。 */
+/* 等待第四轮（2026-11-15）：打开草稿卷的灰块（.draft-skeleton-desk / -rail / -col）和真桌面共用这几条几何规则，
+   目录板、纸栏的位置和大小只写一处；灰块用自己的 class 是因为脚本和别的规则（:has(.draft-paper-col) 这类）按真 class 找。 */
+.draft-preview-desk,
+.draft-skeleton-desk {
+  align-items: start;
+  background: var(--paper-desk-bg);
+  display: grid;
+  gap: 24px;
+  /* BUB-376 第 4 步：左栏从 164px 的题组列表改成 72px 的页轨，卷面多拿回宽度。 */
+  grid-template-columns: 72px minmax(0, 1fr);
+  min-width: 0;
+  padding: 24px 24px 96px;
+}
+
+/* 预览 iframe 两侧各带一条投影沟（previewFrameGeometry），中等宽度下沟会伸出桌面右边。
+   clip 只在桌面边上裁掉看不见的沟，不建滚动容器，左栏的 sticky 照常。 */
+.draft-preview-desk {
+  overflow-x: clip;
+}
+
+.draft-paper-col,
+.draft-skeleton-col {
+  margin: 0 auto;
+  max-width: 820px;
+  min-width: 0;
+  position: relative;
+  width: 100%;
+}
+
+/* a3-imposition (plan.md Must Do 2, 裁点1 方案C — owner 2026-07-13): A3 態
+   breaks the 820px centered-narrow-column language and uses most of the
+   available width within the grid's `minmax(0, 1fr)` paper column — rail
+   stays put in the first column (ui-northstar: 与整卷页同侧). Ceiling
+   `min(94vw, 1440px)` keeps this from ballooning on ultra-wide screens;
+   A4 (no `.is-a3` class ever applied) is completely untouched (裁点4). */
+.draft-paper-col.is-a3 {
+  max-width: min(94vw, 1440px);
+}
+
+/* workbench-header-unify Locked Decision 5: `.draft-paper-meta-row` /
+   `.draft-paper-meta` retired whole — the A4/A3 toggle moved into
+   AppTopbar's actionsSlot, and the页数真值 text moved to .draft-paper-rail-meta
+   at the rail's top (see the rail block further down this file).
+   A4/A3 的样子 2026-11-14 起在 shared-ui/field.css（分段选择）。 */
+
+.draft-a4-sheet {
+  background: transparent;
+  border: 0;
+  /* D1 pin stays on this wrapper (verify-draft-workbench-visual-unify).
+     The visible 卷边 lives on each iframe `.preview-page`, same recipe as
+     .paper-browse-zoom — a second drawn box around the whole stack would
+     look like a black frame. Alpha 0 keeps the pin without a second edge. */
+  box-shadow: 0 0 0 rgba(30, 30, 28, 0);
+  margin: 0 auto;
+  max-width: min(100%, 820px);
+  /* draft-desk-b step3: offset parent for .draft-a4-repaginating below
+     (was static before — no absolutely-positioned child existed here yet). */
+  position: relative;
+  width: 100%;
+}
+
+/* a3-imposition: the sheet's own max-width cap is redundant once
+   `.draft-paper-col.is-a3` already governs the outer width — this just lets
+   it fill that parent instead of re-imposing the 820px a4 cap. */
+.draft-a4-sheet.is-a3 {
+  max-width: 100%;
+}
+
+/* 走查卡点 2（Owner 2026-11-14 第四节第 2 条）：重排期间旧卷面留着，上面盖一层
+   桌色遮罩，顶上一行字（DESIGN.md §5 Notices：次要灰字 + 16px 图标）。原来那颗
+   固定在视口上方的墨色胶囊「重新排版中…」和红色出错胶囊一起退役：以前卷面一改
+   就空白，胶囊几乎看不到。遮罩是 .draft-a4-sheet 里、iframe 外面的一层，不碰
+   PaperSurface 和服务器出的打印稿、PDF。不加模糊（毛玻璃已在之前的迁移里去掉）。
+
+   默认 display: none，只在 @media screen 里显示：浏览器打印这一页时它不出现，
+   也不用另写 @media print。 */
+.draft-a4-wait {
+  display: none;
+}
+
+@media screen {
+  /* 本条覆盖上面的 .draft-a4-wait { display: none }，因为只有屏幕上要显示；
+     [hidden] 时仍由下一条收起。 */
+  .draft-a4-wait {
+    display: block;
+    inset: 0;
+    pointer-events: none;
+    position: absolute;
+    z-index: 4;
+  }
+
+  /* 本条覆盖上面 @media screen 里的 display: block，因为 hidden 属性要赢
+     （没在等也没出错时整层不在）。 */
+  .draft-a4-wait[hidden] {
+    display: none;
+  }
+
+  /* 遮罩色：桌色压在旧卷面上，透出底下的字。没有现成的遮罩 token，比例目测，
+     缺口登记在 docs/design-gaps.md「2026-11-14 草稿卷重排遮罩」。
+     本条覆盖 .draft-a4-wait 的 pointer-events: none，因为等的时候旧卷面不该被点。 */
+  .draft-a4-wait.is-waiting {
+    pointer-events: auto;
+  }
+
+  /* 即时反馈（Owner 2026-12-06）：重排一般零点几秒就回来，只挡点不压暗；等过 1.2 秒（DraftPaperWorkbench.tsx SLOW_WAIT_MS）
+     还没回来只出那一行字。整页压桌色去掉了（Owner 2026-12-06 12:12：删除时「全面灰暗」把动作切断了）。 */
+
+  /* 改动已保存、卷面没刷新（DraftPaperWorkbench.tsx previewOutdated，2026-12-02）：旧卷面是改之前的样子，
+     删掉的题组还印在上面，和「正在重排」一样压一层桌色，看着不像现在的卷。和 .is-waiting 不同：不挡点和滚，
+     老师照样能滚着看旧卷面、点工具条（pointer-events 仍是 .draft-a4-wait 的 none）。色值同 .is-waiting，同一条设计缺口。 */
+  .draft-a4-wait.is-outdated {
+    background: color-mix(in srgb, var(--eqb-color-desk) 60%, transparent);
+  }
+
+  /* 重排完了遮罩淡出（动效角色「离开」，Owner 2026-11-20）：出来照旧一下就在（这里不给出来的过渡），走的时候
+     透明度到 0，淡完由 hidden 收起（DraftPaperWorkbench.tsx useToastPresence，120ms 同 --motion-dismiss）。
+     本条覆盖上一条 .is-waiting 和下面 .draft-a4-wait-line.eqb-notice 的 pointer-events: auto，因为淡出这一下旧卷面已经能点了。 */
+  .draft-a4-wait.is-leaving,
+  .draft-a4-wait.is-leaving .draft-a4-wait-line {
+    pointer-events: none;
+  }
+
+  .draft-a4-wait.is-leaving {
+    opacity: 0;
+    transition: opacity var(--motion-dismiss);
+  }
+
+  /* 这一行换成了 shared-ui/Notice 的 over 放法（垫桌色、e1、字色字号都由 notice.css 给）。
+     这里只管它在遮罩里的位置：居中、离纸顶 16px，往下滚时贴在视口上沿。
+     覆盖：本条 (0,2,0) 盖过 notice.css 里 .eqb-notice (0,1,0) 的 margin: 0 和 max-width: 100%，因为这一行在遮罩里要居中、离纸顶 16px、两边留 16px；其余照 notice.css。 */
+  .draft-a4-wait-line.eqb-notice {
+    margin: var(--eqb-space-4) auto 0;
+    max-width: calc(100% - 2 * var(--eqb-space-4));
+    pointer-events: auto;
+    position: sticky;
+    top: var(--eqb-space-4);
+  }
+}
+
+.draft-a4-sheet iframe {
+  background: transparent;
+  border: 0;
+  display: block;
+  width: 100%;
+}
+
+/* 预览 iframe 是 Tab 停点（键盘用户要靠它滚卷面），焦点环照全站（surface.css 能点的板）：2px 动作色、外扩 2px。
+   画在外面那层 .draft-a4-sheet 上、不画在 iframe 上：iframe 窄了会整个 transform: scale 缩小，环也跟着变细；
+   .draft-a4-sheet 的高是按缩小以后的高写的，宽是纸栏宽，环正好套住看得见的卷面。
+   .is-key-focus 是脚本认出的「按键进来的」（Chromium 里 Tab 进去的 iframe 不算 :focus-visible，见 DraftPaperWorkbench.tsx），
+   :has(:focus-visible) 留给认这个的浏览器。 */
+.draft-a4-sheet.is-key-focus,
+.draft-a4-sheet:has(> iframe:focus-visible) {
+  outline: 2px solid var(--eqb-color-action);
+  outline-offset: 2px;
+}
+
+.draft-a4-sheet > iframe:focus-visible {
+  outline: none;
+}
+
+.draft-a4-empty {
+  align-items: center;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: var(--eqb-space-2);
+  min-height: 420px;
+  justify-content: center;
+}
+
+/* 迁移第 12 条：草稿卷还没有题组 = 「还没东西」，插图照图标 BoardList（草稿卷）。
+   插图放在纸上，纸本身就是白卡片，不另加底。2026-11-14 起整块换成共用的 EmptyState
+   （shared-ui/emptyState.css），放在上面 .draft-a4-empty 的居中框里；原来的 .is-blank 两条删掉。 */
+
+/* BUB-376 第 2 步：选中一组。卷面上每一组都有一个选中框（shared-ui/selection.css 的叠加层画法），
+   平时不显示，悬停 0.4、选中 1；工具条只有一条，贴在被选那一组所在那一页的右上角（ObjectToolbar）。
+   这一层压在卷面（iframe 或整卷页卡片）上面，不接鼠标，只有工具条接。 */
+.draft-selection-ring {
+  z-index: 4;
+}
+
+/* 操作带（2026-12-10）：纸外面固定的一条，高 44、吸在视口顶上，和纸同一条中线（纸栏和带子在同一列、都居中；
+   A3 的中缝偏一点时由 paperCenterShift 挪齐）。底色是桌面色，滚动时纸从带子下面过去、不透出来。
+   12-06 那条浮在卷面上方、停在窗口顶上 12px，会压住一行正文（方案 D3）。 */
+.draft-band {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  margin-bottom: var(--eqb-space-3);
+  background: var(--paper-desk-bg);
+}
+
+.draft-object-toolbar-anchor {
+  /* 带子本身不挪（它的桌色底要正好盖住纸栏这一列，挪了会压到左右栏），只把里面的条挪到纸的中线上。 */
+  transform: translateX(var(--draft-band-shift, 0px));
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* 带子里：左边名字，右边键；空闲时只有一行概况。 */
+.draft-band .eqb-object-toolbar {
+  padding: 0 var(--eqb-space-1) 0 14px;
+}
+
+.draft-band .draft-band-summary {
+  padding: 0 14px;
+}
+
+.draft-band-summary-text {
+  color: var(--eqb-color-text-secondary);
+  font-size: var(--eqb-font-size-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 卷面重排时操作带照常能点（BUB-467「按下的不丢」）：不淡、不灰、不锁；排得慢（过 SLOW_WAIT_MS）
+   只在组名后面小字写「正在重排」。 */
+.draft-band-wait {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--eqb-space-1);
+}
+
+.draft-object-toolbar-wait {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--eqb-space-2);
+  color: var(--eqb-color-text-muted);
+  font-weight: 400;
+}
+
+/* 组名：正文色、半粗；后面一道细竖线隔开动作。 */
+.draft-object-toolbar-name {
+  max-width: 14em;
+  overflow: hidden;
+  padding: 0 var(--eqb-space-2) 0 var(--eqb-space-3);
+  color: var(--ink);
+  font-size: var(--eqb-font-size-sm);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.draft-object-toolbar-sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 var(--eqb-space-1);
+  background: var(--eqb-color-border-subtle);
+}
+
+.draft-object-toolbar .draft-group-remove {
+  color: var(--eqb-color-danger-text, #b4433a);
+}
+
+.draft-object-toolbar .draft-tool-button:is(:disabled, [aria-disabled='true']),
+.draft-object-toolbar .draft-tool-button:is(:disabled, [aria-disabled='true']):hover {
+  color: var(--eqb-color-text-muted);
+  cursor: default;
+  background: transparent;
+}
+
+.draft-object-toolbar .draft-group-deselect {
+  padding: 0 var(--eqb-space-2);
+  color: var(--eqb-color-text-muted);
+}
+
+/* similar-workbench-swap (E7, plan.md "抽屉"): the swap drawer's own wrapper
+   — everything inside it reuses paperBrowsePage.css's `.similar-*` token
+   language verbatim (head/sub/rcard/chip/btn/pool-note, DESIGN.md §7 — no
+   new color literal here either), this rule only gives it the same flex
+   layout `.similar-passages-panel` uses minus that class's dashed
+   border-top/margin-top (which assumed sitting BELOW other panel content —
+   here the drawer fully replaces the rail's directory list instead). */
+.draft-swap-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 换篇栏头上的「返回目录」：Owner 2026-11-14 决定 #1 换成 Button 淡墨小号以后，共用的 .similar-backlink 给了右负边距
+ * （paperBrowsePage.css）。左栏窄（约 208px）、外层会裁掉超出的部分，右负边距会让字和悬停的底被切掉一截（改后第一次拍到），
+ * 这里不要右负边距；也不让键被标题挤窄（改前字被挤成两行，Button 的字不折行，挤窄会被截断），让标题去折行。
+ * 覆盖：本条 (0,4,0) 盖过 paperBrowsePage.css 的 .eqb-button.similar-backlink (0,2,0)。 */
+.draft-swap-drawer .similar-passages-head > .eqb-button.similar-backlink {
+  flex-shrink: 0;
+  margin-right: 0;
+}
+
+/* 换篇栏卡片（DraftPaperRail.tsx）：理由小签那一行放在卡片底部、跨满整张卡（胶囊第二轮，2026-11-14）。
+ * 胶囊不折行、放不下打省略号以后，挤在标题左栏（约 90px）里连短理由都被截成「同话题：…」；跨满后有约 166px，
+ * 短理由能写全，只有特别长的才打省略号。
+ * 覆盖：前两条 (0,2,0) 盖过 paperBrowsePage.css 的 .similar-rcard / .similar-rcard-body (0,1,0)，只在换篇栏里：
+ * 卡片允许换行（第一行标题 + 两个键，第二行小签）；标题栏的基准宽度归零，让它和两个键分第一行，
+ * 不然按标题的整行宽度算会把两个键挤到下一行。首页相似篇章面板的卡片不受影响。 */
+.draft-swap-drawer .similar-rcard {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
+.draft-swap-drawer .similar-rcard-body {
+  flex: 1 1 0;
+}
+
+.draft-swap-drawer .similar-rcard-chips--foot {
+  flex: 1 0 100%;
+  min-width: 0;
+}
+
+/* 左 rail = 整卷页目录语言（paperBrowsePage.css 的 .paper-browse-rail
+   族：淡墨、无边框、无底色块、当前项加深并由小手指出），sticky offset
+   与它同值。 */
+.draft-paper-rail,
+.draft-skeleton-rail {
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  max-width: 164px;
+  max-height: calc(100vh - 48px);
+  position: sticky;
+  top: 24px;
+}
+
+/* 左栏是共用构件 Surface 的板（board）：白底、12 圆角、一圈 1px --eqb-color-border 边、不投影，归构件
+   （DESIGN.md §4「板（列表卡、面板）」e0；原来白底没有边，换上以后多了这一圈）。
+   本条 (0,3,0) 覆盖 surface.css 板的 (0,2,0) 两项，因为左栏照原样排：
+   - 内衬 14 / 8 / 12 是存量半档（DESIGN.md §8 不追改），构件的 padding="none" 写的是 0；
+   - 目录长了要能滚（overflow auto），构件的板是 overflow hidden。 */
+.draft-paper-rail.eqb-surface[data-surface='board'],
+.draft-skeleton-rail.eqb-surface[data-surface='board'] {
+  overflow: auto;
+  padding: 14px 8px 12px;
+}
+
+/* BUB-376 第 4 步：原来 164px 左栏的题组列表（Row、白底板、滑块、把手、每行三颗键）退役，题组列表搬进「目录」浮层
+   （DraftPaperPageRail.tsx，样子见文件末尾 .draft-toc 一节）。目录行沿用 .draft-paper-rail-item / -label / -source / -tag
+   这几个类名当脚本挂钩，下面只留它们还要的几条。 */
+
+/* 目录标题下面的统计一行（「共 6 页 · A3 3 面 · 2 张纸」）：12px 次要灰、等宽数字。 */
+.draft-paper-rail-meta {
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-xs);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  margin: 0 0 var(--eqb-space-2);
+  padding: 0 var(--eqb-space-2);
+}
+
+/* 「…」里上移下移时行走过去（共享走位钩子 shared-ui/useFlipItems.ts，JS 里按「移动」角色演）；
+   撤销删回来的行只淡入（「出现」）。键盘挪的不演（有用才动）。 */
+.draft-paper-rail-item[data-flip='enter'] {
+  animation: draft-paper-rail-relocate var(--motion-reveal);
+}
+
+@keyframes draft-paper-rail-relocate {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.draft-paper-rail-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.draft-paper-rail-empty {
+  color: var(--muted);
+  font-size: 13px;
+  padding: 4px 0;
+}
+
+/* 撤销、刚保存这几条临时提示（.draft-undo-toast）换成了 shared-ui/Notice 的 floating 放法：
+   原来的黑底白字条去掉，改白底、e3（DESIGN.md §4），入退场的 transition 搬进 notice.css，
+   做法不变（退出 motion-fast、入场 motion-base，同一属性平滑重定向）。 */
+
+/* 「保存 PDF 到个人空间」换成共用 Dialog（构件厂 2026-11-14）：遮罩、面板、入退场、标题行、底部动作都在
+   shared-ui/dialog.css，原来的 .draft-modal-backdrop、.draft-save-space-dialog 面板、.draft-dialog-head、
+   .draft-dialog-actions 几条删掉。下面只留正文里的表单排法；.draft-save-space-dialog 现在挂在 <dialog> 上。 */
+
+/* 覆盖：本条 (0,2,0) 盖过 dialog.css .eqb-dialog-body (0,1,0) 的块排法：这一处正文是三行表单，竖排、行距 12（原来面板的 gap）。 */
+.eqb-dialog-body.draft-save-space-body {
+  display: grid;
+  gap: var(--eqb-space-3);
+  align-content: start;
+}
+
+/* 字段构件（2026-11-14）：文件名、文件夹、新建文件夹换成 shared-ui/Field.tsx（大号 36），标签、边、焦点在 field.css；
+   原来 .draft-save-space-dialog label / label span / input, select 三条删掉（它们 (0,1,1) 会压过 .eqb-field-control）。 */
+
+.draft-new-folder-row {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+
+
+/* 窄屏（≤980px）：纸型现在在「卷面设置」侧栏里，这里只管卷面缩放。
+   导出 (shared-ui/Menu 的触发键) is never touched here — always visible. */
+@media (max-width: 980px) {
+  /* When JS computes a scale < 1 (native A4 width no longer fits), the
+     iframe is transform-scaled from its fixed native size instead of being
+     stretched to 100% — stretching alone would clip the page's right edge
+     because the rendered content inside keeps a fixed 210mm layout. Height
+     is no longer pinned here — draft-desk-a made it dynamic (measured from
+     the loaded iframe's own content, see DraftPaperWorkbench.tsx's
+     nativeContentHeight state), since the desk now lets a multi-page draft
+     grow to its full height instead of scrolling a fixed 1188px window. */
+  .draft-a4-sheet iframe {
+    width: 794px;
+  }
+}
+
+@media (max-width: 900px) {
+  .draft-preview-desk,
+  .draft-preview-desk.has-structure,
+  .draft-preview-desk.has-side,
+  .draft-skeleton-desk {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px 48px 18px 10px;
+  }
+
+  .draft-skeleton-rail {
+    display: none;
+  }
+
+  .draft-paper-rail {
+    position: static;
+    width: 100%;
+    max-width: none;
+    max-height: none;
+  }
+}
+
+@media (max-width: 560px) {
+  /* On a small editing screen, the document title takes precedence over branding. */
+  .topbar:has(+ .draft-workbench-shell) .topbar-brand-mark,
+  .topbar:has(+ .draft-workbench-shell) .topbar-brand-title,
+  .topbar:has(+ .draft-workbench-shell) .topbar-page-sep {
+    display: none;
+  }
+
+  .topbar:has(+ .draft-workbench-shell) .topbar-brand {
+    max-width: 100%;
+  }
+
+  .topbar:has(+ .draft-workbench-shell) .topbar-identity {
+    min-width: 0;
+    flex: 1;
+  }
+}
+
+@media (min-width: 1200px) {
+  .draft-skeleton-desk {
+    grid-template-columns: minmax(0, 1fr) 820px minmax(0, 1fr);
+  }
+
+  .draft-skeleton-desk > .draft-skeleton-rail {
+    justify-self: end;
+    width: 100%;
+  }
+}
+
+/* ─── 打开草稿卷 / 第一次分页的灰块（等待第四轮，2026-11-15） ───
+   外框几何和真桌面共用上面的规则（.draft-skeleton-desk / -rail / -col）；这里只排板里、纸上的灰块。
+   原来那一行「正在打开草稿卷」（.draft-loading，桌面正中）和纸的位置正中「正在生成分页预览」换掉了。 */
+
+/* 页数那一行（.draft-paper-rail-meta：12px 一行，下空 12，左右内衬 8）。 */
+.draft-skeleton-rail-meta {
+  display: flex;
+  align-items: center;
+  height: 18px;
+  margin: 0 0 var(--eqb-space-3);
+  padding: 0 var(--eqb-space-2);
+}
+
+/* 目录一项（.draft-paper-rail-item：Row sm 最小高 44，左右内衬 8，行间 4）。 */
+.draft-skeleton-rail-item {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--eqb-space-2);
+}
+
+.draft-skeleton-rail-item + .draft-skeleton-rail-item {
+  margin-top: var(--eqb-space-1);
+}
+
+/* 一张 A4：照预览 iframe 里的 .preview-page（794 宽、离纸栏顶 24、A4 高 1123）。
+   底、阴影同 .preview-page 和整卷页 .paper-browse-zoom（DESIGN.md Shadow Vocabulary · Sheet 纸面）：
+   阴影用纸面 token --elev-sheet（tokens.css，等待第五轮从字面量收进来，值不变；预览 iframe 里那份是 #00000010 / #00000014，没收）。
+   页边距照 PaperSurface 的页边（上 79、左右 91），灰块在纸上的位置和真卷面的字一样。 */
+.draft-skeleton-sheet {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 794px;
+  max-width: 100%;
+  min-height: 1123px;
+  margin: 0 auto;
+  padding: 79px 91px;
+  background: var(--eqb-color-paper);
+  box-shadow: var(--elev-sheet);
+}
+
+/* 纸离纸栏顶 24（预览 iframe 里 body 的上内边距）。写成外面一层的内边距，不写纸的外边距：
+   外边距会穿过 .draft-a4-sheet 叠出去，把 .draft-a4-sheet 整个往下推 24（量出来的，2026-11-15）。 */
+.draft-skeleton-col,
+.draft-a4-skeleton {
+  padding-top: 24px;
+}
+
+/* 卷头：卷名一行居中、下面一行说明，和下面的组之间空出卷头那段。 */
+.draft-skeleton-sheet-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 24px;
+}
+
+@media (max-width: 900px) {
+  /* 窄屏纸变窄（纸栏宽度跟着桌面走），页边同整卷页窄屏那一档收小。 */
+  .draft-skeleton-sheet {
+    min-height: 0;
+    padding: 32px 24px;
+  }
+}
+
+/* BUB-325: the next paged print loads here, out of sight, and is swapped in
+   once loaded with its fonts, so the shown page never reloads blank. */
+.draft-a4-sheet iframe.draft-preview-loader {
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  visibility: hidden;
+}
+
+/* 换纸型的载入框：和备用框一样垫在纸下面照常画（看不见），按终态比例预画好再换上，走位落地不重画。 */
+.draft-a4-sheet iframe.draft-preview-loader.is-prepaint {
+  opacity: 0.01;
+  visibility: visible;
+  z-index: -1;
+}
+
+/* BUB-376 第 3 步第二拍：刚换下来的旧页盖在新页上面，只变透明度淡走（--motion-state 120ms），两页同时交叉；
+   淡完由脚本卸掉。删后钉位时脚本给它一个 translate，和窗口滚过的距离抵消。不接鼠标，读屏不念。 */
+.draft-a4-sheet iframe.draft-preview-leaving {
+  animation: draft-preview-leave var(--motion-state) forwards;
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  z-index: 1;
+}
+
+/* 删后原地收拢走完再换页（DraftPaperWorkbench.tsx COLLAPSE_*）：这一下交叉淡变放软到 160ms（Owner 2026-12-06「要有过渡的感觉」）。 */
+.draft-a4-sheet iframe.draft-preview-leaving.is-soft {
+  animation: draft-preview-leave var(--motion-reveal-panel) forwards;
+}
+
+@keyframes draft-preview-leave {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* 工具条里的「换篇」「更多」：读屏名字要念「换篇：换一篇相似篇章」「更多题组操作」（Owner 2026-11-14 决定 #5，名字以看得见的字开头），
+   Button 有字时不收 aria-label，所以这两个键手写，样子照 Button 的 quiet / sm：透明底、悬停淡墨、开着时选中底。 */
+.draft-object-toolbar .draft-tool-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 0 var(--eqb-space-3);
+  border: 0;
+  border-radius: var(--eqb-radius-control);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--eqb-font-size-sm);
+  cursor: pointer;
+  transition: background var(--motion-state), color var(--motion-state);
+}
+
+.draft-object-toolbar .draft-tool-button:hover {
+  background: var(--eqb-color-state-hover);
+}
+
+.draft-object-toolbar .draft-tool-button[aria-pressed='true'],
+.draft-object-toolbar .draft-tool-button[aria-expanded='true'] {
+  background: var(--eqb-color-state-selected);
+}
+
+.draft-object-toolbar .draft-tool-button[aria-pressed='true']:hover {
+  background: var(--eqb-color-state-selected-hover);
+}
+
+.draft-object-toolbar .draft-tool-button:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
+/* ─── BUB-376 第 4、5 步：72px 页轨 + 「目录」浮层（DraftPaperPageRail.tsx） ───
+   页轨直接放在桌面上（不是白板）：缩略图本身是白纸。正在看的那一面描 1.5px 墨边、标签加粗；
+   缩略图上的灰块：平时淡墨，选中雾蓝 42%，卷面上悬停的组 24%，删除中 30% 透明（Owner 2026-12-06）。 */
+.draft-paper-rail.draft-page-rail {
+  /* 卷面 iframe 两侧有一条投影沟、A3 有整张纸的底，会伸到页轨这一列下面：页轨压在上面。 */
+  z-index: 2;
+  align-items: center;
+  gap: var(--eqb-space-3);
+  max-width: 72px;
+  overflow-y: auto;
+  padding: 0;
+  scrollbar-width: none;
+  width: 72px;
+}
+
+.draft-page-rail-toc {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--eqb-radius-control);
+  color: var(--eqb-color-text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  font-size: 11px;
+  gap: 2px;
+  padding: 6px 10px;
+  transition: background var(--motion-state);
+}
+
+.draft-page-rail-toc:hover {
+  background: var(--eqb-color-state-hover);
+}
+
+/* 结构栏开着：图标反白、字加粗，不垫灰（BUB-727）。 */
+.draft-page-rail-toc[aria-expanded='true'] {
+  font-weight: 600;
+}
+
+.draft-page-rail-toc:focus-visible,
+.draft-page-rail-thumb:focus-visible,
+.draft-toc-row-main:focus-visible,
+.draft-toc-row-more:focus-visible {
+  outline: 2px solid var(--eqb-color-action);
+  outline-offset: 2px;
+}
+
+.draft-page-rail-faces {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eqb-space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0 0 var(--eqb-space-3);
+}
+
+.draft-page-rail-face {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.draft-page-rail-label {
+  background: transparent;
+  border: 0;
+  color: var(--eqb-color-text-muted);
+  cursor: pointer;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 14px;
+  padding: 0 4px;
+}
+
+.draft-page-rail-face.is-current .draft-page-rail-label {
+  color: var(--eqb-color-text);
+  font-weight: 600;
+}
+
+.draft-page-rail-thumb {
+  background: transparent;
+  border: 0;
+  border-radius: 0; /* 缩略的是卷面纸，纸是直角（圆角单一家族）*/
+  box-shadow: 0 0 0 1px rgb(27 43 51 / 0.12);
+  cursor: pointer;
+  display: flex;
+  gap: 2px;
+  padding: 0;
+  transition: box-shadow var(--motion-state);
+}
+
+.draft-page-rail-face.is-current .draft-page-rail-thumb {
+  box-shadow: 0 0 0 1.5px var(--eqb-color-text);
+}
+
+.draft-page-rail-page {
+  background: var(--eqb-color-paper, #fff);
+  border-radius: 0;
+  height: 100%;
+  position: relative;
+}
+
+.draft-page-rail-page.is-blank {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgb(27 43 51 / 0.12);
+}
+
+.draft-page-rail-block {
+  background: rgb(27 43 51 / 0.16);
+  border-radius: 0;
+  left: 3px;
+  position: absolute;
+  right: 3px;
+  transition: background var(--motion-state), opacity var(--motion-state);
+}
+
+.draft-page-rail-block[data-state='hover'] {
+  background: rgb(31 90 122 / 0.24);
+}
+
+.draft-page-rail-block[data-state='selected'] {
+  background: rgb(31 90 122 / 0.42);
+}
+
+.draft-page-rail-block[data-removing] {
+  opacity: 0.3;
+}
+
+.draft-page-rail-tip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* 结构栏（2026-12-10）：外壳是共享侧栏 SidePanel（白底、圆角 12、e1；窄屏抽屉 e3）。里面筛选框、列表。 */
+.draft-toc-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--eqb-space-2);
+  min-height: 0;
+}
+
+.draft-toc-hint {
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-xs);
+  margin: 0;
+}
+
+.draft-toc-list {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.draft-toc-row {
+  align-items: center;
+  background: var(--eqb-color-paper, #fff);
+  border-radius: var(--eqb-radius-control);
+  display: flex;
+  min-height: 36px;
+}
+
+.draft-toc-row.is-selected {
+  background: var(--eqb-color-state-selected);
+  color: var(--eqb-color-text);
+  font-weight: 600;
+}
+
+/* 拖起来的那一行：e2、白底，跟手走；不放大、不倾斜。 */
+.draft-toc-row.is-dragging {
+  background: var(--eqb-color-paper, #fff);
+  box-shadow: var(--elev-2);
+  position: relative;
+  z-index: 1;
+}
+
+.draft-toc-row-main {
+  align-items: baseline;
+  background: transparent;
+  border: 0;
+  border-radius: var(--eqb-radius-control);
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex: 1;
+  font: inherit;
+  gap: var(--eqb-space-2);
+  min-width: 0;
+  padding: 8px var(--eqb-space-2);
+  text-align: left;
+}
+
+.draft-toc-row-main:hover {
+  background: var(--eqb-color-state-selected);
+}
+
+.draft-toc-row.is-missing .draft-toc-row-main {
+  color: var(--eqb-color-warning-text);
+  font-style: italic;
+}
+
+.draft-toc-pages {
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-xs);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  margin-left: auto;
+}
+
+/* 「…」：选中或悬停（含键盘焦点在行里）时才显出来。 */
+.draft-toc-row-more {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--eqb-radius-control);
+  color: var(--eqb-color-text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  height: 28px;
+  justify-content: center;
+  transition: color var(--motion-state);
+  width: 28px;
+}
+
+/* 入口不只靠悬停（DESIGN §5，Owner 2026-12-06）：「⋯」静止时就在，弱墨；悬停、焦点、选中这一行时变深。 */
+.draft-toc-row:is(:hover, :focus-within, .is-selected) .draft-toc-row-more,
+.draft-toc-row-more[aria-expanded='true'] {
+  color: var(--eqb-color-text);
+}
+
+@media (max-width: 900px) {
+  /* 窄屏这次只保证不坏：页轨收起，只留「目录」键（/ 照样能开）。 */
+  .draft-paper-rail.draft-page-rail {
+    align-items: flex-start;
+    max-width: none;
+    width: auto;
+  }
+
+  .draft-page-rail-faces {
+    display: none;
+  }
+
+  /* 2026-12-10（规划线程验收）：窄屏头部不许比 main 高。页轨这时只剩「结构」键，
+     不再自己占一行，挪到操作带那一行的左头（操作带 44 高、居中写概况），纸往上提一行。 */
+  .draft-preview-desk {
+    position: relative;
+  }
+
+  .draft-preview-desk > .draft-paper-rail.draft-page-rail {
+    position: absolute;
+    top: var(--eqb-space-3);
+    left: 10px;
+    z-index: 7;
+    height: 44px;
+    justify-content: center;
+  }
+
+  .draft-preview-desk > .draft-paper-rail.draft-page-rail .draft-page-rail-toc {
+    padding: 4px 8px;
+  }
+
+  /* 线程 2 实测（12-10，完形填空 A3，641/660 宽）：键最全的那组工具条比带子宽，左头压住「结构」键 16–26px。
+     带子左边让出键的宽度，工具条只在剩下的地方居中；窄于 760 时组名后的「n 题 · 第 n 页」先不写（页码在结构里有）。 */
+  .draft-band {
+    padding-left: 64px;
+  }
+}
+
+@media (max-width: 760px) {
+  .draft-band .draft-object-toolbar-meta {
+    display: none;
+  }
+}
+
+/* 卷面标题「点击改卷名」提示的定位块：和标题那段字一样大，只给 Tooltip 定位，不接鼠标、看不见。 */
+.draft-paper-title-tip-anchor {
+  position: absolute;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* ─── 草稿卷第二轮骨架（2026-12-10，规划线程「完善草稿卷的界面和操作」方案；线程 1）───
+   桌面网格：左栏 72 页轨 · 中间（操作带 + 纸 + 视图条）· 右边一条同宽的空列（纸按窗口中线居中）。
+   一期反馈（Owner 2026-12-11「目录点击和收回，卷子动得厉害」「关右边卡片又有点跳」）→ 纸不动：
+   纸的位置和缩放只看窗口宽度和缩放档，和左右栏开没开无关。钉住的结构栏（248）、右栏（296）都浮在纸两侧的留白里，
+   不占列；留白放不下时盖住纸边（JS 量出来加 .is-covering，换成抽屉那档投影）。窄于 1100 时侧栏是抽屉（SidePanel 自己 fixed）。 */
+.draft-preview-desk {
+  padding-top: var(--eqb-space-3);
+}
+
+.draft-desk-center {
+  min-width: 0;
+  position: relative;
+}
+
+@media (min-width: 1100px) {
+  .draft-preview-desk {
+    grid-template-columns: 72px minmax(0, 1fr) 72px;
+  }
+}
+
+/* 每样东西钉在自己那一格：页轨第 1 列，纸第 2 列；钉住的结构栏从左边起盖第 1–2 列，右栏从右边起盖第 2–3 列，
+   都在同一行、叠在纸上面（z-index），中间那一列的宽度永远不因为它们变。 */
+@media (min-width: 901px) {
+  .draft-preview-desk > .draft-page-rail {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .draft-preview-desk > .draft-desk-center {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+@media (min-width: 1100px) {
+  .draft-preview-desk > .draft-structure-panel[data-mode='dock'] {
+    grid-column: 1 / 3;
+    grid-row: 1;
+    justify-self: start;
+    z-index: 8;
+  }
+
+  .draft-preview-desk > .draft-side-panel[data-mode='dock'] {
+    grid-column: 2 / 4;
+    grid-row: 1;
+    justify-self: end;
+    z-index: 8;
+  }
+
+  .draft-preview-desk > .eqb-side-panel[data-mode='dock'].is-covering {
+    box-shadow: var(--elev-3);
+  }
+}
+
+/* 放大（视图条不在「适合页宽」）时纸栏不再收在 820 宽：用满中间这一列，比这一列还宽时横着滚（纸从左边起排）。 */
+.draft-paper-col.is-zoomed {
+  max-width: none;
+}
+
+.draft-paper-col.is-zoomed .draft-a4-sheet {
+  max-width: 100%;
+}
+
+.draft-paper-col.is-wide {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* 视图条：纸栏右下角，滚动时停在视口底上 20px（sticky 在中间这一列里，不盖侧栏）。 */
+.draft-view-dock-slot {
+  position: sticky;
+  bottom: var(--eqb-space-5);
+  /* 纸下面留出视图条的高度（36）再空 12：滚到底时视图条落在纸下面的空白里，不压最后一行和页脚。 */
+  margin-top: 48px;
+  z-index: 6;
+  display: flex;
+  justify-content: flex-end;
+  height: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.draft-view-dock-slot .eqb-view-dock {
+  pointer-events: auto;
+  translate: 0 -100%;
+}
+
+/* 结构栏里的行：名字 + 一小段辨认信息（话题或开头几个词，12px 次要灰）+ 行尾页码。 */
+.draft-structure-panel .draft-toc-body {
+  height: 100%;
+  padding: 0 var(--eqb-space-2) var(--eqb-space-2);
+  box-sizing: border-box;
+}
+
+.draft-toc-row-main {
+  align-items: center;
+}
+
+.draft-toc-row-text {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.draft-toc-row-text .draft-paper-rail-label {
+  flex: none;
+  max-width: 100%;
+}
+
+.draft-toc-row-hint {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-xs);
+  font-weight: 400;
+}
+
+.draft-toc-row.is-selected .draft-toc-row-hint {
+  color: var(--eqb-color-text-secondary);
+}
+
+/* 操作带上选中组的名字后面：几题 · 页码（次要灰、等宽数字）。 */
+.draft-object-toolbar-meta {
+  margin-left: 6px;
+  color: var(--eqb-color-text-muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+
+/* 顶栏撤销 / 重做（BUB-467）：两个弱墨小键挨着，和「卷面设置」之间留一点。 */
+.draft-history-buttons {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: var(--eqb-space-2);
+}
+
+/* 右栏「加题」：上面一个找题框，下面是首页同一种结果行（ConciergePaperRow，按卷归组）。 */
+.draft-add-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eqb-space-3);
+  padding: var(--eqb-space-1) var(--eqb-space-3) var(--eqb-space-4);
+}
+
+/* 覆盖（BUB-467）：右栏只有约 400 宽，首页卷行尾的「草稿卷已用 N 篇」在这里挤得卷名一字一行；
+   而且这里每篇行上已经是「已加入」，这句重复，藏掉。卷名太长时一行截断，不竖着折。
+   本条 (0,2,0) 盖过 ConciergePaperRow.css .concierge-paper-indraft (0,1,0)。 */
+.draft-add-panel .concierge-paper-indraft {
+  display: none;
+}
+.draft-add-panel .concierge-paper-headline {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 卷面设置：只有标签和档位，不配小字；项与项之间 16。 */
+.draft-settings-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eqb-space-4);
+  padding: var(--eqb-space-1) var(--eqb-space-4) var(--eqb-space-4);
+}
+
+/* 换篇放进右栏：候选卡片用满 320 宽。 */
+.draft-side-panel .draft-swap-drawer {
+  padding: 0 var(--eqb-space-2) var(--eqb-space-3);
+}
+
+/* 卷名旁的 ▾（最近草稿卷）：28 见方的弱墨小键。 */
+.draft-recent-menu-trigger {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-inline-start: -4px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--eqb-radius-control);
+  background: transparent;
+  color: var(--eqb-color-text-muted);
+  cursor: pointer;
+  transition: background-color var(--motion-state);
+}
+
+.draft-recent-menu-trigger:hover,
+.draft-recent-menu-trigger[aria-expanded='true'] {
+  background: var(--eqb-color-state-hover);
+  color: var(--eqb-color-text);
+}
+
+.draft-recent-menu-trigger:focus-visible {
+  outline: 2px solid var(--eqb-color-action);
+  outline-offset: 1px;
+}
+
+/* 手机上视图条先不放（手机布局归线程 2，底部要留给 BottomTabs）。 */
+@media (max-width: 640px) {
+  .draft-view-dock-slot {
+    display: none;
+  }
+}
+
+/* 空卷时「导出」不能点，悬停提示挂在外面这一层（不能点的键自己收不到悬停）。不占地方、不改顶栏排法。 */
+.draft-export-menu-wrap {
+  display: inline-flex;
+}
+
+/* A4 ⇄ A3「原页归位」（DraftPaperWorkbench.tsx playFormFlip）：选中框是按落定位置量的，走位时一下藏起来（不淡），
+   落定后按 selection.css 的透明度过渡（--motion-state）淡回来；页轨缩略图等卷面落定后再淡换。卷面以外别的都不动。 */
+.draft-preview-desk.is-form-flipping .draft-selection-ring {
+  opacity: 0;
+  transition: none;
+}
+
+.draft-preview-desk.is-form-flipping .draft-page-rail-faces {
+  opacity: 0;
+}
+
+.draft-page-rail-faces {
+  transition: opacity var(--motion-reveal-panel);
+}
+
+/* 备用框（卷面设置开着时先载好的另一种纸型）：不接鼠标、读屏不念（aria-hidden）。
+   不用 visibility: hidden（那样浏览器不画它，第一次换上时整页字从冷缓存现画）。垫在眼前的纸下面（z-index -1），
+   只可能从纸外的桌面缝里透出 1%，绝不叠在正在看的字上（Owner 12-12「落地后文字左移」，Fable 头号嫌疑是盖在上面的半透明框）。 */
+.draft-a4-sheet iframe.draft-preview-spare {
+  left: 0;
+  opacity: 0.01;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  z-index: -1;
+}
+
+/* 换缩放档的走位（BUB-508，DraftPaperWorkbench.tsx requestZoom）：选中框按落定位置量，走位时藏起来，落定后重新量、按 selection.css 的过渡淡回。 */
+/* data-zoom-hold 从点下就挂上（还没到走位那次提交）、落定重量后才撤：期间收成 0 高、放在顶上，旧位置不把文档撑高
+   （Fable 12-13 第二轮：页面底部缩小时滚动落在落定范围之外）。 */
+.draft-preview-desk.is-zoom-travelling .draft-selection-ring,
+.draft-paper-col[data-zoom-hold] .draft-selection-ring {
+  opacity: 0;
+  transition: none;
+}
+
+.draft-paper-col[data-zoom-hold] .draft-selection-ring {
+  top: 0 !important;
+  height: 0 !important;
+}
+
+/* 换缩放档走位期间撑住纸栏横滚宽度的空块（DraftPaperWorkbench.tsx 换档的布局效果里设宽、落定撤）。 */
+.draft-zoom-width-hold {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 1px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* 操作带里的条对着纸的中线（A3 对中缝）：换缩放档时中线跟着纸走，条用同一段时长和曲线跟过去，不在点下那一帧跳。 */
+.draft-preview-desk.is-zoom-travelling .draft-object-toolbar-anchor {
+  transition: transform var(--motion-travel-large);
+}

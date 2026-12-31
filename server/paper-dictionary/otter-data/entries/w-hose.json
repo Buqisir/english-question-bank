@@ -1,0 +1,99 @@
+{
+  "entryId": "w:hose",
+  "headword": "hose",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/həʊz/",
+    "us": "/hoʊz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:hose#p-main",
+      "ipa": {
+        "uk": "/həʊz/",
+        "us": "/hoʊz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "hoses",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "hosen",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "hosing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "hosed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:hose#s1",
+      "pos": "n.",
+      "glossZh": "软管；水管",
+      "pronunciationId": "w:hose#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:hose#s2",
+      "pos": "v.",
+      "glossZh": "用软管浇（或冲洗）",
+      "pronunciationId": "w:hose#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

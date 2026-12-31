@@ -1,0 +1,124 @@
+{
+  "entryId": "w:co-worker",
+  "headword": "co-worker",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:worker",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "co",
+        "kind": "prefix"
+      },
+      {
+        "text": "worker",
+        "kind": "base",
+        "entryId": "w:worker"
+      }
+    ]
+  },
+  "variants": [
+    "coworker"
+  ],
+  "ipa": {
+    "uk": "/ˈkəʊ wɜːkə/",
+    "us": "/ˈkoʊ wɜːrkər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:co-worker#p-main",
+      "ipa": {
+        "uk": "/ˈkəʊ wɜːkə/",
+        "us": "/ˈkoʊ wɜːrkər/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "co-workers",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "coworkers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:co-worker#s1",
+      "pos": "n.",
+      "glossZh": "同事",
+      "pronunciationId": "w:co-worker#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:co-worker#e-8b9dcafbc0a204cb",
+          "text": "However, none of my co-workers would go with me, and I was worried about walking on the street alone at night.",
+          "source": {
+            "paperId": "paper-gaokao-2025-eight-provinces-jan",
+            "paperTitle": "2025年高考综合改革适应性演练英语",
+            "groupId": "group:paper-gaokao-2025-eight-provinces-jan:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-eight-provinces-jan:writing-continuation:2",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 20,
+            "end": 30
+          }
+        },
+        {
+          "exampleId": "w:co-worker#e-0d559ca03e6e06c1",
+          "text": "I’ll miss you, the tasty food, and the friendly coworkers who helped me pick up so much Chinese.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-05-ninth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（九）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-05-ninth:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 48,
+            "end": 57
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

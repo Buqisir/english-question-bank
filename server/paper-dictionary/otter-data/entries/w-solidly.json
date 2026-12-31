@@ -1,0 +1,72 @@
+{
+  "entryId": "w:solidly",
+  "headword": "solidly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:solid",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "solid",
+        "kind": "base",
+        "entryId": "w:solid"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsɒlɪdli/",
+    "us": "/ˈsɑːlɪdli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:solidly#p-main",
+      "ipa": {
+        "uk": "/ˈsɒlɪdli/",
+        "us": "/ˈsɑːlɪdli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:solidly#s1",
+      "pos": "adv.",
+      "glossZh": "稳固地；持续不断地",
+      "pronunciationId": "w:solidly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

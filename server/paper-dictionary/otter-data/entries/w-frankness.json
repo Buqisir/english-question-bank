@@ -1,0 +1,72 @@
+{
+  "entryId": "w:frankness",
+  "headword": "frankness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:frank",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "frank",
+        "kind": "base",
+        "entryId": "w:frank"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfræŋknəs/",
+    "us": "/ˈfræŋknəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:frankness#p-main",
+      "ipa": {
+        "uk": "/ˈfræŋknəs/",
+        "us": "/ˈfræŋknəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:frankness#s1",
+      "pos": "n.",
+      "glossZh": "坦率",
+      "pronunciationId": "w:frankness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

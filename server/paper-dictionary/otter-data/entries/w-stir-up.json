@@ -1,0 +1,126 @@
+{
+  "entryId": "w:stir-up",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "stir",
+      "up"
+    ],
+    "separable": true,
+    "alternatives": [
+      [
+        "stir",
+        "up"
+      ],
+      [
+        "stir",
+        {
+          "slot": "sth"
+        },
+        "up"
+      ],
+      [
+        "stirred",
+        "up"
+      ],
+      [
+        "stirring",
+        "up"
+      ],
+      [
+        "stirs",
+        "up"
+      ],
+      [
+        "stirred",
+        {
+          "slot": "sth"
+        },
+        "up"
+      ],
+      [
+        "stirring",
+        {
+          "slot": "sth"
+        },
+        "up"
+      ],
+      [
+        "stirs",
+        {
+          "slot": "sth"
+        },
+        "up"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "stir up",
+      "tags": []
+    },
+    {
+      "form": "stirred up",
+      "tags": []
+    },
+    {
+      "form": "stirring up",
+      "tags": []
+    },
+    {
+      "form": "stirs up",
+      "tags": []
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-10",
+  "headword": "stir (sth) up",
+  "senses": [
+    {
+      "senseId": "w:stir-up#s1",
+      "pos": "短语",
+      "glossZh": "激起；挑起（情绪、麻烦等）",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:stir-up#s2",
+      "pos": "短语",
+      "glossZh": "搅动；扬起（尘土等）",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

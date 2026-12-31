@@ -1,0 +1,112 @@
+{
+  "entryId": "w:time-consuming",
+  "headword": "time-consuming",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "time",
+        "kind": "part",
+        "entryId": "w:time"
+      },
+      {
+        "text": "consuming",
+        "kind": "part",
+        "entryId": "w:consume"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtaɪm kənsjuːmɪŋ/",
+    "us": "/ˈtaɪm kənsuːmɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:time-consuming#p-main",
+      "ipa": {
+        "uk": "/ˈtaɪm kənsjuːmɪŋ/",
+        "us": "/ˈtaɪm kənsuːmɪŋ/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:time-consuming#s1",
+      "pos": "adj.",
+      "glossZh": "耗时的；费时间的",
+      "pronunciationId": "w:time-consuming#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:time-consuming#e-7b409270dbbec689",
+          "text": "It’s time-consuming, but it shows the importance he places on human relationships.",
+          "source": {
+            "paperId": "paper-gaokao-2024-ii",
+            "paperTitle": "2024年普通高等学校招生全国统一考试英语（新课标II卷）",
+            "groupId": "group:paper-gaokao-2024-ii:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 5,
+            "end": 19
+          }
+        },
+        {
+          "exampleId": "w:time-consuming#e-30fe31ee4aa1112b",
+          "text": "Real goods are expensive due to time-consuming labour involved, so some shops sell cheap fakes（假货） with most customers giving little regard to their origins.",
+          "source": {
+            "paperId": "paper-mock-fujian-fuzhou-2026-03-quality-test",
+            "paperTitle": "2025-2026学年福州市高三年级三月质量检测英语试题卷",
+            "groupId": "group:paper-mock-fujian-fuzhou-2026-03-quality-test:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-fuzhou-2026-03-quality-test:reading-c:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 32,
+            "end": 46
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29",
+  "relatedPhrases": [
+    "w:time-consuming-phrase"
+  ]
+}

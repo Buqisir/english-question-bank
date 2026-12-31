@@ -1,0 +1,122 @@
+{
+  "entryId": "w:undergo",
+  "headword": "undergo",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌndəˈɡəʊ/",
+    "us": "/ˌʌndərˈɡoʊ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:undergo#p-main",
+      "ipa": {
+        "uk": "/ˌʌndəˈɡəʊ/",
+        "us": "/ˌʌndərˈɡoʊ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "undergoes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "undergoing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "underwent",
+      "tags": [
+        "past"
+      ]
+    },
+    {
+      "form": "undergone",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:undergo#s1",
+      "pos": "v.",
+      "glossZh": "经历；经受",
+      "pronunciationId": "w:undergo#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:undergo#e-f1971cf5eeae63a6",
+          "text": "Instructors are passionate educators who are experts in their fields and have undergone training and a background check.",
+          "source": {
+            "paperId": "paper-gaokao-2023-zhejiang-jan",
+            "paperTitle": "2023年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2023-zhejiang-jan:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-zhejiang-jan:reading-a:15",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 78,
+            "end": 87
+          }
+        },
+        {
+          "exampleId": "w:undergo#e-c94085951e93235f",
+          "text": "Ghose underwent a surgery at 11, resulting in facial disfigurement（畸形）, for which he was bullied in school.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-xuzhou-huaian-suqian-lianyungang-2026-01-senior-three-first-survey-test",
+            "paperTitle": "江苏省徐州、淮安、宿迁、连云港四地市2026届高三年级第一次调研测试英语试卷",
+            "groupId": "group:paper-mock-jiangsu-xuzhou-huaian-suqian-lianyungang-2026-01-senior-three-first-survey-test:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-xuzhou-huaian-suqian-lianyungang-2026-01-senior-three-first-survey-test:reading-b:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 6,
+            "end": 15
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

@@ -1,0 +1,114 @@
+{
+  "entryId": "w:complication",
+  "headword": "complication",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌkɒmplɪˈkeɪʃən/",
+    "us": "/ˌkɑːmpləˈkeɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:complication#p-main",
+      "ipa": {
+        "uk": "/ˌkɒmplɪˈkeɪʃən/",
+        "us": "/ˌkɑːmpləˈkeɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "complications",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:complication#s1",
+      "pos": "n.",
+      "glossZh": "并发症",
+      "pronunciationId": "w:complication#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:complication#e-de61255f1572e954",
+          "text": "A three-month follow-up confirmed full healing – no complications and complete wrist function recovery.",
+          "source": {
+            "paperId": "paper-mock-shanxi-taiyuan-2026-03-first",
+            "paperTitle": "太原市2026年高三年级模拟考试（一）",
+            "groupId": "group:paper-mock-shanxi-taiyuan-2026-03-first:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-shanxi-taiyuan-2026-03-first:reading-d:4",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 52,
+            "end": 65
+          }
+        },
+        {
+          "exampleId": "w:complication#e-99fe7a8337d8bfbb",
+          "text": "Their foundational discoveries have paved the way for potential new treatments for autoimmune conditions, as well as more effective cancer treatments and reduced complications after organ transplants.",
+          "source": {
+            "paperId": "paper-mock-guangdong-2025-12-second-joint-survey",
+            "paperTitle": "广东省2026届普通高中毕业班第二次调研考试英语",
+            "groupId": "group:paper-mock-guangdong-2025-12-second-joint-survey:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-2025-12-second-joint-survey:reading-d:6",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 162,
+            "end": 175
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:complication#s2",
+      "pos": "n.",
+      "glossZh": "使问题更复杂的因素",
+      "pronunciationId": "w:complication#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

@@ -1,0 +1,131 @@
+{
+  "entryId": "w:rediscover",
+  "headword": "rediscover",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:discover",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "discover",
+        "kind": "base",
+        "entryId": "w:discover"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌriːdɪˈskʌvə/",
+    "us": "/ˌriːdɪˈskʌvər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:rediscover#p-main",
+      "ipa": {
+        "uk": "/ˌriːdɪˈskʌvə/",
+        "us": "/ˌriːdɪˈskʌvər/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "rediscovers",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "rediscovering",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "rediscovered",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:rediscover#s1",
+      "pos": "v.",
+      "glossZh": "重新发现；重新找回",
+      "pronunciationId": "w:rediscover#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:rediscover#e-6966ca7f00f69236",
+          "text": "When I look back, I feel fortunate to have chosen college and particularly science, through which I have rediscovered myself and achieved liberation.",
+          "source": {
+            "paperId": "paper-gaokao-2024-nine-provinces-jan",
+            "paperTitle": "2024年1月九省联考英语",
+            "groupId": "group:paper-gaokao-2024-nine-provinces-jan:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 105,
+            "end": 117
+          }
+        },
+        {
+          "exampleId": "w:rediscover#e-7d99af371649316b",
+          "text": "I rediscovered the joy in both by doing them for pure pleasure, not purpose.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-01-fifth-quality-test",
+            "paperTitle": "重庆市高2026届高三第五次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-01-fifth-quality-test:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-cq-nankai-2026-01-fifth-quality-test:reading-b:4",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 2,
+            "end": 14
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

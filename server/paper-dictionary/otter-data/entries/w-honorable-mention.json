@@ -1,0 +1,112 @@
+{
+  "entryId": "w:honorable-mention",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "honourable mention"
+  ],
+  "pattern": {
+    "tokens": [
+      "honorable",
+      "mention"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "honorable",
+        "mention"
+      ],
+      [
+        "honorable",
+        "mentions"
+      ],
+      [
+        "honourable",
+        "mention"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "honorable mentions",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 2,
+  "updatedAt": "2026-12-28",
+  "headword": "honorable mention",
+  "senses": [
+    {
+      "senseId": "w:honorable-mention#s1",
+      "pos": "n.",
+      "glossZh": "优秀奖；荣誉提名",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [
+        {
+          "exampleId": "w:honorable-mention#e-50a2f173975e6ded",
+          "text": "50 Honorable Mentions: Judges will choose up to 50 honorable mention winners, who will each receive a T-shirt in memory of Earhart’s final flight.",
+          "source": {
+            "paperId": "paper-gaokao-2020-i",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2020-i:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2020-i:reading-a:6",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 51,
+            "end": 68
+          }
+        },
+        {
+          "exampleId": "w:honorable-mention#e-e0e39f2bd240b39c",
+          "text": "● Prizes (two age groups: 13-15; 16-19): 1 winner ($250), 1 runner-up ($100), and 3 honorable mentions ($50) per group.",
+          "source": {
+            "paperId": "paper-mock-fujian-prestigious-schools-2026-02-entrance-exam",
+            "paperTitle": "福建名校联盟全国优质校2026届高三二月大联考英语试题",
+            "groupId": "group:paper-mock-fujian-prestigious-schools-2026-02-entrance-exam:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-prestigious-schools-2026-02-entrance-exam:reading-a:16",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 84,
+            "end": 102
+          }
+        }
+      ],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

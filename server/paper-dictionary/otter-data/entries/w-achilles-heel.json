@@ -1,0 +1,61 @@
+{
+  "entryId": "w:achilles-heel",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "Achilles heel",
+    "Achilles's heel"
+  ],
+  "pattern": {
+    "tokens": [
+      "achilles'",
+      "heel"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "achilles'",
+        "heel"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-10",
+  "headword": "Achilles' heel",
+  "senses": [
+    {
+      "senseId": "w:achilles-heel#s1",
+      "pos": "短语",
+      "glossZh": "（喻）致命弱点",
+      "note": "出自希腊神话：阿喀琉斯全身刀枪不入，唯有脚跟是弱点。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

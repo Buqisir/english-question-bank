@@ -1,0 +1,145 @@
+{
+  "entryId": "w:ought-to",
+  "kind": "phrase",
+  "lists": [
+    "3000",
+    "3100"
+  ],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "ought",
+      "to"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "ought",
+        "to"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": "/ˈɔːt tə/",
+    "us": "/ˈɔːt tə/"
+  },
+  "audio": {
+    "uk": "/vocabulary-assets/gaokao-frequency-v1/audio/google-neural2-gb-d-v1/gaokao-frequency-2168-ought-to.mp3",
+    "us": "/vocabulary-assets/gaokao-frequency-v1/audio/google-neural2-us-c-v1/gaokao-frequency-2168-ought-to.mp3"
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:ought-to#p-main",
+      "ipa": {
+        "uk": "/ˈɔːt tə/",
+        "us": "/ˈɔːt tə/"
+      },
+      "ipaSource": "频序词表",
+      "audio": {
+        "uk": "/vocabulary-assets/gaokao-frequency-v1/audio/google-neural2-gb-d-v1/gaokao-frequency-2168-ought-to.mp3",
+        "us": "/vocabulary-assets/gaokao-frequency-v1/audio/google-neural2-us-c-v1/gaokao-frequency-2168-ought-to.mp3"
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "ought to",
+      "tags": []
+    }
+  ],
+  "version": 2,
+  "updatedAt": "2026-11-25",
+  "headword": "ought to do sth",
+  "senses": [
+    {
+      "senseId": "w:ought-to#s1",
+      "pos": "短语",
+      "glossZh": "应该做某事；按道理会发生某事",
+      "origin": "mock",
+      "folded": false,
+      "legacySenseIds": [
+        "w:ought-to#s1"
+      ],
+      "examples": [
+        {
+          "exampleId": "w:ought-to#e-ae9d34ffd2edb93e",
+          "text": "Financial education ought to be treated as essential in schools.",
+          "source": {
+            "paperId": "paper-mock-hunan-nine-school-alliance-2026-first-joint-exam",
+            "paperTitle": "湖南省2026届高三九校联盟第一次联考",
+            "groupId": "group:paper-mock-hunan-nine-school-alliance-2026-first-joint-exam:reading-d",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-mock-hunan-nine-school-alliance-2026-first-joint-exam:reading-d:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 20,
+            "end": 28
+          },
+          "parts": [
+            [
+              20,
+              28
+            ]
+          ],
+          "highlightRanges": [
+            [
+              20,
+              28
+            ]
+          ]
+        },
+        {
+          "exampleId": "w:ought-to#e-b5de595fce38446b",
+          "text": "Norton and his partners argue that tourist dollars being spent in fragile places ought to remain in-country – or better yet, in-community.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-tianyu-2025-first-semester-joint-exam",
+            "paperTitle": "2025-2026学年第一学期天域全国名校协作体联考",
+            "groupId": "group:paper-mock-zhejiang-tianyu-2025-first-semester-joint-exam:reading-b",
+            "locator": {
+              "paragraph": 6,
+              "paragraphId": "block:paper-mock-zhejiang-tianyu-2025-first-semester-joint-exam:reading-b:6",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 81,
+            "end": 89
+          },
+          "parts": [
+            [
+              81,
+              89
+            ]
+          ],
+          "highlightRanges": [
+            [
+              81,
+              89
+            ]
+          ]
+        }
+      ],
+      "pronunciationId": "w:ought-to#p-main",
+      "counts": {
+        "gaokao": 0,
+        "mock": 2
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 2
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "mock",
+  "folded": false
+}

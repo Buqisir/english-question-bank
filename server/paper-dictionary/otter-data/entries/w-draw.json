@@ -1,0 +1,512 @@
+{
+  "entryId": "w:draw",
+  "headword": "draw",
+  "kind": "word",
+  "lists": [
+    "3000",
+    "3100"
+  ],
+  "yiwuLists": [
+    "yw2022-3",
+    "yw2022-2"
+  ],
+  "variants": [],
+  "ipa": {
+    "uk": "/drɔː/",
+    "us": "/drɔː/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:draw#p-main",
+      "ipa": {
+        "uk": "/drɔː/",
+        "us": "/drɔː/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "draws",
+      "tags": [
+        "plural",
+        "present",
+        "singular",
+        "third-person"
+      ]
+    },
+    {
+      "form": "drawing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "drawn",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "drew",
+      "tags": [
+        "past",
+        "singular",
+        "third-person",
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 22,
+    "mock": 276
+  },
+  "unassignedCounts": {
+    "gaokao": 6,
+    "mock": 128
+  },
+  "senses": [
+    {
+      "senseId": "w:draw#s1",
+      "pos": "v.",
+      "glossZh": "画；绘制",
+      "pronunciationId": "w:draw#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 5,
+        "mock": 66
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:draw#e-b7226be3bb6370ba",
+          "text": "Which program will you join if you’re interested in drawing pictures?",
+          "source": {
+            "paperId": "paper-gaokao-2024-national-a",
+            "paperTitle": "2024 年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2024-national-a:reading-a",
+            "locator": {
+              "question": 22,
+              "questionId": "question:paper-gaokao-2024-national-a:22",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 52,
+            "end": 59
+          }
+        },
+        {
+          "exampleId": "w:draw#e-afd31c7068556e03",
+          "text": "Participants were randomly divided into two groups: the “beauty” group was asked to actively consider and then rate the beauty of each object they viewed, while the control group just matched a line drawing of the object with the artwork itself.",
+          "source": {
+            "paperId": "paper-gaokao-2026-i",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国I卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-i:reading-d",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-gaokao-2026-i:reading-d:2",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 199,
+            "end": 206
+          }
+        },
+        {
+          "exampleId": "w:draw#e-0781f293ca090ff4",
+          "text": "Draw their outlines.",
+          "source": {
+            "paperId": "paper-gaokao-2026-i",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国I卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-i:reading-d",
+            "locator": {
+              "question": 32,
+              "questionId": "question:paper-gaokao-2026-i:32",
+              "option": "A",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 0,
+            "end": 4
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:draw#s2",
+      "pos": "v.",
+      "glossZh": "吸引；引起；把某人卷入",
+      "pronunciationId": "w:draw#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 8,
+        "mock": 55
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:draw#e-00a4ab7ecdbdc893",
+          "text": "Drawing public attention to plastic waste.",
+          "source": {
+            "paperId": "paper-gaokao-2021-national-b",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（全国乙卷）",
+            "groupId": "group:paper-gaokao-2021-national-b:reading-c",
+            "locator": {
+              "question": 28,
+              "questionId": "question:paper-gaokao-2021-national-b:28",
+              "option": "C",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 0,
+            "end": 7
+          }
+        },
+        {
+          "exampleId": "w:draw#e-4edec85048e85a3a",
+          "text": "The Socrates Express is a fun, sharp book that draws readers in with its apparent simplicity and gradually pulls them into deeper thoughts on desire, loneliness, and aging.",
+          "source": {
+            "paperId": "paper-gaokao-2023-national-a",
+            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2023-national-a:reading-c",
+            "locator": {
+              "paragraph": 7,
+              "paragraphId": "block:paper-gaokao-2023-national-a:reading-c:7",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 47,
+            "end": 52
+          }
+        },
+        {
+          "exampleId": "w:draw#e-b7ee6b5d723ba816",
+          "text": "Simple and relatively harmless household objects can draw extreme fear responses from a bird.",
+          "source": {
+            "paperId": "paper-gaokao-2024-nine-provinces-jan",
+            "paperTitle": "2024年1月九省联考英语",
+            "groupId": "group:paper-gaokao-2024-nine-provinces-jan:reading-b",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-gaokao-2024-nine-provinces-jan:reading-b:4",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 53,
+            "end": 57
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:draw#s3",
+      "pos": "v.",
+      "glossZh": "得出（结论）；作出（比较、推断）",
+      "pronunciationId": "w:draw#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 3,
+        "mock": 7
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:draw#e-829786e9d91fca37",
+          "text": "He must also lead the audience to draw false conclusions.",
+          "source": {
+            "paperId": "paper-gaokao-2021-eight-provinces-jan",
+            "paperTitle": "2021年1月八省联考英语",
+            "groupId": "group:paper-gaokao-2021-eight-provinces-jan:reading-c",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-gaokao-2021-eight-provinces-jan:reading-c:2",
+              "sentence": 5
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 34,
+            "end": 38
+          }
+        },
+        {
+          "exampleId": "w:draw#e-d3d39674185f1db0",
+          "text": "Drawing comparisons.",
+          "source": {
+            "paperId": "paper-gaokao-2021-eight-provinces-jan",
+            "paperTitle": "2021年1月八省联考英语",
+            "groupId": "group:paper-gaokao-2021-eight-provinces-jan:reading-c",
+            "locator": {
+              "question": 30,
+              "questionId": "question:paper-gaokao-2021-eight-provinces-jan:30",
+              "option": "C",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 0,
+            "end": 7
+          }
+        },
+        {
+          "exampleId": "w:draw#e-78a627b2c3471a49",
+          "text": "The benefits of print reading particularly shine through when experimenters move from posing simple tasks – like identifying the main idea in a reading passage – to ones that require mental abstraction – such as drawing inferences from a text.",
+          "source": {
+            "paperId": "paper-gaokao-2024-i",
+            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2024-i:reading-c",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-gaokao-2024-i:reading-c:2",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 212,
+            "end": 219
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:draw#s7",
+      "pos": "v.",
+      "glossZh": "拉；拖；拉动",
+      "pronunciationId": "w:draw#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:draw#e-af81ee567924a465",
+          "text": "They then engaged a different set of hip and neck muscles to draw back.",
+          "source": {
+            "paperId": "paper-mock-zj-jinliqu-2026-mar-m2",
+            "paperTitle": "金丽衢十二校2025-2026学年高三第二次联考",
+            "groupId": "group:paper-mock-zj-jinliqu-2026-mar-m2:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-jinliqu-2026-mar-m2:reading-d:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 61,
+            "end": 65
+          }
+        },
+        {
+          "exampleId": "w:draw#e-0f5016f21446e398",
+          "text": "They are also testing a system to create their own air flow that draws the pollution to the ‘tree’.",
+          "source": {
+            "paperId": "paper-mock-sichuan-chengdu-2024-07-zero-diagnosis",
+            "paperTitle": "成都市 2022 级高中毕业班摸底测试（零诊）",
+            "groupId": "group:paper-mock-sichuan-chengdu-2024-07-zero-diagnosis:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-sichuan-chengdu-2024-07-zero-diagnosis:reading-c:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 65,
+            "end": 70
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:draw#s8",
+      "pos": "v.",
+      "glossZh": "抽取；提取；抽签",
+      "pronunciationId": "w:draw#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 13
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:draw#e-8c479c28de96d249",
+          "text": "Place them face down on “Place Pack Here” to form the Draw pile.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（四）英语",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-11-fourth:reading-a",
+            "locator": {
+              "paragraph": 10,
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:10",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 54,
+            "end": 58
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:draw#s9",
+      "pos": "n. / v.",
+      "glossZh": "平局；打成平手",
+      "pronunciationId": "w:draw#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:draw#e-4f44c523bcc6c98c",
+          "text": "You’re just fed up because it was a draw.",
+          "source": {
+            "paperId": "paper-mock-cq-nankai-2026-01-fifth-quality-test",
+            "paperTitle": "重庆市高2026届高三第五次质量检测",
+            "groupId": "group:paper-mock-cq-nankai-2026-01-fifth-quality-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-7",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 36,
+            "end": 40
+          }
+        },
+        {
+          "exampleId": "w:draw#e-55f1742f7b312cb9",
+          "text": "In the game of noughts (圈) and crosses, my 4-year-old son was already good enough to force a draw.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-zhenhai-2026-05-gaokao-mock-test",
+            "paperTitle": "浙江省镇海中学2026年5月高三高考模拟测试英语试题（5月卷）",
+            "groupId": "group:paper-mock-zhejiang-zhenhai-2026-05-gaokao-mock-test:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-zhenhai-2026-05-gaokao-mock-test:seven-choices:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 93,
+            "end": 97
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:draw#s10",
+      "pos": "n.",
+      "glossZh": "吸引人的事物",
+      "pronunciationId": "w:draw#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 2
+      },
+      "folded": false,
+      "examples": []
+    },
+    {
+      "senseId": "w:draw#s11",
+      "pos": "v.",
+      "glossZh": "（draw a breath）吸气；吸一口气",
+      "pronunciationId": "w:draw#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 2
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:draw#e-fe02efd0b30c98f0",
+          "text": "Paragraph 2: Behind the microphone on that big day, I drew a deep breath and started.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-suzhou-nanjing-nine-schools-2025-12-senior-three-first-round-review-joint-assessment",
+            "paperTitle": "25年12月苏州南京两地市九校高三年级一轮复习学情联合调研英语试题",
+            "groupId": "group:paper-mock-jiangsu-suzhou-nanjing-nine-schools-2025-12-senior-three-first-round-review-joint-assessment:writing-continuation",
+            "locator": {
+              "paragraph": 9,
+              "paragraphId": "block:paper-mock-jiangsu-suzhou-nanjing-nine-schools-2025-12-senior-three-first-round-review-joint-assessment:writing-continuation:9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 54,
+            "end": 58
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:draw#s-new-548d876119f05f54",
+      "pos": "v.",
+      "glossZh": "移动；靠近；（时间）临近",
+      "pronunciationId": "w:draw#p-main",
+      "note": "draw near、draw to a close。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [
+    {
+      "glossZh": "扑克待成牌、高尔夫左曲球、冰壶轻落球、毒品俚语等",
+      "reason": "专业语境或俚语"
+    }
+  ],
+  "version": 6,
+  "updatedAt": "2026-12-30",
+  "origin": "gaokao",
+  "folded": false,
+  "relatedPhrases": [
+    "w:draw-a-blank",
+    "w:draw-attention",
+    "w:draw-back",
+    "w:draw-into",
+    "w:draw-near",
+    "w:draw-on-sth",
+    "w:draw-sb-in",
+    "w:draw-sb-out-of-their-shell",
+    "w:draw-sth-from-sth",
+    "w:draw-up",
+    "w:drawing-room"
+  ]
+}

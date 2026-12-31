@@ -1,0 +1,79 @@
+{
+  "entryId": "w:wither",
+  "headword": "wither",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwɪðə/",
+    "us": "/ˈwɪðər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:wither#p-main",
+      "ipa": {
+        "uk": "/ˈwɪðə/",
+        "us": "/ˈwɪðər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "withers",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "withering",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "withered",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:wither#s1",
+      "pos": "v.",
+      "glossZh": "枯萎；凋谢",
+      "pronunciationId": "w:wither#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

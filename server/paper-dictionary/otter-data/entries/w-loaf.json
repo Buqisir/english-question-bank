@@ -1,0 +1,98 @@
+{
+  "entryId": "w:loaf",
+  "headword": "loaf",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ləʊf/",
+    "us": "/loʊf/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:loaf#p-main",
+      "ipa": {
+        "uk": "/ləʊf/",
+        "us": "/loʊf/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "loaves",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "loafs",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "loafing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "loafed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:loaf#s1",
+      "pos": "n.",
+      "glossZh": "一条（面包）",
+      "pronunciationId": "w:loaf#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:loaf#s2",
+      "pos": "v.",
+      "glossZh": "游手好闲；偷懒",
+      "pronunciationId": "w:loaf#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

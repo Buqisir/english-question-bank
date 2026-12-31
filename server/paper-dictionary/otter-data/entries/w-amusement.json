@@ -1,0 +1,116 @@
+{
+  "entryId": "w:amusement",
+  "headword": "amusement",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:amuse",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "amuse",
+        "kind": "base",
+        "entryId": "w:amuse"
+      },
+      {
+        "text": "ment",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈmjuːzmənt/",
+    "us": "/əˈmjuːzmənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:amusement#p-main",
+      "ipa": {
+        "uk": "/əˈmjuːzmənt/",
+        "us": "/əˈmjuːzmənt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "amusements",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:amusement#s1",
+      "pos": "n.",
+      "glossZh": "乐趣；娱乐",
+      "pronunciationId": "w:amusement#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:amusement#e-2924276e41f3ceb6",
+          "text": "I know most people expect the fair to be held at the amusement ground as usual, but we have to change the location this year.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-suzhou-wuxi-changzhou-zhenjiang-2026-03-first",
+            "paperTitle": "2025～2026学年度苏锡常镇四市高三教学情况调研（一）英语试题",
+            "groupId": "group:paper-mock-jiangsu-suzhou-wuxi-changzhou-zhenjiang-2026-03-first:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 53,
+            "end": 62
+          }
+        },
+        {
+          "exampleId": "w:amusement#e-b14436321b0e3acb",
+          "text": "Museums must compete __65__ people’s spare time and money with other amusements.",
+          "source": {
+            "paperId": "paper-gaokao-2020-i",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2020-i:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2020-i:grammar-fill:3",
+              "sentence": 5
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 69,
+            "end": 79
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

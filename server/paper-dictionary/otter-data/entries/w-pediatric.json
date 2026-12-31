@@ -1,0 +1,59 @@
+{
+  "entryId": "w:pediatric",
+  "headword": "pediatric",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [
+    "paediatric"
+  ],
+  "ipa": {
+    "uk": "/ˌpiːdiːˈætrɪk/",
+    "us": "/ˌpiːdiːˈætrɪk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:pediatric#p-main",
+      "ipa": {
+        "uk": "/ˌpiːdiːˈætrɪk/",
+        "us": "/ˌpiːdiːˈætrɪk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:pediatric#s1",
+      "pos": "adj.",
+      "glossZh": "儿科的",
+      "pronunciationId": "w:pediatric#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

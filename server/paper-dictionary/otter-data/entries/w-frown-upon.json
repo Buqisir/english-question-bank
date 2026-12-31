@@ -1,0 +1,104 @@
+{
+  "entryId": "w:frown-upon",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "frown on",
+    "frowned on"
+  ],
+  "pattern": {
+    "tokens": [
+      "frown",
+      "upon"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "frown",
+        "upon"
+      ],
+      [
+        "frowned",
+        "upon"
+      ],
+      [
+        "frowning",
+        "upon"
+      ],
+      [
+        "frowns",
+        "upon"
+      ],
+      [
+        "frown",
+        "on"
+      ],
+      [
+        "frowned",
+        "on"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "frowned upon",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "frowning upon",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "frowns upon",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "frown upon",
+  "senses": [
+    {
+      "senseId": "w:frown-upon#s1",
+      "pos": "v.",
+      "glossZh": "不赞成；反对",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "indexTier": "offSyllabus",
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

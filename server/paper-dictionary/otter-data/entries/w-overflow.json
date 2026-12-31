@@ -1,0 +1,159 @@
+{
+  "entryId": "w:overflow",
+  "headword": "overflow",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:flow",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "over",
+        "kind": "prefix"
+      },
+      {
+        "text": "flow",
+        "kind": "base",
+        "entryId": "w:flow"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌəʊvəˈfləʊ/",
+    "us": "/ˌoʊvərˈfloʊ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:overflow#p-main",
+      "ipa": {
+        "uk": "/ˌəʊvəˈfləʊ/",
+        "us": "/ˌoʊvərˈfloʊ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "动词"
+    },
+    {
+      "pronunciationId": "w:overflow#p-noun",
+      "ipa": {
+        "uk": "/ˈəʊvəfləʊ/",
+        "us": "/ˈoʊvərfloʊ/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词"
+    }
+  ],
+  "forms": [
+    {
+      "form": "overflows",
+      "tags": [
+        "present",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "overflowing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "overflowed",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:overflow#s1",
+      "pos": "v.",
+      "glossZh": "溢出；漫出",
+      "pronunciationId": "w:overflow#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:overflow#e-d6c36fb1f384ec92",
+          "text": "In a world overflowing with information, it may seem odd that people often go out of their way not to learn something.",
+          "source": {
+            "paperId": "paper-mock-fujian-prestigious-schools-2026-02-entrance-exam",
+            "paperTitle": "福建名校联盟全国优质校2026届高三二月大联考英语试题",
+            "groupId": "group:paper-mock-fujian-prestigious-schools-2026-02-entrance-exam:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-prestigious-schools-2026-02-entrance-exam:reading-d:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 11,
+            "end": 22
+          }
+        },
+        {
+          "exampleId": "w:overflow#e-a7307dc4bb9df6a4",
+          "text": "Clothes piled on his chair, empty snack bags collected on the floor, and the shared waste bin always overflowed.",
+          "source": {
+            "paperId": "paper-mock-guangdong-guangzhou-2026-03-first",
+            "paperTitle": "2026年广州市普通高中毕业班综合测试（一）英语试卷",
+            "groupId": "group:paper-mock-guangdong-guangzhou-2026-03-first:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-guangzhou-2026-03-first:writing-continuation:6",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 101,
+            "end": 111
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:overflow#s2",
+      "pos": "n.",
+      "glossZh": "溢出的东西",
+      "pronunciationId": "w:overflow#p-noun",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 4,
+  "updatedAt": "2026-12-28"
+}

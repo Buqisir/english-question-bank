@@ -1,0 +1,120 @@
+{
+  "entryId": "w:bold",
+  "headword": "bold",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/bəʊld/",
+    "us": "/boʊld/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:bold#p-main",
+      "ipa": {
+        "uk": "/bəʊld/",
+        "us": "/boʊld/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "bolder",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "boldest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:bold#s1",
+      "pos": "adj.",
+      "glossZh": "大胆的；勇敢的",
+      "pronunciationId": "w:bold#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:bold#e-5e851575d8165afa",
+          "text": "This exhibition explores Hawaii’s history through its complex relationship with Britain, celebrating Hawaiian artistic heritage from feathered chiefly coats to bold contemporary works.",
+          "source": {
+            "paperId": "paper-mock-hubei-wuchang-2026-01-senior-three-january-survey-exam",
+            "paperTitle": "武汉市武昌区2026届高三年级元月调研考试 英语试题",
+            "groupId": "group:paper-mock-hubei-wuchang-2026-01-senior-three-january-survey-exam:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-wuchang-2026-01-senior-three-january-survey-exam:reading-a:9",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 160,
+            "end": 164
+          }
+        },
+        {
+          "exampleId": "w:bold#e-f130c23a465443e2",
+          "text": "When I met Ken, I initially found him bold but kind.",
+          "source": {
+            "paperId": "paper-mock-tianyu-2026-m4",
+            "paperTitle": "2025-2026学年第二学期天域全国名校协作体联考",
+            "groupId": "group:paper-mock-tianyu-2026-m4:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-tianyu-2026-m4:reading-b:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 38,
+            "end": 42
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:bold#s2",
+      "pos": "adj.",
+      "glossZh": "醒目的；鲜明的",
+      "pronunciationId": "w:bold#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

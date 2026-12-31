@@ -1,0 +1,81 @@
+{
+  "entryId": "w:co-pilot",
+  "headword": "co-pilot",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:pilot",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "co",
+        "kind": "prefix"
+      },
+      {
+        "text": "pilot",
+        "kind": "base",
+        "entryId": "w:pilot"
+      }
+    ]
+  },
+  "variants": [
+    "copilot"
+  ],
+  "ipa": {
+    "uk": "/ˈkəʊ paɪlət/",
+    "us": "/ˈkoʊ paɪlət/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:co-pilot#p-main",
+      "ipa": {
+        "uk": "/ˈkəʊ paɪlət/",
+        "us": "/ˈkoʊ paɪlət/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "co-pilots",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:co-pilot#s1",
+      "pos": "n.",
+      "glossZh": "副驾驶；共同驾驶员",
+      "pronunciationId": "w:co-pilot#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:cancerous",
+  "headword": "cancerous",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:cancer",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "cancer",
+        "kind": "base",
+        "entryId": "w:cancer"
+      },
+      {
+        "text": "ous",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkænsərəs/",
+    "us": "/ˈkænsərəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:cancerous#p-main",
+      "ipa": {
+        "uk": "/ˈkænsərəs/",
+        "us": "/ˈkænsərəs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:cancerous#s1",
+      "pos": "adj.",
+      "glossZh": "癌的；癌性的",
+      "pronunciationId": "w:cancerous#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

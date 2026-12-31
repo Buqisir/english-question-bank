@@ -1,0 +1,160 @@
+{
+  "entryId": "w:lighten",
+  "headword": "lighten",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:light",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "light",
+        "kind": "base",
+        "entryId": "w:light"
+      },
+      {
+        "text": "en",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈlaɪtən/",
+    "us": "/ˈlaɪtən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:lighten#p-main",
+      "ipa": {
+        "uk": "/ˈlaɪtən/",
+        "us": "/ˈlaɪtən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "lightens",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "lightening",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "lightened",
+      "tags": [
+        "participle",
+        "past",
+        "third-person",
+        "plural",
+        "subjunctive"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:lighten#s1",
+      "pos": "v.",
+      "glossZh": "使变亮；照亮",
+      "pronunciationId": "w:lighten#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:lighten#s2",
+      "pos": "v.",
+      "glossZh": "变亮；变清楚",
+      "pronunciationId": "w:lighten#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:lighten#s3",
+      "pos": "v.",
+      "glossZh": "减轻负担或痛苦",
+      "pronunciationId": "w:lighten#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:lighten#e-c69b98e31cb22c06",
+          "text": "Having access to artificial intelligence (AI) would certainly lighten the mental load.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-10-first",
+            "paperTitle": "重庆市巴蜀中学高2026届第一次质量检测",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-10-first:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-first:reading-d:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 62,
+            "end": 69
+          }
+        },
+        {
+          "exampleId": "w:lighten#e-afe904e372b3c24d",
+          "text": "The point isn’t to impress the other person, but simply to lighten the mood.",
+          "source": {
+            "paperId": "paper-mock-sichuan-chengdu-2024-07-zero-diagnosis",
+            "paperTitle": "成都市 2022 级高中毕业班摸底测试（零诊）",
+            "groupId": "group:paper-mock-sichuan-chengdu-2024-07-zero-diagnosis:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-sichuan-chengdu-2024-07-zero-diagnosis:seven-choices:6",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 59,
+            "end": 66
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

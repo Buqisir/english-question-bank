@@ -1,0 +1,101 @@
+{
+  "entryId": "w:fundraiser",
+  "headword": "fundraiser",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfʌndreɪzə/",
+    "us": "/ˈfʌndreɪzər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:fundraiser#p-main",
+      "ipa": {
+        "uk": "/ˈfʌndreɪzə/",
+        "us": "/ˈfʌndreɪzər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "fundraisers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:fundraiser#s1",
+      "pos": "n.",
+      "glossZh": "筹款活动；筹款人",
+      "pronunciationId": "w:fundraiser#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:fundraiser#e-53e67cd8aecbb3c3",
+          "text": "Moved by her resilience（坚韧）and the overwhelming online response, Perkins started a fundraiser to help ease some of her financial strain.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-eight-city-2026-05-senior-three-may-survey-test",
+            "paperTitle": "江苏省南通、泰州、扬州、徐州、淮安、连云港、宿迁、盐城八市2026届高三5月份调研测试 英语",
+            "groupId": "group:paper-mock-jiangsu-eight-city-2026-05-senior-three-may-survey-test:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-eight-city-2026-05-senior-three-may-survey-test:reading-b:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 83,
+            "end": 93
+          }
+        },
+        {
+          "exampleId": "w:fundraiser#e-728c5a3529e6264e",
+          "text": "Today and every day we are the targets of advertisers, fundraisers and politicians trying to persuade us to buy something, do something or think a certain way.",
+          "source": {
+            "paperId": "paper-mock-anhui-jiangnan10-2025-m1",
+            "paperTitle": "2025届安徽省江南十校高三下学期第一次联考英语",
+            "groupId": "group:paper-mock-anhui-jiangnan10-2025-m1:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-jiangnan10-2025-m1:reading-d:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 55,
+            "end": 66
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

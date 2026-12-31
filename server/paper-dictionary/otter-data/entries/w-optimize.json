@@ -1,0 +1,139 @@
+{
+  "entryId": "w:optimize",
+  "headword": "optimize",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [
+    "optimise"
+  ],
+  "ipa": {
+    "uk": "/ˈɒptɪmaɪz/",
+    "us": "/ˈɑːptɪmaɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:optimize#p-main",
+      "ipa": {
+        "uk": "/ˈɒptɪmaɪz/",
+        "us": "/ˈɑːptɪmaɪz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "optimizes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "optimizing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "optimized",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "optimised",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "optimising",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "optimises",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:optimize#s1",
+      "pos": "v.",
+      "glossZh": "优化；充分利用",
+      "pronunciationId": "w:optimize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:optimize#e-f7fd06fcd3a01c68",
+          "text": "I’m absolutely thrilled to share that as China expands its visa-free policies and optimizes entry and exit procedures for international travelers, the appeal of “China Travel” is soaring.",
+          "source": {
+            "paperId": "paper-mock-shandong-dezhou-2026-01-senior-three-first-semester-final-survey-test",
+            "paperTitle": "山东省德州市2025-2026学年第一学期高三年级期末调研测试英语",
+            "groupId": "group:paper-mock-shandong-dezhou-2026-01-senior-three-first-semester-final-survey-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-6",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 82,
+            "end": 91
+          }
+        },
+        {
+          "exampleId": "w:optimize#e-c8be845c9fd8ca7f",
+          "text": "AI-powered grids optimize energy use, storing surplus solar power during peak hours and reducing reliance on fossil-fuel backups.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-z20-alliance-2025-08-senior-three-first-joint-exam",
+            "paperTitle": "Z20⁺名校联盟（浙江省名校新高考研究联盟）2026届高三第一次联考英语试题",
+            "groupId": "group:paper-mock-zhejiang-z20-alliance-2025-08-senior-three-first-joint-exam:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-z20-alliance-2025-08-senior-three-first-joint-exam:reading-a:14",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 17,
+            "end": 25
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

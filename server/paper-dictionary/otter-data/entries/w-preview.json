@@ -1,0 +1,108 @@
+{
+  "entryId": "w:preview",
+  "headword": "preview",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:view",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "pre",
+        "kind": "prefix"
+      },
+      {
+        "text": "view",
+        "kind": "base",
+        "entryId": "w:view"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpriːvjuː/",
+    "us": "/ˈpriːvjuː/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:preview#p-main",
+      "ipa": {
+        "uk": "/ˈpriːvjuː/",
+        "us": "/ˈpriːvjuː/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "previews",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "previewing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "previewed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:preview#s1",
+      "pos": "n.",
+      "glossZh": "预览；预展；预告",
+      "pronunciationId": "w:preview#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:preview#s2",
+      "pos": "v.",
+      "glossZh": "预览",
+      "pronunciationId": "w:preview#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

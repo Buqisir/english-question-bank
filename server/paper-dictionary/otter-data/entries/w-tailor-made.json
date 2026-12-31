@@ -1,0 +1,72 @@
+{
+  "entryId": "w:tailor-made",
+  "headword": "tailor-made",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "tailor",
+        "kind": "part",
+        "entryId": "w:tailor"
+      },
+      {
+        "text": "made",
+        "kind": "part",
+        "entryId": "w:make"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌteɪlə ˈmeɪd/",
+    "us": "/ˌteɪlər ˈmeɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:tailor-made#p-main",
+      "ipa": {
+        "uk": "/ˌteɪlə ˈmeɪd/",
+        "us": "/ˌteɪlər ˈmeɪd/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:tailor-made#s1",
+      "pos": "adj.",
+      "glossZh": "量身定做的；特别合适的",
+      "pronunciationId": "w:tailor-made#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-29"
+}

@@ -1,0 +1,133 @@
+{
+  "entryId": "w:getaway",
+  "headword": "getaway",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "get",
+        "kind": "part",
+        "entryId": "w:get"
+      },
+      {
+        "text": "away",
+        "kind": "part",
+        "entryId": "w:away"
+      }
+    ],
+    "phrase": {
+      "entryId": "w:get-sth-away",
+      "headword": "get (sth) away"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɡetəweɪ/",
+    "us": "/ˈɡetəweɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:getaway#p-main",
+      "ipa": {
+        "uk": "/ˈɡetəweɪ/",
+        "us": "/ˈɡetəweɪ/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "getaways",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:getaway#s1",
+      "pos": "n.",
+      "glossZh": "逃跑；逃脱",
+      "pronunciationId": "w:getaway#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:getaway#s2",
+      "pos": "n.",
+      "glossZh": "短途度假；度假地",
+      "pronunciationId": "w:getaway#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:getaway#e-5ee942c04f676878",
+          "text": "Two friends joined me on a four-day wilderness getaway, and since we were all in our seventies, we decided we’d better go while we still could.",
+          "source": {
+            "paperId": "paper-mock-guangdong-shenzhen-2026-03-first",
+            "paperTitle": "2026年深圳市高三年级第一次调研考试英语",
+            "groupId": "group:paper-mock-guangdong-shenzhen-2026-03-first:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-shenzhen-2026-03-first:reading-b:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 47,
+            "end": 54
+          }
+        },
+        {
+          "exampleId": "w:getaway#e-9cceab96a47b1863",
+          "text": "Off screen, the tech-free reset idea has gained huge popularity, from weekend getaways to apps claiming to help you quit other apps.",
+          "source": {
+            "paperId": "paper-mock-shandong-dongying-2026-04-adaptability",
+            "paperTitle": "东营市2026年高三年级4月份适应性测试英语试题",
+            "groupId": "group:paper-mock-shandong-dongying-2026-04-adaptability:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-dongying-2026-04-adaptability:seven-choices:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 78,
+            "end": 86
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

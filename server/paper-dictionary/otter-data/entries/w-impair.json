@@ -1,0 +1,79 @@
+{
+  "entryId": "w:impair",
+  "headword": "impair",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪmˈpeə/",
+    "us": "/ɪmˈper/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:impair#p-main",
+      "ipa": {
+        "uk": "/ɪmˈpeə/",
+        "us": "/ɪmˈper/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "impairs",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "impairing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "impaired",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:impair#s1",
+      "pos": "v.",
+      "glossZh": "损害；削弱",
+      "pronunciationId": "w:impair#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

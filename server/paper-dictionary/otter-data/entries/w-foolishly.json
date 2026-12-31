@@ -1,0 +1,76 @@
+{
+  "entryId": "w:foolishly",
+  "headword": "foolishly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:fool",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "fool",
+        "kind": "base",
+        "entryId": "w:fool"
+      },
+      {
+        "text": "ish",
+        "kind": "suffix"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfuːlɪʃli/",
+    "us": "/ˈfuːlɪʃli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:foolishly#p-main",
+      "ipa": {
+        "uk": "/ˈfuːlɪʃli/",
+        "us": "/ˈfuːlɪʃli/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:foolishly#s1",
+      "pos": "adv.",
+      "glossZh": "愚蠢地",
+      "pronunciationId": "w:foolishly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

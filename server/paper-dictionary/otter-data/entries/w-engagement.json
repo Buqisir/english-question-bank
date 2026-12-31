@@ -1,0 +1,136 @@
+{
+  "entryId": "w:engagement",
+  "headword": "engagement",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:engage",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "engage",
+        "kind": "base",
+        "entryId": "w:engage"
+      },
+      {
+        "text": "ment",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈɡeɪdʒmənt/",
+    "us": "/ɪnˈɡeɪdʒmənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:engagement#p-main",
+      "ipa": {
+        "uk": "/ɪnˈɡeɪdʒmənt/",
+        "us": "/ɪnˈɡeɪdʒmənt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:engagement#s1",
+      "pos": "n.",
+      "glossZh": "连接；啮合",
+      "pronunciationId": "w:engagement#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:engagement#s2",
+      "pos": "n.",
+      "glossZh": "投入感；参与度",
+      "pronunciationId": "w:engagement#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:engagement#e-aeb487d7c8eed225",
+          "text": "When I first brought my hobbies to my classroom, I was focused on how doing so would build engagement and help my students understand concepts in science.",
+          "source": {
+            "paperId": "paper-gaokao-2026-zhejiang-jan",
+            "paperTitle": "2026年1月普通高等学校招生全国统一考试英语试卷",
+            "groupId": "group:paper-gaokao-2026-zhejiang-jan:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2026-zhejiang-jan:reading-b:3",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 91,
+            "end": 101
+          }
+        },
+        {
+          "exampleId": "w:engagement#e-9f1d5931f48ee6b1",
+          "text": "High intensity speakers are generally uncomfortable with moments of silence in conversation and consider talking at the same time a sign of engagement.",
+          "source": {
+            "paperId": "paper-gaokao-2023-four-provinces-feb",
+            "paperTitle": "2023年2月四省联考英语",
+            "groupId": "group:paper-gaokao-2023-four-provinces-feb:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-four-provinces-feb:reading-d:3",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 140,
+            "end": 150
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:engagement#s3",
+      "pos": "n.",
+      "glossZh": "交往；接触",
+      "pronunciationId": "w:engagement#p-main",
+      "note": "engagement with the outside world。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

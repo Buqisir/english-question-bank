@@ -1,0 +1,506 @@
+/* 图形块只在屏幕上有的部分：手机上下排、讲评高亮、看原图。 */
+.ps-figure-block {
+  display: flex;
+  flex-direction: column;
+  align-items: inherit;
+  width: 100%;
+}
+
+.ps-figure-block:focus {
+  outline: none;
+}
+
+/* 图下的按键和它们的弹层。卷面是宋体，这些属于界面，用站上的字体（和 index.css 根上的一样）：
+   弹层跟着卷面字体走时，标题要等那套字下载完才出来，第一次打开会空一下。 */
+.ps-figure-view {
+  align-self: stretch;
+  flex-shrink: 0;
+  font-family: Inter, "PingFang SC", "Hiragino Sans GB", ui-sans-serif, system-ui, sans-serif;
+}
+
+.ps-figure-view:focus {
+  outline: none;
+}
+
+/* ── 上下排 ─────────────────────────────────────────── */
+[data-figure-layout="stacked"] {
+  width: 100%;
+}
+
+[data-figure-layout="stacked"] .figure-block-sheet {
+  --stroke: 1px;
+  --gap: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  align-items: center;
+  aspect-ratio: auto;
+  font-size: 1em;
+  overflow-wrap: anywhere;
+}
+
+[data-figure-layout="stacked"] .figure-block-lines {
+  display: none;
+}
+
+[data-figure-layout="stacked"] .figure-block-part {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+}
+
+[data-figure-layout="stacked"] .figure-block-part[data-figure-full] {
+  align-self: stretch;
+}
+
+[data-figure-layout="stacked"] [data-figure-part="box"] .figure-block-words {
+  padding: 6px 12px;
+}
+
+/* 椭圆两头窄，字往中间收。 */
+[data-figure-layout="stacked"] [data-figure-shape="ellipse"] .figure-block-words {
+  padding: 8px 26px;
+}
+
+/* 高亮的底色垫在字那一层，跟着椭圆走。 */
+[data-figure-shape="ellipse"] > .figure-block-words {
+  border-radius: inherit;
+}
+
+/* 一组构件共用一个外框：占满一行，里面照样上下排，挨得近一点。 */
+[data-figure-layout="stacked"] [data-figure-card] {
+  --gap: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  align-items: center;
+  align-self: stretch;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: var(--stroke) solid currentColor;
+}
+
+[data-figure-layout="stacked"] [data-figure-card="rounded"] {
+  border-radius: 8px;
+}
+
+/* 上下排时字都是正文大小，也不转。 */
+[data-figure-layout="stacked"] .figure-block-words {
+  font-size: 1em;
+}
+
+[data-figure-layout="stacked"] [data-figure-turned] > .figure-block-words {
+  position: static;
+  transform: none;
+}
+
+.ps-figure-block [data-figure-layout="stacked"] [data-figure-turned] .figure-block-paragraph {
+  text-wrap: wrap;
+}
+
+/* 原图里有线相连的上下两块，中间补一小段线。 */
+[data-figure-layout="stacked"] [data-figure-joined]::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% + var(--stroke));
+  left: 50%;
+  height: var(--gap);
+  border-left: var(--stroke) solid currentColor;
+}
+
+/* 原图里那条线有箭头：小段线放长，指着的那一头加上箭头。 */
+[data-figure-layout="stacked"] [data-figure-pointed] {
+  --link: 22px;
+  margin-top: calc(var(--link) - var(--gap));
+}
+
+[data-figure-layout="stacked"] [data-figure-pointed]::before {
+  height: var(--link);
+}
+
+[data-figure-layout="stacked"] .figure-block-tip {
+  position: absolute;
+  bottom: calc(100% + var(--stroke));
+  left: calc(50% + var(--stroke) / 2);
+  width: 10px;
+  height: 9px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform: translateX(-50%);
+}
+
+[data-figure-layout="stacked"] [data-figure-tip="up"] {
+  bottom: calc(100% + var(--stroke) + var(--link) - 9px);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+/* 展开的那一项已经往下多占了 10px。 */
+[data-figure-layout="stacked"] [data-figure-fan] + [data-figure-pointed] {
+  margin-top: calc(var(--link) - 10px);
+}
+
+[data-figure-layout="stacked"] [data-figure-fan] + [data-figure-joined]:not([data-figure-pointed])::before {
+  height: max(var(--gap), 10px);
+}
+
+/* 线收在箭头里面，不从尖上露出来。 */
+[data-figure-layout="stacked"] [data-figure-pointed]:has(> [data-figure-tip="up"])::before {
+  height: calc(var(--link) - 6px);
+}
+
+/* 几个框都和上面同一个构件用箭头相连：左边共用一条竖线，到顶上折回中间。 */
+[data-figure-layout="stacked"] [data-figure-rail] {
+  --rail: 18px;
+  /* 没有框线的构件，竖线不用再让出框线那一点。 */
+  --edge: 0px;
+  align-self: stretch;
+  margin-left: calc(var(--rail) + 4px);
+}
+
+[data-figure-layout="stacked"] [data-figure-rail][data-figure-part="box"]:not([data-figure-border="none"]) {
+  --edge: var(--stroke);
+}
+
+[data-figure-layout="stacked"] [data-figure-rail="first"] {
+  --link: 32px;
+}
+
+[data-figure-layout="stacked"] [data-figure-rail]:not([data-figure-rail="first"]) {
+  margin-top: 0;
+}
+
+/* 竖线，连同伸向自己的一小段横线。 */
+[data-figure-layout="stacked"] [data-figure-rail]::after {
+  content: "";
+  position: absolute;
+  top: calc(-1 * var(--gap) - var(--stroke));
+  bottom: 50%;
+  left: calc(-1 * var(--rail) - var(--edge));
+  width: var(--rail);
+  border: solid currentColor;
+  border-width: 0 0 var(--stroke) var(--stroke);
+  box-sizing: border-box;
+}
+
+[data-figure-layout="stacked"] [data-figure-rail]:not([data-figure-rail="last"])::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  bottom: calc(-1 * var(--stroke));
+  left: calc(-1 * var(--rail) - var(--edge));
+  height: auto;
+  border-left: var(--stroke) solid currentColor;
+}
+
+[data-figure-layout="stacked"] .figure-block-elbow {
+  position: absolute;
+  bottom: calc(100% + var(--stroke) + var(--gap));
+  left: calc(-1 * var(--rail) - var(--edge));
+  width: calc(50% + var(--rail) - (var(--rail) + 4px) / 2 + var(--edge) + var(--stroke) / 2);
+  height: calc(var(--link) - var(--gap));
+  box-sizing: border-box;
+  border: solid currentColor;
+  border-width: 0 var(--stroke) var(--stroke) 0;
+}
+
+[data-figure-layout="stacked"] [data-figure-rail]:has(> [data-figure-tip="up"]) > .figure-block-elbow {
+  height: calc(var(--link) - var(--gap) - 6px);
+}
+
+[data-figure-layout="stacked"] [data-figure-rail] > [data-figure-tip="up"] {
+  left: calc(50% - (var(--rail) + 4px) / 2);
+}
+
+[data-figure-layout="stacked"] [data-figure-tip="right"] {
+  bottom: 50%;
+  left: -9px;
+  width: 9px;
+  height: 10px;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  transform: translateY(50%);
+}
+
+/* 并排的一行（树的分叉、图配文字）。 */
+[data-figure-layout="stacked"] [data-figure-row] {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--columns);
+  gap: 12px;
+  align-self: stretch;
+}
+
+[data-figure-layout="stacked"] [data-figure-row] .figure-block-part {
+  max-width: none;
+}
+
+[data-figure-layout="stacked"] [data-figure-row][data-figure-joined] {
+  --drop: 12px;
+  padding-top: var(--drop);
+}
+
+[data-figure-layout="stacked"] [data-figure-row][data-figure-pointed] {
+  --drop: 20px;
+}
+
+[data-figure-layout="stacked"] [data-figure-row][data-figure-joined]::before,
+[data-figure-layout="stacked"] [data-figure-row] > [data-figure-tip="up"] {
+  bottom: 100%;
+}
+
+[data-figure-layout="stacked"] [data-figure-row] > [data-figure-tip="up"] {
+  margin-bottom: calc(var(--link) - 9px);
+}
+
+[data-figure-layout="stacked"] [data-figure-row][data-figure-joined] > .figure-block-part::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% + var(--stroke));
+  left: 50%;
+  height: var(--drop);
+  border-left: var(--stroke) solid currentColor;
+}
+
+[data-figure-layout="stacked"] [data-figure-row][data-figure-joined] > .figure-block-part::after {
+  content: "";
+  position: absolute;
+  bottom: calc(100% + var(--drop));
+  left: -7px;
+  right: -7px;
+  border-top: var(--stroke) solid currentColor;
+}
+
+[data-figure-layout="stacked"] [data-figure-row][data-figure-joined] > .figure-block-part:first-child::after {
+  left: 50%;
+}
+
+[data-figure-layout="stacked"] [data-figure-row][data-figure-joined] > .figure-block-part:not(:has(+ .figure-block-part))::after {
+  right: 50%;
+}
+
+/* 展开：从上一排的一格往下拉开两条线。 */
+[data-figure-layout="stacked"] [data-figure-fan] {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-self: stretch;
+  margin-block: calc(-1 * var(--gap));
+  padding-block: 30px 10px;
+}
+
+[data-figure-layout="stacked"] .figure-block-fan {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+[data-figure-layout="stacked"] .figure-block-fan path {
+  vector-effect: non-scaling-stroke;
+}
+
+/* 带框的图文行连成一张表。 */
+[data-figure-layout="stacked"] [data-figure-framed] {
+  align-items: center;
+  padding: 10px;
+  border: 1px solid currentColor;
+}
+
+[data-figure-layout="stacked"] [data-figure-framed] + [data-figure-framed] {
+  margin-top: calc(-1 * var(--gap) - 1px);
+}
+
+[data-figure-layout="stacked"] [data-figure-part="path"],
+[data-figure-layout="stacked"] [data-figure-part="image"] {
+  justify-content: center;
+}
+
+[data-figure-layout="stacked"] .figure-block-drawing {
+  height: auto;
+  max-height: 88px;
+}
+
+/* 单独占一排的画按它在原图里的宽度放，不压成小图标。 */
+[data-figure-layout="stacked"] :is(.figure-block-sheet, [data-figure-card]) > :is([data-figure-part="path"], [data-figure-part="image"]) {
+  width: max(var(--w), 88px);
+}
+
+/* 共用竖线的画也占满一行，竖线才对得上；画本身照旧的宽度。 */
+[data-figure-layout="stacked"] :is(.figure-block-sheet, [data-figure-card]) > [data-figure-rail]:is([data-figure-part="path"], [data-figure-part="image"]) {
+  width: auto;
+}
+
+[data-figure-layout="stacked"] [data-figure-rail] > .figure-block-drawing {
+  width: max(var(--w), 88px);
+}
+
+[data-figure-layout="stacked"] :is(.figure-block-sheet, [data-figure-card]) > [data-figure-rail]:is([data-figure-part="path"], [data-figure-part="image"])::after {
+  width: calc(var(--rail) + (100% - max(var(--w), 88px)) / 2);
+}
+
+[data-figure-layout="stacked"] :is(.figure-block-sheet, [data-figure-card]) > [data-figure-rail]:is([data-figure-part="path"], [data-figure-part="image"]) > [data-figure-tip="right"] {
+  left: calc((100% - max(var(--w), 88px)) / 2 - 9px);
+}
+
+[data-figure-layout="stacked"] :is(.figure-block-sheet, [data-figure-card]) > .figure-block-part > .figure-block-drawing {
+  max-height: none;
+}
+
+.ps-figure-block-tools {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  align-self: stretch;
+  margin-top: 4px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.ps-figure-block-original {
+  overflow: auto;
+}
+
+/* 放大看的图形块仍是卷面字体，不跟着界面走。 */
+.ps-figure-block-original .figure-block {
+  font-family: var(--ps-font-stack);
+  line-height: 1.25;
+}
+
+.ps-figure-block-original img {
+  display: block;
+  max-width: none;
+  height: auto;
+}
+
+/* 放大的普通插图：标记框按图的比例摆。 */
+.ps-figure-picture {
+  position: relative;
+}
+
+/* ── 讲评高亮：颜色和正文依据同一套（PaperSurface.css） ───── */
+.ps-figure-block {
+  --evidence-support: 31, 160, 98;
+  --evidence-trap: 232, 144, 26;
+}
+
+.ps-figure-block [data-paper-evidence-kind="support"] {
+  --evidence: var(--evidence-support);
+  --evidence-line: solid;
+}
+
+.ps-figure-block [data-paper-evidence-kind="trap"] {
+  --evidence: var(--evidence-trap);
+  --evidence-line: dotted;
+}
+
+/* 只在屏幕上画：浏览器直接打印时，底色和字照没有高亮的样子。 */
+@media screen {
+  .figure-block-part[data-paper-evidence-kind] {
+    outline: 2px var(--evidence-line) rgba(var(--evidence), 0.8);
+    outline-offset: 2px;
+  }
+
+  .figure-block-part[data-paper-evidence-kind]:is([data-figure-part="text"], [data-figure-part="path"], [data-figure-part="image"]),
+  .figure-block-part[data-figure-border="single"][data-paper-evidence-kind],
+  .figure-block-part[data-figure-part="box"][data-paper-evidence-kind]:not([data-figure-border="single"]) > .figure-block-words {
+    background: linear-gradient(rgba(var(--evidence), 0.1), rgba(var(--evidence), 0.1)), var(--figure-fill, #fff);
+  }
+
+  /* 不拆的图里字和画叠在别的构件上：底下照原样透出来，不垫白。 */
+  .ps-figure-block [data-figure-whole] .figure-block-part[data-paper-evidence-kind]:not([data-figure-part="box"]) {
+    background: none;
+  }
+
+  .ps-figure-block [data-figure-whole] mark[data-paper-evidence-kind] {
+    background: rgba(var(--evidence), 0.3);
+  }
+
+  /* 带底色的浅字框：外框画在框里面，压在深底上才看得清。 */
+  .figure-block-part[data-figure-part="box"][data-figure-light-ink][data-paper-evidence-kind] {
+    outline-offset: -4px;
+  }
+
+  /* 花边框的外框画在里面那一层，不压在花纹上。 */
+  .figure-block-part[data-figure-light-ink][data-paper-evidence-kind]:is([data-figure-border="double"], [data-figure-border="hatch"], [data-figure-border="stripes"], [data-figure-border="cross"]) {
+    outline: none;
+  }
+
+  .figure-block-part[data-figure-light-ink][data-paper-evidence-kind]:is([data-figure-border="double"], [data-figure-border="hatch"], [data-figure-border="stripes"], [data-figure-border="cross"]) > .figure-block-words {
+    outline: 2px var(--evidence-line) rgba(var(--evidence), 0.8);
+    outline-offset: -4px;
+  }
+
+  /* 深底浅字：绿和橙都换亮一档，才看得见。 */
+  .ps-figure-block [data-figure-light-ink] {
+    --evidence-support: 94, 226, 156;
+    --evidence-trap: 255, 190, 92;
+  }
+
+  .ps-figure-block [data-figure-light-ink][data-paper-evidence-kind="support"],
+  .ps-figure-block [data-figure-light-ink] mark[data-paper-evidence-kind="support"] {
+    --evidence: var(--evidence-support);
+  }
+
+  .ps-figure-block [data-figure-light-ink][data-paper-evidence-kind="trap"],
+  .ps-figure-block [data-figure-light-ink] mark[data-paper-evidence-kind="trap"] {
+    --evidence: var(--evidence-trap);
+  }
+
+  .ps-figure-block [data-figure-light-ink] mark[data-paper-evidence-kind] {
+    background: rgba(var(--evidence), 0.25);
+    border-bottom-color: rgb(var(--evidence));
+  }
+
+  .figure-block-line[data-paper-evidence-kind] path {
+    stroke: rgb(var(--evidence));
+    stroke-width: 2.5;
+  }
+
+  .figure-block-area[data-paper-evidence-kind] {
+    fill: rgba(var(--evidence), 0.1);
+    stroke: rgba(var(--evidence), 0.8);
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .figure-block-area[data-paper-evidence-kind="trap"] {
+    stroke-dasharray: 1.5 3;
+  }
+
+  .figure-block-area[data-paper-evidence-kind="support"] + g .figure-block-halo,
+  .figure-block-part[data-paper-evidence-kind="support"] .figure-block-whole .figure-block-halo {
+    stroke: rgba(var(--evidence-support), 0.38);
+  }
+
+  .figure-block-area[data-paper-evidence-kind="trap"] + g .figure-block-halo,
+  .figure-block-part[data-paper-evidence-kind="trap"] .figure-block-whole .figure-block-halo {
+    stroke: rgba(var(--evidence-trap), 0.42);
+  }
+
+  .figure-block-halo {
+    stroke-width: 5px;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+/* 高亮不能把字挤到下一行。 */
+.ps-figure-block mark {
+  padding: 0;
+}
+
+@media print {
+  .ps-figure-block mark[data-paper-evidence-kind] {
+    background: none;
+    outline: none;
+  }
+
+  /* 按键和开着的弹层都不印。 */
+  .ps-figure-view {
+    display: none;
+  }
+}

@@ -1,0 +1,219 @@
+{
+  "entryId": "w:reuse",
+  "headword": "reuse",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:use",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "use",
+        "kind": "base",
+        "entryId": "w:use"
+      }
+    ]
+  },
+  "variants": [
+    "re-use"
+  ],
+  "ipa": {
+    "uk": "/ˌriːˈjuːz/",
+    "us": "/ˌriːˈjuːz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:reuse#p-main",
+      "ipa": {
+        "uk": "/ˌriːˈjuːz/",
+        "us": "/ˌriːˈjuːz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "动词"
+    },
+    {
+      "pronunciationId": "w:reuse#p-noun",
+      "ipa": {
+        "uk": "/ˌriːˈjuːs/",
+        "us": "/ˌriːˈjuːs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词"
+    }
+  ],
+  "forms": [
+    {
+      "form": "reuses",
+      "tags": [
+        "present",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "reusing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "reused",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "re-uses",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "re-using",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "re-used",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:reuse#s1",
+      "pos": "v.",
+      "glossZh": "重新利用；再次使用",
+      "pronunciationId": "w:reuse#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:reuse#e-40d9f8ac72774f19",
+          "text": "There should also be a diversity of old and new buildings, and people’s interactions should determine how buildings get used and reused.",
+          "source": {
+            "paperId": "paper-gaokao-2025-eight-provinces-jan",
+            "paperTitle": "2025年高考综合改革适应性演练英语",
+            "groupId": "group:paper-gaokao-2025-eight-provinces-jan:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-eight-provinces-jan:reading-c:4",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 129,
+            "end": 135
+          }
+        },
+        {
+          "exampleId": "w:reuse#e-246c7a40c8112951",
+          "text": "Its metals, e.g. gold and copper, are reused in electronics, vehicles, and renewable energy systems.",
+          "source": {
+            "paperId": "paper-mock-fujian-quanzhou-2026-03-first-simulation-exam",
+            "paperTitle": "泉州市2026届高中毕业班模拟考试（一）高三英语",
+            "groupId": "group:paper-mock-fujian-quanzhou-2026-03-first-simulation-exam:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-quanzhou-2026-03-first-simulation-exam:reading-a:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 38,
+            "end": 44
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:reuse#s3",
+      "pos": "n.",
+      "glossZh": "再次使用",
+      "pronunciationId": "w:reuse#p-noun",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:reuse#e-6412033d9167401c",
+          "text": "North London Waste Authority chair Clyde Loakes wants a push towards reuse and repair as well.",
+          "source": {
+            "paperId": "paper-mock-hebei-shijiazhuang-2026-04-second-teaching-quality-test",
+            "paperTitle": "石家庄市2026届普通高中学校毕业年级教学质量检测（二）英语试卷",
+            "groupId": "group:paper-mock-hebei-shijiazhuang-2026-04-second-teaching-quality-test:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-hebei-shijiazhuang-2026-04-second-teaching-quality-test:seven-choices:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 69,
+            "end": 74
+          }
+        },
+        {
+          "exampleId": "w:reuse#e-a253d7d4c2758be3",
+          "text": "They suggest a “spiral system” of reuse, in which plastic materials are treated as complex mixtures like crude oil, rather than simple goods.",
+          "source": {
+            "paperId": "paper-mock-tianyu-2026-m4",
+            "paperTitle": "2025-2026学年第二学期天域全国名校协作体联考",
+            "groupId": "group:paper-mock-tianyu-2026-m4:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-tianyu-2026-m4:reading-d:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 34,
+            "end": 39
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 6,
+  "updatedAt": "2026-12-29"
+}

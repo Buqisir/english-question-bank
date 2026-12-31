@@ -1,0 +1,93 @@
+{
+  "entryId": "w:cushion",
+  "headword": "cushion",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkʊʃən/",
+    "us": "/ˈkʊʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:cushion#p-main",
+      "ipa": {
+        "uk": "/ˈkʊʃən/",
+        "us": "/ˈkʊʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "cushions",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "cushioning",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "cushioned",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:cushion#s1",
+      "pos": "n.",
+      "glossZh": "垫子；坐垫",
+      "pronunciationId": "w:cushion#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:cushion#s2",
+      "pos": "v.",
+      "glossZh": "缓冲",
+      "pronunciationId": "w:cushion#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

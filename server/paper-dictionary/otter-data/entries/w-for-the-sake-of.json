@@ -1,0 +1,62 @@
+{
+  "entryId": "w:for-the-sake-of",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "for",
+      "the",
+      "sake",
+      "of"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "for",
+        "the",
+        "sake",
+        "of"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-19",
+  "headword": "for the sake of",
+  "senses": [
+    {
+      "senseId": "w:for-the-sake-of#s1",
+      "pos": "短语",
+      "glossZh": "为了；为了……的利益",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

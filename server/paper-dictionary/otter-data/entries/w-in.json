@@ -1,0 +1,1707 @@
+{
+  "entryId": "w:in",
+  "headword": "in",
+  "kind": "word",
+  "lists": [
+    "3000",
+    "3100"
+  ],
+  "yiwuLists": [
+    "yw2022-3",
+    "yw2022-2"
+  ],
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪn/",
+    "us": "/ɪn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:in#p-main",
+      "ipa": {
+        "uk": "/ɪn/",
+        "us": "/ɪn/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "more in",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "most in",
+      "tags": [
+        "superlative"
+      ]
+    },
+    {
+      "form": "ins",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 1937,
+    "mock": 13299
+  },
+  "unassignedCounts": {
+    "gaokao": 1834,
+    "mock": 13299
+  },
+  "senses": [
+    {
+      "senseId": "w:in#s1",
+      "pos": "prep.",
+      "glossZh": "在……里面；在……范围内",
+      "pronunciationId": "w:in#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 13,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:in#e-f28176025b64f2b9",
+          "text": "I loved the colorful photographs in the books.",
+          "source": {
+            "paperId": "paper-gaokao-2020-zhejiang-jul",
+            "paperTitle": "2020 年 7 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2020-zhejiang-jul:seven-choices",
+            "locator": {
+              "question": 31,
+              "questionId": "question:paper-gaokao-2020-zhejiang-jul:31",
+              "option": "D",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 33,
+            "end": 35
+          }
+        },
+        {
+          "exampleId": "w:in#e-cfd1116afd0c2964",
+          "text": "●Put different types of clothing on different surfaces in the room.",
+          "source": {
+            "paperId": "paper-gaokao-2021-national-a",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（全国甲卷）",
+            "groupId": "group:paper-gaokao-2021-national-a:seven-choices",
+            "locator": {
+              "paragraph": 6,
+              "paragraphId": "block:paper-gaokao-2021-national-a:seven-choices:6",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 55,
+            "end": 57
+          }
+        },
+        {
+          "exampleId": "w:in#e-b92aafa6b1415701",
+          "text": "As he went on to share his concept with others, the idea soon took off in India and other countries before eventually reaching Europe, where it became popular in places like France, Belgium and the Netherlands.",
+          "source": {
+            "paperId": "paper-gaokao-2022-zhejiang-jun",
+            "paperTitle": "2022 年 6 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2022-zhejiang-jun:reading-b",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2022-zhejiang-jun:reading-b:3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 71,
+            "end": 73
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:in#s2",
+      "pos": "prep.",
+      "glossZh": "在（某段时间）",
+      "pronunciationId": "w:in#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 3,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:in#e-d75c9a11928d1446",
+          "text": "In May 1987 the Golden Gate Bridge had a 50th birthday party.",
+          "source": {
+            "paperId": "paper-gaokao-2020-ii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2020-ii:reading-c",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2020-ii:reading-c:1",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 0,
+            "end": 2
+          }
+        },
+        {
+          "exampleId": "w:in#e-a467de4849c27b2f",
+          "text": "We’d come down in the morning to find they’d turned the room upside down, and left it looking like a zoo.",
+          "source": {
+            "paperId": "paper-gaokao-2021-ii",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2021-ii:reading-b",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2021-ii:reading-b:3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 15,
+            "end": 17
+          }
+        },
+        {
+          "exampleId": "w:in#e-367f33dcdbadc19f",
+          "text": "In spring, the snow was replaced by mud over ice.",
+          "source": {
+            "paperId": "paper-gaokao-2022-national-b",
+            "paperTitle": "2022 年普通高等学校招生全国统一考试英语（全国乙卷）",
+            "groupId": "group:paper-gaokao-2022-national-b:reading-b",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2022-national-b:reading-b:3",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 0,
+            "end": 2
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:in#s3",
+      "pos": "prep.",
+      "glossZh": "在……之后",
+      "pronunciationId": "w:in#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 2,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:in#e-ef98b1436e0b84d2",
+          "text": "Luckily, I will go home in two weeks for summer vacations.",
+          "source": {
+            "paperId": "paper-gaokao-2020-national-ii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅱ卷）",
+            "groupId": "group:paper-gaokao-2020-national-ii:writing-short-error-correction",
+            "locator": {
+              "paragraph": 8,
+              "paragraphId": "block:paper-gaokao-2020-national-ii:writing-short-error-correction:8",
+              "sentence": 5
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 24,
+            "end": 26
+          }
+        },
+        {
+          "exampleId": "w:in#e-ee137dd951ca039a",
+          "text": "The curtains are about to open, and in a few minutes the action and dialogue will tell you the story.",
+          "source": {
+            "paperId": "paper-gaokao-2020-zhejiang-jul",
+            "paperTitle": "2020 年 7 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2020-zhejiang-jul:reading-a",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-gaokao-2020-zhejiang-jul:reading-a:4",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 36,
+            "end": 38
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:in#s4",
+      "pos": "prep.",
+      "glossZh": "在……时间内",
+      "pronunciationId": "w:in#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 1,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:in#e-57a354a75db7de62",
+          "text": "The problem is emphasized by the fact that the decline in numbers happened in less than twenty years.",
+          "source": {
+            "paperId": "paper-gaokao-2023-four-provinces-feb",
+            "paperTitle": "2023年2月四省联考英语",
+            "groupId": "group:paper-gaokao-2023-four-provinces-feb:seven-choices",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2023-four-provinces-feb:seven-choices:3",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 75,
+            "end": 77
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:in#s5",
+      "pos": "prep.",
+      "glossZh": "处于（某种状态）",
+      "pronunciationId": "w:in#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 7,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:in#e-a57e50e938a68040",
+          "text": "As the economy was in decline, some people in the town had lost their jobs.",
+          "source": {
+            "paperId": "paper-gaokao-2020-i",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2020-i:writing-continuation",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-gaokao-2020-i:writing-continuation:material-1",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 19,
+            "end": 21
+          }
+        },
+        {
+          "exampleId": "w:in#e-a17d76c8bce459b0",
+          "text": "They often run at high speeds, what may put our lives in danger.",
+          "source": {
+            "paperId": "paper-gaokao-2022-national-b",
+            "paperTitle": "2022 年普通高等学校招生全国统一考试英语（全国乙卷）",
+            "groupId": "group:paper-gaokao-2022-national-b:writing-short-error-correction",
+            "locator": {
+              "paragraph": 8,
+              "paragraphId": "block:paper-gaokao-2022-national-b:writing-short-error-correction:8",
+              "sentence": 7
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 54,
+            "end": 56
+          }
+        },
+        {
+          "exampleId": "w:in#e-e9aebf70ad986556",
+          "text": "“Catherine always has a huge smile on her face, which always puts me in a cheerful mood,” Wright said.",
+          "source": {
+            "paperId": "paper-gaokao-2025-i",
+            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2025-i:seven-choices",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-gaokao-2025-i:seven-choices:5",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 76,
+            "end": 78
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:in#s6",
+      "pos": "prep.",
+      "glossZh": "在……领域或方面",
+      "pronunciationId": "w:in#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 5,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:in#e-263228d6ee8099d1",
+          "text": "To encourage research in education.",
+          "source": {
+            "paperId": "paper-gaokao-2022-national-b",
+            "paperTitle": "2022 年普通高等学校招生全国统一考试英语（全国乙卷）",
+            "groupId": "group:paper-gaokao-2022-national-b:reading-d",
+            "locator": {
+              "question": 32,
+              "questionId": "question:paper-gaokao-2022-national-b:32",
+              "option": "D",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 22,
+            "end": 24
+          }
+        },
+        {
+          "exampleId": "w:in#e-8d95a88898c98571",
+          "text": "Research in the field of neuroplasticity-the brain’s adaptability-shows that the visual cortex(大脑皮层)is made active by touch.",
+          "source": {
+            "paperId": "paper-gaokao-2022-zhejiang-jun",
+            "paperTitle": "2022 年 6 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2022-zhejiang-jun:grammar-fill",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-gaokao-2022-zhejiang-jun:grammar-fill:2",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 9,
+            "end": 11
+          }
+        },
+        {
+          "exampleId": "w:in#e-fd323395299c9d32",
+          "text": "The problem is emphasized by the fact that the decline in numbers happened in less than twenty years.",
+          "source": {
+            "paperId": "paper-gaokao-2023-four-provinces-feb",
+            "paperTitle": "2023年2月四省联考英语",
+            "groupId": "group:paper-gaokao-2023-four-provinces-feb:seven-choices",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2023-four-provinces-feb:seven-choices:3",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 55,
+            "end": 57
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:in#s7",
+      "pos": "prep.",
+      "glossZh": "以……方式或形式",
+      "pronunciationId": "w:in#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 8,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:in#e-dc208ab58d6ed481",
+          "text": "Amazingly,the trees grow in such a way that their leaves and branches, although close together, never actually touch those of another tree.",
+          "source": {
+            "paperId": "paper-gaokao-2020-ii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2020-ii:reading-d",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2020-ii:reading-d:3",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 25,
+            "end": 27
+          }
+        },
+        {
+          "exampleId": "w:in#e-0f5568eeafdb9a0f",
+          "text": "Students will work in groups to complete four assignments (作业) during the course.",
+          "source": {
+            "paperId": "paper-gaokao-2022-i",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
+            "groupId": "group:paper-gaokao-2022-i:reading-a",
+            "locator": {
+              "paragraph": 7,
+              "paragraphId": "reading-a-7",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 19,
+            "end": 21
+          }
+        },
+        {
+          "exampleId": "w:in#e-d114d34902a2ecbb",
+          "text": "In this “book of books,” artworks are selected and arranged in a way that emphasizes these connections between different eras and cultures.",
+          "source": {
+            "paperId": "paper-gaokao-2023-ii",
+            "paperTitle": "2023年普通高等学校招生全国统一考试英语（新课标Ⅱ卷）",
+            "groupId": "group:paper-gaokao-2023-ii:reading-c",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-gaokao-2023-ii:reading-c:2",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 60,
+            "end": 62
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:in#s8",
+      "pos": "prep.",
+      "glossZh": "在做……的时候",
+      "pronunciationId": "w:in#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 1,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:in#e-42908e4e91de1b87",
+          "text": "What is the author’s main purpose in writing the text?",
+          "source": {
+            "paperId": "paper-gaokao-2021-eight-provinces-jan",
+            "paperTitle": "2021年1月八省联考英语",
+            "groupId": "group:paper-gaokao-2021-eight-provinces-jan:reading-c",
+            "locator": {
+              "question": 28,
+              "questionId": "question:paper-gaokao-2021-eight-provinces-jan:28",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 34,
+            "end": 36
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:in#s9",
+      "pos": "adv.",
+      "glossZh": "向里；进来",
+      "pronunciationId": "w:in#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 9,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:in#e-6544cf7a6e58f821",
+          "text": "They’ll come rushing in, __42__ their handbag’s been stolen.",
+          "source": {
+            "paperId": "paper-gaokao-2020-national-iii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅲ卷）",
+            "groupId": "group:paper-gaokao-2020-national-iii:cloze",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2020-national-iii:cloze:1",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 21,
+            "end": 23
+          }
+        },
+        {
+          "exampleId": "w:in#e-07c3ecb2b36c8172",
+          "text": "Jenna threw the burnt piece into the sink and put in the other slice of bread.",
+          "source": {
+            "paperId": "paper-gaokao-2021-i",
+            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2021-i:writing-continuation",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-gaokao-2021-i:writing-continuation:4",
+              "sentence": 10
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 50,
+            "end": 52
+          }
+        },
+        {
+          "exampleId": "w:in#e-7279298c9b97a0c9",
+          "text": "Grabbing a branch from a cut-down tree, he jumped in through the window.",
+          "source": {
+            "paperId": "paper-gaokao-2025-zhejiang-jan",
+            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2025-zhejiang-jan:writing-continuation",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-gaokao-2025-zhejiang-jan:writing-continuation:4",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 50,
+            "end": 52
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:in#s10",
+      "pos": "adj.",
+      "glossZh": "流行的",
+      "pronunciationId": "w:in#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:in#s30",
+      "pos": "prep.",
+      "glossZh": "到……里面",
+      "pronunciationId": "w:in#p-main",
+      "note": "常跟在 put、stick 等动词后，表示放入的位置。",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 6,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:in#e-3e56acda98b6d0ab",
+          "text": "“I’m going to put it in my Grandma’s Box.”",
+          "source": {
+            "paperId": "paper-gaokao-2020-ii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2020-ii:reading-b",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2020-ii:reading-b:3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 21,
+            "end": 23
+          }
+        },
+        {
+          "exampleId": "w:in#e-44dbe173d95a7bdd",
+          "text": "Jenna made him put his hand in cold water.",
+          "source": {
+            "paperId": "paper-gaokao-2021-i",
+            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2021-i:writing-continuation",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-gaokao-2021-i:writing-continuation:5",
+              "sentence": 8
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 28,
+            "end": 30
+          }
+        },
+        {
+          "exampleId": "w:in#e-a67a8b8ecfa63e04",
+          "text": "I stuck the chicken in the freezer.",
+          "source": {
+            "paperId": "paper-gaokao-2022-i",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
+            "groupId": "group:paper-gaokao-2022-i:reading-b",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "reading-b-1",
+              "sentence": 5
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 20,
+            "end": 22
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:in#s31",
+      "pos": "prep.",
+      "glossZh": "用（某种语言）",
+      "pronunciationId": "w:in#p-main",
+      "note": "如 in English。",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 1,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:in#e-05fcd7ef9c8623c1",
+          "text": "Now, I’m living out that dream indirectly by helping the panda keepers do their job in English.",
+          "source": {
+            "paperId": "paper-gaokao-2023-ii",
+            "paperTitle": "2023年普通高等学校招生全国统一考试英语（新课标Ⅱ卷）",
+            "groupId": "group:paper-gaokao-2023-ii:grammar-fill",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-gaokao-2023-ii:grammar-fill:4",
+              "sentence": 5
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 84,
+            "end": 86
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:in#s32",
+      "pos": "prep.",
+      "glossZh": "穿着……；裹着……",
+      "pronunciationId": "w:in#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 2,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:in#e-852bad64f3b31e5d",
+          "text": "Instead, one activist, dressed in a full-body monkey suit, had arrived with a sign praising the filmmakers: “Thanks for not using real apes (猿)!”",
+          "source": {
+            "paperId": "paper-gaokao-2020-national-iii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅲ卷）",
+            "groupId": "group:paper-gaokao-2020-national-iii:reading-b",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2020-national-iii:reading-b:1",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 31,
+            "end": 33
+          }
+        },
+        {
+          "exampleId": "w:in#e-2e8e113c30171add",
+          "text": "She wrapped herself in a blanket, waiting for morning.",
+          "source": {
+            "paperId": "paper-gaokao-2026-i",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国I卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-i:writing-continuation",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2026-i:writing-continuation:3",
+              "sentence": 8
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 20,
+            "end": 22
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:in#s33",
+      "pos": "prep.",
+      "glossZh": "朝……方向",
+      "pronunciationId": "w:in#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 2,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:in#e-f21dbde3ee712ebb",
+          "text": "This ability to recognize that a shape will need to be turned in a specific direction before it will fit is called an “allocentric frame of reference”.",
+          "source": {
+            "paperId": "paper-gaokao-2022-national-a",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2022-national-a:reading-b",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-gaokao-2022-national-a:reading-b:2",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 62,
+            "end": 64
+          }
+        },
+        {
+          "exampleId": "w:in#e-214f09708515f055",
+          "text": "As they came in my direction, I put on my brightest and happiest smile.",
+          "source": {
+            "paperId": "paper-gaokao-2022-zhejiang-jun",
+            "paperTitle": "2022 年 6 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2022-zhejiang-jun:writing-continuation",
+            "locator": {
+              "paragraph": 12,
+              "paragraphId": "block:paper-gaokao-2022-zhejiang-jun:writing-continuation:13",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 13,
+            "end": 15
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:in#s34",
+      "pos": "prep.",
+      "glossZh": "每……中有……（表示比例）",
+      "pronunciationId": "w:in#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 7,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:in#e-f744bb0cef8b7d8d",
+          "text": "In 2015, one in 12 people around the world were over 65; by 2050, it will be one in six.",
+          "source": {
+            "paperId": "paper-gaokao-2020-zhejiang-jan",
+            "paperTitle": "2020 年 1 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2020-zhejiang-jan:grammar-fill",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2020-zhejiang-jan:grammar-fill:1",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 13,
+            "end": 15
+          }
+        },
+        {
+          "exampleId": "w:in#e-2d6899527745e6b3",
+          "text": "The chances of your line being the fastest are only one in three.",
+          "source": {
+            "paperId": "paper-gaokao-2021-zhejiang-jan",
+            "paperTitle": "2021 年 1 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2021-zhejiang-jan:seven-choices",
+            "locator": {
+              "question": 31,
+              "questionId": "question:paper-gaokao-2021-zhejiang-jan:31",
+              "option": "D",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 56,
+            "end": 58
+          }
+        },
+        {
+          "exampleId": "w:in#e-50713f02925eeb58",
+          "text": "According to a new study from market analysts, 1 in 5 Britons say that watching cookery programmes on TV has encouraged them to try different food.",
+          "source": {
+            "paperId": "paper-gaokao-2023-national-b",
+            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国乙卷）",
+            "groupId": "group:paper-gaokao-2023-national-b:reading-c",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2023-national-b:reading-c:3",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 49,
+            "end": 51
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:in#s35",
+      "pos": "prep.",
+      "glossZh": "用于引出感兴趣的对象",
+      "pronunciationId": "w:in#p-main",
+      "note": "如 interested in、interest in。",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 5,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:in#e-7dd74f31bd0cb8a9",
+          "text": "“He’s interested in the music, feeling every note, and I have to say: ‘Turn, turn!’ “Robert is the best page turner I’ve had in my entire life.”",
+          "source": {
+            "paperId": "paper-gaokao-2021-i",
+            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2021-i:reading-b",
+            "locator": {
+              "paragraph": 7,
+              "paragraphId": "block:paper-gaokao-2021-i:reading-b:7",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 17,
+            "end": 19
+          }
+        },
+        {
+          "exampleId": "w:in#e-96166ed151a41c21",
+          "text": "Some students get so interested in gardening that they bring home seeds to start their own vegetable gardens.",
+          "source": {
+            "paperId": "paper-gaokao-2023-ii",
+            "paperTitle": "2023年普通高等学校招生全国统一考试英语（新课标Ⅱ卷）",
+            "groupId": "group:paper-gaokao-2023-ii:reading-b",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-gaokao-2023-ii:reading-b:5",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 32,
+            "end": 34
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:in#s36",
+      "pos": "prep.",
+      "glossZh": "用于引出信任的对象",
+      "pronunciationId": "w:in#p-main",
+      "note": "如 trust in、confidence in。",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 4,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:in#e-b4d95565ebac7427",
+          "text": "His trust in me is __39__ which is quite a nice feeling, but at the same time gives me a huge sense of __40__.",
+          "source": {
+            "paperId": "paper-gaokao-2022-zhejiang-jun",
+            "paperTitle": "2022 年 6 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2022-zhejiang-jun:cloze",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2022-zhejiang-jun:cloze:1",
+              "sentence": 5
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 10,
+            "end": 12
+          }
+        },
+        {
+          "exampleId": "w:in#e-78195d1e21f59ed0",
+          "text": "Though the postal service is often disparaged now, the trust in local postal service lives on.",
+          "source": {
+            "paperId": "paper-gaokao-2025-eight-provinces-jan",
+            "paperTitle": "2025年高考综合改革适应性演练英语",
+            "groupId": "group:paper-gaokao-2025-eight-provinces-jan:reading-b",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-gaokao-2025-eight-provinces-jan:reading-b:2",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 61,
+            "end": 63
+          }
+        },
+        {
+          "exampleId": "w:in#e-09be377210cfe2b0",
+          "text": "“__50__, I had little confidence in the beginning,” says Ursula; “but the Sunflower Farm rose to fame and has become one of the most sought-after __51__ in the province.”",
+          "source": {
+            "paperId": "paper-gaokao-2026-zhejiang-jan",
+            "paperTitle": "2026年1月普通高等学校招生全国统一考试英语试卷",
+            "groupId": "group:paper-gaokao-2026-zhejiang-jan:cloze",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-gaokao-2026-zhejiang-jan:cloze:4",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 33,
+            "end": 35
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:in#s37",
+      "pos": "prep.",
+      "glossZh": "用于引出参与的活动",
+      "pronunciationId": "w:in#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 7,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:in#e-42b2f448892dcd8f",
+          "text": "95 undergraduate women were individually invited into a lab to ostensibly（表面上）participate in a study about movie viewership.",
+          "source": {
+            "paperId": "paper-gaokao-2020-i",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2020-i:reading-d",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2020-i:reading-d:3",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 90,
+            "end": 92
+          }
+        },
+        {
+          "exampleId": "w:in#e-494b14f7bdaab15f",
+          "text": "The first group participated in a program of nonaerobic (无氧) exercise – balance training and weight training – three times a week.",
+          "source": {
+            "paperId": "paper-gaokao-2022-ii",
+            "paperTitle": "2022年普通高等学校招生全国统一考试（新高考全国Ⅱ卷）英语",
+            "groupId": "group:paper-gaokao-2022-ii:reading-d",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2022-ii:reading-d:3",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 29,
+            "end": 31
+          }
+        },
+        {
+          "exampleId": "w:in#e-553a9ec8a9d9c9ae",
+          "text": "Involve your child in the daily running of the house: tidying toys, feeding the dog, watering the plants.",
+          "source": {
+            "paperId": "paper-gaokao-2026-ii",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国II卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-ii:seven-choices",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-gaokao-2026-ii:seven-choices:4",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 19,
+            "end": 21
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:in#s38",
+      "pos": "prep.",
+      "glossZh": "用于引出变化所涉及的量或事物",
+      "pronunciationId": "w:in#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 12,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:in#e-7a964733a85b5ff5",
+          "text": "A decrease in average rainfall and an increase in the severity of droughts (干旱) have led to an estimated 75 per cent of Tunisia’s agricultural lands being threatened by desertification.",
+          "source": {
+            "paperId": "paper-gaokao-2023-four-provinces-feb",
+            "paperTitle": "2023年2月四省联考英语",
+            "groupId": "group:paper-gaokao-2023-four-provinces-feb:reading-b",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-gaokao-2023-four-provinces-feb:reading-b:2",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 47,
+            "end": 49
+          }
+        },
+        {
+          "exampleId": "w:in#e-a6fabd205f640cd9",
+          "text": "There has been a very serious decline in the numbers of shallow-water fish as a result of overfishing.",
+          "source": {
+            "paperId": "paper-gaokao-2023-four-provinces-feb",
+            "paperTitle": "2023年2月四省联考英语",
+            "groupId": "group:paper-gaokao-2023-four-provinces-feb:seven-choices",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2023-four-provinces-feb:seven-choices:1",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 38,
+            "end": 40
+          }
+        },
+        {
+          "exampleId": "w:in#e-57ac673daaec3a02",
+          "text": "There has been a rise in the number of students applying for food courses at UK universities and colleges.",
+          "source": {
+            "paperId": "paper-gaokao-2023-national-b",
+            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国乙卷）",
+            "groupId": "group:paper-gaokao-2023-national-b:reading-c",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-gaokao-2023-national-b:reading-c:2",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 22,
+            "end": 24
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:in#s39",
+      "pos": "prep.",
+      "glossZh": "用于引出投入的对象",
+      "pronunciationId": "w:in#p-main",
+      "note": "invest in。",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 1,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:in#e-0d481383884e1d55",
+          "text": "We invest a lot in roads that help us rush through, but we fail to account for the true costs.",
+          "source": {
+            "paperId": "paper-gaokao-2025-i",
+            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2025-i:reading-c",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-gaokao-2025-i:reading-c:5",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 16,
+            "end": 18
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:in#s40",
+      "pos": "prep.",
+      "glossZh": "用于引出取得成功的活动",
+      "pronunciationId": "w:in#p-main",
+      "note": "succeed in。",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 2,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:in#e-9b3a3af054b4f477",
+          "text": "And when your employees begin adding smiling emojis to their business communication, you’ll know you have succeeded in improving your work culture.",
+          "source": {
+            "paperId": "paper-gaokao-2020-national-ii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅱ卷）",
+            "groupId": "group:paper-gaokao-2020-national-ii:seven-choices",
+            "locator": {
+              "paragraph": 6,
+              "paragraphId": "block:paper-gaokao-2020-national-ii:seven-choices:7",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 116,
+            "end": 118
+          }
+        },
+        {
+          "exampleId": "w:in#e-adf62e03ae6b6766",
+          "text": "Due to the lack of scientific proof concerning their impacts, no one has succeeded in winning a lawsuit against cloud-seeding companies.",
+          "source": {
+            "paperId": "paper-gaokao-2024-zhejiang-jan",
+            "paperTitle": "2024年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2024-zhejiang-jan:reading-c",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-gaokao-2024-zhejiang-jan:reading-c:5",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 83,
+            "end": 85
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:in#s41",
+      "pos": "adv.",
+      "glossZh": "（消息等）送达",
+      "pronunciationId": "w:in#p-main",
+      "note": "come in。",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 1,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:in#e-cc1d717f3756e9e4",
+          "text": "A couple of messages came in, one wanting additional __46__, another asking for a price cut.",
+          "source": {
+            "paperId": "paper-gaokao-2025-i",
+            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2025-i:cloze",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2025-i:cloze:3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 26,
+            "end": 28
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:in#s42",
+      "pos": "adv.",
+      "glossZh": "（风暴等）逼近",
+      "pronunciationId": "w:in#p-main",
+      "note": "move in。",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 1,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:in#e-8e5f8b780ee7f8bb",
+          "text": "The sky was clear when we __47__, but storms move in fast in the mountains, and this one quickly __48__ our peaceful morning trip.",
+          "source": {
+            "paperId": "paper-gaokao-2022-i",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
+            "groupId": "group:paper-gaokao-2022-i:cloze",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "cloze-3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 50,
+            "end": 52
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:in#s80",
+      "pos": "prep.",
+      "glossZh": "在……之间的空档",
+      "pronunciationId": "w:in#p-main",
+      "note": "in between。",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 2,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:in#e-01f752121339d7c7",
+          "text": "The high intensity group reported that conversations where people spoke at the same time when expressing agreement were not interruptive but engaged and friendlier than the conversations with moments of silence in between speaking turns.",
+          "source": {
+            "paperId": "paper-gaokao-2023-four-provinces-feb",
+            "paperTitle": "2023年2月四省联考英语",
+            "groupId": "group:paper-gaokao-2023-four-provinces-feb:reading-d",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-gaokao-2023-four-provinces-feb:reading-d:4",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 211,
+            "end": 213
+          }
+        },
+        {
+          "exampleId": "w:in#e-0f192c15de6b6cc1",
+          "text": "It’s important to slow down and think about food as something nutritious rather than just something to eat in between meetings.",
+          "source": {
+            "paperId": "paper-gaokao-2024-national-a",
+            "paperTitle": "2024 年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2024-national-a:seven-choices",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-gaokao-2024-national-a:seven-choices:2",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 107,
+            "end": 109
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:in#s-new-492c9cf5a80bdae4",
+      "pos": "adv.",
+      "glossZh": "在家；在屋里（不出去）",
+      "pronunciationId": "w:in#p-main",
+      "note": "stay in、sleep in。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [
+    {
+      "glossZh": "印第安纳州和英寸、整合酶等缩写",
+      "reason": "同形缩写"
+    },
+    {
+      "glossZh": "在界内、涨潮的、正在击球的",
+      "reason": "专业或情境限定用法"
+    }
+  ],
+  "version": 4,
+  "updatedAt": "2026-12-30",
+  "origin": "gaokao",
+  "folded": false,
+  "relatedPhrases": [
+    "w:a-friend-in-need-is-a-friend-indeed",
+    "w:a-nail-in-the-coffin",
+    "w:a-needle-in-a-haystack",
+    "w:age-in-place",
+    "w:all-in",
+    "w:all-in-all",
+    "w:as-in",
+    "w:ask-in",
+    "w:be-buried-in",
+    "w:be-caught-in",
+    "w:be-in-business",
+    "w:be-in-order",
+    "w:be-in-the-mood-for-sth",
+    "w:be-left-in-the-dust",
+    "w:bear-in-mind",
+    "w:believe-in-sb-sth",
+    "w:book-in",
+    "w:box-in",
+    "w:break-in",
+    "w:bring-in",
+    "w:build-in",
+    "w:bury-oneself-in",
+    "w:buy-in",
+    "w:call-in",
+    "w:case-in-point",
+    "w:cash-in",
+    "w:cash-in-on",
+    "w:cave-in",
+    "w:check-in",
+    "w:chip-in",
+    "w:close-in",
+    "w:color-in",
+    "w:come-in",
+    "w:come-in-first",
+    "w:come-in-for",
+    "w:come-on-in",
+    "w:count-in",
+    "w:crowd-in",
+    "w:cut-in",
+    "w:deal-in",
+    "w:do-in",
+    "w:draw-sb-in",
+    "w:drink-in",
+    "w:drop-in",
+    "w:drop-in-the-ocean",
+    "w:eat-in",
+    "w:end-in",
+    "w:engage-in-sth",
+    "w:eye-in-the-sky",
+    "w:factor-sth-in",
+    "w:fall-in",
+    "w:fall-in-love",
+    "w:fall-in-love-with-sb",
+    "w:fill-in",
+    "w:fit-in",
+    "w:fly-in",
+    "w:fly-in-the-face-of",
+    "w:get-in",
+    "w:get-in-on",
+    "w:get-in-shape",
+    "w:get-in-the-way",
+    "w:get-in-touch",
+    "w:get-in-touch-with",
+    "w:get-stuck-in",
+    "w:get-swept-up-in",
+    "w:give-in",
+    "w:go-back-in-time",
+    "w:go-in-for",
+    "w:go-up-in-smoke",
+    "w:hand-in",
+    "w:hand-in-hand",
+    "w:hang-in",
+    "w:hat-in-hand",
+    "w:have-butterflies-in-ones-stomach",
+    "w:have-in-mind",
+    "w:have-sth-in-common",
+    "w:heart-in-ones-mouth",
+    "w:hold-in",
+    "w:home-in",
+    "w:home-in-on",
+    "w:i-was-born-in",
+    "w:in-a-big-way",
+    "w:in-a-flash",
+    "w:in-a-row",
+    "w:in-addition",
+    "w:in-addition-to",
+    "w:in-advance",
+    "w:in-and-of-itself",
+    "w:in-and-out",
+    "w:in-anothers-skin",
+    "w:in-bed-with",
+    "w:in-between",
+    "w:in-black-and-white",
+    "w:in-brief",
+    "w:in-broad-daylight",
+    "w:in-business",
+    "w:in-case",
+    "w:in-case-of",
+    "w:in-character",
+    "w:in-charge",
+    "w:in-charge-of",
+    "w:in-common",
+    "w:in-concert",
+    "w:in-concert-with",
+    "w:in-conclusion",
+    "w:in-contrast",
+    "w:in-contrast-to",
+    "w:in-demand",
+    "w:in-depth",
+    "w:in-detail",
+    "w:in-doubt",
+    "w:in-exchange",
+    "w:in-exchange-for",
+    "w:in-existence",
+    "w:in-fact",
+    "w:in-fashion",
+    "w:in-favor-of",
+    "w:in-for",
+    "w:in-front-of",
+    "w:in-general",
+    "w:in-good-repair",
+    "w:in-honour-of",
+    "w:in-itself",
+    "w:in-kind",
+    "w:in-light-of",
+    "w:in-line",
+    "w:in-line-with",
+    "w:in-love-with",
+    "w:in-memory-of",
+    "w:in-my-name",
+    "w:in-my-opinion",
+    "w:in-need",
+    "w:in-need-of",
+    "w:in-on",
+    "w:in-ones-element",
+    "w:in-ones-honour",
+    "w:in-ones-own-right",
+    "w:in-ones-shadow",
+    "w:in-order",
+    "w:in-order-for",
+    "w:in-order-to",
+    "w:in-other-words",
+    "w:in-particular",
+    "w:in-passing",
+    "w:in-person",
+    "w:in-place",
+    "w:in-place-of",
+    "w:in-practice",
+    "w:in-print",
+    "w:in-progress",
+    "w:in-public",
+    "w:in-question",
+    "w:in-real-time",
+    "w:in-reality",
+    "w:in-response-to",
+    "w:in-return",
+    "w:in-return-for",
+    "w:in-search-of",
+    "w:in-season",
+    "w:in-secret",
+    "w:in-shape",
+    "w:in-short",
+    "w:in-sight",
+    "w:in-so-far-as",
+    "w:in-spite-of",
+    "w:in-store-for-sb",
+    "w:in-summary",
+    "w:in-terms",
+    "w:in-terms-of",
+    "w:in-that-case",
+    "w:in-the-dark",
+    "w:in-the-dead-of-night",
+    "w:in-the-dead-of-winter",
+    "w:in-the-distance",
+    "w:in-the-end",
+    "w:in-the-event-of-sth",
+    "w:in-the-face-of",
+    "w:in-the-first-place",
+    "w:in-the-form-of",
+    "w:in-the-hope-of",
+    "w:in-the-hope-that",
+    "w:in-the-knowledge-that",
+    "w:in-the-long-run",
+    "w:in-the-main",
+    "w:in-the-middle-of-nowhere",
+    "w:in-the-middle-of-sth",
+    "w:in-the-name-of",
+    "w:in-the-neighbourhood-of",
+    "w:in-the-process",
+    "w:in-the-process-of",
+    "w:in-the-red",
+    "w:in-the-region-of",
+    "w:in-the-same-boat",
+    "w:in-the-shoes-of",
+    "w:in-the-soup",
+    "w:in-the-wake-of-sth",
+    "w:in-the-way-of",
+    "w:in-theory",
+    "w:in-this-regard",
+    "w:in-time",
+    "w:in-total",
+    "w:in-turn",
+    "w:in-use",
+    "w:in-vain",
+    "w:in-your-face",
+    "w:join-in",
+    "w:jump-in",
+    "w:just-in-case",
+    "w:just-in-time",
+    "w:keep-in-mind",
+    "w:keep-in-touch-with",
+    "w:keep-sth-in-check",
+    "w:keep-sth-in-mind",
+    "w:key-sth-in",
+    "w:kick-in",
+    "w:late-in-the-day",
+    "w:lead-in",
+    "w:leave-sb-in-the-dust",
+    "w:let-in",
+    "w:lie-in",
+    "w:listen-in",
+    "w:live-in-hope",
+    "w:living-in-the-moment",
+    "w:lock-sth-in",
+    "w:log-in",
+    "w:lose-oneself-in",
+    "w:lost-in-thought",
+    "w:major-in",
+    "w:make-a-career-in",
+    "w:move-in",
+    "w:nose-in-the-air",
+    "w:ones-heart-is-in-ones-mouth",
+    "w:order-in",
+    "w:outside-in",
+    "w:pack-in",
+    "w:pack-it-in",
+    "w:page-in",
+    "w:phone-in",
+    "w:plug-in",
+    "w:pop-in",
+    "w:price-in",
+    "w:push-in",
+    "w:put-in",
+    "w:put-in-place",
+    "w:put-oneself-in-ones-shoes",
+    "w:put-sth-in-place",
+    "w:read-in",
+    "w:result-in",
+    "w:ring-in",
+    "w:roll-in",
+    "w:rule-in",
+    "w:run-in",
+    "w:run-in-the-family",
+    "w:send-in",
+    "w:set-in",
+    "w:set-sth-in-motion",
+    "w:share-in-sth",
+    "w:shot-in-the-dark",
+    "w:sign-in",
+    "w:sink-in",
+    "w:sit-in",
+    "w:sleep-in",
+    "w:stand-in",
+    "w:stand-in-for",
+    "w:stand-in-the-way",
+    "w:stand-in-the-way-of",
+    "w:stare-sb-in-the-face",
+    "w:step-in",
+    "w:stick-in-ones-mind",
+    "w:stop-in",
+    "w:stop-in-its-tracks",
+    "w:take-in",
+    "w:take-part-in",
+    "w:take-pride-in",
+    "w:take-sb-in",
+    "w:throw-in",
+    "w:tie-in",
+    "w:tie-in-with",
+    "w:trade-in",
+    "w:tune-in",
+    "w:tune-in-to-sth",
+    "w:turn-sth-in",
+    "w:up-in-arms",
+    "w:up-in-the-air",
+    "w:vote-in",
+    "w:walk-in",
+    "w:walk-in-ones-footsteps",
+    "w:walk-in-the-park",
+    "w:wall-in",
+    "w:want-in",
+    "w:wear-in",
+    "w:with-sth-in-mind",
+    "w:work-in-progress",
+    "w:zero-in-on-sth",
+    "w:ins-and-outs"
+  ]
+}

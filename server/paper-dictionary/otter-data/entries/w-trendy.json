@@ -1,0 +1,122 @@
+{
+  "entryId": "w:trendy",
+  "headword": "trendy",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:trend",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "trend",
+        "kind": "base",
+        "entryId": "w:trend"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtrendi/",
+    "us": "/ˈtrendi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:trendy#p-main",
+      "ipa": {
+        "uk": "/ˈtrendi/",
+        "us": "/ˈtrendi/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "trendier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "trendiest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:trendy#s1",
+      "pos": "adj.",
+      "glossZh": "时髦的；赶潮流的",
+      "pronunciationId": "w:trendy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:trendy#e-19a736d5ebe5dd16",
+          "text": "Along with this quick and simple access to almost anything people want or need comes the impulse（冲动）to stock up on trendy or useful-looking products.",
+          "source": {
+            "paperId": "paper-mock-fujian-putian-2026-05-adaptability-exam",
+            "paperTitle": "莆田市2026届高中毕业班适应性练习 英语试题",
+            "groupId": "group:paper-mock-fujian-putian-2026-05-adaptability-exam:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-putian-2026-05-adaptability-exam:reading-c:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 115,
+            "end": 121
+          }
+        },
+        {
+          "exampleId": "w:trendy#e-cc4aec32fbc49989",
+          "text": "Just as empty factory floors became trendy apartments, today’s empty office spaces are turning into stylish kitchens and bedrooms.",
+          "source": {
+            "paperId": "paper-mock-zj-wenzhou-2026-m2",
+            "paperTitle": "温州市普通高中2026届高三第二次适应性考试",
+            "groupId": "group:paper-mock-zj-wenzhou-2026-m2:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-wenzhou-2026-m2:reading-c:5",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 36,
+            "end": 42
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

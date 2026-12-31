@@ -1,0 +1,109 @@
+{
+  "entryId": "w:go-the-extra-mile",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "go",
+      "the",
+      "extra",
+      "mile"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "go",
+        "the",
+        "extra",
+        "mile"
+      ],
+      [
+        "goes",
+        "the",
+        "extra",
+        "mile"
+      ],
+      [
+        "went",
+        "the",
+        "extra",
+        "mile"
+      ],
+      [
+        "going",
+        "the",
+        "extra",
+        "mile"
+      ],
+      [
+        "gone",
+        "the",
+        "extra",
+        "mile"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "goes the extra mile",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "went the extra mile",
+      "tags": []
+    },
+    {
+      "form": "going the extra mile",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "gone the extra mile",
+      "tags": []
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "go the extra mile",
+  "senses": [
+    {
+      "senseId": "w:go-the-extra-mile#s1",
+      "pos": "短语",
+      "glossZh": "格外努力；多付出一分",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

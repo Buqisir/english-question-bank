@@ -1,0 +1,109 @@
+{
+  "entryId": "w:freshly",
+  "headword": "freshly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:fresh",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "fresh",
+        "kind": "base",
+        "entryId": "w:fresh"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfreʃli/",
+    "us": "/ˈfreʃli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:freshly#p-main",
+      "ipa": {
+        "uk": "/ˈfreʃli/",
+        "us": "/ˈfreʃli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:freshly#s1",
+      "pos": "adv.",
+      "glossZh": "刚刚；最近",
+      "pronunciationId": "w:freshly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:freshly#e-3676ef053af3a05d",
+          "text": "The “sunshine scent（香味）” of freshly sunned clothes __61__ (be) one of them.",
+          "source": {
+            "paperId": "paper-gaokao-2025-ii",
+            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2025-ii:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-ii:grammar-fill:2",
+              "sentence": 5
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 28,
+            "end": 35
+          }
+        },
+        {
+          "exampleId": "w:freshly#e-2c7c11a6ae406898",
+          "text": "Neighbors will bring me freshly made cheese and will come to my door to __47__ me to close the window in my car when rain is coming.",
+          "source": {
+            "paperId": "paper-gaokao-2024-ii",
+            "paperTitle": "2024年普通高等学校招生全国统一考试英语（新课标II卷）",
+            "groupId": "group:paper-gaokao-2024-ii:cloze",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-ii:cloze:2",
+              "sentence": 5
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 24,
+            "end": 31
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

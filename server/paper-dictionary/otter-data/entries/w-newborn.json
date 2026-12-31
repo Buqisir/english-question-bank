@@ -1,0 +1,129 @@
+{
+  "entryId": "w:newborn",
+  "headword": "newborn",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "new",
+        "kind": "part",
+        "entryId": "w:new"
+      },
+      {
+        "text": "born",
+        "kind": "part",
+        "entryId": "w:born"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈnjuːbɔːn/",
+    "us": "/ˈnuːbɔːrn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:newborn#p-main",
+      "ipa": {
+        "uk": "/ˈnjuːbɔːn/",
+        "us": "/ˈnuːbɔːrn/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "newborns",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:newborn#s1",
+      "pos": "adj.",
+      "glossZh": "刚出生的",
+      "pronunciationId": "w:newborn#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:newborn#e-f2178a1c38f059d9",
+          "text": "The end of my time in the bush came with no distant lion roars, no whispering packs, no newborn rhino.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（四）英语",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-11-fourth:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-b:5",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 88,
+            "end": 95
+          }
+        },
+        {
+          "exampleId": "w:newborn#e-ccbc91217c3f7062",
+          "text": "Celligenics has developed a unique technology that collects a specific type of stem cell from the umbilical cords（脐带）of newborn babies.",
+          "source": {
+            "paperId": "paper-mock-shandong-zaozhuang-2026-05-third-mock",
+            "paperTitle": "枣庄市2026届高三第三次模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-zaozhuang-2026-05-third-mock:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-zaozhuang-2026-05-third-mock:reading-b:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 120,
+            "end": 127
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:newborn#s2",
+      "pos": "n.",
+      "glossZh": "新生儿",
+      "pronunciationId": "w:newborn#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

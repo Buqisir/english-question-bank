@@ -1,0 +1,83 @@
+{
+  "entryId": "w:zebra",
+  "headword": "zebra",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈzebrə/",
+    "us": "/ˈzebrə/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:zebra#p-main",
+      "ipa": {
+        "uk": "/ˈzebrə/",
+        "us": "/ˈzebrə/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "zebras",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:zebra#s1",
+      "pos": "n.",
+      "glossZh": "斑马",
+      "pronunciationId": "w:zebra#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:zebra#e-ac3417765e9f5fae",
+          "text": "Alan Turing studied the patterns in nature: the arrangement of petals on the flower, spots on a leopard and stripes on a zebra.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-z20-alliance-2024-12-senior-three-second-joint-exam",
+            "paperTitle": "Z20名校联盟（浙江省名校新高考研究联盟）2025届高三第二次联考",
+            "groupId": "group:paper-mock-zhejiang-z20-alliance-2024-12-senior-three-second-joint-exam:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-z20-alliance-2024-12-senior-three-second-joint-exam:reading-b:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 121,
+            "end": 126
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 4,
+  "updatedAt": "2026-12-28"
+}

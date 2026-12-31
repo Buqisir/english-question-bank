@@ -1,0 +1,57 @@
+{
+  "entryId": "w:apprenticeship",
+  "headword": "apprenticeship",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈprentɪsʃɪp/",
+    "us": "/əˈprentɪsʃɪp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:apprenticeship#p-main",
+      "ipa": {
+        "uk": "/əˈprentɪsʃɪp/",
+        "us": "/əˈprentɪsʃɪp/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:apprenticeship#s1",
+      "pos": "n.",
+      "glossZh": "学徒期；学徒身份",
+      "pronunciationId": "w:apprenticeship#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,62 @@
+{
+  "entryId": "w:bullet-point",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "bullet",
+      "point"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "bullet",
+        "point"
+      ],
+      [
+        "bullet",
+        "points"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-27",
+  "headword": "bullet point",
+  "senses": [
+    {
+      "senseId": "w:bullet-point#s1",
+      "pos": "短语",
+      "glossZh": "项目符号；（逐条列出的）要点",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

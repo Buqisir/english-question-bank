@@ -1,0 +1,57 @@
+{
+  "entryId": "w:candlelit",
+  "headword": "candlelit",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkændəllɪt/",
+    "us": "/ˈkændəllɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:candlelit#p-main",
+      "ipa": {
+        "uk": "/ˈkændəllɪt/",
+        "us": "/ˈkændəllɪt/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:candlelit#s1",
+      "pos": "adj.",
+      "glossZh": "烛光的；点着蜡烛的",
+      "pronunciationId": "w:candlelit#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-29"
+}

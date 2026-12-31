@@ -1,0 +1,144 @@
+{
+  "entryId": "w:upload",
+  "headword": "upload",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌpˈləʊd/",
+    "us": "/ˈʌploʊd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:upload#p-main",
+      "ipa": {
+        "uk": "/ˌʌpˈləʊd/",
+        "us": "/ˈʌploʊd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "动词"
+    },
+    {
+      "pronunciationId": "w:upload#p-noun",
+      "ipa": {
+        "uk": "/ˈʌpləʊd/",
+        "us": "/ˈʌploʊd/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词"
+    }
+  ],
+  "forms": [
+    {
+      "form": "uploads",
+      "tags": [
+        "present",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "uploading",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "uploaded",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:upload#s1",
+      "pos": "v.",
+      "glossZh": "上传数据",
+      "pronunciationId": "w:upload#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:upload#e-822810f7a02c6a2f",
+          "text": "To improve the quality of observational data, biodiversity apps can also encourage users to have an expert confirm the identification of their uploaded image.”",
+          "source": {
+            "paperId": "paper-gaokao-2024-i",
+            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2024-i:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-i:reading-d:7",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 143,
+            "end": 151
+          }
+        },
+        {
+          "exampleId": "w:upload#e-a702504b1ea99ce1",
+          "text": "Will we all be uploading our brains to the Amazon cloud?",
+          "source": {
+            "paperId": "paper-hz-2026-apr-gaosan-quality",
+            "paperTitle": "2025学年第二学期杭州市高三年级教学质量检测",
+            "groupId": "group:paper-hz-2026-apr-gaosan-quality:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-hz-2026-apr-gaosan-quality:reading-d:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 15,
+            "end": 24
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:upload#s2",
+      "pos": "n.",
+      "glossZh": "上传；上传的文件",
+      "pronunciationId": "w:upload#p-noun",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

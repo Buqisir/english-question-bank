@@ -1,0 +1,96 @@
+{
+  "entryId": "w:tiptoe",
+  "headword": "tiptoe",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtɪptəʊ/",
+    "us": "/ˈtɪptoʊ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:tiptoe#p-main",
+      "ipa": {
+        "uk": "/ˈtɪptəʊ/",
+        "us": "/ˈtɪptoʊ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "tiptoed",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    },
+    {
+      "form": "tiptoeing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "tiptoes",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:tiptoe#s1",
+      "pos": "n.",
+      "glossZh": "脚尖",
+      "pronunciationId": "w:tiptoe#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:tiptoe#s2",
+      "pos": "v.",
+      "glossZh": "踮着脚走",
+      "pronunciationId": "w:tiptoe#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

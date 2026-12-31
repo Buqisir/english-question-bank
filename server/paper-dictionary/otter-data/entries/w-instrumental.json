@@ -1,0 +1,98 @@
+{
+  "entryId": "w:instrumental",
+  "headword": "instrumental",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:instrument",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "instrument",
+        "kind": "base",
+        "entryId": "w:instrument"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɪnstrəˈmentəl/",
+    "us": "/ˌɪnstrəˈmentəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:instrumental#p-main",
+      "ipa": {
+        "uk": "/ˌɪnstrəˈmentəl/",
+        "us": "/ˌɪnstrəˈmentəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:instrumental#s1",
+      "pos": "adj.",
+      "glossZh": "起关键作用的",
+      "pronunciationId": "w:instrumental#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:instrumental#s2",
+      "pos": "adj.",
+      "glossZh": "作为手段或媒介的",
+      "pronunciationId": "w:instrumental#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:instrumental#s3",
+      "pos": "adj.",
+      "glossZh": "器乐的；用乐器演奏的",
+      "pronunciationId": "w:instrumental#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

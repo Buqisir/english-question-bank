@@ -1,0 +1,113 @@
+{
+  "entryId": "w:cheerfully",
+  "headword": "cheerfully",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:cheer",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "cheer",
+        "kind": "base",
+        "entryId": "w:cheer"
+      },
+      {
+        "text": "ful",
+        "kind": "suffix"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtʃɪəfəli/",
+    "us": "/ˈtʃɪrfəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:cheerfully#p-main",
+      "ipa": {
+        "uk": "/ˈtʃɪəfəli/",
+        "us": "/ˈtʃɪrfəli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:cheerfully#s1",
+      "pos": "adv.",
+      "glossZh": "愉快地；乐意地",
+      "pronunciationId": "w:cheerfully#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:cheerfully#e-160631a418b8faec",
+          "text": "The next day, he dressed up in a clean shirt, tied a tie and set out cheerfully, hoping to meet his secret admirer.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-xuzhou-huaian-suqian-lianyungang-2026-01-senior-three-first-survey-test",
+            "paperTitle": "江苏省徐州、淮安、宿迁、连云港四地市2026届高三年级第一次调研测试英语试卷",
+            "groupId": "group:paper-mock-jiangsu-xuzhou-huaian-suqian-lianyungang-2026-01-senior-three-first-survey-test:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-xuzhou-huaian-suqian-lianyungang-2026-01-senior-three-first-survey-test:writing-continuation:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 69,
+            "end": 79
+          }
+        },
+        {
+          "exampleId": "w:cheerfully#e-245a9de26ed19715",
+          "text": "The vendor(摊主) replied cheerfully, As he handed me the hot dog, he grinned,“You deserve the best hot dog in the world!”",
+          "source": {
+            "paperId": "paper-mock-shanxi-taiyuan-2025-m2",
+            "paperTitle": "太原市2025年高三年级模拟考试（二）",
+            "groupId": "group:paper-mock-shanxi-taiyuan-2025-m2:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-shanxi-taiyuan-2025-m2:writing-continuation:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 23,
+            "end": 33
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

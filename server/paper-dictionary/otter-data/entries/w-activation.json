@@ -1,0 +1,72 @@
+{
+  "entryId": "w:activation",
+  "headword": "activation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:active",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "active",
+        "kind": "base",
+        "entryId": "w:active"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌæktɪˈveɪʃən/",
+    "us": "/ˌæktəˈveɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:activation#p-main",
+      "ipa": {
+        "uk": "/ˌæktɪˈveɪʃən/",
+        "us": "/ˌæktəˈveɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:activation#s1",
+      "pos": "n.",
+      "glossZh": "激活；启动",
+      "pronunciationId": "w:activation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

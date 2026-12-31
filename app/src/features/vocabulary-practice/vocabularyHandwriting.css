@@ -1,0 +1,364 @@
+/* 选择练字单词：外壳（遮罩、面板、标题行、底部动作、窄屏底部抽屉）换成共用 Dialog，样式在 shared-ui/dialog.css；
+ * 原来的 .vocabulary-handwriting-selector-backdrop / .vocabulary-handwriting-selector 面板 / > header / > footer
+ * 和 ≤640 那段删掉。这里只剩正文里的三块：工具条、练习方式、单词列表。
+ * .vocabulary-handwriting-selector 现在挂在 Dialog 的正文上（bodyClassName）。 */
+
+/* 覆盖：本条 (0,2,0) 盖过 dialog.css 里 .eqb-dialog-body (0,1,0) 的内边距和滚动：三块各自顶到面板两边、
+ * 自己留 24 的边，只让单词列表滚，工具条和练习方式不动。 */
+.eqb-dialog-body.vocabulary-handwriting-selector {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  overflow: hidden;
+  margin-top: var(--eqb-space-4);
+  padding: 0;
+  border-top: 1px solid var(--eqb-color-border-subtle);
+}
+
+/* 覆盖：本条 (0,3,0) 盖过 dialog.css 里 .eqb-dialog-body + .eqb-dialog-foot (0,2,0) 的上边距：
+ * 列表一直顶到底部动作，中间画一条发丝线，上边距回到 16。 */
+.vocabulary-handwriting-selector-backdrop .eqb-dialog-body + .eqb-dialog-foot {
+  padding-top: var(--eqb-space-4);
+  border-top: 1px solid var(--eqb-color-border-subtle);
+}
+
+.vocabulary-handwriting-selector-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--eqb-space-4);
+  padding: var(--eqb-space-3) var(--eqb-space-5);
+  border-bottom: 1px solid var(--eqb-color-border-subtle);
+}
+
+.vocabulary-handwriting-selector-toolbar > div {
+  display: flex;
+  gap: var(--eqb-space-2);
+}
+
+.vocabulary-handwriting-selector-toolbar button {
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 650;
+}
+
+.vocabulary-handwriting-selector-mode {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: var(--eqb-space-4) var(--eqb-space-5);
+  border: 0;
+  border-bottom: 1px solid var(--eqb-color-border-subtle);
+}
+
+.vocabulary-handwriting-selector-mode legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.vocabulary-handwriting-selector-mode label {
+  position: relative;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.vocabulary-handwriting-selector-mode input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.vocabulary-handwriting-selector-mode span {
+  display: grid;
+  gap: 2px;
+  min-height: 50px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+/* 灰态底统一（Owner 2026-11-17 定 D）：原来悬停、选中都是薄荷浅底，分不开。
+ * 悬停叠悬停层；选中叠选中层，另用墨色边框当不靠灰的标记；选中再悬停深一档。白底留着，叠层用 background-image。 */
+.vocabulary-handwriting-selector-mode label:hover span {
+  border-color: var(--line-strong);
+  background-image: linear-gradient(var(--eqb-color-state-hover), var(--eqb-color-state-hover));
+}
+
+.vocabulary-handwriting-selector-mode label.is-selected span {
+  border-color: var(--eqb-color-text);
+  background-image: linear-gradient(var(--eqb-color-state-selected), var(--eqb-color-state-selected));
+}
+
+.vocabulary-handwriting-selector-mode label.is-selected:hover span {
+  background-image: linear-gradient(var(--eqb-color-state-selected-hover), var(--eqb-color-state-selected-hover));
+}
+
+.vocabulary-handwriting-selector-mode input:focus-visible + span {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
+.vocabulary-handwriting-selector-mode strong {
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.vocabulary-handwriting-selector-mode small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vocabulary-handwriting-selector-list {
+  display: grid;
+  gap: 1px;
+  overflow: auto;
+  background: var(--line);
+}
+
+.vocabulary-handwriting-selector-list label {
+  display: grid;
+  grid-template-columns: 22px 28px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: var(--eqb-space-2) var(--eqb-space-5);
+  background: var(--panel);
+  cursor: pointer;
+}
+
+/* 同上；单词行选中的标记是左边的勾。 */
+.vocabulary-handwriting-selector-list label:hover {
+  background-image: linear-gradient(var(--eqb-color-state-hover), var(--eqb-color-state-hover));
+}
+
+.vocabulary-handwriting-selector-list label.is-selected {
+  background-image: linear-gradient(var(--eqb-color-state-selected), var(--eqb-color-state-selected));
+}
+
+.vocabulary-handwriting-selector-list label.is-selected:hover {
+  background-image: linear-gradient(var(--eqb-color-state-selected-hover), var(--eqb-color-state-selected-hover));
+}
+
+.vocabulary-handwriting-selector-list input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.vocabulary-handwriting-selector-check {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--panel);
+}
+
+.vocabulary-handwriting-selector-list label.is-selected .vocabulary-handwriting-selector-check {
+  border-color: var(--line-strong);
+  background: var(--action);
+}
+
+.vocabulary-handwriting-selector-list input:focus-visible + .vocabulary-handwriting-selector-check {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+
+.vocabulary-handwriting-selector-order {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+@media print {
+  /* 字帖默认中性笔体；文件、许可和缺字见 app/public/fonts/copybook/README.md。
+     normal 和 italic 指向同一文件，衡水体不会被再斜一次，缺字回退的无衬线字体是斜的。 */
+  @font-face {
+    font-family: 'EQB Hengshui Gel';
+    src: url('/fonts/copybook/hengshui-gel.woff2') format('woff2');
+    font-style: normal;
+    font-display: block;
+  }
+  @font-face {
+    font-family: 'EQB Hengshui Gel';
+    src: url('/fonts/copybook/hengshui-gel.woff2') format('woff2');
+    font-style: italic;
+    font-display: block;
+  }
+
+  .vocabulary-handwriting-selector-backdrop {
+    display: none !important;
+  }
+
+  .vocabulary-print-sheet.is-handwriting .vocabulary-print-page {
+    grid-template-rows: auto 1fr auto;
+    padding: 12mm 13mm 9mm;
+  }
+
+  .vocabulary-handwriting-print-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 10mm;
+    padding-bottom: 5mm;
+    border-bottom: 1px solid #d8d8d2;
+  }
+
+  .vocabulary-handwriting-print-header h1,
+  .vocabulary-handwriting-print-header p {
+    margin: 0;
+  }
+
+  .vocabulary-handwriting-print-header h1 {
+    font-size: 20pt;
+    line-height: 1.12;
+  }
+
+  .vocabulary-handwriting-print-header p {
+    margin-top: 1.5mm;
+    color: #6a6a64;
+    font-size: 9pt;
+  }
+
+  .vocabulary-handwriting-print-meta {
+    display: grid;
+    grid-template-columns: auto 23mm auto 23mm;
+    align-items: end;
+    gap: 2mm;
+    color: #4d4d49;
+    font-size: 9pt;
+  }
+
+  .vocabulary-handwriting-print-meta i {
+    display: block;
+    border-bottom: 1px solid #76766f;
+  }
+
+  .vocabulary-handwriting-rows {
+    display: grid;
+    align-content: start;
+    gap: 4.4mm;
+    padding-top: 6mm;
+  }
+
+  .vocabulary-handwriting-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4mm;
+    min-height: 28mm;
+    break-inside: avoid;
+  }
+
+  .vocabulary-handwriting-row:has(.vocabulary-handwriting-guide:nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .vocabulary-handwriting-print-page.is-single .vocabulary-handwriting-rows {
+    gap: 2.2mm;
+    padding-top: 4mm;
+  }
+
+  .vocabulary-handwriting-print-page.is-single .vocabulary-handwriting-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6mm;
+    min-height: 19mm;
+  }
+
+  .vocabulary-handwriting-print-page.is-single .vocabulary-handwriting-guide {
+    height: 18mm;
+  }
+
+  .vocabulary-handwriting-print-page.is-single .vocabulary-handwriting-guide strong {
+    font-size: 18pt;
+  }
+
+  .vocabulary-handwriting-guide {
+    position: relative;
+    display: grid;
+    align-items: center;
+    min-width: 0;
+    height: 25mm;
+    overflow: hidden;
+  }
+
+  .vocabulary-handwriting-guide > i {
+    position: absolute;
+    right: 0;
+    left: 0;
+    height: 0;
+    border-top: 0.2mm dashed #9a9a93;
+  }
+
+  .vocabulary-handwriting-guide > i:nth-of-type(1) { top: calc(50% - 4.5mm); }
+  .vocabulary-handwriting-guide > i:nth-of-type(2) { top: calc(50% - 1.5mm); }
+  .vocabulary-handwriting-guide > i:nth-of-type(3) {
+    top: calc(50% + 1.5mm);
+    border-top: 0.3mm solid #6a6a64;
+  }
+  .vocabulary-handwriting-guide > i:nth-of-type(4) { top: calc(50% + 4.5mm); }
+
+  .vocabulary-handwriting-guide strong {
+    position: relative;
+    z-index: 1;
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    font-family: 'EQB Hengshui Gel', 'Helvetica Neue', Arial, sans-serif;
+    font-size: 18pt;
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1;
+    text-align: center;
+    transform: translateY(-0.35mm);
+    white-space: nowrap;
+  }
+
+  .vocabulary-handwriting-guide.is-trace strong {
+    color: #b9b9b3;
+  }
+
+  .vocabulary-handwriting-meaning {
+    position: absolute;
+    z-index: 2;
+    top: -0.2mm;
+    left: 0;
+    max-width: 100%;
+    overflow: hidden;
+    color: #575752;
+    font-family: inherit;
+    font-size: 7.5pt;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .vocabulary-handwriting-print-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8mm;
+    padding-top: 3mm;
+    border-top: 1px solid #d8d8d2;
+    color: #6a6a64;
+    font-size: 7.2pt;
+  }
+
+  .vocabulary-handwriting-print-footer strong {
+    color: #1e1e1c;
+    font-weight: 600;
+  }
+}

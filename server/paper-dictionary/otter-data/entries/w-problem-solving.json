@@ -1,0 +1,112 @@
+{
+  "entryId": "w:problem-solving",
+  "headword": "problem-solving",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "problem",
+        "kind": "part",
+        "entryId": "w:problem"
+      },
+      {
+        "text": "solving",
+        "kind": "part",
+        "entryId": "w:solve"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈprɒbləm sɒlvɪŋ/",
+    "us": "/ˈprɑːbləm sɑːlvɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:problem-solving#p-main",
+      "ipa": {
+        "uk": "/ˈprɒbləm sɒlvɪŋ/",
+        "us": "/ˈprɑːbləm sɑːlvɪŋ/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:problem-solving#s1",
+      "pos": "n.",
+      "glossZh": "解决问题（的能力）",
+      "pronunciationId": "w:problem-solving#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:problem-solving#e-0d2095f2de9bfe44",
+          "text": "“It's about problem-solving around what it means to have a full life.",
+          "source": {
+            "paperId": "paper-gaokao-2025-ii",
+            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2025-ii:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-ii:reading-b:5",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 12,
+            "end": 27
+          }
+        },
+        {
+          "exampleId": "w:problem-solving#e-5b89ed6a42ef5155",
+          "text": "Engaging students in Food Technology can help shape practical problem-solving skills, enabling them to make more informed choices about their diets.",
+          "source": {
+            "paperId": "paper-mock-fujian-2026-04-provincial-quality-test-a1",
+            "paperTitle": "福建省2026届高中毕业班适应性考试英语（A1 组合版）",
+            "groupId": "group:paper-mock-fujian-2026-04-provincial-quality-test-a1:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-2026-04-provincial-quality-test-a1:seven-choices:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 62,
+            "end": 77
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29",
+  "relatedPhrases": [
+    "w:problem-solving-phrase"
+  ]
+}

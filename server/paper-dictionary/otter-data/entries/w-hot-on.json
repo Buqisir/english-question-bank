@@ -1,0 +1,105 @@
+{
+  "entryId": "w:hot-on",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "hot",
+      "on"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "hot",
+        "on"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 2,
+  "updatedAt": "2026-12-26",
+  "headword": "hot on sth",
+  "senses": [
+    {
+      "senseId": "w:hot-on#s1",
+      "pos": "短语",
+      "glossZh": "对……很热衷",
+      "origin": "gaokao",
+      "folded": false,
+      "legacySenseIds": [
+        "w:hot#s2"
+      ],
+      "examples": [
+        {
+          "exampleId": "w:be-hot-on-sth#e-51cb7a5aef391ea3",
+          "text": "In fact, Hollywood has been hot on live animals lately.",
+          "source": {
+            "paperId": "paper-gaokao-2020-national-iii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅲ卷）",
+            "groupId": "group:paper-gaokao-2020-national-iii:reading-b",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2020-national-iii:reading-b:3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 23,
+            "end": 34
+          },
+          "parts": [
+            [
+              23,
+              34
+            ]
+          ],
+          "highlightRanges": [
+            [
+              23,
+              34
+            ]
+          ]
+        }
+      ],
+      "counts": {
+        "gaokao": 1,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:hot-on#s2",
+      "pos": "短语",
+      "glossZh": "对……很熟悉；在……方面很在行",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 1,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "gaokao",
+  "folded": false
+}

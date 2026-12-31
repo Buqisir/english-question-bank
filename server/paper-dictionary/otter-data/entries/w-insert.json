@@ -1,0 +1,107 @@
+{
+  "entryId": "w:insert",
+  "headword": "insert",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɪnsɜːt/",
+    "us": "/ˈɪnsɜːrt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:insert#p-main",
+      "ipa": {
+        "uk": "/ˈɪnsɜːt/",
+        "us": "/ˈɪnsɜːrt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "名词"
+    },
+    {
+      "pronunciationId": "w:insert#p-verb",
+      "ipa": {
+        "uk": "/ɪnˈsɜːt/",
+        "us": "/ɪnˈsɜːrt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "动词"
+    }
+  ],
+  "forms": [
+    {
+      "form": "inserts",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "inserting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "inserted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:insert#s1",
+      "pos": "v.",
+      "glossZh": "插入；嵌入",
+      "pronunciationId": "w:insert#p-verb",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:insert#s2",
+      "pos": "n.",
+      "glossZh": "插入物；插页",
+      "pronunciationId": "w:insert#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

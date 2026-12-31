@@ -1,0 +1,79 @@
+{
+  "entryId": "w:unacknowledged",
+  "headword": "unacknowledged",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:acknowledge",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "un",
+        "kind": "prefix"
+      },
+      {
+        "text": "acknowledge",
+        "kind": "base",
+        "entryId": "w:acknowledge"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌʌnəkˈnɒlɪdʒd/",
+    "us": "/ˌʌnəkˈnɑːlɪdʒd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:unacknowledged#p-main",
+      "ipa": {
+        "uk": "/ˌʌnəkˈnɒlɪdʒd/",
+        "us": "/ˌʌnəkˈnɑːlɪdʒd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:unacknowledged#s1",
+      "pos": "adj.",
+      "glossZh": "未被承认的；未得到重视的",
+      "pronunciationId": "w:unacknowledged#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

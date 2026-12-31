@@ -1,0 +1,19 @@
+/* 勾选框（shared-ui/Checkbox.tsx）。框是系统的，只染 accent-color。 */
+.eqb-checkbox {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--eqb-space-2);
+  cursor: pointer;
+}
+.eqb-checkbox > input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--eqb-color-action);
+  cursor: inherit;
+}
+/* 不带字的框：点击区向外铺到 44×44，不占位置。 */
+.eqb-checkbox[data-bare]::after { content: ''; position: absolute; inset: -13px; }
+.eqb-checkbox:has(> input:disabled) { cursor: default; }

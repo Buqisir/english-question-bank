@@ -1,0 +1,109 @@
+{
+  "entryId": "w:measurable",
+  "headword": "measurable",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:measure",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "measure",
+        "kind": "base",
+        "entryId": "w:measure"
+      },
+      {
+        "text": "able",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmeʒərəbəl/",
+    "us": "/ˈmeʒərəbəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:measurable#p-main",
+      "ipa": {
+        "uk": "/ˈmeʒərəbəl/",
+        "us": "/ˈmeʒərəbəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:measurable#s1",
+      "pos": "adj.",
+      "glossZh": "可测量的",
+      "pronunciationId": "w:measurable#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:measurable#e-bdf955df1215b263",
+          "text": "By analyzing the breathprint, the subjective art of traditional olfactory diagnosis can be converted into objective and measurable data, laying a solid foundation for its scientific standardization.",
+          "source": {
+            "paperId": "paper-mock-shandong-zibo-2026-03-first",
+            "paperTitle": "淄博市2025-2026学年度高三模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-zibo-2026-03-first:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-zibo-2026-03-first:reading-a:5",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 120,
+            "end": 130
+          }
+        },
+        {
+          "exampleId": "w:measurable#e-a493145f646c964f",
+          "text": "The “hard problem” of consciousness – how inner sensations relate to measurable brain signals – remains challenging.",
+          "source": {
+            "paperId": "paper-mock-shandong-zibo-2026-05-stage-quality-test",
+            "paperTitle": "淄博市2025—2026学年度高三教学质量阶段性检测英语试题",
+            "groupId": "group:paper-mock-shandong-zibo-2026-05-stage-quality-test:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-zibo-2026-05-stage-quality-test:reading-d:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 69,
+            "end": 79
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

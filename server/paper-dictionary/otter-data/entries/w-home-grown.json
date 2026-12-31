@@ -1,0 +1,87 @@
+{
+  "entryId": "w:home-grown",
+  "headword": "home-grown",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "home",
+        "kind": "part",
+        "entryId": "w:home"
+      },
+      {
+        "text": "grown",
+        "kind": "part",
+        "entryId": "w:grow"
+      }
+    ]
+  },
+  "variants": [
+    "homegrown"
+  ],
+  "ipa": {
+    "uk": "/ˌhəʊm ˈɡrəʊn/",
+    "us": "/ˌhoʊm ˈɡroʊn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:home-grown#p-main",
+      "ipa": {
+        "uk": "/ˌhəʊm ˈɡrəʊn/",
+        "us": "/ˌhoʊm ˈɡroʊn/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:home-grown#s1",
+      "pos": "adj.",
+      "glossZh": "自家种的",
+      "pronunciationId": "w:home-grown#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:home-grown#s2",
+      "pos": "adj.",
+      "glossZh": "本地培育或生产的",
+      "pronunciationId": "w:home-grown#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

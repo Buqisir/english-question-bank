@@ -1,0 +1,72 @@
+{
+  "entryId": "w:five-star",
+  "headword": "five-star",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "five",
+        "kind": "part",
+        "entryId": "w:five"
+      },
+      {
+        "text": "star",
+        "kind": "part",
+        "entryId": "w:star"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌfaɪv ˈstɑː/",
+    "us": "/ˌfaɪv ˈstɑːr/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:five-star#p-main",
+      "ipa": {
+        "uk": "/ˌfaɪv ˈstɑː/",
+        "us": "/ˌfaɪv ˈstɑːr/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:five-star#s1",
+      "pos": "adj.",
+      "glossZh": "五星级的",
+      "pronunciationId": "w:five-star#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

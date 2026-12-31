@@ -1,0 +1,139 @@
+{
+  "entryId": "w:savor",
+  "headword": "savor",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [
+    "savour"
+  ],
+  "ipa": {
+    "uk": "/ˈseɪvə/",
+    "us": "/ˈseɪvər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:savor#p-main",
+      "ipa": {
+        "uk": "/ˈseɪvə/",
+        "us": "/ˈseɪvər/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "savoring",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "savored",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    },
+    {
+      "form": "savors",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "savouring",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "savoured",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "savours",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:savor#s1",
+      "pos": "v.",
+      "glossZh": "细细品味；享受",
+      "pronunciationId": "w:savor#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:savor#e-dd94fcb40b25a0f3",
+          "text": "There was nothing better than to spend a day with Muh, which meant you were going to hear fascinating stories about her growing up, while savoring her tea and cakes.",
+          "source": {
+            "paperId": "paper-mock-zj-jinhua-2026-apr-m2",
+            "paperTitle": "金华十校2026年4月高三模拟考试",
+            "groupId": "group:paper-mock-zj-jinhua-2026-apr-m2:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-jinhua-2026-apr-m2:writing-continuation:4",
+              "sentence": 6
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 138,
+            "end": 146
+          }
+        },
+        {
+          "exampleId": "w:savor#e-aa5bf201cab92d12",
+          "text": "We savor（品尝）the anticipation like a child waiting for summer vacation.",
+          "source": {
+            "paperId": "paper-mock-fujian-putian-2026-05-adaptability-exam",
+            "paperTitle": "莆田市2026届高中毕业班适应性练习 英语试题",
+            "groupId": "group:paper-mock-fujian-putian-2026-05-adaptability-exam:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-putian-2026-05-adaptability-exam:seven-choices:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 10,
+            "end": 15
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:head-first-phrase",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "head",
+      "first"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "head",
+        "first"
+      ]
+    ],
+    "contexts": [
+      {
+        "notBefore": [
+          "his",
+          "her",
+          "my",
+          "your",
+          "their",
+          "its",
+          "the",
+          "a"
+        ],
+        "notAfter": [
+          "to",
+          "for"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "head first",
+  "senses": [
+    {
+      "senseId": "w:head-first-phrase#s1",
+      "pos": "短语",
+      "glossZh": "头朝前地；一头扎进地",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true,
+  "relatedPhrases": [
+    "w:headfirst"
+  ]
+}

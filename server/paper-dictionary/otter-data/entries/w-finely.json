@@ -1,0 +1,72 @@
+{
+  "entryId": "w:finely",
+  "headword": "finely",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:fine",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "fine",
+        "kind": "base",
+        "entryId": "w:fine"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfaɪnli/",
+    "us": "/ˈfaɪnli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:finely#p-main",
+      "ipa": {
+        "uk": "/ˈfaɪnli/",
+        "us": "/ˈfaɪnli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:finely#s1",
+      "pos": "adv.",
+      "glossZh": "精细地；精巧地",
+      "pronunciationId": "w:finely#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

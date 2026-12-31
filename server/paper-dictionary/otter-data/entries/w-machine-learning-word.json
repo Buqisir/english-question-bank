@@ -1,0 +1,60 @@
+{
+  "entryId": "w:machine-learning-word",
+  "headword": "machine-learning",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/məˈʃiːn lɜːnɪŋ/",
+    "us": "/məˈʃiːn lɜːrnɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:machine-learning-word#p-main",
+      "ipa": {
+        "uk": "/məˈʃiːn lɜːnɪŋ/",
+        "us": "/məˈʃiːn lɜːrnɪŋ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "relatedPhrases": [
+    "w:machine-learning"
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:machine-learning-word#s1",
+      "pos": "adj.",
+      "glossZh": "机器学习的",
+      "pronunciationId": "w:machine-learning-word#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

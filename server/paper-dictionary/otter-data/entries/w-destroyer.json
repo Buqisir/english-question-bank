@@ -1,0 +1,92 @@
+{
+  "entryId": "w:destroyer",
+  "headword": "destroyer",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:destroy",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "destroy",
+        "kind": "base",
+        "entryId": "w:destroy"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪˈstrɔɪə/",
+    "us": "/dɪˈstrɔɪər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:destroyer#p-main",
+      "ipa": {
+        "uk": "/dɪˈstrɔɪə/",
+        "us": "/dɪˈstrɔɪər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "destroyers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:destroyer#s1",
+      "pos": "n.",
+      "glossZh": "破坏者；毁坏事物者",
+      "pronunciationId": "w:destroyer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:destroyer#s2",
+      "pos": "n.",
+      "glossZh": "现代导弹驱逐舰",
+      "pronunciationId": "w:destroyer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

@@ -1,0 +1,70 @@
+{
+  "entryId": "w:dos-and-donts",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "do's",
+      "and",
+      "don'ts"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "do's",
+        "and",
+        "don'ts"
+      ],
+      [
+        "dos",
+        "and",
+        "don'ts"
+      ],
+      [
+        "dos",
+        "and",
+        "donts"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "do's and don'ts",
+  "senses": [
+    {
+      "senseId": "w:dos-and-donts#s1",
+      "pos": "短语",
+      "glossZh": "注意事项；该做和不该做的事",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

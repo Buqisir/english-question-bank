@@ -1,0 +1,92 @@
+{
+  "entryId": "w:pointer",
+  "headword": "pointer",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:point",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "point",
+        "kind": "base",
+        "entryId": "w:point"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpɔɪntə/",
+    "us": "/ˈpɔɪntər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:pointer#p-main",
+      "ipa": {
+        "uk": "/ˈpɔɪntə/",
+        "us": "/ˈpɔɪntər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "pointers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:pointer#s1",
+      "pos": "n.",
+      "glossZh": "指示物；指针",
+      "pronunciationId": "w:pointer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:pointer#s2",
+      "pos": "n.",
+      "glossZh": "提示；建议",
+      "pronunciationId": "w:pointer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

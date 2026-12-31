@@ -1,0 +1,494 @@
+{
+  "entryId": "w:be-known-as",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "be",
+      "known",
+      "as"
+    ],
+    "separable": false,
+    "inflects": true,
+    "alternatives": [
+      [
+        "be",
+        "known",
+        "as"
+      ],
+      [
+        "known",
+        "as"
+      ],
+      [
+        "known",
+        {
+          "slot": "adverb"
+        },
+        "as"
+      ],
+      [
+        "as",
+        {
+          "slot": "subject"
+        },
+        "is",
+        "known"
+      ],
+      [
+        "as",
+        {
+          "slot": "subject"
+        },
+        "is",
+        {
+          "slot": "adverb"
+        },
+        "known"
+      ],
+      [
+        "as",
+        {
+          "slot": "subject"
+        },
+        "are",
+        "known"
+      ],
+      [
+        "as",
+        {
+          "slot": "subject"
+        },
+        "are",
+        {
+          "slot": "adverb"
+        },
+        "known"
+      ],
+      [
+        "as",
+        {
+          "slot": "subject"
+        },
+        "was",
+        "known"
+      ],
+      [
+        "as",
+        {
+          "slot": "subject"
+        },
+        "was",
+        {
+          "slot": "adverb"
+        },
+        "known"
+      ],
+      [
+        "as",
+        {
+          "slot": "subject"
+        },
+        "were",
+        "known"
+      ],
+      [
+        "as",
+        {
+          "slot": "subject"
+        },
+        "were",
+        {
+          "slot": "adverb"
+        },
+        "known"
+      ],
+      [
+        "as",
+        "they're",
+        "known"
+      ],
+      [
+        "as",
+        "they're",
+        {
+          "slot": "adverb"
+        },
+        "known"
+      ],
+      [
+        "as",
+        "it's",
+        "known"
+      ],
+      [
+        "as",
+        "it's",
+        {
+          "slot": "adverb"
+        },
+        "known"
+      ],
+      [
+        "as",
+        "he's",
+        "known"
+      ],
+      [
+        "as",
+        "he's",
+        {
+          "slot": "adverb"
+        },
+        "known"
+      ],
+      [
+        "as",
+        "she's",
+        "known"
+      ],
+      [
+        "as",
+        "she's",
+        {
+          "slot": "adverb"
+        },
+        "known"
+      ],
+      [
+        "as",
+        "i'm",
+        "known"
+      ],
+      [
+        "as",
+        "i'm",
+        {
+          "slot": "adverb"
+        },
+        "known"
+      ],
+      [
+        "as",
+        "we're",
+        "known"
+      ],
+      [
+        "as",
+        "we're",
+        {
+          "slot": "adverb"
+        },
+        "known"
+      ],
+      [
+        "as",
+        "you're",
+        "known"
+      ],
+      [
+        "as",
+        "you're",
+        {
+          "slot": "adverb"
+        },
+        "known"
+      ]
+    ],
+    "contexts": [
+      {
+        "notIs": [
+          "known"
+        ]
+      },
+      {
+        "is": [
+          "known"
+        ],
+        "notBefore": [
+          "have",
+          "has",
+          "had",
+          "i've",
+          "we've",
+          "they've",
+          "you've"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "are known as",
+      "tags": []
+    },
+    {
+      "form": "been known as",
+      "tags": []
+    },
+    {
+      "form": "he's known as",
+      "tags": []
+    },
+    {
+      "form": "is known as",
+      "tags": []
+    },
+    {
+      "form": "it's known as",
+      "tags": []
+    },
+    {
+      "form": "what's known as",
+      "tags": []
+    },
+    {
+      "form": "known as",
+      "tags": [
+        "parts-only"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-11-25",
+  "headword": "be known as",
+  "senses": [
+    {
+      "senseId": "w:be-known-as#s1",
+      "pos": "短语",
+      "glossZh": "被称为；以……之名为人所知",
+      "origin": "gaokao",
+      "folded": false,
+      "legacySenseIds": [
+        "w:know#s6"
+      ],
+      "examples": [
+        {
+          "exampleId": "w:be-known-as#e-b1681fe415b007ac",
+          "text": "Ludlow is known as the Foodie Center of England.",
+          "source": {
+            "paperId": "paper-gaokao-2025-ii",
+            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2025-ii:reading-a",
+            "locator": {
+              "paragraph": 6,
+              "paragraphId": "block:paper-gaokao-2025-ii:reading-a:6",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 7,
+            "end": 18
+          },
+          "parts": [
+            [
+              7,
+              18
+            ]
+          ],
+          "highlightRanges": [
+            [
+              7,
+              18
+            ]
+          ]
+        },
+        {
+          "exampleId": "w:be-known-as#e-3e0a3dcc216a983c",
+          "text": "On March 7,1907, the English statistician Francis Galton published a paper which illustrated what has come to be known as the “wisdom of crowds” effect.",
+          "source": {
+            "paperId": "paper-gaokao-2023-i",
+            "paperTitle": "2023年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2023-i:reading-d",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2023-i:reading-d:1",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 110,
+            "end": 121
+          },
+          "parts": [
+            [
+              110,
+              121
+            ]
+          ],
+          "highlightRanges": [
+            [
+              110,
+              121
+            ]
+          ]
+        },
+        {
+          "exampleId": "w:be-known-as#e-9d96708ea839c590",
+          "text": "This accidental harvest is known as bycatch, and every year it kills millions of marine animals.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-05-tenth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（十）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-05-tenth:reading-d",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-d:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 24,
+            "end": 35
+          },
+          "parts": [
+            [
+              24,
+              35
+            ]
+          ],
+          "highlightRanges": [
+            [
+              24,
+              35
+            ]
+          ]
+        }
+      ],
+      "counts": {
+        "gaokao": 2,
+        "mock": 30
+      }
+    },
+    {
+      "senseId": "w:be-known-as#s2",
+      "pos": "短语",
+      "glossZh": "被公认为（某类人或事物）",
+      "origin": "mock",
+      "folded": false,
+      "legacySenseIds": [],
+      "examples": [
+        {
+          "exampleId": "w:be-known-as#e-19bc169e4eb3dcc0",
+          "text": "He’s known as a chef, best-selling food writer, and podcast host, but he grew up as a musician.",
+          "source": {
+            "paperId": "paper-mock-hubei-suizhou-2026-01-senior-three-quality-assessment",
+            "paperTitle": "2026年1月随州市普通高中高三年级质量检测 英语试卷",
+            "groupId": "group:paper-mock-hubei-suizhou-2026-01-senior-three-quality-assessment:reading-b",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-mock-hubei-suizhou-2026-01-senior-three-quality-assessment:reading-b:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 0,
+            "end": 13
+          },
+          "parts": [
+            [
+              0,
+              13
+            ]
+          ],
+          "highlightRanges": [
+            [
+              0,
+              13
+            ]
+          ]
+        },
+        {
+          "exampleId": "w:be-known-as#e-c613c52b3ee2408a",
+          "text": "Khoomei, a traditional art form from Mongolia, is known as a kind of throat singing.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-wuxi-2026-01-senior-three-first-semester-final-quality-survey",
+            "paperTitle": "无锡市2025-2026学年第一学期高三期末质量调研 英语",
+            "groupId": "group:paper-mock-jiangsu-wuxi-2026-01-senior-three-first-semester-final-quality-survey:grammar-fill",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-mock-jiangsu-wuxi-2026-01-senior-three-first-semester-final-quality-survey:grammar-fill:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 47,
+            "end": 58
+          },
+          "parts": [
+            [
+              47,
+              58
+            ]
+          ],
+          "highlightRanges": [
+            [
+              47,
+              58
+            ]
+          ]
+        },
+        {
+          "exampleId": "w:be-known-as#e-68a56daf2a96f01d",
+          "text": "In three short years, Thorleifsson has become a legend in his hometown, where he’s known as a “benevolent (仁慈的) tech titan”.",
+          "source": {
+            "paperId": "paper-mock-shandong-prestigious-school-exam-alliance-2025-10-senior-three-stage-test",
+            "paperTitle": "山东名校考试联盟2025年10月高三年级阶段性检测 英语学科",
+            "groupId": "group:paper-mock-shandong-prestigious-school-exam-alliance-2025-10-senior-three-stage-test:cloze",
+            "locator": {
+              "paragraph": 6,
+              "paragraphId": "block:paper-mock-shandong-prestigious-school-exam-alliance-2025-10-senior-three-stage-test:cloze:6",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 78,
+            "end": 91
+          },
+          "parts": [
+            [
+              78,
+              91
+            ]
+          ],
+          "highlightRanges": [
+            [
+              78,
+              91
+            ]
+          ]
+        }
+      ],
+      "counts": {
+        "gaokao": 0,
+        "mock": 7
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 2,
+    "mock": 37
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "gaokao",
+  "folded": false
+}

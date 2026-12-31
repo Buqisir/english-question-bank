@@ -1,0 +1,109 @@
+{
+  "entryId": "w:food-related",
+  "headword": "food-related",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "food",
+        "kind": "part",
+        "entryId": "w:food"
+      },
+      {
+        "text": "related",
+        "kind": "part",
+        "entryId": "w:relate"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfuːd rɪleɪtɪd/",
+    "us": "/ˈfuːd rɪleɪtɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:food-related#p-main",
+      "ipa": {
+        "uk": "/ˈfuːd rɪleɪtɪd/",
+        "us": "/ˈfuːd rɪleɪtɪd/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:food-related#s1",
+      "pos": "adj.",
+      "glossZh": "与食物有关的",
+      "pronunciationId": "w:food-related#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:food-related#e-9186e6faee2e8c7f",
+          "text": "For example, if you learn food-related words, try reading an English recipe to see how they’re used.",
+          "source": {
+            "paperId": "paper-mock-zj-hangzhou2-2026-mar",
+            "paperTitle": "杭州二中高三年级2026年3月月考",
+            "groupId": "group:paper-mock-zj-hangzhou2-2026-mar:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-hangzhou2-2026-mar:seven-choices:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 26,
+            "end": 38
+          }
+        },
+        {
+          "exampleId": "w:food-related#e-266b3ac96ef0c7be",
+          "text": "In place of those books, I displayed home-style cookbooks, stories about street food, and food-related picture books for children.",
+          "source": {
+            "paperId": "paper-mock-zj-taizhou-2026-m2",
+            "paperTitle": "台州市2026届高三第二次教学质量评估试题",
+            "groupId": "group:paper-mock-zj-taizhou-2026-m2:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-taizhou-2026-m2:reading-b:2",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 90,
+            "end": 102
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

@@ -1,0 +1,163 @@
+{
+  "entryId": "w:transit",
+  "headword": "transit",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "morphology": {
+    "kind": "rootOf",
+    "related": {
+      "entryId": "w:transition",
+      "headword": "transition"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtrænzɪt/",
+    "us": "/ˈtrænzɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:transit#p-main",
+      "ipa": {
+        "uk": "/ˈtrænzɪt/",
+        "us": "/ˈtrænzɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "transits",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "transiting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "transited",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:transit#s1",
+      "pos": "n.",
+      "glossZh": "经过；穿过",
+      "pronunciationId": "w:transit#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:transit#s2",
+      "pos": "n.",
+      "glossZh": "转运；运输",
+      "pronunciationId": "w:transit#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:transit#e-17e631d2874ea1d6",
+          "text": "Ridership on transit (交通) systems across the country has been down the past half century, so could short stories save transit?",
+          "source": {
+            "paperId": "paper-gaokao-2024-ii",
+            "paperTitle": "2024年普通高等学校招生全国统一考试英语（新课标II卷）",
+            "groupId": "group:paper-gaokao-2024-ii:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-ii:reading-b:6",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 13,
+            "end": 20
+          }
+        },
+        {
+          "exampleId": "w:transit#e-43db2a5ea62b96f5",
+          "text": "SEPTA offers convenient transportation options for students around Philadelphia and connects to five counties in the Philadelphia suburbs, as well as transit systems in Delaware and New Jersey.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-nanjing-2025-09-senior-three-opening-survey",
+            "paperTitle": "南京市2026届高三年级学情调研 英语",
+            "groupId": "group:paper-mock-jiangsu-nanjing-2025-09-senior-three-opening-survey:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-nanjing-2025-09-senior-three-opening-survey:reading-a:7",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 150,
+            "end": 157
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:transit#s3",
+      "pos": "v.",
+      "glossZh": "穿过；经过",
+      "pronunciationId": "w:transit#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:transit#s4",
+      "pos": "n.",
+      "glossZh": "公共交通",
+      "pronunciationId": "w:transit#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

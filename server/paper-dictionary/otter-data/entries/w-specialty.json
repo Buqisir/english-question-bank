@@ -1,0 +1,129 @@
+{
+  "entryId": "w:specialty",
+  "headword": "specialty",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:special",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "special",
+        "kind": "base",
+        "entryId": "w:special"
+      },
+      {
+        "text": "ty",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈspeʃəlti/",
+    "us": "/ˈspeʃəlti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:specialty#p-main",
+      "ipa": {
+        "uk": "/ˈspeʃəlti/",
+        "us": "/ˈspeʃəlti/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "specialties",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:specialty#s1",
+      "pos": "n.",
+      "glossZh": "专长；专门本领",
+      "pronunciationId": "w:specialty#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:specialty#s2",
+      "pos": "n.",
+      "glossZh": "地方特色产品",
+      "pronunciationId": "w:specialty#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:specialty#e-6c4f607a1c37ff7c",
+          "text": "Tourists come on weekends, and through his café, they discover and buy local specialties like mountain tea and dried fruits.",
+          "source": {
+            "paperId": "paper-mock-hubei-huanggang-2026-03-senior-three-second-mock",
+            "paperTitle": "黄冈市2026年3月高三年级模拟考试英语试题",
+            "groupId": "group:paper-mock-hubei-huanggang-2026-03-senior-three-second-mock:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-huanggang-2026-03-senior-three-second-mock:reading-b:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 77,
+            "end": 88
+          }
+        },
+        {
+          "exampleId": "w:specialty#e-cd54031ab9d60817",
+          "text": "At these events, you can taste local specialties, watch cooking shows, and enjoy cultural performances.",
+          "source": {
+            "paperId": "paper-mock-zj-2026-03-m171",
+            "paperTitle": "2025-2026学年第二学期浙江省名校协作体高三英语试题卷",
+            "groupId": "group:paper-mock-zj-2026-03-m171:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-2026-03-m171:reading-a:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 37,
+            "end": 48
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

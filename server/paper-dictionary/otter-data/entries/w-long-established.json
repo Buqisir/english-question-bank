@@ -1,0 +1,72 @@
+{
+  "entryId": "w:long-established",
+  "headword": "long-established",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "long",
+        "kind": "part",
+        "entryId": "w:long"
+      },
+      {
+        "text": "established",
+        "kind": "part",
+        "entryId": "w:establish"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌlɒŋ ɪˈstæblɪʃt/",
+    "us": "/ˌlɔːŋ ɪˈstæblɪʃt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:long-established#p-main",
+      "ipa": {
+        "uk": "/ˌlɒŋ ɪˈstæblɪʃt/",
+        "us": "/ˌlɔːŋ ɪˈstæblɪʃt/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:long-established#s1",
+      "pos": "adj.",
+      "glossZh": "历史悠久的；早已确立的",
+      "pronunciationId": "w:long-established#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

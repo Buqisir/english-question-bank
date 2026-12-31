@@ -1,0 +1,116 @@
+{
+  "entryId": "w:quantify",
+  "headword": "quantify",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkwɒntɪfaɪ/",
+    "us": "/ˈkwɑːntɪfaɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:quantify#p-main",
+      "ipa": {
+        "uk": "/ˈkwɒntɪfaɪ/",
+        "us": "/ˈkwɑːntɪfaɪ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "quantifies",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "quantifying",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "quantified",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:quantify#s1",
+      "pos": "v.",
+      "glossZh": "量化；用数量表示",
+      "pronunciationId": "w:quantify#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:quantify#e-591cb1c056cf4880",
+          "text": "During storage, a detailed microbiological evaluation was conducted to quantify total viable (活菌) counts and specific spoilage organisms, including Pseudomonas spp., Clostridium spp., and Proteus spp.",
+          "source": {
+            "paperId": "paper-hz-2026-apr-gaosan-quality",
+            "paperTitle": "2025学年第二学期杭州市高三年级教学质量检测",
+            "groupId": "group:paper-hz-2026-apr-gaosan-quality:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-hz-2026-apr-gaosan-quality:reading-c:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 71,
+            "end": 79
+          }
+        },
+        {
+          "exampleId": "w:quantify#e-db8eff7c2f3ea969",
+          "text": "A “quantified living” trend is emerging among young people.",
+          "source": {
+            "paperId": "paper-mock-jiangxi-nanchang-2026-03-senior-three-monthly-test",
+            "paperTitle": "南昌市2026届高三年级三月测试英语试题",
+            "groupId": "group:paper-mock-jiangxi-nanchang-2026-03-senior-three-monthly-test:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 3,
+            "end": 13
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

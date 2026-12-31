@@ -1,0 +1,116 @@
+{
+  "entryId": "w:flashcard",
+  "headword": "flashcard",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "flash",
+        "kind": "part",
+        "entryId": "w:flash"
+      },
+      {
+        "text": "card",
+        "kind": "part",
+        "entryId": "w:card"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈflæʃkɑːd/",
+    "us": "/ˈflæʃkɑːrd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:flashcard#p-main",
+      "ipa": {
+        "uk": "/ˈflæʃkɑːd/",
+        "us": "/ˈflæʃkɑːrd/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "flashcards",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:flashcard#s1",
+      "pos": "n.",
+      "glossZh": "抽认卡；单词卡",
+      "pronunciationId": "w:flashcard#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:flashcard#e-e7ddb1915011ca65",
+          "text": "Flashcards are a great tool, especially for beginners.",
+          "source": {
+            "paperId": "paper-mock-zj-hangzhou2-2026-mar",
+            "paperTitle": "杭州二中高三年级2026年3月月考",
+            "groupId": "group:paper-mock-zj-hangzhou2-2026-mar:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-hangzhou2-2026-mar:seven-choices:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 0,
+            "end": 10
+          }
+        },
+        {
+          "exampleId": "w:flashcard#e-fdf15d5e9231b811",
+          "text": "Fin Free Kid is an innovative initiative that equips children with essential money management skills through appealing books, flashcards, DIY kits, posters, and an immersive (沉浸式的) course.",
+          "source": {
+            "paperId": "paper-mock-liaoning-shenyang-2025-04-northeast-joint",
+            "paperTitle": "2025年东北三省四市教研联合体高考模拟考试（沈阳版）",
+            "groupId": "group:paper-mock-liaoning-shenyang-2025-04-northeast-joint:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-liaoning-shenyang-2025-04-northeast-joint:reading-b:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 126,
+            "end": 136
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:booster",
+  "headword": "booster",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:boost",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "boost",
+        "kind": "base",
+        "entryId": "w:boost"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbuːstə/",
+    "us": "/ˈbuːstər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:booster#p-main",
+      "ipa": {
+        "uk": "/ˈbuːstə/",
+        "us": "/ˈbuːstər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "boosters",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:booster#s1",
+      "pos": "n.",
+      "glossZh": "有促进作用的东西；助推器",
+      "pronunciationId": "w:booster#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

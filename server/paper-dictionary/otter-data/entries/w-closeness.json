@@ -1,0 +1,122 @@
+{
+  "entryId": "w:closeness",
+  "headword": "closeness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:close",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "close",
+        "kind": "base",
+        "entryId": "w:close"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkləʊsnəs/",
+    "us": "/ˈkloʊsnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:closeness#p-main",
+      "ipa": {
+        "uk": "/ˈkləʊsnəs/",
+        "us": "/ˈkloʊsnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:closeness#s1",
+      "pos": "n.",
+      "glossZh": "接近；靠近",
+      "pronunciationId": "w:closeness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:closeness#s2",
+      "pos": "n.",
+      "glossZh": "亲密；友好关系",
+      "pronunciationId": "w:closeness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:closeness#e-96e4cd74ba146bcf",
+          "text": "It wasn’t the moment of closeness I had imagined – but it turned out to be exactly the one we needed.",
+          "source": {
+            "paperId": "paper-mock-fujian-prestigious-schools-2026-02-entrance-exam",
+            "paperTitle": "福建名校联盟全国优质校2026届高三二月大联考英语试题",
+            "groupId": "group:paper-mock-fujian-prestigious-schools-2026-02-entrance-exam:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-prestigious-schools-2026-02-entrance-exam:reading-b:5",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 24,
+            "end": 33
+          }
+        },
+        {
+          "exampleId": "w:closeness#e-d7e406904f605345",
+          "text": "The term was coined in 1956 when televisions became widely available, and TV viewers began to develop the sense of false closeness with the characters on the screen.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n090",
+            "paperTitle": "德州市2026年高考诊断性测试英语试题",
+            "groupId": "group:paper-mock-import-20261026-n090:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-import-20261026-n090:seven-choices:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 121,
+            "end": 130
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

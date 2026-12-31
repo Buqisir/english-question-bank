@@ -1,0 +1,82 @@
+{
+  "entryId": "w:restock",
+  "headword": "restock",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌriːˈstɒk/",
+    "us": "/ˌriːˈstɑːk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:restock#p-main",
+      "ipa": {
+        "uk": "/ˌriːˈstɒk/",
+        "us": "/ˌriːˈstɑːk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "restocks",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "restocking",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "restocked",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:restock#s1",
+      "pos": "v.",
+      "glossZh": "补货；补充",
+      "pronunciationId": "w:restock#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

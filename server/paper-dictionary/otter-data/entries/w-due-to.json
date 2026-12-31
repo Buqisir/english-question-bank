@@ -1,0 +1,296 @@
+{
+  "entryId": "w:due-to",
+  "kind": "phrase",
+  "lists": [
+    "3000",
+    "3100"
+  ],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "due",
+      "to"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "due",
+        "to"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": "/ˈdjuː tə/",
+    "us": "/ˈduː tə/"
+  },
+  "audio": {
+    "uk": "/vocabulary-assets/gaokao-frequency-v1/audio/google-neural2-gb-d-v1/gaokao-frequency-1234-due-to.mp3",
+    "us": "/vocabulary-assets/gaokao-frequency-v1/audio/google-neural2-us-c-v1/gaokao-frequency-1234-due-to.mp3"
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:due-to#p-main",
+      "ipa": {
+        "uk": "/ˈdjuː tə/",
+        "us": "/ˈduː tə/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": "/vocabulary-assets/gaokao-frequency-v1/audio/google-neural2-gb-d-v1/gaokao-frequency-1234-due-to.mp3",
+        "us": "/vocabulary-assets/gaokao-frequency-v1/audio/google-neural2-us-c-v1/gaokao-frequency-1234-due-to.mp3"
+      }
+    }
+  ],
+  "forms": [],
+  "version": 3,
+  "updatedAt": "2026-12-29",
+  "headword": "due to",
+  "senses": [
+    {
+      "senseId": "w:due-to#s1",
+      "pronunciationId": "w:due-to#p-main",
+      "pos": "短语",
+      "glossZh": "因为；由于",
+      "origin": "gaokao",
+      "folded": false,
+      "legacySenseIds": [
+        "w:due-to#s1",
+        "w:to#s16"
+      ],
+      "examples": [
+        {
+          "exampleId": "w:due-to#e-8c6e880256d4172b",
+          "text": "Things quickly got very intense due to the huge amount of energy required to look after them.",
+          "source": {
+            "paperId": "paper-gaokao-2021-ii",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2021-ii:reading-b",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-gaokao-2021-ii:reading-b:4",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 32,
+            "end": 38
+          },
+          "parts": [
+            [
+              32,
+              38
+            ]
+          ],
+          "highlightRanges": [
+            [
+              32,
+              38
+            ]
+          ]
+        },
+        {
+          "exampleId": "w:due-to#e-e527ebf9d8d7b303",
+          "text": "I have missed plenty of beautiful sunsets/sunrises due to being on the spot only five minutes before the best moment.",
+          "source": {
+            "paperId": "paper-gaokao-2023-national-b",
+            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国乙卷）",
+            "groupId": "group:paper-gaokao-2023-national-b:reading-b",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2023-national-b:reading-b:3",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 51,
+            "end": 57
+          },
+          "parts": [
+            [
+              51,
+              57
+            ]
+          ],
+          "highlightRanges": [
+            [
+              51,
+              57
+            ]
+          ]
+        },
+        {
+          "exampleId": "w:due-to#e-b9ba32543c5e287e",
+          "text": "Both efforts were overturned due to lawsuits from conservation groups.",
+          "source": {
+            "paperId": "paper-gaokao-2023-national-a",
+            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2023-national-a:reading-d",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-gaokao-2023-national-a:reading-d:5",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 29,
+            "end": 35
+          },
+          "parts": [
+            [
+              29,
+              35
+            ]
+          ],
+          "highlightRanges": [
+            [
+              29,
+              35
+            ]
+          ]
+        }
+      ],
+      "counts": {
+        "gaokao": 6,
+        "mock": 121
+      }
+    },
+    {
+      "senseId": "w:due-to#s2",
+      "pronunciationId": "w:due-to#p-main",
+      "pos": "短语",
+      "glossZh": "按安排将要；预计会（be due to do）",
+      "origin": "mock",
+      "folded": false,
+      "legacySenseIds": [
+        "w:due-to#s2"
+      ],
+      "examples": [
+        {
+          "exampleId": "w:due-to#e-bf0bcfb2f56a139d",
+          "text": "Paragraph 1: But this Tuesday, Lily’s eyes were red-rimmed as she was due to leave the next day.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-jiyang-2026-04-joint-exam",
+            "paperTitle": "2026年4月稽阳联谊学校高三联考英语试卷",
+            "groupId": "group:paper-mock-zhejiang-jiyang-2026-04-joint-exam:writing-continuation",
+            "locator": {
+              "paragraph": 10,
+              "paragraphId": "block:paper-mock-zhejiang-jiyang-2026-04-joint-exam:writing-continuation:10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 70,
+            "end": 76
+          },
+          "parts": [
+            [
+              70,
+              76
+            ]
+          ],
+          "highlightRanges": [
+            [
+              70,
+              76
+            ]
+          ]
+        },
+        {
+          "exampleId": "w:due-to#e-5a4f9a8745cd69c7",
+          "text": "Two days before Mr. Somerset was due to return, Jorge was out on a horse seeking out a sheep that had wandered away.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-zhuji-2025-12-first",
+            "paperTitle": "诸暨市2025年12月高三诊断性考试英语试题",
+            "groupId": "group:paper-mock-zhejiang-zhuji-2025-12-first:writing-continuation",
+            "locator": {
+              "paragraph": 7,
+              "paragraphId": "block:paper-mock-zhejiang-zhuji-2025-12-first:writing-continuation:7",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 33,
+            "end": 39
+          },
+          "parts": [
+            [
+              33,
+              39
+            ]
+          ],
+          "highlightRanges": [
+            [
+              33,
+              39
+            ]
+          ]
+        },
+        {
+          "exampleId": "w:due-to#e-cdee3660b31ee05d",
+          "text": "The protest comes just a week before the UK government is due to publish an economic impact assessment of proposed changes to copyright law.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-nanjing-2026-05-second-mock-exam",
+            "paperTitle": "南京市2026届高三年级第二次模拟考试英语试题",
+            "groupId": "group:paper-mock-jiangsu-nanjing-2026-05-second-mock-exam:reading-d",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-mock-jiangsu-nanjing-2026-05-second-mock-exam:reading-d:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 58,
+            "end": 64
+          },
+          "parts": [
+            [
+              58,
+              64
+            ]
+          ],
+          "highlightRanges": [
+            [
+              58,
+              64
+            ]
+          ]
+        }
+      ],
+      "counts": {
+        "gaokao": 0,
+        "mock": 3
+      }
+    },
+    {
+      "senseId": "w:due-to#s3",
+      "pos": "短语",
+      "glossZh": "出自；由……提出",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "可用于注明某个证明、方法或结果的提出者。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 6,
+    "mock": 124
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "gaokao",
+  "folded": false
+}

@@ -1,0 +1,89 @@
+{
+  "entryId": "w:misplaced",
+  "headword": "misplaced",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:place",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "mis",
+        "kind": "prefix"
+      },
+      {
+        "text": "place",
+        "kind": "base",
+        "entryId": "w:place"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌmɪsˈpleɪst/",
+    "us": "/ˌmɪsˈpleɪst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:misplaced#p-main",
+      "ipa": {
+        "uk": "/ˌmɪsˈpleɪst/",
+        "us": "/ˌmɪsˈpleɪst/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:misplaced#s1",
+      "pos": "adj.",
+      "glossZh": "放错地方的；一时找不到的",
+      "pronunciationId": "w:misplaced#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:misplaced#s2",
+      "pos": "adj.",
+      "glossZh": "（感情、信任等）用错地方的",
+      "pronunciationId": "w:misplaced#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

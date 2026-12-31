@@ -1,0 +1,93 @@
+{
+  "entryId": "w:growl",
+  "headword": "growl",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɡraʊl/",
+    "us": "/ɡraʊl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:growl#p-main",
+      "ipa": {
+        "uk": "/ɡraʊl/",
+        "us": "/ɡraʊl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "growls",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "growling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "growled",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:growl#s1",
+      "pos": "v.",
+      "glossZh": "（动物）低吼；（肚子）咕咕叫",
+      "pronunciationId": "w:growl#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:growl#s2",
+      "pos": "n.",
+      "glossZh": "低吼声",
+      "pronunciationId": "w:growl#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

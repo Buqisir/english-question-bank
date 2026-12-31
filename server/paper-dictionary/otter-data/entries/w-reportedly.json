@@ -1,0 +1,113 @@
+{
+  "entryId": "w:reportedly",
+  "headword": "reportedly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:report",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "report",
+        "kind": "base",
+        "entryId": "w:report"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈpɔːtɪdli/",
+    "us": "/rɪˈpɔːrtɪdli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:reportedly#p-main",
+      "ipa": {
+        "uk": "/rɪˈpɔːtɪdli/",
+        "us": "/rɪˈpɔːrtɪdli/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:reportedly#s1",
+      "pos": "adv.",
+      "glossZh": "据说；据报道",
+      "pronunciationId": "w:reportedly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:reportedly#e-97af7497b60f532d",
+          "text": "Google has reportedly told marketers that it will integrate ads into its Gemini chatbot next year.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-03-seventh",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（七）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-03-seventh:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-c:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 11,
+            "end": 21
+          }
+        },
+        {
+          "exampleId": "w:reportedly#e-133b6959f039f866",
+          "text": "For the first time ever, a powerful laser (激光) beam from Earth has reportedly hit a target deep in space.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n123",
+            "paperTitle": "黄冈市2025年秋季高三年级期末考试英语试卷",
+            "groupId": "group:paper-mock-import-20261026-n123:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-import-20261026-n123:reading-d:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 67,
+            "end": 77
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

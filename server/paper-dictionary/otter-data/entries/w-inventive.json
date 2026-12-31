@@ -1,0 +1,75 @@
+{
+  "entryId": "w:inventive",
+  "headword": "inventive",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:invent",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "invent",
+        "kind": "base",
+        "entryId": "w:invent"
+      },
+      {
+        "text": "ive",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈventɪv/",
+    "us": "/ɪnˈventɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:inventive#p-main",
+      "ipa": {
+        "uk": "/ɪnˈventɪv/",
+        "us": "/ɪnˈventɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:inventive#s1",
+      "pos": "adj.",
+      "glossZh": "有创造力的；新颖的",
+      "pronunciationId": "w:inventive#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

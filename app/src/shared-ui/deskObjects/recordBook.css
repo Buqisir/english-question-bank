@@ -1,0 +1,106 @@
+/* 摊开的记录本（RecordBook.tsx，BUB-571）。按自己的宽度换版：宽的两页，窄的一页。
+ * 荧光笔用薄荷雾、页边线用长春蓝，和桌上那几件封面同一批准用的雾色（BRAND.md §1.5）。 */
+.eqb-record-book-scope { container-type: inline-size; }
+
+.eqb-record-book {
+  --book-edge: rgb(27 43 51 / 0.13);
+  --book-rule: rgb(27 43 51 / 0.1);
+  --book-marker: #c4ecdd;
+  --book-margin-line: #c9d8f5;
+  background: var(--eqb-color-paper);
+  border: 1px solid var(--book-edge);
+  border-radius: var(--eqb-radius-badge) var(--eqb-radius-control) var(--eqb-radius-control) var(--eqb-radius-badge);
+  /* 底下露出两层页边。 */
+  box-shadow: 0 2px 0 -1px var(--eqb-color-paper), 0 2px 0 var(--book-edge), 0 4px 0 -1px var(--eqb-color-paper), 0 4px 0 var(--book-edge);
+  color: var(--eqb-color-text);
+  margin-bottom: 4px;
+  padding: 14px 14px 20px 26px;
+  position: relative;
+}
+
+/* 书脊那一条折：只有浅浅一道影，说明这里是本子。 */
+.eqb-record-book::before {
+  background: linear-gradient(90deg, rgb(27 43 51 / 0.06), transparent);
+  content: '';
+  inset: 0 auto 0 0;
+  pointer-events: none;
+  position: absolute;
+  width: 14px;
+}
+
+.eqb-record-book-title { align-items: center; display: flex; min-height: 32px; }
+.eqb-record-book ul { list-style: none; margin: 0; padding: 0; }
+
+.eqb-record-book li {
+  align-items: end;
+  border-bottom: 1px solid var(--book-rule);
+  display: grid;
+  /* 数字列定宽：每行荧光笔能划的最长一段一样，长短才比得出来。 */
+  grid-template-columns: minmax(0, 1fr) 9.25em;
+  min-height: 48px;
+}
+
+.eqb-record-book-line {
+  font-size: 16px;
+  font-weight: 500;
+  isolation: isolate;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  padding: 16px 12px 8px 8px;
+  position: relative;
+}
+
+/* 起笔收笔略斜，收笔那一下墨重一点。 */
+.eqb-record-book-marker {
+  background: linear-gradient(90deg, var(--book-marker) calc(100% - 7px), color-mix(in srgb, #72bfa4 40%, var(--book-marker)) 0);
+  clip-path: polygon(3px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+  inset: 14px auto 5px 0;
+  position: absolute;
+  z-index: -1;
+}
+
+.eqb-record-book-count {
+  color: var(--eqb-color-text-secondary);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  padding: 0 4px 9px 8px;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.eqb-record-book-margin { grid-column: 1 / -1; justify-self: end; padding-bottom: 6px; }
+
+@container (min-width: 960px) {
+  .eqb-record-book { border-radius: var(--eqb-radius-control); padding: 14px 0 26px; }
+
+  .eqb-record-book::before {
+    background:
+      linear-gradient(var(--book-edge), var(--book-edge)) center / 1px 100% no-repeat,
+      linear-gradient(90deg, transparent, rgb(27 43 51 / 0.035) 50%, rgb(27 43 51 / 0.025) 50%, transparent);
+    inset: 0 auto 0 calc(50% - 20px);
+    width: 40px;
+  }
+
+  .eqb-record-book-title { padding-inline: 32px; }
+
+  .eqb-record-book ul {
+    column-gap: 52px;
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(var(--rows), auto);
+    padding: 0 20px 0 32px;
+  }
+
+  .eqb-record-book li { align-items: stretch; grid-template-columns: minmax(0, 1fr) 9.5em 104px; }
+  .eqb-record-book-count { align-self: end; padding-inline: 0 12px; }
+
+  .eqb-record-book li::after { border-inline-start: 1px solid var(--book-margin-line); content: ''; grid-area: 1 / 3; }
+  .eqb-record-book-margin { align-self: end; grid-area: 1 / 3; padding-bottom: 2px; }
+}
+
+@media (forced-colors: active) {
+  .eqb-record-book-marker { background: none; border-bottom: 3px solid CanvasText; clip-path: none; }
+}

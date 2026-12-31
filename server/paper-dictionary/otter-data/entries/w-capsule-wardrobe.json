@@ -1,0 +1,70 @@
+{
+  "entryId": "w:capsule-wardrobe",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "capsule",
+      "wardrobe"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "capsule",
+        "wardrobe"
+      ],
+      [
+        "capsule",
+        "wardrobes"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "capsule wardrobes",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "capsule wardrobe",
+  "senses": [
+    {
+      "senseId": "w:capsule-wardrobe#s1",
+      "pos": "n.",
+      "glossZh": "胶囊衣橱（少而精、能互相搭配的一套衣服）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "indexTier": "offSyllabus",
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:tenancy",
+  "headword": "tenancy",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:ten",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "ten",
+        "kind": "base",
+        "entryId": "w:ten"
+      },
+      {
+        "text": "ancy",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtenənsi/",
+    "us": "/ˈtenənsi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:tenancy#p-main",
+      "ipa": {
+        "uk": "/ˈtenənsi/",
+        "us": "/ˈtenənsi/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "tenancies",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:tenancy#s1",
+      "pos": "n.",
+      "glossZh": "租赁关系；租约",
+      "pronunciationId": "w:tenancy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

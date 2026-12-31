@@ -1,0 +1,771 @@
+{
+  "schemaVersion": "public-search-metadata-v1",
+  "paperId": "paper-synthetic-repair-whole",
+  "sourceDigest": "sha256:a105b04dffc3ec4512ccceeb6ac464b75ec91878b37982dcb8b28dc1dfe966fe",
+  "candidateDigest": "sha256:7bd59bca5ff44e52ec84c164ad203f8b867847bc4b2ff8bef3aab475477a92d3",
+  "groups": [
+    {
+      "groupId": "group:paper-synthetic-repair-whole:reading-a",
+      "family": "reading",
+      "paragraphIds": [
+        "block:paper-synthetic-repair-whole:reading-a:1"
+      ],
+      "questionIds": [
+        "question:paper-synthetic-repair-whole:21",
+        "question:paper-synthetic-repair-whole:22",
+        "question:paper-synthetic-repair-whole:23"
+      ],
+      "counts": {
+        "paragraphCount": 1,
+        "questionCount": 3,
+        "taskCount": 0,
+        "wordCount": 11,
+        "wordCountAlgorithm": "latin-words-v1",
+        "wordCountParagraphIds": [
+          "block:paper-synthetic-repair-whole:reading-a:1"
+        ]
+      },
+      "topicLabels": [
+        "人与社会-社会服务与人际沟通-合作"
+      ],
+      "genre": "记叙",
+      "metadata": {
+        "slot": "A",
+        "questions": [
+          {
+            "questionId": "question:paper-synthetic-repair-whole:21",
+            "similarityProfile": {
+              "family": "detail",
+              "subtype": "general-detail",
+              "detailScope": "single",
+              "technique": null
+            }
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:22",
+            "similarityProfile": {
+              "family": "detail",
+              "subtype": "general-detail",
+              "detailScope": "single",
+              "technique": null
+            }
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:23",
+            "similarityProfile": {
+              "family": "detail",
+              "subtype": "general-detail",
+              "detailScope": "single",
+              "technique": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "groupId": "group:paper-synthetic-repair-whole:reading-b",
+      "family": "reading",
+      "paragraphIds": [
+        "block:paper-synthetic-repair-whole:reading-b:1",
+        "block:paper-synthetic-repair-whole:reading-b:2",
+        "block:paper-synthetic-repair-whole:reading-b:3",
+        "block:paper-synthetic-repair-whole:reading-b:4"
+      ],
+      "questionIds": [
+        "question:paper-synthetic-repair-whole:24",
+        "question:paper-synthetic-repair-whole:25",
+        "question:paper-synthetic-repair-whole:26",
+        "question:paper-synthetic-repair-whole:27"
+      ],
+      "counts": {
+        "paragraphCount": 4,
+        "questionCount": 4,
+        "taskCount": 0,
+        "wordCount": 37,
+        "wordCountAlgorithm": "latin-words-v1",
+        "wordCountParagraphIds": [
+          "block:paper-synthetic-repair-whole:reading-b:1",
+          "block:paper-synthetic-repair-whole:reading-b:2",
+          "block:paper-synthetic-repair-whole:reading-b:3",
+          "block:paper-synthetic-repair-whole:reading-b:4"
+        ]
+      },
+      "topicLabels": [
+        "人与社会-社会服务与人际沟通-合作"
+      ],
+      "genre": "记叙",
+      "metadata": {
+        "slot": "B",
+        "questions": [
+          {
+            "questionId": "question:paper-synthetic-repair-whole:24",
+            "similarityProfile": {
+              "family": "detail",
+              "subtype": "general-detail",
+              "detailScope": "single",
+              "technique": null
+            }
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:25",
+            "similarityProfile": {
+              "family": "detail",
+              "subtype": "general-detail",
+              "detailScope": "single",
+              "technique": null
+            }
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:26",
+            "similarityProfile": {
+              "family": "detail",
+              "subtype": "general-detail",
+              "detailScope": "single",
+              "technique": null
+            }
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:27",
+            "similarityProfile": {
+              "family": "detail",
+              "subtype": "general-detail",
+              "detailScope": "single",
+              "technique": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "groupId": "group:paper-synthetic-repair-whole:reading-c",
+      "family": "reading",
+      "paragraphIds": [
+        "block:paper-synthetic-repair-whole:reading-c:1",
+        "block:paper-synthetic-repair-whole:reading-c:2",
+        "block:paper-synthetic-repair-whole:reading-c:3",
+        "block:paper-synthetic-repair-whole:reading-c:4",
+        "block:paper-synthetic-repair-whole:reading-c:5"
+      ],
+      "questionIds": [
+        "question:paper-synthetic-repair-whole:28",
+        "question:paper-synthetic-repair-whole:29",
+        "question:paper-synthetic-repair-whole:30",
+        "question:paper-synthetic-repair-whole:31"
+      ],
+      "counts": {
+        "paragraphCount": 5,
+        "questionCount": 4,
+        "taskCount": 0,
+        "wordCount": 26,
+        "wordCountAlgorithm": "latin-words-v1",
+        "wordCountParagraphIds": [
+          "block:paper-synthetic-repair-whole:reading-c:1",
+          "block:paper-synthetic-repair-whole:reading-c:2",
+          "block:paper-synthetic-repair-whole:reading-c:3",
+          "block:paper-synthetic-repair-whole:reading-c:4",
+          "block:paper-synthetic-repair-whole:reading-c:5"
+        ]
+      },
+      "topicLabels": [
+        "人与社会-社会服务与人际沟通-合作"
+      ],
+      "genre": "记叙",
+      "metadata": {
+        "slot": "C",
+        "questions": [
+          {
+            "questionId": "question:paper-synthetic-repair-whole:28",
+            "similarityProfile": {
+              "family": "detail",
+              "subtype": "general-detail",
+              "detailScope": "single",
+              "technique": null
+            }
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:29",
+            "similarityProfile": {
+              "family": "detail",
+              "subtype": "general-detail",
+              "detailScope": "single",
+              "technique": null
+            }
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:30",
+            "similarityProfile": {
+              "family": "detail",
+              "subtype": "general-detail",
+              "detailScope": "single",
+              "technique": null
+            }
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:31",
+            "similarityProfile": {
+              "family": "detail",
+              "subtype": "general-detail",
+              "detailScope": "single",
+              "technique": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "groupId": "group:paper-synthetic-repair-whole:reading-d",
+      "family": "reading",
+      "paragraphIds": [
+        "block:paper-synthetic-repair-whole:reading-d:1",
+        "block:paper-synthetic-repair-whole:reading-d:2",
+        "block:paper-synthetic-repair-whole:reading-d:3",
+        "block:paper-synthetic-repair-whole:reading-d:4",
+        "block:paper-synthetic-repair-whole:reading-d:5",
+        "block:paper-synthetic-repair-whole:reading-d:6"
+      ],
+      "questionIds": [
+        "question:paper-synthetic-repair-whole:32",
+        "question:paper-synthetic-repair-whole:33",
+        "question:paper-synthetic-repair-whole:34",
+        "question:paper-synthetic-repair-whole:35"
+      ],
+      "counts": {
+        "paragraphCount": 6,
+        "questionCount": 4,
+        "taskCount": 0,
+        "wordCount": 37,
+        "wordCountAlgorithm": "latin-words-v1",
+        "wordCountParagraphIds": [
+          "block:paper-synthetic-repair-whole:reading-d:1",
+          "block:paper-synthetic-repair-whole:reading-d:2",
+          "block:paper-synthetic-repair-whole:reading-d:3",
+          "block:paper-synthetic-repair-whole:reading-d:4",
+          "block:paper-synthetic-repair-whole:reading-d:5",
+          "block:paper-synthetic-repair-whole:reading-d:6"
+        ]
+      },
+      "topicLabels": [
+        "人与社会-社会服务与人际沟通-合作"
+      ],
+      "genre": "记叙",
+      "metadata": {
+        "slot": "D",
+        "questions": [
+          {
+            "questionId": "question:paper-synthetic-repair-whole:32",
+            "similarityProfile": {
+              "family": "detail",
+              "subtype": "general-detail",
+              "detailScope": "single",
+              "technique": null
+            }
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:33",
+            "similarityProfile": {
+              "family": "detail",
+              "subtype": "general-detail",
+              "detailScope": "single",
+              "technique": null
+            }
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:34",
+            "similarityProfile": {
+              "family": "detail",
+              "subtype": "general-detail",
+              "detailScope": "single",
+              "technique": null
+            }
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:35",
+            "similarityProfile": {
+              "family": "detail",
+              "subtype": "general-detail",
+              "detailScope": "single",
+              "technique": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "groupId": "group:paper-synthetic-repair-whole:seven-choices",
+      "family": "seven-choices",
+      "paragraphIds": [
+        "block:paper-synthetic-repair-whole:seven-choices:1",
+        "block:paper-synthetic-repair-whole:seven-choices:2",
+        "block:paper-synthetic-repair-whole:seven-choices:3",
+        "block:paper-synthetic-repair-whole:seven-choices:4",
+        "block:paper-synthetic-repair-whole:seven-choices:5"
+      ],
+      "questionIds": [
+        "question:paper-synthetic-repair-whole:36",
+        "question:paper-synthetic-repair-whole:37",
+        "question:paper-synthetic-repair-whole:38",
+        "question:paper-synthetic-repair-whole:39",
+        "question:paper-synthetic-repair-whole:40"
+      ],
+      "counts": {
+        "paragraphCount": 5,
+        "questionCount": 5,
+        "taskCount": 0,
+        "wordCount": 35,
+        "wordCountAlgorithm": "latin-words-v1",
+        "wordCountParagraphIds": [
+          "block:paper-synthetic-repair-whole:seven-choices:1",
+          "block:paper-synthetic-repair-whole:seven-choices:2",
+          "block:paper-synthetic-repair-whole:seven-choices:3",
+          "block:paper-synthetic-repair-whole:seven-choices:4",
+          "block:paper-synthetic-repair-whole:seven-choices:5"
+        ]
+      },
+      "topicLabels": [
+        "人与社会-社会服务与人际沟通-合作"
+      ],
+      "genre": "记叙",
+      "metadata": {
+        "questions": [
+          {
+            "questionId": "question:paper-synthetic-repair-whole:36",
+            "positionFacet": "seven-choices.position.paragraph-middle",
+            "roleFacet": "seven-choices.role.cohesion",
+            "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+            "blankId": "blank:paper-synthetic-repair-whole:36"
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:37",
+            "positionFacet": "seven-choices.position.paragraph-middle",
+            "roleFacet": "seven-choices.role.cohesion",
+            "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+            "blankId": "blank:paper-synthetic-repair-whole:37"
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:38",
+            "positionFacet": "seven-choices.position.paragraph-middle",
+            "roleFacet": "seven-choices.role.cohesion",
+            "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+            "blankId": "blank:paper-synthetic-repair-whole:38"
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:39",
+            "positionFacet": "seven-choices.position.paragraph-middle",
+            "roleFacet": "seven-choices.role.cohesion",
+            "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+            "blankId": "blank:paper-synthetic-repair-whole:39"
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:40",
+            "positionFacet": "seven-choices.position.paragraph-middle",
+            "roleFacet": "seven-choices.role.cohesion",
+            "primaryMechanismFacet": "seven-choices.cohesion.grammatical.logical-connector",
+            "blankId": "blank:paper-synthetic-repair-whole:40"
+          }
+        ]
+      }
+    },
+    {
+      "groupId": "group:paper-synthetic-repair-whole:cloze",
+      "family": "cloze",
+      "paragraphIds": [
+        "block:paper-synthetic-repair-whole:cloze:1"
+      ],
+      "questionIds": [
+        "question:paper-synthetic-repair-whole:41",
+        "question:paper-synthetic-repair-whole:42",
+        "question:paper-synthetic-repair-whole:43",
+        "question:paper-synthetic-repair-whole:44",
+        "question:paper-synthetic-repair-whole:45",
+        "question:paper-synthetic-repair-whole:46",
+        "question:paper-synthetic-repair-whole:47",
+        "question:paper-synthetic-repair-whole:48",
+        "question:paper-synthetic-repair-whole:49",
+        "question:paper-synthetic-repair-whole:50",
+        "question:paper-synthetic-repair-whole:51",
+        "question:paper-synthetic-repair-whole:52",
+        "question:paper-synthetic-repair-whole:53",
+        "question:paper-synthetic-repair-whole:54",
+        "question:paper-synthetic-repair-whole:55"
+      ],
+      "counts": {
+        "paragraphCount": 1,
+        "questionCount": 15,
+        "taskCount": 0,
+        "wordCount": 19,
+        "wordCountAlgorithm": "latin-words-v1",
+        "wordCountParagraphIds": [
+          "block:paper-synthetic-repair-whole:cloze:1"
+        ]
+      },
+      "topicLabels": [
+        "人与社会-社会服务与人际沟通-合作"
+      ],
+      "genre": "记叙",
+      "metadata": {
+        "questions": [
+          {
+            "questionId": "question:paper-synthetic-repair-whole:41",
+            "pos": "verb",
+            "signatureFacet": "cloze.signature.verb.action-sequence",
+            "blankId": "blank:paper-synthetic-repair-whole:41"
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:42",
+            "pos": "verb",
+            "signatureFacet": "cloze.signature.verb.action-sequence",
+            "blankId": "blank:paper-synthetic-repair-whole:42"
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:43",
+            "pos": "verb",
+            "signatureFacet": "cloze.signature.verb.action-sequence",
+            "blankId": "blank:paper-synthetic-repair-whole:43"
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:44",
+            "pos": "verb",
+            "signatureFacet": "cloze.signature.verb.action-sequence",
+            "blankId": "blank:paper-synthetic-repair-whole:44"
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:45",
+            "pos": "verb",
+            "signatureFacet": "cloze.signature.verb.action-sequence",
+            "blankId": "blank:paper-synthetic-repair-whole:45"
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:46",
+            "pos": "verb",
+            "signatureFacet": "cloze.signature.verb.action-sequence",
+            "blankId": "blank:paper-synthetic-repair-whole:46"
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:47",
+            "pos": "verb",
+            "signatureFacet": "cloze.signature.verb.action-sequence",
+            "blankId": "blank:paper-synthetic-repair-whole:47"
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:48",
+            "pos": "verb",
+            "signatureFacet": "cloze.signature.verb.action-sequence",
+            "blankId": "blank:paper-synthetic-repair-whole:48"
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:49",
+            "pos": "verb",
+            "signatureFacet": "cloze.signature.verb.action-sequence",
+            "blankId": "blank:paper-synthetic-repair-whole:49"
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:50",
+            "pos": "verb",
+            "signatureFacet": "cloze.signature.verb.action-sequence",
+            "blankId": "blank:paper-synthetic-repair-whole:50"
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:51",
+            "pos": "verb",
+            "signatureFacet": "cloze.signature.verb.action-sequence",
+            "blankId": "blank:paper-synthetic-repair-whole:51"
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:52",
+            "pos": "verb",
+            "signatureFacet": "cloze.signature.verb.action-sequence",
+            "blankId": "blank:paper-synthetic-repair-whole:52"
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:53",
+            "pos": "verb",
+            "signatureFacet": "cloze.signature.verb.action-sequence",
+            "blankId": "blank:paper-synthetic-repair-whole:53"
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:54",
+            "pos": "verb",
+            "signatureFacet": "cloze.signature.verb.action-sequence",
+            "blankId": "blank:paper-synthetic-repair-whole:54"
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:55",
+            "pos": "verb",
+            "signatureFacet": "cloze.signature.verb.action-sequence",
+            "blankId": "blank:paper-synthetic-repair-whole:55"
+          }
+        ]
+      }
+    },
+    {
+      "groupId": "group:paper-synthetic-repair-whole:grammar-fill",
+      "family": "grammar-fill",
+      "paragraphIds": [
+        "block:paper-synthetic-repair-whole:grammar-fill:1"
+      ],
+      "questionIds": [
+        "question:paper-synthetic-repair-whole:56",
+        "question:paper-synthetic-repair-whole:57",
+        "question:paper-synthetic-repair-whole:58",
+        "question:paper-synthetic-repair-whole:59",
+        "question:paper-synthetic-repair-whole:60",
+        "question:paper-synthetic-repair-whole:61",
+        "question:paper-synthetic-repair-whole:62",
+        "question:paper-synthetic-repair-whole:63",
+        "question:paper-synthetic-repair-whole:64",
+        "question:paper-synthetic-repair-whole:65"
+      ],
+      "counts": {
+        "paragraphCount": 1,
+        "questionCount": 10,
+        "taskCount": 0,
+        "wordCount": 19,
+        "wordCountAlgorithm": "latin-words-v1",
+        "wordCountParagraphIds": [
+          "block:paper-synthetic-repair-whole:grammar-fill:1"
+        ]
+      },
+      "topicLabels": [
+        "人与社会-社会服务与人际沟通-合作"
+      ],
+      "genre": "记叙",
+      "metadata": {
+        "questions": [
+          {
+            "questionId": "question:paper-synthetic-repair-whole:56",
+            "blankId": "blank:paper-synthetic-repair-whole:56",
+            "blankType": "given",
+            "hint": "learn",
+            "facetKey": "grammar-fill.given.verb.finite",
+            "role": null,
+            "similarityProfile": {
+              "route": "present-stable-description",
+              "features": []
+            },
+            "contextParagraphIds": [
+              "block:paper-synthetic-repair-whole:grammar-fill:1"
+            ],
+            "derived": {
+              "tense": "past",
+              "voice": "active",
+              "agreementSensitive": false
+            }
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:57",
+            "blankId": "blank:paper-synthetic-repair-whole:57",
+            "blankType": "no-hint",
+            "hint": null,
+            "facetKey": "grammar-fill.no-hint.article",
+            "role": null,
+            "similarityProfile": {
+              "route": "the-anaphoric",
+              "features": []
+            },
+            "contextParagraphIds": [
+              "block:paper-synthetic-repair-whole:grammar-fill:1"
+            ],
+            "derived": {}
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:58",
+            "blankId": "blank:paper-synthetic-repair-whole:58",
+            "blankType": "given",
+            "hint": "learn",
+            "facetKey": "grammar-fill.given.verb.finite",
+            "role": null,
+            "similarityProfile": {
+              "route": "present-stable-description",
+              "features": []
+            },
+            "contextParagraphIds": [
+              "block:paper-synthetic-repair-whole:grammar-fill:1"
+            ],
+            "derived": {
+              "tense": "past",
+              "voice": "active",
+              "agreementSensitive": false
+            }
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:59",
+            "blankId": "blank:paper-synthetic-repair-whole:59",
+            "blankType": "no-hint",
+            "hint": null,
+            "facetKey": "grammar-fill.no-hint.article",
+            "role": null,
+            "similarityProfile": {
+              "route": "the-anaphoric",
+              "features": []
+            },
+            "contextParagraphIds": [
+              "block:paper-synthetic-repair-whole:grammar-fill:1"
+            ],
+            "derived": {}
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:60",
+            "blankId": "blank:paper-synthetic-repair-whole:60",
+            "blankType": "given",
+            "hint": "learn",
+            "facetKey": "grammar-fill.given.verb.finite",
+            "role": null,
+            "similarityProfile": {
+              "route": "present-stable-description",
+              "features": []
+            },
+            "contextParagraphIds": [
+              "block:paper-synthetic-repair-whole:grammar-fill:1"
+            ],
+            "derived": {
+              "tense": "past",
+              "voice": "active",
+              "agreementSensitive": false
+            }
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:61",
+            "blankId": "blank:paper-synthetic-repair-whole:61",
+            "blankType": "no-hint",
+            "hint": null,
+            "facetKey": "grammar-fill.no-hint.article",
+            "role": null,
+            "similarityProfile": {
+              "route": "the-anaphoric",
+              "features": []
+            },
+            "contextParagraphIds": [
+              "block:paper-synthetic-repair-whole:grammar-fill:1"
+            ],
+            "derived": {}
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:62",
+            "blankId": "blank:paper-synthetic-repair-whole:62",
+            "blankType": "given",
+            "hint": "learn",
+            "facetKey": "grammar-fill.given.verb.finite",
+            "role": null,
+            "similarityProfile": {
+              "route": "present-stable-description",
+              "features": []
+            },
+            "contextParagraphIds": [
+              "block:paper-synthetic-repair-whole:grammar-fill:1"
+            ],
+            "derived": {
+              "tense": "past",
+              "voice": "active",
+              "agreementSensitive": false
+            }
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:63",
+            "blankId": "blank:paper-synthetic-repair-whole:63",
+            "blankType": "no-hint",
+            "hint": null,
+            "facetKey": "grammar-fill.no-hint.article",
+            "role": null,
+            "similarityProfile": {
+              "route": "the-anaphoric",
+              "features": []
+            },
+            "contextParagraphIds": [
+              "block:paper-synthetic-repair-whole:grammar-fill:1"
+            ],
+            "derived": {}
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:64",
+            "blankId": "blank:paper-synthetic-repair-whole:64",
+            "blankType": "given",
+            "hint": "learn",
+            "facetKey": "grammar-fill.given.verb.finite",
+            "role": null,
+            "similarityProfile": {
+              "route": "present-stable-description",
+              "features": []
+            },
+            "contextParagraphIds": [
+              "block:paper-synthetic-repair-whole:grammar-fill:1"
+            ],
+            "derived": {
+              "tense": "past",
+              "voice": "active",
+              "agreementSensitive": false
+            }
+          },
+          {
+            "questionId": "question:paper-synthetic-repair-whole:65",
+            "blankId": "blank:paper-synthetic-repair-whole:65",
+            "blankType": "no-hint",
+            "hint": null,
+            "facetKey": "grammar-fill.no-hint.article",
+            "role": null,
+            "similarityProfile": {
+              "route": "the-anaphoric",
+              "features": []
+            },
+            "contextParagraphIds": [
+              "block:paper-synthetic-repair-whole:grammar-fill:1"
+            ],
+            "derived": {}
+          }
+        ]
+      }
+    },
+    {
+      "groupId": "group:paper-synthetic-repair-whole:writing-application",
+      "family": "application-writing",
+      "paragraphIds": [],
+      "questionIds": [],
+      "counts": {
+        "paragraphCount": 0,
+        "questionCount": 0,
+        "taskCount": 1,
+        "wordCount": 0,
+        "wordCountAlgorithm": "latin-words-v1",
+        "wordCountParagraphIds": []
+      },
+      "topicLabels": [
+        "人与社会-社会服务与人际沟通-合作"
+      ],
+      "genre": "记叙",
+      "metadata": {
+        "writingTaskId": "writing-task:group:paper-synthetic-repair-whole:writing-application",
+        "form": "email",
+        "function": "communicate"
+      }
+    },
+    {
+      "groupId": "group:paper-synthetic-repair-whole:writing-continuation",
+      "family": "continuation-writing",
+      "paragraphIds": [
+        "block:paper-synthetic-repair-whole:writing-continuation:2",
+        "block:paper-synthetic-repair-whole:writing-continuation:3"
+      ],
+      "questionIds": [],
+      "counts": {
+        "paragraphCount": 2,
+        "questionCount": 0,
+        "taskCount": 1,
+        "wordCount": 18,
+        "wordCountAlgorithm": "latin-words-v1",
+        "wordCountParagraphIds": [
+          "block:paper-synthetic-repair-whole:writing-continuation:2",
+          "block:paper-synthetic-repair-whole:writing-continuation:3"
+        ]
+      },
+      "topicLabels": [
+        "人与社会-社会服务与人际沟通-合作"
+      ],
+      "genre": "记叙",
+      "metadata": {
+        "writingTaskId": "writing-task:group:paper-synthetic-repair-whole:writing-continuation",
+        "situation": "A situation develops.",
+        "conflict": "A problem is resolved.",
+        "relationships": []
+      }
+    }
+  ]
+}

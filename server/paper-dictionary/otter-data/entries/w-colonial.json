@@ -1,0 +1,94 @@
+{
+  "entryId": "w:colonial",
+  "headword": "colonial",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/kəˈləʊniəl/",
+    "us": "/kəˈloʊniəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:colonial#p-main",
+      "ipa": {
+        "uk": "/kəˈləʊniəl/",
+        "us": "/kəˈloʊniəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:colonial#s1",
+      "pos": "adj.",
+      "glossZh": "殖民地的；殖民时期的",
+      "pronunciationId": "w:colonial#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:colonial#e-9485e67c415dc946",
+          "text": "The menu in this beautiful colonial house includes traditional Thai cuisine combined with modern cooking methods.",
+          "source": {
+            "paperId": "paper-gaokao-2023-national-a",
+            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2023-national-a:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-national-a:reading-a:6",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 27,
+            "end": 35
+          }
+        },
+        {
+          "exampleId": "w:colonial#e-1fa88cae9363c152",
+          "text": "But Kitchener Road reminded me of Britain’s history of colonial (殖民地的) rule, as Kitchener (1850-1916) was a cruel British military officer across Asia and Africa.",
+          "source": {
+            "paperId": "paper-hz-2026-apr-gaosan-quality",
+            "paperTitle": "2025学年第二学期杭州市高三年级教学质量检测",
+            "groupId": "group:paper-hz-2026-apr-gaosan-quality:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-hz-2026-apr-gaosan-quality:seven-choices:2",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 55,
+            "end": 63
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

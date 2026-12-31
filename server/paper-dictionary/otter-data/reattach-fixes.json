@@ -1,0 +1,34 @@
+{
+ "note": "挂回旧判义（reattach.mjs，BUB-720）时人看过要改的几处：around 是现在的原文，方括号括着这个词；to 是改成哪个义项，null 是不挂。",
+ "version": 1,
+ "places": [
+  {
+   "paperId": "paper-gaokao-2024-zhejiang-jan",
+   "senseId": "w:mean-to#s1",
+   "around": "I [mean to] make an actual phone call",
+   "to": null,
+   "why": "短语不成立，是 I mean, to make…"
+  },
+  {
+   "paperId": "paper-gaokao-2024-zhejiang-jan",
+   "senseId": "w:do#s3",
+   "around": "information that [do] to us",
+   "to": "w:do#s7",
+   "why": "产生影响"
+  },
+  {
+   "paperId": "paper-gaokao-2024-zhejiang-jan",
+   "senseId": "w:do#s2",
+   "around": "marshmallows [do] to preschoolers",
+   "to": "w:do#s7",
+   "why": "产生影响"
+  },
+  {
+   "paperId": "paper-gaokao-2020-ii",
+   "senseId": "w:ill-tell-you-what#s1",
+   "around": "[I’ll tell you what] we can do",
+   "to": null,
+   "why": "是告诉你我们能做什么，不是这样吧"
+  }
+ ]
+}

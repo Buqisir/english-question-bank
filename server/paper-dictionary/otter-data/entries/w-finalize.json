@@ -1,0 +1,154 @@
+{
+  "entryId": "w:finalize",
+  "headword": "finalize",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:final",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "final",
+        "kind": "base",
+        "entryId": "w:final"
+      },
+      {
+        "text": "ize",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [
+    "finalise"
+  ],
+  "ipa": {
+    "uk": "/ˈfaɪnəlaɪz/",
+    "us": "/ˈfaɪnəlaɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:finalize#p-main",
+      "ipa": {
+        "uk": "/ˈfaɪnəlaɪz/",
+        "us": "/ˈfaɪnəlaɪz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "finalizes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "finalizing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "finalized",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "finalises",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "finalising",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "finalised",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:finalize#s1",
+      "pos": "v.",
+      "glossZh": "敲定；定案",
+      "pronunciationId": "w:finalize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:finalize#e-1064c12f53035751",
+          "text": "Alice, we need to finalise our robot competition plan.",
+          "source": {
+            "paperId": "paper-mock-fujian-quanzhou-2026-03-first-simulation-exam",
+            "paperTitle": "泉州市2026届高中毕业班模拟考试（一）高三英语",
+            "groupId": "group:paper-mock-fujian-quanzhou-2026-03-first-simulation-exam:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 18,
+            "end": 26
+          }
+        },
+        {
+          "exampleId": "w:finalize#e-fc8d36b39d963abc",
+          "text": "We’re finalizing the regulations and will notify everyone once they’re ready for use.",
+          "source": {
+            "paperId": "paper-mock-shandong-heze-2026-05-second-mock",
+            "paperTitle": "菏泽市2026年高三二模考试英语试题",
+            "groupId": "group:paper-mock-shandong-heze-2026-05-second-mock:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 6,
+            "end": 16
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

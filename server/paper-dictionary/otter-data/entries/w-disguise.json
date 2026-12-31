@@ -1,0 +1,93 @@
+{
+  "entryId": "w:disguise",
+  "headword": "disguise",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/dɪsˈɡaɪz/",
+    "us": "/dɪsˈɡaɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:disguise#p-main",
+      "ipa": {
+        "uk": "/dɪsˈɡaɪz/",
+        "us": "/dɪsˈɡaɪz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "disguises",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "disguising",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "disguised",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:disguise#s1",
+      "pos": "v.",
+      "glossZh": "伪装；假扮",
+      "pronunciationId": "w:disguise#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:disguise#s2",
+      "pos": "n.",
+      "glossZh": "伪装",
+      "pronunciationId": "w:disguise#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,123 @@
+{
+  "entryId": "w:comprehend",
+  "headword": "comprehend",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "morphology": {
+    "kind": "rootOf",
+    "related": {
+      "entryId": "w:comprehension",
+      "headword": "comprehension"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌkɒmprɪˈhend/",
+    "us": "/ˌkɑːmprɪˈhend/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:comprehend#p-main",
+      "ipa": {
+        "uk": "/ˌkɒmprɪˈhend/",
+        "us": "/ˌkɑːmprɪˈhend/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "comprehends",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "comprehending",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "comprehended",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:comprehend#s1",
+      "pos": "v.",
+      "glossZh": "充分理解",
+      "pronunciationId": "w:comprehend#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:comprehend#e-0d0381a34d26afa9",
+          "text": "Is it because the material is too difficult to comprehend on the first reading or because you are asleep?",
+          "source": {
+            "paperId": "paper-gaokao-2026-zhejiang-jan",
+            "paperTitle": "2026年1月普通高等学校招生全国统一考试英语试卷",
+            "groupId": "group:paper-gaokao-2026-zhejiang-jan:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2026-zhejiang-jan:seven-choices:1",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 47,
+            "end": 57
+          }
+        },
+        {
+          "exampleId": "w:comprehend#e-4f7ba752c8c93b0c",
+          "text": "People with dyslexia have varying degrees of difficulty not only with reading and writing but also with pronouncing new words, recalling known words, recognizing rhymes, dividing words into syllables（音节）, and comprehending written material.",
+          "source": {
+            "paperId": "paper-mock-hubei-xiangyang-2026-03-senior-three-unified-survey-test",
+            "paperTitle": "2026年3月襄阳市高三年级统一调研测试英语试题卷",
+            "groupId": "group:paper-mock-hubei-xiangyang-2026-03-senior-three-unified-survey-test:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-xiangyang-2026-03-senior-three-unified-survey-test:reading-b:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 209,
+            "end": 222
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

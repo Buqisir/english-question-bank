@@ -1,0 +1,74 @@
+{
+  "entryId": "w:woolly",
+  "headword": "woolly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:wool",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "wool",
+        "kind": "base",
+        "entryId": "w:wool"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [
+    "wooly"
+  ],
+  "ipa": {
+    "uk": "/ˈwʊli/",
+    "us": "/ˈwʊli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:woolly#p-main",
+      "ipa": {
+        "uk": "/ˈwʊli/",
+        "us": "/ˈwʊli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:woolly#s1",
+      "pos": "adj.",
+      "glossZh": "羊毛的；毛茸茸的",
+      "pronunciationId": "w:woolly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

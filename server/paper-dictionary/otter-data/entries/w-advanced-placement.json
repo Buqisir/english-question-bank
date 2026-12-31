@@ -1,0 +1,95 @@
+{
+  "entryId": "w:advanced-placement",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "Advanced",
+      "Placement"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "Advanced",
+        "Placement"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 2,
+  "updatedAt": "2026-12-28",
+  "headword": "Advanced Placement",
+  "senses": [
+    {
+      "senseId": "w:advanced-placement#s1",
+      "pos": "n.",
+      "glossZh": "（美国高中的）大学先修课程（简称 AP）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [
+        {
+          "exampleId": "w:advanced-placement#e-5a933ec85cd1b1a6",
+          "text": "His eyes lit up as I explained how scholarships, loans, and grants could make college possible, then invited him to join my advanced placement chemistry class next year.",
+          "source": {
+            "paperId": "paper-mock-chongqing-jiulongpo-2025-11-senior-three-first-semester-midterm-exam",
+            "paperTitle": "重庆市九龙坡区2026届高三第一学期期中考试 英语学科 试题卷",
+            "groupId": "group:paper-mock-chongqing-jiulongpo-2025-11-senior-three-first-semester-midterm-exam:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-jiulongpo-2025-11-senior-three-first-semester-midterm-exam:reading-b:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 124,
+            "end": 142
+          }
+        },
+        {
+          "exampleId": "w:advanced-placement#e-3e476d8752c4644c",
+          "text": "College Board’s Advanced Placement Program (AP) enables willing and academically prepared students in high school to pursue college-level studies – with the opportunity to earn college credit, advanced placement, or both – before applying to college.",
+          "source": {
+            "paperId": "paper-mock-shandong-weifang-2026-02-first",
+            "paperTitle": "潍坊市2026届高考第一次模拟考试 英语",
+            "groupId": "group:paper-mock-shandong-weifang-2026-02-first:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-weifang-2026-02-first:reading-a:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 193,
+            "end": 211
+          }
+        }
+      ],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

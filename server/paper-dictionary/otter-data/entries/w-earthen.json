@@ -1,0 +1,72 @@
+{
+  "entryId": "w:earthen",
+  "headword": "earthen",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:earth",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "earth",
+        "kind": "base",
+        "entryId": "w:earth"
+      },
+      {
+        "text": "en",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɜːθən/",
+    "us": "/ˈɜːrθən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:earthen#p-main",
+      "ipa": {
+        "uk": "/ˈɜːθən/",
+        "us": "/ˈɜːrθən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:earthen#s1",
+      "pos": "adj.",
+      "glossZh": "泥土制的",
+      "pronunciationId": "w:earthen#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

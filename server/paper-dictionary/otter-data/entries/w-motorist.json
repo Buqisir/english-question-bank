@@ -1,0 +1,82 @@
+{
+  "entryId": "w:motorist",
+  "headword": "motorist",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:motor",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "motor",
+        "kind": "base",
+        "entryId": "w:motor"
+      },
+      {
+        "text": "ist",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈməʊtərɪst/",
+    "us": "/ˈmoʊtərɪst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:motorist#p-main",
+      "ipa": {
+        "uk": "/ˈməʊtərɪst/",
+        "us": "/ˈmoʊtərɪst/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "motorists",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:motorist#s1",
+      "pos": "n.",
+      "glossZh": "开车的人；驾车者",
+      "pronunciationId": "w:motorist#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

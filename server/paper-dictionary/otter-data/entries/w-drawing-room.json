@@ -1,0 +1,62 @@
+{
+  "entryId": "w:drawing-room",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "drawing",
+      "room"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "drawing",
+        "room"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "drawing rooms",
+      "tags": []
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-11",
+  "headword": "drawing room",
+  "senses": [
+    {
+      "senseId": "w:drawing-room#s1",
+      "pos": "短语",
+      "glossZh": "（旧式住宅的）客厅；会客室",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

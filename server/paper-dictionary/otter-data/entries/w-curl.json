@@ -1,0 +1,93 @@
+{
+  "entryId": "w:curl",
+  "headword": "curl",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/kɜːl/",
+    "us": "/kɜːrl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:curl#p-main",
+      "ipa": {
+        "uk": "/kɜːl/",
+        "us": "/kɜːrl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "curls",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "curling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "curled",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:curl#s1",
+      "pos": "v.",
+      "glossZh": "（使）卷曲；蜷缩（curl up）",
+      "pronunciationId": "w:curl#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:curl#s2",
+      "pos": "n.",
+      "glossZh": "卷发；卷曲物",
+      "pronunciationId": "w:curl#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

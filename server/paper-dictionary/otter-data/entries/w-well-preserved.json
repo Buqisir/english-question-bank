@@ -1,0 +1,112 @@
+{
+  "entryId": "w:well-preserved",
+  "headword": "well-preserved",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "well",
+        "kind": "part",
+        "entryId": "w:well"
+      },
+      {
+        "text": "preserved",
+        "kind": "part",
+        "entryId": "w:preserve"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌwel prɪˈzɜːvd/",
+    "us": "/ˌwel prɪˈzɜːrvd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:well-preserved#p-main",
+      "ipa": {
+        "uk": "/ˌwel prɪˈzɜːvd/",
+        "us": "/ˌwel prɪˈzɜːrvd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:well-preserved#s1",
+      "pos": "adj.",
+      "glossZh": "保存完好的",
+      "pronunciationId": "w:well-preserved#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:well-preserved#e-ebade09b9039db80",
+          "text": "Plus, the objects are so well-preserved that it’s like you’re stepping back in time.",
+          "source": {
+            "paperId": "paper-mock-jiangxi-nanchang-2025-m1",
+            "paperTitle": "南昌市2025届高三第一次模拟测试",
+            "groupId": "group:paper-mock-jiangxi-nanchang-2025-m1:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-8",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 25,
+            "end": 39
+          }
+        },
+        {
+          "exampleId": "w:well-preserved#e-3072423dd1f8e06e",
+          "text": "This casual attitude explains the meaning behind laobacha (old dad’s tea), which has been well-preserved in teahouses like Chunfu.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-qiangji-alliance-2025-12-senior-three-joint-exam",
+            "paperTitle": "浙江强基联盟2025年12月高三联考 英语",
+            "groupId": "group:paper-mock-zhejiang-qiangji-alliance-2025-12-senior-three-joint-exam:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-qiangji-alliance-2025-12-senior-three-joint-exam:grammar-fill:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 90,
+            "end": 104
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28",
+  "relatedPhrases": [
+    "w:well-preserved-phrase"
+  ]
+}

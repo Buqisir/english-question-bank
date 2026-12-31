@@ -1,0 +1,92 @@
+{
+  "entryId": "w:inference",
+  "headword": "inference",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:infer",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "infer",
+        "kind": "base",
+        "entryId": "w:infer"
+      },
+      {
+        "text": "ence",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɪnfərəns/",
+    "us": "/ˈɪnfərəns/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:inference#p-main",
+      "ipa": {
+        "uk": "/ˈɪnfərəns/",
+        "us": "/ˈɪnfərəns/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "inferences",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:inference#s1",
+      "pos": "n.",
+      "glossZh": "推理；推断",
+      "pronunciationId": "w:inference#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:inference#s2",
+      "pos": "n.",
+      "glossZh": "推断出的结论",
+      "pronunciationId": "w:inference#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

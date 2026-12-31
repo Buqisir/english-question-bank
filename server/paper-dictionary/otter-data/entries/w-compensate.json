@@ -1,0 +1,119 @@
+{
+  "entryId": "w:compensate",
+  "headword": "compensate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈkɒmpənseɪt/",
+    "us": "/ˈkɑːmpənseɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:compensate#p-main",
+      "ipa": {
+        "uk": "/ˈkɒmpənseɪt/",
+        "us": "/ˈkɑːmpənseɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "compensates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "compensating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "compensated",
+      "tags": [
+        "participle",
+        "past",
+        "third-person",
+        "plural",
+        "subjunctive"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:compensate#s1",
+      "pos": "v.",
+      "glossZh": "弥补；赔偿；补偿",
+      "pronunciationId": "w:compensate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:compensate#e-fbd2d0f938230e89",
+          "text": "To better understand whether mind wandering might compensate (弥补) for lost sleep, Simor and his colleagues next plan to study sleep loss.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-10-second",
+            "paperTitle": "重庆市巴蜀中学校高2026届第二次质量检测",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-10-second:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-10-second:reading-c:19",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 50,
+            "end": 60
+          }
+        },
+        {
+          "exampleId": "w:compensate#e-7084437857f0bddb",
+          "text": "They will also be compensated $100 for completing a final feedback survey that asks about their experience with the device’s features, ease of use, and any suggested improvements.",
+          "source": {
+            "paperId": "paper-mock-nb-2026-m2",
+            "paperTitle": "宁波市2025学年第二学期高考模拟考试",
+            "groupId": "group:paper-mock-nb-2026-m2:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-nb-2026-m2:reading-a:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 18,
+            "end": 29
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

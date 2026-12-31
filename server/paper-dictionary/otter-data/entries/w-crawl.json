@@ -1,0 +1,130 @@
+{
+  "entryId": "w:crawl",
+  "headword": "crawl",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/krɔːl/",
+    "us": "/krɔːl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:crawl#p-main",
+      "ipa": {
+        "uk": "/krɔːl/",
+        "us": "/krɔːl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "crawls",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "crawling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "crawled",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:crawl#s1",
+      "pos": "v.",
+      "glossZh": "爬行；缓慢移动",
+      "pronunciationId": "w:crawl#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:crawl#e-298209b0c4af49a7",
+          "text": "Steep rocks forced me to crawl on all fours.",
+          "source": {
+            "paperId": "paper-mock-guangdong-2025-12-second-joint-survey",
+            "paperTitle": "广东省2026届普通高中毕业班第二次调研考试英语",
+            "groupId": "group:paper-mock-guangdong-2025-12-second-joint-survey:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-2025-12-second-joint-survey:writing-continuation:5",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 25,
+            "end": 30
+          }
+        },
+        {
+          "exampleId": "w:crawl#e-22cdd9b7edefb33f",
+          "text": "Within the cage are three human figures with a large group of insects crawling over them.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-subei-eight-cities-2025-05",
+            "paperTitle": "2025届苏北八地市5月高三调研考试英语",
+            "groupId": "group:paper-mock-jiangsu-subei-eight-cities-2025-05:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-subei-eight-cities-2025-05:reading-b:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 70,
+            "end": 78
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:crawl#s2",
+      "pos": "n.",
+      "glossZh": "爬行；缓慢移动（bar crawl 逐家串酒吧）",
+      "pronunciationId": "w:crawl#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

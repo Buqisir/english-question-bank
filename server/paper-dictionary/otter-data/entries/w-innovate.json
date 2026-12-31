@@ -1,0 +1,123 @@
+{
+  "entryId": "w:innovate",
+  "headword": "innovate",
+  "kind": "word",
+  "lists": [],
+  "curriculumRoot": true,
+  "morphology": {
+    "kind": "rootOf",
+    "related": {
+      "entryId": "w:innovation",
+      "headword": "innovation"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɪnəveɪt/",
+    "us": "/ˈɪnəveɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:innovate#p-main",
+      "ipa": {
+        "uk": "/ˈɪnəveɪt/",
+        "us": "/ˈɪnəveɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "innovates",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "innovating",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "innovated",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:innovate#s1",
+      "pos": "v.",
+      "glossZh": "创新；采用新做法",
+      "pronunciationId": "w:innovate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:innovate#e-c0b407eea8a10dc7",
+          "text": "Their future depends on our collective ability to adapt, innovate, and protect their habitats.",
+          "source": {
+            "paperId": "paper-mock-anhui-hefei-2026-02-first",
+            "paperTitle": "2026年合肥市高三第一次教学质量检测英语",
+            "groupId": "group:paper-mock-anhui-hefei-2026-02-first:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-hefei-2026-02-first:reading-d:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 57,
+            "end": 65
+          }
+        },
+        {
+          "exampleId": "w:innovate#e-89576b8ff03592c7",
+          "text": "Since she moved back, Wendy has been working with Practical Farmers of Iowa (PFI), a farmer-led nonprofit, to innovate the way her family farms.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-jiaxing-2025-12-senior-three-first-mock",
+            "paperTitle": "嘉兴市2026届高三第一次模拟考试英语试题",
+            "groupId": "group:paper-mock-zhejiang-jiaxing-2025-12-senior-three-first-mock:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-zhejiang-jiaxing-2025-12-senior-three-first-mock:reading-b:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 110,
+            "end": 118
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

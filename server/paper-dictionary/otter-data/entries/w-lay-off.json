@@ -1,0 +1,89 @@
+{
+  "entryId": "w:lay-off",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "lay",
+      "off"
+    ],
+    "separable": true,
+    "alternatives": [
+      [
+        "lay",
+        "off"
+      ],
+      [
+        "lay",
+        {
+          "slot": "sb"
+        },
+        "off"
+      ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "to",
+          "of",
+          "sugar",
+          "sweets",
+          "alcohol",
+          "smoking",
+          "junk",
+          "salt"
+        ],
+        "notNear": [
+          "coast",
+          "junk",
+          "snacks",
+          "island",
+          "shore",
+          "harbor",
+          "harbour"
+        ]
+      }
+    ],
+    "inflects": true
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "lay (sb) off",
+  "senses": [
+    {
+      "senseId": "w:lay-off#s1",
+      "pos": "短语",
+      "glossZh": "（因经营等原因）解雇，裁员",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

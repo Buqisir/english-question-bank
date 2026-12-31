@@ -1,0 +1,135 @@
+{
+  "entryId": "w:happily",
+  "headword": "happily",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:happy",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "happy",
+        "kind": "base",
+        "entryId": "w:happy"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈhæpɪli/",
+    "us": "/ˈhæpɪli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:happily#p-main",
+      "ipa": {
+        "uk": "/ˈhæpɪli/",
+        "us": "/ˈhæpɪli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:happily#s1",
+      "pos": "adv.",
+      "glossZh": "愉快地；高兴地",
+      "pronunciationId": "w:happily#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:happily#e-0e21498e56127bce",
+          "text": "In an instant, a woman raced into my house and left happily with the vase.",
+          "source": {
+            "paperId": "paper-gaokao-2025-i",
+            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2025-i:cloze",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-i:cloze:3",
+              "sentence": 6
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 52,
+            "end": 59
+          }
+        },
+        {
+          "exampleId": "w:happily#e-b5c872aabef0a903",
+          "text": "I was __55__ with a huge smile on my face and happily went back to watching the sunset.",
+          "source": {
+            "paperId": "paper-gaokao-2025-eight-provinces-jan",
+            "paperTitle": "2025年高考综合改革适应性演练英语",
+            "groupId": "group:paper-gaokao-2025-eight-provinces-jan:cloze",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-eight-provinces-jan:cloze:5",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 46,
+            "end": 53
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:happily#s2",
+      "pos": "adv.",
+      "glossZh": "乐意地；愿意地",
+      "pronunciationId": "w:happily#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:happily#s3",
+      "pos": "adv.",
+      "glossZh": "幸好；幸运的是",
+      "pronunciationId": "w:happily#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

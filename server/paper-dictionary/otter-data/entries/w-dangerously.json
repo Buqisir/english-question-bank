@@ -1,0 +1,109 @@
+{
+  "entryId": "w:dangerously",
+  "headword": "dangerously",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:dangerous",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "dangerous",
+        "kind": "base",
+        "entryId": "w:dangerous"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdeɪndʒərəsli/",
+    "us": "/ˈdeɪndʒərəsli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:dangerously#p-main",
+      "ipa": {
+        "uk": "/ˈdeɪndʒərəsli/",
+        "us": "/ˈdeɪndʒərəsli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:dangerously#s1",
+      "pos": "adv.",
+      "glossZh": "危险地；严重地",
+      "pronunciationId": "w:dangerously#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:dangerously#e-fe409258d504159d",
+          "text": "The dumplings arrive steaming and dangerously hot.",
+          "source": {
+            "paperId": "paper-gaokao-2023-i",
+            "paperTitle": "2023年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2023-i:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-i:grammar-fill:1",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 34,
+            "end": 45
+          }
+        },
+        {
+          "exampleId": "w:dangerously#e-67948c73525f1bda",
+          "text": "One result is that hundreds of millions more people worldwide are already living dangerously close to the rising ocean than previously estimated.",
+          "source": {
+            "paperId": "paper-mock-hebei-shijiazhuang-2026-04-second-teaching-quality-test",
+            "paperTitle": "石家庄市2026届普通高中学校毕业年级教学质量检测（二）英语试卷",
+            "groupId": "group:paper-mock-hebei-shijiazhuang-2026-04-second-teaching-quality-test:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-hebei-shijiazhuang-2026-04-second-teaching-quality-test:reading-d:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 81,
+            "end": 92
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

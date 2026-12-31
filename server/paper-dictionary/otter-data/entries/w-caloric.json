@@ -1,0 +1,57 @@
+{
+  "entryId": "w:caloric",
+  "headword": "caloric",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "variants": [],
+  "ipa": {
+    "uk": "/kəˈlɒrɪk/",
+    "us": "/kəˈlɑːrɪk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:caloric#p-main",
+      "ipa": {
+        "uk": "/kəˈlɒrɪk/",
+        "us": "/kəˈlɑːrɪk/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:caloric#s1",
+      "pos": "adj.",
+      "glossZh": "热量的；卡路里的",
+      "pronunciationId": "w:caloric#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:roadmap",
+  "headword": "roadmap",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "road",
+        "kind": "part",
+        "entryId": "w:road"
+      },
+      {
+        "text": "map",
+        "kind": "part",
+        "entryId": "w:map"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈrəʊdmæp/",
+    "us": "/ˈroʊdmæp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:roadmap#p-main",
+      "ipa": {
+        "uk": "/ˈrəʊdmæp/",
+        "us": "/ˈroʊdmæp/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:roadmap#s1",
+      "pos": "n.",
+      "glossZh": "路线图；（行动）计划",
+      "pronunciationId": "w:roadmap#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,122 @@
+{
+  "entryId": "w:professionally",
+  "headword": "professionally",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:professional",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "professional",
+        "kind": "base",
+        "entryId": "w:professional"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/prəˈfeʃənəli/",
+    "us": "/prəˈfeʃənəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:professionally#p-main",
+      "ipa": {
+        "uk": "/prəˈfeʃənəli/",
+        "us": "/prəˈfeʃənəli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:professionally#s1",
+      "pos": "adv.",
+      "glossZh": "职业上",
+      "pronunciationId": "w:professionally#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:professionally#e-4268e385b8b97735",
+          "text": "• Open to all eligible participants, excluding employees of Key Publishing/easyJet, their immediate family, and those professionally linked to the competition.",
+          "source": {
+            "paperId": "paper-mock-shandong-binzhou-2026-01-senior-three-first-semester-final-exam",
+            "paperTitle": "山东省滨州市2025—2026学年度第一学期期末测试 高三英语试题",
+            "groupId": "group:paper-mock-shandong-binzhou-2026-01-senior-three-first-semester-final-exam:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-binzhou-2026-01-senior-three-first-semester-final-exam:reading-a:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 118,
+            "end": 132
+          }
+        },
+        {
+          "exampleId": "w:professionally#e-5cb89651d3a6ba47",
+          "text": "But it wasn’t until people started offering to pay us for our creations that we ever thought of doing it professionally.",
+          "source": {
+            "paperId": "paper-mock-shandong-jining-2026-01-senior-three-first-semester-quality-test",
+            "paperTitle": "济宁市2025—2026学年度第一学期高三质量检测英语试题",
+            "groupId": "group:paper-mock-shandong-jining-2026-01-senior-three-first-semester-quality-test:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jining-2026-01-senior-three-first-semester-quality-test:writing-continuation:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 105,
+            "end": 119
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:professionally#s2",
+      "pos": "adv.",
+      "glossZh": "专业地",
+      "pronunciationId": "w:professionally#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

@@ -1,0 +1,20 @@
+/* 同一块地方换内容（shared-ui/ContentSwap.tsx）。动效在 JS 里（Web Animations，时长读 motion.css 的角色）；
+ * 这里只管替身的位置：叠在外框左上角，不占版面、不接指针。 */
+.eqb-content-swap {
+  position: relative;
+  min-width: 0;
+}
+
+.eqb-content-swap__ghost {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  margin: 0;
+  pointer-events: none;
+}
+
+/* 演的那一小会儿横向裁掉：替身和新内容叠着时不撑出横向滚动条（Mac 常显滚动条会一闪）。 */
+.eqb-content-swap[data-swapping] {
+  overflow-x: clip;
+}

@@ -1,0 +1,109 @@
+{
+  "entryId": "w:practicality",
+  "headword": "practicality",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:practical",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "practical",
+        "kind": "base",
+        "entryId": "w:practical"
+      },
+      {
+        "text": "ity",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌpræktɪˈkæləti/",
+    "us": "/ˌpræktɪˈkæləti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:practicality#p-main",
+      "ipa": {
+        "uk": "/ˌpræktɪˈkæləti/",
+        "us": "/ˌpræktɪˈkæləti/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:practicality#s1",
+      "pos": "n.",
+      "glossZh": "实用性；可行性",
+      "pronunciationId": "w:practicality#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:practicality#e-7fdb535b882b817c",
+          "text": "Compared with traditional clothing, “New Chinese Style” emphasizes simplicity and practicality for everyday wear.",
+          "source": {
+            "paperId": "paper-mock-fujian-xiamen-2026-05-third-adaptability-exam",
+            "paperTitle": "厦门市2026届高中毕业班适应性练习 英语试题",
+            "groupId": "group:paper-mock-fujian-xiamen-2026-05-third-adaptability-exam:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-xiamen-2026-05-third-adaptability-exam:grammar-fill:2",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 82,
+            "end": 94
+          }
+        },
+        {
+          "exampleId": "w:practicality#e-908af2044e181c99",
+          "text": "Despite their hundreds of years of __57__ (exist) and proven practicality, skywell buildings have often been forgotten by people who prefer modern facilities.",
+          "source": {
+            "paperId": "paper-mock-fujian-putian-2026-05-adaptability-exam",
+            "paperTitle": "莆田市2026届高中毕业班适应性练习 英语试题",
+            "groupId": "group:paper-mock-fujian-putian-2026-05-adaptability-exam:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-putian-2026-05-adaptability-exam:grammar-fill:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 61,
+            "end": 73
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

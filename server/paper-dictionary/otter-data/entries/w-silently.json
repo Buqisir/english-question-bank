@@ -1,0 +1,109 @@
+{
+  "entryId": "w:silently",
+  "headword": "silently",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:silent",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "silent",
+        "kind": "base",
+        "entryId": "w:silent"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsaɪləntli/",
+    "us": "/ˈsaɪləntli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:silently#p-main",
+      "ipa": {
+        "uk": "/ˈsaɪləntli/",
+        "us": "/ˈsaɪləntli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:silently#s1",
+      "pos": "adv.",
+      "glossZh": "无声地；悄无声息地",
+      "pronunciationId": "w:silently#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:silently#e-439079a590a3662e",
+          "text": "Holding up her phone, Corinne recorded the bird’s distinctive call while silently hoping to get lucky with a sighting.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-04-eighth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（八）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-04-eighth:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-04-eighth:writing-continuation:3",
+              "sentence": 8
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 73,
+            "end": 81
+          }
+        },
+        {
+          "exampleId": "w:silently#e-037fba862d0e5e3b",
+          "text": "As the small boat moved __68__ (gentle) along the river he was left speechless by the mountains being silently reflected in the water.",
+          "source": {
+            "paperId": "paper-gaokao-2020-national-iii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅲ卷）",
+            "groupId": "group:paper-gaokao-2020-national-iii:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2020-national-iii:grammar-fill:2",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 102,
+            "end": 110
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

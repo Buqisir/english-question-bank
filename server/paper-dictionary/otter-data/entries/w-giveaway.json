@@ -1,0 +1,120 @@
+{
+  "entryId": "w:giveaway",
+  "headword": "giveaway",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "give",
+        "kind": "part",
+        "entryId": "w:give"
+      },
+      {
+        "text": "away",
+        "kind": "part",
+        "entryId": "w:away"
+      }
+    ],
+    "phrase": {
+      "entryId": "w:give-away",
+      "headword": "give (sb/sth) away"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɡɪvəweɪ/",
+    "us": "/ˈɡɪvəweɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:giveaway#p-main",
+      "ipa": {
+        "uk": "/ˈɡɪvəweɪ/",
+        "us": "/ˈɡɪvəweɪ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "giveaways",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:giveaway#s1",
+      "pos": "n.",
+      "glossZh": "赠品；赠送活动",
+      "pronunciationId": "w:giveaway#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:giveaway#e-26873240f1f4dc6e",
+          "text": "Students are encouraged to bring their school ID cards, as there may be surprise rewards or giveaways during the event.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-zhenjiang-2026-02-senior-three-zero-mock",
+            "paperTitle": "镇江市2025-2026学年上学期高三“零模”英语试卷",
+            "groupId": "group:paper-mock-jiangsu-zhenjiang-2026-02-senior-three-zero-mock:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 92,
+            "end": 101
+          }
+        },
+        {
+          "exampleId": "w:giveaway#e-3dd7ec6924455c75",
+          "text": "I was thinking we should start with the big concert ticket giveaway.",
+          "source": {
+            "paperId": "paper-mock-shandong-jining-2026-05-third-mock",
+            "paperTitle": "济宁市2026年高考第三次模拟考试英语学科试题卷",
+            "groupId": "group:paper-mock-shandong-jining-2026-05-third-mock:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 59,
+            "end": 67
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

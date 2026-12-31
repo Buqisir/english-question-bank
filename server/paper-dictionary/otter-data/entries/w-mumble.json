@@ -1,0 +1,93 @@
+{
+  "entryId": "w:mumble",
+  "headword": "mumble",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmʌmbəl/",
+    "us": "/ˈmʌmbəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:mumble#p-main",
+      "ipa": {
+        "uk": "/ˈmʌmbəl/",
+        "us": "/ˈmʌmbəl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "mumbles",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "mumbling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "mumbled",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:mumble#s1",
+      "pos": "v.",
+      "glossZh": "咕哝；含糊地说",
+      "pronunciationId": "w:mumble#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:mumble#s2",
+      "pos": "n.",
+      "glossZh": "咕哝",
+      "pronunciationId": "w:mumble#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

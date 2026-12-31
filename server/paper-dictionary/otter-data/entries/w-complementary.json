@@ -1,0 +1,57 @@
+{
+  "entryId": "w:complementary",
+  "headword": "complementary",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌkɒmplɪˈmentri/",
+    "us": "/ˌkɑːmplɪˈmentri/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:complementary#p-main",
+      "ipa": {
+        "uk": "/ˌkɒmplɪˈmentri/",
+        "us": "/ˌkɑːmplɪˈmentri/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:complementary#s1",
+      "pos": "adj.",
+      "glossZh": "互补的；补充的",
+      "pronunciationId": "w:complementary#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

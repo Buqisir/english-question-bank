@@ -1,0 +1,108 @@
+{
+  "entryId": "w:soft-drink",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "soft",
+      "drink"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "soft",
+        "drink"
+      ],
+      [
+        "soft",
+        "drinks"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "soft drinks",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 2,
+  "updatedAt": "2026-12-28",
+  "headword": "soft drink",
+  "senses": [
+    {
+      "senseId": "w:soft-drink#s1",
+      "pos": "短语",
+      "glossZh": "软饮料；不含酒精的饮料",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [
+        "w:soft#s6"
+      ],
+      "examples": [
+        {
+          "exampleId": "w:soft-drink#e-e9df7f960beb9046",
+          "text": "“The kids literally come to school with bags of snacks and large bottles of soft drinks,” she says.",
+          "source": {
+            "paperId": "paper-gaokao-2023-ii",
+            "paperTitle": "2023年普通高等学校招生全国统一考试英语（新课标Ⅱ卷）",
+            "groupId": "group:paper-gaokao-2023-ii:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-ii:reading-b:2",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 76,
+            "end": 87
+          }
+        },
+        {
+          "exampleId": "w:soft-drink#e-d926c39d0ee844c3",
+          "text": "First announced in April, 2016, the tax which applies to soft drinks containing more than 5g of sugar per 100ml, was introduced to help reduce childhood obesity（肥胖）.",
+          "source": {
+            "paperId": "paper-gaokao-2022-national-b",
+            "paperTitle": "2022 年普通高等学校招生全国统一考试英语（全国乙卷）",
+            "groupId": "group:paper-gaokao-2022-national-b:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-national-b:reading-d:2",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 57,
+            "end": 68
+          }
+        }
+      ],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

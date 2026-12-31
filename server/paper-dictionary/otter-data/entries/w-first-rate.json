@@ -1,0 +1,72 @@
+{
+  "entryId": "w:first-rate",
+  "headword": "first-rate",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "first",
+        "kind": "part",
+        "entryId": "w:first"
+      },
+      {
+        "text": "rate",
+        "kind": "part",
+        "entryId": "w:rate"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌfɜːst ˈreɪt/",
+    "us": "/ˌfɜːrst ˈreɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:first-rate#p-main",
+      "ipa": {
+        "uk": "/ˌfɜːst ˈreɪt/",
+        "us": "/ˌfɜːrst ˈreɪt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:first-rate#s1",
+      "pos": "adj.",
+      "glossZh": "一流的；优秀的",
+      "pronunciationId": "w:first-rate#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

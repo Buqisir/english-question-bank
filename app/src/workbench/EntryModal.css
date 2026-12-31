@@ -1,0 +1,129 @@
+/* 录题面板 EntryModal 的正文。 */
+
+/* 录题面板（.entry-backdrop / .entry-panel / .entry-header*）和草稿卷「保存 PDF 到个人空间」（.draft-modal-backdrop）
+   换成共用 Dialog（shared-ui/Dialog.tsx，构件厂 2026-11-14）：原生 <dialog> 的铺满、遮罩、面板、标题行这几条删掉，
+   录题面板正文的 .entry-form 留下 fieldset 那几条，滚动和内边距归 dialog.css 的 .eqb-dialog-body。 */
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--muted);
+  background: transparent;
+  transition: color var(--motion-state), background var(--motion-state), border-color var(--motion-state);
+}
+
+.icon-button:hover {
+  color: var(--ink);
+  background: var(--eqb-color-state-hover);
+}
+
+.entry-form fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 14px;
+  margin: 0 0 18px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.entry-form legend {
+  padding: 0 6px;
+  color: var(--ink-strong);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.entry-form .wide {
+  grid-column: 1 / -1;
+}
+
+.question-entry-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.question-entry-toolbar strong {
+  display: block;
+  color: var(--ink-strong);
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.question-entry-toolbar span {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.entry-question-card {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-strong);
+}
+
+.entry-question-card:last-child {
+  margin-bottom: 0;
+}
+
+.entry-question-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.entry-question-title strong {
+  color: var(--ink-strong);
+  font-size: 14px;
+}
+
+.entry-question-title .icon-button {
+  width: 32px;
+  height: 32px;
+}
+
+.entry-question-grid {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0 12px;
+}
+
+/* 录题面板的字段（shared-ui/Field）上下隔 16，小题卡片里隔 12，是原来 .field 的 margin-bottom 搬过来的（§8 组与组 16）。
+ * Explicit-Cascade：后一条 (0,2,0) 写在后面，同档按先后赢，盖前一条。 */
+.entry-form .eqb-field {
+  margin-bottom: var(--eqb-space-4);
+}
+
+.entry-question-grid .eqb-field {
+  margin-bottom: var(--eqb-space-3);
+}
+
+@media (max-width: 780px) {
+  .entry-form fieldset {
+    grid-template-columns: 1fr;
+  }
+
+  .question-entry-toolbar,
+  .entry-question-title {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .entry-question-grid {
+    grid-template-columns: 1fr;
+  }
+}

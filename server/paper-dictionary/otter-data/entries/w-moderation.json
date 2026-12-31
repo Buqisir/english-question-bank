@@ -1,0 +1,107 @@
+{
+  "entryId": "w:moderation",
+  "headword": "moderation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌmɒdəˈreɪʃən/",
+    "us": "/ˌmɑːdəˈreɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:moderation#p-main",
+      "ipa": {
+        "uk": "/ˌmɒdəˈreɪʃən/",
+        "us": "/ˌmɑːdəˈreɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:moderation#s1",
+      "pos": "n.",
+      "glossZh": "适度；克制",
+      "pronunciationId": "w:moderation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:moderation#e-d2befc72c8a0f09b",
+          "text": "It’s more challenging to eat in moderation if you have unhealthy snacks at the ready, like cookies.",
+          "source": {
+            "paperId": "paper-gaokao-2024-national-a",
+            "paperTitle": "2024 年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2024-national-a:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-national-a:seven-choices:3",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 32,
+            "end": 42
+          }
+        },
+        {
+          "exampleId": "w:moderation#e-fac2df75844a3fc9",
+          "text": "Many people believe that working to the maximum is the secret to success, but research has found that moderation(适度) also gets results on the job.",
+          "source": {
+            "paperId": "paper-gaokao-2022-zhejiang-jun",
+            "paperTitle": "2022 年 6 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2022-zhejiang-jun:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-zhejiang-jun:reading-c:1",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 102,
+            "end": 112
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:moderation#s2",
+      "pos": "n.",
+      "glossZh": "调节；缓和",
+      "pronunciationId": "w:moderation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

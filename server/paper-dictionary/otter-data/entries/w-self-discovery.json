@@ -1,0 +1,72 @@
+{
+  "entryId": "w:self-discovery",
+  "headword": "self-discovery",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:discovery",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "self",
+        "kind": "prefix"
+      },
+      {
+        "text": "discovery",
+        "kind": "base",
+        "entryId": "w:discovery"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌself dɪˈskʌvəri/",
+    "us": "/ˌself dɪˈskʌvəri/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:self-discovery#p-main",
+      "ipa": {
+        "uk": "/ˌself dɪˈskʌvəri/",
+        "us": "/ˌself dɪˈskʌvəri/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:self-discovery#s1",
+      "pos": "n.",
+      "glossZh": "自我发现；自我认识",
+      "pronunciationId": "w:self-discovery#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

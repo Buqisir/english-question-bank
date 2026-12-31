@@ -1,0 +1,114 @@
+{
+  "entryId": "w:residence",
+  "headword": "residence",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈrezɪdəns/",
+    "us": "/ˈrezɪdəns/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:residence#p-main",
+      "ipa": {
+        "uk": "/ˈrezɪdəns/",
+        "us": "/ˈrezɪdəns/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "residences",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:residence#s1",
+      "pos": "n.",
+      "glossZh": "居住地；住所",
+      "pronunciationId": "w:residence#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:residence#e-d4a21174a0deb262",
+          "text": "People can pick up a package from a locker at a time that suits them, in a convenient location near their residence or workplace.",
+          "source": {
+            "paperId": "paper-mock-shandong-jining-2026-03-first",
+            "paperTitle": "济宁市2026年高考第一次模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-jining-2026-03-first:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jining-2026-03-first:reading-a:1",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 106,
+            "end": 115
+          }
+        },
+        {
+          "exampleId": "w:residence#e-c8cd58bca5e85a41",
+          "text": "Remember to provide your full name, your residence, and a phone number we can use to contact you during regular hours.",
+          "source": {
+            "paperId": "paper-mock-tianyu-2026-m4",
+            "paperTitle": "2025-2026学年第二学期天域全国名校协作体联考",
+            "groupId": "group:paper-mock-tianyu-2026-m4:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-tianyu-2026-m4:reading-a:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 41,
+            "end": 50
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:residence#s2",
+      "pos": "n.",
+      "glossZh": "住宅；住房",
+      "pronunciationId": "w:residence#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

@@ -1,0 +1,108 @@
+{
+  "entryId": "w:curiosity",
+  "headword": "curiosity",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:curious",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌkjʊəriˈɒsəti/",
+    "us": "/ˌkjʊriˈɑːsəti/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:curiosity#p-main",
+      "ipa": {
+        "uk": "/ˌkjʊəriˈɒsəti/",
+        "us": "/ˌkjʊriˈɑːsəti/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:curiosity#s1",
+      "pos": "n.",
+      "glossZh": "好奇心",
+      "pronunciationId": "w:curiosity#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:curiosity#e-c491640c0f4405a1",
+          "text": "It’s not about the words themselves or how we learn them, but the wanting to know them, the curiosity and the appetite.",
+          "source": {
+            "paperId": "paper-gaokao-2026-i",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国I卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-i:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2026-i:reading-b:5",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 92,
+            "end": 101
+          }
+        },
+        {
+          "exampleId": "w:curiosity#e-426af123e6453743",
+          "text": "He was thrilled to be doing the comedy that he always felt he should do, but even during his last few years, he always had a sense of curiosity, wondering what new role or challenge might be just around the corner.",
+          "source": {
+            "paperId": "paper-gaokao-2021-zhejiang-jun",
+            "paperTitle": "2021 年 6 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2021-zhejiang-jun:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-zhejiang-jun:reading-a:3",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 134,
+            "end": 143
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:curiosity#s2",
+      "pos": "n.",
+      "glossZh": "稀奇的事物；奇特现象",
+      "pronunciationId": "w:curiosity#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 4,
+  "updatedAt": "2026-12-29"
+}

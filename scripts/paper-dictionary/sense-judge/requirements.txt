@@ -1,0 +1,5 @@
+# 判义近邻工具（离线，云端或 Mac；不上生产服务器）。torch 用 CPU 版：
+#   pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+#   pip install -r requirements.txt
+transformers==5.27.0
+numpy>=2.0

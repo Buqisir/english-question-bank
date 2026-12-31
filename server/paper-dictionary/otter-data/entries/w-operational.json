@@ -1,0 +1,122 @@
+{
+  "entryId": "w:operational",
+  "headword": "operational",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:operation",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "operation",
+        "kind": "base",
+        "entryId": "w:operation"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌɒpəˈreɪʃənəl/",
+    "us": "/ˌɑːpəˈreɪʃənəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:operational#p-main",
+      "ipa": {
+        "uk": "/ˌɒpəˈreɪʃənəl/",
+        "us": "/ˌɑːpəˈreɪʃənəl/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:operational#s1",
+      "pos": "adj.",
+      "glossZh": "运营的；操作上的",
+      "pronunciationId": "w:operational#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:operational#e-0c5fbd0918d1f629",
+          "text": "Yet focusing on energy alone cannot break the cycle of increasing environmental and operational pressures.",
+          "source": {
+            "paperId": "paper-mock-fujian-putian-2026-05-adaptability-exam",
+            "paperTitle": "莆田市2026届高中毕业班适应性练习 英语试题",
+            "groupId": "group:paper-mock-fujian-putian-2026-05-adaptability-exam:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-putian-2026-05-adaptability-exam:reading-a:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 84,
+            "end": 95
+          }
+        },
+        {
+          "exampleId": "w:operational#e-fad91d6a3c1c5537",
+          "text": "In industrial and agricultural settings, embedded AI can dramatically enhance operational efficiency.",
+          "source": {
+            "paperId": "paper-mock-zj-jinliqu-2026-mar-m2",
+            "paperTitle": "金丽衢十二校2025-2026学年高三第二次联考",
+            "groupId": "group:paper-mock-zj-jinliqu-2026-mar-m2:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-jinliqu-2026-mar-m2:seven-choices:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 78,
+            "end": 89
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:operational#s2",
+      "pos": "adj.",
+      "glossZh": "可使用的；运转中的",
+      "pronunciationId": "w:operational#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

@@ -1,0 +1,123 @@
+# macOS / editor
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.sw?
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+*.local
+*secret*
+*Secret*
+*.key
+*.pem
+*api-key*
+*API_KEY*
+rclone.conf
+rclone*.conf
+# 词典词条文件名来自词头（w-in-secret.json、w-api-key.json 也合法），上面的密钥规则不能挡住它们。
+# scripts/verify-otter-index.mjs 检查这一点。
+!server/paper-dictionary/otter-data/entries/*.json
+!app/public/vocabulary-assets/**/*.svg
+!app/public/vocabulary-assets/**/*.mp3
+
+# Dependencies / builds
+# 不带斜杠：本地把 node_modules 链成符号链接时也要挡住
+node_modules
+app/node_modules/
+app/dist/
+app/dist-ssr/
+dist/
+dist-ssr/
+
+# Logs / runtime state
+*.log
+*.pid
+.amp/portals/*
+.amp/orb-profile
+.amp/import-review-origin
+.amp/local-review-lifecycle.flock
+# 检查脚本的本地证据（截图、PDF），规范里按路径引用，不进仓库
+.amp/in/
+server/logs/
+.playwright-cli/
+app/.playwright-cli/
+.impeccable/hook.cache.json
+.impeccable/hook.pending.json
+.impeccable/live/
+app/.impeccable/
+
+# Local databases and scratch work
+*.sqlite
+*.sqlite-*
+*.db
+data/*
+!data/.gitkeep
+!data/sql/
+!data/sql/**
+!data/vocabulary/
+!data/vocabulary/**
+data/user-space/files/
+.scratch/
+__pycache__/
+
+# Imported source files, generated exports, reports, and browser output
+真题例卷/
+imports/*
+!imports/.gitkeep
+exports/*
+!exports/.gitkeep
+app/public/paper-assets/*/versions/
+app/public/paper-assets/*/latest/canonical-paper-publication-ref-v1.json
+reports/*
+!reports/difficulty-calibration-v1.md
+!reports/full-bcd-difficulty-calibration-v1.md
+!reports/print-visual-qa-guangdong-2026.md
+!reports/reading-analysis-quote-coverage.md
+output/
+data/published-blobs/
+
+# Local model weights
+models/
+*.gguf
+*.safetensors
+
+# Rendered/generated document previews
+docs/rendered-*/
+
+# Contract-file hook unlock marker (per-cut, never committed)
+.claude/contract-unlock
+
+# Secret backstop. Keep this block last: the directory re-includes above
+# (for example !data/vocabulary/**) would otherwise un-ignore these files.
+**/.DS_Store
+**/.env
+**/.env.*
+!**/.env.example
+**/*.pem
+**/*.key
+**/*.p8
+**/*.p12
+**/*.pfx
+**/*.jks
+**/*.keystore
+**/id_rsa
+**/id_rsa.*
+**/id_ecdsa
+**/id_ecdsa.*
+**/id_ed25519
+**/id_ed25519.*
+!**/id_*.pub
+**/credentials.json
+**/credentials*.json
+**/service-account*.json
+**/*service-account*.json
+**/client_secret*.json
+**/config.local.json
+**/*.local.json
+**/.netrc
+**/.htpasswd
+**/rclone*.conf

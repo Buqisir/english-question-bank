@@ -1,0 +1,79 @@
+{
+  "entryId": "w:certify",
+  "headword": "certify",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsɜːtɪfaɪ/",
+    "us": "/ˈsɜːrtɪfaɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:certify#p-main",
+      "ipa": {
+        "uk": "/ˈsɜːtɪfaɪ/",
+        "us": "/ˈsɜːrtɪfaɪ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "certifies",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "certifying",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "certified",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:certify#s1",
+      "pos": "v.",
+      "glossZh": "证明；发证书给",
+      "pronunciationId": "w:certify#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

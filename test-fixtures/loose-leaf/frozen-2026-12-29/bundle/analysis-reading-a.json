@@ -1,0 +1,302 @@
+{
+  "schemaVersion": "reading-choice-analysis-v1",
+  "paperId": "paper-synthetic-repair-whole",
+  "sourceAssetVersion": 1,
+  "targetGroups": [
+    "group:paper-synthetic-repair-whole:reading-a"
+  ],
+  "groups": {
+    "group:paper-synthetic-repair-whole:reading-a": {
+      "overview": "Reading A analysis",
+      "fullTranslationZh": "用于验证教学标注的合成译文。",
+      "selectedLongSentences": [
+        {
+          "sentenceId": "sentence:group:paper-synthetic-repair-whole:reading-a",
+          "paragraphId": "block:paper-synthetic-repair-whole:reading-a:1",
+          "sourceText": "The library keeps one small promise to every reader in town.",
+          "displayText": "The library keeps one small promise to every reader in town.",
+          "relatedQuestionIds": [
+            "question:paper-synthetic-repair-whole:21",
+            "question:paper-synthetic-repair-whole:22",
+            "question:paper-synthetic-repair-whole:23"
+          ],
+          "translationZh": "用于验证教学标注的合成译文。",
+          "analysisZh": "合成夹具用于验证长难句结构关系。",
+          "underlineRanges": [
+            {
+              "start": 0,
+              "end": 1,
+              "quote": "T"
+            }
+          ]
+        }
+      ],
+      "teachingContent": {
+        "schemaVersion": "objective-teaching-content-v1",
+        "sourceTextId": "source:group:paper-synthetic-repair-whole:reading-a",
+        "sourceAssetVersion": 1,
+        "translation": {
+          "textId": "translation:group:paper-synthetic-repair-whole:reading-a",
+          "legacyField": "fullTranslationZh",
+          "paragraphs": [
+            {
+              "paragraphId": "translation-paragraph:group:paper-synthetic-repair-whole:reading-a",
+              "sourceParagraphIds": [
+                "block:paper-synthetic-repair-whole:reading-a:1"
+              ],
+              "start": 0,
+              "end": 14,
+              "quote": "用于验证教学标注的合成译文。"
+            }
+          ]
+        },
+        "completedSourceTexts": [],
+        "annotations": [
+          {
+            "annotationId": "evidence:question:paper-synthetic-repair-whole:21",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-synthetic-repair-whole:21"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-synthetic-repair-whole:reading-a",
+                "paragraphId": "block:paper-synthetic-repair-whole:reading-a:1",
+                "start": 0,
+                "end": 1,
+                "quote": "T"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-synthetic-repair-whole:reading-a",
+                "paragraphId": "translation-paragraph:group:paper-synthetic-repair-whole:reading-a",
+                "start": 0,
+                "end": 14,
+                "quote": "用于验证教学标注的合成译文。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-synthetic-repair-whole:22",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-synthetic-repair-whole:22"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-synthetic-repair-whole:reading-a",
+                "paragraphId": "block:paper-synthetic-repair-whole:reading-a:1",
+                "start": 0,
+                "end": 1,
+                "quote": "T"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-synthetic-repair-whole:reading-a",
+                "paragraphId": "translation-paragraph:group:paper-synthetic-repair-whole:reading-a",
+                "start": 0,
+                "end": 14,
+                "quote": "用于验证教学标注的合成译文。"
+              }
+            ]
+          },
+          {
+            "annotationId": "evidence:question:paper-synthetic-repair-whole:23",
+            "kind": "answer-evidence",
+            "questionIds": [
+              "question:paper-synthetic-repair-whole:23"
+            ],
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-synthetic-repair-whole:reading-a",
+                "paragraphId": "block:paper-synthetic-repair-whole:reading-a:1",
+                "start": 0,
+                "end": 1,
+                "quote": "T"
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-synthetic-repair-whole:reading-a",
+                "paragraphId": "translation-paragraph:group:paper-synthetic-repair-whole:reading-a",
+                "start": 0,
+                "end": 14,
+                "quote": "用于验证教学标注的合成译文。"
+              }
+            ]
+          },
+          {
+            "annotationId": "structure:group:paper-synthetic-repair-whole:reading-a",
+            "kind": "sentence-structure",
+            "questionIds": [
+              "question:paper-synthetic-repair-whole:21",
+              "question:paper-synthetic-repair-whole:22",
+              "question:paper-synthetic-repair-whole:23"
+            ],
+            "selectedSentenceId": "sentence:group:paper-synthetic-repair-whole:reading-a",
+            "sourceRanges": [
+              {
+                "textId": "source:group:paper-synthetic-repair-whole:reading-a",
+                "paragraphId": "block:paper-synthetic-repair-whole:reading-a:1",
+                "start": 0,
+                "end": 60,
+                "quote": "The library keeps one small promise to every reader in town."
+              }
+            ],
+            "translationRanges": [
+              {
+                "textId": "translation:group:paper-synthetic-repair-whole:reading-a",
+                "paragraphId": "translation-paragraph:group:paper-synthetic-repair-whole:reading-a",
+                "start": 0,
+                "end": 14,
+                "quote": "用于验证教学标注的合成译文。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "questions": {
+    "question:paper-synthetic-repair-whole:21": {
+      "skill": {
+        "primary": "detail"
+      },
+      "questionFocus": "Locate the decisive detail.",
+      "stemTranslationZh": "题干翻译",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "选项 A",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-synthetic-repair-whole:reading-a:1",
+              "quote": "The library keeps one small promise to every reader in town."
+            }
+          ]
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "选项 B",
+          "status": "wrong",
+          "trap": {
+            "explanation": "选项 B 与原文关键信息不符。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "选项 C",
+          "status": "wrong",
+          "trap": {
+            "explanation": "选项 C 与原文关键信息不符。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "选项 D",
+          "status": "wrong",
+          "trap": {
+            "explanation": "选项 D 与原文关键信息不符。"
+          }
+        }
+      ],
+      "locationParaphrases": []
+    },
+    "question:paper-synthetic-repair-whole:22": {
+      "skill": {
+        "primary": "detail"
+      },
+      "questionFocus": "Locate the decisive detail.",
+      "stemTranslationZh": "题干翻译",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "选项 A",
+          "status": "wrong",
+          "trap": {
+            "explanation": "选项 A 与原文关键信息不符。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "选项 B",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-synthetic-repair-whole:reading-a:1",
+              "quote": "The library keeps one small promise to every reader in town."
+            }
+          ]
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "选项 C",
+          "status": "wrong",
+          "trap": {
+            "explanation": "选项 C 与原文关键信息不符。"
+          }
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "选项 D",
+          "status": "wrong",
+          "trap": {
+            "explanation": "选项 D 与原文关键信息不符。"
+          }
+        }
+      ],
+      "locationParaphrases": []
+    },
+    "question:paper-synthetic-repair-whole:23": {
+      "skill": {
+        "primary": "detail"
+      },
+      "questionFocus": "Locate the decisive detail.",
+      "stemTranslationZh": "题干翻译",
+      "optionAnalysis": [
+        {
+          "label": "A",
+          "optionTranslationZh": "选项 A",
+          "status": "wrong",
+          "trap": {
+            "explanation": "选项 A 与原文关键信息不符。"
+          }
+        },
+        {
+          "label": "B",
+          "optionTranslationZh": "选项 B",
+          "status": "wrong",
+          "trap": {
+            "explanation": "选项 B 与原文关键信息不符。"
+          }
+        },
+        {
+          "label": "C",
+          "optionTranslationZh": "选项 C",
+          "status": "correct",
+          "evidence": [
+            {
+              "role": "primary",
+              "paragraphId": "block:paper-synthetic-repair-whole:reading-a:1",
+              "quote": "The library keeps one small promise to every reader in town."
+            }
+          ]
+        },
+        {
+          "label": "D",
+          "optionTranslationZh": "选项 D",
+          "status": "wrong",
+          "trap": {
+            "explanation": "选项 D 与原文关键信息不符。"
+          }
+        }
+      ],
+      "locationParaphrases": []
+    }
+  }
+}

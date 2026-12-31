@@ -1,0 +1,965 @@
+{
+  "entryId": "w:to",
+  "headword": "to",
+  "kind": "word",
+  "lists": [
+    "3000",
+    "3100"
+  ],
+  "yiwuLists": [
+    "yw2022-3",
+    "yw2022-2"
+  ],
+  "variants": [],
+  "ipa": {
+    "uk": "/tuː/",
+    "us": "/tuː/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:to#p-main",
+      "ipa": {
+        "uk": "/tuː/",
+        "us": "/tuː/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）",
+      "label": "重读"
+    },
+    {
+      "pronunciationId": "w:to#p-weak",
+      "ipa": {
+        "uk": "/tə/",
+        "us": "/tə/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）",
+      "label": "弱读"
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 3954,
+    "mock": 25738
+  },
+  "unassignedCounts": {
+    "gaokao": 3634,
+    "mock": 25734
+  },
+  "senses": [
+    {
+      "senseId": "w:to#s1",
+      "pos": "助词",
+      "glossZh": "引出不定式",
+      "pronunciationId": "w:to#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 226,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:to#e-b9b85e1199a1481b",
+          "text": "Do you want to be a good public speaker?",
+          "source": {
+            "paperId": "paper-gaokao-2020-i",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2020-i:seven-choices",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2020-i:seven-choices:1",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 19,
+            "end": 21
+          }
+        },
+        {
+          "exampleId": "w:to#e-4dc60fb44c12c069",
+          "text": "Researchers determined that dads need to practice an “authoritative” parenting style.",
+          "source": {
+            "paperId": "paper-gaokao-2020-zhejiang-jan",
+            "paperTitle": "2020 年 1 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2020-zhejiang-jan:reading-c",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-gaokao-2020-zhejiang-jan:reading-c:4",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 38,
+            "end": 40
+          }
+        },
+        {
+          "exampleId": "w:to#e-857dd4e97d163dfe",
+          "text": "But if you have to read a great deal for study, you will appreciate the benefits of being able to read more quickly.",
+          "source": {
+            "paperId": "paper-gaokao-2021-ii",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2021-ii:seven-choices",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2021-ii:seven-choices:1",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 95,
+            "end": 97
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:to#s2",
+      "pos": "助词",
+      "glossZh": "表示目的",
+      "pronunciationId": "w:to#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 50,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:to#e-a24cd08de997abb1",
+          "text": "When we paused to catch our __48__, Steve got down on one knee.",
+          "source": {
+            "paperId": "paper-gaokao-2022-national-a",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2022-national-a:cloze",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2022-national-a:cloze:3",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 15,
+            "end": 17
+          }
+        },
+        {
+          "exampleId": "w:to#e-521fcd56ac495501",
+          "text": "I needed to do something in my community (社区) in order to complete the community service hours required to graduate from high school.",
+          "source": {
+            "paperId": "paper-gaokao-2022-zhejiang-jun",
+            "paperTitle": "2022 年 6 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2022-zhejiang-jun:writing-continuation",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-gaokao-2022-zhejiang-jun:writing-continuation:2",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 55,
+            "end": 57
+          }
+        },
+        {
+          "exampleId": "w:to#e-c20e4451000f1689",
+          "text": "Here are some tips worth following in order to communicate more effectively.",
+          "source": {
+            "paperId": "paper-gaokao-2025-zhejiang-jan",
+            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2025-zhejiang-jan:seven-choices",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-gaokao-2025-zhejiang-jan:seven-choices:2",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 44,
+            "end": 46
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:to#s3",
+      "pos": "prep.",
+      "glossZh": "到",
+      "pronunciationId": "w:to#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 8,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:to#e-a369f44db9fbb4d2",
+          "text": "You have to make sure you don’t turn two pages at once and make sure you find the repeats in the music when you have to go back to the right spot.” Mr Titterton explained.",
+          "source": {
+            "paperId": "paper-gaokao-2021-i",
+            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2021-i:reading-b",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2021-i:reading-b:3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 128,
+            "end": 130
+          }
+        },
+        {
+          "exampleId": "w:to#e-403f26d2b44c557a",
+          "text": "That way , cattlemen will know whether they need to move their cattle to another field for nutrition purposes.",
+          "source": {
+            "paperId": "paper-gaokao-2021-ii",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2021-ii:reading-d",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-gaokao-2021-ii:reading-d:2",
+              "sentence": 7
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 70,
+            "end": 72
+          }
+        },
+        {
+          "exampleId": "w:to#e-254659effc39989f",
+          "text": "To be the first player to get all four of your pawns (棋子) from your color START to your color HOME.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-11-fourth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（四）英语",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-11-fourth:reading-a",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-11-fourth:reading-a:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 80,
+            "end": 82
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:to#s4",
+      "pos": "prep.",
+      "glossZh": "给",
+      "pronunciationId": "w:to#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 2,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:to#e-9c5c77463aef9405",
+          "text": "I tried to put a $20 bill in the man’s hand, but he wouldn’t take it, so instead I went up to the truck and gave it to his wife as quietly as I could.",
+          "source": {
+            "paperId": "paper-gaokao-2021-eight-provinces-jan",
+            "paperTitle": "2021年1月八省联考英语",
+            "groupId": "group:paper-gaokao-2021-eight-provinces-jan:writing-continuation",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-gaokao-2021-eight-provinces-jan:writing-continuation:5",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 116,
+            "end": 118
+          }
+        },
+        {
+          "exampleId": "w:to#e-ed24ed854a7786ca",
+          "text": "Instead, she recommends applying a well-known concept among nutrition experts called the “Division of Responsibility,” where parents provide a variety of mostly healthy foods to their kids at fixed times, and the kids themselves decide what and how much they want to consume – even if that means occasionally eating more cookies than carrots.",
+          "source": {
+            "paperId": "paper-gaokao-2025-zhejiang-jan",
+            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2025-zhejiang-jan:reading-b",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2025-zhejiang-jan:reading-b:3",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 175,
+            "end": 177
+          }
+        },
+        {
+          "exampleId": "w:to#e-6826d6d8fbff8844",
+          "text": "● Ecotourism, such as in Costa Rica and Malaysia, introduces people to the natural world and provides long-term income to local people and governments.",
+          "source": {
+            "paperId": "paper-hz-2026-apr-gaosan-quality",
+            "paperTitle": "2025学年第二学期杭州市高三年级教学质量检测",
+            "groupId": "group:paper-hz-2026-apr-gaosan-quality:reading-a",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-hz-2026-apr-gaosan-quality:reading-a:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 119,
+            "end": 121
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:to#s5",
+      "pos": "prep.",
+      "glossZh": "对",
+      "pronunciationId": "w:to#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 3,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:to#e-a91af3ae99729ba3",
+          "text": "To Eva, “a mile” was used to describe long distances.",
+          "source": {
+            "paperId": "paper-gaokao-2024-zhejiang-jan",
+            "paperTitle": "2024年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2024-zhejiang-jan:writing-continuation",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-gaokao-2024-zhejiang-jan:writing-continuation:5",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 0,
+            "end": 2
+          }
+        },
+        {
+          "exampleId": "w:to#e-9e2c2ad62726e452",
+          "text": "To some, sunglasses are a fashion accessory...",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-03-seventh",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（七）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 0,
+            "end": 2
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:to#s6",
+      "pos": "prep.",
+      "glossZh": "与……相关",
+      "pronunciationId": "w:to#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 8,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:to#e-38fac8018f04bfe4",
+          "text": "\"Big change requires big ideas,\" he said in a speech last month, referring broadly to the need to improve road safety.",
+          "source": {
+            "paperId": "paper-gaokao-2022-ii",
+            "paperTitle": "2022年普通高等学校招生全国统一考试（新高考全国Ⅱ卷）英语",
+            "groupId": "group:paper-gaokao-2022-ii:reading-c",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-gaokao-2022-ii:reading-c:4",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 83,
+            "end": 85
+          }
+        },
+        {
+          "exampleId": "w:to#e-ccdd4e182160f59c",
+          "text": "What is the key to successful landscape photography according to the author?",
+          "source": {
+            "paperId": "paper-gaokao-2023-national-b",
+            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国乙卷）",
+            "groupId": "group:paper-gaokao-2023-national-b:reading-b",
+            "locator": {
+              "question": 25,
+              "questionId": "question:paper-gaokao-2023-national-b:25",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 16,
+            "end": 18
+          }
+        },
+        {
+          "exampleId": "w:to#e-eaba7346410d4cfc",
+          "text": "These limited-edition publications bring you the newest research and excavation (发掘) updates unique to each of these iconic archaeological sites.",
+          "source": {
+            "paperId": "paper-mock-chongqing-jiulongpo-2025-11-senior-three-first-semester-midterm-exam",
+            "paperTitle": "重庆市九龙坡区2026届高三第一学期期中考试 英语学科 试题卷",
+            "groupId": "group:paper-mock-chongqing-jiulongpo-2025-11-senior-three-first-semester-midterm-exam:reading-a",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-mock-chongqing-jiulongpo-2025-11-senior-three-first-semester-midterm-exam:reading-a:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 100,
+            "end": 102
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:to#s7",
+      "pos": "prep.",
+      "glossZh": "达到范围终点",
+      "pronunciationId": "w:to#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 3,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:to#e-ae93dd05fd11c32c",
+          "text": "Children aged from 11 to 14.",
+          "source": {
+            "paperId": "paper-gaokao-2020-zhejiang-jan",
+            "paperTitle": "2020 年 1 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2020-zhejiang-jan:reading-c",
+            "locator": {
+              "question": 29,
+              "questionId": "question:paper-gaokao-2020-zhejiang-jan:29",
+              "option": "B",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 22,
+            "end": 24
+          }
+        },
+        {
+          "exampleId": "w:to#e-511d90042272f3a2",
+          "text": "Campers enjoy a staff – to–child ratio ranging from 1:4 to 1:7 depending on the age group.",
+          "source": {
+            "paperId": "paper-gaokao-2023-zhejiang-jan",
+            "paperTitle": "2023年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2023-zhejiang-jan:reading-a",
+            "locator": {
+              "paragraph": 15,
+              "paragraphId": "block:paper-gaokao-2023-zhejiang-jan:reading-a:15",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 56,
+            "end": 58
+          }
+        },
+        {
+          "exampleId": "w:to#e-ce6fba8c551c92af",
+          "text": "Open from 11: 00 am to 9: 45 pm.",
+          "source": {
+            "paperId": "paper-gaokao-2026-ii",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国II卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-ii:reading-a",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-gaokao-2026-ii:reading-a:4",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 20,
+            "end": 22
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:to#s8",
+      "pos": "prep.",
+      "glossZh": "差……到（整点）",
+      "pronunciationId": "w:to#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:to#s9",
+      "pos": "prep.",
+      "glossZh": "和……相比",
+      "pronunciationId": "w:to#p-main",
+      "note": "常见 compared to。",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 4,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:to#e-033eff134a79af61",
+          "text": "Age is naturally a factor（因素） – only 58 percent of Generation Ys still use landlines now and then, compared to 84 percent of Baby Boomers who’ve perhaps had the same home number for 50 years.",
+          "source": {
+            "paperId": "paper-gaokao-2021-national-b",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（全国乙卷）",
+            "groupId": "group:paper-gaokao-2021-national-b:reading-b",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-gaokao-2021-national-b:reading-b:5",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 108,
+            "end": 110
+          }
+        },
+        {
+          "exampleId": "w:to#e-ac3ccaeb4efb6161",
+          "text": "Five percent of the highly fit women developed dementia, compared to 25 percent of the women with medium fitness and 32 percent of the women with low fitness.",
+          "source": {
+            "paperId": "paper-gaokao-2022-zhejiang-jan",
+            "paperTitle": "2022年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2022-zhejiang-jan:reading-c",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-gaokao-2022-zhejiang-jan:reading-c:5",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 66,
+            "end": 68
+          }
+        },
+        {
+          "exampleId": "w:to#e-fa2c1fe90490a129",
+          "text": "Compared to traditional garden plots, they increase carbon absorption, reduce stormwater runoff and boost habitat and biodiversity significantly.",
+          "source": {
+            "paperId": "paper-gaokao-2025-zhejiang-jan",
+            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2025-zhejiang-jan:reading-c",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-gaokao-2025-zhejiang-jan:reading-c:5",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 9,
+            "end": 11
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:to#s15",
+      "pos": "prep.",
+      "glossZh": "紧挨着",
+      "pronunciationId": "w:to#p-main",
+      "note": "常见 next to 或 close to。",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 15,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:to#e-6ea9f0ec889fb690",
+          "text": "He sat next to me.",
+          "source": {
+            "paperId": "paper-gaokao-2021-national-a",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（全国甲卷）",
+            "groupId": "group:paper-gaokao-2021-national-a:reading-c",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-gaokao-2021-national-a:reading-c:4",
+              "sentence": 6
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 12,
+            "end": 14
+          }
+        },
+        {
+          "exampleId": "w:to#e-e51797202235ddb5",
+          "text": "It’s next to the man’s college.",
+          "source": {
+            "paperId": "paper-gaokao-2023-four-provinces-feb",
+            "paperTitle": "2023年2月四省联考英语",
+            "groupId": "group:paper-gaokao-2023-four-provinces-feb:listening.long-form",
+            "locator": {
+              "question": 12,
+              "questionId": "question:listening:12",
+              "option": "C",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 10,
+            "end": 12
+          }
+        },
+        {
+          "exampleId": "w:to#e-5dc98a7a196687b4",
+          "text": "He may also book you in a sleeping car that's right next to the diner.",
+          "source": {
+            "paperId": "paper-gaokao-2023-zhejiang-jan",
+            "paperTitle": "2023年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2023-zhejiang-jan:seven-choices",
+            "locator": {
+              "question": 36,
+              "questionId": "question:paper-gaokao-2023-zhejiang-jan:36",
+              "option": "G",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 57,
+            "end": 59
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:to#s20",
+      "pos": "prep.",
+      "glossZh": "表示状态或程度的结果",
+      "pronunciationId": "w:to#p-main",
+      "note": "如 go to sleep。",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 1,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:to#e-6a2783f1d398ae05",
+          "text": "Go to sleep.",
+          "source": {
+            "paperId": "paper-gaokao-2024-nine-provinces-jan",
+            "paperTitle": "2024年1月九省联考英语",
+            "groupId": "group:paper-gaokao-2024-nine-provinces-jan:listening.short-dialogue",
+            "locator": {
+              "question": 1,
+              "questionId": "question:listening:1",
+              "option": "C",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 3,
+            "end": 5
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [
+    {
+      "glossZh": "暂停与失误的名词义",
+      "reason": "缩写"
+    }
+  ],
+  "version": 2,
+  "updatedAt": "2026-11-25",
+  "origin": "gaokao",
+  "folded": false,
+  "relatedPhrases": [
+    "w:9-to-5",
+    "w:a-bitter-pill-to-swallow",
+    "w:a-hard-nut-to-crack",
+    "w:according-to",
+    "w:add-up-to",
+    "w:all-good-things-come-to-an-end",
+    "w:amount-to-sth",
+    "w:answer-to-sb",
+    "w:anywhere-from-to",
+    "w:apply-oneself-to-sth",
+    "w:as-opposed-to",
+    "w:as-to",
+    "w:attend-to-sb-sth",
+    "w:be-able-to",
+    "w:be-about-to-do",
+    "w:be-calculated-to-do",
+    "w:be-down-to-sth",
+    "w:be-dying-to-do",
+    "w:be-glued-to",
+    "w:be-going-to",
+    "w:be-hard-pressed-to-do",
+    "w:be-home-to",
+    "w:be-known-to",
+    "w:be-on-to",
+    "w:be-supposed-to",
+    "w:be-sure-to",
+    "w:be-to",
+    "w:be-to-blame",
+    "w:be-up-to-sb",
+    "w:be-up-to-the-task",
+    "w:be-used-to",
+    "w:bear-witness-to-sth",
+    "w:boil-down-to",
+    "w:boil-sth-down-to-sth",
+    "w:bring-sth-to-life",
+    "w:bring-sth-to-the-table",
+    "w:bring-to",
+    "w:bring-to-life",
+    "w:bring-to-mind",
+    "w:call-a-stop-to",
+    "w:call-to",
+    "w:cant-seem-to-do",
+    "w:cant-wait-to-do",
+    "w:chalk-sth-up-to-sth",
+    "w:close-to",
+    "w:close-to-home",
+    "w:close-to-the-mark",
+    "w:come-around-to-sth",
+    "w:come-down-to",
+    "w:come-to-a-conclusion",
+    "w:come-to-an-end",
+    "w:come-to-be",
+    "w:come-to-do-sth",
+    "w:come-to-life",
+    "w:come-to-light",
+    "w:come-to-mind",
+    "w:come-to-ones-rescue",
+    "w:come-to-rest",
+    "w:come-up-to",
+    "w:do-justice-to-sb-sth",
+    "w:door-to-door",
+    "w:down-to",
+    "w:drink-to-sb-sth",
+    "w:due-to",
+    "w:face-to-face",
+    "w:face-to-face-with-sb",
+    "w:face-up-to-sth",
+    "w:fall-to",
+    "w:fall-victim-to-sth",
+    "w:fast-forward-to",
+    "w:from-day-to-day",
+    "w:from-time-to-time",
+    "w:get-back-to",
+    "w:get-down-to",
+    "w:get-down-to-business",
+    "w:get-on-to",
+    "w:get-to",
+    "w:get-to-know",
+    "w:get-to-work-on-sth",
+    "w:get-up-to",
+    "w:get-up-to-mischief",
+    "w:get-used-to",
+    "w:give-back-to",
+    "w:give-birth-to",
+    "w:give-rise-to",
+    "w:give-way-to",
+    "w:go-from-strength-to-strength",
+    "w:go-on-to-do",
+    "w:go-to-bed",
+    "w:go-to-bed-with",
+    "w:go-to-ones-head",
+    "w:go-to-sleep",
+    "w:go-to-the-bathroom",
+    "w:go-to-the-movies",
+    "w:go-to-waste",
+    "w:hand-it-to",
+    "w:have-nothing-to-lose",
+    "w:have-to",
+    "w:have-to-do-with-sth",
+    "w:help-oneself-to-sth",
+    "w:here-to-stay",
+    "w:hold-on-to-sth",
+    "w:hold-to",
+    "w:in-addition-to",
+    "w:in-contrast-to",
+    "w:in-order-to",
+    "w:in-response-to",
+    "w:it-happens-to-the-best-of-us",
+    "w:it-is-time-to-do",
+    "w:jump-to",
+    "w:keep-to",
+    "w:keep-to-oneself",
+    "w:lay-sth-to-rest",
+    "w:lead-to",
+    "w:lead-up-to",
+    "w:lend-itself-to-sth",
+    "w:lie-to",
+    "w:listen-to",
+    "w:lock-to",
+    "w:look-ahead-to",
+    "w:look-forward-to",
+    "w:look-forward-to-doing-sth",
+    "w:look-to",
+    "w:look-to-do",
+    "w:look-up-to",
+    "w:lost-to-time",
+    "w:make-it-a-point-to-do",
+    "w:make-it-to",
+    "w:mean-a-lot-to-sb",
+    "w:mean-everything-to",
+    "w:mean-to",
+    "w:means-to-an-end",
+    "w:meant-to",
+    "w:meant-to-be",
+    "w:minister-to-sb-sth",
+    "w:move-on-to-sth",
+    "w:needless-to-say",
+    "w:next-to",
+    "w:nice-to-meet-you",
+    "w:nine-to-five",
+    "w:not-hold-a-candle-to",
+    "w:not-to-mention",
+    "w:not-to-say",
+    "w:not-to-worry",
+    "w:nothing-to-it",
+    "w:only-to-do",
+    "w:open-ones-eyes-to-sth",
+    "w:open-the-door-to-sth",
+    "w:ought-to",
+    "w:owing-to",
+    "w:place-to-be",
+    "w:play-to",
+    "w:prior-to",
+    "w:put-an-animal-to-sleep",
+    "w:put-down-to",
+    "w:put-sth-to-good-use",
+    "w:put-sth-to-use",
+    "w:put-to-sleep",
+    "w:put-to-the-test",
+    "w:race-to-the-top",
+    "w:reach-back-to-sth",
+    "w:reach-out-to-sb",
+    "w:ready-to-roll",
+    "w:refer-to",
+    "w:refer-to-a-as-b",
+    "w:remain-to-be-seen",
+    "w:resign-oneself-to-sth",
+    "w:rise-to-the-challenge",
+    "w:rules-are-made-to-be-broken",
+    "w:run-to",
+    "w:say-goodbye-to-sth",
+    "w:see-to",
+    "w:set-fire-to",
+    "w:set-out-to-do",
+    "w:set-to",
+    "w:set-to-work",
+    "w:so-as-to",
+    "w:so-slot-as-to-slot",
+    "w:stand-to",
+    "w:stand-up-to",
+    "w:stick-to",
+    "w:take-ones-hat-off-to-sb",
+    "w:take-the-trouble-to-do",
+    "w:take-to",
+    "w:talk-down-to",
+    "w:teach-to-the-test",
+    "w:thanks-to",
+    "w:tie-to",
+    "w:to-be-fair",
+    "w:to-be-honest",
+    "w:to-be-sure",
+    "w:to-begin-with",
+    "w:to-blame",
+    "w:to-boot",
+    "w:to-date",
+    "w:to-name-a-few",
+    "w:to-say-the-least",
+    "w:to-start-with",
+    "w:to-the-best-of-ones-ability",
+    "w:to-the-power-of",
+    "w:to-this-day",
+    "w:to-top-it-off",
+    "w:too-good-to-be-true",
+    "w:tune-in-to-sth",
+    "w:turn-a-blind-eye-to-sth",
+    "w:turn-a-deaf-ear-to-sth",
+    "w:turn-sth-over-to-sb",
+    "w:turn-to-sb-sth",
+    "w:up-to",
+    "w:up-to-now",
+    "w:used-to",
+    "w:used-to-do",
+    "w:waiting-to-happen",
+    "w:warm-to-sb-sth",
+    "w:way-to-go",
+    "w:welcome-to-the-club",
+    "w:when-it-comes-to-sth",
+    "w:with-an-eye-to",
+    "w:would-love-to"
+  ]
+}

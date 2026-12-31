@@ -1,0 +1,95 @@
+{
+  "entryId": "w:deep-fry",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "deep-fry",
+    "deep-fried"
+  ],
+  "pattern": {
+    "tokens": [
+      "deep",
+      "fry"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "deep",
+        "fry"
+      ],
+      [
+        "deep",
+        "fried"
+      ],
+      [
+        "deep",
+        "frying"
+      ],
+      [
+        "deep",
+        "fries"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "deep fried",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "deep frying",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "deep fries",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "deep fry",
+  "senses": [
+    {
+      "senseId": "w:deep-fry#s1",
+      "pos": "v.",
+      "glossZh": "油炸",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

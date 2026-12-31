@@ -1,0 +1,126 @@
+{
+  "entryId": "w:effectively",
+  "headword": "effectively",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:effect",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "effect",
+        "kind": "base",
+        "entryId": "w:effect"
+      },
+      {
+        "text": "ive",
+        "kind": "suffix"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪˈfektɪvli/",
+    "us": "/ɪˈfektɪvli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:effectively#p-main",
+      "ipa": {
+        "uk": "/ɪˈfektɪvli/",
+        "us": "/ɪˈfektɪvli/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:effectively#s1",
+      "pos": "adv.",
+      "glossZh": "有效地；有力地",
+      "pronunciationId": "w:effectively#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:effectively#e-097eedc65803d424",
+          "text": "Here are some tips worth following in order to communicate more effectively.",
+          "source": {
+            "paperId": "paper-gaokao-2025-zhejiang-jan",
+            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2025-zhejiang-jan:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-zhejiang-jan:seven-choices:2",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 64,
+            "end": 75
+          }
+        },
+        {
+          "exampleId": "w:effectively#e-8e7aefdea1b43c6f",
+          "text": "Therefore, just as we need to be more thoughtful about our caloric consumption, we also need to be more thoughtful about our information consumption, resisting the temptation of the mental “junk food” in order to manage our time most effectively.",
+          "source": {
+            "paperId": "paper-gaokao-2024-zhejiang-jan",
+            "paperTitle": "2024年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2024-zhejiang-jan:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-zhejiang-jan:reading-d:4",
+              "sentence": 5
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 234,
+            "end": 245
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:effectively#s2",
+      "pos": "adv.",
+      "glossZh": "实际上；实质上",
+      "pronunciationId": "w:effectively#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

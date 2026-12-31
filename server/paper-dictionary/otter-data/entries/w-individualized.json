@@ -1,0 +1,78 @@
+{
+  "entryId": "w:individualized",
+  "headword": "individualized",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:individual",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "individual",
+        "kind": "base",
+        "entryId": "w:individual"
+      },
+      {
+        "text": "ize",
+        "kind": "suffix"
+      },
+      {
+        "text": "ed",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [
+    "individualised"
+  ],
+  "ipa": {
+    "uk": "/ˌɪndɪˈvɪdʒuəlaɪzd/",
+    "us": "/ˌɪndɪˈvɪdʒuəlaɪzd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:individualized#p-main",
+      "ipa": {
+        "uk": "/ˌɪndɪˈvɪdʒuəlaɪzd/",
+        "us": "/ˌɪndɪˈvɪdʒuəlaɪzd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:individualized#s1",
+      "pos": "adj.",
+      "glossZh": "个性化的；因人而异的",
+      "pronunciationId": "w:individualized#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

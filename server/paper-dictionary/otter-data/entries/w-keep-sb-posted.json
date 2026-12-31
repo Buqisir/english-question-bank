@@ -1,0 +1,65 @@
+{
+  "entryId": "w:keep-sb-posted",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "keep",
+      {
+        "slot": "sb"
+      },
+      "posted"
+    ],
+    "separable": false,
+    "inflects": true,
+    "alternatives": [
+      [
+        "keep",
+        {
+          "slot": "sb"
+        },
+        "posted"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-26",
+  "headword": "keep sb posted",
+  "senses": [
+    {
+      "senseId": "w:keep-sb-posted#s1",
+      "pos": "短语",
+      "glossZh": "随时告知某人最新情况",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

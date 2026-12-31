@@ -1,0 +1,72 @@
+{
+  "entryId": "w:hard-earned",
+  "headword": "hard-earned",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "hard",
+        "kind": "part",
+        "entryId": "w:hard"
+      },
+      {
+        "text": "earned",
+        "kind": "part",
+        "entryId": "w:earn"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌhɑːd ˈɜːnd/",
+    "us": "/ˌhɑːrd ˈɜːrnd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:hard-earned#p-main",
+      "ipa": {
+        "uk": "/ˌhɑːd ˈɜːnd/",
+        "us": "/ˌhɑːrd ˈɜːrnd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:hard-earned#s1",
+      "pos": "adj.",
+      "glossZh": "辛苦得来的",
+      "pronunciationId": "w:hard-earned#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

@@ -1,0 +1,71 @@
+{
+  "entryId": "w:home-stay",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "homestay"
+  ],
+  "pattern": {
+    "tokens": [
+      "home",
+      "stay"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "home",
+        "stay"
+      ],
+      [
+        "home",
+        "stays"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "home stays",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "home stay",
+  "senses": [
+    {
+      "senseId": "w:home-stay#s1",
+      "pos": "n.",
+      "glossZh": "民宿；寄宿家庭（住在当地人家里）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

@@ -1,0 +1,92 @@
+{
+  "entryId": "w:haircut",
+  "headword": "haircut",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "hair",
+        "kind": "part",
+        "entryId": "w:hair"
+      },
+      {
+        "text": "cut",
+        "kind": "part",
+        "entryId": "w:cut"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈheəkʌt/",
+    "us": "/ˈherkʌt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:haircut#p-main",
+      "ipa": {
+        "uk": "/ˈheəkʌt/",
+        "us": "/ˈherkʌt/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "haircuts",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:haircut#s1",
+      "pos": "n.",
+      "glossZh": "理发",
+      "pronunciationId": "w:haircut#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:haircut#s2",
+      "pos": "n.",
+      "glossZh": "发型",
+      "pronunciationId": "w:haircut#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

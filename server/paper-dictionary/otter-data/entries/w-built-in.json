@@ -1,0 +1,109 @@
+{
+  "entryId": "w:built-in",
+  "headword": "built-in",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "built",
+        "kind": "part",
+        "entryId": "w:build"
+      },
+      {
+        "text": "in",
+        "kind": "part",
+        "entryId": "w:in"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌbɪlt ˈɪn/",
+    "us": "/ˌbɪlt ˈɪn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:built-in#p-main",
+      "ipa": {
+        "uk": "/ˌbɪlt ˈɪn/",
+        "us": "/ˌbɪlt ˈɪn/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:built-in#s1",
+      "pos": "adj.",
+      "glossZh": "内置的；与生俱来的",
+      "pronunciationId": "w:built-in#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:built-in#e-5e506c3de8c5d39b",
+          "text": "This is a built-in reaction not subject to logic or reason.",
+          "source": {
+            "paperId": "paper-gaokao-2024-nine-provinces-jan",
+            "paperTitle": "2024年1月九省联考英语",
+            "groupId": "group:paper-gaokao-2024-nine-provinces-jan:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-nine-provinces-jan:reading-b:4",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 10,
+            "end": 18
+          }
+        },
+        {
+          "exampleId": "w:built-in#e-1a706887821e1890",
+          "text": "Featuring 150 pieces, it allows you to assemble (组装) a robot and learn basic programming through a free app or a built-in keypad.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-05-ninth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（九）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-05-ninth:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-ninth:reading-a:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 113,
+            "end": 121
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

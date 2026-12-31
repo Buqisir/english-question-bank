@@ -1,0 +1,75 @@
+{
+  "entryId": "w:sea-level",
+  "headword": "sea-level",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "sea",
+        "kind": "part",
+        "entryId": "w:sea"
+      },
+      {
+        "text": "level",
+        "kind": "part",
+        "entryId": "w:level"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsiː levəl/",
+    "us": "/ˈsiː levəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sea-level#p-main",
+      "ipa": {
+        "uk": "/ˈsiː levəl/",
+        "us": "/ˈsiː levəl/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:sea-level#s1",
+      "pos": "adj.",
+      "glossZh": "海平面的",
+      "pronunciationId": "w:sea-level#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-29",
+  "relatedPhrases": [
+    "w:sea-level-phrase"
+  ]
+}

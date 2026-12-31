@@ -1,0 +1,61 @@
+{
+  "entryId": "w:spring-chicken",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "no",
+      "spring",
+      "chicken"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "no",
+        "spring",
+        "chicken"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-27",
+  "headword": "no spring chicken",
+  "senses": [
+    {
+      "senseId": "w:spring-chicken#s1",
+      "pos": "短语",
+      "glossZh": "不再年轻的人；上了年纪的人",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "用于 be no spring chicken，幽默地说人年纪不小了。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

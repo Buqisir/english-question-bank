@@ -1,0 +1,79 @@
+{
+  "entryId": "w:eatery",
+  "headword": "eatery",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:eat",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "eat",
+        "kind": "base",
+        "entryId": "w:eat"
+      },
+      {
+        "text": "ery",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈiːtəri/",
+    "us": "/ˈiːtəri/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:eatery#p-main",
+      "ipa": {
+        "uk": "/ˈiːtəri/",
+        "us": "/ˈiːtəri/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "eateries",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:eatery#s1",
+      "pos": "n.",
+      "glossZh": "餐馆；小吃店",
+      "pronunciationId": "w:eatery#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

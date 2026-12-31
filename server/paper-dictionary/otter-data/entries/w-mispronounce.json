@@ -1,0 +1,97 @@
+{
+  "entryId": "w:mispronounce",
+  "headword": "mispronounce",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:pronounce",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "mis",
+        "kind": "prefix"
+      },
+      {
+        "text": "pronounce",
+        "kind": "base",
+        "entryId": "w:pronounce"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌmɪsprəˈnaʊns/",
+    "us": "/ˌmɪsprəˈnaʊns/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:mispronounce#p-main",
+      "ipa": {
+        "uk": "/ˌmɪsprəˈnaʊns/",
+        "us": "/ˌmɪsprəˈnaʊns/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "mispronounced",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "mispronouncing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "mispronounces",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:mispronounce#s1",
+      "pos": "v.",
+      "glossZh": "读错；发错音",
+      "pronunciationId": "w:mispronounce#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

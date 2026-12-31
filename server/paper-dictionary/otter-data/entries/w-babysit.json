@@ -1,0 +1,139 @@
+{
+  "entryId": "w:babysit",
+  "headword": "babysit",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "baby",
+        "kind": "part",
+        "entryId": "w:baby"
+      },
+      {
+        "text": "sit",
+        "kind": "part",
+        "entryId": "w:sit"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbeɪbiːsɪt/",
+    "us": "/ˈbeɪbiːsɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:babysit#p-main",
+      "ipa": {
+        "uk": "/ˈbeɪbiːsɪt/",
+        "us": "/ˈbeɪbiːsɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "babysits",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "babysitting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "babysat",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "babysitted",
+      "tags": [
+        "participle",
+        "past",
+        "uncommon"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:babysit#s1",
+      "pos": "v.",
+      "glossZh": "临时照看孩子",
+      "pronunciationId": "w:babysit#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:babysit#e-89b81847a2cbf610",
+          "text": "His friends teased him about babysitting his sister and his interests were far different from mine.",
+          "source": {
+            "paperId": "paper-gaokao-2020-zhejiang-jul",
+            "paperTitle": "2020 年 7 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2020-zhejiang-jul:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2020-zhejiang-jul:seven-choices:1",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 36,
+            "end": 47
+          }
+        },
+        {
+          "exampleId": "w:babysit#e-486b096147b3d57e",
+          "text": "She took odd jobs – babysitting, working as an assistant – but nothing lasted long.",
+          "source": {
+            "paperId": "paper-mock-hubei-huazhong-normal-university-first-affiliated-high-school-2026-05-adaptability-test-v2",
+            "paperTitle": "华中师范大学第一附属中学2026届高三年级五月适应性检测 高三英语试题",
+            "groupId": "group:paper-mock-hubei-huazhong-normal-university-first-affiliated-high-school-2026-05-adaptability-test-v2:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-huazhong-normal-university-first-affiliated-high-school-2026-05-adaptability-test-v2:writing-continuation:2",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 20,
+            "end": 31
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

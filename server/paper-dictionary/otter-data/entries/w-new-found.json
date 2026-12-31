@@ -1,0 +1,111 @@
+{
+  "entryId": "w:new-found",
+  "headword": "new-found",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "new",
+        "kind": "part",
+        "entryId": "w:new"
+      },
+      {
+        "text": "found",
+        "kind": "part",
+        "entryId": "w:found"
+      }
+    ]
+  },
+  "variants": [
+    "newfound"
+  ],
+  "ipa": {
+    "uk": "/ˌnjuː ˈfaʊnd/",
+    "us": "/ˌnuː ˈfaʊnd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:new-found#p-main",
+      "ipa": {
+        "uk": "/ˌnjuː ˈfaʊnd/",
+        "us": "/ˌnuː ˈfaʊnd/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:new-found#s1",
+      "pos": "adj.",
+      "glossZh": "新获得的；新发现的",
+      "pronunciationId": "w:new-found#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:new-found#e-14e7ad4a5e5557b1",
+          "text": "With her new-found freedom, Zhuma traveled to Beijing, Tibet, Hainan, Sichuan, and other regions.",
+          "source": {
+            "paperId": "paper-mock-hubei-wuchang-2026-01-senior-three-january-survey-exam",
+            "paperTitle": "武汉市武昌区2026届高三年级元月调研考试 英语试题",
+            "groupId": "group:paper-mock-hubei-wuchang-2026-01-senior-three-january-survey-exam:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-wuchang-2026-01-senior-three-january-survey-exam:grammar-fill:3",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 9,
+            "end": 18
+          }
+        },
+        {
+          "exampleId": "w:new-found#e-1c5819cd2cb889a3",
+          "text": "However, the arrival of Jane, a girl in a wheelchair, broke my newfound balance.",
+          "source": {
+            "paperId": "paper-mock-anhui-six-schools-2025-02-spring-quality-test",
+            "paperTitle": "安徽六校2025年春季素质检测考试高三年级英语试题",
+            "groupId": "group:paper-mock-anhui-six-schools-2025-02-spring-quality-test:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2025-02-spring-quality-test:writing-continuation:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 63,
+            "end": 71
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

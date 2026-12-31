@@ -1,0 +1,70 @@
+{
+  "entryId": "w:provision",
+  "headword": "provision",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/prəˈvɪʒən/",
+    "us": "/prəˈvɪʒən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:provision#p-main",
+      "ipa": {
+        "uk": "/prəˈvɪʒən/",
+        "us": "/prəˈvɪʒən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:provision#s1",
+      "pos": "n.",
+      "glossZh": "提供；供应",
+      "pronunciationId": "w:provision#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:provision#s2",
+      "pos": "n.",
+      "glossZh": "（合同、法律的）条款",
+      "pronunciationId": "w:provision#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

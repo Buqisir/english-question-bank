@@ -1,0 +1,128 @@
+{
+  "entryId": "w:fertilizer",
+  "headword": "fertilizer",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:fertile",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "fertile",
+        "kind": "base",
+        "entryId": "w:fertile"
+      },
+      {
+        "text": "ize",
+        "kind": "suffix"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [
+    "fertiliser"
+  ],
+  "ipa": {
+    "uk": "/ˈfɜːtəlaɪzə/",
+    "us": "/ˈfɜːrtəlaɪzər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:fertilizer#p-main",
+      "ipa": {
+        "uk": "/ˈfɜːtəlaɪzə/",
+        "us": "/ˈfɜːrtəlaɪzər/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "fertilizers",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "fertilisers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:fertilizer#s1",
+      "pos": "n.",
+      "glossZh": "肥料",
+      "pronunciationId": "w:fertilizer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:fertilizer#e-343ae3fa10713cef",
+          "text": "Eschewing fertilizers（化肥）and power tools, it’s based on an elegantly simple principle: to garden more like nature does.",
+          "source": {
+            "paperId": "paper-gaokao-2025-zhejiang-jan",
+            "paperTitle": "2025年1月普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2025-zhejiang-jan:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-zhejiang-jan:reading-c:1",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 10,
+            "end": 21
+          }
+        },
+        {
+          "exampleId": "w:fertilizer#e-f4cf7e365736de1f",
+          "text": "In a Tiny Forest, there must be a minimum of 600 trees, and the trees are planted much closer together and without chemicals or fertilisers (肥料).",
+          "source": {
+            "paperId": "paper-gaokao-2022-zhejiang-jun",
+            "paperTitle": "2022 年 6 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2022-zhejiang-jun:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2022-zhejiang-jun:reading-b:5",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 128,
+            "end": 139
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

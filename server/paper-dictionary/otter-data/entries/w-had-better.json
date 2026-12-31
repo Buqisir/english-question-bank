@@ -1,0 +1,194 @@
+{
+  "entryId": "w:had-better",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "had",
+      "better"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "had",
+        "better"
+      ],
+      [
+        "i",
+        "better"
+      ],
+      [
+        "you",
+        "better"
+      ],
+      [
+        "we",
+        "better"
+      ],
+      [
+        "they",
+        "better"
+      ],
+      [
+        "he",
+        "better"
+      ],
+      [
+        "she",
+        "better"
+      ]
+    ],
+    "contexts": [
+      {
+        "notIs": [
+          "i",
+          "you",
+          "we",
+          "they",
+          "he",
+          "she"
+        ],
+        "after": [
+          ":verb",
+          "not",
+          ":edge"
+        ]
+      },
+      {
+        "is": [
+          "i",
+          "you",
+          "we",
+          "they",
+          "he",
+          "she"
+        ],
+        "before": [
+          ":edge",
+          "but",
+          "then",
+          "well",
+          "think",
+          "guess",
+          "maybe"
+        ],
+        "after": [
+          ":verb",
+          "not",
+          "be"
+        ]
+      },
+      {
+        "is": [
+          "i",
+          "you",
+          "we",
+          "they",
+          "he",
+          "she"
+        ],
+        "before": [
+          "and",
+          "so"
+        ],
+        "after": [
+          ":verb",
+          "not",
+          "be"
+        ],
+        "notAfter": [
+          "understand",
+          "appreciate",
+          "serve",
+          "manage",
+          "handle",
+          "protect",
+          "prepare",
+          "support",
+          "reflect",
+          "suit",
+          "know",
+          "see"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 4,
+  "updatedAt": "2026-12-28",
+  "headword": "had better",
+  "senses": [
+    {
+      "senseId": "w:had-better#s1",
+      "pos": "短语",
+      "glossZh": "最好做……（表示提醒或警告）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [
+        {
+          "exampleId": "w:had-better#e-1289f2e44b1bd2c5",
+          "text": "Consequently, adults had better use different language cues for children of different age groups to maintain their curiosity about science.",
+          "source": {
+            "paperId": "paper-mock-guangdong-greater-bay-area-2025-10-graduating-joint-mock",
+            "paperTitle": "2026届大湾区普通高中毕业年级联合模拟考试英语",
+            "groupId": "group:paper-mock-guangdong-greater-bay-area-2025-10-graduating-joint-mock:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-greater-bay-area-2025-10-graduating-joint-mock:reading-c:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 21,
+            "end": 31
+          }
+        },
+        {
+          "exampleId": "w:had-better#e-565c025ed98363b9",
+          "text": "If something is annoying you in your day-to-day life, you had better address these things and keep them from dragging you down further.",
+          "source": {
+            "paperId": "paper-mock-guangdong-huizhou-2026-01-second-survey",
+            "paperTitle": "惠州市2026届高三第二次调研考试英语",
+            "groupId": "group:paper-mock-guangdong-huizhou-2026-01-second-survey:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-huizhou-2026-01-second-survey:seven-choices:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 65,
+            "end": 75
+          }
+        }
+      ],
+      "note": "接动词原形，否定式为 had better not。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

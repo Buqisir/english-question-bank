@@ -1,0 +1,93 @@
+{
+  "entryId": "w:remedy",
+  "headword": "remedy",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈremədi/",
+    "us": "/ˈremədi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:remedy#p-main",
+      "ipa": {
+        "uk": "/ˈremədi/",
+        "us": "/ˈremədi/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "remedies",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "remedying",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "remedied",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:remedy#s1",
+      "pos": "n.",
+      "glossZh": "补救办法；疗法",
+      "pronunciationId": "w:remedy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:remedy#s2",
+      "pos": "v.",
+      "glossZh": "补救；纠正",
+      "pronunciationId": "w:remedy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,93 @@
+{
+  "entryId": "w:word-for-word",
+  "headword": "word-for-word",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "word",
+        "kind": "part",
+        "entryId": "w:word"
+      },
+      {
+        "text": "for",
+        "kind": "part",
+        "entryId": "w:for"
+      },
+      {
+        "text": "word",
+        "kind": "part",
+        "entryId": "w:word"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌwɜːd fə ˈwɜːd/",
+    "us": "/ˌwɜːrd fər ˈwɜːrd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:word-for-word#p-main",
+      "ipa": {
+        "uk": "/ˌwɜːd fə ˈwɜːd/",
+        "us": "/ˌwɜːrd fər ˈwɜːrd/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:word-for-word#s1",
+      "pos": "adj.",
+      "glossZh": "逐字的",
+      "pronunciationId": "w:word-for-word#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:word-for-word#s2",
+      "pos": "adv.",
+      "glossZh": "逐字地",
+      "pronunciationId": "w:word-for-word#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-29",
+  "relatedPhrases": [
+    "w:word-for-word-phrase"
+  ]
+}

@@ -1,0 +1,167 @@
+{
+  "entryId": "w:socialize",
+  "headword": "socialize",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:social",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "social",
+        "kind": "base",
+        "entryId": "w:social"
+      },
+      {
+        "text": "ize",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [
+    "socialise"
+  ],
+  "ipa": {
+    "uk": "/ˈsəʊʃəlaɪz/",
+    "us": "/ˈsoʊʃəlaɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:socialize#p-main",
+      "ipa": {
+        "uk": "/ˈsəʊʃəlaɪz/",
+        "us": "/ˈsoʊʃəlaɪz/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "socializes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "socializing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "socialized",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "socialises",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "socialising",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "socialised",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:socialize#s1",
+      "pos": "v.",
+      "glossZh": "与人交往；社交",
+      "pronunciationId": "w:socialize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:socialize#e-8387a10c2d3135ad",
+          "text": "In addition to being venues for buying and selling, daji are occasions for socializing and entertainment.",
+          "source": {
+            "paperId": "paper-gaokao-2026-i",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国I卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-i:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2026-i:grammar-fill:3",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 75,
+            "end": 86
+          }
+        },
+        {
+          "exampleId": "w:socialize#e-b6b716fef6db4b95",
+          "text": "When socialising comes with a high price tag, it is no surprise that people are opting to stay in and communal spaces are starting to disappear.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-05-tenth",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（十）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-05-tenth:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-05-tenth:reading-c:3",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 5,
+            "end": 16
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:socialize#s2",
+      "pos": "v.",
+      "glossZh": "使适应社会",
+      "pronunciationId": "w:socialize#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

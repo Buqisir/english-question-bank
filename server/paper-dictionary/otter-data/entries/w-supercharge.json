@@ -1,0 +1,94 @@
+{
+  "entryId": "w:supercharge",
+  "headword": "supercharge",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:charge",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "super",
+        "kind": "prefix"
+      },
+      {
+        "text": "charge",
+        "kind": "base",
+        "entryId": "w:charge"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈsuːpətʃɑːdʒ/",
+    "us": "/ˈsuːpərtʃɑːrdʒ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:supercharge#p-main",
+      "ipa": {
+        "uk": "/ˈsuːpətʃɑːdʒ/",
+        "us": "/ˈsuːpərtʃɑːrdʒ/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "supercharging",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "supercharged",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    },
+    {
+      "form": "supercharges",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:supercharge#s1",
+      "pos": "v.",
+      "glossZh": "大大增强；使动力十足",
+      "pronunciationId": "w:supercharge#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

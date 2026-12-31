@@ -1,0 +1,79 @@
+{
+  "entryId": "w:saver",
+  "headword": "saver",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:save",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "save",
+        "kind": "base",
+        "entryId": "w:save"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈseɪvə/",
+    "us": "/ˈseɪvər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:saver#p-main",
+      "ipa": {
+        "uk": "/ˈseɪvə/",
+        "us": "/ˈseɪvər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "savers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:saver#s1",
+      "pos": "n.",
+      "glossZh": "节省……的东西；储蓄者",
+      "pronunciationId": "w:saver#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

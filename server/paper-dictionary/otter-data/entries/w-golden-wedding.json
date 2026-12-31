@@ -1,0 +1,69 @@
+{
+  "entryId": "w:golden-wedding",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "golden",
+      "wedding"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "golden",
+        "wedding"
+      ],
+      [
+        "golden",
+        "weddings"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "golden weddings",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "golden wedding",
+  "senses": [
+    {
+      "senseId": "w:golden-wedding#s1",
+      "pos": "n.",
+      "glossZh": "金婚（结婚五十周年）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

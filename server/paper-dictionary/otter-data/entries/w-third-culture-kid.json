@@ -1,0 +1,72 @@
+{
+  "entryId": "w:third-culture-kid",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "Third",
+      "Culture",
+      "Kid"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "Third",
+        "Culture",
+        "Kid"
+      ],
+      [
+        "Third",
+        "Culture",
+        "Kids"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "Third Culture Kids",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "Third Culture Kid",
+  "senses": [
+    {
+      "senseId": "w:third-culture-kid#s1",
+      "pos": "n.",
+      "glossZh": "第三文化小孩（在父母国家以外长大的孩子）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

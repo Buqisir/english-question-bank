@@ -1,0 +1,60 @@
+{
+  "entryId": "w:devastating",
+  "headword": "devastating",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈdevəsteɪtɪŋ/",
+    "us": "/ˈdevəsteɪtɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:devastating#p-main",
+      "ipa": {
+        "uk": "/ˈdevəsteɪtɪŋ/",
+        "us": "/ˈdevəsteɪtɪŋ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:devastating#s1",
+      "pos": "adj.",
+      "glossZh": "毁灭性的；令人极度悲痛的",
+      "pronunciationId": "w:devastating#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

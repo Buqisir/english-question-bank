@@ -1,0 +1,108 @@
+{
+  "entryId": "w:fairy-tale",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "fairy-tale"
+  ],
+  "pattern": {
+    "tokens": [
+      "fairy",
+      "tale"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "fairy",
+        "tale"
+      ],
+      [
+        "fairy",
+        "tales"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "fairy tales",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 2,
+  "updatedAt": "2026-12-28",
+  "headword": "fairy tale",
+  "senses": [
+    {
+      "senseId": "w:fairy-tale#s1",
+      "pos": "n.",
+      "glossZh": "童话；童话故事",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [
+        {
+          "exampleId": "w:fairy-tale#e-df0f36d90a604423",
+          "text": "Watching her eagerly combine logical facts with my fairy tales, a quiet worry began to bother me.",
+          "source": {
+            "paperId": "paper-mock-jiangxi-nanchang-2026-04-senior-three-monthly-test",
+            "paperTitle": "南昌市2026届高三年级四月检测 英语试题",
+            "groupId": "group:paper-mock-jiangxi-nanchang-2026-04-senior-three-monthly-test:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangxi-nanchang-2026-04-senior-three-monthly-test:writing-continuation:6",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 51,
+            "end": 62
+          }
+        },
+        {
+          "exampleId": "w:fairy-tale#e-16930eba2245a71d",
+          "text": "It looks just like the fairy tale castle you see in Walt Disney films.",
+          "source": {
+            "paperId": "paper-mock-shandong-taian-2026-01-first-semester-quality-assessment",
+            "paperTitle": "山东省泰安市2025-2026学年第一学期普通高中质量检测 高三年级英语试卷",
+            "groupId": "group:paper-mock-shandong-taian-2026-01-first-semester-quality-assessment:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 23,
+            "end": 33
+          }
+        }
+      ],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

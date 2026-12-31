@@ -1,0 +1,116 @@
+{
+  "entryId": "w:inhabit",
+  "headword": "inhabit",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈhæbɪt/",
+    "us": "/ɪnˈhæbɪt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:inhabit#p-main",
+      "ipa": {
+        "uk": "/ɪnˈhæbɪt/",
+        "us": "/ɪnˈhæbɪt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "inhabits",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "inhabiting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "inhabited",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:inhabit#s1",
+      "pos": "v.",
+      "glossZh": "居住于；栖息于",
+      "pronunciationId": "w:inhabit#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:inhabit#e-e91959ba2e73ade5",
+          "text": "In her study of Los Angeles, she documented how redevelopment projects repeatedly tore down communities inhabited by Mexican-American and African-American families, replacing them with freeways and squares.",
+          "source": {
+            "paperId": "paper-mock-shandong-zibo-2026-03-first",
+            "paperTitle": "淄博市2025-2026学年度高三模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-zibo-2026-03-first:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-zibo-2026-03-first:reading-c:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 104,
+            "end": 113
+          }
+        },
+        {
+          "exampleId": "w:inhabit#e-fbe2f4c3c91c68d0",
+          "text": "The site was used by Magdalenic people, hunter-gatherers inhabiting the area between 23,000 and 14,000 years ago.",
+          "source": {
+            "paperId": "paper-mock-chongqing-jiulongpo-2025-11-senior-three-first-semester-midterm-exam",
+            "paperTitle": "重庆市九龙坡区2026届高三第一学期期中考试 英语学科 试题卷",
+            "groupId": "group:paper-mock-chongqing-jiulongpo-2025-11-senior-three-first-semester-midterm-exam:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-chongqing-jiulongpo-2025-11-senior-three-first-semester-midterm-exam:reading-d:1",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 57,
+            "end": 67
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:thunderous",
+  "headword": "thunderous",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:thunder",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "thunder",
+        "kind": "base",
+        "entryId": "w:thunder"
+      },
+      {
+        "text": "ous",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈθʌndərəs/",
+    "us": "/ˈθʌndərəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:thunderous#p-main",
+      "ipa": {
+        "uk": "/ˈθʌndərəs/",
+        "us": "/ˈθʌndərəs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:thunderous#s1",
+      "pos": "adj.",
+      "glossZh": "雷鸣般的",
+      "pronunciationId": "w:thunderous#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

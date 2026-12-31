@@ -1,0 +1,80 @@
+{
+  "entryId": "w:on-end",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "on",
+      "end"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "on",
+        "end"
+      ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          "weeks",
+          "hours",
+          "days",
+          "months",
+          "years",
+          "minutes",
+          "nights",
+          "times",
+          "evenings",
+          "mornings",
+          "decades",
+          "seconds",
+          "week",
+          "hour",
+          "day"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "on end",
+  "senses": [
+    {
+      "senseId": "w:on-end#s1",
+      "pos": "短语",
+      "glossZh": "连续不断地",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "放在表示时间的词后面，如 for weeks on end。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

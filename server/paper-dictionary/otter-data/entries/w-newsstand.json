@@ -1,0 +1,79 @@
+{
+  "entryId": "w:newsstand",
+  "headword": "newsstand",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "news",
+        "kind": "part",
+        "entryId": "w:news"
+      },
+      {
+        "text": "stand",
+        "kind": "part",
+        "entryId": "w:stand"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈnjuːzstænd/",
+    "us": "/ˈnuːzstænd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:newsstand#p-main",
+      "ipa": {
+        "uk": "/ˈnjuːzstænd/",
+        "us": "/ˈnuːzstænd/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "newsstands",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:newsstand#s1",
+      "pos": "n.",
+      "glossZh": "报摊",
+      "pronunciationId": "w:newsstand#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,108 @@
+{
+  "entryId": "w:disrespect",
+  "headword": "disrespect",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:respect",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "dis",
+        "kind": "prefix"
+      },
+      {
+        "text": "respect",
+        "kind": "base",
+        "entryId": "w:respect"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdɪsrɪˈspekt/",
+    "us": "/ˌdɪsrɪˈspekt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:disrespect#p-main",
+      "ipa": {
+        "uk": "/ˌdɪsrɪˈspekt/",
+        "us": "/ˌdɪsrɪˈspekt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "disrespects",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "disrespecting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "disrespected",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:disrespect#s1",
+      "pos": "n.",
+      "glossZh": "不尊重；无礼",
+      "pronunciationId": "w:disrespect#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:disrespect#s2",
+      "pos": "v.",
+      "glossZh": "不尊重；对……无礼",
+      "pronunciationId": "w:disrespect#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,74 @@
+{
+  "entryId": "w:rainbow-colored",
+  "headword": "rainbow-colored",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "rainbow",
+        "kind": "part",
+        "entryId": "w:rainbow"
+      },
+      {
+        "text": "colored",
+        "kind": "part",
+        "entryId": "w:colour"
+      }
+    ]
+  },
+  "variants": [
+    "rainbow-coloured"
+  ],
+  "ipa": {
+    "uk": "/ˈreɪnbəʊ kʌləd/",
+    "us": "/ˈreɪnboʊ kʌlərd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:rainbow-colored#p-main",
+      "ipa": {
+        "uk": "/ˈreɪnbəʊ kʌləd/",
+        "us": "/ˈreɪnboʊ kʌlərd/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:rainbow-colored#s1",
+      "pos": "adj.",
+      "glossZh": "彩虹色的",
+      "pronunciationId": "w:rainbow-colored#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:vastness",
+  "headword": "vastness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:vast",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "vast",
+        "kind": "base",
+        "entryId": "w:vast"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈvɑːstnəs/",
+    "us": "/ˈvæstnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:vastness#p-main",
+      "ipa": {
+        "uk": "/ˈvɑːstnəs/",
+        "us": "/ˈvæstnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:vastness#s1",
+      "pos": "n.",
+      "glossZh": "辽阔；巨大",
+      "pronunciationId": "w:vastness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

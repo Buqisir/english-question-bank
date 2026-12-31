@@ -1,0 +1,514 @@
+.vocabulary-listen-page {
+  min-height: 100vh;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.vocabulary-listen-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  padding: 0 max(var(--eqb-page-gutter), calc((100% - var(--eqb-page-width)) / 2));
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.vocabulary-listen-header a {
+  color: var(--ink-strong);
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.vocabulary-listen-header span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.vocabulary-listen-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.65fr);
+  grid-template-areas:
+    "card controls"
+    "list list";
+  gap: 16px;
+  padding-block: 28px 72px;
+}
+
+.vocabulary-listen-card,
+.vocabulary-listen-controls,
+.vocabulary-listen-list {
+  border: 0;
+  border-radius: var(--eqb-radius-card);
+  background: var(--eqb-color-paper);
+  box-shadow: var(--elev-1);
+}
+
+.vocabulary-listen-card {
+  grid-area: card;
+  min-height: 440px;
+  overflow: hidden;
+}
+
+.vocabulary-listen-position {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.vocabulary-listen-position strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.vocabulary-listen-card-body {
+  display: grid;
+  grid-template-columns: minmax(230px, 0.9fr) minmax(280px, 1.1fr);
+  min-height: 383px;
+}
+
+.vocabulary-listen-card figure {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 36px;
+  background: var(--surface-strong);
+}
+
+.vocabulary-listen-card figure img {
+  display: block;
+  width: min(230px, 78%);
+  height: min(230px, 78%);
+  object-fit: contain;
+}
+
+.vocabulary-listen-word {
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  padding: 38px;
+}
+
+.vocabulary-listen-word h1 {
+  margin: 0;
+  color: var(--ink-strong);
+  font-family: 'Times New Roman', Times, SimSun, 'Songti SC', STSong, serif;
+  font-size: clamp(
+    calc(var(--eqb-font-size-xl) + var(--eqb-font-size-lg)),
+    6vw,
+    calc(var(--eqb-font-size-xl) + var(--eqb-font-size-md) + var(--eqb-font-size-md) + var(--eqb-font-size-md))
+  );
+  font-weight: 650;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+.vocabulary-listen-syllables {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px;
+  margin-top: 24px;
+  color: var(--ink);
+  font-family: 'Times New Roman', Times, SimSun, 'Songti SC', STSong, serif;
+}
+
+.vocabulary-listen-syllables span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.vocabulary-listen-syllables strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.vocabulary-listen-syllables i {
+  color: var(--ink);
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.vocabulary-listen-phonetic {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-family: 'Times New Roman', Times, SimSun, 'Songti SC', STSong, serif;
+  font-size: 16px;
+}
+
+.vocabulary-listen-sense {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 28px 0 0;
+}
+
+.vocabulary-listen-sense i {
+  color: var(--muted);
+  font-family: 'Times New Roman', Times, SimSun, 'Songti SC', STSong, serif;
+  font-size: 14px;
+}
+
+.vocabulary-listen-sense strong {
+  color: var(--ink-strong);
+  font-size: 28px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.vocabulary-listen-controls {
+  grid-area: controls;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  min-height: 440px;
+  padding: 28px 24px 24px;
+}
+
+.vocabulary-listen-progress {
+  width: 100%;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-strong);
+}
+
+.vocabulary-listen-progress span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--action);
+  transform-origin: left center;
+  /* 动效角色「换向」：进度条原地伸长。 */
+  transition: transform var(--motion-turn);
+}
+
+.vocabulary-listen-control-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 64px;
+}
+
+.vocabulary-listen-control-row button,
+.vocabulary-listen-sticky button {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: var(--eqb-color-bg);
+  color: var(--ink);
+}
+
+.vocabulary-listen-control-row .vocabulary-listen-primary-control {
+  width: 64px;
+  height: 64px;
+  border-color: transparent;
+  background: var(--eqb-color-accent-fill);
+  color: var(--eqb-color-accent-fill-ink);
+}
+
+.vocabulary-listen-control-row button:disabled,
+.vocabulary-listen-sticky button:disabled {
+  opacity: 0.38;
+}
+
+.vocabulary-listen-controls > p {
+  min-height: 22px;
+  margin: 20px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.vocabulary-listen-controls > p.is-error {
+  color: var(--coral-text);
+}
+
+.vocabulary-listen-settings {
+  display: grid;
+  gap: 22px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+
+/* 「发音」「每词播放」换成 SegmentedField（切换组那一轮 2026-11-15），样子归 field.css 分段选择。
+ * 原来 fieldset / legend / 36 高带边的键几条删了。这里只留：整组占满一行、几项平分（照原来的 flex: 1）。
+ * Explicit-Cascade：前一条 (0,2,0) 覆盖 field.css .eqb-segmented 的 inline-flex (0,1,0)，flex: 1 在字段的 .eqb-field-body（flex 行）里撑满；
+ * 后一条 (0,2,0) 给 .eqb-segmented-option 加 flex，那边没写，不冲突。 */
+.vocabulary-listen-choice .eqb-segmented {
+  display: flex;
+  flex: 1;
+}
+
+.vocabulary-listen-choice .eqb-segmented-option {
+  flex: 1;
+}
+
+.vocabulary-listen-settings label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+}
+
+.vocabulary-listen-settings input[type='range'] {
+  width: 100%;
+  accent-color: var(--ink);
+}
+
+.vocabulary-listen-list {
+  grid-area: list;
+  padding: 22px;
+}
+
+.vocabulary-listen-list > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.vocabulary-listen-list h2 {
+  margin: 0;
+  color: var(--ink-strong);
+  font-size: 20px;
+  font-weight: 650;
+}
+
+.vocabulary-listen-list > div span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.vocabulary-listen-list ul {
+  --fh-radius: var(--eqb-radius-control);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vocabulary-listen-list li {
+  border-bottom: 1px solid var(--line);
+}
+
+.vocabulary-listen-list li button {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px minmax(90px, 0.55fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 58px;
+  padding: 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+}
+
+.vocabulary-listen-list li button > span {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.vocabulary-listen-list li button strong {
+  color: var(--ink-strong);
+  font-family: 'Times New Roman', Times, SimSun, 'Songti SC', STSong, serif;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.vocabulary-listen-list li button small {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* 当前一条用墨，不用墨绿 #1e4a3a（BRAND.md §1.5 第 72 条：选中态不用薄荷；2026-11-16 色板外颜色收回）。 */
+.vocabulary-listen-list li button.is-current {
+  background: var(--eqb-color-state-selected);
+  color: var(--eqb-color-text);
+}
+
+.vocabulary-listen-list li button.is-current > span,
+.vocabulary-listen-list li button.is-current small {
+  color: var(--eqb-color-text);
+}
+
+.vocabulary-listen-sticky {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  z-index: 20;
+  display: none;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 64px;
+  padding: 8px 10px 8px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--eqb-radius-card);
+  background: var(--eqb-color-paper);
+  box-shadow: var(--elev-2);
+  transform: translateY(calc(100% + 24px));
+  visibility: hidden;
+  /* 动效角色「出现 · 自己占一块的」：底栏从下面升上来。整条要走 100% + 24px，比出现挪动距离大得多，减少动态效果时另外关掉（文件末尾）。 */
+  transition: transform var(--motion-reveal-panel), visibility var(--motion-reveal-panel);
+}
+
+.vocabulary-listen-sticky > div {
+  display: grid;
+  gap: 2px;
+}
+
+.vocabulary-listen-sticky strong {
+  color: var(--ink-strong);
+  font-family: 'Times New Roman', Times, SimSun, 'Songti SC', STSong, serif;
+  font-size: 16px;
+}
+
+.vocabulary-listen-sticky > div > span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* :not(:disabled) 包 :where：不加权重，才不会盖过下面主键自己的悬停色（BUB-699）。 */
+  .vocabulary-listen-control-row button:hover:where(:not(:disabled)),
+  .vocabulary-listen-settings button:where(:not(.eqb-segmented-option)):hover {
+    border-color: transparent;
+    background: var(--eqb-color-state-hover);
+  }
+
+  .vocabulary-listen-control-row .vocabulary-listen-primary-control:hover {
+    border-color: transparent;
+    background: var(--eqb-color-accent-fill-hover);
+  }
+}
+
+.vocabulary-listen-page button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* 分段选择的项排除掉（:where 不加权重）：本条的 3px 淡影会盖掉选中项的 e1，焦点环归 field.css。 */
+.vocabulary-listen-page button:where(:not(.eqb-segmented-option)):focus-visible,
+.vocabulary-listen-page a:focus-visible,
+.vocabulary-listen-page input:focus-visible {
+  box-shadow: 0 0 0 3px rgb(27 43 51 / 0.12);
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .vocabulary-listen-shell {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "card"
+      "controls"
+      "list";
+    padding-top: 14px;
+  }
+
+  .vocabulary-listen-card {
+    min-height: 0;
+  }
+
+  .vocabulary-listen-card-body {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .vocabulary-listen-card figure {
+    min-height: 220px;
+    padding: 24px;
+  }
+
+  .vocabulary-listen-card figure img {
+    width: min(170px, 62%);
+    height: 170px;
+  }
+
+  .vocabulary-listen-word {
+    padding: 28px 24px 32px;
+    text-align: center;
+  }
+
+  .vocabulary-listen-word h1 {
+    font-size: clamp(
+      calc(var(--eqb-font-size-xl) + var(--eqb-font-size-lg)),
+      15vw,
+      calc(var(--eqb-font-size-md) + var(--eqb-font-size-md) + var(--eqb-font-size-md) + var(--eqb-font-size-md))
+    );
+  }
+
+  .vocabulary-listen-syllables,
+  .vocabulary-listen-sense {
+    justify-content: center;
+  }
+
+  .vocabulary-listen-controls {
+    min-height: 380px;
+  }
+
+  .vocabulary-listen-control-row {
+    margin-top: 50px;
+  }
+
+  .vocabulary-listen-list {
+    padding: 18px 14px;
+  }
+
+  .vocabulary-listen-list ul {
+    grid-template-columns: 1fr;
+  }
+
+  .vocabulary-listen-list li button {
+    grid-template-columns: 28px minmax(86px, 0.6fr) minmax(0, 1fr) auto;
+  }
+
+  .vocabulary-listen-sticky {
+    display: grid;
+  }
+
+  .vocabulary-listen-sticky.is-visible {
+    transform: translateY(0);
+    visibility: visible;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vocabulary-listen-sticky {
+    transition: none;
+  }
+}
+
+/* 灰态底：正在听的词（桌色底 + 喇叭图标），鼠标停上去深一档。 */
+.vocabulary-listen-list li button.is-current[data-fluid-hover-active] {
+  background: var(--eqb-color-state-selected-hover);
+}

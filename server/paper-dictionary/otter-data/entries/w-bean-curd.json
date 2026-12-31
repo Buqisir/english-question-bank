@@ -1,0 +1,62 @@
+{
+  "entryId": "w:bean-curd",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "bean",
+      "curd"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "bean",
+        "curd"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 2,
+  "updatedAt": "2026-12-22",
+  "headword": "bean curd",
+  "senses": [
+    {
+      "senseId": "w:bean-curd#s1",
+      "pos": "n.",
+      "glossZh": "豆腐",
+      "note": "同义：tofu。",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true,
+  "relatedPhrases": [
+    "w:tofu"
+  ]
+}

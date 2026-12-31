@@ -1,0 +1,98 @@
+{
+  "entryId": "w:pack-a-punch",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "pack",
+      "a",
+      "punch"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "pack",
+        "a",
+        "punch"
+      ],
+      [
+        "packs",
+        "a",
+        "punch"
+      ],
+      [
+        "packed",
+        "a",
+        "punch"
+      ],
+      [
+        "packing",
+        "a",
+        "punch"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "packs a punch",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "packed a punch",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "packing a punch",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "pack a punch",
+  "senses": [
+    {
+      "senseId": "w:pack-a-punch#s1",
+      "pos": "短语",
+      "glossZh": "威力大；效果强烈",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "indexTier": "offSyllabus",
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

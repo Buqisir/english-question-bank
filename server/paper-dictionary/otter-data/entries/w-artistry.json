@@ -1,0 +1,116 @@
+{
+  "entryId": "w:artistry",
+  "headword": "artistry",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:artist",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "artist",
+        "kind": "base",
+        "entryId": "w:artist"
+      },
+      {
+        "text": "ry",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɑːtɪstri/",
+    "us": "/ˈɑːrtɪstri/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:artistry#p-main",
+      "ipa": {
+        "uk": "/ˈɑːtɪstri/",
+        "us": "/ˈɑːrtɪstri/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "artistries",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:artistry#s1",
+      "pos": "n.",
+      "glossZh": "艺术技巧；艺术性",
+      "pronunciationId": "w:artistry#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:artistry#e-1ba1a19d9e1243ec",
+          "text": "Will AI algorithms（算法）and robots like Ai-Da mean the end of human creativity and artistry, or can they strengthen our own creative potential?",
+          "source": {
+            "paperId": "paper-mock-liaoning-2025-03-northeast-three-schools",
+            "paperTitle": "2025年东北三省三校第一次模拟考试",
+            "groupId": "group:paper-mock-liaoning-2025-03-northeast-three-schools:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-liaoning-2025-03-northeast-three-schools:reading-d:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 81,
+            "end": 89
+          }
+        },
+        {
+          "exampleId": "w:artistry#e-5219b20875d04517",
+          "text": "Titled “Silk Road Elegance: Two Nations, One Runway”, this event celebrated cross-cultural artistry and sought __59__ (strengthen) the long-standing brotherhood between the two countries.",
+          "source": {
+            "paperId": "paper-mock-2026-01-shandong-jinan-gaosan-first",
+            "paperTitle": "济南市2026届高三第一次模拟考试",
+            "groupId": "group:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:grammar-fill:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 91,
+            "end": 99
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

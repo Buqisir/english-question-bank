@@ -1,0 +1,155 @@
+{
+  "entryId": "w:on-the-edge-of-ones-seat",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "on",
+      "the",
+      "edge",
+      "of",
+      "my",
+      "seat"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "on",
+        "the",
+        "edge",
+        "of",
+        "my",
+        "seat"
+      ],
+      [
+        "on",
+        "the",
+        "edge",
+        "of",
+        "my",
+        "seats"
+      ],
+      [
+        "on",
+        "the",
+        "edge",
+        "of",
+        "your",
+        "seat"
+      ],
+      [
+        "on",
+        "the",
+        "edge",
+        "of",
+        "your",
+        "seats"
+      ],
+      [
+        "on",
+        "the",
+        "edge",
+        "of",
+        "his",
+        "seat"
+      ],
+      [
+        "on",
+        "the",
+        "edge",
+        "of",
+        "his",
+        "seats"
+      ],
+      [
+        "on",
+        "the",
+        "edge",
+        "of",
+        "her",
+        "seat"
+      ],
+      [
+        "on",
+        "the",
+        "edge",
+        "of",
+        "her",
+        "seats"
+      ],
+      [
+        "on",
+        "the",
+        "edge",
+        "of",
+        "our",
+        "seat"
+      ],
+      [
+        "on",
+        "the",
+        "edge",
+        "of",
+        "our",
+        "seats"
+      ],
+      [
+        "on",
+        "the",
+        "edge",
+        "of",
+        "their",
+        "seat"
+      ],
+      [
+        "on",
+        "the",
+        "edge",
+        "of",
+        "their",
+        "seats"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-27",
+  "headword": "on the edge of one's seat",
+  "senses": [
+    {
+      "senseId": "w:on-the-edge-of-ones-seat#s1",
+      "pos": "短语",
+      "glossZh": "（看得、听得）紧张入神；屏息以待",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "也可以指真的坐在椅子边上，看上下文。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

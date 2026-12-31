@@ -1,0 +1,79 @@
+{
+  "entryId": "w:stylist",
+  "headword": "stylist",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:style",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "style",
+        "kind": "base",
+        "entryId": "w:style"
+      },
+      {
+        "text": "ist",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈstaɪlɪst/",
+    "us": "/ˈstaɪlɪst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:stylist#p-main",
+      "ipa": {
+        "uk": "/ˈstaɪlɪst/",
+        "us": "/ˈstaɪlɪst/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "stylists",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:stylist#s1",
+      "pos": "n.",
+      "glossZh": "造型师；设计师",
+      "pronunciationId": "w:stylist#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,89 @@
+{
+  "entryId": "w:crisp",
+  "headword": "crisp",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/krɪsp/",
+    "us": "/krɪsp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:crisp#p-main",
+      "ipa": {
+        "uk": "/krɪsp/",
+        "us": "/krɪsp/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "crisps",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "crisper",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "crispest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:crisp#s1",
+      "pos": "adj.",
+      "glossZh": "脆的；清爽的",
+      "pronunciationId": "w:crisp#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:crisp#s2",
+      "pos": "n.",
+      "glossZh": "炸薯片",
+      "pronunciationId": "w:crisp#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

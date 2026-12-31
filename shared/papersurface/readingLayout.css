@@ -1,0 +1,173 @@
+/* Canonical reading layout, consumed by PaperSurface and buildPrintHtml.
+ * Keep the existing DOM/anchors: Screen owns interaction, Print owns pagination.
+ * The paired selectors bridge those two DOMs without duplicating layout rules.
+ * Surface-specific typography/physical calibration remains in each consumer;
+ * this extraction deliberately preserves the accepted rendering on both sides.
+ */
+/* Prompt figures reuse Reading's cqw sizing, relative to their own content
+ * column, never the viewport. Paragraph-only historical prompts are unchanged. */
+:is(.ps-canonical-reading, .canonical-reading),
+:is(.ps-canonical-application-prompt, .canonical-application-prompt):has(> figure) {
+  container-type: inline-size;
+}
+
+[data-source-marks~="bold"] {
+  font-weight: 700;
+}
+
+[data-source-marks~="underline"] {
+  text-decoration-line: underline;
+  text-decoration-skip-ink: none;
+}
+
+:is(.ps-canonical-reading-paragraph, .ps-canonical-reading-title, .ps-canonical-reading-subtitle,
+    .canonical-reading-body, .canonical-reading-title, .canonical-reading-subtitle) {
+  margin: 0;
+}
+
+:is(.ps-canonical-reading-title, .ps-canonical-reading-subtitle,
+    .canonical-reading-title, .canonical-reading-subtitle) {
+  font-weight: 700;
+}
+
+:is(.ps-canonical-reading-title, .canonical-reading-title) {
+  text-align: center;
+}
+
+:is(.ps-canonical-reading-table, .canonical-reading-table) {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+:is(.ps-canonical-reading-table, .canonical-reading-table) td {
+  vertical-align: top;
+}
+
+:is(.ps-canonical-reading-table, .canonical-reading-table) td [data-canonical-content-node-id] {
+  /* Explicit source breaks belong to text nodes in every table layout. */
+  white-space: pre-line;
+}
+
+/* Current gold-reference tables allocate space to their content rather than
+ * forcing equal columns. Keep body type/baselines; compactness comes from fewer
+ * unnecessary wraps. Historical bindings retain their fixed-column layout. */
+[data-canonical-role-layout="golden_reference_v1"]
+  :is(.ps-canonical-reading-table, .canonical-reading-table) {
+  table-layout: auto;
+}
+
+:is(.ps-canonical-reading-table-media, .canonical-reading-table-media) {
+  display: inline-block;
+  max-width: 100%;
+  max-height: 4em;
+  height: auto;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
+[data-canonical-role-layout="golden_reference_v1"]
+  :is(.ps-canonical-reading-table-media, .canonical-reading-table-media) {
+  margin-block: 0.2em;
+}
+
+:is(.ps-canonical-reading-table-media, .canonical-reading-table-media):is(
+    [data-canonical-media-alignment="center"], [data-canonical-media-alignment="right"]) {
+  display: block;
+}
+
+:is(.ps-canonical-reading-table-media, .canonical-reading-table-media)[data-canonical-media-alignment="center"] {
+  margin-inline: auto;
+}
+
+:is(.ps-canonical-reading-table-media, .canonical-reading-table-media)[data-canonical-media-alignment="right"] {
+  margin-left: auto;
+}
+
+:is(.ps-canonical-reading-table, .canonical-reading-table) td[rowspan]:not([rowspan="1"])
+  :is(.ps-canonical-reading-table-media, .canonical-reading-table-media) {
+  max-height: 22em;
+}
+
+:is(.ps-canonical-reading-figure, .canonical-reading-figure) {
+  margin: 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-height: var(--paper-figure-max-height, none);
+}
+
+:is(.ps-canonical-reading-figure, .canonical-reading-figure)[data-canonical-media-alignment="left"] {
+  text-align: left;
+  align-items: flex-start;
+}
+
+:is(.ps-canonical-reading-figure, .canonical-reading-figure)[data-canonical-media-alignment="right"] {
+  text-align: right;
+  align-items: flex-end;
+}
+
+:is(.ps-canonical-reading-figure, .canonical-reading-figure) img {
+  max-width: 100%;
+  min-height: 0;
+  flex-shrink: 1;
+  height: auto;
+  object-fit: contain;
+}
+
+:is(.ps-canonical-reading-figure, .canonical-reading-figure) figcaption {
+  flex-shrink: 0;
+  max-width: 100%;
+}
+
+:is(.ps-canonical-reading-framed-columns, .canonical-reading-framed-columns) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+:is(.ps-canonical-reading-framed-column, .canonical-reading-framed-column) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+:is(.ps-canonical-reading-framed-column, .canonical-reading-framed-column)
+  :is(.ps-canonical-reading-table, .canonical-reading-table) {
+  width: fit-content;
+  max-width: 92%;
+  margin-bottom: 0;
+  align-self: center;
+  table-layout: auto;
+}
+
+:is(.ps-canonical-reading-framed-column, .canonical-reading-framed-column)
+  :is(.ps-canonical-reading-table, .canonical-reading-table) td {
+  border: 0;
+  vertical-align: baseline;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+[data-canonical-role-layout="golden_reference_v1"]
+  :is(.ps-canonical-reading-table, .canonical-reading-table) td {
+  vertical-align: middle;
+  overflow-wrap: break-word;
+}
+
+/* `break-word` keeps words whole and lets a table grow past its column when they do not fit side
+   by side. tableWordFit.mjs finds those tables beforehand; only their words may break (BUB-697). */
+/* The second attribute lifts it over the two rules above; the phone rules (PaperSurface.css) come later and win. */
+:is(.ps-canonical-reading-table, .canonical-reading-table)[data-canonical-block-kind="table"][data-canonical-table-tight] td {
+  overflow-wrap: anywhere;
+}
+
+:is(.ps-canonical-reading-column-heading, .canonical-reading-column-heading) {
+  font-weight: 700;
+  text-align: center;
+  text-indent: 0;
+}

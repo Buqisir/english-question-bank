@@ -1,0 +1,72 @@
+{
+  "entryId": "w:insistence",
+  "headword": "insistence",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:insist",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "insist",
+        "kind": "base",
+        "entryId": "w:insist"
+      },
+      {
+        "text": "ence",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈsɪstəns/",
+    "us": "/ɪnˈsɪstəns/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:insistence#p-main",
+      "ipa": {
+        "uk": "/ɪnˈsɪstəns/",
+        "us": "/ɪnˈsɪstəns/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:insistence#s1",
+      "pos": "n.",
+      "glossZh": "坚持；坚决要求",
+      "pronunciationId": "w:insistence#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

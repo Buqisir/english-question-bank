@@ -1,0 +1,142 @@
+{
+  "entryId": "w:aside",
+  "headword": "aside",
+  "kind": "word",
+  "lists": [
+    "3000",
+    "3100"
+  ],
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈsaɪd/",
+    "us": "/əˈsaɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:aside#p-main",
+      "ipa": {
+        "uk": "/əˈsaɪd/",
+        "us": "/əˈsaɪd/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "asides",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 5,
+    "mock": 41
+  },
+  "unassignedCounts": {
+    "gaokao": 2,
+    "mock": 25
+  },
+  "senses": [
+    {
+      "senseId": "w:aside#s1",
+      "pos": "adv.",
+      "glossZh": "到一旁；向一边",
+      "pronunciationId": "w:aside#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 2,
+        "mock": 9
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:aside#e-7bddfd02ea26dfc9",
+          "text": "Discouraged, I laid my bike aside, and sank down under a tree with a heavy sigh.",
+          "source": {
+            "paperId": "paper-mock-guangdong-six-school-alliance-2025-08-first",
+            "paperTitle": "广东省“六校联盟”2026届高三年级第一次联考英语",
+            "groupId": "group:paper-mock-guangdong-six-school-alliance-2025-08-first:reading-b",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-mock-guangdong-six-school-alliance-2025-08-first:reading-b:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 28,
+            "end": 33
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:aside#s2",
+      "pos": "adv.",
+      "glossZh": "撇开；置之不理",
+      "pronunciationId": "w:aside#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 1,
+        "mock": 7
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:aside#e-a5f9a20b19131310",
+          "text": "Shirley Fitzgerald, the city’s official historian, told me that in its rush to modernity in the 1970s, Sydney swept aside much of its past, including many of its finest buildings.",
+          "source": {
+            "paperId": "paper-gaokao-2022-national-a",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2022-national-a:reading-d",
+            "locator": {
+              "paragraph": 6,
+              "paragraphId": "block:paper-gaokao-2022-national-a:reading-d:6",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 116,
+            "end": 121
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:aside#s4",
+      "pos": "n.",
+      "glossZh": "旁白；低声插话；题外话",
+      "pronunciationId": "w:aside#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-11-25",
+  "origin": "gaokao",
+  "folded": false,
+  "relatedPhrases": [
+    "w:aside-from",
+    "w:brush-aside",
+    "w:put-aside",
+    "w:set-aside",
+    "w:step-aside",
+    "w:sweep-aside"
+  ]
+}

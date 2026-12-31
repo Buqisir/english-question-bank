@@ -1,0 +1,66 @@
+{
+  "entryId": "w:cliché",
+  "headword": "cliché",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [
+    "cliche"
+  ],
+  "ipa": {
+    "uk": "/ˈkliːʃeɪ/",
+    "us": "/kliːˈʃeɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:cliché#p-main",
+      "ipa": {
+        "uk": "/ˈkliːʃeɪ/",
+        "us": "/kliːˈʃeɪ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "cliches",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:cliché#s1",
+      "pos": "n.",
+      "glossZh": "陈词滥调；老套",
+      "pronunciationId": "w:cliché#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

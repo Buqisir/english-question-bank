@@ -1,0 +1,114 @@
+{
+  "entryId": "w:asset",
+  "headword": "asset",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈæset/",
+    "us": "/ˈæset/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:asset#p-main",
+      "ipa": {
+        "uk": "/ˈæset/",
+        "us": "/ˈæset/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "assets",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:asset#s1",
+      "pos": "n.",
+      "glossZh": "资产",
+      "pronunciationId": "w:asset#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:asset#e-30a810b013a860d3",
+          "text": "This remarkable transformation was guided by the national philosophy that “lucid waters and lush mountains are invaluable assets”.",
+          "source": {
+            "paperId": "paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test",
+            "paperTitle": "漳州市2026届高中毕业年级第三次教学质量检测 英语试题",
+            "groupId": "group:paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-zhangzhou-2026-05-third-teaching-quality-test:grammar-fill:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 122,
+            "end": 128
+          }
+        },
+        {
+          "exampleId": "w:asset#e-0d9c061e97749c93",
+          "text": "In 2005, President Xi Jinping visited Yucun, __60__ he put forward the concept that lucid waters and lush mountains are invaluable assets.",
+          "source": {
+            "paperId": "paper-mock-zj-taizhou-2026-m2",
+            "paperTitle": "台州市2026届高三第二次教学质量评估试题",
+            "groupId": "group:paper-mock-zj-taizhou-2026-m2:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-taizhou-2026-m2:grammar-fill:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 131,
+            "end": 137
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:asset#s2",
+      "pos": "n.",
+      "glossZh": "宝贵的人（或品质）",
+      "pronunciationId": "w:asset#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

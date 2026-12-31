@@ -1,0 +1,72 @@
+{
+  "entryId": "w:thankless",
+  "headword": "thankless",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:thank",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "thank",
+        "kind": "base",
+        "entryId": "w:thank"
+      },
+      {
+        "text": "less",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈθæŋkləs/",
+    "us": "/ˈθæŋkləs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:thankless#p-main",
+      "ipa": {
+        "uk": "/ˈθæŋkləs/",
+        "us": "/ˈθæŋkləs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:thankless#s1",
+      "pos": "adj.",
+      "glossZh": "吃力不讨好的",
+      "pronunciationId": "w:thankless#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

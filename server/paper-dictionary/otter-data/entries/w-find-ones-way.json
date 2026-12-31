@@ -1,0 +1,94 @@
+{
+  "entryId": "w:find-ones-way",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "find",
+      {
+        "slot": "one's"
+      },
+      "way"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "find",
+        {
+          "slot": "one's"
+        },
+        "way"
+      ],
+      [
+        "find",
+        {
+          "slot": "one's"
+        },
+        "own",
+        "way"
+      ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "of"
+        ]
+      }
+    ],
+    "inflects": true
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "find one's way",
+  "senses": [
+    {
+      "senseId": "w:find-ones-way#s1",
+      "pos": "短语",
+      "glossZh": "找到路；找到方向；设法到达（某处）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "找到路：find one’s way home / around。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:find-ones-way#s2",
+      "pos": "短语",
+      "glossZh": "（逐渐）进入；最终来到；出现在",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

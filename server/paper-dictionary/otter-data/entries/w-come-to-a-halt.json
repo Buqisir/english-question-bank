@@ -1,0 +1,63 @@
+{
+  "entryId": "w:come-to-a-halt",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "come",
+      "to",
+      "a",
+      "halt"
+    ],
+    "separable": false,
+    "inflects": true,
+    "alternatives": [
+      [
+        "come",
+        "to",
+        "a",
+        "halt"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-26",
+  "headword": "come to a halt",
+  "senses": [
+    {
+      "senseId": "w:come-to-a-halt#s1",
+      "pos": "短语",
+      "glossZh": "停下来；停止",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

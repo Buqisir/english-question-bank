@@ -1,0 +1,72 @@
+{
+  "entryId": "w:low-fat",
+  "headword": "low-fat",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "low",
+        "kind": "part",
+        "entryId": "w:low"
+      },
+      {
+        "text": "fat",
+        "kind": "part",
+        "entryId": "w:fat"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌləʊ ˈfæt/",
+    "us": "/ˌloʊ ˈfæt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:low-fat#p-main",
+      "ipa": {
+        "uk": "/ˌləʊ ˈfæt/",
+        "us": "/ˌloʊ ˈfæt/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:low-fat#s1",
+      "pos": "adj.",
+      "glossZh": "低脂的",
+      "pronunciationId": "w:low-fat#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

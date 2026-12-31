@@ -1,0 +1,122 @@
+{
+  "entryId": "w:worn-out",
+  "headword": "worn-out",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "worn",
+        "kind": "part",
+        "entryId": "w:wear"
+      },
+      {
+        "text": "out",
+        "kind": "part",
+        "entryId": "w:out"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌwɔːn ˈaʊt/",
+    "us": "/ˌwɔːrn ˈaʊt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:worn-out#p-main",
+      "ipa": {
+        "uk": "/ˌwɔːn ˈaʊt/",
+        "us": "/ˌwɔːrn ˈaʊt/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:worn-out#s1",
+      "pos": "adj.",
+      "glossZh": "破旧的；用坏了的",
+      "pronunciationId": "w:worn-out#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:worn-out#e-0b98512f911117cf",
+          "text": "She wrote about the worn-out gloves and the smell of steaming hot dogs.",
+          "source": {
+            "paperId": "paper-mock-hubei-wuhan-2026-05-senior-three-may-survey-exam",
+            "paperTitle": "2026届武汉市高三五月调研考试英语试题卷",
+            "groupId": "group:paper-mock-hubei-wuhan-2026-05-senior-three-may-survey-exam:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-wuhan-2026-05-senior-three-may-survey-exam:writing-continuation:6",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 20,
+            "end": 28
+          }
+        },
+        {
+          "exampleId": "w:worn-out#e-ba2b1b470a9f7439",
+          "text": "One Monday morning, John Evans, a ragged boy in oversized hand-me-downs and worn-out shoes, shuffled（拖着脚走）into our second-grade class in a small North Carolina town.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n093",
+            "paperTitle": "2026年普通高等学校招生全国统一考试(临沂市模拟)英语",
+            "groupId": "group:paper-mock-import-20261026-n093:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-import-20261026-n093:writing-continuation:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 76,
+            "end": 84
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:worn-out#s2",
+      "pos": "adj.",
+      "glossZh": "筋疲力尽的",
+      "pronunciationId": "w:worn-out#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

@@ -1,0 +1,177 @@
+{
+  "entryId": "w:back-up",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "back",
+      "up"
+    ],
+    "separable": true,
+    "alternatives": [
+      [
+        "back",
+        "up"
+      ],
+      [
+        "backed",
+        "up"
+      ],
+      [
+        "backing",
+        "up"
+      ],
+      [
+        "backs",
+        "up"
+      ],
+      [
+        "back",
+        {
+          "slot": "sb/sth"
+        },
+        "up"
+      ]
+    ],
+    "contexts": [
+      {
+        "notAfter": [
+          "through",
+          "into",
+          "onto"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "backed up",
+      "tags": []
+    }
+  ],
+  "version": 3,
+  "updatedAt": "2026-12-28",
+  "headword": "back (sb/sth) up",
+  "senses": [
+    {
+      "senseId": "w:back-up#s1",
+      "pos": "短语",
+      "glossZh": "证实；为……提供依据",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [
+        "w:up#s75"
+      ],
+      "examples": [
+        {
+          "exampleId": "w:back-up#e-db5849b90472d454",
+          "text": "Researchers have long backed up this sense of connection, but some aspects of the phenomenon remained unclear.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-subei-eight-cities-2025-05",
+            "paperTitle": "2025届苏北八地市5月高三调研考试英语",
+            "groupId": "group:paper-mock-jiangsu-subei-eight-cities-2025-05:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-subei-eight-cities-2025-05:reading-c:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 22,
+            "end": 31
+          }
+        }
+      ],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:back-up#s2",
+      "pos": "短语",
+      "glossZh": "向后退；倒车",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:back-up#s3",
+      "pos": "短语",
+      "glossZh": "退回前一步；回头重新审视",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:back-up#s4",
+      "pos": "短语",
+      "glossZh": "备份（文件、数据等）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:back-up#s5",
+      "pos": "短语",
+      "glossZh": "支持（某人）；为……撑腰",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:back-up#s6",
+      "pos": "短语",
+      "glossZh": "（因受阻而）积压；堵塞或倒流",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

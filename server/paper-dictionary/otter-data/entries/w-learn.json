@@ -1,0 +1,264 @@
+{
+  "entryId": "w:learn",
+  "headword": "learn",
+  "kind": "word",
+  "lists": [
+    "3000",
+    "3100"
+  ],
+  "yiwuLists": [
+    "yw2022-3",
+    "yw2022-2"
+  ],
+  "variants": [],
+  "ipa": {
+    "uk": "/lɜːn/",
+    "us": "/lɜːrn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:learn#p-main",
+      "ipa": {
+        "uk": "/lɜːn/",
+        "us": "/lɜːrn/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）",
+      "label": "动词"
+    },
+    {
+      "pronunciationId": "w:learn#p-learned",
+      "ipa": {
+        "uk": "/ˈlɜːnɪd/",
+        "us": "/ˈlɜːrnɪd/"
+      },
+      "ipaSource": "人工核定，资料未收",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "label": "博学的（learned）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "learned",
+      "tags": [
+        "participle",
+        "past",
+        "singular",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "learning",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "learns",
+      "tags": [
+        "present",
+        "singular",
+        "third-person"
+      ]
+    },
+    {
+      "form": "learnt",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 222,
+    "mock": 1288
+  },
+  "unassignedCounts": {
+    "gaokao": 8,
+    "mock": 1098
+  },
+  "senses": [
+    {
+      "senseId": "w:learn#s1",
+      "pos": "v.",
+      "glossZh": "学习；学会",
+      "pronunciationId": "w:learn#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 148,
+        "mock": 130
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:learn#e-3a8d66130d18ad3a",
+          "text": "Therefore, they don’t have time to learn how to read or write and don’t get an education.",
+          "source": {
+            "paperId": "paper-gaokao-2020-zhejiang-jan",
+            "paperTitle": "2020 年 1 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2020-zhejiang-jan:seven-choices",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-gaokao-2020-zhejiang-jan:seven-choices:4",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 42,
+            "end": 47
+          }
+        },
+        {
+          "exampleId": "w:learn#e-e85cff368fc31e0e",
+          "text": "“I’m not a trained musician, but I’ve learnt to read music so I can help Maria in her performance.”",
+          "source": {
+            "paperId": "paper-gaokao-2021-i",
+            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2021-i:reading-b",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2021-i:reading-b:1",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 38,
+            "end": 44
+          }
+        },
+        {
+          "exampleId": "w:learn#e-790c024e98cbbd0f",
+          "text": "First of all, learn the technique of nonstop writing.",
+          "source": {
+            "paperId": "paper-gaokao-2022-ii",
+            "paperTitle": "2022年普通高等学校招生全国统一考试（新高考全国Ⅱ卷）英语",
+            "groupId": "group:paper-gaokao-2022-ii:seven-choices",
+            "locator": {
+              "question": 36,
+              "questionId": "question:paper-gaokao-2022-ii:36",
+              "option": "D",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 14,
+            "end": 19
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:learn#s2",
+      "pos": "v.",
+      "glossZh": "得知；获悉",
+      "pronunciationId": "w:learn#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 66,
+        "mock": 60
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:learn#e-3c416c95113f0e7d",
+          "text": "What did the students do after they learned about the birth of Gordon?",
+          "source": {
+            "paperId": "paper-gaokao-2020-ii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2020-ii:reading-b",
+            "locator": {
+              "question": 26,
+              "questionId": "question:paper-gaokao-2020-ii:26",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 36,
+            "end": 43
+          }
+        },
+        {
+          "exampleId": "w:learn#e-71f4be95e4decf4e",
+          "text": "They __55__ learned that the painting they __56__ was called “The Girl with Two Chairs.” They __57__ the other painting and learned that it was __58__ Paul Gauguin’s “Still Life of Fruit on a Table with a Small Dog.” The __59__ called the Italian Culture Ministry; the official confirmed that the paintings were __60__ and worth as much as $50 million.",
+          "source": {
+            "paperId": "paper-gaokao-2020-national-ii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅱ卷）",
+            "groupId": "group:paper-gaokao-2020-national-ii:cloze",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2020-national-ii:cloze:4",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 12,
+            "end": 19
+          }
+        },
+        {
+          "exampleId": "w:learn#e-00b20c60123e1a3c",
+          "text": "Once there, Lenoue was __49__ and later taken to a hospital, where she learned that she had serious injuries in one of her knees.",
+          "source": {
+            "paperId": "paper-gaokao-2023-i",
+            "paperTitle": "2023年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2023-i:cloze",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2023-i:cloze:3",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 71,
+            "end": 78
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:learn#s-new-3a55d43c16250039",
+      "pos": "adj.",
+      "form": "learned",
+      "glossZh": "博学的",
+      "pronunciationId": "w:learn#p-learned",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [
+    {
+      "glossZh": "旧用法：教某人",
+      "reason": "现代标准用语用 teach"
+    }
+  ],
+  "version": 4,
+  "updatedAt": "2026-12-23",
+  "origin": "gaokao",
+  "folded": false,
+  "relatedPhrases": [
+    "w:learn-a-lesson"
+  ]
+}

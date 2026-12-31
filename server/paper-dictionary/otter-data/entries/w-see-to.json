@@ -1,0 +1,101 @@
+{
+  "entryId": "w:see-to",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "sees to"
+  ],
+  "pattern": {
+    "tokens": [
+      "see",
+      "to"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "see",
+        "to"
+      ],
+      [
+        "sees",
+        "to"
+      ],
+      [
+        "saw",
+        "to"
+      ],
+      [
+        "seeing",
+        "to"
+      ],
+      [
+        "seen",
+        "to"
+      ]
+    ],
+    "contexts": [
+      {
+        "after": [
+          "it"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 2,
+  "updatedAt": "2026-12-28",
+  "headword": "see to sb/sth",
+  "senses": [
+    {
+      "senseId": "w:see-to#s1",
+      "pos": "短语",
+      "glossZh": "负责处理；确保办妥",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:see-to#s2",
+      "pos": "短语",
+      "glossZh": "照料；招待",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [
+    {
+      "glossZh": "与某人发生性关系",
+      "reason": "涉及性或毒品的俚语义，试卷没用到，不给中学生看（BUB-596）"
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

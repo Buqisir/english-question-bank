@@ -1,0 +1,70 @@
+{
+  "entryId": "w:stimulus",
+  "headword": "stimulus",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈstɪmjələs/",
+    "us": "/ˈstɪmjələs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:stimulus#p-main",
+      "ipa": {
+        "uk": "/ˈstɪmjələs/",
+        "us": "/ˈstɪmjələs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "stimuluses",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "stimuli",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:stimulus#s1",
+      "pos": "n.",
+      "glossZh": "刺激；刺激物",
+      "pronunciationId": "w:stimulus#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

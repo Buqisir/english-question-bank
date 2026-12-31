@@ -1,0 +1,69 @@
+{
+  "entryId": "w:happy-hour",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "happy",
+      "hour"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "happy",
+        "hour"
+      ],
+      [
+        "happy",
+        "hours"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "happy hours",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-23",
+  "headword": "happy hour",
+  "senses": [
+    {
+      "senseId": "w:happy-hour#s1",
+      "pos": "n.",
+      "glossZh": "（酒吧的）优惠时段",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

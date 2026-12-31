@@ -1,0 +1,72 @@
+{
+  "entryId": "w:four-wheeled",
+  "headword": "four-wheeled",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "four",
+        "kind": "part",
+        "entryId": "w:four"
+      },
+      {
+        "text": "wheeled",
+        "kind": "part",
+        "entryId": "w:wheel"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌfɔː ˈwiːld/",
+    "us": "/ˌfɔːr ˈwiːld/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:four-wheeled#p-main",
+      "ipa": {
+        "uk": "/ˌfɔː ˈwiːld/",
+        "us": "/ˌfɔːr ˈwiːld/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:four-wheeled#s1",
+      "pos": "adj.",
+      "glossZh": "四轮的",
+      "pronunciationId": "w:four-wheeled#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

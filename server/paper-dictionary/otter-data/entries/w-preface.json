@@ -1,0 +1,93 @@
+{
+  "entryId": "w:preface",
+  "headword": "preface",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈprefəs/",
+    "us": "/ˈprefəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:preface#p-main",
+      "ipa": {
+        "uk": "/ˈprefəs/",
+        "us": "/ˈprefəs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "prefaces",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "prefacing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "prefaced",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:preface#s1",
+      "pos": "n.",
+      "glossZh": "前言；序言",
+      "pronunciationId": "w:preface#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:preface#s2",
+      "pos": "v.",
+      "glossZh": "先说明；先铺垫",
+      "pronunciationId": "w:preface#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-18"
+}

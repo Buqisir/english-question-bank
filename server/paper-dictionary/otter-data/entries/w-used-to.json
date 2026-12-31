@@ -1,0 +1,353 @@
+{
+  "entryId": "w:used-to",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "used",
+      "to"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "used",
+        "to"
+      ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          "i",
+          "you",
+          "he",
+          "she",
+          "it",
+          "we",
+          "they",
+          "there",
+          "who",
+          "which",
+          "that",
+          "people",
+          "everyone",
+          "nobody",
+          ":name",
+          "uncle",
+          "aunt",
+          "cousin",
+          "son",
+          "daughter",
+          "neighbor",
+          "neighbour",
+          "husband",
+          "wife",
+          "mother",
+          "father",
+          "mom",
+          "mum",
+          "dad",
+          "parents",
+          "grandmother",
+          "grandfather",
+          "grandma",
+          "grandpa",
+          "friend",
+          "friends",
+          "brother",
+          "sister",
+          "family",
+          "life",
+          "teacher",
+          "teachers",
+          "man",
+          "woman",
+          "women",
+          "men",
+          "children",
+          "kids",
+          "students",
+          "boss",
+          "factory",
+          "company",
+          "school",
+          "class",
+          "team",
+          "village",
+          "town",
+          "government",
+          "club",
+          "farm",
+          "neighbors",
+          "neighbours",
+          "residents",
+          "villagers",
+          "farmers",
+          "workers",
+          "boys",
+          "girls",
+          "boy",
+          "girl",
+          "couple",
+          "tribe",
+          "grandparents",
+          "police",
+          "doctors",
+          "doctor",
+          "scientists",
+          "here",
+          "somebody",
+          "someone",
+          "everybody"
+        ],
+        "notBefore": [
+          ":be",
+          "get",
+          "getting",
+          "got",
+          "not",
+          "too",
+          "very",
+          "quite"
+        ],
+        "notAfter": [
+          ":ing"
+        ]
+      },
+      {
+        "after": [
+          "be",
+          "have",
+          "live",
+          "work",
+          "think",
+          "go",
+          "like",
+          "love",
+          "believe",
+          "begin",
+          "feel",
+          "know",
+          "say",
+          "play",
+          "look",
+          "want",
+          "spend",
+          "come",
+          "sit",
+          "enjoy",
+          "hate",
+          "dream",
+          "happen",
+          "seem",
+          "tell",
+          "stand",
+          "walk",
+          "call",
+          "take",
+          "include",
+          "divide",
+          "stay",
+          "visit",
+          "eat",
+          "wear",
+          "run",
+          "talk",
+          "ask",
+          "wait",
+          "watch",
+          "laugh",
+          "flood",
+          "cost",
+          "worry",
+          "belong",
+          "hear",
+          "see",
+          "stop",
+          "start",
+          "open",
+          "close",
+          "rain",
+          "snow",
+          "contain",
+          "arrive",
+          "rise",
+          "fall",
+          "exist",
+          "appear",
+          "leave",
+          "sleep",
+          "die",
+          "end",
+          "own",
+          "cross",
+          "host",
+          "face",
+          "smell",
+          "taste",
+          "sound",
+          "mean",
+          "sell",
+          "need"
+        ],
+        "notBefore": [
+          ":be",
+          "get",
+          "getting",
+          "got",
+          "not",
+          "too",
+          "very",
+          "quite"
+        ],
+        "notAfter": [
+          ":ing"
+        ]
+      },
+      {
+        "before": [
+          ":edge"
+        ],
+        "after": [
+          ":edge"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 2,
+  "updatedAt": "2026-12-26",
+  "headword": "used to",
+  "senses": [
+    {
+      "senseId": "w:used-to#s1",
+      "pos": "短语",
+      "glossZh": "过去常常；曾经",
+      "origin": "gaokao",
+      "folded": false,
+      "legacySenseIds": [
+        "w:to#s13"
+      ],
+      "examples": [
+        {
+          "exampleId": "w:used-to#e-3c27db00dc656756",
+          "text": "I used to afraid of insects, but last Friday’s biology class make a big change in me.",
+          "source": {
+            "paperId": "paper-gaokao-2023-national-a",
+            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2023-national-a:writing-short-error-correction",
+            "locator": {
+              "paragraph": 7,
+              "paragraphId": "block:paper-gaokao-2023-national-a:writing-short-error-correction:7",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 2,
+            "end": 9
+          },
+          "parts": [
+            [
+              2,
+              9
+            ]
+          ],
+          "highlightRanges": [
+            [
+              2,
+              9
+            ]
+          ]
+        },
+        {
+          "exampleId": "w:used-to#e-1fcaea0ec6fef0c1",
+          "text": "Almost one third say they now use a wider variety of ingredients (配料) than they used to, and just under 1 in 4 say they now buy better quality ingredients than before.",
+          "source": {
+            "paperId": "paper-gaokao-2023-national-b",
+            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国乙卷）",
+            "groupId": "group:paper-gaokao-2023-national-b:reading-c",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2023-national-b:reading-c:3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 80,
+            "end": 87
+          },
+          "parts": [
+            [
+              80,
+              87
+            ]
+          ],
+          "highlightRanges": [
+            [
+              80,
+              87
+            ]
+          ]
+        },
+        {
+          "exampleId": "w:used-to#e-7f38e226c49a5dd9",
+          "text": "But we stayed in the kitchen behind the baby gates where Mom used to keep me safe when I was little.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-wuxi-2025-11-senior-three-autumn-midterm-teaching-quality-survey",
+            "paperTitle": "无锡市2025-2026学年秋学期高三期中教学质量调研测试 英语学科 试题卷",
+            "groupId": "group:paper-mock-jiangsu-wuxi-2025-11-senior-three-autumn-midterm-teaching-quality-survey:writing-continuation",
+            "locator": {
+              "paragraph": 6,
+              "paragraphId": "block:paper-mock-jiangsu-wuxi-2025-11-senior-three-autumn-midterm-teaching-quality-survey:writing-continuation:6",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 61,
+            "end": 68
+          },
+          "parts": [
+            [
+              61,
+              68
+            ]
+          ],
+          "highlightRanges": [
+            [
+              61,
+              68
+            ]
+          ]
+        }
+      ],
+      "note": "后接动词原形，指过去的习惯或状态。",
+      "counts": {
+        "gaokao": 2,
+        "mock": 3
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 2,
+    "mock": 3
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "gaokao",
+  "folded": false
+}

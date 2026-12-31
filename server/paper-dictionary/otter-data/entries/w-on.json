@@ -1,0 +1,770 @@
+{
+  "entryId": "w:on",
+  "headword": "on",
+  "kind": "word",
+  "lists": [
+    "3000",
+    "3100"
+  ],
+  "yiwuLists": [
+    "yw2022-3",
+    "yw2022-2"
+  ],
+  "variants": [],
+  "ipa": {
+    "uk": "/ɒn/",
+    "us": "/ɑːn/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:on#p-main",
+      "ipa": {
+        "uk": "/ɒn/",
+        "us": "/ɑːn/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 764,
+    "mock": 5423
+  },
+  "unassignedCounts": {
+    "gaokao": 745,
+    "mock": 5418
+  },
+  "senses": [
+    {
+      "senseId": "w:on#s1",
+      "pos": "prep.",
+      "glossZh": "在……上面",
+      "pronunciationId": "w:on#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 5,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:on#e-2444289923343d0f",
+          "text": "■Write by hand or type on a single sheet of paper.",
+          "source": {
+            "paperId": "paper-gaokao-2020-i",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2020-i:reading-a",
+            "locator": {
+              "paragraph": 10,
+              "paragraphId": "block:paper-gaokao-2020-i:reading-a:10",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 23,
+            "end": 25
+          }
+        },
+        {
+          "exampleId": "w:on#e-1a946ac553cb32c2",
+          "text": "The water would then drip(滴落)on the plants below.",
+          "source": {
+            "paperId": "paper-gaokao-2020-i",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2020-i:cloze",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-gaokao-2020-i:cloze:4",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 29,
+            "end": 31
+          }
+        },
+        {
+          "exampleId": "w:on#e-d306dae095f8f7c7",
+          "text": "By the time 250,000 were on the bridge, engineers noticed something terrible: the roadway was flattening under what turned out to be the heaviest load it had ever been asked to carry.",
+          "source": {
+            "paperId": "paper-gaokao-2020-ii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2020-ii:reading-c",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2020-ii:reading-c:1",
+              "sentence": 5
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 25,
+            "end": 27
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:on#s2",
+      "pos": "prep.",
+      "glossZh": "在……的时候（日期或场合）",
+      "pronunciationId": "w:on#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 2,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:on#e-b1ef9c82a3544118",
+          "text": "Mailing your entry on October 30.",
+          "source": {
+            "paperId": "paper-gaokao-2020-i",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2020-i:reading-a",
+            "locator": {
+              "question": 23,
+              "questionId": "question:paper-gaokao-2020-i:23",
+              "option": "D",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 19,
+            "end": 21
+          }
+        },
+        {
+          "exampleId": "w:on#e-b4405c8973a41bd1",
+          "text": "What happened to the Golden Gate Bridge on its 50th birthday?",
+          "source": {
+            "paperId": "paper-gaokao-2020-ii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2020-ii:reading-c",
+            "locator": {
+              "question": 28,
+              "questionId": "question:paper-gaokao-2020-ii:28",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 40,
+            "end": 42
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:on#s3",
+      "pos": "prep.",
+      "glossZh": "关于……",
+      "pronunciationId": "w:on#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 2,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:on#e-a9eb0ecf98aa763b",
+          "text": "Before your doctor’s visit, keep notes on how you are feeling.",
+          "source": {
+            "paperId": "paper-gaokao-2020-ii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2020-ii:seven-choices",
+            "locator": {
+              "question": 36,
+              "questionId": "question:paper-gaokao-2020-ii:36",
+              "option": "D",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 39,
+            "end": 41
+          }
+        },
+        {
+          "exampleId": "w:on#e-5e665200f68e91ee",
+          "text": "In 1992, my senior year, Perloff hosted a conference on a composer known for his rule-breaking style, John Cage.",
+          "source": {
+            "paperId": "paper-mock-chongqing-2026-01-first-joint-diagnostic-test",
+            "paperTitle": "2026年重庆高三第一次联合诊断检测英语",
+            "groupId": "group:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-mock-chongqing-2026-01-first-joint-diagnostic-test:reading-b:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 53,
+            "end": 55
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:on#s4",
+      "pos": "prep.",
+      "glossZh": "受事对象；作用于……",
+      "pronunciationId": "w:on#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 2,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:on#e-bceac4467c340b7a",
+          "text": "To test the effect of social influence on eating habits, the researchers conducted two experiments.",
+          "source": {
+            "paperId": "paper-gaokao-2020-i",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2020-i:reading-d",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-gaokao-2020-i:reading-d:2",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 39,
+            "end": 41
+          }
+        },
+        {
+          "exampleId": "w:on#e-39802ed7f32ae346",
+          "text": "Their deforestation and burning of tropical rainforests are already having severe effects on global climate, biodiversity, human health, and local and regional socioeconomics.",
+          "source": {
+            "paperId": "paper-hz-2026-apr-gaosan-quality",
+            "paperTitle": "2025学年第二学期杭州市高三年级教学质量检测",
+            "groupId": "group:paper-hz-2026-apr-gaosan-quality:reading-a",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-hz-2026-apr-gaosan-quality:reading-a:1",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 90,
+            "end": 92
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:on#s5",
+      "pos": "prep.",
+      "glossZh": "以……为依据",
+      "pronunciationId": "w:on#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 2,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:on#e-eaa4d983435ee6e9",
+          "text": "On what basis do we “adjust the influence” according to the last paragraph?",
+          "source": {
+            "paperId": "paper-gaokao-2020-i",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2020-i:reading-d",
+            "locator": {
+              "question": 35,
+              "questionId": "question:paper-gaokao-2020-i:35",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 0,
+            "end": 2
+          }
+        },
+        {
+          "exampleId": "w:on#e-284b3d83ce018400",
+          "text": "Remember, even world champion athletes practice their skills on a consistent basis.",
+          "source": {
+            "paperId": "paper-gaokao-2020-i",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2020-i:seven-choices",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-gaokao-2020-i:seven-choices:5",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 61,
+            "end": 63
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:on#s6",
+      "pos": "prep.",
+      "glossZh": "在……进行中；参与……",
+      "pronunciationId": "w:on#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 2,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:on#e-195e786deb1bb8b7",
+          "text": "How many people can each grand prize winner take on the free trip?",
+          "source": {
+            "paperId": "paper-gaokao-2020-i",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2020-i:reading-a",
+            "locator": {
+              "question": 21,
+              "questionId": "question:paper-gaokao-2020-i:21",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 49,
+            "end": 51
+          }
+        },
+        {
+          "exampleId": "w:on#e-5cf72d921cd12c15",
+          "text": "With everything ready, Bernard started out on his new business.",
+          "source": {
+            "paperId": "paper-gaokao-2020-i",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2020-i:writing-continuation",
+            "locator": {
+              "paragraph": 14,
+              "paragraphId": "block:paper-gaokao-2020-i:writing-continuation:given-2",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 43,
+            "end": 45
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:on#s7",
+      "pos": "prep.",
+      "glossZh": "在……平台上",
+      "pronunciationId": "w:on#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 1,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:on#e-64cba49510691c35",
+          "text": "Every night it goes on the web, keeping parents and the world informed of the happenings at Pali.",
+          "source": {
+            "paperId": "paper-gaokao-2020-ii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2020-ii:reading-a",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2020-ii:reading-a:3",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 20,
+            "end": 22
+          }
+        },
+        {
+          "exampleId": "w:on#e-6f4c35c09a034fe2",
+          "text": "A comprehensive instruction book is provided on the official app for all new users.",
+          "source": {
+            "paperId": "paper-mock-2026-01-shandong-jinan-gaosan-first",
+            "paperTitle": "济南市2026届高三第一次模拟考试",
+            "groupId": "group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-a",
+            "locator": {
+              "paragraph": 27,
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-a:12",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 45,
+            "end": 47
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:on#s8",
+      "pos": "prep.",
+      "glossZh": "在……地方",
+      "pronunciationId": "w:on#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 1,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:on#e-c12e9a53939c19d4",
+          "text": "Mauer, of Edgar, Wisconsin, grew up on a farm in a family of 10 children.",
+          "source": {
+            "paperId": "paper-gaokao-2020-i",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2020-i:reading-b",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-gaokao-2020-i:reading-b:2",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 36,
+            "end": 38
+          }
+        },
+        {
+          "exampleId": "w:on#e-2aab97e3a99dec72",
+          "text": "On this remote Pacific island, beginning about 1,000 years ago, native people carved the enormous stone moai.",
+          "source": {
+            "paperId": "paper-mock-chongqing-jiulongpo-2025-11-senior-three-first-semester-midterm-exam",
+            "paperTitle": "重庆市九龙坡区2026届高三第一学期期中考试 英语学科 试题卷",
+            "groupId": "group:paper-mock-chongqing-jiulongpo-2025-11-senior-three-first-semester-midterm-exam:reading-a",
+            "locator": {
+              "paragraph": 8,
+              "paragraphId": "block:paper-mock-chongqing-jiulongpo-2025-11-senior-three-first-semester-midterm-exam:reading-a:11",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 0,
+            "end": 2
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:on#s9",
+      "pos": "adv.",
+      "glossZh": "继续",
+      "pronunciationId": "w:on#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 2,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:on#e-60cd1aca55d8a0fe",
+          "text": "It seemed to go on forever!",
+          "source": {
+            "paperId": "paper-gaokao-2020-i",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2020-i:seven-choices",
+            "locator": {
+              "paragraph": 6,
+              "paragraphId": "block:paper-gaokao-2020-i:seven-choices:6",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 16,
+            "end": 18
+          }
+        },
+        {
+          "exampleId": "w:on#e-15d8d1a8c467bb6c",
+          "text": "Yet, motorists struggle on despite being blinded by the sun’s glare.",
+          "source": {
+            "paperId": "paper-mock-chongqing-bashu-2026-03-seventh",
+            "paperTitle": "巴蜀中学2026届高考适应性月考卷（七）",
+            "groupId": "group:paper-mock-chongqing-bashu-2026-03-seventh:reading-a",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-mock-chongqing-bashu-2026-03-seventh:reading-a:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 24,
+            "end": 26
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:on#s16",
+      "pos": "adj. / adv.",
+      "glossZh": "开着；运行中",
+      "pronunciationId": "w:on#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:on#s-new-36ad56f8f8e7189d",
+      "pos": "prep.",
+      "glossZh": "靠……（运转、为生）",
+      "pronunciationId": "w:on#p-main",
+      "note": "run on batteries、live on rice。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-30",
+  "origin": "gaokao",
+  "folded": false,
+  "relatedPhrases": [
+    "w:act-on",
+    "w:add-on",
+    "w:and-so-on",
+    "w:bank-on-sb-sth",
+    "w:base-on",
+    "w:be-based-on",
+    "w:be-bent-on-doing-sth",
+    "w:be-bent-on-sth",
+    "w:be-hard-on-sth",
+    "w:be-hot-on-sth",
+    "w:be-on-fire",
+    "w:be-on-ones-mind",
+    "w:be-on-ones-side",
+    "w:be-on-to",
+    "w:be-short-on",
+    "w:bring-on",
+    "w:build-on",
+    "w:call-on",
+    "w:carry-on",
+    "w:cash-in-on",
+    "w:cast-doubt-on",
+    "w:cast-light-on",
+    "w:cast-on",
+    "w:catch-on",
+    "w:check-on",
+    "w:come-on",
+    "w:come-on-in",
+    "w:count-on",
+    "w:cut-down-on",
+    "w:dead-on",
+    "w:decide-on",
+    "w:depending-on",
+    "w:drag-on",
+    "w:draw-on-sth",
+    "w:earlier-on",
+    "w:early-on",
+    "w:egg-sb-on",
+    "w:expand-on-sth",
+    "w:fall-down-on",
+    "w:fall-on",
+    "w:fall-on-deaf-ears",
+    "w:feed-on",
+    "w:fix-on",
+    "w:focus-on",
+    "w:follow-on",
+    "w:from-here-on-out",
+    "w:from-now-on",
+    "w:from-then-on",
+    "w:game-on",
+    "w:get-a-handle-on",
+    "w:get-in-on",
+    "w:get-on",
+    "w:get-on-to",
+    "w:get-on-with",
+    "w:get-to-work-on-sth",
+    "w:give-up-on",
+    "w:go-on",
+    "w:go-on-holiday",
+    "w:go-on-to-do",
+    "w:grow-on",
+    "w:hand-on",
+    "w:hang-on",
+    "w:happen-on",
+    "w:have-on",
+    "w:hit-on",
+    "w:hit-on-an-idea",
+    "w:hold-on",
+    "w:hold-on-to-sth",
+    "w:home-in-on",
+    "w:hot-on",
+    "w:impress-sth-on-sb",
+    "w:improve-on",
+    "w:in-on",
+    "w:it-dawns-on-sb-that",
+    "w:jump-on",
+    "w:jump-on-the-bandwagon",
+    "w:keep-an-eye-on",
+    "w:keep-on",
+    "w:keep-tabs-on",
+    "w:kid-on",
+    "w:land-on",
+    "w:late-on",
+    "w:later-on",
+    "w:lay-on",
+    "w:leave-on",
+    "w:live-on",
+    "w:live-on-the-streets",
+    "w:lock-on",
+    "w:look-back-on-sth",
+    "w:look-down-on",
+    "w:look-on",
+    "w:look-on-the-bright-side",
+    "w:lost-on",
+    "w:miss-out-on-sth",
+    "w:move-on",
+    "w:move-on-to-sth",
+    "w:on-a-basis",
+    "w:on-account-of",
+    "w:on-all-fours",
+    "w:on-and-off",
+    "w:on-and-on",
+    "w:on-average",
+    "w:on-behalf-of-sb",
+    "w:on-board",
+    "w:on-business",
+    "w:on-call",
+    "w:on-camera",
+    "w:on-demand",
+    "w:on-duty",
+    "w:on-earth",
+    "w:on-edge",
+    "w:on-foot",
+    "w:on-hand",
+    "w:on-loan",
+    "w:on-occasion",
+    "w:on-ones-behalf",
+    "w:on-ones-own",
+    "w:on-ones-part",
+    "w:on-ones-side",
+    "w:on-ones-way",
+    "w:on-pins-and-needles",
+    "w:on-purpose",
+    "w:on-repeat",
+    "w:on-sale",
+    "w:on-sight",
+    "w:on-the-back-of",
+    "w:on-the-basis-of",
+    "w:on-the-books",
+    "w:on-the-clock",
+    "w:on-the-contrary",
+    "w:on-the-edge-of-sth",
+    "w:on-the-fly",
+    "w:on-the-hour",
+    "w:on-the-move",
+    "w:on-the-order-of",
+    "w:on-the-other-hand",
+    "w:on-the-other-side-of",
+    "w:on-the-same-page",
+    "w:on-the-spot",
+    "w:on-the-strength-of",
+    "w:on-time",
+    "w:on-top-of",
+    "w:on-top-of-that",
+    "w:on-view",
+    "w:pass-on",
+    "w:pick-on",
+    "w:pick-up-on",
+    "w:plan-on",
+    "w:play-on",
+    "w:power-on",
+    "w:press-on",
+    "w:pride-oneself-on-sth",
+    "w:pull-on",
+    "w:put-on",
+    "w:put-on-weight",
+    "w:put-ones-stamp-on-sth",
+    "w:put-sb-on-the-spot",
+    "w:put-sth-on-a-list",
+    "w:put-the-handbrake-on",
+    "w:rest-on-sth",
+    "w:ride-on-sth",
+    "w:right-on",
+    "w:rock-on",
+    "w:roll-on",
+    "w:run-on",
+    "w:set-foot-on",
+    "w:set-on",
+    "w:shine-a-light-on",
+    "w:sign-on",
+    "w:sit-on-the-fence",
+    "w:sleep-on",
+    "w:smile-on",
+    "w:soldier-on",
+    "w:sour-on-sb-sth",
+    "w:spot-on",
+    "w:stand-on",
+    "w:stand-on-end",
+    "w:start-on",
+    "w:stay-on",
+    "w:stay-on-track",
+    "w:step-on",
+    "w:stick-on",
+    "w:switch-on",
+    "w:take-it-out-on-sb",
+    "w:take-on",
+    "w:think-on",
+    "w:throw-light-on",
+    "w:throw-on",
+    "w:touch-on",
+    "w:try-sth-on",
+    "w:turn-on-its-head",
+    "w:turn-sth-on",
+    "w:wait-on",
+    "w:walk-on",
+    "w:wear-on",
+    "w:whats-going-on",
+    "w:word-on-the-street",
+    "w:work-on-sth",
+    "w:youre-on",
+    "w:zero-in-on-sth"
+  ]
+}

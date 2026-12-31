@@ -1,0 +1,94 @@
+{
+  "entryId": "w:compassion",
+  "headword": "compassion",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "opaque",
+  "variants": [],
+  "ipa": {
+    "uk": "/kəmˈpæʃən/",
+    "us": "/kəmˈpæʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:compassion#p-main",
+      "ipa": {
+        "uk": "/kəmˈpæʃən/",
+        "us": "/kəmˈpæʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:compassion#s1",
+      "pos": "n.",
+      "glossZh": "同情；怜悯",
+      "pronunciationId": "w:compassion#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:compassion#e-c32d9eaf02cb1a83",
+          "text": "This inner steadiness, far from being selfish, actually increases our capacity for empathy and compassion.",
+          "source": {
+            "paperId": "paper-mock-zj-2026-03-m171",
+            "paperTitle": "2025-2026学年第二学期浙江省名校协作体高三英语试题卷",
+            "groupId": "group:paper-mock-zj-2026-03-m171:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-2026-03-m171:reading-c:3",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 95,
+            "end": 105
+          }
+        },
+        {
+          "exampleId": "w:compassion#e-bbddea8124f18a8c",
+          "text": "And, recently, more reliable research confirms that horror fans show no less empathy or compassion than others; on some measures, they even score higher.",
+          "source": {
+            "paperId": "paper-mock-zj-2026-xinzhendi-2",
+            "paperTitle": "浙江省新阵地教育联盟2026届第二次联考",
+            "groupId": "group:paper-mock-zj-2026-xinzhendi-2:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-2026-xinzhendi-2:reading-d:2",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 88,
+            "end": 98
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

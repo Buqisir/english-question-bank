@@ -1,0 +1,210 @@
+{
+  "entryId": "w:if",
+  "headword": "if",
+  "kind": "word",
+  "lists": [
+    "3000",
+    "3100"
+  ],
+  "yiwuLists": [
+    "yw2022-3"
+  ],
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪf/",
+    "us": "/ɪf/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:if#p-main",
+      "ipa": {
+        "uk": "/ɪf/",
+        "us": "/ɪf/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 273,
+    "mock": 1360
+  },
+  "unassignedCounts": {
+    "gaokao": 19,
+    "mock": 1181
+  },
+  "senses": [
+    {
+      "senseId": "w:if#s1",
+      "pos": "conj.",
+      "glossZh": "如果；假如",
+      "pronunciationId": "w:if#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 223,
+        "mock": 158
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:if#e-0e5cc3e2580c8e16",
+          "text": "If you don’t understand the answer to a question, ask the doctor to explain it again until you do understand.",
+          "source": {
+            "paperId": "paper-gaokao-2020-ii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2020-ii:seven-choices",
+            "locator": {
+              "paragraph": 10,
+              "paragraphId": "block:paper-gaokao-2020-ii:seven-choices:10",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 0,
+            "end": 2
+          }
+        },
+        {
+          "exampleId": "w:if#e-c4f58396e5698351",
+          "text": "If I had to make just one recommendation for where to stay in Rome, it would be Yellow Hostel.",
+          "source": {
+            "paperId": "paper-gaokao-2021-i",
+            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2021-i:reading-a",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2021-i:reading-a:3",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 0,
+            "end": 2
+          }
+        },
+        {
+          "exampleId": "w:if#e-0d6dfab0b55b98a2",
+          "text": "Bring layers for changing weather and a raincoat if necessary.",
+          "source": {
+            "paperId": "paper-gaokao-2024-i",
+            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2024-i:reading-a",
+            "locator": {
+              "paragraph": 9,
+              "paragraphId": "block:paper-gaokao-2024-i:reading-a:9",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 49,
+            "end": 51
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:if#s2",
+      "pos": "conj.",
+      "glossZh": "是否",
+      "pronunciationId": "w:if#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 31,
+        "mock": 21
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:if#e-a6f0dda716a2169e",
+          "text": "She wondered if centuries of diving could have led to the evolution of physical characteristics that made the task easier for them.",
+          "source": {
+            "paperId": "paper-gaokao-2020-national-iii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅲ卷）",
+            "groupId": "group:paper-gaokao-2020-national-iii:reading-d",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-gaokao-2020-national-iii:reading-d:4",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 13,
+            "end": 15
+          }
+        },
+        {
+          "exampleId": "w:if#e-c8af4427d5ed2bd7",
+          "text": "More research is needed to see if improved fitness could have a positive effect on the risk of dementia and also to look at when during a lifetime a high fitness level is most important.” She also admitted that a relatively small number of women were studied, all of whom were from Sweden, so the results might not be applicable to other groups.",
+          "source": {
+            "paperId": "paper-gaokao-2022-zhejiang-jan",
+            "paperTitle": "2022年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2022-zhejiang-jan:reading-c",
+            "locator": {
+              "paragraph": 6,
+              "paragraphId": "block:paper-gaokao-2022-zhejiang-jan:reading-c:6",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 31,
+            "end": 33
+          }
+        },
+        {
+          "exampleId": "w:if#e-9c5eadcfd25e6554",
+          "text": "After that, she tried to see if she could complete her first lap.",
+          "source": {
+            "paperId": "paper-gaokao-2024-zhejiang-jan",
+            "paperTitle": "2024年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2024-zhejiang-jan:writing-continuation",
+            "locator": {
+              "paragraph": 7,
+              "paragraphId": "block:paper-gaokao-2024-zhejiang-jan:writing-continuation:7",
+              "sentence": 6
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 29,
+            "end": 31
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [
+    {
+      "glossZh": "互动小说、中间丝、间歇性禁食等",
+      "reason": "大写 IF 的不同领域缩写"
+    }
+  ],
+  "version": 3,
+  "updatedAt": "2026-11-25",
+  "origin": "gaokao",
+  "folded": false,
+  "relatedPhrases": [
+    "w:as-if",
+    "w:even-if",
+    "w:if-anything",
+    "w:if-ever",
+    "w:if-i-may",
+    "w:if-not-for",
+    "w:if-only",
+    "w:if-possible",
+    "w:if-you-like",
+    "w:what-if"
+  ]
+}

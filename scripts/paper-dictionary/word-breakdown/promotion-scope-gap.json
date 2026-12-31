@@ -1,0 +1,13017 @@
+{
+ "note": "BUB-518 补漏批（Owner 12-19「完善好哈」，规划 12-19 口径）：生产 306 卷 stray_word 一次只读统计（正文、选项、听力原文，不算题干/答案），真题≥1 卷或总≥5 卷、底层词典有词头且有常用义、还没有词条的派生/合成词。row 是拆词表外的词的拆法（现场拆收紧后的结果、侧表词、不规则派生 parts=null 只记真实词源）。疑似人名不收。 cat ecdict：底层词典没有的词（prepay 这类），释义按 ECDICT 译文（MIT）由预制模型改写，存 promotion-gloss-source.json；拼写变体只留一个。",
+ "counts": {
+  "guess": 276,
+  "irregular": 38,
+  "gloss-only": 59,
+  "side+guess": 42,
+  "ecdict": 217,
+  "table": 170,
+  "side": 12
+ },
+ "suspectsExcluded": [
+  "betty",
+  "billy",
+  "conservancy",
+  "max",
+  "milky",
+  "porter",
+  "sally",
+  "sanders",
+  "united",
+  "whitehead"
+ ],
+ "words": [
+  {
+   "word": "growth",
+   "cat": "guess",
+   "realPapers": 8,
+   "papers": 130,
+   "row": {
+    "kind": "derivation",
+    "base": "w:grow",
+    "parts": [
+     [
+      "grow",
+      "base"
+     ],
+     [
+      "th",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "user",
+   "cat": "guess",
+   "realPapers": 10,
+   "papers": 111,
+   "row": {
+    "kind": "derivation",
+    "base": "w:use",
+    "parts": [
+     [
+      "use",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "year-old",
+   "cat": "guess",
+   "realPapers": 9,
+   "papers": 105,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "year",
+      "part",
+      "w:year"
+     ],
+     [
+      "old",
+      "part",
+      "w:old"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "curiosity",
+   "cat": "irregular",
+   "realPapers": 6,
+   "papers": 97,
+   "row": {
+    "kind": "derivation",
+    "base": "w:curious",
+    "parts": null
+   }
+  },
+  {
+   "word": "long-term",
+   "cat": "guess",
+   "realPapers": 4,
+   "papers": 81,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "long",
+      "part",
+      "w:long"
+     ],
+     [
+      "term",
+      "part",
+      "w:term"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "innovative",
+   "cat": "guess",
+   "realPapers": 4,
+   "papers": 70,
+   "row": {
+    "kind": "derivation",
+    "base": "w:innovate",
+    "parts": [
+     [
+      "innovate",
+      "base"
+     ],
+     [
+      "ive",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "explanation",
+   "cat": "irregular",
+   "realPapers": 4,
+   "papers": 54,
+   "row": {
+    "kind": "derivation",
+    "base": "w:explain",
+    "parts": null
+   }
+  },
+  {
+   "word": "permission",
+   "cat": "guess",
+   "realPapers": 8,
+   "papers": 41,
+   "row": {
+    "kind": "derivation",
+    "base": "w:permit",
+    "parts": [
+     [
+      "permit",
+      "base"
+     ],
+     [
+      "ion",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "warmth",
+   "cat": "guess",
+   "realPapers": 4,
+   "papers": 53,
+   "row": {
+    "kind": "derivation",
+    "base": "w:warm",
+    "parts": [
+     [
+      "warm",
+      "base"
+     ],
+     [
+      "th",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "reduction",
+   "cat": "guess",
+   "realPapers": 6,
+   "papers": 42,
+   "row": {
+    "kind": "derivation",
+    "base": "w:reduce",
+    "parts": [
+     [
+      "reduce",
+      "base"
+     ],
+     [
+      "ion",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "competitive",
+   "cat": "irregular",
+   "realPapers": 5,
+   "papers": 44,
+   "row": {
+    "kind": "derivation",
+    "base": "w:compete",
+    "parts": null
+   }
+  },
+  {
+   "word": "indoor",
+   "cat": "guess",
+   "realPapers": 6,
+   "papers": 40,
+   "row": {
+    "kind": "derivation",
+    "base": "w:door",
+    "parts": [
+     [
+      "in",
+      "prefix"
+     ],
+     [
+      "door",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "clothing",
+   "cat": "guess",
+   "realPapers": 3,
+   "papers": 48,
+   "row": {
+    "kind": "derivation",
+    "base": "w:cloth",
+    "parts": [
+     [
+      "cloth",
+      "base"
+     ],
+     [
+      "ing",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "hands-on",
+   "cat": "guess",
+   "realPapers": 3,
+   "papers": 47,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "hands",
+      "part",
+      "w:hand"
+     ],
+     [
+      "on",
+      "part",
+      "w:on"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "admission",
+   "cat": "guess",
+   "realPapers": 6,
+   "papers": 36,
+   "row": {
+    "kind": "derivation",
+    "base": "w:admit",
+    "parts": [
+     [
+      "admit",
+      "base"
+     ],
+     [
+      "ion",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "passionate",
+   "cat": "irregular",
+   "realPapers": 4,
+   "papers": 41,
+   "row": {
+    "kind": "derivation",
+    "base": "w:passion",
+    "parts": null
+   }
+  },
+  {
+   "word": "storage",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 50,
+   "row": {
+    "kind": "derivation",
+    "base": "w:store",
+    "parts": [
+     [
+      "store",
+      "base"
+     ],
+     [
+      "age",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "favorable",
+   "cat": "gloss-only",
+   "realPapers": 6,
+   "papers": 33
+  },
+  {
+   "word": "enrich",
+   "cat": "guess",
+   "realPapers": 3,
+   "papers": 40,
+   "row": {
+    "kind": "derivation",
+    "base": "w:rich",
+    "parts": [
+     [
+      "en",
+      "prefix"
+     ],
+     [
+      "rich",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "architecture",
+   "cat": "guess",
+   "realPapers": 3,
+   "papers": 39,
+   "row": {
+    "kind": "derivation",
+    "base": "w:architect",
+    "parts": [
+     [
+      "architect",
+      "base"
+     ],
+     [
+      "ure",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "outdoors",
+   "cat": "guess",
+   "realPapers": 5,
+   "papers": 33,
+   "row": {
+    "kind": "derivation",
+    "base": "w:outdoor",
+    "parts": [
+     [
+      "outdoor",
+      "base"
+     ],
+     [
+      "s",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "mindset",
+   "cat": "side+guess",
+   "realPapers": 1,
+   "papers": 43,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "mind",
+      "part",
+      "w:mind"
+     ],
+     [
+      "set",
+      "part",
+      "w:set"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "smartphone",
+   "cat": "side+guess",
+   "realPapers": 4,
+   "papers": 34,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "smart",
+      "part",
+      "w:smart"
+     ],
+     [
+      "phone",
+      "part",
+      "w:phone"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "regretful",
+   "cat": "ecdict",
+   "realPapers": 5,
+   "papers": 30,
+   "row": {
+    "kind": "derivation",
+    "base": "w:regret",
+    "parts": [
+     [
+      "regret",
+      "base"
+     ],
+     [
+      "ful",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "outdated",
+   "cat": "side+guess",
+   "realPapers": 4,
+   "papers": 32,
+   "row": {
+    "kind": "derivation",
+    "base": "w:date",
+    "parts": [
+     [
+      "out",
+      "prefix"
+     ],
+     [
+      "date",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "real-world",
+   "cat": "side+guess",
+   "realPapers": 2,
+   "papers": 37,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "real",
+      "part",
+      "w:real"
+     ],
+     [
+      "world",
+      "part",
+      "w:world"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "skilled",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 35,
+   "row": {
+    "kind": "derivation",
+    "base": "w:skill",
+    "parts": [
+     [
+      "skill",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "eco-friendly",
+   "cat": "side+guess",
+   "realPapers": 4,
+   "papers": 24,
+   "row": {
+    "kind": "derivation",
+    "base": "w:friendly",
+    "parts": [
+     [
+      "eco",
+      "prefix"
+     ],
+     [
+      "friendly",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "instructor",
+   "cat": "guess",
+   "realPapers": 2,
+   "papers": 30,
+   "row": {
+    "kind": "derivation",
+    "base": "w:instruct",
+    "parts": [
+     [
+      "instruct",
+      "base"
+     ],
+     [
+      "or",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "lecturer",
+   "cat": "table",
+   "realPapers": 7,
+   "papers": 14
+  },
+  {
+   "word": "decision-making",
+   "cat": "ecdict",
+   "realPapers": 2,
+   "papers": 28,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "decision",
+      "part",
+      "w:decision"
+     ],
+     [
+      "making",
+      "part",
+      "w:make"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "perception",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 31,
+   "row": {
+    "kind": "derivation",
+    "base": "w:perceive",
+    "parts": [
+     [
+      "perceive",
+      "base"
+     ],
+     [
+      "ion",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "real-life",
+   "cat": "side+guess",
+   "realPapers": 1,
+   "papers": 31,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "real",
+      "part",
+      "w:real"
+     ],
+     [
+      "life",
+      "part",
+      "w:life"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "talented",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 31,
+   "row": {
+    "kind": "derivation",
+    "base": "w:talent",
+    "parts": [
+     [
+      "talent",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "long-distance",
+   "cat": "side+guess",
+   "realPapers": 6,
+   "papers": 15,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "long",
+      "part",
+      "w:long"
+     ],
+     [
+      "distance",
+      "part",
+      "w:distance"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "real-time",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 30,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "real",
+      "part",
+      "w:real"
+     ],
+     [
+      "time",
+      "part",
+      "w:time"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "beloved",
+   "cat": "irregular",
+   "realPapers": 2,
+   "papers": 26,
+   "row": {
+    "kind": "derivation",
+    "base": "w:love",
+    "parts": null
+   }
+  },
+  {
+   "word": "old-fashioned",
+   "cat": "side+guess",
+   "realPapers": 4,
+   "papers": 20,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "old",
+      "part",
+      "w:old"
+     ],
+     [
+      "fashioned",
+      "part",
+      "w:fashion"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "outing",
+   "cat": "guess",
+   "realPapers": 5,
+   "papers": 17,
+   "row": {
+    "kind": "derivation",
+    "base": "w:out",
+    "parts": [
+     [
+      "out",
+      "base"
+     ],
+     [
+      "ing",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "precision",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 29,
+   "row": {
+    "kind": "derivation",
+    "base": "w:precise",
+    "parts": [
+     [
+      "precise",
+      "base"
+     ],
+     [
+      "ion",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "high-quality",
+   "cat": "side+guess",
+   "realPapers": 2,
+   "papers": 24,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "high",
+      "part",
+      "w:high"
+     ],
+     [
+      "quality",
+      "part",
+      "w:quality"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "originate",
+   "cat": "irregular",
+   "realPapers": 1,
+   "papers": 27,
+   "row": {
+    "kind": "derivation",
+    "base": "w:origin",
+    "parts": null
+   }
+  },
+  {
+   "word": "dismissive",
+   "cat": "gloss-only",
+   "realPapers": 1,
+   "papers": 26
+  },
+  {
+   "word": "generosity",
+   "cat": "irregular",
+   "realPapers": 1,
+   "papers": 26,
+   "row": {
+    "kind": "derivation",
+    "base": "w:generous",
+    "parts": null
+   }
+  },
+  {
+   "word": "tolerant",
+   "cat": "gloss-only",
+   "realPapers": 3,
+   "papers": 20
+  },
+  {
+   "word": "usage",
+   "cat": "irregular",
+   "realPapers": 1,
+   "papers": 26,
+   "row": {
+    "kind": "derivation",
+    "base": "w:use",
+    "parts": null
+   }
+  },
+  {
+   "word": "indifferent",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 28
+  },
+  {
+   "word": "self-control",
+   "cat": "side+guess",
+   "realPapers": 4,
+   "papers": 16,
+   "row": {
+    "kind": "derivation",
+    "base": "w:control",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "control",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "signature",
+   "cat": "irregular",
+   "realPapers": 4,
+   "papers": 16,
+   "row": {
+    "kind": "derivation",
+    "base": "w:sign",
+    "parts": null
+   }
+  },
+  {
+   "word": "co-worker",
+   "cat": "ecdict",
+   "realPapers": 2,
+   "papers": 21,
+   "row": {
+    "kind": "derivation",
+    "base": "w:worker",
+    "parts": [
+     [
+      "co",
+      "prefix"
+     ],
+     [
+      "worker",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "salesperson",
+   "cat": "gloss-only",
+   "realPapers": 5,
+   "papers": 12
+  },
+  {
+   "word": "thankful",
+   "cat": "table",
+   "realPapers": 4,
+   "papers": 15
+  },
+  {
+   "word": "follow-up",
+   "cat": "guess",
+   "realPapers": 2,
+   "papers": 20,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "follow",
+      "part",
+      "w:follow"
+     ],
+     [
+      "up",
+      "part",
+      "w:up"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "note-taking",
+   "cat": "guess",
+   "realPapers": 5,
+   "papers": 11,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "note",
+      "part",
+      "w:note"
+     ],
+     [
+      "taking",
+      "part",
+      "w:take"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "short-lived",
+   "cat": "side+guess",
+   "realPapers": 4,
+   "papers": 14,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "short",
+      "part",
+      "w:short"
+     ],
+     [
+      "lived",
+      "part",
+      "w:live"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "empower",
+   "cat": "irregular",
+   "realPapers": 0,
+   "papers": 25,
+   "row": {
+    "kind": "derivation",
+    "base": "w:power",
+    "parts": null
+   }
+  },
+  {
+   "word": "large-scale",
+   "cat": "side+guess",
+   "realPapers": 0,
+   "papers": 25,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "large",
+      "part",
+      "w:large"
+     ],
+     [
+      "scale",
+      "part",
+      "w:scale"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "problem-solving",
+   "cat": "side+guess",
+   "realPapers": 1,
+   "papers": 22,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "problem",
+      "part",
+      "w:problem"
+     ],
+     [
+      "solving",
+      "part",
+      "w:solve"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "reliance",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 25,
+   "row": {
+    "kind": "derivation",
+    "base": "w:rely",
+    "parts": [
+     [
+      "rely",
+      "base"
+     ],
+     [
+      "ance",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "short-term",
+   "cat": "guess",
+   "realPapers": 2,
+   "papers": 19,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "short",
+      "part",
+      "w:short"
+     ],
+     [
+      "term",
+      "part",
+      "w:term"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "fertilizer",
+   "cat": "guess",
+   "realPapers": 3,
+   "papers": 15,
+   "row": {
+    "kind": "derivation",
+    "base": "w:fertile",
+    "parts": [
+     [
+      "fertile",
+      "base"
+     ],
+     [
+      "ize",
+      "suffix"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "astonishing",
+   "cat": "guess",
+   "realPapers": 3,
+   "papers": 14,
+   "row": {
+    "kind": "derivation",
+    "base": "w:astonish",
+    "parts": [
+     [
+      "astonish",
+      "base"
+     ],
+     [
+      "ing",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "award-winning",
+   "cat": "side+guess",
+   "realPapers": 2,
+   "papers": 17,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "award",
+      "part",
+      "w:award"
+     ],
+     [
+      "winning",
+      "part",
+      "w:win"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "cross-country",
+   "cat": "side",
+   "realPapers": 5,
+   "papers": 8,
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "decisive",
+   "cat": "irregular",
+   "realPapers": 2,
+   "papers": 17,
+   "row": {
+    "kind": "derivation",
+    "base": "w:decide",
+    "parts": null
+   }
+  },
+  {
+   "word": "healthcare",
+   "cat": "ecdict",
+   "realPapers": 0,
+   "papers": 23,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "health",
+      "part",
+      "w:health"
+     ],
+     [
+      "care",
+      "part",
+      "w:care"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "low-income",
+   "cat": "side+guess",
+   "realPapers": 2,
+   "papers": 17,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "low",
+      "part",
+      "w:low"
+     ],
+     [
+      "income",
+      "part",
+      "w:income"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "reschedule",
+   "cat": "gloss-only",
+   "realPapers": 3,
+   "papers": 14
+  },
+  {
+   "word": "intake",
+   "cat": "guess",
+   "realPapers": 2,
+   "papers": 16,
+   "row": {
+    "kind": "derivation",
+    "base": "w:take",
+    "parts": [
+     [
+      "in",
+      "prefix"
+     ],
+     [
+      "take",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "ownership",
+   "cat": "guess",
+   "realPapers": 2,
+   "papers": 16,
+   "row": {
+    "kind": "derivation",
+    "base": "w:owner",
+    "parts": [
+     [
+      "owner",
+      "base"
+     ],
+     [
+      "ship",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "transformative",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 19,
+   "row": {
+    "kind": "derivation",
+    "base": "w:formative",
+    "parts": [
+     [
+      "trans",
+      "prefix"
+     ],
+     [
+      "formative",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "day-to-day",
+   "cat": "side+guess",
+   "realPapers": 2,
+   "papers": 15,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "day",
+      "part",
+      "w:day"
+     ],
+     [
+      "to",
+      "part",
+      "w:to"
+     ],
+     [
+      "day",
+      "part",
+      "w:day"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "open-minded",
+   "cat": "guess",
+   "realPapers": 3,
+   "papers": 12,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "open",
+      "part",
+      "w:open"
+     ],
+     [
+      "minded",
+      "part",
+      "w:mind"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "appreciative",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 17
+  },
+  {
+   "word": "like-minded",
+   "cat": "side+guess",
+   "realPapers": 4,
+   "papers": 8,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "like",
+      "part",
+      "w:like"
+     ],
+     [
+      "minded",
+      "part",
+      "w:mind"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "to-do",
+   "cat": "side+guess",
+   "realPapers": 2,
+   "papers": 14,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "to",
+      "part",
+      "w:to"
+     ],
+     [
+      "do",
+      "part",
+      "w:do"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "airplane",
+   "cat": "guess",
+   "realPapers": 2,
+   "papers": 13,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "air",
+      "part",
+      "w:air"
+     ],
+     [
+      "plane",
+      "part",
+      "w:plane"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "carefree",
+   "cat": "table",
+   "realPapers": 3,
+   "papers": 10
+  },
+  {
+   "word": "face-to-face",
+   "cat": "guess",
+   "realPapers": 2,
+   "papers": 13,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "face",
+      "part",
+      "w:face"
+     ],
+     [
+      "to",
+      "part",
+      "w:to"
+     ],
+     [
+      "face",
+      "part",
+      "w:face"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "generative",
+   "cat": "side",
+   "realPapers": 0,
+   "papers": 19,
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "knowledgeable",
+   "cat": "table",
+   "realPapers": 2,
+   "papers": 13
+  },
+  {
+   "word": "last-minute",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 16,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "last",
+      "part",
+      "w:last"
+     ],
+     [
+      "minute",
+      "part",
+      "w:minute"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "stylish",
+   "cat": "guess",
+   "realPapers": 2,
+   "papers": 13,
+   "row": {
+    "kind": "derivation",
+    "base": "w:style",
+    "parts": [
+     [
+      "style",
+      "base"
+     ],
+     [
+      "ish",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "thank-you",
+   "cat": "guess",
+   "realPapers": 3,
+   "papers": 10,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "thank",
+      "part",
+      "w:thank"
+     ],
+     [
+      "you",
+      "part",
+      "w:you"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "well-rounded",
+   "cat": "guess",
+   "realPapers": 4,
+   "papers": 7,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "well",
+      "part",
+      "w:well"
+     ],
+     [
+      "rounded",
+      "part",
+      "w:round"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "willingness",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 16,
+   "row": {
+    "kind": "derivation",
+    "base": "w:willing",
+    "parts": [
+     [
+      "willing",
+      "base"
+     ],
+     [
+      "ness",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "year-long",
+   "cat": "ecdict",
+   "realPapers": 4,
+   "papers": 7,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "year",
+      "part",
+      "w:year"
+     ],
+     [
+      "long",
+      "part",
+      "w:long"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "eyesight",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 15,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "eye",
+      "part",
+      "w:eye"
+     ],
+     [
+      "sight",
+      "part",
+      "w:sight"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "family-friendly",
+   "cat": "guess",
+   "realPapers": 2,
+   "papers": 12,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "family",
+      "part",
+      "w:family"
+     ],
+     [
+      "friendly",
+      "part",
+      "w:friendly"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "footstep",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 15,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "foot",
+      "part",
+      "w:foot"
+     ],
+     [
+      "step",
+      "part",
+      "w:step"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "repairman",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 15,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "repair",
+      "part",
+      "w:repair"
+     ],
+     [
+      "man",
+      "part",
+      "w:man"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-confidence",
+   "cat": "side+guess",
+   "realPapers": 3,
+   "papers": 9,
+   "row": {
+    "kind": "derivation",
+    "base": "w:confidence",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "confidence",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "sensory",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 18,
+   "row": {
+    "kind": "derivation",
+    "base": "w:sensor",
+    "parts": [
+     [
+      "sensor",
+      "base"
+     ],
+     [
+      "y",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unbelievable",
+   "cat": "table",
+   "realPapers": 3,
+   "papers": 9
+  },
+  {
+   "word": "architectural",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 14,
+   "row": {
+    "kind": "derivation",
+    "base": "w:architect",
+    "parts": [
+     [
+      "architect",
+      "base"
+     ],
+     [
+      "ure",
+      "suffix"
+     ],
+     [
+      "al",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "considerate",
+   "cat": "irregular",
+   "realPapers": 1,
+   "papers": 14,
+   "row": {
+    "kind": "derivation",
+    "base": "w:consider",
+    "parts": null
+   }
+  },
+  {
+   "word": "courageous",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 17
+  },
+  {
+   "word": "socially",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 14
+  },
+  {
+   "word": "spatial",
+   "cat": "irregular",
+   "realPapers": 2,
+   "papers": 11,
+   "row": {
+    "kind": "derivation",
+    "base": "w:space",
+    "parts": null
+   }
+  },
+  {
+   "word": "takeout",
+   "cat": "side",
+   "realPapers": 1,
+   "papers": 14,
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "unpaid",
+   "cat": "irregular",
+   "realPapers": 3,
+   "papers": 8,
+   "row": {
+    "kind": "derivation",
+    "base": "w:pay",
+    "parts": null
+   }
+  },
+  {
+   "word": "astonished",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 13,
+   "row": {
+    "kind": "derivation",
+    "base": "w:astonish",
+    "parts": [
+     [
+      "astonish",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "attendance",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 13
+  },
+  {
+   "word": "double-check",
+   "cat": "ecdict",
+   "realPapers": 2,
+   "papers": 10,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "double",
+      "part",
+      "w:double"
+     ],
+     [
+      "check",
+      "part",
+      "w:check"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "life-changing",
+   "cat": "guess",
+   "realPapers": 2,
+   "papers": 10,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "life",
+      "part",
+      "w:life"
+     ],
+     [
+      "changing",
+      "part",
+      "w:change"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "non-profit",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 13,
+   "row": {
+    "kind": "derivation",
+    "base": "w:profit",
+    "parts": [
+     [
+      "non",
+      "prefix"
+     ],
+     [
+      "profit",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "pollutant",
+   "cat": "ecdict",
+   "realPapers": 2,
+   "papers": 10,
+   "row": {
+    "kind": "derivation",
+    "base": "w:pollute",
+    "parts": [
+     [
+      "pollute",
+      "base"
+     ],
+     [
+      "ant",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "appliance",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 12,
+   "row": {
+    "kind": "derivation",
+    "base": "w:apply",
+    "parts": [
+     [
+      "apply",
+      "base"
+     ],
+     [
+      "ance",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "changeable",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 15
+  },
+  {
+   "word": "dealer",
+   "cat": "table",
+   "realPapers": 2,
+   "papers": 9
+  },
+  {
+   "word": "greetings",
+   "cat": "guess",
+   "realPapers": 2,
+   "papers": 9,
+   "row": {
+    "kind": "derivation",
+    "base": "w:greet",
+    "parts": [
+     [
+      "greet",
+      "base"
+     ],
+     [
+      "ing",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "high-risk",
+   "cat": "side+guess",
+   "realPapers": 1,
+   "papers": 12,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "high",
+      "part",
+      "w:high"
+     ],
+     [
+      "risk",
+      "part",
+      "w:risk"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "icy",
+   "cat": "side",
+   "realPapers": 0,
+   "papers": 15,
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "imaging",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 15,
+   "row": {
+    "kind": "derivation",
+    "base": "w:image",
+    "parts": [
+     [
+      "image",
+      "base"
+     ],
+     [
+      "ing",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "midday",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 12
+  },
+  {
+   "word": "self-worth",
+   "cat": "guess",
+   "realPapers": 2,
+   "papers": 9,
+   "row": {
+    "kind": "derivation",
+    "base": "w:worth",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "worth",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unimportant",
+   "cat": "table",
+   "realPapers": 2,
+   "papers": 9
+  },
+  {
+   "word": "await",
+   "cat": "irregular",
+   "realPapers": 0,
+   "papers": 14,
+   "row": {
+    "kind": "derivation",
+    "base": "w:wait",
+    "parts": null
+   }
+  },
+  {
+   "word": "check-in",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 11,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "check",
+      "part",
+      "w:check"
+     ],
+     [
+      "in",
+      "part",
+      "w:in"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "competent",
+   "cat": "gloss-only",
+   "realPapers": 2,
+   "papers": 8
+  },
+  {
+   "word": "competitor",
+   "cat": "irregular",
+   "realPapers": 1,
+   "papers": 11,
+   "row": {
+    "kind": "derivation",
+    "base": "w:compete",
+    "parts": null
+   }
+  },
+  {
+   "word": "cowboy",
+   "cat": "guess",
+   "realPapers": 3,
+   "papers": 5,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "cow",
+      "part",
+      "w:cow"
+     ],
+     [
+      "boy",
+      "part",
+      "w:boy"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "inconvenience",
+   "cat": "gloss-only",
+   "realPapers": 2,
+   "papers": 8
+  },
+  {
+   "word": "late-night",
+   "cat": "side+guess",
+   "realPapers": 1,
+   "papers": 11,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "late",
+      "part",
+      "w:late"
+     ],
+     [
+      "night",
+      "part",
+      "w:night"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "popcorn",
+   "cat": "guess",
+   "realPapers": 2,
+   "papers": 8,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "pop",
+      "part",
+      "w:pop"
+     ],
+     [
+      "corn",
+      "part",
+      "w:corn"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-driving",
+   "cat": "side+guess",
+   "realPapers": 1,
+   "papers": 11,
+   "row": {
+    "kind": "derivation",
+    "base": "w:drive",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "driving",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "simplicity",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 11,
+   "row": {
+    "kind": "derivation",
+    "base": "w:simple",
+    "parts": [
+     [
+      "simple",
+      "base"
+     ],
+     [
+      "ic",
+      "suffix"
+     ],
+     [
+      "ity",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "step-by-step",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 11,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "step",
+      "part",
+      "w:step"
+     ],
+     [
+      "by",
+      "part",
+      "w:by"
+     ],
+     [
+      "step",
+      "part",
+      "w:step"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "strong-willed",
+   "cat": "guess",
+   "realPapers": 2,
+   "papers": 8,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "strong",
+      "part",
+      "w:strong"
+     ],
+     [
+      "willed",
+      "part",
+      "w:will"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "subscription",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 11,
+   "row": {
+    "kind": "derivation",
+    "base": "w:subscribe",
+    "parts": [
+     [
+      "subscribe",
+      "base"
+     ],
+     [
+      "ion",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "talkative",
+   "cat": "gloss-only",
+   "realPapers": 2,
+   "papers": 8
+  },
+  {
+   "word": "accountant",
+   "cat": "table",
+   "realPapers": 2,
+   "papers": 7
+  },
+  {
+   "word": "brand-new",
+   "cat": "ecdict",
+   "realPapers": 0,
+   "papers": 13,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "brand",
+      "part",
+      "w:brand"
+     ],
+     [
+      "new",
+      "part",
+      "w:new"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "check-up",
+   "cat": "ecdict",
+   "realPapers": 2,
+   "papers": 7,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "check",
+      "part",
+      "w:check"
+     ],
+     [
+      "up",
+      "part",
+      "w:up"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "earnings",
+   "cat": "side",
+   "realPapers": 1,
+   "papers": 10,
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "guidebook",
+   "cat": "ecdict",
+   "realPapers": 2,
+   "papers": 7,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "guide",
+      "part",
+      "w:guide"
+     ],
+     [
+      "book",
+      "part",
+      "w:book"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "in-depth",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 10,
+   "row": {
+    "kind": "derivation",
+    "base": "w:depth",
+    "parts": [
+     [
+      "in",
+      "prefix"
+     ],
+     [
+      "depth",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "invasive",
+   "cat": "side",
+   "realPapers": 1,
+   "papers": 10,
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "mindfulness",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 13,
+   "row": {
+    "kind": "derivation",
+    "base": "w:mindful",
+    "parts": [
+     [
+      "mindful",
+      "base"
+     ],
+     [
+      "ness",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "off-street",
+   "cat": "guess",
+   "realPapers": 3,
+   "papers": 4,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "off",
+      "part",
+      "w:off"
+     ],
+     [
+      "street",
+      "part",
+      "w:street"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "post-production",
+   "cat": "guess",
+   "realPapers": 3,
+   "papers": 4,
+   "row": {
+    "kind": "derivation",
+    "base": "w:production",
+    "parts": [
+     [
+      "post",
+      "prefix"
+     ],
+     [
+      "production",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "purify",
+   "cat": "guess",
+   "realPapers": 2,
+   "papers": 7,
+   "row": {
+    "kind": "derivation",
+    "base": "w:pure",
+    "parts": [
+     [
+      "pure",
+      "base"
+     ],
+     [
+      "ify",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "single-use",
+   "cat": "side+guess",
+   "realPapers": 2,
+   "papers": 7,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "single",
+      "part",
+      "w:single"
+     ],
+     [
+      "use",
+      "part",
+      "w:use"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "snow-covered",
+   "cat": "guess",
+   "realPapers": 2,
+   "papers": 7,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "snow",
+      "part",
+      "w:snow"
+     ],
+     [
+      "covered",
+      "part",
+      "w:cover"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "spiritual",
+   "cat": "irregular",
+   "realPapers": 0,
+   "papers": 13,
+   "row": {
+    "kind": "derivation",
+    "base": "w:spirit",
+    "parts": null
+   }
+  },
+  {
+   "word": "wasteful",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 13
+  },
+  {
+   "word": "after-school",
+   "cat": "ecdict",
+   "realPapers": 0,
+   "papers": 12,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "after",
+      "part",
+      "w:after"
+     ],
+     [
+      "school",
+      "part",
+      "w:school"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "attendant",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 9
+  },
+  {
+   "word": "authoritative",
+   "cat": "guess",
+   "realPapers": 2,
+   "papers": 6,
+   "row": {
+    "kind": "derivation",
+    "base": "w:authority",
+    "parts": [
+     [
+      "authority",
+      "base"
+     ],
+     [
+      "ive",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "bookmark",
+   "cat": "table",
+   "realPapers": 2,
+   "papers": 6
+  },
+  {
+   "word": "cashier",
+   "cat": "irregular",
+   "realPapers": 1,
+   "papers": 9,
+   "row": {
+    "kind": "derivation",
+    "base": "w:cash",
+    "parts": null
+   }
+  },
+  {
+   "word": "dataset",
+   "cat": "ecdict",
+   "realPapers": 2,
+   "papers": 6,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "data",
+      "part",
+      "w:data"
+     ],
+     [
+      "set",
+      "part",
+      "w:set"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "deep-sea",
+   "cat": "guess",
+   "realPapers": 2,
+   "papers": 6,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "deep",
+      "part",
+      "w:deep"
+     ],
+     [
+      "sea",
+      "part",
+      "w:sea"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "energy-saving",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 9,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "energy",
+      "part",
+      "w:energy"
+     ],
+     [
+      "saving",
+      "part",
+      "w:save"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "life-saving",
+   "cat": "side+guess",
+   "realPapers": 1,
+   "papers": 9,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "life",
+      "part",
+      "w:life"
+     ],
+     [
+      "saving",
+      "part",
+      "w:save"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "middle-aged",
+   "cat": "side+guess",
+   "realPapers": 2,
+   "papers": 6,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "middle",
+      "part",
+      "w:middle"
+     ],
+     [
+      "aged",
+      "part",
+      "w:age"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "misbehave",
+   "cat": "ecdict",
+   "realPapers": 3,
+   "papers": 3,
+   "row": {
+    "kind": "derivation",
+    "base": "w:behave",
+    "parts": [
+     [
+      "mis",
+      "prefix"
+     ],
+     [
+      "behave",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "mispronunciation",
+   "cat": "ecdict",
+   "realPapers": 3,
+   "papers": 3,
+   "row": {
+    "kind": "derivation",
+    "base": "w:pronunciation",
+    "parts": [
+     [
+      "mis",
+      "prefix"
+     ],
+     [
+      "pronunciation",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "open-ended",
+   "cat": "guess",
+   "realPapers": 2,
+   "papers": 6,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "open",
+      "part",
+      "w:open"
+     ],
+     [
+      "ended",
+      "part",
+      "w:end"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "reception",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 12,
+   "row": {
+    "kind": "derivation",
+    "base": "w:receive",
+    "parts": [
+     [
+      "receive",
+      "base"
+     ],
+     [
+      "ion",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "separately",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 12
+  },
+  {
+   "word": "sunscreen",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 9,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "sun",
+      "part",
+      "w:sun"
+     ],
+     [
+      "screen",
+      "part",
+      "w:screen"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unbearable",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 9
+  },
+  {
+   "word": "uninterested",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 12
+  },
+  {
+   "word": "unpack",
+   "cat": "table",
+   "realPapers": 2,
+   "papers": 6
+  },
+  {
+   "word": "wake-up",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 9,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "wake",
+      "part",
+      "w:wake"
+     ],
+     [
+      "up",
+      "part",
+      "w:up"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "well-paid",
+   "cat": "guess",
+   "realPapers": 2,
+   "papers": 6,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "well",
+      "part",
+      "w:well"
+     ],
+     [
+      "paid",
+      "part",
+      "w:pay"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "wide-ranging",
+   "cat": "guess",
+   "realPapers": 2,
+   "papers": 6,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "wide",
+      "part",
+      "w:wide"
+     ],
+     [
+      "ranging",
+      "part",
+      "w:range"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "backwards",
+   "cat": "guess",
+   "realPapers": 2,
+   "papers": 5,
+   "row": {
+    "kind": "derivation",
+    "base": "w:back",
+    "parts": [
+     [
+      "back",
+      "base"
+     ],
+     [
+      "wards",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "best-selling",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 11,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "best",
+      "part",
+      "w:best"
+     ],
+     [
+      "selling",
+      "part",
+      "w:sell"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "childish",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 11
+  },
+  {
+   "word": "co-author",
+   "cat": "ecdict",
+   "realPapers": 0,
+   "papers": 11,
+   "row": {
+    "kind": "derivation",
+    "base": "w:author",
+    "parts": [
+     [
+      "co",
+      "prefix"
+     ],
+     [
+      "author",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "constructive",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 8,
+   "row": {
+    "kind": "derivation",
+    "base": "w:construct",
+    "parts": [
+     [
+      "construct",
+      "base"
+     ],
+     [
+      "ive",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "drugstore",
+   "cat": "table",
+   "realPapers": 2,
+   "papers": 5
+  },
+  {
+   "word": "fruitful",
+   "cat": "table",
+   "realPapers": 2,
+   "papers": 5
+  },
+  {
+   "word": "helplessness",
+   "cat": "guess",
+   "realPapers": 2,
+   "papers": 5,
+   "row": {
+    "kind": "derivation",
+    "base": "w:helpless",
+    "parts": [
+     [
+      "helpless",
+      "base"
+     ],
+     [
+      "ness",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "high-speed",
+   "cat": "side+guess",
+   "realPapers": 0,
+   "papers": 11,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "high",
+      "part",
+      "w:high"
+     ],
+     [
+      "speed",
+      "part",
+      "w:speed"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "illegally",
+   "cat": "table",
+   "realPapers": 2,
+   "papers": 5
+  },
+  {
+   "word": "interviewee",
+   "cat": "ecdict",
+   "realPapers": 0,
+   "papers": 11,
+   "row": {
+    "kind": "derivation",
+    "base": "w:view",
+    "parts": [
+     [
+      "inter",
+      "prefix"
+     ],
+     [
+      "view",
+      "base"
+     ],
+     [
+      "ee",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "laziness",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 8
+  },
+  {
+   "word": "mindfully",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 8,
+   "row": {
+    "kind": "derivation",
+    "base": "w:mindful",
+    "parts": [
+     [
+      "mindful",
+      "base"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "needy",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 8
+  },
+  {
+   "word": "persuasive",
+   "cat": "irregular",
+   "realPapers": 1,
+   "papers": 8,
+   "row": {
+    "kind": "derivation",
+    "base": "w:persuade",
+    "parts": null
+   }
+  },
+  {
+   "word": "redefine",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 8,
+   "row": {
+    "kind": "derivation",
+    "base": "w:define",
+    "parts": [
+     [
+      "re",
+      "prefix"
+     ],
+     [
+      "define",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "rudeness",
+   "cat": "table",
+   "realPapers": 2,
+   "papers": 5
+  },
+  {
+   "word": "self-doubt",
+   "cat": "side+guess",
+   "realPapers": 0,
+   "papers": 11,
+   "row": {
+    "kind": "derivation",
+    "base": "w:doubt",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "doubt",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "tree-planting",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 8,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "tree",
+      "part",
+      "w:tree"
+     ],
+     [
+      "planting",
+      "part",
+      "w:plant"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "undervalued",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 8,
+   "row": {
+    "kind": "derivation",
+    "base": "w:value",
+    "parts": [
+     [
+      "under",
+      "prefix"
+     ],
+     [
+      "value",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unfortunate",
+   "cat": "guess",
+   "realPapers": 2,
+   "papers": 5,
+   "row": {
+    "kind": "derivation",
+    "base": "w:fortunate",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "fortunate",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unwillingly",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 8,
+   "row": {
+    "kind": "derivation",
+    "base": "w:willingly",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "willingly",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "wearable",
+   "cat": "side+guess",
+   "realPapers": 0,
+   "papers": 11,
+   "row": {
+    "kind": "derivation",
+    "base": "w:wear",
+    "parts": [
+     [
+      "wear",
+      "base"
+     ],
+     [
+      "able",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "workable",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 8
+  },
+  {
+   "word": "year-round",
+   "cat": "side+guess",
+   "realPapers": 1,
+   "papers": 8,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "year",
+      "part",
+      "w:year"
+     ],
+     [
+      "round",
+      "part",
+      "w:round"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "actionable",
+   "cat": "side+guess",
+   "realPapers": 0,
+   "papers": 10,
+   "row": {
+    "kind": "derivation",
+    "base": "w:action",
+    "parts": [
+     [
+      "action",
+      "base"
+     ],
+     [
+      "able",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "baggage",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 10,
+   "row": {
+    "kind": "derivation",
+    "base": "w:bag",
+    "parts": [
+     [
+      "bag",
+      "base"
+     ],
+     [
+      "age",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "built-in",
+   "cat": "side+guess",
+   "realPapers": 1,
+   "papers": 7,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "built",
+      "part",
+      "w:build"
+     ],
+     [
+      "in",
+      "part",
+      "w:in"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "computational",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 10,
+   "row": {
+    "kind": "derivation",
+    "base": "w:compute",
+    "parts": [
+     [
+      "compute",
+      "base"
+     ],
+     [
+      "ation",
+      "suffix"
+     ],
+     [
+      "al",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "excellently",
+   "cat": "table",
+   "realPapers": 2,
+   "papers": 4
+  },
+  {
+   "word": "fast-paced",
+   "cat": "side+guess",
+   "realPapers": 0,
+   "papers": 10,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "fast",
+      "part",
+      "w:fast"
+     ],
+     [
+      "paced",
+      "part",
+      "w:pace"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "fingertip",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 7,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "finger",
+      "part",
+      "w:finger"
+     ],
+     [
+      "tip",
+      "part",
+      "w:tip"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "go-to",
+   "cat": "side",
+   "realPapers": 1,
+   "papers": 7,
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "housekeeping",
+   "cat": "gloss-only",
+   "realPapers": 2,
+   "papers": 4
+  },
+  {
+   "word": "houseplant",
+   "cat": "ecdict",
+   "realPapers": 2,
+   "papers": 4,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "house",
+      "part",
+      "w:house"
+     ],
+     [
+      "plant",
+      "part",
+      "w:plant"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "in-person",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 7,
+   "row": {
+    "kind": "derivation",
+    "base": "w:person",
+    "parts": [
+     [
+      "in",
+      "prefix"
+     ],
+     [
+      "person",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "inquiry",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 10
+  },
+  {
+   "word": "long-held",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 10,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "long",
+      "part",
+      "w:long"
+     ],
+     [
+      "held",
+      "part",
+      "w:hold"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "long-time",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 7,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "long",
+      "part",
+      "w:long"
+     ],
+     [
+      "time",
+      "part",
+      "w:time"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "lunchtime",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 10
+  },
+  {
+   "word": "mind-blowing",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 7,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "mind",
+      "part",
+      "w:mind"
+     ],
+     [
+      "blowing",
+      "part",
+      "w:blow"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "non-native",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 7,
+   "row": {
+    "kind": "derivation",
+    "base": "w:native",
+    "parts": [
+     [
+      "non",
+      "prefix"
+     ],
+     [
+      "native",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "non-stop",
+   "cat": "ecdict",
+   "realPapers": 0,
+   "papers": 10,
+   "row": {
+    "kind": "derivation",
+    "base": "w:stop",
+    "parts": [
+     [
+      "non",
+      "prefix"
+     ],
+     [
+      "stop",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "on-site",
+   "cat": "side+guess",
+   "realPapers": 0,
+   "papers": 10,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "on",
+      "part",
+      "w:on"
+     ],
+     [
+      "site",
+      "part",
+      "w:site"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "picky",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 7
+  },
+  {
+   "word": "pointless",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 7
+  },
+  {
+   "word": "popularize",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 7,
+   "row": {
+    "kind": "derivation",
+    "base": "w:popular",
+    "parts": [
+     [
+      "popular",
+      "base"
+     ],
+     [
+      "ize",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "positivity",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 7,
+   "row": {
+    "kind": "derivation",
+    "base": "w:positive",
+    "parts": [
+     [
+      "positive",
+      "base"
+     ],
+     [
+      "ity",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "readable",
+   "cat": "table",
+   "realPapers": 2,
+   "papers": 4
+  },
+  {
+   "word": "recreational",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 7
+  },
+  {
+   "word": "repay",
+   "cat": "gloss-only",
+   "realPapers": 1,
+   "papers": 7
+  },
+  {
+   "word": "resistant",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 10
+  },
+  {
+   "word": "seabird",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 7,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "sea",
+      "part",
+      "w:sea"
+     ],
+     [
+      "bird",
+      "part",
+      "w:bird"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-introduction",
+   "cat": "ecdict",
+   "realPapers": 2,
+   "papers": 4,
+   "row": {
+    "kind": "derivation",
+    "base": "w:introduction",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "introduction",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "shortcut",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 10,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "short",
+      "part",
+      "w:short"
+     ],
+     [
+      "cut",
+      "part",
+      "w:cut"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unemployment",
+   "cat": "table",
+   "realPapers": 2,
+   "papers": 4
+  },
+  {
+   "word": "worthless",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 10
+  },
+  {
+   "word": "youngster",
+   "cat": "irregular",
+   "realPapers": 1,
+   "papers": 7,
+   "row": {
+    "kind": "derivation",
+    "base": "w:young",
+    "parts": null
+   }
+  },
+  {
+   "word": "absent-minded",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 9,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "absent",
+      "part",
+      "w:absent"
+     ],
+     [
+      "minded",
+      "part",
+      "w:mind"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "add-on",
+   "cat": "guess",
+   "realPapers": 2,
+   "papers": 3,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "add",
+      "part",
+      "w:add"
+     ],
+     [
+      "on",
+      "part",
+      "w:on"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "autonomously",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 6,
+   "row": {
+    "kind": "derivation",
+    "base": "w:autonomous",
+    "parts": [
+     [
+      "autonomous",
+      "base"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "babysit",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 6,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "baby",
+      "part",
+      "w:baby"
+     ],
+     [
+      "sit",
+      "part",
+      "w:sit"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "carelessly",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 9
+  },
+  {
+   "word": "conveniently",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 6
+  },
+  {
+   "word": "craftsmanship",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 9,
+   "row": {
+    "kind": "derivation",
+    "base": "w:craftsman",
+    "parts": [
+     [
+      "craftsman",
+      "base"
+     ],
+     [
+      "ship",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "dependable",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 6
+  },
+  {
+   "word": "family-run",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 6,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "family",
+      "part",
+      "w:family"
+     ],
+     [
+      "run",
+      "part",
+      "w:run"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "ground-breaking",
+   "cat": "guess",
+   "realPapers": 2,
+   "papers": 3,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "ground",
+      "part",
+      "w:ground"
+     ],
+     [
+      "breaking",
+      "part",
+      "w:break"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "helplessly",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 6
+  },
+  {
+   "word": "hesitantly",
+   "cat": "ecdict",
+   "realPapers": 0,
+   "papers": 9,
+   "row": {
+    "kind": "derivation",
+    "base": "w:hesitant",
+    "parts": [
+     [
+      "hesitant",
+      "base"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "high-end",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 9,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "high",
+      "part",
+      "w:high"
+     ],
+     [
+      "end",
+      "part",
+      "w:end"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "high-level",
+   "cat": "side+guess",
+   "realPapers": 2,
+   "papers": 3,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "high",
+      "part",
+      "w:high"
+     ],
+     [
+      "level",
+      "part",
+      "w:level"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "hopeless",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 9
+  },
+  {
+   "word": "impolite",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 6,
+   "row": {
+    "kind": "derivation",
+    "base": "w:polite",
+    "parts": [
+     [
+      "im",
+      "prefix"
+     ],
+     [
+      "polite",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "impractical",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 9
+  },
+  {
+   "word": "inability",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 9
+  },
+  {
+   "word": "inaccessible",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 9
+  },
+  {
+   "word": "inappropriate",
+   "cat": "gloss-only",
+   "realPapers": 1,
+   "papers": 6
+  },
+  {
+   "word": "inefficient",
+   "cat": "gloss-only",
+   "realPapers": 1,
+   "papers": 6
+  },
+  {
+   "word": "lastly",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 9
+  },
+  {
+   "word": "low-cost",
+   "cat": "side+guess",
+   "realPapers": 0,
+   "papers": 9,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "low",
+      "part",
+      "w:low"
+     ],
+     [
+      "cost",
+      "part",
+      "w:cost"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "make-up",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 6,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "make",
+      "part",
+      "w:make"
+     ],
+     [
+      "up",
+      "part",
+      "w:up"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "multitasking",
+   "cat": "side+guess",
+   "realPapers": 1,
+   "papers": 6,
+   "row": {
+    "kind": "derivation",
+    "base": "w:task",
+    "parts": [
+     [
+      "multi",
+      "prefix"
+     ],
+     [
+      "task",
+      "base"
+     ],
+     [
+      "ing",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "never-ending",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 6,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "never",
+      "part",
+      "w:never"
+     ],
+     [
+      "ending",
+      "part",
+      "w:end"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "non-fiction",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 6,
+   "row": {
+    "kind": "derivation",
+    "base": "w:fiction",
+    "parts": [
+     [
+      "non",
+      "prefix"
+     ],
+     [
+      "fiction",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "overcharge",
+   "cat": "ecdict",
+   "realPapers": 2,
+   "papers": 3,
+   "row": {
+    "kind": "derivation",
+    "base": "w:charge",
+    "parts": [
+     [
+      "over",
+      "prefix"
+     ],
+     [
+      "charge",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "overuse",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 9
+  },
+  {
+   "word": "policymaker",
+   "cat": "ecdict",
+   "realPapers": 0,
+   "papers": 9,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "policy",
+      "part",
+      "w:policy"
+     ],
+     [
+      "maker",
+      "part",
+      "w:maker"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "rearrange",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 6,
+   "row": {
+    "kind": "derivation",
+    "base": "w:arrange",
+    "parts": [
+     [
+      "re",
+      "prefix"
+     ],
+     [
+      "arrange",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "reconstruct",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 6,
+   "row": {
+    "kind": "derivation",
+    "base": "w:construct",
+    "parts": [
+     [
+      "re",
+      "prefix"
+     ],
+     [
+      "construct",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "recyclable",
+   "cat": "ecdict",
+   "realPapers": 0,
+   "papers": 9,
+   "row": {
+    "kind": "derivation",
+    "base": "w:cycle",
+    "parts": [
+     [
+      "re",
+      "prefix"
+     ],
+     [
+      "cycle",
+      "base"
+     ],
+     [
+      "able",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "run-down",
+   "cat": "guess",
+   "realPapers": 2,
+   "papers": 3,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "run",
+      "part",
+      "w:run"
+     ],
+     [
+      "down",
+      "part",
+      "w:down"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "schoolyard",
+   "cat": "ecdict",
+   "realPapers": 2,
+   "papers": 3,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "school",
+      "part",
+      "w:school"
+     ],
+     [
+      "yard",
+      "part",
+      "w:yard"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-awareness",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 9,
+   "row": {
+    "kind": "derivation",
+    "base": "w:awareness",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "awareness",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-care",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 9,
+   "row": {
+    "kind": "derivation",
+    "base": "w:care",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "care",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "skyrocket",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 6,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "sky",
+      "part",
+      "w:sky"
+     ],
+     [
+      "rocket",
+      "part",
+      "w:rocket"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "small-scale",
+   "cat": "side+guess",
+   "realPapers": 0,
+   "papers": 9,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "small",
+      "part",
+      "w:small"
+     ],
+     [
+      "scale",
+      "part",
+      "w:scale"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "smoothness",
+   "cat": "table",
+   "realPapers": 2,
+   "papers": 3
+  },
+  {
+   "word": "startup",
+   "cat": "side",
+   "realPapers": 0,
+   "papers": 9,
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "stormy",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 6
+  },
+  {
+   "word": "sunglasses",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 9,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "sun",
+      "part",
+      "w:sun"
+     ],
+     [
+      "glass",
+      "part",
+      "w:glass"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "toothy",
+   "cat": "ecdict",
+   "realPapers": 2,
+   "papers": 3,
+   "row": {
+    "kind": "derivation",
+    "base": "w:tooth",
+    "parts": [
+     [
+      "tooth",
+      "base"
+     ],
+     [
+      "y",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "trainee",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 6
+  },
+  {
+   "word": "unconcerned",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 9
+  },
+  {
+   "word": "undo",
+   "cat": "irregular",
+   "realPapers": 1,
+   "papers": 6,
+   "row": {
+    "kind": "derivation",
+    "base": "w:do",
+    "parts": null
+   }
+  },
+  {
+   "word": "unhurt",
+   "cat": "ecdict",
+   "realPapers": 2,
+   "papers": 3,
+   "row": {
+    "kind": "derivation",
+    "base": "w:hurt",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "hurt",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unwise",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 6
+  },
+  {
+   "word": "watcher",
+   "cat": "table",
+   "realPapers": 2,
+   "papers": 3
+  },
+  {
+   "word": "wildflower",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 6,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "wild",
+      "part",
+      "w:wild"
+     ],
+     [
+      "flower",
+      "part",
+      "w:flower"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "worn-out",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 9,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "worn",
+      "part",
+      "w:wear"
+     ],
+     [
+      "out",
+      "part",
+      "w:out"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "admittedly",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 5
+  },
+  {
+   "word": "approachable",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 8
+  },
+  {
+   "word": "attentively",
+   "cat": "ecdict",
+   "realPapers": 0,
+   "papers": 8,
+   "row": {
+    "kind": "derivation",
+    "base": "w:attentive",
+    "parts": [
+     [
+      "attentive",
+      "base"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "auto-focus",
+   "cat": "ecdict",
+   "realPapers": 2,
+   "papers": 2,
+   "row": {
+    "kind": "derivation",
+    "base": "w:focus",
+    "parts": [
+     [
+      "auto",
+      "prefix"
+     ],
+     [
+      "focus",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "awkwardness",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 5
+  },
+  {
+   "word": "bestseller",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 8,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "best",
+      "part",
+      "w:best"
+     ],
+     [
+      "seller",
+      "part",
+      "w:seller"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "biodiverse",
+   "cat": "ecdict",
+   "realPapers": 0,
+   "papers": 8,
+   "row": {
+    "kind": "derivation",
+    "base": "w:diverse",
+    "parts": [
+     [
+      "bio",
+      "prefix"
+     ],
+     [
+      "diverse",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "bookish",
+   "cat": "ecdict",
+   "realPapers": 2,
+   "papers": 2,
+   "row": {
+    "kind": "derivation",
+    "base": "w:book",
+    "parts": [
+     [
+      "book",
+      "base"
+     ],
+     [
+      "ish",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "bossy",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 5,
+   "row": {
+    "kind": "derivation",
+    "base": "w:boss",
+    "parts": [
+     [
+      "boss",
+      "base"
+     ],
+     [
+      "y",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "camper",
+   "cat": "side+guess",
+   "realPapers": 1,
+   "papers": 5,
+   "row": {
+    "kind": "derivation",
+    "base": "w:camp",
+    "parts": [
+     [
+      "camp",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "coincidence",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 8
+  },
+  {
+   "word": "completeness",
+   "cat": "table",
+   "realPapers": 2,
+   "papers": 2
+  },
+  {
+   "word": "computation",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 5,
+   "row": {
+    "kind": "derivation",
+    "base": "w:compute",
+    "parts": [
+     [
+      "compute",
+      "base"
+     ],
+     [
+      "ation",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "conservationist",
+   "cat": "ecdict",
+   "realPapers": 0,
+   "papers": 8,
+   "row": {
+    "kind": "derivation",
+    "base": "w:conservation",
+    "parts": [
+     [
+      "conservation",
+      "base"
+     ],
+     [
+      "ist",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "eatable",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 5,
+   "row": {
+    "kind": "derivation",
+    "base": "w:eat",
+    "parts": [
+     [
+      "eat",
+      "base"
+     ],
+     [
+      "able",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "embody",
+   "cat": "irregular",
+   "realPapers": 0,
+   "papers": 8,
+   "row": {
+    "kind": "derivation",
+    "base": "w:body",
+    "parts": null
+   }
+  },
+  {
+   "word": "energy-efficient",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 8,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "energy",
+      "part",
+      "w:energy"
+     ],
+     [
+      "efficient",
+      "part",
+      "w:efficient"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "eye-opening",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 8,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "eye",
+      "part",
+      "w:eye"
+     ],
+     [
+      "opening",
+      "part",
+      "w:open"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "fast-growing",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 5,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "fast",
+      "part",
+      "w:fast"
+     ],
+     [
+      "growing",
+      "part",
+      "w:grow"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "faulty",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 8
+  },
+  {
+   "word": "feel-good",
+   "cat": "side+guess",
+   "realPapers": 1,
+   "papers": 5,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "feel",
+      "part",
+      "w:feel"
+     ],
+     [
+      "good",
+      "part",
+      "w:good"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "fluently",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 5
+  },
+  {
+   "word": "forestry",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 5
+  },
+  {
+   "word": "frankly",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 8
+  },
+  {
+   "word": "high-pressure",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 5,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "high",
+      "part",
+      "w:high"
+     ],
+     [
+      "pressure",
+      "part",
+      "w:pressure"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "impactful",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 5,
+   "row": {
+    "kind": "derivation",
+    "base": "w:impact",
+    "parts": [
+     [
+      "impact",
+      "base"
+     ],
+     [
+      "ful",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "implant",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 8,
+   "row": {
+    "kind": "derivation",
+    "base": "w:plant",
+    "parts": [
+     [
+      "im",
+      "prefix"
+     ],
+     [
+      "plant",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "improper",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 5
+  },
+  {
+   "word": "influencer",
+   "cat": "side",
+   "realPapers": 0,
+   "papers": 8,
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "interdisciplinary",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 5
+  },
+  {
+   "word": "irreplaceable",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 8
+  },
+  {
+   "word": "joyfully",
+   "cat": "ecdict",
+   "realPapers": 0,
+   "papers": 8,
+   "row": {
+    "kind": "derivation",
+    "base": "w:joyful",
+    "parts": [
+     [
+      "joyful",
+      "base"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "lawsuit",
+   "cat": "guess",
+   "realPapers": 2,
+   "papers": 2,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "law",
+      "part",
+      "w:law"
+     ],
+     [
+      "suit",
+      "part",
+      "w:suit"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "liar",
+   "cat": "irregular",
+   "realPapers": 1,
+   "papers": 5,
+   "row": {
+    "kind": "derivation",
+    "base": "w:lie",
+    "parts": null
+   }
+  },
+  {
+   "word": "lightly",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 5
+  },
+  {
+   "word": "low-carbon",
+   "cat": "ecdict",
+   "realPapers": 0,
+   "papers": 8,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "low",
+      "part",
+      "w:low"
+     ],
+     [
+      "carbon",
+      "part",
+      "w:carbon"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "midterm",
+   "cat": "gloss-only",
+   "realPapers": 2,
+   "papers": 2
+  },
+  {
+   "word": "non-reader",
+   "cat": "ecdict",
+   "realPapers": 2,
+   "papers": 2,
+   "row": {
+    "kind": "derivation",
+    "base": "w:reader",
+    "parts": [
+     [
+      "non",
+      "prefix"
+     ],
+     [
+      "reader",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "occurrence",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 8
+  },
+  {
+   "word": "overprotective",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 5,
+   "row": {
+    "kind": "derivation",
+    "base": "w:protective",
+    "parts": [
+     [
+      "over",
+      "prefix"
+     ],
+     [
+      "protective",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "predictor",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 5
+  },
+  {
+   "word": "prepay",
+   "cat": "ecdict",
+   "realPapers": 2,
+   "papers": 2,
+   "row": {
+    "kind": "derivation",
+    "base": "w:pay",
+    "parts": [
+     [
+      "pre",
+      "prefix"
+     ],
+     [
+      "pay",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "problematic",
+   "cat": "irregular",
+   "realPapers": 0,
+   "papers": 8,
+   "row": {
+    "kind": "derivation",
+    "base": "w:problem",
+    "parts": null
+   }
+  },
+  {
+   "word": "quarterly",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 5
+  },
+  {
+   "word": "questionnaire",
+   "cat": "irregular",
+   "realPapers": 1,
+   "papers": 5,
+   "row": {
+    "kind": "derivation",
+    "base": "w:question",
+    "parts": null
+   }
+  },
+  {
+   "word": "raincoat",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 5,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "rain",
+      "part",
+      "w:rain"
+     ],
+     [
+      "coat",
+      "part",
+      "w:coat"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "recorder",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 5
+  },
+  {
+   "word": "restlessly",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 5,
+   "row": {
+    "kind": "derivation",
+    "base": "w:restless",
+    "parts": [
+     [
+      "restless",
+      "base"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "right-hand",
+   "cat": "guess",
+   "realPapers": 2,
+   "papers": 2,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "right",
+      "part",
+      "w:right"
+     ],
+     [
+      "hand",
+      "part",
+      "w:hand"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "sadden",
+   "cat": "ecdict",
+   "realPapers": 2,
+   "papers": 2,
+   "row": {
+    "kind": "derivation",
+    "base": "w:sad",
+    "parts": [
+     [
+      "sad",
+      "base"
+     ],
+     [
+      "en",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "seedling",
+   "cat": "irregular",
+   "realPapers": 0,
+   "papers": 8,
+   "row": {
+    "kind": "derivation",
+    "base": "w:seed",
+    "parts": null
+   }
+  },
+  {
+   "word": "skillful",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 8
+  },
+  {
+   "word": "someplace",
+   "cat": "table",
+   "realPapers": 2,
+   "papers": 2
+  },
+  {
+   "word": "unlimited",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 8
+  },
+  {
+   "word": "up-and-coming",
+   "cat": "side",
+   "realPapers": 2,
+   "papers": 2,
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "wastepaper",
+   "cat": "ecdict",
+   "realPapers": 2,
+   "papers": 2,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "waste",
+      "part",
+      "w:waste"
+     ],
+     [
+      "paper",
+      "part",
+      "w:paper"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "weatherman",
+   "cat": "ecdict",
+   "realPapers": 2,
+   "papers": 2,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "weather",
+      "part",
+      "w:weather"
+     ],
+     [
+      "man",
+      "part",
+      "w:man"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "wide-eyed",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 5,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "wide",
+      "part",
+      "w:wide"
+     ],
+     [
+      "eyed",
+      "part",
+      "w:eye"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "win-win",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 8,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "win",
+      "part",
+      "w:win"
+     ],
+     [
+      "win",
+      "part",
+      "w:win"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "wireless",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 8
+  },
+  {
+   "word": "work-life",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 5,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "work",
+      "part",
+      "w:work"
+     ],
+     [
+      "life",
+      "part",
+      "w:life"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "accidental",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 7
+  },
+  {
+   "word": "aimlessly",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 7
+  },
+  {
+   "word": "attentive",
+   "cat": "irregular",
+   "realPapers": 0,
+   "papers": 7,
+   "row": {
+    "kind": "derivation",
+    "base": "w:attend",
+    "parts": null
+   }
+  },
+  {
+   "word": "black-and-white",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 4,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "black",
+      "part",
+      "w:black"
+     ],
+     [
+      "and",
+      "part",
+      "w:and"
+     ],
+     [
+      "white",
+      "part",
+      "w:white"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "blankly",
+   "cat": "ecdict",
+   "realPapers": 0,
+   "papers": 7,
+   "row": {
+    "kind": "derivation",
+    "base": "w:blank",
+    "parts": [
+     [
+      "blank",
+      "base"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "classify",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 7
+  },
+  {
+   "word": "clean-up",
+   "cat": "ecdict",
+   "realPapers": 0,
+   "papers": 7,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "clean",
+      "part",
+      "w:clean"
+     ],
+     [
+      "up",
+      "part",
+      "w:up"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "closure",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 7,
+   "row": {
+    "kind": "derivation",
+    "base": "w:close",
+    "parts": [
+     [
+      "close",
+      "base"
+     ],
+     [
+      "ure",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "coexist",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 7,
+   "row": {
+    "kind": "derivation",
+    "base": "w:exist",
+    "parts": [
+     [
+      "co",
+      "prefix"
+     ],
+     [
+      "exist",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "connectedness",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 4,
+   "row": {
+    "kind": "derivation",
+    "base": "w:connect",
+    "parts": [
+     [
+      "connect",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ],
+     [
+      "ness",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "coursework",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 7
+  },
+  {
+   "word": "cross-cultural",
+   "cat": "side+guess",
+   "realPapers": 0,
+   "papers": 7,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "cross",
+      "part",
+      "w:cross"
+     ],
+     [
+      "cultural",
+      "part",
+      "w:cultural"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "curiously",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 7
+  },
+  {
+   "word": "definite",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 7
+  },
+  {
+   "word": "desertification",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 4,
+   "row": {
+    "kind": "derivation",
+    "base": "w:desert",
+    "parts": [
+     [
+      "desert",
+      "base"
+     ],
+     [
+      "ify",
+      "suffix"
+     ],
+     [
+      "ion",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "dietary",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 7,
+   "row": {
+    "kind": "derivation",
+    "base": "w:diet",
+    "parts": [
+     [
+      "diet",
+      "base"
+     ],
+     [
+      "ary",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "dog-friendly",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 4,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "dog",
+      "part",
+      "w:dog"
+     ],
+     [
+      "friendly",
+      "part",
+      "w:friendly"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "down-to-earth",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 4,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "down",
+      "part",
+      "w:down"
+     ],
+     [
+      "to",
+      "part",
+      "w:to"
+     ],
+     [
+      "earth",
+      "part",
+      "w:earth"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "ecotourism",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 4,
+   "row": {
+    "kind": "derivation",
+    "base": "w:tourism",
+    "parts": [
+     [
+      "eco",
+      "prefix"
+     ],
+     [
+      "tourism",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "entitled",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 4,
+   "row": {
+    "kind": "derivation",
+    "base": "w:title",
+    "parts": [
+     [
+      "en",
+      "prefix"
+     ],
+     [
+      "title",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "faithful",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 7
+  },
+  {
+   "word": "fast-food",
+   "cat": "side+guess",
+   "realPapers": 1,
+   "papers": 4,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "fast",
+      "part",
+      "w:fast"
+     ],
+     [
+      "food",
+      "part",
+      "w:food"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "forgetful",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 7
+  },
+  {
+   "word": "handbook",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 4
+  },
+  {
+   "word": "hardworking",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 7
+  },
+  {
+   "word": "headmaster",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 7
+  },
+  {
+   "word": "high-intensity",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 4,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "high",
+      "part",
+      "w:high"
+     ],
+     [
+      "intensity",
+      "part",
+      "w:intensity"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "honeymoon",
+   "cat": "gloss-only",
+   "realPapers": 1,
+   "papers": 4
+  },
+  {
+   "word": "hotline",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 7
+  },
+  {
+   "word": "housewife",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 4
+  },
+  {
+   "word": "imaginative",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 7
+  },
+  {
+   "word": "immature",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 7
+  },
+  {
+   "word": "inaccurate",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 7
+  },
+  {
+   "word": "indifference",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 7
+  },
+  {
+   "word": "inland",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 4,
+   "row": {
+    "kind": "derivation",
+    "base": "w:land",
+    "parts": [
+     [
+      "in",
+      "prefix"
+     ],
+     [
+      "land",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "lemonade",
+   "cat": "irregular",
+   "realPapers": 0,
+   "papers": 7,
+   "row": {
+    "kind": "derivation",
+    "base": "w:lemon",
+    "parts": null
+   }
+  },
+  {
+   "word": "livable",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 4
+  },
+  {
+   "word": "meaningless",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 7
+  },
+  {
+   "word": "morally",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 4
+  },
+  {
+   "word": "off-peak",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 4,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "off",
+      "part",
+      "w:off"
+     ],
+     [
+      "peak",
+      "part",
+      "w:peak"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "paperwork",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 7
+  },
+  {
+   "word": "pick-up",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 4,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "pick",
+      "part",
+      "w:pick"
+     ],
+     [
+      "up",
+      "part",
+      "w:up"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "plant-based",
+   "cat": "side+guess",
+   "realPapers": 0,
+   "papers": 7,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "plant",
+      "part",
+      "w:plant"
+     ],
+     [
+      "based",
+      "part",
+      "w:base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "playtime",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 4,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "play",
+      "part",
+      "w:play"
+     ],
+     [
+      "time",
+      "part",
+      "w:time"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "preschooler",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 4,
+   "row": {
+    "kind": "derivation",
+    "base": "w:school",
+    "parts": [
+     [
+      "pre",
+      "prefix"
+     ],
+     [
+      "school",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "rainstorm",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 4,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "rain",
+      "part",
+      "w:rain"
+     ],
+     [
+      "storm",
+      "part",
+      "w:storm"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "ready-made",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 4,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "ready",
+      "part",
+      "w:ready"
+     ],
+     [
+      "made",
+      "part",
+      "w:make"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "refusal",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 7
+  },
+  {
+   "word": "renewal",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 4,
+   "row": {
+    "kind": "derivation",
+    "base": "w:new",
+    "parts": [
+     [
+      "re",
+      "prefix"
+     ],
+     [
+      "new",
+      "base"
+     ],
+     [
+      "al",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "roadmap",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 4,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "road",
+      "part",
+      "w:road"
+     ],
+     [
+      "map",
+      "part",
+      "w:map"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "rosy",
+   "cat": "irregular",
+   "realPapers": 1,
+   "papers": 4,
+   "row": {
+    "kind": "derivation",
+    "base": "w:rose",
+    "parts": null
+   }
+  },
+  {
+   "word": "self-employed",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 4,
+   "row": {
+    "kind": "derivation",
+    "base": "w:employ",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "employed",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-reflection",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 7,
+   "row": {
+    "kind": "derivation",
+    "base": "w:reflection",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "reflection",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "smartwatch",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 7,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "smart",
+      "part",
+      "w:smart"
+     ],
+     [
+      "watch",
+      "part",
+      "w:watch"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "sorrowful",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 4,
+   "row": {
+    "kind": "derivation",
+    "base": "w:sorrow",
+    "parts": [
+     [
+      "sorrow",
+      "base"
+     ],
+     [
+      "ful",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "throwaway",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 4,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "throw",
+      "part",
+      "w:throw"
+     ],
+     [
+      "away",
+      "part",
+      "w:away"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unappealing",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 4,
+   "row": {
+    "kind": "derivation",
+    "base": "w:appeal",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "appeal",
+      "base"
+     ],
+     [
+      "ing",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unsuitable",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 4
+  },
+  {
+   "word": "untidy",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 4,
+   "row": {
+    "kind": "derivation",
+    "base": "w:tidy",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "tidy",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unusually",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 7
+  },
+  {
+   "word": "well-prepared",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 7,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "well",
+      "part",
+      "w:well"
+     ],
+     [
+      "prepared",
+      "part",
+      "w:prepare"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "working-class",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 4,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "working",
+      "part",
+      "w:work"
+     ],
+     [
+      "class",
+      "part",
+      "w:class"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "workspace",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 4,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "work",
+      "part",
+      "w:work"
+     ],
+     [
+      "space",
+      "part",
+      "w:space"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "zookeeper",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 4,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "zoo",
+      "part",
+      "w:zoo"
+     ],
+     [
+      "keeper",
+      "part",
+      "w:keeper"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "age-related",
+   "cat": "ecdict",
+   "realPapers": 0,
+   "papers": 6,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "age",
+      "part",
+      "w:age"
+     ],
+     [
+      "related",
+      "part",
+      "w:relate"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "aimless",
+   "cat": "ecdict",
+   "realPapers": 0,
+   "papers": 6,
+   "row": {
+    "kind": "derivation",
+    "base": "w:aim",
+    "parts": [
+     [
+      "aim",
+      "base"
+     ],
+     [
+      "less",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "automotive",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 6
+  },
+  {
+   "word": "brainstorm",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 6,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "brain",
+      "part",
+      "w:brain"
+     ],
+     [
+      "storm",
+      "part",
+      "w:storm"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "co-pilot",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "derivation",
+    "base": "w:pilot",
+    "parts": [
+     [
+      "co",
+      "prefix"
+     ],
+     [
+      "pilot",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "coldness",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "derivation",
+    "base": "w:cold",
+    "parts": [
+     [
+      "cold",
+      "base"
+     ],
+     [
+      "ness",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "competitiveness",
+   "cat": "irregular",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "derivation",
+    "base": "w:compete",
+    "parts": null
+   }
+  },
+  {
+   "word": "conditioner",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 3
+  },
+  {
+   "word": "contributor",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 6,
+   "row": {
+    "kind": "derivation",
+    "base": "w:contribute",
+    "parts": [
+     [
+      "contribute",
+      "base"
+     ],
+     [
+      "or",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "controllable",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "derivation",
+    "base": "w:control",
+    "parts": [
+     [
+      "control",
+      "base"
+     ],
+     [
+      "able",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "cost-effective",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 6,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "cost",
+      "part",
+      "w:cost"
+     ],
+     [
+      "effective",
+      "part",
+      "w:effective"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "disorganized",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 6,
+   "row": {
+    "kind": "derivation",
+    "base": "w:organ",
+    "parts": [
+     [
+      "dis",
+      "prefix"
+     ],
+     [
+      "organ",
+      "base"
+     ],
+     [
+      "ize",
+      "suffix"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "dissatisfied",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 6
+  },
+  {
+   "word": "documentation",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 6
+  },
+  {
+   "word": "doggy",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "derivation",
+    "base": "w:dog",
+    "parts": [
+     [
+      "dog",
+      "base"
+     ],
+     [
+      "y",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "droplet",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 6,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "drop",
+      "part",
+      "w:drop"
+     ],
+     [
+      "let",
+      "part",
+      "w:let"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "e-commerce",
+   "cat": "side",
+   "realPapers": 0,
+   "papers": 6,
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "eatery",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "derivation",
+    "base": "w:eat",
+    "parts": [
+     [
+      "eat",
+      "base"
+     ],
+     [
+      "ery",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "energy-intensive",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 6,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "energy",
+      "part",
+      "w:energy"
+     ],
+     [
+      "intensive",
+      "part",
+      "w:intensive"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "envious",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 6
+  },
+  {
+   "word": "eventful",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 3
+  },
+  {
+   "word": "ever-growing",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "ever",
+      "part",
+      "w:ever"
+     ],
+     [
+      "growing",
+      "part",
+      "w:grow"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "ever-increasing",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "ever",
+      "part",
+      "w:ever"
+     ],
+     [
+      "increasing",
+      "part",
+      "w:increase"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "experimenter",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "derivation",
+    "base": "w:experiment",
+    "parts": [
+     [
+      "experiment",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "fast-moving",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "fast",
+      "part",
+      "w:fast"
+     ],
+     [
+      "moving",
+      "part",
+      "w:move"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "feeder",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 6
+  },
+  {
+   "word": "flashcard",
+   "cat": "ecdict",
+   "realPapers": 0,
+   "papers": 6,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "flash",
+      "part",
+      "w:flash"
+     ],
+     [
+      "card",
+      "part",
+      "w:card"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "for-profit",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "for",
+      "part",
+      "w:for"
+     ],
+     [
+      "profit",
+      "part",
+      "w:profit"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "formally",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 6
+  },
+  {
+   "word": "full-body",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "full",
+      "part",
+      "w:full"
+     ],
+     [
+      "body",
+      "part",
+      "w:body"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "goalkeeper",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 6
+  },
+  {
+   "word": "hair-raising",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "hair",
+      "part",
+      "w:hair"
+     ],
+     [
+      "raising",
+      "part",
+      "w:raise"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "hands-free",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "hands",
+      "part",
+      "w:hand"
+     ],
+     [
+      "free",
+      "part",
+      "w:free"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "hard-won",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 6,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "hard",
+      "part",
+      "w:hard"
+     ],
+     [
+      "won",
+      "part",
+      "w:win"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "healthily",
+   "cat": "ecdict",
+   "realPapers": 0,
+   "papers": 6,
+   "row": {
+    "kind": "derivation",
+    "base": "w:healthy",
+    "parts": [
+     [
+      "healthy",
+      "base"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "high-impact",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "high",
+      "part",
+      "w:high"
+     ],
+     [
+      "impact",
+      "part",
+      "w:impact"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "hopelessness",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 6,
+   "row": {
+    "kind": "derivation",
+    "base": "w:hope",
+    "parts": [
+     [
+      "hope",
+      "base"
+     ],
+     [
+      "less",
+      "suffix"
+     ],
+     [
+      "ness",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "hotpot",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "hot",
+      "part",
+      "w:hot"
+     ],
+     [
+      "pot",
+      "part",
+      "w:pot"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "illustrator",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 6
+  },
+  {
+   "word": "impersonal",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 3
+  },
+  {
+   "word": "in-class",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "derivation",
+    "base": "w:class",
+    "parts": [
+     [
+      "in",
+      "prefix"
+     ],
+     [
+      "class",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "inaction",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 6
+  },
+  {
+   "word": "individuality",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 6
+  },
+  {
+   "word": "inexperienced",
+   "cat": "gloss-only",
+   "realPapers": 1,
+   "papers": 3
+  },
+  {
+   "word": "injustice",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 6
+  },
+  {
+   "word": "keyword",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 6,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "key",
+      "part",
+      "w:key"
+     ],
+     [
+      "word",
+      "part",
+      "w:word"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "lakeside",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 6
+  },
+  {
+   "word": "lesser-known",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "lesser",
+      "part",
+      "w:little"
+     ],
+     [
+      "known",
+      "part",
+      "w:know"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "lifeblood",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "life",
+      "part",
+      "w:life"
+     ],
+     [
+      "blood",
+      "part",
+      "w:blood"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "long-lost",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "long",
+      "part",
+      "w:long"
+     ],
+     [
+      "lost",
+      "part",
+      "w:lose"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "low-impact",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "low",
+      "part",
+      "w:low"
+     ],
+     [
+      "impact",
+      "part",
+      "w:impact"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "loyalty",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 6
+  },
+  {
+   "word": "mass-produced",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "mass",
+      "part",
+      "w:mass"
+     ],
+     [
+      "produced",
+      "part",
+      "w:produce"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "mealtime",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "meal",
+      "part",
+      "w:meal"
+     ],
+     [
+      "time",
+      "part",
+      "w:time"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "misshapen",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "derivation",
+    "base": "w:shape",
+    "parts": [
+     [
+      "mis",
+      "prefix"
+     ],
+     [
+      "shape",
+      "base"
+     ],
+     [
+      "en",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "modern-day",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "modern",
+      "part",
+      "w:modern"
+     ],
+     [
+      "day",
+      "part",
+      "w:day"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "morality",
+   "cat": "gloss-only",
+   "realPapers": 1,
+   "papers": 3
+  },
+  {
+   "word": "musically",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 3
+  },
+  {
+   "word": "non-traditional",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "derivation",
+    "base": "w:traditional",
+    "parts": [
+     [
+      "non",
+      "prefix"
+     ],
+     [
+      "traditional",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "offload",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 6,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "off",
+      "part",
+      "w:off"
+     ],
+     [
+      "load",
+      "part",
+      "w:load"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "open-air",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "open",
+      "part",
+      "w:open"
+     ],
+     [
+      "air",
+      "part",
+      "w:air"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "originality",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 6
+  },
+  {
+   "word": "overconfidence",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "derivation",
+    "base": "w:confidence",
+    "parts": [
+     [
+      "over",
+      "prefix"
+     ],
+     [
+      "confidence",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "praiseworthy",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "praise",
+      "part",
+      "w:praise"
+     ],
+     [
+      "worthy",
+      "part",
+      "w:worthy"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "prefrontal",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 6,
+   "row": {
+    "kind": "derivation",
+    "base": "w:front",
+    "parts": [
+     [
+      "pre",
+      "prefix"
+     ],
+     [
+      "front",
+      "base"
+     ],
+     [
+      "al",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "raindrop",
+   "cat": "ecdict",
+   "realPapers": 0,
+   "papers": 6,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "rain",
+      "part",
+      "w:rain"
+     ],
+     [
+      "drop",
+      "part",
+      "w:drop"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "readjust",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "derivation",
+    "base": "w:adjust",
+    "parts": [
+     [
+      "re",
+      "prefix"
+     ],
+     [
+      "adjust",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "reawaken",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "derivation",
+    "base": "w:awaken",
+    "parts": [
+     [
+      "re",
+      "prefix"
+     ],
+     [
+      "awaken",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "reframe",
+   "cat": "ecdict",
+   "realPapers": 0,
+   "papers": 6,
+   "row": {
+    "kind": "derivation",
+    "base": "w:frame",
+    "parts": [
+     [
+      "re",
+      "prefix"
+     ],
+     [
+      "frame",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "relive",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 3
+  },
+  {
+   "word": "responsive",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 6
+  },
+  {
+   "word": "round-the-clock",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "round",
+      "part",
+      "w:round"
+     ],
+     [
+      "the",
+      "part",
+      "w:the"
+     ],
+     [
+      "clock",
+      "part",
+      "w:clock"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "round-trip",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "round",
+      "part",
+      "w:round"
+     ],
+     [
+      "trip",
+      "part",
+      "w:trip"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-belief",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "derivation",
+    "base": "w:belief",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "belief",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-protection",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "derivation",
+    "base": "w:protection",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "protection",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "short-sighted",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "short",
+      "part",
+      "w:short"
+     ],
+     [
+      "sighted",
+      "part",
+      "w:sight"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "songbird",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "song",
+      "part",
+      "w:song"
+     ],
+     [
+      "bird",
+      "part",
+      "w:bird"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "sought-after",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "sought",
+      "part",
+      "w:seek"
+     ],
+     [
+      "after",
+      "part",
+      "w:after"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "sportswear",
+   "cat": "gloss-only",
+   "realPapers": 1,
+   "papers": 3
+  },
+  {
+   "word": "strategically",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 6
+  },
+  {
+   "word": "swimmer",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 6
+  },
+  {
+   "word": "time-honored",
+   "cat": "side",
+   "realPapers": 0,
+   "papers": 6,
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "timeout",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "time",
+      "part",
+      "w:time"
+     ],
+     [
+      "out",
+      "part",
+      "w:out"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "top-class",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "top",
+      "part",
+      "w:top"
+     ],
+     [
+      "class",
+      "part",
+      "w:class"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unavailable",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 6
+  },
+  {
+   "word": "undiscovered",
+   "cat": "gloss-only",
+   "realPapers": 1,
+   "papers": 3
+  },
+  {
+   "word": "unfriendly",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 3
+  },
+  {
+   "word": "unloved",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "derivation",
+    "base": "w:love",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "love",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unpredictability",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 6
+  },
+  {
+   "word": "unthinkable",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 6
+  },
+  {
+   "word": "unthinkingly",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "derivation",
+    "base": "w:think",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "think",
+      "base"
+     ],
+     [
+      "ing",
+      "suffix"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "violinist",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 3
+  },
+  {
+   "word": "warrior",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 6,
+   "row": {
+    "kind": "derivation",
+    "base": "w:war",
+    "parts": [
+     [
+      "war",
+      "base"
+     ],
+     [
+      "ry",
+      "suffix"
+     ],
+     [
+      "or",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "weakly",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 6
+  },
+  {
+   "word": "well-behaved",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 3,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "well",
+      "part",
+      "w:well"
+     ],
+     [
+      "behaved",
+      "part",
+      "w:behave"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "well-designed",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 6,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "well",
+      "part",
+      "w:well"
+     ],
+     [
+      "designed",
+      "part",
+      "w:design"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "world-class",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 6,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "world",
+      "part",
+      "w:world"
+     ],
+     [
+      "class",
+      "part",
+      "w:class"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "affordability",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "age-appropriate",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "age",
+      "part",
+      "w:age"
+     ],
+     [
+      "appropriate",
+      "part",
+      "w:appropriate"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "air-conditioning",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "air",
+      "part",
+      "w:air"
+     ],
+     [
+      "conditioning",
+      "part",
+      "w:condition"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "approvingly",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "derivation",
+    "base": "w:approve",
+    "parts": [
+     [
+      "approve",
+      "base"
+     ],
+     [
+      "ing",
+      "suffix"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "battery-powered",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "battery",
+      "part",
+      "w:battery"
+     ],
+     [
+      "powered",
+      "part",
+      "w:power"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "beekeeper",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "bee",
+      "part",
+      "w:bee"
+     ],
+     [
+      "keeper",
+      "part",
+      "w:keeper"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "best-known",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "best",
+      "part",
+      "w:best"
+     ],
+     [
+      "known",
+      "part",
+      "w:know"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "bitterness",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "bittersweet",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "blindness",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "blogger",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "body-building",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "body",
+      "part",
+      "w:body"
+     ],
+     [
+      "building",
+      "part",
+      "w:build"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "bony",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "derivation",
+    "base": "w:bone",
+    "parts": [
+     [
+      "bone",
+      "base"
+     ],
+     [
+      "y",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "boxer",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "brainwave",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "brain",
+      "part",
+      "w:brain"
+     ],
+     [
+      "wave",
+      "part",
+      "w:wave"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "bypass",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "derivation",
+    "base": "w:pass",
+    "parts": [
+     [
+      "by",
+      "prefix"
+     ],
+     [
+      "pass",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "carefulness",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "derivation",
+    "base": "w:careful",
+    "parts": [
+     [
+      "careful",
+      "base"
+     ],
+     [
+      "ness",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "centrally",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 2
+  },
+  {
+   "word": "chatty",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "derivation",
+    "base": "w:chat",
+    "parts": [
+     [
+      "chat",
+      "base"
+     ],
+     [
+      "y",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "cleverness",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "derivation",
+    "base": "w:clever",
+    "parts": [
+     [
+      "clever",
+      "base"
+     ],
+     [
+      "ness",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "coaster",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "conductor",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "cookbook",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "custom-made",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "custom",
+      "part",
+      "w:custom"
+     ],
+     [
+      "made",
+      "part",
+      "w:make"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "data-driven",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "data",
+      "part",
+      "w:data"
+     ],
+     [
+      "driven",
+      "part",
+      "w:drive"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "decarbonize",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "derivation",
+    "base": "w:carbon",
+    "parts": [
+     [
+      "de",
+      "prefix"
+     ],
+     [
+      "carbon",
+      "base"
+     ],
+     [
+      "ize",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "decision-maker",
+   "cat": "ecdict",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "decision",
+      "part",
+      "w:decision"
+     ],
+     [
+      "maker",
+      "part",
+      "w:maker"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "digitalize",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "derivation",
+    "base": "w:digital",
+    "parts": [
+     [
+      "digital",
+      "base"
+     ],
+     [
+      "ize",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "disclose",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "dishonest",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "displeased",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "derivation",
+    "base": "w:please",
+    "parts": [
+     [
+      "dis",
+      "prefix"
+     ],
+     [
+      "please",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "dissatisfaction",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "disturbance",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "diversify",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 2
+  },
+  {
+   "word": "dizziness",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 2
+  },
+  {
+   "word": "doubter",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "derivation",
+    "base": "w:doubt",
+    "parts": [
+     [
+      "doubt",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "doubtfully",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "derivation",
+    "base": "w:doubtful",
+    "parts": [
+     [
+      "doubtful",
+      "base"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "downloadable",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "derivation",
+    "base": "w:load",
+    "parts": [
+     [
+      "down",
+      "prefix"
+     ],
+     [
+      "load",
+      "base"
+     ],
+     [
+      "able",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "dress-up",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "dress",
+      "part",
+      "w:dress"
+     ],
+     [
+      "up",
+      "part",
+      "w:up"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "e-reader",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "derivation",
+    "base": "w:reader",
+    "parts": [
+     [
+      "e",
+      "prefix"
+     ],
+     [
+      "reader",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "eagerness",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "easy-going",
+   "cat": "ecdict",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "easy",
+      "part",
+      "w:easy"
+     ],
+     [
+      "going",
+      "part",
+      "w:go"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "energy-related",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "energy",
+      "part",
+      "w:energy"
+     ],
+     [
+      "related",
+      "part",
+      "w:relate"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "expansive",
+   "cat": "irregular",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "derivation",
+    "base": "w:expand",
+    "parts": null
+   }
+  },
+  {
+   "word": "fatty",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "favorably",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "firewood",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 2
+  },
+  {
+   "word": "food-related",
+   "cat": "ecdict",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "food",
+      "part",
+      "w:food"
+     ],
+     [
+      "related",
+      "part",
+      "w:relate"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "generously",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "get-together",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "get",
+      "part",
+      "w:get"
+     ],
+     [
+      "together",
+      "part",
+      "w:together"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "gladly",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "glasshouse",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "glass",
+      "part",
+      "w:glass"
+     ],
+     [
+      "house",
+      "part",
+      "w:house"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "goodwill",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 2
+  },
+  {
+   "word": "great-grandfather",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "great",
+      "part",
+      "w:great"
+     ],
+     [
+      "grandfather",
+      "part",
+      "w:grandfather"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "ground-level",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "ground",
+      "part",
+      "w:ground"
+     ],
+     [
+      "level",
+      "part",
+      "w:level"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "guesthouse",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "guest",
+      "part",
+      "w:guest"
+     ],
+     [
+      "house",
+      "part",
+      "w:house"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "habitual",
+   "cat": "irregular",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "derivation",
+    "base": "w:habit",
+    "parts": null
+   }
+  },
+  {
+   "word": "haircut",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "hair",
+      "part",
+      "w:hair"
+     ],
+     [
+      "cut",
+      "part",
+      "w:cut"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "hardness",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 2
+  },
+  {
+   "word": "high-value",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "high",
+      "part",
+      "w:high"
+     ],
+     [
+      "value",
+      "part",
+      "w:value"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "home-grown",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "home",
+      "part",
+      "w:home"
+     ],
+     [
+      "grown",
+      "part",
+      "w:grow"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "homelessness",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "derivation",
+    "base": "w:homeless",
+    "parts": [
+     [
+      "homeless",
+      "base"
+     ],
+     [
+      "ness",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "homesick",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "horseback",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 2
+  },
+  {
+   "word": "ice-free",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "ice",
+      "part",
+      "w:ice"
+     ],
+     [
+      "free",
+      "part",
+      "w:free"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "in-between",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "derivation",
+    "base": "w:between",
+    "parts": [
+     [
+      "in",
+      "prefix"
+     ],
+     [
+      "between",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "in-flight",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "derivation",
+    "base": "w:flight",
+    "parts": [
+     [
+      "in",
+      "prefix"
+     ],
+     [
+      "flight",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "inbox",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "derivation",
+    "base": "w:box",
+    "parts": [
+     [
+      "in",
+      "prefix"
+     ],
+     [
+      "box",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "initiator",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "derivation",
+    "base": "w:initiate",
+    "parts": [
+     [
+      "initiate",
+      "base"
+     ],
+     [
+      "or",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "instrumental",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "interlibrary",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "derivation",
+    "base": "w:library",
+    "parts": [
+     [
+      "inter",
+      "prefix"
+     ],
+     [
+      "library",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "intolerant",
+   "cat": "gloss-only",
+   "realPapers": 1,
+   "papers": 2
+  },
+  {
+   "word": "ironically",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "irregular",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "irrelevance",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "derivation",
+    "base": "w:relevance",
+    "parts": [
+     [
+      "ir",
+      "prefix"
+     ],
+     [
+      "relevance",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "juicy",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "keyhole",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "key",
+      "part",
+      "w:key"
+     ],
+     [
+      "hole",
+      "part",
+      "w:hole"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "kick-start",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "kick",
+      "part",
+      "w:kick"
+     ],
+     [
+      "start",
+      "part",
+      "w:start"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "land-based",
+   "cat": "ecdict",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "land",
+      "part",
+      "w:land"
+     ],
+     [
+      "based",
+      "part",
+      "w:base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "lawmaker",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "law",
+      "part",
+      "w:law"
+     ],
+     [
+      "maker",
+      "part",
+      "w:maker"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "left-hand",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "left",
+      "part",
+      "w:leave"
+     ],
+     [
+      "hand",
+      "part",
+      "w:hand"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "leisurely",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "lengthen",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "lessen",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "lifecycle",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "life",
+      "part",
+      "w:life"
+     ],
+     [
+      "cycle",
+      "part",
+      "w:cycle"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "likewise",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "made-up",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "made",
+      "part",
+      "w:make"
+     ],
+     [
+      "up",
+      "part",
+      "w:up"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "madness",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 2
+  },
+  {
+   "word": "man-made",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "man",
+      "part",
+      "w:man"
+     ],
+     [
+      "made",
+      "part",
+      "w:make"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "manpower",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "man",
+      "part",
+      "w:man"
+     ],
+     [
+      "power",
+      "part",
+      "w:power"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "misspelled",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "derivation",
+    "base": "w:spell",
+    "parts": [
+     [
+      "mis",
+      "prefix"
+     ],
+     [
+      "spell",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "mother-in-law",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "mother",
+      "part",
+      "w:mother"
+     ],
+     [
+      "in",
+      "part",
+      "w:in"
+     ],
+     [
+      "law",
+      "part",
+      "w:law"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "motivational",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "multitask",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "derivation",
+    "base": "w:task",
+    "parts": [
+     [
+      "multi",
+      "prefix"
+     ],
+     [
+      "task",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "next-door",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "next",
+      "part",
+      "w:next"
+     ],
+     [
+      "door",
+      "part",
+      "w:door"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "night-time",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "night",
+      "part",
+      "w:night"
+     ],
+     [
+      "time",
+      "part",
+      "w:time"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "noticeably",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "off-road",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "off",
+      "part",
+      "w:off"
+     ],
+     [
+      "road",
+      "part",
+      "w:road"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "offshore",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "off",
+      "part",
+      "w:off"
+     ],
+     [
+      "shore",
+      "part",
+      "w:shore"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "on-campus",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "on",
+      "part",
+      "w:on"
+     ],
+     [
+      "campus",
+      "part",
+      "w:campus"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "once-in-a-lifetime",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "once",
+      "part",
+      "w:once"
+     ],
+     [
+      "in",
+      "part",
+      "w:in"
+     ],
+     [
+      "a",
+      "part",
+      "w:a"
+     ],
+     [
+      "lifetime",
+      "part",
+      "w:lifetime"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "operational",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "overdue",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "derivation",
+    "base": "w:due",
+    "parts": [
+     [
+      "over",
+      "prefix"
+     ],
+     [
+      "due",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "overfish",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "derivation",
+    "base": "w:fish",
+    "parts": [
+     [
+      "over",
+      "prefix"
+     ],
+     [
+      "fish",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "overshadow",
+   "cat": "ecdict",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "derivation",
+    "base": "w:shadow",
+    "parts": [
+     [
+      "over",
+      "prefix"
+     ],
+     [
+      "shadow",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "overstated",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "derivation",
+    "base": "w:state",
+    "parts": [
+     [
+      "over",
+      "prefix"
+     ],
+     [
+      "state",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "peacefully",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "personalize",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "derivation",
+    "base": "w:personal",
+    "parts": [
+     [
+      "personal",
+      "base"
+     ],
+     [
+      "ize",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "pick-me-up",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "pick",
+      "part",
+      "w:pick"
+     ],
+     [
+      "me",
+      "part",
+      "w:me"
+     ],
+     [
+      "up",
+      "part",
+      "w:up"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "playlist",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "play",
+      "part",
+      "w:play"
+     ],
+     [
+      "list",
+      "part",
+      "w:list"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "portable",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "profitability",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 2
+  },
+  {
+   "word": "publicize",
+   "cat": "ecdict",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "derivation",
+    "base": "w:public",
+    "parts": [
+     [
+      "public",
+      "base"
+     ],
+     [
+      "ize",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "purposely",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "questionable",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "re-evaluate",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "derivation",
+    "base": "w:evaluate",
+    "parts": [
+     [
+      "re",
+      "prefix"
+     ],
+     [
+      "evaluate",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "reputable",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "rescuer",
+   "cat": "ecdict",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "derivation",
+    "base": "w:rescue",
+    "parts": [
+     [
+      "rescue",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "restorative",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "ridership",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "derivation",
+    "base": "w:rider",
+    "parts": [
+     [
+      "rider",
+      "base"
+     ],
+     [
+      "ship",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "rightly",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 2
+  },
+  {
+   "word": "roadblock",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 2
+  },
+  {
+   "word": "secondly",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "selectively",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "self-discipline",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "self-educated",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "derivation",
+    "base": "w:educate",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "educated",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-help",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "derivation",
+    "base": "w:help",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "help",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-image",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "derivation",
+    "base": "w:image",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "image",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-improvement",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "derivation",
+    "base": "w:improvement",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "improvement",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "sender",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "seriousness",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "starvation",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 2
+  },
+  {
+   "word": "steakhouse",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "steak",
+      "part",
+      "w:steak"
+     ],
+     [
+      "house",
+      "part",
+      "w:house"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "superiority",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "systematically",
+   "cat": "irregular",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "derivation",
+    "base": "w:system",
+    "parts": null
+   }
+  },
+  {
+   "word": "tailor-made",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "tailor",
+      "part",
+      "w:tailor"
+     ],
+     [
+      "made",
+      "part",
+      "w:make"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "takeaway",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "take",
+      "part",
+      "w:take"
+     ],
+     [
+      "away",
+      "part",
+      "w:away"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "tasteful",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 2
+  },
+  {
+   "word": "thankfulness",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "derivation",
+    "base": "w:thankful",
+    "parts": [
+     [
+      "thankful",
+      "base"
+     ],
+     [
+      "ness",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "trial-and-error",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "trial",
+      "part",
+      "w:trial"
+     ],
+     [
+      "and",
+      "part",
+      "w:and"
+     ],
+     [
+      "error",
+      "part",
+      "w:error"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unaffected",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "unavoidably",
+   "cat": "ecdict",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "derivation",
+    "base": "w:avoid",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "avoid",
+      "base"
+     ],
+     [
+      "able",
+      "suffix"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unchecked",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "unclean",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "derivation",
+    "base": "w:clean",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "clean",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "uncommon",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "undivided",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "unfit",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "derivation",
+    "base": "w:fit",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "fit",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unforgiving",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "uniquely",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "universally",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "unnaturally",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "derivation",
+    "base": "w:naturally",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "naturally",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unpopular",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 2
+  },
+  {
+   "word": "unprofessional",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "derivation",
+    "base": "w:professional",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "professional",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unsatisfied",
+   "cat": "gloss-only",
+   "realPapers": 1,
+   "papers": 2
+  },
+  {
+   "word": "untrue",
+   "cat": "table",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "up-to-date",
+   "cat": "guess",
+   "realPapers": 0,
+   "papers": 5,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "up",
+      "part",
+      "w:up"
+     ],
+     [
+      "to",
+      "part",
+      "w:to"
+     ],
+     [
+      "date",
+      "part",
+      "w:date"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "waitress",
+   "cat": "gloss-only",
+   "realPapers": 0,
+   "papers": 5
+  },
+  {
+   "word": "well-informed",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "well",
+      "part",
+      "w:well"
+     ],
+     [
+      "informed",
+      "part",
+      "w:inform"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "workweek",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 2,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "work",
+      "part",
+      "w:work"
+     ],
+     [
+      "week",
+      "part",
+      "w:week"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "above-average",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "above",
+      "part",
+      "w:above"
+     ],
+     [
+      "average",
+      "part",
+      "w:average"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "adaptively",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:adaptive",
+    "parts": [
+     [
+      "adaptive",
+      "base"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "all-around",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "all",
+      "part",
+      "w:all"
+     ],
+     [
+      "around",
+      "part",
+      "w:around"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "beggar",
+   "cat": "irregular",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:beg",
+    "parts": null
+   }
+  },
+  {
+   "word": "believability",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:believe",
+    "parts": [
+     [
+      "believe",
+      "base"
+     ],
+     [
+      "able",
+      "suffix"
+     ],
+     [
+      "ity",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "best-preserved",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "best",
+      "part",
+      "w:best"
+     ],
+     [
+      "preserved",
+      "part",
+      "w:preserve"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "blue-sky",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "blue",
+      "part",
+      "w:blue"
+     ],
+     [
+      "sky",
+      "part",
+      "w:sky"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "boxy",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:box",
+    "parts": [
+     [
+      "box",
+      "base"
+     ],
+     [
+      "y",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "bricklayer",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "brick",
+      "part",
+      "w:brick"
+     ],
+     [
+      "layer",
+      "part",
+      "w:layer"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "broken-down",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "broken",
+      "part",
+      "w:break"
+     ],
+     [
+      "down",
+      "part",
+      "w:down"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "brownish",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 1
+  },
+  {
+   "word": "businesswoman",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 1
+  },
+  {
+   "word": "call-in",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "call",
+      "part",
+      "w:call"
+     ],
+     [
+      "in",
+      "part",
+      "w:in"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "cattleman",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "cattle",
+      "part",
+      "w:cattle"
+     ],
+     [
+      "man",
+      "part",
+      "w:man"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "ceaselessly",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:cease",
+    "parts": [
+     [
+      "cease",
+      "base"
+     ],
+     [
+      "less",
+      "suffix"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "characterisation",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:character",
+    "parts": [
+     [
+      "character",
+      "base"
+     ],
+     [
+      "ise",
+      "suffix"
+     ],
+     [
+      "ation",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "checker",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 1
+  },
+  {
+   "word": "checkerboard",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "checker",
+      "part",
+      "w:checker"
+     ],
+     [
+      "board",
+      "part",
+      "w:board"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "childbirth",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 1
+  },
+  {
+   "word": "clear-up",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "clear",
+      "part",
+      "w:clear"
+     ],
+     [
+      "up",
+      "part",
+      "w:up"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "close-by",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "close",
+      "part",
+      "w:close"
+     ],
+     [
+      "by",
+      "part",
+      "w:by"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "co-owner",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:owner",
+    "parts": [
+     [
+      "co",
+      "prefix"
+     ],
+     [
+      "owner",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "comparatively",
+   "cat": "gloss-only",
+   "realPapers": 1,
+   "papers": 1
+  },
+  {
+   "word": "context-sensitive",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "context",
+      "part",
+      "w:context"
+     ],
+     [
+      "sensitive",
+      "part",
+      "w:sensitive"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "cooker",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 1
+  },
+  {
+   "word": "cookout",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "cook",
+      "part",
+      "w:cook"
+     ],
+     [
+      "out",
+      "part",
+      "w:out"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "countrywide",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "country",
+      "part",
+      "w:country"
+     ],
+     [
+      "wide",
+      "part",
+      "w:wide"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "cure-all",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "cure",
+      "part",
+      "w:cure"
+     ],
+     [
+      "all",
+      "part",
+      "w:all"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "curveball",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "curve",
+      "part",
+      "w:curve"
+     ],
+     [
+      "ball",
+      "part",
+      "w:ball"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "cut-down",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "cut",
+      "part",
+      "w:cut"
+     ],
+     [
+      "down",
+      "part",
+      "w:down"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "darkroom",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "dark",
+      "part",
+      "w:dark"
+     ],
+     [
+      "room",
+      "part",
+      "w:room"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "de-ice",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:ice",
+    "parts": [
+     [
+      "de",
+      "prefix"
+     ],
+     [
+      "ice",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "delist",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:list",
+    "parts": [
+     [
+      "de",
+      "prefix"
+     ],
+     [
+      "list",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "demotivate",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "dispassionate",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:passionate",
+    "parts": [
+     [
+      "dis",
+      "prefix"
+     ],
+     [
+      "passionate",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "do-it-yourself",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "do",
+      "part",
+      "w:do"
+     ],
+     [
+      "it",
+      "part",
+      "w:it"
+     ],
+     [
+      "yourself",
+      "part",
+      "w:yourself"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "downwind",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:wind",
+    "parts": [
+     [
+      "down",
+      "prefix"
+     ],
+     [
+      "wind",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "employer-employee",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "employer",
+      "part",
+      "w:employer"
+     ],
+     [
+      "employee",
+      "part",
+      "w:employee"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "empty-handed",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "empty",
+      "part",
+      "w:empty"
+     ],
+     [
+      "handed",
+      "part",
+      "w:hand"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "exerciser",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:exercise",
+    "parts": [
+     [
+      "exercise",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "fair-skinned",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "fair",
+      "part",
+      "w:fair"
+     ],
+     [
+      "skinned",
+      "part",
+      "w:skin"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "family-size",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "family",
+      "part",
+      "w:family"
+     ],
+     [
+      "size",
+      "part",
+      "w:size"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "fantastically",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:fantastic",
+    "parts": [
+     [
+      "fantastic",
+      "base"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "farm-to-table",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "farm",
+      "part",
+      "w:farm"
+     ],
+     [
+      "to",
+      "part",
+      "w:to"
+     ],
+     [
+      "table",
+      "part",
+      "w:table"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "fast-flowing",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "fast",
+      "part",
+      "w:fast"
+     ],
+     [
+      "flowing",
+      "part",
+      "w:flow"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "film-maker",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "film",
+      "part",
+      "w:film"
+     ],
+     [
+      "maker",
+      "part",
+      "w:maker"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "fix-up",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "fix",
+      "part",
+      "w:fix"
+     ],
+     [
+      "up",
+      "part",
+      "w:up"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "flagpole",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "flag",
+      "part",
+      "w:flag"
+     ],
+     [
+      "pole",
+      "part",
+      "w:pole"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "floorboard",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "floor",
+      "part",
+      "w:floor"
+     ],
+     [
+      "board",
+      "part",
+      "w:board"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "genderless",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:gender",
+    "parts": [
+     [
+      "gender",
+      "base"
+     ],
+     [
+      "less",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "hand-held",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "hand",
+      "part",
+      "w:hand"
+     ],
+     [
+      "held",
+      "part",
+      "w:hold"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "handcraft",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "hand",
+      "part",
+      "w:hand"
+     ],
+     [
+      "craft",
+      "part",
+      "w:craft"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "hangover",
+   "cat": "gloss-only",
+   "realPapers": 1,
+   "papers": 1
+  },
+  {
+   "word": "headland",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "head",
+      "part",
+      "w:head"
+     ],
+     [
+      "land",
+      "part",
+      "w:land"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "headline-grabbing",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "headline",
+      "part",
+      "w:headline"
+     ],
+     [
+      "grabbing",
+      "part",
+      "w:grab"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "high-tension",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "high",
+      "part",
+      "w:high"
+     ],
+     [
+      "tension",
+      "part",
+      "w:tension"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "higher-income",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "higher",
+      "part",
+      "w:high"
+     ],
+     [
+      "income",
+      "part",
+      "w:income"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "higher-value",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "higher",
+      "part",
+      "w:high"
+     ],
+     [
+      "value",
+      "part",
+      "w:value"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "hopefulness",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:hopeful",
+    "parts": [
+     [
+      "hopeful",
+      "base"
+     ],
+     [
+      "ness",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "houseboat",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "house",
+      "part",
+      "w:house"
+     ],
+     [
+      "boat",
+      "part",
+      "w:boat"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "houselights",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "house",
+      "part",
+      "w:house"
+     ],
+     [
+      "light",
+      "part",
+      "w:light"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "humanlike",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "human",
+      "part",
+      "w:human"
+     ],
+     [
+      "like",
+      "part",
+      "w:like"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "inconveniently",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:conveniently",
+    "parts": [
+     [
+      "in",
+      "prefix"
+     ],
+     [
+      "conveniently",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "intercultural",
+   "cat": "gloss-only",
+   "realPapers": 1,
+   "papers": 1
+  },
+  {
+   "word": "internalise",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:internal",
+    "parts": [
+     [
+      "internal",
+      "base"
+     ],
+     [
+      "ise",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "interruptive",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:interrupt",
+    "parts": [
+     [
+      "interrupt",
+      "base"
+     ],
+     [
+      "ive",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "jaw-dropping",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "jaw",
+      "part",
+      "w:jaw"
+     ],
+     [
+      "dropping",
+      "part",
+      "w:drop"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "jawbone",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "jaw",
+      "part",
+      "w:jaw"
+     ],
+     [
+      "bone",
+      "part",
+      "w:bone"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "landline",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "land",
+      "part",
+      "w:land"
+     ],
+     [
+      "line",
+      "part",
+      "w:line"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "large-sized",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "large",
+      "part",
+      "w:large"
+     ],
+     [
+      "sized",
+      "part",
+      "w:size"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "life-giving",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "life",
+      "part",
+      "w:life"
+     ],
+     [
+      "giving",
+      "part",
+      "w:give"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "math-related",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "math",
+      "part",
+      "w:maths"
+     ],
+     [
+      "related",
+      "part",
+      "w:relate"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "middle-of-the-road",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "middle",
+      "part",
+      "w:middle"
+     ],
+     [
+      "of",
+      "part",
+      "w:of"
+     ],
+     [
+      "the",
+      "part",
+      "w:the"
+     ],
+     [
+      "road",
+      "part",
+      "w:road"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "milepost",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "mile",
+      "part",
+      "w:mile"
+     ],
+     [
+      "post",
+      "part",
+      "w:post"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "milkweed",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "milk",
+      "part",
+      "w:milk"
+     ],
+     [
+      "weed",
+      "part",
+      "w:weed"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "miscomprehension",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:comprehension",
+    "parts": [
+     [
+      "mis",
+      "prefix"
+     ],
+     [
+      "comprehension",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "mispronounce",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:pronounce",
+    "parts": [
+     [
+      "mis",
+      "prefix"
+     ],
+     [
+      "pronounce",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "mixed-use",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "mixed",
+      "part",
+      "w:mix"
+     ],
+     [
+      "use",
+      "part",
+      "w:use"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "motion-capture",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "motion",
+      "part",
+      "w:motion"
+     ],
+     [
+      "capture",
+      "part",
+      "w:capture"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "multi-skilled",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:skilled",
+    "parts": [
+     [
+      "multi",
+      "prefix"
+     ],
+     [
+      "skilled",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "multi-use",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:use",
+    "parts": [
+     [
+      "multi",
+      "prefix"
+     ],
+     [
+      "use",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "must-have",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "must",
+      "part",
+      "w:must"
+     ],
+     [
+      "have",
+      "part",
+      "w:have"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "odd-looking",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "odd",
+      "part",
+      "w:odd"
+     ],
+     [
+      "looking",
+      "part",
+      "w:look"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "off-line",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "off",
+      "part",
+      "w:off"
+     ],
+     [
+      "line",
+      "part",
+      "w:line"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "on-the-job",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "on",
+      "part",
+      "w:on"
+     ],
+     [
+      "the",
+      "part",
+      "w:the"
+     ],
+     [
+      "job",
+      "part",
+      "w:job"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "on-time",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "on",
+      "part",
+      "w:on"
+     ],
+     [
+      "time",
+      "part",
+      "w:time"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "outmatch",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:match",
+    "parts": [
+     [
+      "out",
+      "prefix"
+     ],
+     [
+      "match",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "overeat",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "gloss"
+   }
+  },
+  {
+   "word": "overprotect",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:protect",
+    "parts": [
+     [
+      "over",
+      "prefix"
+     ],
+     [
+      "protect",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "paintball",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "paint",
+      "part",
+      "w:paint"
+     ],
+     [
+      "ball",
+      "part",
+      "w:ball"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "pen-and-paper",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "pen",
+      "part",
+      "w:pan"
+     ],
+     [
+      "and",
+      "part",
+      "w:and"
+     ],
+     [
+      "paper",
+      "part",
+      "w:paper"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "plug-in",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "plug",
+      "part",
+      "w:plug"
+     ],
+     [
+      "in",
+      "part",
+      "w:in"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "pointedly",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:point",
+    "parts": [
+     [
+      "point",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "popularization",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:popular",
+    "parts": [
+     [
+      "popular",
+      "base"
+     ],
+     [
+      "ize",
+      "suffix"
+     ],
+     [
+      "ation",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "powerline",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "power",
+      "part",
+      "w:power"
+     ],
+     [
+      "line",
+      "part",
+      "w:line"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "raincloud",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "rain",
+      "part",
+      "w:rain"
+     ],
+     [
+      "cloud",
+      "part",
+      "w:cloud"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "re-examine",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:examine",
+    "parts": [
+     [
+      "re",
+      "prefix"
+     ],
+     [
+      "examine",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "reintroduced",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:introduce",
+    "parts": [
+     [
+      "re",
+      "prefix"
+     ],
+     [
+      "introduce",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "repaint",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:paint",
+    "parts": [
+     [
+      "re",
+      "prefix"
+     ],
+     [
+      "paint",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "reproducible",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:produce",
+    "parts": [
+     [
+      "re",
+      "prefix"
+     ],
+     [
+      "produce",
+      "base"
+     ],
+     [
+      "ible",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "retell",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:tell",
+    "parts": [
+     [
+      "re",
+      "prefix"
+     ],
+     [
+      "tell",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "righteous",
+   "cat": "gloss-only",
+   "realPapers": 1,
+   "papers": 1
+  },
+  {
+   "word": "rush-hour",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "rush",
+      "part",
+      "w:rush"
+     ],
+     [
+      "hour",
+      "part",
+      "w:hour"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-motivated",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:motivate",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "motivated",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "self-repair",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:repair",
+    "parts": [
+     [
+      "self",
+      "prefix"
+     ],
+     [
+      "repair",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "sharp-eyed",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "sharp",
+      "part",
+      "w:sharp"
+     ],
+     [
+      "eyed",
+      "part",
+      "w:eye"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "single-handed",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "single",
+      "part",
+      "w:single"
+     ],
+     [
+      "handed",
+      "part",
+      "w:hand"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "skywards",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:sky",
+    "parts": [
+     [
+      "sky",
+      "base"
+     ],
+     [
+      "wards",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "soundly",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 1
+  },
+  {
+   "word": "south-east",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "south",
+      "part",
+      "w:south"
+     ],
+     [
+      "east",
+      "part",
+      "w:east"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "southernmost",
+   "cat": "irregular",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:south",
+    "parts": null
+   }
+  },
+  {
+   "word": "spellchecker",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "spell",
+      "part",
+      "w:spell"
+     ],
+     [
+      "checker",
+      "part",
+      "w:checker"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "speller",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:spell",
+    "parts": [
+     [
+      "spell",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "stand-alone",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "stand",
+      "part",
+      "w:stand"
+     ],
+     [
+      "alone",
+      "part",
+      "w:alone"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "stormwater",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "storm",
+      "part",
+      "w:storm"
+     ],
+     [
+      "water",
+      "part",
+      "w:water"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "student-teacher",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "student",
+      "part",
+      "w:student"
+     ],
+     [
+      "teacher",
+      "part",
+      "w:teacher"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "suitably",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 1
+  },
+  {
+   "word": "take-over",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "take",
+      "part",
+      "w:take"
+     ],
+     [
+      "over",
+      "part",
+      "w:over"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "taster",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:taste",
+    "parts": [
+     [
+      "taste",
+      "base"
+     ],
+     [
+      "er",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "tax-free",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "tax",
+      "part",
+      "w:tax"
+     ],
+     [
+      "free",
+      "part",
+      "w:free"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "tearoom",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "tea",
+      "part",
+      "w:tea"
+     ],
+     [
+      "room",
+      "part",
+      "w:room"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "telephoto",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:photo",
+    "parts": [
+     [
+      "tele",
+      "prefix"
+     ],
+     [
+      "photo",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "tenancy",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:ten",
+    "parts": [
+     [
+      "ten",
+      "base"
+     ],
+     [
+      "ancy",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "thematic",
+   "cat": "irregular",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:theme",
+    "parts": null
+   }
+  },
+  {
+   "word": "thickly",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:thick",
+    "parts": [
+     [
+      "thick",
+      "base"
+     ],
+     [
+      "ly",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "tough-looking",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "tough",
+      "part",
+      "w:tough"
+     ],
+     [
+      "looking",
+      "part",
+      "w:look"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "truckload",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "truck",
+      "part",
+      "w:truck"
+     ],
+     [
+      "load",
+      "part",
+      "w:load"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unacademic",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:academic",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "academic",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unacknowledged",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:acknowledge",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "acknowledge",
+      "base"
+     ],
+     [
+      "ed",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unafraid",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:afraid",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "afraid",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "uncool",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:cool",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "cool",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "uneaten",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:eat",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "eat",
+      "base"
+     ],
+     [
+      "en",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unemotional",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:emotional",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "emotional",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unhappiness",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 1
+  },
+  {
+   "word": "unidentifiable",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:identify",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "identify",
+      "base"
+     ],
+     [
+      "able",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "unlawfully",
+   "cat": "table",
+   "realPapers": 1,
+   "papers": 1
+  },
+  {
+   "word": "unpleasantly",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:pleasantly",
+    "parts": [
+     [
+      "un",
+      "prefix"
+     ],
+     [
+      "pleasantly",
+      "base"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "viewership",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:viewer",
+    "parts": [
+     [
+      "viewer",
+      "base"
+     ],
+     [
+      "ship",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "voluminous",
+   "cat": "irregular",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:volume",
+    "parts": null
+   }
+  },
+  {
+   "word": "watchword",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "watch",
+      "part",
+      "w:watch"
+     ],
+     [
+      "word",
+      "part",
+      "w:word"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "well-thought-out",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "well",
+      "part",
+      "w:well"
+     ],
+     [
+      "thought",
+      "part",
+      "w:think"
+     ],
+     [
+      "out",
+      "part",
+      "w:out"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "wild-eyed",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "wild",
+      "part",
+      "w:wild"
+     ],
+     [
+      "eyed",
+      "part",
+      "w:eye"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "wildness",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:wild",
+    "parts": [
+     [
+      "wild",
+      "base"
+     ],
+     [
+      "ness",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "wonderment",
+   "cat": "ecdict",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "derivation",
+    "base": "w:wonder",
+    "parts": [
+     [
+      "wonder",
+      "base"
+     ],
+     [
+      "ment",
+      "suffix"
+     ]
+    ]
+   }
+  },
+  {
+   "word": "write-up",
+   "cat": "guess",
+   "realPapers": 1,
+   "papers": 1,
+   "row": {
+    "kind": "compound",
+    "parts": [
+     [
+      "write",
+      "part",
+      "w:write"
+     ],
+     [
+      "up",
+      "part",
+      "w:up"
+     ]
+    ]
+   }
+  }
+ ],
+ "inflectionsExcluded": [
+  "marching",
+  "overshadowed",
+  "overused",
+  "redefining",
+  "teamed",
+  "teaming"
+ ],
+ "duplicatesExcluded": [
+  "cleaners",
+  "coworker",
+  "fertilise",
+  "fertiliser",
+  "hand-holds",
+  "re-live",
+  "skilful",
+  "sonny",
+  "waterman"
+ ],
+ "spellingVariantsMerged": {
+  "normalise": "w:normalize"
+ }
+}

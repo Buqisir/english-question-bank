@@ -1,0 +1,125 @@
+@import '../../../../shared/papersurface/paperLayout.css';
+
+.notebook-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--eqb-color-bg, #F3F5F1);
+}
+
+/* 列表页的宽度、左右边距和顶栏对齐归版心（标准 1040，shared-ui/PageColumn，Owner 2026-12-07 定）；
+ * 原来这里写死 720、顶栏只在宽于 640 时对齐。打开一张纸（.notebook-desk）时不用版心，顶栏铺满。 */
+.notebook-main {
+  padding-block: 32px 64px;
+}
+
+/* 列表页的出错行：样子归 shared-ui/Notice（2026-11-15）；原来的 .notebook-empty 灰字规则删了。 */
+/* 空态换成共用的 EmptyState（样子在 shared-ui/emptyState.css）；这里只给它在这一页的高度，和个人空间一样。
+ * 覆盖：本条 (0,2,0) 和 .eqb-empty-state (0,1,0) 不冲突属性，写成两个类只是为了不依赖样式表的先后。 */
+.eqb-empty-state.notebook-empty-state { min-height: 250px; }
+
+.notebook-desk {
+  padding: 24px 16px 64px;
+}
+
+/* 打开一张纸时的等待和出错行：样子归 shared-ui/Notice（2026-11-15），这里只让它在纸的上方居中。
+ * 原来的居中灰字（#6d645b）删了。打印时照旧不出（下面 @media print 那条，类名没变）。
+ * 覆盖：本条 (0,2,0) 和 .eqb-notice (0,1,0) 没有冲突的属性。 */
+.eqb-notice.notebook-status {
+  justify-content: center;
+}
+
+.notebook-sheet {
+  --ps-page-width: 794px;
+  --ps-page-margin-top: 79px;
+  --ps-page-margin-x: 91px;
+  --ps-font-stack: "EQB Termes", "EQB Source Han Serif", serif;
+  --ps-font-size: 10.5pt;
+  --ps-line-height: 18pt;
+  width: 100%;
+  max-width: var(--ps-page-width);
+  margin: 0 auto;
+  box-sizing: border-box;
+  background: #fff;
+  color: #111;
+  font-family: var(--ps-font-stack);
+  font-size: var(--ps-font-size);
+  line-height: var(--ps-line-height);
+  padding: var(--ps-page-margin-top) var(--ps-page-margin-x) 72px;
+  box-shadow: var(--elev-sheet);
+}
+
+.notebook-sheet .canonical-paper-cover-title {
+  margin-bottom: 36pt;
+}
+
+.notebook-passage {
+  margin: 28pt 0 16pt;
+  text-align: center;
+  font-family: var(--ps-font-stack);
+  font-size: var(--ps-font-size);
+  font-weight: 400;
+  line-height: var(--ps-line-height);
+}
+
+.notebook-word { margin: 0 0 18pt; }
+.notebook-word p,
+.notebook-example p { margin: 0; overflow-wrap: anywhere; }
+.notebook-head { display: flex; flex-wrap: wrap; gap: 4pt 12px; align-items: baseline; }
+.notebook-head strong { font-size: 12pt; white-space: nowrap; }
+.notebook-example { margin-top: 6pt; }
+
+/* 一张纸的灰块（等待第五轮 2026-11-15，NotebookSheetSkeleton）：纸和里面的行都用真纸的 class，这里只管灰块怎么坐进去。
+ * 覆盖：放在字的位置（h1、h2、p）的灰块，(0,2,1) 盖过 waiting.css .eqb-skeleton (0,1,0) 的 display: block——改成行内块，
+ * 那一行的高度仍由真规则的字号、行高给，和有字时一样高；卷名、篇名照真规则居中。 */
+.notebook-skeleton :is(h1, h2, p) > .eqb-skeleton {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* 词头那一行真的是基线对齐的 flex（.notebook-head），灰块没有基线，也撑不起一行字的行高。
+ * 覆盖：本条 (0,2,0) 盖过 .notebook-head (0,1,0) 的 align-items: baseline，按中线对齐；高度留够真纸的一行（--ps-line-height）。 */
+.notebook-skeleton .notebook-head {
+  align-items: center;
+  min-height: var(--ps-line-height);
+}
+
+@media print {
+  .notebook-page { background: #fff; }
+  .notebook-page > header,
+  .notebook-status { display: none; }
+  .notebook-desk { padding: 0; }
+  .notebook-sheet {
+    max-width: none;
+    box-shadow: none;
+    padding: 18mm 20mm;
+  }
+}
+
+@media (max-width: 640px) {
+  .notebook-sheet {
+    padding: 28px 20px 48px;
+  }
+}
+
+.notebook-edit-row {
+  align-items: start;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--eqb-space-2);
+}
+
+.notebook-edit-row > :first-child { min-width: 0; }
+
+.notebook-removal-sentence {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media print {
+  .notebook-sheet .notebook-delete-control { display: none; }
+  .notebook-edit-row { display: block; }
+}
+
+/* 列表顶上「今天复习」一行（线程「做学生复习和多语言释义」）和下面「已收藏」隔开。 */
+.notebook-review-entry { margin-bottom: 24px; }

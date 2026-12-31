@@ -1,0 +1,72 @@
+{
+  "entryId": "w:checkerboard",
+  "headword": "checkerboard",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "checker",
+        "kind": "part",
+        "entryId": "w:checker"
+      },
+      {
+        "text": "board",
+        "kind": "part",
+        "entryId": "w:board"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtʃekəbɔːd/",
+    "us": "/ˈtʃekərbɔːrd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:checkerboard#p-main",
+      "ipa": {
+        "uk": "/ˈtʃekəbɔːd/",
+        "us": "/ˈtʃekərbɔːrd/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:checkerboard#s1",
+      "pos": "n.",
+      "glossZh": "棋盘；方格图案",
+      "pronunciationId": "w:checkerboard#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

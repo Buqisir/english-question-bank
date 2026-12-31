@@ -1,0 +1,83 @@
+{
+  "entryId": "w:free-up",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "free",
+      "up"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "free",
+        "up"
+      ],
+      [
+        "freed",
+        "up"
+      ],
+      [
+        "freeing",
+        "up"
+      ],
+      [
+        "frees",
+        "up"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "free up",
+      "tags": []
+    },
+    {
+      "form": "freeing up",
+      "tags": []
+    },
+    {
+      "form": "frees up",
+      "tags": []
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-11-25",
+  "headword": "free up sb/sth",
+  "senses": [
+    {
+      "senseId": "w:free-up#s1",
+      "pos": "短语",
+      "glossZh": "腾出（时间、空间、人手等）供另作他用",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

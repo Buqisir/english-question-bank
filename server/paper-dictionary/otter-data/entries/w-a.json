@@ -1,0 +1,409 @@
+{
+  "entryId": "w:a",
+  "headword": "a",
+  "kind": "word",
+  "lists": [
+    "3000",
+    "3100"
+  ],
+  "yiwuLists": [
+    "yw2022-3",
+    "yw2022-2"
+  ],
+  "variants": [
+    "an"
+  ],
+  "ipa": {
+    "uk": "/ə/",
+    "us": "/ə/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:a#p-main",
+      "ipa": {
+        "uk": "/ə/",
+        "us": "/ə/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）",
+      "label": "a 弱读 /ə/、强读 /eɪ/；an 弱读 /ən/、强读 /æn/"
+    },
+    {
+      "pronunciationId": "w:a#p-letter",
+      "ipa": {
+        "uk": "/eɪ/",
+        "us": "/eɪ/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）",
+      "label": "字母"
+    }
+  ],
+  "forms": [
+    {
+      "form": "a's",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 3767,
+    "mock": 26334
+  },
+  "unassignedCounts": {
+    "gaokao": 3686,
+    "mock": 26334
+  },
+  "senses": [
+    {
+      "senseId": "w:a#s1",
+      "pos": "det.",
+      "glossZh": "一（个、件等）；某一；用于单数可数名词前，指未特指的人或事物",
+      "note": "辅音音素前用 a，元音音素前用 an。a thousand 里的 a 表示「一」。",
+      "pronunciationId": "w:a#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 45,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:a#e-4207f210d507bfd2",
+          "text": "Write a poem about how courage, determination, and strength have helped you face challenges in your life.",
+          "source": {
+            "paperId": "paper-gaokao-2020-i",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2020-i:reading-a",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-gaokao-2020-i:reading-a:2",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 6,
+            "end": 7
+          }
+        },
+        {
+          "exampleId": "w:a#e-798c9a5085d54bb5",
+          "text": "I am an active playgoer and play-reader, and perhaps my best reason for editing this book is a hope of sharing my enthusiasm for the theater with others.",
+          "source": {
+            "paperId": "paper-gaokao-2020-zhejiang-jul",
+            "paperTitle": "2020 年 7 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2020-zhejiang-jul:reading-a",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2020-zhejiang-jul:reading-a:1",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 5,
+            "end": 7
+          }
+        },
+        {
+          "exampleId": "w:a#e-15759d46dda0d871",
+          "text": "With an impressive 2,000-seat concert hall, St David’s Hall is home to the annual Welsh Proms Cardiff.",
+          "source": {
+            "paperId": "paper-gaokao-2022-national-a",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2022-national-a:reading-a",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2022-national-a:reading-a:3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 5,
+            "end": 7
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:a#s2",
+      "pos": "n.",
+      "glossZh": "字母 A；也用作等级、分组或编号的标记",
+      "pronunciationId": "w:a#p-letter",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 2,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:a#e-14e03a1ff6c89ab0",
+          "text": "90-100, A; 80-89, B; 70-79, C; 60-69, D; Below 60, E.",
+          "source": {
+            "paperId": "paper-gaokao-2022-i",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
+            "groupId": "group:paper-gaokao-2022-i:reading-a",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "reading-a-3",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 8,
+            "end": 9
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:a#s3",
+      "pos": "det.",
+      "glossZh": "每一；每逢",
+      "note": "常用在频率、速度或价格表达里，如 twice a week。",
+      "pronunciationId": "w:a#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 34,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:a#e-eb4050825cda02d3",
+          "text": "Hunters bring in more than 300,000 nutria tails a year, so part of Mouton’s job these days is trying to promote fur.",
+          "source": {
+            "paperId": "paper-gaokao-2020-national-ii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅱ卷）",
+            "groupId": "group:paper-gaokao-2020-national-ii:reading-c",
+            "locator": {
+              "paragraph": 6,
+              "paragraphId": "block:paper-gaokao-2020-national-ii:reading-c:7",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 48,
+            "end": 49
+          }
+        },
+        {
+          "exampleId": "w:a#e-b84fb7c178fbd289",
+          "text": "I was always an enthusiastic reader sometimes reading up to three books a day as a child.",
+          "source": {
+            "paperId": "paper-gaokao-2020-national-ii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅱ卷）",
+            "groupId": "group:paper-gaokao-2020-national-ii:reading-d",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2020-national-ii:reading-d:1",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 72,
+            "end": 73
+          }
+        },
+        {
+          "exampleId": "w:a#e-abd6a89f7e94789f",
+          "text": "However, you need to pay 2 euros a day for Wi-Fi.",
+          "source": {
+            "paperId": "paper-gaokao-2021-i",
+            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2021-i:reading-a",
+            "locator": {
+              "paragraph": 9,
+              "paragraphId": "block:paper-gaokao-2021-i:reading-a:9",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 33,
+            "end": 34
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [
+    {
+      "glossZh": "王牌、安培和特定行业缩写等",
+      "reason": "专业或标记义，另依具体写法查阅"
+    }
+  ],
+  "version": 3,
+  "updatedAt": "2026-11-25",
+  "relatedPhrases": [
+    "w:a-battery-of-sth",
+    "w:a-big-deal",
+    "w:a-bit",
+    "w:a-bit-of-sth",
+    "w:a-bitter-pill-to-swallow",
+    "w:a-brush-with",
+    "w:a-change-is-as-good-as-a-rest",
+    "w:a-close-shave",
+    "w:a-couple-of",
+    "w:a-dab-hand",
+    "w:a-few",
+    "w:a-fighting-chance",
+    "w:a-friend-in-need-is-a-friend-indeed",
+    "w:a-good-deal",
+    "w:a-good-deal-of",
+    "w:a-good-sport",
+    "w:a-great-deal",
+    "w:a-great-deal-of",
+    "w:a-hard-nut-to-crack",
+    "w:a-host-of",
+    "w:a-household-name",
+    "w:a-little",
+    "w:a-little-bit",
+    "w:a-long-game",
+    "w:a-lot",
+    "w:a-lot-of",
+    "w:a-nail-in-the-coffin",
+    "w:a-needle-in-a-haystack",
+    "w:a-number-of",
+    "w:a-piece-of-cake",
+    "w:a-shadow-of-doubt",
+    "w:a-thing-or-two",
+    "w:a-touch",
+    "w:a-wealth-of-sth",
+    "w:a-world-of",
+    "w:after-a-while",
+    "w:all-of-a-sudden",
+    "w:and-a-half",
+    "w:as-a-result",
+    "w:as-a-result-of",
+    "w:as-a-whole",
+    "w:at-a-glance",
+    "w:at-a-loose-end",
+    "w:at-a-loss",
+    "w:at-a-time",
+    "w:be-a-thing",
+    "w:breathe-a-sigh-of-relief",
+    "w:call-a-stop-to",
+    "w:call-it-a-day",
+    "w:catch-a-break",
+    "w:catch-a-cold",
+    "w:catch-a-glimpse-of",
+    "w:come-a-long-way",
+    "w:come-at-a-cost",
+    "w:come-to-a-conclusion",
+    "w:do-sb-a-world-of-good",
+    "w:draw-a-blank",
+    "w:enter-into-a-contract",
+    "w:fall-within-a-category",
+    "w:fight-a-losing-battle",
+    "w:fit-for-a-king",
+    "w:for-a-rainy-day",
+    "w:for-a-song",
+    "w:for-a-while",
+    "w:get-a-handle-on",
+    "w:get-a-taste-of",
+    "w:get-into-a-panic",
+    "w:give-sb-a-call",
+    "w:give-sb-a-dirty-look",
+    "w:go-a-long-way",
+    "w:go-back-a-long-way",
+    "w:go-down-a-rabbit-hole",
+    "w:have-a-go",
+    "w:have-a-good-time",
+    "w:have-a-hard-time",
+    "w:have-a-heart",
+    "w:have-a-look",
+    "w:have-a-seat",
+    "w:have-a-sweet-tooth",
+    "w:have-a-word",
+    "w:hit-a-wall",
+    "w:in-a-big-way",
+    "w:in-a-flash",
+    "w:in-a-row",
+    "w:its-a-pleasure",
+    "w:judge-a-book-by-its-cover",
+    "w:just-a-minute",
+    "w:learn-a-lesson",
+    "w:lend-a-hand",
+    "w:make-a-big-deal-of-sth",
+    "w:make-a-career-in",
+    "w:make-a-connection",
+    "w:make-a-day-of-it",
+    "w:make-a-decision",
+    "w:make-a-difference",
+    "w:make-a-fool-of-oneself",
+    "w:make-a-link",
+    "w:make-a-living",
+    "w:make-a-mistake",
+    "w:make-a-statement",
+    "w:make-it-a-point-to-do",
+    "w:mean-a-lot-to-sb",
+    "w:more-of-a",
+    "w:name-a-after-b",
+    "w:not-a-chance",
+    "w:not-hold-a-candle-to",
+    "w:not-much-of-a",
+    "w:on-a-basis",
+    "w:once-upon-a-time",
+    "w:one-at-a-time",
+    "w:one-step-at-a-time",
+    "w:pay-a-visit",
+    "w:play-a-part",
+    "w:play-a-role",
+    "w:put-sth-on-a-list",
+    "w:ring-a-bell",
+    "w:run-a-temperature",
+    "w:shine-a-light-on",
+    "w:sing-a-different-tune",
+    "w:something-of-a",
+    "w:stand-a-chance",
+    "w:steal-a-glance",
+    "w:strike-a-balance",
+    "w:strike-a-deal",
+    "w:strike-up-a-conversation",
+    "w:take-a-beat",
+    "w:take-a-bite-out-of-sth",
+    "w:take-a-break",
+    "w:take-a-breath",
+    "w:take-a-chance",
+    "w:take-a-degree",
+    "w:take-a-leap-of-faith",
+    "w:take-a-look",
+    "w:take-a-picture",
+    "w:take-a-rest",
+    "w:take-a-risk",
+    "w:take-a-seat",
+    "w:take-a-short-cut",
+    "w:take-a-stand",
+    "w:take-a-step-back",
+    "w:take-a-tour",
+    "w:take-a-turn",
+    "w:take-a-turn-for-the-worse",
+    "w:take-a-walk",
+    "w:take-sth-with-a-pinch-of-salt",
+    "w:take-up-a-challenge",
+    "w:throw-a-party",
+    "w:to-name-a-few",
+    "w:turn-a-blind-eye-to-sth",
+    "w:turn-a-deaf-ear-to-sth",
+    "w:turn-a-profit",
+    "w:without-a-second-thought"
+  ]
+}

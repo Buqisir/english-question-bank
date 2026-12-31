@@ -1,0 +1,109 @@
+{
+  "entryId": "w:family-friendly",
+  "headword": "family-friendly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "family",
+        "kind": "part",
+        "entryId": "w:family"
+      },
+      {
+        "text": "friendly",
+        "kind": "part",
+        "entryId": "w:friendly"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌfæməli ˈfrendli/",
+    "us": "/ˌfæməli ˈfrendli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:family-friendly#p-main",
+      "ipa": {
+        "uk": "/ˌfæməli ˈfrendli/",
+        "us": "/ˌfæməli ˈfrendli/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:family-friendly#s1",
+      "pos": "adj.",
+      "glossZh": "适合全家的",
+      "pronunciationId": "w:family-friendly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:family-friendly#e-2bceb3bc74c372df",
+          "text": "Join Make it for hands-on, family-friendly activities, inspired by the Victoria and Albert Museum (V&A)’s collection and exhibitions.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-suzhou-2026-01-senior-three-sunshine-survey",
+            "paperTitle": "苏州市2025-2026学年第一学期学业质量阳光指标调研卷 高三英语",
+            "groupId": "group:paper-mock-jiangsu-suzhou-2026-01-senior-three-sunshine-survey:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-suzhou-2026-01-senior-three-sunshine-survey:reading-a:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 27,
+            "end": 42
+          }
+        },
+        {
+          "exampleId": "w:family-friendly#e-9510459f238eeb4e",
+          "text": "“An Almost Christmas Story,” the most family-friendly option on the list, features bright-colored animation and, most importantly, it has a movie length of just 25 minutes.",
+          "source": {
+            "paperId": "paper-mock-anhui-six-schools-2025-02-spring-quality-test",
+            "paperTitle": "安徽六校2025年春季素质检测考试高三年级英语试题",
+            "groupId": "group:paper-mock-anhui-six-schools-2025-02-spring-quality-test:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-six-schools-2025-02-spring-quality-test:reading-a:7",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 38,
+            "end": 53
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

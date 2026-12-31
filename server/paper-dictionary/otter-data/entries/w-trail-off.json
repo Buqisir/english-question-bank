@@ -1,0 +1,63 @@
+{
+  "entryId": "w:trail-off",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "trail",
+      "off"
+    ],
+    "separable": false,
+    "inflects": true,
+    "alternatives": [
+      [
+        "trail",
+        "off"
+      ],
+      [
+        "trail",
+        "away"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-26",
+  "headword": "trail off",
+  "senses": [
+    {
+      "senseId": "w:trail-off#s1",
+      "pos": "短语",
+      "glossZh": "（声音）逐渐减弱直至停止",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

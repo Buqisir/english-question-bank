@@ -1,0 +1,79 @@
+{
+  "entryId": "w:exerciser",
+  "headword": "exerciser",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:exercise",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "exercise",
+        "kind": "base",
+        "entryId": "w:exercise"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈeksəsaɪzə/",
+    "us": "/ˈeksərsaɪzər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:exerciser#p-main",
+      "ipa": {
+        "uk": "/ˈeksəsaɪzə/",
+        "us": "/ˈeksərsaɪzər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "exercisers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:exerciser#s1",
+      "pos": "n.",
+      "glossZh": "锻炼的人；健身器材",
+      "pronunciationId": "w:exerciser#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

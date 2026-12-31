@@ -1,0 +1,118 @@
+{
+  "entryId": "w:square-meter",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "square metre",
+    "square metres",
+    "square-meter"
+  ],
+  "pattern": {
+    "tokens": [
+      "square",
+      "meter"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "square",
+        "meter"
+      ],
+      [
+        "square",
+        "meters"
+      ],
+      [
+        "square",
+        "metre"
+      ],
+      [
+        "square",
+        "metres"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "square meters",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 2,
+  "updatedAt": "2026-12-28",
+  "headword": "square meter",
+  "senses": [
+    {
+      "senseId": "w:square-meter#s1",
+      "pos": "n.",
+      "glossZh": "平方米",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [
+        {
+          "exampleId": "w:square-meter#e-cf717e13d1dbeac1",
+          "text": "Her first site was only 107 square meters.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-nantong-2026-01-senior-three-academic-quality-monitoring",
+            "paperTitle": "南通市2026届高三学业质量监测英语试卷",
+            "groupId": "group:paper-mock-jiangsu-nantong-2026-01-senior-three-academic-quality-monitoring:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-nantong-2026-01-senior-three-academic-quality-monitoring:reading-b:5",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 28,
+            "end": 41
+          }
+        },
+        {
+          "exampleId": "w:square-meter#e-6d695d1be62d6f90",
+          "text": "Rüdiger Koch lived in a 30 square meter capsule in the sea near Panama.",
+          "source": {
+            "paperId": "paper-mock-zhejiang-shengzhou-2026-may-gaokao-subject-adaptability-exam-v2",
+            "paperTitle": "2026年5月嵊州市高(选)考科目适应性考试英语试题",
+            "groupId": "group:paper-mock-zhejiang-shengzhou-2026-may-gaokao-subject-adaptability-exam-v2:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 27,
+            "end": 39
+          }
+        }
+      ],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

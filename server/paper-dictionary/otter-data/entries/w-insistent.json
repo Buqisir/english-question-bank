@@ -1,0 +1,72 @@
+{
+  "entryId": "w:insistent",
+  "headword": "insistent",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:insist",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "insist",
+        "kind": "base",
+        "entryId": "w:insist"
+      },
+      {
+        "text": "ent",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈsɪstənt/",
+    "us": "/ɪnˈsɪstənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:insistent#p-main",
+      "ipa": {
+        "uk": "/ɪnˈsɪstənt/",
+        "us": "/ɪnˈsɪstənt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:insistent#s1",
+      "pos": "adj.",
+      "glossZh": "坚持的；执意的",
+      "pronunciationId": "w:insistent#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

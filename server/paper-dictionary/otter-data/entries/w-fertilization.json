@@ -1,0 +1,128 @@
+{
+  "entryId": "w:fertilization",
+  "headword": "fertilization",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:fertile",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "fertile",
+        "kind": "base",
+        "entryId": "w:fertile"
+      },
+      {
+        "text": "ize",
+        "kind": "suffix"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [
+    "fertilisation"
+  ],
+  "ipa": {
+    "uk": "/ˌfɜːtəlaɪˈzeɪʃən/",
+    "us": "/ˌfɜːrtələˈzeɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:fertilization#p-main",
+      "ipa": {
+        "uk": "/ˌfɜːtəlaɪˈzeɪʃən/",
+        "us": "/ˌfɜːrtələˈzeɪʃən/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "fertilisations",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "fertilizations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:fertilization#s1",
+      "pos": "n.",
+      "glossZh": "施肥；受精",
+      "pronunciationId": "w:fertilization#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:fertilization#e-92a2c3ce3dfba347",
+          "text": "Irrigation, fertilization, and harvesting prevent the natural interactions between plants and soil fungi (真菌), reducing nutrient absorption.",
+          "source": {
+            "paperId": "paper-mock-henan-zhengzhou-2026-01-first",
+            "paperTitle": "郑州市2026年高中毕业年级第一次质量预测高三英语适应性试题",
+            "groupId": "group:paper-mock-henan-zhengzhou-2026-01-first:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-henan-zhengzhou-2026-01-first:reading-c:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 12,
+            "end": 25
+          }
+        },
+        {
+          "exampleId": "w:fertilization#e-e34c73746b5282f7",
+          "text": "It enables real-time monitoring of crop growth, fertilization and insect pests.",
+          "source": {
+            "paperId": "paper-mock-shandong-yantai-2026-05-second-adaptability",
+            "paperTitle": "烟台市2026年高考第二次适应性测试英语试题",
+            "groupId": "group:paper-mock-shandong-yantai-2026-05-second-adaptability:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-yantai-2026-05-second-adaptability:grammar-fill:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 48,
+            "end": 61
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 4,
+  "updatedAt": "2026-12-29"
+}

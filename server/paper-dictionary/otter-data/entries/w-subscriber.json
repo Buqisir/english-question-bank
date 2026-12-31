@@ -1,0 +1,79 @@
+{
+  "entryId": "w:subscriber",
+  "headword": "subscriber",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:subscribe",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "subscribe",
+        "kind": "base",
+        "entryId": "w:subscribe"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/səbˈskraɪbə/",
+    "us": "/səbˈskraɪbər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:subscriber#p-main",
+      "ipa": {
+        "uk": "/səbˈskraɪbə/",
+        "us": "/səbˈskraɪbər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "subscribers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:subscriber#s1",
+      "pos": "n.",
+      "glossZh": "订阅者；用户",
+      "pronunciationId": "w:subscriber#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

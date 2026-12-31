@@ -1,0 +1,96 @@
+{
+  "entryId": "w:acute",
+  "headword": "acute",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈkjuːt/",
+    "us": "/əˈkjuːt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:acute#p-main",
+      "ipa": {
+        "uk": "/əˈkjuːt/",
+        "us": "/əˈkjuːt/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "acuter",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "acutest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:acute#s1",
+      "pos": "adj.",
+      "glossZh": "严重的",
+      "pronunciationId": "w:acute#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:acute#s2",
+      "pos": "adj.",
+      "glossZh": "（疾病）急性的",
+      "pronunciationId": "w:acute#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:acute#s3",
+      "pos": "adj.",
+      "glossZh": "敏锐的",
+      "pronunciationId": "w:acute#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

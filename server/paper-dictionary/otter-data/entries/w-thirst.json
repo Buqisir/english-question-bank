@@ -1,0 +1,93 @@
+{
+  "entryId": "w:thirst",
+  "headword": "thirst",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/θɜːst/",
+    "us": "/θɜːrst/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:thirst#p-main",
+      "ipa": {
+        "uk": "/θɜːst/",
+        "us": "/θɜːrst/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "thirsts",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "thirsting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "thirsted",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:thirst#s1",
+      "pos": "n.",
+      "glossZh": "口渴；渴望",
+      "pronunciationId": "w:thirst#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:thirst#s2",
+      "pos": "v.",
+      "glossZh": "渴望（thirst for）",
+      "pronunciationId": "w:thirst#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

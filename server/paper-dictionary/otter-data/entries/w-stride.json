@@ -1,0 +1,110 @@
+{
+  "entryId": "w:stride",
+  "headword": "stride",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/straɪd/",
+    "us": "/straɪd/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:stride#p-main",
+      "ipa": {
+        "uk": "/straɪd/",
+        "us": "/straɪd/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "strides",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "striding",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "strode",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    },
+    {
+      "form": "stridden",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "strid",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:stride#s1",
+      "pos": "n.",
+      "glossZh": "大步；（make strides 取得进展）",
+      "pronunciationId": "w:stride#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:stride#s2",
+      "pos": "v.",
+      "glossZh": "大步走",
+      "pronunciationId": "w:stride#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

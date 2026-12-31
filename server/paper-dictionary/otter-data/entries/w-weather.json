@@ -1,0 +1,218 @@
+{
+  "entryId": "w:weather",
+  "headword": "weather",
+  "kind": "word",
+  "lists": [
+    "3000",
+    "3100"
+  ],
+  "yiwuLists": [
+    "yw2022-3",
+    "yw2022-2"
+  ],
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈweðə/",
+    "us": "/ˈweðər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:weather#p-main",
+      "ipa": {
+        "uk": "/ˈweðə/",
+        "us": "/ˈweðər/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "weathers",
+      "tags": [
+        "plural",
+        "present",
+        "singular",
+        "third-person"
+      ]
+    },
+    {
+      "form": "weathered",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "weathering",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 22,
+    "mock": 184
+  },
+  "unassignedCounts": {
+    "gaokao": 1,
+    "mock": 5
+  },
+  "senses": [
+    {
+      "senseId": "w:weather#s1",
+      "pos": "n.",
+      "glossZh": "天气",
+      "pronunciationId": "w:weather#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 21,
+        "mock": 162
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:weather#e-67ffaec7dd8e8b72",
+          "text": "My parents made it a point for their two kids to spend time outside, no matter the weather or season.",
+          "source": {
+            "paperId": "paper-gaokao-2020-zhejiang-jul",
+            "paperTitle": "2020 年 7 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2020-zhejiang-jul:seven-choices",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-gaokao-2020-zhejiang-jul:seven-choices:4",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 90,
+            "end": 97
+          }
+        },
+        {
+          "exampleId": "w:weather#e-29359dacbfb06720",
+          "text": "It’s still a little too cold for them to go out into the open, but as soon as the weather warms up, I have no doubt that the little one will be out and about exploring and playing every day.”",
+          "source": {
+            "paperId": "paper-gaokao-2021-national-a",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（全国甲卷）",
+            "groupId": "group:paper-gaokao-2021-national-a:reading-b",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-gaokao-2021-national-a:reading-b:2",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 82,
+            "end": 89
+          }
+        },
+        {
+          "exampleId": "w:weather#e-c1d22027d652b860",
+          "text": "Bring layers for changing weather and a raincoat if necessary.",
+          "source": {
+            "paperId": "paper-gaokao-2024-i",
+            "paperTitle": "2024年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2024-i:reading-a",
+            "locator": {
+              "paragraph": 9,
+              "paragraphId": "block:paper-gaokao-2024-i:reading-a:9",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 26,
+            "end": 33
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:weather#s2",
+      "pos": "v.",
+      "glossZh": "挺过（困难）",
+      "pronunciationId": "w:weather#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 12
+      },
+      "folded": false,
+      "examples": []
+    },
+    {
+      "senseId": "w:weather#s3",
+      "pos": "v.",
+      "glossZh": "风化",
+      "pronunciationId": "w:weather#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 5
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:weather#e-d89f11630f7aa671",
+          "text": "Before I could react, Maria was beside me, gathering the pages with hands weathered by decades of work.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-suzhou-wuxi-changzhou-zhenjiang-2026-05-senior-three-teaching-survey-2",
+            "paperTitle": "2025～2026学年度苏锡常镇四市高三教学情况调研（二）英语试题",
+            "groupId": "group:paper-mock-jiangsu-suzhou-wuxi-changzhou-zhenjiang-2026-05-senior-three-teaching-survey-2:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-suzhou-wuxi-changzhou-zhenjiang-2026-05-senior-three-teaching-survey-2:reading-b:2",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 74,
+            "end": 83
+          }
+        },
+        {
+          "exampleId": "w:weather#e-532b32565bcef48d",
+          "text": "Arnold was eighty-five, with weathered hands from a lifetime of work.",
+          "source": {
+            "paperId": "paper-mock-shandong-dongying-2026-04-adaptability",
+            "paperTitle": "东营市2026年高三年级4月份适应性测试英语试题",
+            "groupId": "group:paper-mock-shandong-dongying-2026-04-adaptability:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-dongying-2026-04-adaptability:writing-continuation:3",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 29,
+            "end": 38
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [
+    {
+      "glossZh": "Weather Modification Inc.、让鹰在户外适应天气",
+      "reason": "公司名或行业用法"
+    }
+  ],
+  "version": 5,
+  "updatedAt": "2026-12-29",
+  "origin": "gaokao",
+  "folded": false,
+  "relatedPhrases": [
+    "w:under-the-weather"
+  ]
+}

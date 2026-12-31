@@ -1,0 +1,109 @@
+{
+  "entryId": "w:academically",
+  "headword": "academically",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:academic",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "academic",
+        "kind": "base",
+        "entryId": "w:academic"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌækəˈdemɪkli/",
+    "us": "/ˌækəˈdemɪkli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:academically#p-main",
+      "ipa": {
+        "uk": "/ˌækəˈdemɪkli/",
+        "us": "/ˌækəˈdemɪkli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:academically#s1",
+      "pos": "adv.",
+      "glossZh": "从学术角度；在学业方面",
+      "pronunciationId": "w:academically#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:academically#e-322e1c1a6e87516d",
+          "text": "“Students who are around plants perform better academically than students who are in a classroom without plants,” says Knuth.",
+          "source": {
+            "paperId": "paper-gaokao-2025-ii",
+            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2025-ii:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2025-ii:reading-c:3",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 47,
+            "end": 59
+          }
+        },
+        {
+          "exampleId": "w:academically#e-5e5e891565e775ce",
+          "text": "If you’re interested in pushing yourself academically while experiencing college life, our Summer Programs for Pre-College students (SPP) can be ideal for you.",
+          "source": {
+            "paperId": "paper-mock-fujian-quanzhou-2026-05-graduating-adaptability-exam",
+            "paperTitle": "泉州市2026届高中毕业班适应性练习卷 英语试题",
+            "groupId": "group:paper-mock-fujian-quanzhou-2026-05-graduating-adaptability-exam:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-quanzhou-2026-05-graduating-adaptability-exam:reading-a:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 41,
+            "end": 53
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

@@ -1,0 +1,72 @@
+{
+  "entryId": "w:attainment",
+  "headword": "attainment",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:attain",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "attain",
+        "kind": "base",
+        "entryId": "w:attain"
+      },
+      {
+        "text": "ment",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈteɪnmənt/",
+    "us": "/əˈteɪnmənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:attainment#p-main",
+      "ipa": {
+        "uk": "/əˈteɪnmənt/",
+        "us": "/əˈteɪnmənt/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:attainment#s1",
+      "pos": "n.",
+      "glossZh": "达到；成就；学业成绩",
+      "pronunciationId": "w:attainment#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

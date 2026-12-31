@@ -1,0 +1,72 @@
+{
+  "entryId": "w:likeness",
+  "headword": "likeness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:like",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "like",
+        "kind": "base",
+        "entryId": "w:like"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈlaɪknəs/",
+    "us": "/ˈlaɪknəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:likeness#p-main",
+      "ipa": {
+        "uk": "/ˈlaɪknəs/",
+        "us": "/ˈlaɪknəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:likeness#s1",
+      "pos": "n.",
+      "glossZh": "相似；相像",
+      "pronunciationId": "w:likeness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

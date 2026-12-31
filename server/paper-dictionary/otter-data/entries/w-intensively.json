@@ -1,0 +1,76 @@
+{
+  "entryId": "w:intensively",
+  "headword": "intensively",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:intense",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "intense",
+        "kind": "base",
+        "entryId": "w:intense"
+      },
+      {
+        "text": "ive",
+        "kind": "suffix"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ɪnˈtensɪvli/",
+    "us": "/ɪnˈtensɪvli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:intensively#p-main",
+      "ipa": {
+        "uk": "/ɪnˈtensɪvli/",
+        "us": "/ɪnˈtensɪvli/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:intensively#s1",
+      "pos": "adv.",
+      "glossZh": "高强度地；密集地",
+      "pronunciationId": "w:intensively#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

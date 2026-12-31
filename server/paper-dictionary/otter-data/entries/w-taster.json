@@ -1,0 +1,79 @@
+{
+  "entryId": "w:taster",
+  "headword": "taster",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:taste",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "taste",
+        "kind": "base",
+        "entryId": "w:taste"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈteɪstə/",
+    "us": "/ˈteɪstər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:taster#p-main",
+      "ipa": {
+        "uk": "/ˈteɪstə/",
+        "us": "/ˈteɪstər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "tasters",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:taster#s1",
+      "pos": "n.",
+      "glossZh": "品尝员；试吃样品",
+      "pronunciationId": "w:taster#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

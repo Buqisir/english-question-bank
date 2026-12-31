@@ -1,0 +1,72 @@
+{
+  "entryId": "w:wildness",
+  "headword": "wildness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:wild",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "wild",
+        "kind": "base",
+        "entryId": "w:wild"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈwaɪldnəs/",
+    "us": "/ˈwaɪldnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:wildness#p-main",
+      "ipa": {
+        "uk": "/ˈwaɪldnəs/",
+        "us": "/ˈwaɪldnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:wildness#s1",
+      "pos": "n.",
+      "glossZh": "野性；荒凉",
+      "pronunciationId": "w:wildness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

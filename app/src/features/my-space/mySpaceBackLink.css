@@ -1,0 +1,6 @@
+/* 触控区 44（DESIGN.md --eqb-target-touch）；左缘对齐页题的字（键自己有内衬，往左收回去）。 */
+.eqb-button.my-space-back-link {
+  align-self: flex-start;
+  margin: 0 0 4px -10px;
+  min-height: var(--eqb-target-touch);
+}

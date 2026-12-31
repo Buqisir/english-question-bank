@@ -1,0 +1,72 @@
+{
+  "entryId": "w:tightness",
+  "headword": "tightness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:tight",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "tight",
+        "kind": "base",
+        "entryId": "w:tight"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈtaɪtnəs/",
+    "us": "/ˈtaɪtnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:tightness#p-main",
+      "ipa": {
+        "uk": "/ˈtaɪtnəs/",
+        "us": "/ˈtaɪtnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:tightness#s1",
+      "pos": "n.",
+      "glossZh": "紧；紧绷感",
+      "pronunciationId": "w:tightness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

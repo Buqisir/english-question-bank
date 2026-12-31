@@ -1,0 +1,91 @@
+{
+  "entryId": "w:take-ones-place",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "take",
+      {
+        "slot": "one's"
+      },
+      "place"
+    ],
+    "separable": false,
+    "inflects": true,
+    "alternatives": [
+      [
+        "take",
+        {
+          "slot": "one's"
+        },
+        "place"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-26",
+  "headword": "take one's place",
+  "senses": [
+    {
+      "senseId": "w:take-ones-place#s1",
+      "pos": "短语",
+      "glossZh": "就位；坐到（站到）自己的位置上",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:take-ones-place#s2",
+      "pos": "短语",
+      "glossZh": "代替某人；接替某人的位置",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:take-ones-place#s3",
+      "pos": "短语",
+      "glossZh": "占有一席之地；跻身于",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

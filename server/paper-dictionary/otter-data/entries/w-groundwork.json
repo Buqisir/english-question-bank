@@ -1,0 +1,79 @@
+{
+  "entryId": "w:groundwork",
+  "headword": "groundwork",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "ground",
+        "kind": "part",
+        "entryId": "w:ground"
+      },
+      {
+        "text": "work",
+        "kind": "part",
+        "entryId": "w:work"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈɡraʊndwɜːk/",
+    "us": "/ˈɡraʊndwɜːrk/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:groundwork#p-main",
+      "ipa": {
+        "uk": "/ˈɡraʊndwɜːk/",
+        "us": "/ˈɡraʊndwɜːrk/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "groundworks",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:groundwork#s1",
+      "pos": "n.",
+      "glossZh": "基础；准备工作",
+      "pronunciationId": "w:groundwork#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

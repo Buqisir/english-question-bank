@@ -1,0 +1,72 @@
+{
+  "entryId": "w:sharpness",
+  "headword": "sharpness",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:sharp",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "sharp",
+        "kind": "base",
+        "entryId": "w:sharp"
+      },
+      {
+        "text": "ness",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈʃɑːpnəs/",
+    "us": "/ˈʃɑːrpnəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sharpness#p-main",
+      "ipa": {
+        "uk": "/ˈʃɑːpnəs/",
+        "us": "/ˈʃɑːrpnəs/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:sharpness#s1",
+      "pos": "n.",
+      "glossZh": "敏锐；锋利；清晰",
+      "pronunciationId": "w:sharpness#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

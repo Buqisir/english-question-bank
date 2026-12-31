@@ -1,0 +1,109 @@
+{
+  "entryId": "w:sustainably",
+  "headword": "sustainably",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:sustainable",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "sustainable",
+        "kind": "base",
+        "entryId": "w:sustainable"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/səˈsteɪnəbli/",
+    "us": "/səˈsteɪnəbli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sustainably#p-main",
+      "ipa": {
+        "uk": "/səˈsteɪnəbli/",
+        "us": "/səˈsteɪnəbli/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:sustainably#s1",
+      "pos": "adv.",
+      "glossZh": "可持续地",
+      "pronunciationId": "w:sustainably#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:sustainably#e-541cfd5f141616c9",
+          "text": "We all know that indigenous tribes (部落) in rainforests support relatively few people, but they manage rainforests sustainably.",
+          "source": {
+            "paperId": "paper-hz-2026-apr-gaosan-quality",
+            "paperTitle": "2025学年第二学期杭州市高三年级教学质量检测",
+            "groupId": "group:paper-hz-2026-apr-gaosan-quality:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-hz-2026-apr-gaosan-quality:reading-a:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 114,
+            "end": 125
+          }
+        },
+        {
+          "exampleId": "w:sustainably#e-3644fdcea61f029b",
+          "text": "According to the study’s lead author, this model shows how rain can be used to generate clean electricity effectively and sustainably, especially in rainy places such as Singapore.",
+          "source": {
+            "paperId": "paper-mock-guangdong-shenzhen-2026-03-first",
+            "paperTitle": "2026年深圳市高三年级第一次调研考试英语",
+            "groupId": "group:paper-mock-guangdong-shenzhen-2026-03-first:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-shenzhen-2026-03-first:reading-d:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 122,
+            "end": 133
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

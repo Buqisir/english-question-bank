@@ -1,0 +1,544 @@
+{
+  "entryId": "w:come",
+  "headword": "come",
+  "kind": "word",
+  "lists": [
+    "3000",
+    "3100"
+  ],
+  "yiwuLists": [
+    "yw2022-3",
+    "yw2022-2"
+  ],
+  "variants": [],
+  "ipa": {
+    "uk": "/kʌm/",
+    "us": "/kʌm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:come#p-main",
+      "ipa": {
+        "uk": "/kʌm/",
+        "us": "/kʌm/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "came",
+      "tags": [
+        "past",
+        "participle",
+        "singular",
+        "third-person",
+        "plural"
+      ]
+    },
+    {
+      "form": "comes",
+      "tags": [
+        "present",
+        "singular",
+        "third-person"
+      ]
+    },
+    {
+      "form": "coming",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 156,
+    "mock": 1019
+  },
+  "unassignedCounts": {
+    "gaokao": 85,
+    "mock": 924
+  },
+  "senses": [
+    {
+      "senseId": "w:come#s1",
+      "pos": "v.",
+      "glossZh": "来；来到；朝这里移动",
+      "pronunciationId": "w:come#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 41,
+        "mock": 56
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:come#e-29252bab5241fd6d",
+          "text": "After making sure that David could run if he wanted, I turned to find him coming towards me, his small body rocking from side to side as he swung his feet forward.",
+          "source": {
+            "paperId": "paper-gaokao-2022-i",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
+            "groupId": "group:paper-gaokao-2022-i:writing-continuation",
+            "locator": {
+              "paragraph": 6,
+              "paragraphId": "writing-continuation-6",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 74,
+            "end": 80
+          }
+        },
+        {
+          "exampleId": "w:come#e-9ea7c56c0606d375",
+          "text": "“The kids literally come to school with bags of snacks and large bottles of soft drinks,” she says.",
+          "source": {
+            "paperId": "paper-gaokao-2023-ii",
+            "paperTitle": "2023年普通高等学校招生全国统一考试英语（新课标Ⅱ卷）",
+            "groupId": "group:paper-gaokao-2023-ii:reading-b",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-gaokao-2023-ii:reading-b:2",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 20,
+            "end": 24
+          }
+        },
+        {
+          "exampleId": "w:come#e-b520cb1358853f2b",
+          "text": "He first came to China in 2004 to visit his future in-laws in Jilin.",
+          "source": {
+            "paperId": "paper-mock-anhui-hefei-2026-02-first",
+            "paperTitle": "2026年合肥市高三第一次教学质量检测英语",
+            "groupId": "group:paper-mock-anhui-hefei-2026-02-first:reading-b",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-mock-anhui-hefei-2026-02-first:reading-b:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 9,
+            "end": 13
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:come#s2",
+      "pos": "v.",
+      "glossZh": "到来；发生；出现",
+      "pronunciationId": "w:come#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 19,
+        "mock": 27
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:come#e-9424d88611d8b428",
+          "text": "The big day came at last.",
+          "source": {
+            "paperId": "paper-gaokao-2021-i",
+            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2021-i:writing-continuation",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-gaokao-2021-i:writing-continuation:4",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 12,
+            "end": 16
+          }
+        },
+        {
+          "exampleId": "w:come#e-2301e85153484a40",
+          "text": "Paragraph 1: A few weeks later, when I almost forgot the contest, there came the news.",
+          "source": {
+            "paperId": "paper-gaokao-2023-i",
+            "paperTitle": "2023年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2023-i:writing-continuation",
+            "locator": {
+              "paragraph": 10,
+              "paragraphId": "block:paper-gaokao-2023-i:writing-continuation:10",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 72,
+            "end": 76
+          }
+        },
+        {
+          "exampleId": "w:come#e-f89cbf2e69c2185e",
+          "text": "These effects aren’t just short-term but have been proved to affect a teen's well-being in the years to come.",
+          "source": {
+            "paperId": "paper-gaokao-2025-ii",
+            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2025-ii:seven-choices",
+            "locator": {
+              "paragraph": 8,
+              "paragraphId": "block:paper-gaokao-2025-ii:seven-choices:8",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 104,
+            "end": 108
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:come#s3",
+      "pos": "v.",
+      "glossZh": "（按次序）排在；接着来",
+      "pronunciationId": "w:come#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 4,
+        "mock": 7
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:come#e-a74a487184e86435",
+          "text": "What comes next is the endless series of steps.",
+          "source": {
+            "paperId": "paper-gaokao-2021-i",
+            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2021-i:grammar-fill",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2021-i:grammar-fill:3",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 5,
+            "end": 10
+          }
+        },
+        {
+          "exampleId": "w:come#e-9a20a1f655ce017f",
+          "text": "“I’ll come in last for sure.”",
+          "source": {
+            "paperId": "paper-gaokao-2024-zhejiang-jan",
+            "paperTitle": "2024年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2024-zhejiang-jan:writing-continuation",
+            "locator": {
+              "paragraph": 6,
+              "paragraphId": "block:paper-gaokao-2024-zhejiang-jan:writing-continuation:6",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 6,
+            "end": 10
+          }
+        },
+        {
+          "exampleId": "w:come#e-e1597685d99af146",
+          "text": "Still, in room 386, academics don’t come first.",
+          "source": {
+            "paperId": "paper-gaokao-2025-ii",
+            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2025-ii:reading-b",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2025-ii:reading-b:3",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 36,
+            "end": 40
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:come#s4",
+      "pos": "v.",
+      "glossZh": "以某种形式存在、提供或呈现",
+      "pronunciationId": "w:come#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 5,
+        "mock": 4
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:come#e-43335edfe9db34c3",
+          "text": "This is the Tiny Forest movement, which aims to prove that the best things in life really do come in small packages.",
+          "source": {
+            "paperId": "paper-gaokao-2022-zhejiang-jun",
+            "paperTitle": "2022 年 6 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2022-zhejiang-jun:reading-b",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-gaokao-2022-zhejiang-jun:reading-b:2",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 93,
+            "end": 97
+          }
+        },
+        {
+          "exampleId": "w:come#e-349798129def0045",
+          "text": "His reply came as a surprise – a shock, actually: “Not a chance.” Clearly, he was unhappy over the way we had parted.",
+          "source": {
+            "paperId": "paper-gaokao-2025-i",
+            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2025-i:writing-continuation",
+            "locator": {
+              "paragraph": 6,
+              "paragraphId": "block:paper-gaokao-2025-i:writing-continuation:6",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 10,
+            "end": 14
+          }
+        },
+        {
+          "exampleId": "w:come#e-1ad32ec1a4314ea1",
+          "text": "English market towns come in many shapes and sizes.",
+          "source": {
+            "paperId": "paper-gaokao-2025-ii",
+            "paperTitle": "2025年普通高等学校招生全国统一考试（新课标Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2025-ii:reading-a",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-gaokao-2025-ii:reading-a:2",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 21,
+            "end": 25
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:come#s24",
+      "pos": "v.",
+      "glossZh": "进展；逐渐取得成果",
+      "pronunciationId": "w:come#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 2,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:come#e-e7071513a717a185",
+          "text": "You’ll want to look back on your journey to see how far you’ve come.",
+          "source": {
+            "paperId": "paper-gaokao-2023-ii",
+            "paperTitle": "2023年普通高等学校招生全国统一考试英语（新课标Ⅱ卷）",
+            "groupId": "group:paper-gaokao-2023-ii:seven-choices",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-gaokao-2023-ii:seven-choices:2",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 70,
+            "end": 74
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:come#s25",
+      "pos": "感叹词",
+      "glossZh": "来吧；快点",
+      "pronunciationId": "w:come#p-main",
+      "note": "常用 come on。",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": []
+    },
+    {
+      "senseId": "w:come#s-new-6f84dad28e0da9dc",
+      "pos": "adj.",
+      "form": "coming",
+      "glossZh": "即将到来的",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "origin": "dictionary",
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:come#e-cc0a00ffa3d75f6d",
+          "text": "We invite you to join us for the coming ARTS FIRST.",
+          "source": {
+            "paperId": "paper-gaokao-2024-national-a",
+            "paperTitle": "2024 年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2024-national-a:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2024-national-a:reading-a:1",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 33,
+            "end": 39
+          }
+        },
+        {
+          "exampleId": "w:come#e-e5e7c1ed7f4649e0",
+          "text": "It is our hope that in coming decades, advances in science will offer new perspectives (视角) from which to study how people manage their lives.",
+          "source": {
+            "paperId": "paper-gaokao-2021-i",
+            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2021-i:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-i:reading-d:5",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 23,
+            "end": 29
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:come#s-new-0d1f60214532f20e",
+      "pos": "v.",
+      "glossZh": "变得；成为",
+      "pronunciationId": "w:come#p-main",
+      "note": "come true、come alive。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [
+    {
+      "glossZh": "性俚语、搅拌成黄油",
+      "reason": "语域或应用范围偏离通用学习义"
+    }
+  ],
+  "version": 7,
+  "updatedAt": "2026-12-30",
+  "origin": "gaokao",
+  "folded": false,
+  "relatedPhrases": [
+    "w:all-good-things-come-to-an-end",
+    "w:come-a-long-way",
+    "w:come-about",
+    "w:come-across",
+    "w:come-after",
+    "w:come-again",
+    "w:come-alive",
+    "w:come-along",
+    "w:come-and-go",
+    "w:come-around",
+    "w:come-around-to-sth",
+    "w:come-at",
+    "w:come-at-a-cost",
+    "w:come-at-the-hands-of",
+    "w:come-back",
+    "w:come-before",
+    "w:come-by",
+    "w:come-down",
+    "w:come-down-to",
+    "w:come-down-with",
+    "w:come-first",
+    "w:come-from",
+    "w:come-from-behind",
+    "w:come-from-nowhere",
+    "w:come-in",
+    "w:come-in-first",
+    "w:come-in-for",
+    "w:come-into",
+    "w:come-into-being",
+    "w:come-into-effect",
+    "w:come-into-ones-mind",
+    "w:come-into-play",
+    "w:come-of",
+    "w:come-off",
+    "w:come-off-as",
+    "w:come-on",
+    "w:come-on-in",
+    "w:come-out",
+    "w:come-out-of-ones-shell",
+    "w:come-over",
+    "w:come-round",
+    "w:come-through",
+    "w:come-to-a-conclusion",
+    "w:come-to-an-end",
+    "w:come-to-be",
+    "w:come-to-do-sth",
+    "w:come-to-life",
+    "w:come-to-light",
+    "w:come-to-mind",
+    "w:come-to-ones-rescue",
+    "w:come-to-rest",
+    "w:come-together",
+    "w:come-true",
+    "w:come-under",
+    "w:come-under-fire",
+    "w:come-up",
+    "w:come-up-to",
+    "w:come-up-with",
+    "w:come-what-may",
+    "w:come-with",
+    "w:dream-come-true",
+    "w:first-come-first-served",
+    "w:how-come",
+    "w:how-far-sb-has-come"
+  ]
+}

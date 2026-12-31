@@ -1,0 +1,79 @@
+{
+  "entryId": "w:condemn",
+  "headword": "condemn",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/kənˈdem/",
+    "us": "/kənˈdem/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:condemn#p-main",
+      "ipa": {
+        "uk": "/kənˈdem/",
+        "us": "/kənˈdem/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "condemns",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "condemning",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "condemned",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:condemn#s1",
+      "pos": "v.",
+      "glossZh": "谴责",
+      "pronunciationId": "w:condemn#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

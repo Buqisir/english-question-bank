@@ -1,0 +1,117 @@
+{
+  "entryId": "w:disappointment",
+  "headword": "disappointment",
+  "kind": "word",
+  "lists": [],
+  "textbookLists": [
+    "pep-2019"
+  ],
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdɪsəˈpɔɪntmənt/",
+    "us": "/ˌdɪsəˈpɔɪntmənt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:disappointment#p-main",
+      "ipa": {
+        "uk": "/ˌdɪsəˈpɔɪntmənt/",
+        "us": "/ˌdɪsəˈpɔɪntmənt/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "disappointments",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:disappointment#s1",
+      "pos": "n.",
+      "glossZh": "失望；沮丧",
+      "note": "to one's disappointment 意为「令某人失望的是」。",
+      "pronunciationId": "w:disappointment#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:disappointment#e-e1adff1f647e395e",
+          "text": "As the twins looked around them in disappointment, their father appeared.",
+          "source": {
+            "paperId": "paper-gaokao-2021-i",
+            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2021-i:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-i:writing-continuation:8",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 35,
+            "end": 49
+          }
+        },
+        {
+          "exampleId": "w:disappointment#e-fa1ddb577935263c",
+          "text": "A small knot of disappointment tightened in her stomach.",
+          "source": {
+            "paperId": "paper-hz-2026-apr-gaosan-quality",
+            "paperTitle": "2025学年第二学期杭州市高三年级教学质量检测",
+            "groupId": "group:paper-hz-2026-apr-gaosan-quality:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-hz-2026-apr-gaosan-quality:writing-continuation:4",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 16,
+            "end": 30
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:disappointment#s2",
+      "pos": "n.",
+      "glossZh": "令人失望的人或事",
+      "pronunciationId": "w:disappointment#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

@@ -1,0 +1,101 @@
+{
+  "entryId": "w:overlay",
+  "headword": "overlay",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:lay",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "over",
+        "kind": "prefix"
+      },
+      {
+        "text": "lay",
+        "kind": "base",
+        "entryId": "w:lay"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌəʊvəˈleɪ/",
+    "us": "/ˌoʊvərˈleɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:overlay#p-main",
+      "ipa": {
+        "uk": "/ˌəʊvəˈleɪ/",
+        "us": "/ˌoʊvərˈleɪ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "overlays",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "overlaying",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "overlaid",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "overlayed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:overlay#s1",
+      "pos": "v.",
+      "glossZh": "覆盖；叠加",
+      "pronunciationId": "w:overlay#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

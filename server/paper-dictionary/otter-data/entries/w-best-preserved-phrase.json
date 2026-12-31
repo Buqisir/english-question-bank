@@ -1,0 +1,83 @@
+{
+  "entryId": "w:best-preserved-phrase",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "best",
+      "preserved"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "best",
+        "preserved"
+      ]
+    ],
+    "contexts": [
+      {
+        "before": [
+          "the"
+        ]
+      },
+      {
+        "notBefore": [
+          "the"
+        ],
+        "notAfter": [
+          "in",
+          "by",
+          "with",
+          "at",
+          "when",
+          "if",
+          "as",
+          "for"
+        ]
+      }
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-28",
+  "headword": "best preserved",
+  "senses": [
+    {
+      "senseId": "w:best-preserved-phrase#s1",
+      "pos": "短语",
+      "glossZh": "保存得最完好的",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true,
+  "relatedPhrases": [
+    "w:best-preserved"
+  ]
+}

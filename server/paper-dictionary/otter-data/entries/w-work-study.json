@@ -1,0 +1,72 @@
+{
+  "entryId": "w:work-study",
+  "headword": "work-study",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "work",
+        "kind": "part",
+        "entryId": "w:work"
+      },
+      {
+        "text": "study",
+        "kind": "part",
+        "entryId": "w:study"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌwɜːk ˈstʌdi/",
+    "us": "/ˌwɜːrk ˈstʌdi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:work-study#p-main",
+      "ipa": {
+        "uk": "/ˌwɜːk ˈstʌdi/",
+        "us": "/ˌwɜːrk ˈstʌdi/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:work-study#s1",
+      "pos": "adj.",
+      "glossZh": "勤工俭学的",
+      "pronunciationId": "w:work-study#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

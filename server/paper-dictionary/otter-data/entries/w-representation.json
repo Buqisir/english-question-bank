@@ -1,0 +1,129 @@
+{
+  "entryId": "w:representation",
+  "headword": "representation",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:represent",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "represent",
+        "kind": "base",
+        "entryId": "w:represent"
+      },
+      {
+        "text": "ation",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌreprəzenˈteɪʃən/",
+    "us": "/ˌreprəzenˈteɪʃən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:representation#p-main",
+      "ipa": {
+        "uk": "/ˌreprəzenˈteɪʃən/",
+        "us": "/ˌreprəzenˈteɪʃən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "representations",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:representation#s1",
+      "pos": "n.",
+      "glossZh": "代表物；呈现",
+      "pronunciationId": "w:representation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:representation#e-4de08a64505fc742",
+          "text": "In artists' representations of books and reading, we see moments of shared humanity that go beyond culture and time.",
+          "source": {
+            "paperId": "paper-gaokao-2023-ii",
+            "paperTitle": "2023年普通高等学校招生全国统一考试英语（新课标Ⅱ卷）",
+            "groupId": "group:paper-gaokao-2023-ii:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-ii:reading-c:1",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 12,
+            "end": 27
+          }
+        },
+        {
+          "exampleId": "w:representation#e-1ca8f0f3c911e53e",
+          "text": "To this day, it is a classic representation of war horrors.",
+          "source": {
+            "paperId": "paper-mock-fujian-putian-2026-03-second-quality-test",
+            "paperTitle": "莆田市2026届高中毕业班第二次质量调研测试试卷 英语试题卷",
+            "groupId": "group:paper-mock-fujian-putian-2026-03-second-quality-test:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-putian-2026-03-second-quality-test:reading-b:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 29,
+            "end": 43
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:representation#s2",
+      "pos": "n.",
+      "glossZh": "代表；表现",
+      "pronunciationId": "w:representation#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

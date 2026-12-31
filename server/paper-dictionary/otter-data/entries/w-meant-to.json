@@ -1,0 +1,195 @@
+{
+  "entryId": "w:meant-to",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "meant",
+      "to"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "meant",
+        "to"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-11-25",
+  "headword": "meant to",
+  "senses": [
+    {
+      "senseId": "w:meant-to#s3",
+      "pos": "短语",
+      "glossZh": "注定要……",
+      "origin": "mock",
+      "folded": false,
+      "legacySenseIds": [],
+      "examples": [
+        {
+          "exampleId": "w:meant-to#e-ece9dce48ae1c09d",
+          "text": "Those highs and lows taught me an important lesson: Not every friendship is meant to last, and that's okay.",
+          "source": {
+            "paperId": "paper-mock-hubei-wuhan-2025-09-senior-three-september-survey-exam",
+            "paperTitle": "2025~2026学年度武汉市部分学校高三年级九月调研考试",
+            "groupId": "group:paper-mock-hubei-wuhan-2025-09-senior-three-september-survey-exam:seven-choices",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-mock-hubei-wuhan-2025-09-senior-three-september-survey-exam:seven-choices:3",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 76,
+            "end": 84
+          },
+          "parts": [
+            [
+              76,
+              84
+            ]
+          ],
+          "highlightRanges": [
+            [
+              76,
+              84
+            ]
+          ]
+        },
+        {
+          "exampleId": "w:meant-to#e-ce5028eb86a613d7",
+          "text": "Others are meant to stand – physical spaces ground memory in ways that images alone cannot, grounding us in a past that continues to shape who we are.",
+          "source": {
+            "paperId": "paper-mock-shandong-zibo-2026-03-first",
+            "paperTitle": "淄博市2025-2026学年度高三模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-zibo-2026-03-first:reading-c",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-mock-shandong-zibo-2026-03-first:reading-c:5",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 11,
+            "end": 19
+          },
+          "parts": [
+            [
+              11,
+              19
+            ]
+          ],
+          "highlightRanges": [
+            [
+              11,
+              19
+            ]
+          ]
+        },
+        {
+          "exampleId": "w:meant-to#e-045f17e58ebe4d42",
+          "text": "Gitanjali Trevorrow-Seymour, a professional coach, explains that humans are naturally meant to experience a wide range of emotions, from joy and gratitude to sadness and disappointment.",
+          "source": {
+            "paperId": "paper-mock-shandong-binzhou-2026-03-first",
+            "paperTitle": "滨州市2026年高考第一次模拟考试英语试题",
+            "groupId": "group:paper-mock-shandong-binzhou-2026-03-first:seven-choices",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-mock-shandong-binzhou-2026-03-first:seven-choices:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 86,
+            "end": 94
+          },
+          "parts": [
+            [
+              86,
+              94
+            ]
+          ],
+          "highlightRanges": [
+            [
+              86,
+              94
+            ]
+          ]
+        }
+      ],
+      "note": "be meant to do",
+      "counts": {
+        "gaokao": 0,
+        "mock": 4
+      }
+    },
+    {
+      "senseId": "w:meant-to#s1",
+      "pos": "短语",
+      "glossZh": "旨在；原本是为了",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "常用 be meant to do，也可作后置修饰语。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:meant-to#s2",
+      "pos": "短语",
+      "glossZh": "本来打算做……",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "mean to do 的过去式。",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    },
+    {
+      "senseId": "w:meant-to#s4",
+      "pos": "短语",
+      "glossZh": "按规定或约定应该做……",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "note": "be meant to do",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 4
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "mock",
+  "folded": false
+}

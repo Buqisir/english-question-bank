@@ -1,0 +1,94 @@
+{
+  "entryId": "w:fiercely",
+  "headword": "fiercely",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfɪəsli/",
+    "us": "/ˈfɪrsli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:fiercely#p-main",
+      "ipa": {
+        "uk": "/ˈfɪəsli/",
+        "us": "/ˈfɪrsli/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:fiercely#s1",
+      "pos": "adv.",
+      "glossZh": "激烈地；强烈地",
+      "pronunciationId": "w:fiercely#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:fiercely#e-cc384426f5beaa8a",
+          "text": "She wasn't just a pet; she was a fragile soul Lily fiercely protected.",
+          "source": {
+            "paperId": "paper-mock-hubei-tengyun-2025-08",
+            "paperTitle": "湖北省「腾·云」联盟2025-2026年度上学期八月联考高三英语试题",
+            "groupId": "group:paper-mock-hubei-tengyun-2025-08:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-tengyun-2025-08:writing-continuation:4",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 51,
+            "end": 59
+          }
+        },
+        {
+          "exampleId": "w:fiercely#e-01b61cf3efbf2b65",
+          "text": "Moose aren’t carnivorous（食肉动物）, but they’ll charge at, kick or step on anything fiercely they sense a threat.",
+          "source": {
+            "paperId": "paper-mock-shandong-jiuwu-2026-sep-opening",
+            "paperTitle": "2026届全国九五高中协作体高三上学期开学质量检测英语",
+            "groupId": "group:paper-mock-shandong-jiuwu-2026-sep-opening:writing-continuation",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jiuwu-2026-sep-opening:writing-continuation:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 80,
+            "end": 88
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

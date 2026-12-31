@@ -1,0 +1,125 @@
+{
+  "entryId": "w:enroll",
+  "headword": "enroll",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [
+    "enrol"
+  ],
+  "ipa": {
+    "uk": "/ɪnˈrəʊl/",
+    "us": "/ɪnˈroʊl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:enroll#p-main",
+      "ipa": {
+        "uk": "/ɪnˈrəʊl/",
+        "us": "/ɪnˈroʊl/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "enrolls",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "enrolling",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "enrolled",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "enrols",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:enroll#s1",
+      "pos": "v.",
+      "glossZh": "（使）注册；报名；招生",
+      "pronunciationId": "w:enroll#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:enroll#e-0b9928856c56b636",
+          "text": "Determined to understand more, he enrolled in a Chinese studies program at a top university in Ghana in 2017.",
+          "source": {
+            "paperId": "paper-mock-hunan-new-gaokao-teaching-research-alliance-2026-04-second-joint-exam",
+            "paperTitle": "2026届新高考教学教研联盟高三第二次联考 英语试卷",
+            "groupId": "group:paper-mock-hunan-new-gaokao-teaching-research-alliance-2026-04-second-joint-exam:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-hunan-new-gaokao-teaching-research-alliance-2026-04-second-joint-exam:reading-b:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 34,
+            "end": 42
+          }
+        },
+        {
+          "exampleId": "w:enroll#e-6e7be72ad4439a6e",
+          "text": "All students should have access to academically challenging courses before they enroll in AP classes, which can prepare them for AP success.",
+          "source": {
+            "paperId": "paper-mock-shandong-weifang-2026-02-first",
+            "paperTitle": "潍坊市2026届高考第一次模拟考试 英语",
+            "groupId": "group:paper-mock-shandong-weifang-2026-02-first:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-weifang-2026-02-first:reading-a:4",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 80,
+            "end": 86
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

@@ -1,0 +1,306 @@
+{
+  "entryId": "w:deal",
+  "headword": "deal",
+  "kind": "word",
+  "lists": [
+    "3000",
+    "3100"
+  ],
+  "yiwuLists": [
+    "yw2022-3"
+  ],
+  "variants": [],
+  "ipa": {
+    "uk": "/diːl/",
+    "us": "/diːl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:deal#p-main",
+      "ipa": {
+        "uk": "/diːl/",
+        "us": "/diːl/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "deals",
+      "tags": [
+        "plural",
+        "present",
+        "singular",
+        "third-person"
+      ]
+    },
+    {
+      "form": "dealing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "dealt",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 33,
+    "mock": 157
+  },
+  "unassignedCounts": {
+    "gaokao": 28,
+    "mock": 134
+  },
+  "senses": [
+    {
+      "senseId": "w:deal#s1",
+      "pos": "n.",
+      "glossZh": "交易；协议；优惠",
+      "pronunciationId": "w:deal#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 4,
+        "mock": 21
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:deal#e-8c86fe7198e1892b",
+          "text": "The French take their 35-hour workweek seriously – so seriously that some labor unions recently struck a deal with a group of companies limiting the number of hours that independent contractors can be on call.",
+          "source": {
+            "paperId": "paper-gaokao-2021-i",
+            "paperTitle": "2021年普通高等学校招生全国统一考试英语",
+            "groupId": "group:paper-gaokao-2021-i:seven-choices",
+            "locator": {
+              "paragraph": 6,
+              "paragraphId": "block:paper-gaokao-2021-i:seven-choices:6",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 105,
+            "end": 109
+          }
+        },
+        {
+          "exampleId": "w:deal#e-ed254e8b999d66c1",
+          "text": "And it was in Chile she discovered she could get last-minute cheap deals on ships going to Antarctica from the islands off Tierra del Fuego, the southernmost tip of the South American mainland.",
+          "source": {
+            "paperId": "paper-gaokao-2022-national-a",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2022-national-a:reading-c",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2022-national-a:reading-c:3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 67,
+            "end": 72
+          }
+        },
+        {
+          "exampleId": "w:deal#e-0590e46bd4d68789",
+          "text": "Jack Strange, a passionate writer, had dreamed of landing a publishing deal for years.",
+          "source": {
+            "paperId": "paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam",
+            "paperTitle": "天一大联考·皖豫名校联盟2025-2026学年高三10月联考英语学科试题卷",
+            "groupId": "group:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-mock-anhui-henan-tianyi-prestigious-school-alliance-2025-10-senior-three-joint-exam:reading-c:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 71,
+            "end": 75
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:deal#s6",
+      "pos": "v.",
+      "glossZh": "买卖；经营",
+      "pronunciationId": "w:deal#p-main",
+      "note": "deal in sth；drug dealing 指贩毒。",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 1,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:deal#e-505fba71c657dd26",
+          "text": "In Samarkand, Mr Bissell admires the architectural wonders, while on his way to Bukhara he gets a taste of police methods when suspected of drug dealing.",
+          "source": {
+            "paperId": "paper-gaokao-2020-i",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2020-i:reading-c",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-gaokao-2020-i:reading-c:4",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 145,
+            "end": 152
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:deal#s7",
+      "pos": "v.",
+      "glossZh": "发（牌）；给予（打击）",
+      "pronunciationId": "w:deal#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": []
+    },
+    {
+      "senseId": "w:deal#s8",
+      "pos": "n.",
+      "glossZh": "（某人的）情况；来头",
+      "pronunciationId": "w:deal#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 1
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:deal#e-8ae819ffe3199963",
+          "text": "“What’s Beth’s deal?” sets off a bullet point list of queries that reads like a multiple choice exam question (“Is Beth a celebrity?” “a friend from school?” “a fictional character?”).",
+          "source": {
+            "paperId": "paper-mock-shandong-heze-2026-05-second-mock",
+            "paperTitle": "菏泽市2026年高三二模考试英语试题",
+            "groupId": "group:paper-mock-shandong-heze-2026-05-second-mock:reading-d",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-mock-shandong-heze-2026-05-second-mock:reading-d:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 15,
+            "end": 19
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:deal#s-new-5c07c70abca55ba7",
+      "pos": "v.",
+      "glossZh": "处理；应对（和 with 连用）",
+      "pronunciationId": "w:deal#p-main",
+      "note": "deal with a problem。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:deal#e-f70b1ca0da50b9ec",
+          "text": "The Welcome Wing has three galleries which deal only with contemporary science.",
+          "source": {
+            "paperId": "paper-gaokao-2020-i",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2020-i:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 43,
+            "end": 47
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:deal#s-new-fe3ae13bfca90ce3",
+      "pos": "n.",
+      "glossZh": "重要的事；大事",
+      "pronunciationId": "w:deal#p-main",
+      "note": "a big deal。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:deal#s-new-0835bce609fe05b5",
+      "pos": "n.",
+      "glossZh": "量；许多（a great deal、a good deal）",
+      "pronunciationId": "w:deal#p-main",
+      "note": "a great deal of time。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [
+    {
+      "glossZh": "软木板；地名、姓氏",
+      "reason": "木材专门用法或专名"
+    }
+  ],
+  "version": 7,
+  "updatedAt": "2026-12-30",
+  "origin": "gaokao",
+  "folded": false,
+  "relatedPhrases": [
+    "w:a-big-deal",
+    "w:a-good-deal",
+    "w:a-good-deal-of",
+    "w:a-great-deal",
+    "w:a-great-deal-of",
+    "w:big-deal",
+    "w:deal-in",
+    "w:deal-with",
+    "w:good-deal",
+    "w:make-a-big-deal-of-sth",
+    "w:no-big-deal",
+    "w:strike-a-deal"
+  ]
+}

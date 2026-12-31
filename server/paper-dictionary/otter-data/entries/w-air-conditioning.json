@@ -1,0 +1,112 @@
+{
+  "entryId": "w:air-conditioning",
+  "headword": "air-conditioning",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "air",
+        "kind": "part",
+        "entryId": "w:air"
+      },
+      {
+        "text": "conditioning",
+        "kind": "part",
+        "entryId": "w:condition"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈeə kəndɪʃənɪŋ/",
+    "us": "/ˈer kəndɪʃənɪŋ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:air-conditioning#p-main",
+      "ipa": {
+        "uk": "/ˈeə kəndɪʃənɪŋ/",
+        "us": "/ˈer kəndɪʃənɪŋ/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:air-conditioning#s1",
+      "pos": "n.",
+      "glossZh": "空调；空气调节",
+      "pronunciationId": "w:air-conditioning#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:air-conditioning#e-41017130e7a91072",
+          "text": "We teach them how to be gardeners, painters, carpenters, bricklayers, electricians, and air-conditioning repairmen.",
+          "source": {
+            "paperId": "paper-gaokao-2023-four-provinces-feb",
+            "paperTitle": "2023年2月四省联考英语",
+            "groupId": "group:paper-gaokao-2023-four-provinces-feb:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2023-four-provinces-feb:grammar-fill:3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 88,
+            "end": 104
+          }
+        },
+        {
+          "exampleId": "w:air-conditioning#e-e68f1d29d5acdbe3",
+          "text": "Skywells were designed to cool buildings in an era well __58__ air-conditioning.",
+          "source": {
+            "paperId": "paper-mock-fujian-putian-2026-05-adaptability-exam",
+            "paperTitle": "莆田市2026届高中毕业班适应性练习 英语试题",
+            "groupId": "group:paper-mock-fujian-putian-2026-05-adaptability-exam:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-putian-2026-05-adaptability-exam:grammar-fill:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 63,
+            "end": 79
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29",
+  "relatedPhrases": [
+    "w:air-conditioning-phrase"
+  ]
+}

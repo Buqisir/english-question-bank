@@ -1,0 +1,194 @@
+{
+  "schemaVersion": "web-import-review-bundle-v3",
+  "paperId": "paper-synthetic-repair-whole",
+  "paperName": "Synthetic Repair Paper",
+  "sourceDigest": "sha256:a105b04dffc3ec4512ccceeb6ac464b75ec91878b37982dcb8b28dc1dfe966fe",
+  "candidateDigest": "sha256:7bd59bca5ff44e52ec84c164ad203f8b867847bc4b2ff8bef3aab475477a92d3",
+  "visibleStructureDigest": "sha256:d2e46ce91ec6b29e3baab5152ecb49bdd07980ed6dc4ba5fab068f64dbef3cad",
+  "importProfile": "public-paper-v1",
+  "paragraphSummariesDigest": "sha256:6132560463925064a96d8cabf9e5050115d6558b6a3c1def5d2071f5a4099634",
+  "publicSearchMetadataDigest": "sha256:8f5da6fc19eaf7f9936018d43a225b76a71cef7de5f45fb5862500386d6cb2d9",
+  "analysisDigest": "sha256:a585815d8405c3c57e5ee93330226958c30a7cd3d1cdd3d3a253dd20dc7ecb31",
+  "producerBuildId": "reviewed-publication-fixture",
+  "resolvesIssueIds": [],
+  "files": [
+    {
+      "path": "config.json",
+      "mediaType": "application/json",
+      "role": "config",
+      "sha256": "sha256:c2443c06cb9a6f86917191ec1a963c7a20973b01fadb4cc70318622329d77932",
+      "byteLength": 344
+    },
+    {
+      "path": "universal-source-manifest.json",
+      "mediaType": "application/json",
+      "role": "source_manifest",
+      "sha256": "sha256:788b0878c95d6b1e95d0587901e1d3a8af85a6cb1f2418ac4b6fda3989ab4136",
+      "byteLength": 1036
+    },
+    {
+      "path": "agent-ocr-correction-report-v2.json",
+      "mediaType": "application/json",
+      "role": "agent_ocr_correction_report",
+      "sha256": "sha256:0c450323d22e0e90acc351c65a2f03a39b182827e87ec44722c9fe0192ddbcdc",
+      "byteLength": 1450
+    },
+    {
+      "path": "spelling-review-v1.json",
+      "mediaType": "application/json",
+      "role": "spelling_review",
+      "sha256": "sha256:db9c97c373636b80b6ce2d13719309778e99e3a0481a45e00b9f6f6a6d5f3606",
+      "byteLength": 99418
+    },
+    {
+      "path": "materialization/nck1-ocr-source-evidence-v1.json",
+      "mediaType": "application/json",
+      "role": "ocr_source_evidence",
+      "sha256": "sha256:d976fd3a756dd48527461d221ece21cedf2ee6a572e33aabfa5e52f383e3a9ce",
+      "byteLength": 185439
+    },
+    {
+      "path": "materialization/nck1-ocr-source-confirmation-v1.json",
+      "mediaType": "application/json",
+      "role": "ocr_source_evidence",
+      "sha256": "sha256:bd23d35d224aa3be03f756f49f86e2d80b2255efd750532f622676dbfa27a77c",
+      "byteLength": 51730
+    },
+    {
+      "path": "materialization/nck1-source-materialization-v1.json",
+      "mediaType": "application/json",
+      "role": "materialization",
+      "sha256": "sha256:e26380a6b809a2d45650765d152f32856807bfa48475dc12e96acc4ecb347582",
+      "byteLength": 91785
+    },
+    {
+      "path": "source/questions.pdf",
+      "mediaType": "application/pdf",
+      "role": "question_source",
+      "sha256": "sha256:ba2a5620492c5c274097935851c57dc8a5ce41921fa6cca6f00611e3067f5ac5",
+      "byteLength": 1561
+    },
+    {
+      "path": "source/answers.pdf",
+      "mediaType": "application/pdf",
+      "role": "official_answers",
+      "sha256": "sha256:3e394f8db376a0601249a04a0b6ba2b37fe18c377bc8c8e36881f8dadbb28548",
+      "byteLength": 630
+    },
+    {
+      "path": "analysis-reading-a.json",
+      "mediaType": "application/json",
+      "role": "analysis_reading_a",
+      "sha256": "sha256:e05e6fcd709845912e9a0d7087b86a9e3a3e039c14bb4183485e905cad9e2070",
+      "byteLength": 10230
+    },
+    {
+      "path": "analysis-reading-b.json",
+      "mediaType": "application/json",
+      "role": "analysis_reading_b",
+      "sha256": "sha256:467724c4586005cd63dd6bff54b494f1270ef02836a4cbbe1a0f7654df3f9258",
+      "byteLength": 12967
+    },
+    {
+      "path": "analysis-reading-c.json",
+      "mediaType": "application/json",
+      "role": "analysis_reading_c",
+      "sha256": "sha256:877eed24e19a01fe39ba9405fa6b0324f50d32d448dbfa4890086c48c259a3d6",
+      "byteLength": 12858
+    },
+    {
+      "path": "analysis-reading-d.json",
+      "mediaType": "application/json",
+      "role": "analysis_reading_d",
+      "sha256": "sha256:989cf5964bd113cf3c1de5f36e23e84fae25ecf278ddb41f474af181718437c9",
+      "byteLength": 12997
+    },
+    {
+      "path": "analysis-seven.json",
+      "mediaType": "application/json",
+      "role": "analysis_seven_choices",
+      "sha256": "sha256:2c97767e294db37cd7136bd90398b169fd9b2956a09bb6389c0712150b552658",
+      "byteLength": 20107
+    },
+    {
+      "path": "analysis-cloze.json",
+      "mediaType": "application/json",
+      "role": "analysis_cloze",
+      "sha256": "sha256:0d6868667dd19aba8857c23433c24ac984b66dd9b4660b480676d8869d560119",
+      "byteLength": 51650
+    },
+    {
+      "path": "analysis-grammar.json",
+      "mediaType": "application/json",
+      "role": "analysis_grammar_fill",
+      "sha256": "sha256:931054d91c721fe7c7a698489f72e61ad97f35b8f8ec2483e07d85a294766f1a",
+      "byteLength": 30029
+    },
+    {
+      "path": "analysis-application.json",
+      "mediaType": "application/json",
+      "role": "analysis_application",
+      "sha256": "sha256:4467eb3ee8e9318112c5ab1476e09a3f9223cbdb60f3cd2e26e4602b89c3d2b6",
+      "byteLength": 1069
+    },
+    {
+      "path": "analysis-continuation.json",
+      "mediaType": "application/json",
+      "role": "analysis_continuation",
+      "sha256": "sha256:5b5f79c98146a34950cfae4a5982b46f9bfb2f78b0391d4ac464a2233bb69f8f",
+      "byteLength": 11705
+    },
+    {
+      "path": "paragraph-summaries-v1.json",
+      "mediaType": "application/json",
+      "role": "paragraph_summaries",
+      "sha256": "sha256:6132560463925064a96d8cabf9e5050115d6558b6a3c1def5d2071f5a4099634",
+      "byteLength": 5577
+    },
+    {
+      "path": "public-search-metadata-v1.json",
+      "mediaType": "application/json",
+      "role": "public_search_metadata",
+      "sha256": "sha256:8f5da6fc19eaf7f9936018d43a225b76a71cef7de5f45fb5862500386d6cb2d9",
+      "byteLength": 27647
+    },
+    {
+      "path": "source-references-v1.json",
+      "mediaType": "application/json",
+      "role": "source_references",
+      "sha256": "sha256:e6ea0ae449a5425dfc03e7223f9aae5a8e9a0a5b83205eb65870ac32c53b64c4",
+      "byteLength": 6799
+    },
+    {
+      "path": "products/manifest-v1.json",
+      "mediaType": "application/json",
+      "role": "pdf_products_manifest",
+      "sha256": "sha256:27d3ceb4a144c7ecf5ec35e697cf2117b49cb5ad27e578751f06e6d9b17431f8",
+      "byteLength": 1142
+    },
+    {
+      "path": "products/largeNoListening.pdf",
+      "mediaType": "application/pdf",
+      "role": "pdf_product",
+      "sha256": "sha256:50f23efc0e30202e5335db17f90ee5e69c06398ce367e550f554873b89a54c57",
+      "byteLength": 1715
+    },
+    {
+      "path": "products/economy8.pdf",
+      "mediaType": "application/pdf",
+      "role": "pdf_product",
+      "sha256": "sha256:53a55ae6854f91240dd103b432c7847b7d2f92d234f5bdff92fc7d191f0ff8b5",
+      "byteLength": 1440
+    },
+    {
+      "path": "products/answerOnly.pdf",
+      "mediaType": "application/pdf",
+      "role": "pdf_product",
+      "sha256": "sha256:d8a4147de5feff8553d5af646c9392e742c229bac52e15889f6af7f361f54090",
+      "byteLength": 646
+    }
+  ],
+  "ocrCorrectionReportVersion": "agent-ocr-correction-report-v2",
+  "ocrCorrectionReportDigest": "sha256:67f13c1f09062dff70f7388fab4be21d440d8bed861b8f114ab87e2905eb0e09",
+  "bundleDigest": "sha256:6ede779b67439cb693f7bec02768cc5a210f624a0391c9c8f8061d171ab17cfc"
+}

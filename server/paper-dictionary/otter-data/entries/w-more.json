@@ -1,0 +1,289 @@
+{
+  "entryId": "w:more",
+  "headword": "more",
+  "kind": "word",
+  "lists": [
+    "3000",
+    "3100"
+  ],
+  "yiwuLists": [
+    "yw2022-3"
+  ],
+  "variants": [],
+  "ipa": {
+    "uk": "/mɔː/",
+    "us": "/mɔːr/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:more#p-main",
+      "ipa": {
+        "uk": "/mɔː/",
+        "us": "/mɔːr/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 321,
+    "mock": 2772
+  },
+  "unassignedCounts": {
+    "gaokao": 104,
+    "mock": 2772
+  },
+  "senses": [
+    {
+      "senseId": "w:more#s1",
+      "pos": "det. / pron.",
+      "glossZh": "更多的（人、事物或数量）",
+      "pronunciationId": "w:more#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 98,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:more#e-c6765c77701de75d",
+          "text": "Where can the students find more information?",
+          "source": {
+            "paperId": "paper-gaokao-2020-i",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2020-i:listening.long-form",
+            "locator": {
+              "question": 20,
+              "questionId": "question:listening:20",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 28,
+            "end": 32
+          }
+        },
+        {
+          "exampleId": "w:more#e-f92ea9bc05500a01",
+          "text": "Can you believe that a single bush (灌木丛) in the Amazon may have more species of ants than the whole of Britain!",
+          "source": {
+            "paperId": "paper-gaokao-2020-ii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2020-ii:reading-d",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2020-ii:reading-d:1",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 64,
+            "end": 68
+          }
+        },
+        {
+          "exampleId": "w:more#e-3ea7a64aee0b4ad3",
+          "text": "There was making leaf houses in autumn, ice skating in winter, and so much more.",
+          "source": {
+            "paperId": "paper-gaokao-2020-zhejiang-jul",
+            "paperTitle": "2020 年 7 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2020-zhejiang-jul:seven-choices",
+            "locator": {
+              "paragraph": 4,
+              "paragraphId": "block:paper-gaokao-2020-zhejiang-jul:seven-choices:4",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 75,
+            "end": 79
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:more#s2",
+      "pos": "det. / pron.",
+      "glossZh": "另外的；再一些",
+      "pronunciationId": "w:more#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 3,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:more#e-602725d94c63f7e8",
+          "text": "Elli and I feared the fence wouldn't last through 30 more minutes of the bear's punishment.",
+          "source": {
+            "paperId": "paper-gaokao-2020-zhejiang-jul",
+            "paperTitle": "2020 年 7 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2020-zhejiang-jul:writing-continuation",
+            "locator": {
+              "paragraph": 9,
+              "paragraphId": "block:paper-gaokao-2020-zhejiang-jul:writing-continuation:9",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 53,
+            "end": 57
+          }
+        },
+        {
+          "exampleId": "w:more#e-7417e1a9e6f3b233",
+          "text": "“Just five more minutes outdoors can make a difference,” David Bond says.",
+          "source": {
+            "paperId": "paper-gaokao-2021-zhejiang-jun",
+            "paperTitle": "2021 年 6 月浙江高考英语",
+            "groupId": "group:paper-gaokao-2021-zhejiang-jun:reading-b",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2021-zhejiang-jun:reading-b:3",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 11,
+            "end": 15
+          }
+        },
+        {
+          "exampleId": "w:more#e-c1bbe274d20354f5",
+          "text": "Several more headed to Bolinas and Morro Bay.",
+          "source": {
+            "paperId": "paper-gaokao-2023-four-provinces-feb",
+            "paperTitle": "2023年2月四省联考英语",
+            "groupId": "group:paper-gaokao-2023-four-provinces-feb:reading-c",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2023-four-provinces-feb:reading-c:3",
+              "sentence": 4
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 8,
+            "end": 12
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:more#s3",
+      "pos": "adv.",
+      "glossZh": "更；更加；更多地",
+      "pronunciationId": "w:more#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 116,
+        "mock": 0
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:more#e-5815f8bb2a5ff5e2",
+          "text": "Construction is more important than design.",
+          "source": {
+            "paperId": "paper-gaokao-2020-ii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2020-ii:reading-c",
+            "locator": {
+              "question": 29,
+              "questionId": "question:paper-gaokao-2020-ii:29",
+              "option": "B",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 16,
+            "end": 20
+          }
+        },
+        {
+          "exampleId": "w:more#e-40c69344d80d91fa",
+          "text": "However, boys tended to play with more complex puzzles than girls, and the parents of boys provided more spatial language and were more active during puzzle play than parents of girls.",
+          "source": {
+            "paperId": "paper-gaokao-2020-national-ii",
+            "paperTitle": "2020年普通高等学校招生全国统一考试英语（全国Ⅱ卷）",
+            "groupId": "group:paper-gaokao-2020-national-ii:reading-b",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-gaokao-2020-national-ii:reading-b:5",
+              "sentence": 3
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 34,
+            "end": 38
+          }
+        },
+        {
+          "exampleId": "w:more#e-80a6ee9f1c5cadf0",
+          "text": "But if you have to read a great deal for study, you will appreciate the benefits of being able to read more quickly.",
+          "source": {
+            "paperId": "paper-gaokao-2021-ii",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2021-ii:seven-choices",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-gaokao-2021-ii:seven-choices:1",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 103,
+            "end": 107
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [
+    {
+      "glossZh": "莫雷语；胡萝卜或防风草；连根拔起",
+      "reason": "同形专名或旧方言"
+    }
+  ],
+  "version": 4,
+  "updatedAt": "2026-12-29",
+  "origin": "gaokao",
+  "folded": false,
+  "relatedPhrases": [
+    "w:all-the-more",
+    "w:any-more",
+    "w:bite-off-more-than-one-can-chew",
+    "w:less-is-more",
+    "w:little-more-than",
+    "w:more-and-more",
+    "w:more-of-a",
+    "w:more-often-than-not",
+    "w:more-or-less",
+    "w:more-than-ever",
+    "w:no-more",
+    "w:no-more-than",
+    "w:not-any-more",
+    "w:nothing-more-than",
+    "w:once-more",
+    "w:the-more-the-more",
+    "w:whats-more"
+  ]
+}

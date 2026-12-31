@@ -1,0 +1,91 @@
+{
+  "entryId": "w:regretful",
+  "headword": "regretful",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:regret",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "regret",
+        "kind": "base",
+        "entryId": "w:regret"
+      },
+      {
+        "text": "ful",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/rɪˈɡretfəl/",
+    "us": "/rɪˈɡretfəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:regretful#p-main",
+      "ipa": {
+        "uk": "/rɪˈɡretfəl/",
+        "us": "/rɪˈɡretfəl/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:regretful#s1",
+      "pos": "adj.",
+      "glossZh": "后悔的；遗憾的",
+      "pronunciationId": "w:regretful#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:regretful#e-da34148eb4b9fb00",
+          "text": "Looking back, I feel really regretful for the times I confirmed the suspicions of people, leaving them scared while I chased the next thrill.",
+          "source": {
+            "paperId": "paper-mock-liaoning-2024-12-famous-schools-joint",
+            "paperTitle": "辽宁省名校联盟2024年高三12月份联合考试",
+            "groupId": "group:paper-mock-liaoning-2024-12-famous-schools-joint:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-liaoning-2024-12-famous-schools-joint:reading-b:6",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 28,
+            "end": 37
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

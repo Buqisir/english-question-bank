@@ -1,0 +1,115 @@
+{
+  "entryId": "w:work-backwards",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "work",
+      "backwards"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "work",
+        "backwards"
+      ],
+      [
+        "works",
+        "backwards"
+      ],
+      [
+        "worked",
+        "backwards"
+      ],
+      [
+        "working",
+        "backwards"
+      ],
+      [
+        "work",
+        "backward"
+      ],
+      [
+        "works",
+        "backward"
+      ],
+      [
+        "worked",
+        "backward"
+      ],
+      [
+        "working",
+        "backward"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "works backwards",
+      "tags": []
+    },
+    {
+      "form": "worked backwards",
+      "tags": []
+    },
+    {
+      "form": "working backwards",
+      "tags": []
+    },
+    {
+      "form": "work backward",
+      "tags": []
+    },
+    {
+      "form": "works backward",
+      "tags": []
+    },
+    {
+      "form": "worked backward",
+      "tags": []
+    },
+    {
+      "form": "working backward",
+      "tags": []
+    }
+  ],
+  "version": 1,
+  "updatedAt": "2026-12-18",
+  "headword": "work backwards",
+  "senses": [
+    {
+      "senseId": "w:work-backwards#s1",
+      "pos": "短语",
+      "glossZh": "倒推；从结果往回推",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

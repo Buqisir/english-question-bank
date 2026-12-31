@@ -1,0 +1,63 @@
+{
+  "entryId": "w:put-oneself-out-there",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "put",
+      "oneself",
+      "out",
+      "there"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "put",
+        "oneself",
+        "out",
+        "there"
+      ]
+    ],
+    "inflects": true
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [],
+  "version": 1,
+  "updatedAt": "2026-12-22",
+  "headword": "put oneself out there",
+  "senses": [
+    {
+      "senseId": "w:put-oneself-out-there#s1",
+      "pos": "短语",
+      "glossZh": "勇敢走出去；主动展示自己（不怕失败）",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

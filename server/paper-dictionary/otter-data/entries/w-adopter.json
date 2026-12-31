@@ -1,0 +1,79 @@
+{
+  "entryId": "w:adopter",
+  "headword": "adopter",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:adopt",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "adopt",
+        "kind": "base",
+        "entryId": "w:adopt"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/əˈdɒptə/",
+    "us": "/əˈdɑːptər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:adopter#p-main",
+      "ipa": {
+        "uk": "/əˈdɒptə/",
+        "us": "/əˈdɑːptər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "adopters",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:adopter#s1",
+      "pos": "n.",
+      "glossZh": "采用者；领养者",
+      "pronunciationId": "w:adopter#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

@@ -1,0 +1,79 @@
+{
+  "entryId": "w:admirer",
+  "headword": "admirer",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:admire",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "admire",
+        "kind": "base",
+        "entryId": "w:admire"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ədˈmaɪərə/",
+    "us": "/ədˈmaɪərər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:admirer#p-main",
+      "ipa": {
+        "uk": "/ədˈmaɪərə/",
+        "us": "/ədˈmaɪərər/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "admirers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:admirer#s1",
+      "pos": "n.",
+      "glossZh": "仰慕者；欣赏者",
+      "pronunciationId": "w:admirer#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

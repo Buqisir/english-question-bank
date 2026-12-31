@@ -1,0 +1,195 @@
+{
+  "entryId": "w:muddy",
+  "headword": "muddy",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:mud",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "mud",
+        "kind": "base",
+        "entryId": "w:mud"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmʌdi/",
+    "us": "/ˈmʌdi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:muddy#p-main",
+      "ipa": {
+        "uk": "/ˈmʌdi/",
+        "us": "/ˈmʌdi/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "muddier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "muddiest",
+      "tags": [
+        "superlative"
+      ]
+    },
+    {
+      "form": "muddies",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "muddying",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "muddied",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:muddy#s1",
+      "pos": "adj.",
+      "glossZh": "沾满泥的；泥泞的",
+      "pronunciationId": "w:muddy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:muddy#e-2809f7d733b7a7ae",
+          "text": "As we walked down a muddy valley, a waterfall blocked our way.",
+          "source": {
+            "paperId": "paper-mock-hubei-xiangyang-2026-03-senior-three-unified-survey-test",
+            "paperTitle": "2026年3月襄阳市高三年级统一调研测试英语试题卷",
+            "groupId": "group:paper-mock-hubei-xiangyang-2026-03-senior-three-unified-survey-test:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-xiangyang-2026-03-senior-three-unified-survey-test:cloze:1",
+              "sentence": 5
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 20,
+            "end": 25
+          }
+        },
+        {
+          "exampleId": "w:muddy#e-a8d0869c3a38f755",
+          "text": "The site will be quite muddy so boots are probably a better idea than trainers if you’re doing the digging, although you’ll need something to change into afterwards.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n093",
+            "paperTitle": "2026年普通高等学校招生全国统一考试(临沂市模拟)英语",
+            "groupId": "group:paper-mock-import-20261026-n093:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 23,
+            "end": 28
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:muddy#s2",
+      "pos": "adj.",
+      "glossZh": "浑浊的",
+      "pronunciationId": "w:muddy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:muddy#s3",
+      "pos": "v.",
+      "glossZh": "弄脏",
+      "pronunciationId": "w:muddy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:muddy#s4",
+      "pos": "v.",
+      "glossZh": "使浑浊",
+      "pronunciationId": "w:muddy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:muddy#s5",
+      "pos": "v.",
+      "glossZh": "使困惑；搅乱思路",
+      "pronunciationId": "w:muddy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

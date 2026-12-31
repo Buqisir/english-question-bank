@@ -1,0 +1,72 @@
+{
+  "entryId": "w:budget-friendly",
+  "headword": "budget-friendly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "budget",
+        "kind": "part",
+        "entryId": "w:budget"
+      },
+      {
+        "text": "friendly",
+        "kind": "part",
+        "entryId": "w:friendly"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌbʌdʒɪt ˈfrendli/",
+    "us": "/ˌbʌdʒɪt ˈfrendli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:budget-friendly#p-main",
+      "ipa": {
+        "uk": "/ˌbʌdʒɪt ˈfrendli/",
+        "us": "/ˌbʌdʒɪt ˈfrendli/"
+      },
+      "ipaSource": "词根读音拼合（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:budget-friendly#s1",
+      "pos": "adj.",
+      "glossZh": "实惠的；省钱的",
+      "pronunciationId": "w:budget-friendly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

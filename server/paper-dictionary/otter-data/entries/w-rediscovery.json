@@ -1,0 +1,79 @@
+{
+  "entryId": "w:rediscovery",
+  "headword": "rediscovery",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:rediscover",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "rediscover",
+        "kind": "base",
+        "entryId": "w:rediscover"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌriːdɪˈskʌvəri/",
+    "us": "/ˌriːdɪˈskʌvəri/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:rediscovery#p-main",
+      "ipa": {
+        "uk": "/ˌriːdɪˈskʌvəri/",
+        "us": "/ˌriːdɪˈskʌvəri/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "rediscoveries",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:rediscovery#s1",
+      "pos": "n.",
+      "glossZh": "重新发现",
+      "pronunciationId": "w:rediscovery#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

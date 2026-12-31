@@ -1,0 +1,144 @@
+{
+  "entryId": "w:steep",
+  "headword": "steep",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/stiːp/",
+    "us": "/stiːp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:steep#p-main",
+      "ipa": {
+        "uk": "/stiːp/",
+        "us": "/stiːp/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "steeps",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "steeping",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "steeped",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "steeper",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "steepest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:steep#s1",
+      "pos": "adj.",
+      "glossZh": "陡峭的；急剧的",
+      "pronunciationId": "w:steep#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:steep#e-cb6768d8e6249fa7",
+          "text": "Along the way, Betty toughed it out through steep, rocky terrain(地形)—especially in Maine and New Hampshire.",
+          "source": {
+            "paperId": "paper-mock-jiangsu-xuzhou-huaian-suqian-lianyungang-2026-01-senior-three-first-survey-test",
+            "paperTitle": "江苏省徐州、淮安、宿迁、连云港四地市2026届高三年级第一次调研测试英语试卷",
+            "groupId": "group:paper-mock-jiangsu-xuzhou-huaian-suqian-lianyungang-2026-01-senior-three-first-survey-test:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-jiangsu-xuzhou-huaian-suqian-lianyungang-2026-01-senior-three-first-survey-test:cloze:3",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 44,
+            "end": 49
+          }
+        },
+        {
+          "exampleId": "w:steep#e-147be74d7f8cbb79",
+          "text": "The physical trail was steep, but the human impulse（冲动）to connect, to stay beside someone in difficulty, was a powerful, leveling force.",
+          "source": {
+            "paperId": "paper-mock-shandong-heze-2026-03-first",
+            "paperTitle": "菏泽市2026年高三一模考试英语试题",
+            "groupId": "group:paper-mock-shandong-heze-2026-03-first:cloze",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-heze-2026-03-first:cloze:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 23,
+            "end": 28
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:steep#s2",
+      "pos": "v.",
+      "glossZh": "使沉浸；浸泡",
+      "pronunciationId": "w:steep#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

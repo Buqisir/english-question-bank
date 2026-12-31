@@ -1,0 +1,108 @@
+{
+  "entryId": "w:paintball",
+  "headword": "paintball",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "paint",
+        "kind": "part",
+        "entryId": "w:paint"
+      },
+      {
+        "text": "ball",
+        "kind": "part",
+        "entryId": "w:ball"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈpeɪntbɔːl/",
+    "us": "/ˈpeɪntbɔːl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:paintball#p-main",
+      "ipa": {
+        "uk": "/ˈpeɪntbɔːl/",
+        "us": "/ˈpeɪntbɔːl/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "paintballs",
+      "tags": [
+        "plural",
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "paintballing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "paintballed",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:paintball#s1",
+      "pos": "n.",
+      "glossZh": "彩弹射击运动",
+      "pronunciationId": "w:paintball#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:paintball#s2",
+      "pos": "v.",
+      "glossZh": "玩彩弹射击",
+      "pronunciationId": "w:paintball#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

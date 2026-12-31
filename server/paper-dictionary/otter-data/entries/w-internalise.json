@@ -1,0 +1,154 @@
+{
+  "entryId": "w:internalise",
+  "headword": "internalise",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:internal",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "internal",
+        "kind": "base",
+        "entryId": "w:internal"
+      },
+      {
+        "text": "ise",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [
+    "internalize"
+  ],
+  "ipa": {
+    "uk": "/ɪnˈtɜːnəlaɪz/",
+    "us": "/ɪnˈtɜːrnəlaɪz/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:internalise#p-main",
+      "ipa": {
+        "uk": "/ɪnˈtɜːnəlaɪz/",
+        "us": "/ɪnˈtɜːrnəlaɪz/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "internalised",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "internalising",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "internalises",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "internalizes",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    },
+    {
+      "form": "internalizing",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "internalized",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:internalise#s1",
+      "pos": "v.",
+      "glossZh": "使内化；吸收（思想、观念）",
+      "pronunciationId": "w:internalise#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:internalise#e-30b52b72fd536fe3",
+          "text": "When the tasks become as routine as brushing teeth, kids internalise that helping with housework is simply part of life.",
+          "source": {
+            "paperId": "paper-gaokao-2026-ii",
+            "paperTitle": "2026年普通高等学校招生全国统一考试（全国II卷）英语学科试题卷",
+            "groupId": "group:paper-gaokao-2026-ii:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2026-ii:seven-choices:4",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 64,
+            "end": 75
+          }
+        },
+        {
+          "exampleId": "w:internalise#e-97bf873a9c60a795",
+          "text": "The core issue is that body size terms are never neutral; they profoundly affect people’s self-respect, internalized weight bias, and clinical communication.",
+          "source": {
+            "paperId": "paper-mock-anhui-jiangnan-ten-schools-2026-march-senior-three-comprehensive-quality-test",
+            "paperTitle": "「江南十校」2026届高三综合素质检测英语试题卷",
+            "groupId": "group:paper-mock-anhui-jiangnan-ten-schools-2026-march-senior-three-comprehensive-quality-test:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-anhui-jiangnan-ten-schools-2026-march-senior-three-comprehensive-quality-test:reading-b:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 104,
+            "end": 116
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

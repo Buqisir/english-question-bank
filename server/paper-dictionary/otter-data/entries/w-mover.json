@@ -1,0 +1,92 @@
+{
+  "entryId": "w:mover",
+  "headword": "mover",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:move",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "move",
+        "kind": "base",
+        "entryId": "w:move"
+      },
+      {
+        "text": "er",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈmuːvə/",
+    "us": "/ˈmuːvər/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:mover#p-main",
+      "ipa": {
+        "uk": "/ˈmuːvə/",
+        "us": "/ˈmuːvər/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "movers",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:mover#s1",
+      "pos": "n.",
+      "glossZh": "搬运工",
+      "pronunciationId": "w:mover#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:mover#s2",
+      "pos": "n.",
+      "glossZh": "走动的人或物",
+      "pronunciationId": "w:mover#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

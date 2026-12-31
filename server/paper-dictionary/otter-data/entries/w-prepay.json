@@ -1,0 +1,97 @@
+{
+  "entryId": "w:prepay",
+  "headword": "prepay",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:pay",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "pre",
+        "kind": "prefix"
+      },
+      {
+        "text": "pay",
+        "kind": "base",
+        "entryId": "w:pay"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌpriːˈpeɪ/",
+    "us": "/ˌpriːˈpeɪ/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:prepay#p-main",
+      "ipa": {
+        "uk": "/ˌpriːˈpeɪ/",
+        "us": "/ˌpriːˈpeɪ/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "prepaying",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "prepaid",
+      "tags": [
+        "past",
+        "participle"
+      ]
+    },
+    {
+      "form": "prepays",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:prepay#s1",
+      "pos": "v.",
+      "glossZh": "预付；提前付款",
+      "pronunciationId": "w:prepay#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

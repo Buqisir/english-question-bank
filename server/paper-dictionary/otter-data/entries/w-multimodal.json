@@ -1,0 +1,113 @@
+{
+  "entryId": "w:multimodal",
+  "headword": "multimodal",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:mode",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "multi",
+        "kind": "prefix"
+      },
+      {
+        "text": "mode",
+        "kind": "base",
+        "entryId": "w:mode"
+      },
+      {
+        "text": "al",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌmʌltiˈməʊdəl/",
+    "us": "/ˌmʌltiˈmoʊdəl/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:multimodal#p-main",
+      "ipa": {
+        "uk": "/ˌmʌltiˈməʊdəl/",
+        "us": "/ˌmʌltiˈmoʊdəl/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:multimodal#s1",
+      "pos": "adj.",
+      "glossZh": "多模态的",
+      "pronunciationId": "w:multimodal#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:multimodal#e-ced89e34dd1921d1",
+          "text": "The following data quantifies student demand for different types of multimodal course materials accordingly.",
+          "source": {
+            "paperId": "paper-mock-shandong-heze-2026-03-first",
+            "paperTitle": "菏泽市2026年高三一模考试英语试题",
+            "groupId": "group:paper-mock-shandong-heze-2026-03-first:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-heze-2026-03-first:reading-a:5",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 68,
+            "end": 78
+          }
+        },
+        {
+          "exampleId": "w:multimodal#e-6d44405f8392ecec",
+          "text": "The team achieved this level of detail by taking a “multimodal” approach.",
+          "source": {
+            "paperId": "paper-mock-shandong-jining-2026-05-third-mock",
+            "paperTitle": "济宁市2026年高考第三次模拟考试英语学科试题卷",
+            "groupId": "group:paper-mock-shandong-jining-2026-05-third-mock:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-shandong-jining-2026-05-third-mock:reading-d:3",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 52,
+            "end": 62
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-29"
+}

@@ -1,0 +1,106 @@
+{
+  "entryId": "w:sign-language",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [],
+  "pattern": {
+    "tokens": [
+      "sign",
+      "language"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "sign",
+        "language"
+      ],
+      [
+        "sign",
+        "languages"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "sign languages",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 2,
+  "updatedAt": "2026-12-28",
+  "headword": "sign language",
+  "senses": [
+    {
+      "senseId": "w:sign-language#s1",
+      "pos": "n.",
+      "glossZh": "手语",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [
+        {
+          "exampleId": "w:sign-language#e-d526f28b23246669",
+          "text": "The school had adopted a teaching style called oralism, which tried to “assimilate” deaf students into the mainstream world by prohibiting their own sign language and instead encouraging them to speak English and lip-read.",
+          "source": {
+            "paperId": "paper-mock-hubei-mingxiao-2025-09",
+            "paperTitle": "湖北省部分名校2025-2026学年度上学期高三9月月考",
+            "groupId": "group:paper-mock-hubei-mingxiao-2025-09:reading-b",
+            "locator": {
+              "paragraphId": "block:paper-mock-hubei-mingxiao-2025-09:reading-b:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 149,
+            "end": 162
+          }
+        },
+        {
+          "exampleId": "w:sign-language#e-37fe1ce9f3aeedc9",
+          "text": "Tate Lancaster, on the team since 2020, learned to communicate fluently with sign language here and found a sense of __63__ (belong) he had never had before.",
+          "source": {
+            "paperId": "paper-mock-zj-huliqu-2026-apr-m2",
+            "paperTitle": "湖州、衢州、丽水2026年4月三地市高三教学质量检测",
+            "groupId": "group:paper-mock-zj-huliqu-2026-apr-m2:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-mock-zj-huliqu-2026-apr-m2:grammar-fill:2",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 77,
+            "end": 90
+          }
+        }
+      ],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

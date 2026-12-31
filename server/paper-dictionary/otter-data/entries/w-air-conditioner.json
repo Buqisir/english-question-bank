@@ -1,0 +1,111 @@
+{
+  "entryId": "w:air-conditioner",
+  "kind": "phrase",
+  "lists": [],
+  "variants": [
+    "air-conditioner"
+  ],
+  "pattern": {
+    "tokens": [
+      "air",
+      "conditioner"
+    ],
+    "separable": false,
+    "alternatives": [
+      [
+        "air",
+        "conditioner"
+      ]
+    ]
+  },
+  "ipa": {
+    "uk": null,
+    "us": null
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [],
+  "forms": [
+    {
+      "form": "air conditioners",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "air-conditioners",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "version": 2,
+  "updatedAt": "2026-12-28",
+  "headword": "air conditioner",
+  "senses": [
+    {
+      "senseId": "w:air-conditioner#s1",
+      "pos": "n.",
+      "glossZh": "空调；空调机",
+      "note": "air-conditioning 指空调系统、空气调节。",
+      "origin": "dictionary",
+      "folded": true,
+      "legacySenseIds": [],
+      "examples": [
+        {
+          "exampleId": "w:air-conditioner#e-ebc83caff0211dfa",
+          "text": "By the way, in case there's a problem with this air conditioner, can I return it?",
+          "source": {
+            "paperId": "paper-gaokao-2020-i",
+            "paperTitle": "2020年普通高等学校招生全国统一考试（新高考Ⅰ）英语试题",
+            "groupId": "group:paper-gaokao-2020-i:listening.short-dialogue",
+            "locator": {
+              "paragraphId": "listening-text-4",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 48,
+            "end": 63
+          }
+        },
+        {
+          "exampleId": "w:air-conditioner#e-ec7162cfd9a71c69",
+          "text": "Well, I was seated beneath an air conditioner.",
+          "source": {
+            "paperId": "paper-mock-hebei-tangshan-2025-01",
+            "paperTitle": "河北省唐山市 2025 届高三上学期 1 月期末考试英语",
+            "groupId": "group:paper-mock-hebei-tangshan-2025-01:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-7",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 30,
+            "end": 45
+          }
+        }
+      ],
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      }
+    }
+  ],
+  "droppedSenses": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "origin": "dictionary",
+  "folded": true
+}

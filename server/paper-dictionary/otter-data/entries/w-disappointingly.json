@@ -1,0 +1,76 @@
+{
+  "entryId": "w:disappointingly",
+  "headword": "disappointingly",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:disappoint",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "disappoint",
+        "kind": "base",
+        "entryId": "w:disappoint"
+      },
+      {
+        "text": "ing",
+        "kind": "suffix"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌdɪsəˈpɔɪntɪŋli/",
+    "us": "/ˌdɪsəˈpɔɪntɪŋli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:disappointingly#p-main",
+      "ipa": {
+        "uk": "/ˌdɪsəˈpɔɪntɪŋli/",
+        "us": "/ˌdɪsəˈpɔɪntɪŋli/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:disappointingly#s1",
+      "pos": "adv.",
+      "glossZh": "令人失望地",
+      "pronunciationId": "w:disappointingly#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

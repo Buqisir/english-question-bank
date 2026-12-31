@@ -1,0 +1,72 @@
+{
+  "entryId": "w:communicative",
+  "headword": "communicative",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:communicate",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "communicate",
+        "kind": "base",
+        "entryId": "w:communicate"
+      },
+      {
+        "text": "ive",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kəˈmjuːnɪkətɪv/",
+    "us": "/kəˈmjuːnɪkətɪv/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:communicative#p-main",
+      "ipa": {
+        "uk": "/kəˈmjuːnɪkətɪv/",
+        "us": "/kəˈmjuːnɪkətɪv/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:communicative#s1",
+      "pos": "adj.",
+      "glossZh": "善于交流的；交流的",
+      "pronunciationId": "w:communicative#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

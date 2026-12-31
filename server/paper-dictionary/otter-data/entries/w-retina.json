@@ -1,0 +1,70 @@
+{
+  "entryId": "w:retina",
+  "headword": "retina",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈretɪnə/",
+    "us": "/ˈretənə/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:retina#p-main",
+      "ipa": {
+        "uk": "/ˈretɪnə/",
+        "us": "/ˈretənə/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "retinas",
+      "tags": [
+        "plural"
+      ]
+    },
+    {
+      "form": "retinae",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:retina#s1",
+      "pos": "n.",
+      "glossZh": "视网膜",
+      "pronunciationId": "w:retina#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

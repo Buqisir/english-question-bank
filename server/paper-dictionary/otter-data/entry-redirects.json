@@ -1,0 +1,304 @@
+{
+  "version": 1,
+  "note": "并进别的词条的旧词条（源 → 保留）。源词条文件留着，但不参与出现索引匹配（otterMatch 跳过、匹配指纹里没有它），出处为空；读侧把源 id 跳到保留词条由 BUB-512 做。源词条的每个义项要么在 sense-moves.json 的 rehome 表里有去向（null = 不搬），要么写进 notMoved。不许链式和循环。2026-12-15 BUB-509 孪生短语合并。",
+  "redirects": {
+    "w:as-many-as-phrase": {
+      "to": "w:as-many-as"
+    },
+    "w:be-based-on": {
+      "to": "w:base-on"
+    },
+    "w:bring-sth-to-life": {
+      "to": "w:bring-to-life"
+    },
+    "w:cant-help-doing-sth": {
+      "to": "w:cant-help"
+    },
+    "w:feel-like-doing-sth": {
+      "to": "w:feel-like"
+    },
+    "w:free-up": {
+      "to": "w:free-sb-sth-up"
+    },
+    "w:get-out-of-doing-sth": {
+      "to": "w:get-out-of"
+    },
+    "w:had-better-do-sth": {
+      "to": "w:had-better"
+    },
+    "w:heat-up-sth": {
+      "to": "w:heat-up"
+    },
+    "w:how-about-doing-sth": {
+      "to": "w:how-about-sth"
+    },
+    "w:keep-sth-in-mind": {
+      "to": "w:keep-in-mind"
+    },
+    "w:left-over": {
+      "to": "w:leave-over"
+    },
+    "w:little-ones": {
+      "to": "w:little-one"
+    },
+    "w:look-forward-to-doing-sth": {
+      "to": "w:look-forward-to"
+    },
+    "w:look-to-do": {
+      "to": "w:look-to"
+    },
+    "w:meant-to": {
+      "to": "w:mean-to"
+    },
+    "w:no-such-thing-as-slot": {
+      "to": "w:no-such-thing-as"
+    },
+    "w:set-about-doing": {
+      "to": "w:set-about"
+    },
+    "w:set-about-doing-sth": {
+      "to": "w:set-about"
+    },
+    "w:take-sb-in": {
+      "to": "w:take-in"
+    },
+    "w:turn-sb-off": {
+      "to": "w:turn-off"
+    },
+    "w:used-to-do": {
+      "to": "w:used-to"
+    },
+    "w:colorful": {
+      "to": "w:colourful"
+    },
+    "w:behavioral": {
+      "to": "w:behavioural"
+    },
+    "w:traveler": {
+      "to": "w:traveller"
+    },
+    "w:skillful": {
+      "to": "w:skilful"
+    },
+    "w:backwards": {
+      "to": "w:backward"
+    },
+    "w:film-maker": {
+      "to": "w:filmmaker"
+    },
+    "w:ground-breaking": {
+      "to": "w:groundbreaking"
+    },
+    "w:non-profit": {
+      "to": "w:nonprofit"
+    },
+    "w:non-stop": {
+      "to": "w:nonstop"
+    },
+    "w:long-time": {
+      "to": "w:longtime"
+    },
+    "w:off-line": {
+      "to": "w:offline"
+    },
+    "w:south-east": {
+      "to": "w:southeast"
+    },
+    "w:center-stage": {
+      "to": "w:centre-stage"
+    },
+    "w:put-sth-in-place": {
+      "to": "w:put-in-place"
+    },
+    "w:disk": {
+      "to": "w:disc"
+    },
+    "w:name-a-after-b": {
+      "to": "w:name-after",
+      "match": true
+    },
+    "w:be-on-to": {
+      "to": "w:be-onto-sth",
+      "match": true
+    },
+    "w:a-big-deal": {
+      "to": "w:big-deal",
+      "match": true
+    },
+    "w:a-fighting-chance": {
+      "to": "w:fighting-chance",
+      "match": true
+    },
+    "w:great-outdoors": {
+      "to": "w:the-great-outdoors",
+      "match": true
+    },
+    "w:boil-sth-down-to-sth": {
+      "to": "w:boil-down-to",
+      "match": true
+    },
+    "w:be-bent-on-doing-sth": {
+      "to": "w:be-bent-on-sth",
+      "match": true
+    },
+    "w:would-sooner-do-sth": {
+      "to": "w:would-sooner",
+      "match": true
+    },
+    "w:apply-oneself-to-sth": {
+      "to": "w:apply-oneself",
+      "match": true
+    },
+    "w:mess-with-sb": {
+      "to": "w:mess-with-sth",
+      "match": true
+    },
+    "w:put-an-animal-to-sleep": {
+      "to": "w:put-to-sleep",
+      "match": true
+    },
+    "w:on-ones-side": {
+      "to": "w:be-on-ones-side",
+      "match": true
+    },
+    "w:be-short-for": {
+      "to": "w:short-for",
+      "match": true
+    },
+    "w:be-hot-on-sth": {
+      "to": "w:hot-on",
+      "match": true
+    },
+    "w:be-in-business": {
+      "to": "w:in-business",
+      "match": true
+    },
+    "w:be-down-to-sth": {
+      "to": "w:down-to",
+      "match": true
+    },
+    "w:be-to-blame": {
+      "to": "w:to-blame",
+      "match": true
+    },
+    "w:be-short-of": {
+      "to": "w:short-of",
+      "match": true
+    },
+    "w:get-dolled-up": {
+      "to": "w:be-dolled-up",
+      "match": true
+    },
+    "w:be-up-to-sb": {
+      "to": "w:up-to",
+      "match": true
+    },
+    "w:ones-heart-is-in-ones-mouth": {
+      "to": "w:heart-in-ones-mouth",
+      "match": true
+    },
+    "w:have-a-sweet-tooth": {
+      "to": "w:sweet-tooth",
+      "match": true
+    },
+    "w:end-of-the-day": {
+      "to": "w:at-the-end-of-the-day",
+      "match": true
+    },
+    "w:its-all-good": {
+      "to": "w:all-good",
+      "match": true
+    },
+    "w:it-turns-out-that": {
+      "to": "w:it-turns-out",
+      "match": true
+    },
+    "w:that-being-said": {
+      "to": "w:that-said",
+      "match": true
+    },
+    "w:just-around-the-corner": {
+      "to": "w:around-the-corner",
+      "match": true
+    },
+    "w:over-and-over-again": {
+      "to": "w:over-and-over",
+      "match": true
+    },
+    "w:right-then-and-there": {
+      "to": "w:then-and-there",
+      "match": true
+    },
+    "w:strike-up-a-conversation": {
+      "to": "w:strike-up",
+      "match": true
+    },
+    "w:cant-wait-to-do": {
+      "to": "w:cant-wait",
+      "match": true
+    },
+    "w:on-ones-behalf": {
+      "to": "w:on-behalf-of-sb",
+      "match": true
+    },
+    "w:in-ones-honour": {
+      "to": "w:in-honour-of",
+      "match": true
+    },
+    "w:with-an-open-mind": {
+      "to": "w:open-mind",
+      "match": true
+    },
+    "w:have-no-idea": {
+      "to": "w:no-idea",
+      "match": true
+    },
+    "w:be-in-order": {
+      "to": "w:in-order",
+      "match": true
+    },
+    "w:be-carried-away": {
+      "to": "w:carry-away",
+      "match": true
+    },
+    "w:be-left-behind": {
+      "to": "w:leave-behind",
+      "match": true,
+      "requeue": [
+        "w:be-left-behind#s1"
+      ]
+    },
+    "w:rock-n-roll": {
+      "to": "w:rock-and-roll",
+      "match": true
+    },
+    "w:apply-yourself": {
+      "to": "w:apply-oneself",
+      "match": true
+    },
+    "w:going-for-gold": {
+      "to": "w:go-for-the-gold",
+      "match": true
+    },
+    "w:by-himself": {
+      "to": "w:by-oneself",
+      "match": true
+    },
+    "w:by-herself": {
+      "to": "w:by-oneself",
+      "match": true
+    },
+    "w:by-myself": {
+      "to": "w:by-oneself",
+      "match": true
+    },
+    "w:by-itself": {
+      "to": "w:by-oneself",
+      "match": true
+    },
+    "w:help-yourself": {
+      "to": "w:help-oneself-to-sth",
+      "match": true
+    }
+  }
+}

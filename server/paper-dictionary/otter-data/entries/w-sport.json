@@ -1,0 +1,242 @@
+{
+  "entryId": "w:sport",
+  "headword": "sport",
+  "kind": "word",
+  "lists": [
+    "3000",
+    "3100"
+  ],
+  "yiwuLists": [
+    "yw2022-3",
+    "yw2022-2"
+  ],
+  "variants": [],
+  "ipa": {
+    "uk": "/spɔːt/",
+    "us": "/spɔːrt/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:sport#p-main",
+      "ipa": {
+        "uk": "/spɔːt/",
+        "us": "/spɔːrt/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "编辑校订（《牛津高阶》记音）"
+    }
+  ],
+  "forms": [
+    {
+      "form": "sports",
+      "tags": [
+        "plural",
+        "present",
+        "singular",
+        "third-person"
+      ]
+    },
+    {
+      "form": "sported",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "sporting",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 35,
+    "mock": 243
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 45
+  },
+  "senses": [
+    {
+      "senseId": "w:sport#s1",
+      "pos": "n.",
+      "glossZh": "体育运动",
+      "pronunciationId": "w:sport#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 35,
+        "mock": 193
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:sport#e-6bac20f410e3a314",
+          "text": "All these stadiums are still functional, still open and still hosting the biggest events in world sport.",
+          "source": {
+            "paperId": "paper-gaokao-2021-national-b",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（全国乙卷）",
+            "groupId": "group:paper-gaokao-2021-national-b:reading-a",
+            "locator": {
+              "paragraph": 5,
+              "paragraphId": "block:paper-gaokao-2021-national-b:reading-a:5",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 98,
+            "end": 103
+          }
+        },
+        {
+          "exampleId": "w:sport#e-ebd7cc06979d9435",
+          "text": "Do you want to be a better athlete in your favorite sport?",
+          "source": {
+            "paperId": "paper-gaokao-2022-i",
+            "paperTitle": "2022年普通高等学校招生全国统一考试英语（新高考Ⅰ卷）",
+            "groupId": "group:paper-gaokao-2022-i:seven-choices",
+            "locator": {
+              "question": 36,
+              "questionId": "question:paper-gaokao-2022-i:36",
+              "option": "D",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 52,
+            "end": 57
+          }
+        },
+        {
+          "exampleId": "w:sport#e-32dacde4f3db33f7",
+          "text": "The Chinese coach __52__ Douglas into one of the best gymnasts in the __53__, helping her skyrocket from an __54__ member of the national team to the top of the sport.",
+          "source": {
+            "paperId": "paper-gaokao-2023-national-b",
+            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国乙卷）",
+            "groupId": "group:paper-gaokao-2023-national-b:cloze",
+            "locator": {
+              "paragraph": 3,
+              "paragraphId": "block:paper-gaokao-2023-national-b:cloze:3",
+              "sentence": 2
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 161,
+            "end": 166
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:sport#s2",
+      "pos": "v.",
+      "glossZh": "穿戴并展示",
+      "pronunciationId": "w:sport#p-main",
+      "note": "如 sport a new hat。",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:sport#s4",
+      "pos": "adj.",
+      "form": "sporting",
+      "glossZh": "体育运动的",
+      "pronunciationId": "w:sport#p-main",
+      "origin": "mock",
+      "counts": {
+        "gaokao": 0,
+        "mock": 5
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:sport#e-d4c9ccbba08ba855",
+          "text": "Situated beneath the Matterhorn in the Swiss Alps, Zermatt is one of Europe’s highest ski resorts (度假村), offering year-round skiing and diverse sporting challenges.",
+          "source": {
+            "paperId": "paper-mock-guangdong-2026-04-second",
+            "paperTitle": "2026年普通高等学校招生全国统一考试模拟测试（二）英语试题",
+            "groupId": "group:paper-mock-guangdong-2026-04-second:reading-a",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-mock-guangdong-2026-04-second:reading-a:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 144,
+            "end": 152
+          }
+        },
+        {
+          "exampleId": "w:sport#e-059da78c8e1de196",
+          "text": "In fact, most of the students on my campus are Chinese, and I interact with them daily through shared coursework and extracurricular activities, like sporting events, including an annual track and field meet and regular football matches.",
+          "source": {
+            "paperId": "paper-mock-import-20261026-n123",
+            "paperTitle": "黄冈市2025年秋季高三年级期末考试英语试卷",
+            "groupId": "group:paper-mock-import-20261026-n123:reading-b",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-mock-import-20261026-n123:reading-b:1",
+              "sentence": 2
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 150,
+            "end": 158
+          }
+        },
+        {
+          "exampleId": "w:sport#e-df6fd45e3d972127",
+          "text": "A letter from a prime minister, a child’s notebook, a prized sporting medal: what do these things have in common?",
+          "source": {
+            "paperId": "paper-mock-zhejiang-hangzhou-2025-11-first-semester-teaching-quality-test",
+            "paperTitle": "2025-2026学年第一学期杭州市高三年级教学质量检测英语学科试题卷",
+            "groupId": "group:paper-mock-zhejiang-hangzhou-2025-11-first-semester-teaching-quality-test:reading-b",
+            "locator": {
+              "paragraph": 1,
+              "paragraphId": "block:paper-mock-zhejiang-hangzhou-2025-11-first-semester-teaching-quality-test:reading-b:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 61,
+            "end": 69
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [
+    {
+      "glossZh": "异常变种、博彩、私情、关门",
+      "reason": "生物专义、历史义或地区义"
+    }
+  ],
+  "version": 3,
+  "updatedAt": "2026-11-25",
+  "origin": "gaokao",
+  "folded": false,
+  "relatedPhrases": [
+    "w:a-good-sport"
+  ]
+}

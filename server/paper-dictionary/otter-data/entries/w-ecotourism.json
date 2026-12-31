@@ -1,0 +1,111 @@
+{
+  "entryId": "w:ecotourism",
+  "headword": "ecotourism",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:tourism",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "eco",
+        "kind": "prefix"
+      },
+      {
+        "text": "tourism",
+        "kind": "base",
+        "entryId": "w:tourism"
+      }
+    ]
+  },
+  "variants": [
+    "eco-tourism"
+  ],
+  "ipa": {
+    "uk": "/ˈiːkəʊtʊərɪzəm/",
+    "us": "/ˈiːkoʊtʊrɪzəm/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:ecotourism#p-main",
+      "ipa": {
+        "uk": "/ˈiːkəʊtʊərɪzəm/",
+        "us": "/ˈiːkoʊtʊrɪzəm/"
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:ecotourism#s1",
+      "pos": "n.",
+      "glossZh": "生态旅游",
+      "pronunciationId": "w:ecotourism#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:ecotourism#e-0d3484e3d920f637",
+          "text": "Ecotourism is commonly regarded as low impact（影响）travel to undisturbed places.",
+          "source": {
+            "paperId": "paper-gaokao-2021-national-b",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（全国乙卷）",
+            "groupId": "group:paper-gaokao-2021-national-b:grammar-fill",
+            "locator": {
+              "paragraphId": "block:paper-gaokao-2021-national-b:grammar-fill:1",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 0,
+            "end": 10
+          }
+        },
+        {
+          "exampleId": "w:ecotourism#e-11f6abc16428d7ba",
+          "text": "● Ecotourism, such as in Costa Rica and Malaysia, introduces people to the natural world and provides long-term income to local people and governments.",
+          "source": {
+            "paperId": "paper-hz-2026-apr-gaosan-quality",
+            "paperTitle": "2025学年第二学期杭州市高三年级教学质量检测",
+            "groupId": "group:paper-hz-2026-apr-gaosan-quality:reading-a",
+            "locator": {
+              "paragraphId": "block:paper-hz-2026-apr-gaosan-quality:reading-a:4",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 2,
+            "end": 12
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 4,
+  "updatedAt": "2026-12-29"
+}

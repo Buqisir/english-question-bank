@@ -1,0 +1,72 @@
+{
+  "entryId": "w:fearfully",
+  "headword": "fearfully",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:fearful",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "fearful",
+        "kind": "base",
+        "entryId": "w:fearful"
+      },
+      {
+        "text": "ly",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈfɪəfəli/",
+    "us": "/ˈfɪrfəli/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:fearfully#p-main",
+      "ipa": {
+        "uk": "/ˈfɪəfəli/",
+        "us": "/ˈfɪrfəli/"
+      },
+      "ipaSource": "人工核定（《牛津高阶》记音）",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:fearfully#s1",
+      "pos": "adv.",
+      "glossZh": "害怕地",
+      "pronunciationId": "w:fearfully#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-22"
+}

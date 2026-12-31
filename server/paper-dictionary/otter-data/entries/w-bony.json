@@ -1,0 +1,85 @@
+{
+  "entryId": "w:bony",
+  "headword": "bony",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:bone",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "bone",
+        "kind": "base",
+        "entryId": "w:bone"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbəʊni/",
+    "us": "/ˈboʊni/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:bony#p-main",
+      "ipa": {
+        "uk": "/ˈbəʊni/",
+        "us": "/ˈboʊni/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "bonier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "boniest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:bony#s1",
+      "pos": "adj.",
+      "glossZh": "瘦削的；骨感的",
+      "pronunciationId": "w:bony#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

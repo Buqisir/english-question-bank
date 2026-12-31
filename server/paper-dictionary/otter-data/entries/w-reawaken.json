@@ -1,0 +1,97 @@
+{
+  "entryId": "w:reawaken",
+  "headword": "reawaken",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:awaken",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "re",
+        "kind": "prefix"
+      },
+      {
+        "text": "awaken",
+        "kind": "base",
+        "entryId": "w:awaken"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˌriːəˈweɪkən/",
+    "us": "/ˌriːəˈweɪkən/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:reawaken#p-main",
+      "ipa": {
+        "uk": "/ˌriːəˈweɪkən/",
+        "us": "/ˌriːəˈweɪkən/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "needsCheck": [
+        "us"
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "form": "reawakened",
+      "tags": [
+        "participle",
+        "past"
+      ]
+    },
+    {
+      "form": "reawakening",
+      "tags": [
+        "participle",
+        "present"
+      ]
+    },
+    {
+      "form": "reawakens",
+      "tags": [
+        "present",
+        "third-person"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:reawaken#s1",
+      "pos": "v.",
+      "glossZh": "重新唤起；再次唤醒",
+      "pronunciationId": "w:reawaken#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

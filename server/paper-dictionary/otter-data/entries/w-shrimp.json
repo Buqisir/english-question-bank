@@ -1,0 +1,71 @@
+{
+  "entryId": "w:shrimp",
+  "headword": "shrimp",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "offSyllabus",
+  "variants": [],
+  "ipa": {
+    "uk": "/ʃrɪmp/",
+    "us": "/ʃrɪmp/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:shrimp#p-main",
+      "ipa": {
+        "uk": "/ʃrɪmp/",
+        "us": "/ʃrɪmp/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "shrimps",
+      "tags": [
+        "US",
+        "plural"
+      ]
+    },
+    {
+      "form": "shrimp",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:shrimp#s1",
+      "pos": "n.",
+      "glossZh": "虾",
+      "pronunciationId": "w:shrimp#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-23"
+}

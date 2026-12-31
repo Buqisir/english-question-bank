@@ -1,0 +1,123 @@
+{
+  "entryId": "w:per",
+  "headword": "per",
+  "kind": "word",
+  "lists": [
+    "3000",
+    "3100"
+  ],
+  "variants": [],
+  "ipa": {
+    "uk": "/pɜː/",
+    "us": "/pɜːr/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:per#p-main",
+      "ipa": {
+        "uk": "/pɜː/",
+        "us": "/pɜːr/"
+      },
+      "audio": {
+        "uk": null,
+        "us": null
+      },
+      "ipaSource": "人工核定（比对开放发音资料，未逐条查《牛津高阶》）"
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 16,
+    "mock": 168
+  },
+  "unassignedCounts": {
+    "gaokao": 4,
+    "mock": 13
+  },
+  "senses": [
+    {
+      "senseId": "w:per#s1",
+      "pos": "prep.",
+      "glossZh": "每；每一",
+      "pronunciationId": "w:per#p-main",
+      "origin": "gaokao",
+      "counts": {
+        "gaokao": 12,
+        "mock": 155
+      },
+      "folded": false,
+      "examples": [
+        {
+          "exampleId": "w:per#e-cbac4fa3f91980eb",
+          "text": "Tickets: £7.50 per session",
+          "source": {
+            "paperId": "paper-gaokao-2021-ii",
+            "paperTitle": "2021年普通高等学校招生全国统一考试（新高考Ⅱ）英语试题",
+            "groupId": "group:paper-gaokao-2021-ii:reading-a",
+            "locator": {
+              "paragraph": 10,
+              "paragraphId": "block:paper-gaokao-2021-ii:reading-a:10",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 15,
+            "end": 18
+          }
+        },
+        {
+          "exampleId": "w:per#e-a9d793bb02ad3241",
+          "text": "First announced in April, 2016, the tax which applies to soft drinks containing more than 5g of sugar per 100ml, was introduced to help reduce childhood obesity（肥胖）.",
+          "source": {
+            "paperId": "paper-gaokao-2022-national-b",
+            "paperTitle": "2022 年普通高等学校招生全国统一考试英语（全国乙卷）",
+            "groupId": "group:paper-gaokao-2022-national-b:reading-d",
+            "locator": {
+              "paragraph": 2,
+              "paragraphId": "block:paper-gaokao-2022-national-b:reading-d:2",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 102,
+            "end": 105
+          }
+        },
+        {
+          "exampleId": "w:per#e-a6a2ba04a0658e65",
+          "text": "•Fees: $ 365 per week.",
+          "source": {
+            "paperId": "paper-gaokao-2023-zhejiang-jan",
+            "paperTitle": "2023年1月浙江高考英语",
+            "groupId": "group:paper-gaokao-2023-zhejiang-jan:reading-a",
+            "locator": {
+              "paragraph": 8,
+              "paragraphId": "block:paper-gaokao-2023-zhejiang-jan:reading-a:8",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 13,
+            "end": 16
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 5,
+  "updatedAt": "2026-12-30",
+  "origin": "gaokao",
+  "folded": false,
+  "relatedPhrases": [
+    "w:as-per",
+    "w:per-cent"
+  ]
+}

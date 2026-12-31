@@ -1,0 +1,109 @@
+{
+  "entryId": "w:courageous",
+  "headword": "courageous",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:courage",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "courage",
+        "kind": "base",
+        "entryId": "w:courage"
+      },
+      {
+        "text": "ous",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/kəˈreɪdʒəs/",
+    "us": "/kəˈreɪdʒəs/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:courageous#p-main",
+      "ipa": {
+        "uk": "/kəˈreɪdʒəs/",
+        "us": "/kəˈreɪdʒəs/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:courageous#s1",
+      "pos": "adj.",
+      "glossZh": "勇敢的；有勇气的",
+      "pronunciationId": "w:courageous#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:courageous#e-a0f7bced66f5e97e",
+          "text": "Recognizing this is the first step toward reclaiming the courageous curiosity that defines our earliest years.",
+          "source": {
+            "paperId": "paper-mock-2026-01-shandong-jinan-gaosan-first",
+            "paperTitle": "济南市2026届高三第一次模拟考试",
+            "groupId": "group:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d",
+            "locator": {
+              "paragraphId": "block:paper-mock-2026-01-shandong-jinan-gaosan-first:reading-d:5",
+              "sentence": 4
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 57,
+            "end": 67
+          }
+        },
+        {
+          "exampleId": "w:courageous#e-7d8295117bdac3cd",
+          "text": "Develop strong ties with students from around the world through identity reflection, courageous conversations, active listening, and fun activities.",
+          "source": {
+            "paperId": "paper-mock-shandong-qingdao-2026-02-first-semester-final-academic-proficiency-test",
+            "paperTitle": "青岛市2025-2026学年度第一学期期末学业水平检测 高三英语",
+            "groupId": "group:paper-mock-shandong-qingdao-2026-02-first-semester-final-academic-proficiency-test:reading-a",
+            "locator": {
+              "paragraphId": "cell:paper-mock-shandong-qingdao-2026-02-first-semester-final-academic-proficiency-test:reading-a:ocr-916a21169272a7ae:2:2",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 85,
+            "end": 95
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 2,
+  "updatedAt": "2026-12-28"
+}

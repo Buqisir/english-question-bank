@@ -1,0 +1,173 @@
+{
+  "entryId": "w:breakthrough",
+  "headword": "breakthrough",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "compound",
+  "morphology": {
+    "kind": "compound",
+    "parts": [
+      {
+        "text": "break",
+        "kind": "part",
+        "entryId": "w:break"
+      },
+      {
+        "text": "through",
+        "kind": "part",
+        "entryId": "w:through"
+      }
+    ],
+    "phrase": {
+      "entryId": "w:break-through",
+      "headword": "break through"
+    }
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈbreɪkθruː/",
+    "us": "/ˈbreɪkθruː/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:breakthrough#p-main",
+      "ipa": {
+        "uk": "/ˈbreɪkθruː/",
+        "us": "/ˈbreɪkθruː/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "breakthroughs",
+      "tags": [
+        "plural"
+      ]
+    }
+  ],
+  "relatedPhrases": [
+    "w:break-through"
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:breakthrough#s1",
+      "pos": "n.",
+      "glossZh": "重大突破；重大进展",
+      "pronunciationId": "w:breakthrough#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:breakthrough#e-3f5e9b81c27c24b1",
+          "text": "And it was interesting to say that a kid made his breakthrough already at the age of 10.",
+          "source": {
+            "paperId": "paper-gaokao-2023-national-a",
+            "paperTitle": "2023 年普通高等学校招生全国统一考试英语（全国甲卷）",
+            "groupId": "group:paper-gaokao-2023-national-a:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-10",
+              "sentence": 1
+            }
+          },
+          "tier": "gaokao",
+          "target": {
+            "start": 50,
+            "end": 62
+          }
+        },
+        {
+          "exampleId": "w:breakthrough#e-3520879eb2604f99",
+          "text": "Maybe you could be on the edge of a breakthrough for an educational technology startup business.",
+          "source": {
+            "paperId": "paper-mock-hubei-wuchang-2026-05",
+            "paperTitle": "武汉市武昌区2026届高三年级5月质量检测英语试题",
+            "groupId": "group:paper-mock-hubei-wuchang-2026-05:listening.long-form",
+            "locator": {
+              "paragraphId": "listening-text-9",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 36,
+            "end": 48
+          }
+        }
+      ]
+    },
+    {
+      "senseId": "w:breakthrough#s2",
+      "pos": "adj.",
+      "glossZh": "突破性的；重大进展的",
+      "pronunciationId": "w:breakthrough#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": [
+        {
+          "exampleId": "w:breakthrough#e-872c73b29166200b",
+          "text": "The “eureka moment” – that sudden breakthrough insight – is celebrated as the peak of innovation.",
+          "source": {
+            "paperId": "paper-mock-fujian-quanzhou-2026-05-graduating-adaptability-exam",
+            "paperTitle": "泉州市2026届高中毕业班适应性练习卷 英语试题",
+            "groupId": "group:paper-mock-fujian-quanzhou-2026-05-graduating-adaptability-exam:reading-c",
+            "locator": {
+              "paragraphId": "block:paper-mock-fujian-quanzhou-2026-05-graduating-adaptability-exam:reading-c:1",
+              "sentence": 1
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 34,
+            "end": 46
+          }
+        },
+        {
+          "exampleId": "w:breakthrough#e-a7b93bc145efc2b1",
+          "text": "A newspaper found that puffed-up bosses at high-tech firms had a better record of making breakthrough innovations if they were watched by powerful and expert boards.",
+          "source": {
+            "paperId": "paper-mock-guangdong-guangzhou-2026-04-second",
+            "paperTitle": "2026年广州市普通高中毕业班综合测试（二）英语试题",
+            "groupId": "group:paper-mock-guangdong-guangzhou-2026-04-second:seven-choices",
+            "locator": {
+              "paragraphId": "block:paper-mock-guangdong-guangzhou-2026-04-second:seven-choices:4",
+              "sentence": 3
+            }
+          },
+          "tier": "mock",
+          "target": {
+            "start": 89,
+            "end": 101
+          }
+        }
+      ]
+    }
+  ],
+  "droppedSenses": [],
+  "version": 3,
+  "updatedAt": "2026-12-28"
+}

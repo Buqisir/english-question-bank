@@ -1,0 +1,98 @@
+{
+  "entryId": "w:stormy",
+  "headword": "stormy",
+  "kind": "word",
+  "lists": [],
+  "indexTier": "derived",
+  "derivedFrom": "w:storm",
+  "morphology": {
+    "kind": "derivation",
+    "parts": [
+      {
+        "text": "storm",
+        "kind": "base",
+        "entryId": "w:storm"
+      },
+      {
+        "text": "y",
+        "kind": "suffix"
+      }
+    ]
+  },
+  "variants": [],
+  "ipa": {
+    "uk": "/ˈstɔːmi/",
+    "us": "/ˈstɔːrmi/"
+  },
+  "audio": {
+    "uk": null,
+    "us": null
+  },
+  "pronunciations": [
+    {
+      "pronunciationId": "w:stormy#p-main",
+      "ipa": {
+        "uk": "/ˈstɔːmi/",
+        "us": "/ˈstɔːrmi/"
+      },
+      "ipaSource": "离线词典",
+      "audio": {
+        "uk": null,
+        "us": null
+      }
+    }
+  ],
+  "forms": [
+    {
+      "form": "stormier",
+      "tags": [
+        "comparative"
+      ]
+    },
+    {
+      "form": "stormiest",
+      "tags": [
+        "superlative"
+      ]
+    }
+  ],
+  "counts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "unassignedCounts": {
+    "gaokao": 0,
+    "mock": 0
+  },
+  "senses": [
+    {
+      "senseId": "w:stormy#s1",
+      "pos": "adj.",
+      "glossZh": "有暴风雨的",
+      "pronunciationId": "w:stormy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    },
+    {
+      "senseId": "w:stormy#s2",
+      "pos": "adj.",
+      "glossZh": "激烈的；动荡的",
+      "pronunciationId": "w:stormy#p-main",
+      "origin": "dictionary",
+      "counts": {
+        "gaokao": 0,
+        "mock": 0
+      },
+      "folded": true,
+      "examples": []
+    }
+  ],
+  "droppedSenses": [],
+  "version": 1,
+  "updatedAt": "2026-12-19"
+}

@@ -1,0 +1,430 @@
+/* Shared canonical paper flow. Screen and Print/PDF provide only calibrated
+ * custom properties; interaction, responsive chrome and pagination stay local. */
+
+:is(.ps-section[data-canonical-seven-choices-section], .question-group[data-canonical-group-type="sevenChoices"]),
+:is(.ps-section[data-canonical-cloze-section], .question-group[data-canonical-group-type="cloze"]),
+:is(.ps-section[data-canonical-grammar-fill-section], .question-group[data-canonical-group-type="grammarFill"]) {
+  margin-bottom: 0;
+}
+
+:is(.ps-paragraph, .question-group .passage p) {
+  text-indent: var(--paper-passage-indent, var(--ps-passage-indent));
+}
+
+[data-canonical-continuation-material-alignment="justify"]
+  [data-canonical-continuation-writing-rhythm-role="material_paragraph"] {
+  text-align: justify;
+}
+
+/* Bound gold-reference roles override legacy .exam/.handout paragraph gaps
+ * and Screen's generic section spacing. Titles, notices, options and supplied
+ * answer-box text are deliberately not ordinary prose. Historical bindings
+ * emit no marker and keep their original layout. */
+:is(.ps-surface, .question-group)[data-canonical-role-layout="golden_reference_v1"] p:is(
+  [data-canonical-reading-role="body"],
+  [data-canonical-seven-choices-rhythm-role="passage_body_line"],
+  [data-canonical-cloze-rhythm-role="passage_body_line"],
+  [data-canonical-grammar-fill-rhythm-role="passage_body_line"],
+  [data-canonical-application-writing-rhythm-role="prompt_line"],
+  [data-canonical-continuation-writing-rhythm-role="material_paragraph"]
+) {
+  text-align: justify;
+  text-align-last: auto;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+/* English prose justifies between words, not inside Chinese glosses. Keep
+ * Chinese application prompts and historical bindings on their existing policy. */
+:is(.ps-surface, .question-group)[data-canonical-role-layout="golden_reference_v1"] p:is(
+  [data-canonical-reading-role="body"],
+  [data-canonical-seven-choices-rhythm-role="passage_body_line"],
+  [data-canonical-cloze-rhythm-role="passage_body_line"],
+  [data-canonical-grammar-fill-rhythm-role="passage_body_line"],
+  [data-canonical-continuation-writing-rhythm-role="material_paragraph"]
+) {
+  text-justify: inter-word;
+}
+
+/* Canonical rich text contains semantic newlines, not raw PDF/OCR wrapping.
+ * Preserve these within reading paragraphs and native table cells, without
+ * changing text/IDs or turning every source line into a new paragraph. */
+[data-canonical-role-layout="golden_reference_v1"] :is(
+  [data-canonical-reading-role], [data-canonical-cell-id]
+) [data-canonical-content-node-id] {
+  white-space: pre-line;
+}
+
+[data-canonical-role-layout="golden_reference_v1"]
+  p[data-canonical-reading-role="body"][data-canonical-source-bullet-lines] {
+  text-indent: 0;
+}
+
+:is(.ps-surface, .question-group)[data-canonical-role-layout="golden_reference_v1"] p:is(
+  [data-canonical-application-writing-rhythm-role="notice_line"],
+  [data-canonical-continuation-writing-rhythm-role="notice_line"]
+) {
+  margin: 18pt 0 0;
+  text-align: left;
+  text-indent: 0;
+}
+
+[data-canonical-role-layout="golden_reference_v1"] :is(
+  [data-canonical-application-notice-line], [data-canonical-continuation-notice-line],
+  .ps-canonical-application-notice-line
+) {
+  text-indent: 0;
+}
+
+[data-canonical-role-layout="golden_reference_v1"] .canonical-continuation-material.ps-section {
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+/* Keep headings with their following content, not whole long passages. Both
+ * break spellings are needed by browser print and the paged PDF consumer.
+ * Paged's break handler splits selector lists without parsing :is() commas. */
+.section-header[data-canonical-role-layout="golden_reference_v1"],
+.reading-meta-instruction[data-canonical-role-layout="golden_reference_v1"],
+[data-canonical-role-layout="golden_reference_v1"] [data-canonical-reading-role="title"],
+[data-canonical-role-layout="golden_reference_v1"] [data-canonical-reading-role="subtitle"],
+[data-canonical-role-layout="golden_reference_v1"] [data-canonical-writing-chrome-role],
+[data-canonical-role-layout="golden_reference_v1"] [data-canonical-seven-choices-rhythm-role="passage_title"],
+[data-canonical-role-layout="golden_reference_v1"] [data-canonical-seven-choices-rhythm-role="passage_subtitle"] {
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+:is(.ps-paragraph, .question-group .passage p)[data-canonical-seven-choices-rhythm-role="passage_body_line"] {
+  margin: 0;
+  line-height: var(--paper-seven-baseline);
+}
+
+:is(.ps-paragraph, .question-group .passage p)[data-canonical-cloze-rhythm-role="passage_body_line"] {
+  margin: 0;
+  line-height: var(--paper-cloze-baseline);
+}
+
+:is(.ps-paragraph, .question-group .passage p)[data-canonical-grammar-fill-rhythm-role="passage_body_line"] {
+  margin: 0;
+  line-height: var(--paper-grammar-fill-baseline);
+}
+
+:is(.ps-paragraph, .question-group .passage p):is(
+  [data-canonical-seven-choices-rhythm-role="passage_title"],
+  [data-canonical-seven-choices-rhythm-role="passage_subtitle"]
+) {
+  margin: 0;
+  font-weight: 700;
+  text-indent: 0;
+}
+
+:is(.ps-paragraph, .question-group .passage p)[data-canonical-seven-choices-rhythm-role="passage_title"] {
+  text-align: center;
+}
+
+:is(.ps-option-bank, .canonical-option-bank) {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+:is(.ps-option-bank-item, .canonical-option-bank-item)[data-canonical-seven-choices-rhythm-role="bank_option_line"] {
+  display: flex;
+  align-items: baseline;
+  gap: var(--paper-bank-label-gap);
+  margin: 0;
+  line-height: var(--paper-seven-baseline);
+  break-inside: avoid;
+}
+
+:is(.ps-option-bank-label, .canonical-option-bank-label) { flex: 0 0 auto; }
+:is(.ps-option-bank-text, .canonical-option-bank-text) { min-width: 0; }
+
+:is(.ps-option-list--four_columns, .ps-question-options-inline--four_columns, .canonical-options--four_columns) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  white-space: nowrap;
+}
+
+:is(.ps-option-list--two_by_two, .ps-question-options-inline--two_by_two, .canonical-options--two_by_two) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  white-space: nowrap;
+}
+
+:is(.ps-option-list--one_column, .ps-question-options-inline--one_column, .canonical-options--one_column) {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+:is(.ps-option-list--canonical > .ps-option, .ps-question-options-inline-item, .canonical-options > span) {
+  break-inside: avoid;
+}
+
+:is([data-canonical-group-type="cloze"] .ps-question-options-inline--four_columns .ps-question-options-inline-item,
+    .question-group[data-canonical-group-type="cloze"] .canonical-options > span) {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: var(--paper-cloze-label-gap);
+  min-width: 0;
+  align-items: baseline;
+  white-space: normal;
+}
+
+:is(.canonical-listening-surface .ps-option-list, .options-grid--listening) {
+  display: grid;
+}
+
+:is(.canonical-listening-surface .ps-option-list--three_columns, .canonical-options--three_columns) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+:is(.canonical-listening-surface .ps-question, .question-group[data-canonical-group-type="listening"] .question) {
+  margin: 0;
+  line-height: var(--paper-listening-step, 18pt);
+}
+
+/* Listening numbers and option labels are ordinary exam text. Override
+ * Screen's generic .ps-question-no/.ps-option-label and Print's .qnum
+ * bold defaults on the owning surface; preserve the A/B/C geometry. */
+:is(.canonical-listening-surface .ps-question-no,
+    .canonical-listening-surface .ps-option-label,
+    .question-group[data-canonical-group-type="listening"] .qnum) {
+  font-weight: 400;
+}
+
+/* Listening owns its rhythm: override generic question/option spacing without
+ * changing other families or the horizontal A/B/C geometry. */
+:is(.canonical-listening-surface .ps-question-list,
+    .canonical-listening-surface .ps-option-list,
+    .question-group[data-canonical-group-type="listening"] .stem,
+    .question-group[data-canonical-group-type="listening"] .question > .canonical-options) {
+  margin-top: 0;
+  margin-bottom: 0;
+  row-gap: 0;
+}
+:is(.canonical-listening-surface .ps-question-stem,
+    .canonical-listening-surface .ps-option) { line-height: 18pt; }
+
+:is(.ps-listening-chrome, .canonical-listening-chrome) :is(h2, h3, p),
+:is(.ps-listening-example, .canonical-listening-example) p { margin: 0; }
+
+/* Half-line separation before a subsection; this deliberately overrides the
+ * chrome paragraph reset above, not the distance below the part heading. */
+:is(.ps-listening-chrome, .canonical-listening-chrome) .canonical-listening-transfer-notice {
+  margin: 0 0 9pt;
+  line-height: 18pt;
+}
+
+:is(.ps-listening-part, .canonical-listening-part),
+:is(.ps-listening-section, .canonical-listening-section) { font-size: inherit; line-height: 18pt; }
+
+:is(.ps-listening-section, .canonical-listening-section) { font-weight: 400; }
+.canonical-listening-transfer-notice { text-indent: 2em; }
+
+:is(.ps-listening-instruction, .canonical-listening-instruction) { line-height: 18pt; text-indent: 2em; }
+
+:is(.ps-listening-example, .canonical-listening-example) { margin: 9pt 0 18pt; line-height: 18pt; }
+:is(.ps-listening-example-options, .canonical-listening-example-options) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-left: 21pt;
+}
+:is(.ps-listening-example-answer, .canonical-listening-example-answer) { text-align: left; }
+:is(.ps-listening-segment-cue, .canonical-listening-segment-cue) {
+  list-style: none;
+  margin: 18pt 0 0;
+  line-height: 18pt;
+}
+
+/* Total line-to-line gaps: 2 lines at notices/subsection boundaries, 3 at the
+ * listening-to-reading boundary. Screen's flex gap already contributes space;
+ * Print is block flow. Do not add that space twice. */
+.canonical-paper-opening:has(~ [data-canonical-group-type="listening"]) {
+  margin-bottom: calc(18pt - var(--pb-block-gap, 0px));
+}
+.question-group[data-canonical-group-type="listening"] + .question-group[data-canonical-group-type="listening"],
+.paper-browse-group-card[data-canonical-group-type="listening"] ~ .paper-browse-group-card[data-canonical-group-type="listening"] {
+  margin-top: calc(18pt - var(--pb-block-gap, 0px));
+}
+[data-canonical-group-type="listening"] ~ .section-header[data-canonical-reading-rhythm-role="part_title"],
+[data-canonical-group-type="listening"] ~ .paper-browse-part-heading[data-canonical-reading-rhythm-role="part_title"] {
+  margin-top: calc(36pt - var(--pb-block-gap, 0px));
+}
+
+.canonical-paper-opening {
+  /* Page padding already owns the top margin. Do not add a second cover margin.
+     Fixed-page plans may still explicitly adjust these shared cover gaps. */
+  padding-top: var(--canonical-cover-page-top-to-title, 0pt);
+}
+.canonical-paper-mock-name {
+  margin: 0 0 8pt;
+  text-align: center;
+  font-size: 18pt;
+  font-weight: 700;
+  line-height: 27pt;
+  overflow-wrap: anywhere;
+}
+.canonical-paper-cover-title {
+  margin: 0 0 var(--canonical-cover-title-to-notices, 72pt);
+  text-align: center;
+  font-size: 20pt;
+  line-height: 1;
+}
+/* 卷头卷名（BUB-524）：非真题只印这一行，没有单独的「英 语」。字号由
+ * shared/paper-canonical/paperCoverName.mjs 按真实字宽算好（18→15pt），
+ * 打印版心 482pt 内一行放下；屏幕窄时允许折行，方阵挪到卷名上方。 */
+.canonical-paper-cover-title.canonical-paper-cover-name {
+  font-size: var(--canonical-cover-name-size, 18pt);
+  font-weight: 700;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  /* 字号按学生卷 PDF 的 482pt 版心算（页边 20mm）。整卷页和原打印页的版心是 459pt（页边 24mm），
+   * 卷名这一行往两边页边各借最多 12pt，和 PDF 一样一行放下，不在末尾孤一两个字。 */
+  margin-inline: max(-12pt, calc((100% - 482pt) / 2));
+}
+/* 屏幕窄时折行：卷名按自然段落（年份后、顿号后、年级前、「英语」前等）切成行内块，
+ * 只在块与块之间折行，块里不断；一块本身比一行还长时才在块里断。各行长短均衡。
+ * 打印一行放得下，不受影响。 */
+.canonical-paper-cover-name,
+.canonical-cover-name-lead,
+.canonical-cover-name-rest {
+  text-wrap: balance;
+}
+.canonical-cover-name-chunk {
+  display: inline-block;
+  max-width: 100%;
+}
+.canonical-paper-cover-name[data-cover-name-kind="matrix"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: 0.6em;
+}
+.canonical-cover-name-matrix {
+  display: inline-flex;
+  flex-direction: column;
+  font-size: 10.5pt;
+  font-weight: 400;
+  line-height: 13.5pt;
+}
+.canonical-cover-name-matrix-row {
+  display: flex;
+  justify-content: center;
+  column-gap: 0.8em;
+  white-space: nowrap;
+}
+.canonical-paper-cover-notices { line-height: 18pt; }
+.canonical-paper-cover-notices ol { margin: 0; padding: 0; list-style: none; counter-reset: cover-notice; }
+.canonical-paper-cover-notices li { margin: 0; text-indent: 2em; counter-increment: cover-notice; }
+.canonical-paper-cover-notices li::before { content: counter(cover-notice) ". "; }
+
+.canonical-paper-opening ~ :is(
+  .paper-browse-part-heading,
+  .paper-browse-section-heading,
+  .paper-browse-instruction
+):has(~ .paper-browse-group-card[data-canonical-group-type="listening"]) {
+  display: none;
+}
+
+:is(.paper-browse-part-heading, .section-header--part,
+    .pi-writing-part, [data-canonical-writing-chrome-role="part_heading"]) {
+  margin-left: var(--paper-part-indent, var(--ps-part-heading-indent));
+  font-family: var(--paper-part-font, var(--ps-font-stack-heading));
+  font-size: var(--paper-heading-size, var(--ps-font-size));
+  font-weight: 700;
+}
+
+:is(.paper-browse-section-heading, .section-header--section,
+    .pi-writing-section, [data-canonical-writing-chrome-role="section_heading"]) {
+  margin-left: var(--paper-section-indent, var(--ps-section-heading-indent));
+  font-family: var(--paper-section-font, var(--ps-section-heading-font-stack));
+  font-size: var(--paper-heading-size, var(--ps-section-heading-font-size));
+  line-height: var(--paper-heading-line-height, var(--ps-section-heading-line-height));
+  font-weight: var(--paper-section-weight, var(--ps-section-heading-visible-weight));
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+:is(.paper-browse-instruction, .pi-writing-instruction, [data-canonical-writing-chrome-role="instruction"]) {
+  white-space: pre-line;
+  text-indent: var(--paper-instruction-indent, var(--ps-group-instruction-indent));
+  font-weight: var(--paper-instruction-weight, var(--ps-instruction-visible-weight));
+}
+
+:is(.pi-writing-answer-box, .writing-answer-box) {
+  position: relative;
+  box-sizing: border-box;
+}
+
+:is(.pi-writing-answer-box--application, .canonical-application-response) {
+  display: flex;
+  flex-direction: column;
+  width: var(--paper-application-response-width, var(--application-writing-response-width));
+  height: var(--paper-application-response-height, var(--application-writing-response-height));
+  max-width: 100%;
+  padding: var(--paper-application-response-padding, var(--application-writing-response-padding));
+  margin-top: var(--paper-application-response-margin-top, var(--application-writing-response-margin-top));
+  align-self: center;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+:is(.pi-writing-answer-box--continuation, .canonical-continuation-response) {
+  width: var(--paper-continuation-response-width, var(--continuation-writing-response-width));
+  height: var(--paper-continuation-response-height, var(--continuation-writing-response-height));
+  max-width: 100%;
+  margin-top: var(--paper-continuation-response-margin-top, var(--continuation-writing-response-margin-top));
+  padding: var(--paper-continuation-response-padding, var(--continuation-writing-response-padding-block) var(--continuation-writing-response-padding-inline));
+  align-self: center;
+}
+
+:is(.pi-writing-answer-box--continuation .pi-writing-answer-top, .canonical-continuation-response) {
+  display: grid;
+  grid-template-rows: var(--paper-continuation-second-row, var(--continuation-writing-starter-second-row)) minmax(0, 1fr);
+}
+
+:is(.pi-writing-continuation-row, .writing-continuation-row) {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  padding-top: var(--paper-continuation-row-inset, var(--continuation-writing-starter-row-inset));
+  box-sizing: border-box;
+}
+
+:is(.pi-writing-answer-box--continuation .pi-writing-answer-given, .writing-starter-line) {
+  margin: 0 var(--paper-continuation-trailing-inset, var(--continuation-writing-starter-trailing-inset)) 0 var(--paper-continuation-starter-indent, var(--continuation-writing-starter-indent));
+  min-height: 0;
+  overflow-wrap: anywhere;
+  text-indent: 0;
+}
+
+:is(.pi-writing-continuation-writable-area, .writing-continuation-writable-area) {
+  display: block;
+  min-height: 0;
+  flex: 1;
+}
+
+:is(.pi-writing-answer-given--title, .canonical-application-given[data-canonical-given-role="title"]) {
+  text-align: center;
+}
+
+:is(.pi-writing-answer-bottom, .canonical-application-given-bottom) {
+  margin-top: auto;
+  text-align: right;
+}
+
+/* 只有结束语、没有署名：照原卷靠左、缩进两格（applicationGivenLayout.mjs）。 */
+:is(.pi-writing-answer-bottom, .canonical-application-given-bottom)[data-given-align="left"] {
+  padding-left: 2em;
+  text-align: left;
+}
+
+:is(.ps-canonical-application-notice-line, .canonical-application-notice-line) {
+  display: block;
+  width: fit-content;
+}
