@@ -56,7 +56,9 @@ const added = [], unmatched = []
 let released = 0
 for (const row of csv(args.manifest)) {
   row.ipa ||= row.target_ipa
-  if (!row.ipa && row.type !== 'phrase') throw new Error(`${row.spoken_text || row.word} ${row.accent}：清单里没有音标`)
+  // 重录补丁没有 type 一列：旧的那条是短语、本来就没有音标的，新的也不用有。
+  const before = row.old_sha256 && ledger.find(old => old.sha256 === row.old_sha256)
+  if (!row.ipa && row.type !== 'phrase' && !(before && !before.ipa)) throw new Error(`${row.spoken_text || row.word} ${row.accent}：清单里没有音标`)
   const held = args.release && row.qa_status === 'pass' && ledger.find(old => old.sha256 === row.sha256 && old.review === 'held')
   if (held) {
     Object.assign(held, { review: 'machine', note: '' })

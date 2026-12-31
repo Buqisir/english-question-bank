@@ -5,7 +5,7 @@ import http from 'node:http'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
-import { ACCEPTED_FILE, buildTable, readEntries, readJson, readLedger, TABLE_FILE, tableText } from '../../scripts/word-audio/ledger.mjs'
+import { ACCEPTED_FILE, audioIdOf, buildTable, readEntries, readJson, readLedger, TABLE_FILE, tableText } from '../../scripts/word-audio/ledger.mjs'
 import { PROGRAM_FILE, buildProgramAudio, programWords } from '../../scripts/word-audio/programs.mjs'
 import { checkStore } from '../../scripts/word-audio/check-store.mjs'
 import { allowedAudioUrl, wordAudioUrl } from '../../shared/paper-dictionary/audioUrl.mjs'
@@ -151,6 +151,8 @@ test('a card with two words plays both recordings, one after the other', () => {
   const marks = framesOf(joinWords(Buffer.concat([info, frame(1)]), Buffer.concat([info, frame(2)]))).map(item => item[9])
   assert.deepEqual([marks[0], marks.at(-1), marks.slice(1, -1).every(mark => mark === 0), marks.length > 4], [1, 2, true, true])
   assert.throws(() => framesOf(Buffer.from('not an mp3')))
-  // a 有两种读音，分不清放哪种就不接，照旧放旧录音。
-  assert.equal(programAudioOf('wanwei-core-0001-a---an'), null)
+  // a / an 两个都是弱读：a 用 #p-main 那条，an 只用按 /ən/ 录的，不拿重读的 /æn/ 配。
+  const weakAn = side => audioIdOf(readLedger().filter(row => row.text === 'an' && row.ipa === '/ən/' && row.accent === side).at(-1).sha256)
+  const weakA = readJson(TABLE_FILE)['w:a#p-main']
+  assert.deepEqual(readJson(PROGRAM_FILE)['wanwei-core-0001-a---an'], [`${weakA[0]}-${weakAn('british')}`, `${weakA[1]}-${weakAn('american')}`])
 })

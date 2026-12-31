@@ -17,6 +17,10 @@ const READING_OF = {
   // 印的英音像形容词、美音像名词，教的是「地铁」。
   'wanwei-basic-1172-underground': 'w:underground#p-noun',
 }
+// 「a / an」教的是冠词，两个都放弱读。a 有几种读音，指明用哪种；an 归在 a 的词条下、没有自己的编号，按音标挑录音，
+// 不拿重读的 an 配弱读的 a，也不能挂到 a 上（点 a 会念 an）。
+const PAIR_READING = { a: 'w:a#p-main' }
+const PAIR_IPA = { an: '/ən/' }
 const plain = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[’‘]/gu, "'").replace(/[. ]/gu, '')
 
 const bare = text => text.replace(/\(to\)/u, 'to').replace(/\s*\(.*$/u, '')
@@ -49,14 +53,19 @@ export function buildProgramAudio({ words, entries, table, rows }) {
     put(byText, plain(entry.headword), entry)
     for (const variant of entry.variants ?? []) put(byVariant, plain(variant), entry)
   }
-  for (const row of rows) if (row.review !== 'held') recorded.set(`${row.text} ${sideOf(row.accent)}`, audioIdOf(row.sha256))
+  for (const row of rows) {
+    if (row.review === 'held') continue
+    recorded.set(`${row.text} ${sideOf(row.accent)}`, audioIdOf(row.sha256))
+    recorded.set(`${row.text} ${sideOf(row.accent)} ${row.ipa}`, audioIdOf(row.sha256))
+  }
   const out = {}, missing = []
   for (const { id, texts, ipa, pair } of words) {
     if (pair) {
-      // an 归在 a 下面，只能用念 an 的录音，不能拿 a 的顶；有几种读音的（a）分不清该放哪种，不接。
+      // 词典里没有自己词条的（an），用念它的录音；有几种读音又没指明的，分不清该放哪种，不接。
       const parts = pair.map(text => {
+        if (PAIR_READING[text]) return table[PAIR_READING[text]] ?? [null, null]
         const found = byText.get(plain(text))
-        if (!found) return SIDES.map(side => recorded.get(`${text} ${side}`) ?? null)
+        if (!found) return SIDES.map(side => recorded.get(`${text} ${side}${PAIR_IPA[text] ? ` ${PAIR_IPA[text]}` : ''}`) ?? null)
         const keys = found.flatMap(entry => (entry.pronunciations ?? []).map(item => item.pronunciationId))
         return (keys.length === 1 && table[keys[0]]) || [null, null]
       })
