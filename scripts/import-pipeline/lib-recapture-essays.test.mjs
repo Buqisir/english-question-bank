@@ -110,6 +110,10 @@ test('an essay the answer book prints twice is kept once, and only when nothing 
   const planned = twice([text, text], [text])
   assert.equal(planned.reason, undefined)
   assert.equal(planned.sourceReferences.groups[0].essays.entries.length, 1)
+  // A sealed file sorts its keys; the same scoring in another key order is no change (2021 新高考Ⅱ).
+  const sorted = value => ({ ...value, scoring: Object.fromEntries(Object.entries(value.scoring).reverse()) })
+  assert.equal(plan(input => { input.sourceReferences.groups = [sorted(group(essay('范文', text), essay('范文', text)))] }, { duplicates: true },
+    (...args) => ({ ...capture(...args), groups: args[3].writingRoleDeclarations?.length ? [group(essay('范文', text))] : [sorted(group(essay('范文', text), essay('范文', text)))] })).reason, undefined)
   const scored = plan(input => { input.sourceReferences.groups = [{ ...group(essay('范文', text), essay('范文', text)), scoring: { state: 'captured', entries: [{ sourceLabel: '评分标准', paragraphs: [paragraph('Five points for each idea.')] }] } }] }, { duplicates: true },
     (...args) => ({ ...capture(...args), groups: args[3].writingRoleDeclarations?.length ? [group(essay('范文', text))] : [{ ...group(essay('范文', text), essay('范文', text)), scoring: { state: 'captured', entries: [{ sourceLabel: '评分标准', paragraphs: [paragraph('Five points for each idea.')] }] } }] }))
   assert.match(scored.reason ?? '没有拒收', /比原来少/u)

@@ -33,8 +33,8 @@ const kept = group => new Set(essaysOf(group).map(flat))
 // `group` holds every essay `before` held, once each, and nothing was in the essays that went but repeats.
 const onlyRepeatsGone = (before, group) => {
   const [old, now] = [before, group].map(kept)
-  const scoring = ({ scoring }) => JSON.stringify(scoring)
-  return scoring(before) === scoring(group) && old.size === now.size && [...old].every(essay => now.has(essay)) && essaysOf(group).length === now.size && essaysOf(before).length > now.size
+  // Sealed files sort their keys, a fresh capture does not.
+  return isDeepStrictEqual(before.scoring, group.scoring) && old.size === now.size && [...old].every(essay => now.has(essay)) && essaysOf(group).length === now.size && essaysOf(before).length > now.size
 }
 
 /** Corrections that take the page marks named in `tails` off the end of a printed essay; or { reason }. */
