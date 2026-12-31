@@ -1,3 +1,4 @@
+import { coursePlace, groupName } from './coursePlace.ts'
 import { ArrowLeft } from '../../icons'
 import { Button } from '../../shared-ui/Button.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
@@ -87,7 +88,7 @@ export function VocabularyProgressExplorer({
             onWeekChange(Number(event.target.value))
           }} />
         {group && <SelectField disabled={busy} label="天次" value={group.id} layout="inline"
-          options={groups.map((item) => ({ value: item.id, label: `Day ${item.group} · ${stageLabel(program, item.stage)}` }))}
+          options={groups.map((item) => ({ value: item.id, label: groupName(item).startsWith(stageLabel(program, item.stage)) ? groupName(item) : `${groupName(item)} · ${stageLabel(program, item.stage)}` }))}
           onChange={(event) => {
             setDayId(event.target.value)
             onEntrySelect(null)
@@ -112,7 +113,7 @@ export function VocabularyProgressExplorer({
         <StickyActionBar className="vocabulary-progress-selection">
           <div>
             <strong>下一次将从 {selectedEntry.headword}（第 {selectedEntry.source.globalOrder} 词）开始</strong>
-            <span>第 {selectedEntry.source.week} 周 · Day {selectedEntry.source.group}</span>
+            <span>{coursePlace(selectedEntry.source)}</span>
             {selectedEntry.source.metadata && (
               <span>
                 {/* 空的项（没有频序、没有课标标签）不留「频序 · · 」这样的空位。 */}

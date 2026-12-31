@@ -36,6 +36,7 @@ import { Dialog } from '../../shared-ui/Dialog'
 import { VocabularyWeekPlanDialog } from './VocabularyWeekPlanDialog.tsx'
 import { PlanFields, PlanReviewDays } from './PlanFields.tsx'
 import { planNewWords, readPlanChoice, savePlanChoice, type PlanChoice } from './weekPlan.ts'
+import { coursePlace, groupName } from './coursePlace.ts'
 import { Button } from '../../shared-ui/Button.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
 import { Skeleton } from '../../shared-ui/Skeleton.tsx'
@@ -1829,7 +1830,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
           onExit: pauseReview,
           exitDisabled: requestBusy,
           title: '过生词',
-          detail: [activeStudent?.displayName, `Day ${currentEntry.source.group}`].filter(Boolean).join(' · '),
+          detail: [activeStudent?.displayName, groupName(currentEntry.source)].filter(Boolean).join(' · '),
           progress: `第 ${currentGlobalOrder} 词`,
         } : undefined}
       />
@@ -1976,7 +1977,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
               ? <>从 <span lang="en">{nextEntry.headword}</span> {mainProgressCursor || runId ? '继续' : '开始'}</>
               : '这门课已过完'}</h2>
             <div className="vocabulary-run-position">
-              <p>{nextEntry ? `第 ${nextEntry.source.week} 周 · Day ${nextEntry.source.group} · 第 ${nextEntry.source.globalOrder} / ${program.entries.length} 词` : `已过完 ${program.entries.length} 词`}</p>
+              <p>{nextEntry ? `${coursePlace(nextEntry.source)} · 第 ${nextEntry.source.globalOrder} / ${program.entries.length} 词` : `已过完 ${program.entries.length} 词`}</p>
               <Button tone="quiet" size="sm" ref={progressToggleRef} onClick={toggleProgressExplorer}>查看 / 调整进度</Button>
             </div>
             {nextEntry ? <>
@@ -2217,7 +2218,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                         <dd>{currentEntry.examFrequency}考</dd>
                       </div>
                     )}
-                    <div><dt>课程位置</dt><dd>第 {currentEntry.source.week} 周 · Day {currentEntry.source.group} · {currentStageLabel}</dd></div>
+                    <div><dt>课程位置</dt><dd>{coursePlace(currentEntry.source)} · {currentStageLabel}</dd></div>
                     <div>
                       <dt>释义状态</dt>
                       <dd>独立复核通过</dd>
