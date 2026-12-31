@@ -677,7 +677,7 @@
   display: none;
 }
 
-/* 分到一周 */
+/* 分到几天 */
 .vocabulary-week-options {
   display: flex;
   flex-wrap: wrap;
@@ -710,31 +710,30 @@
   margin-top: var(--eqb-space-4);
 }
 
-.vocabulary-week-marks ul {
+.vocabulary-week-wrong {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   gap: var(--eqb-space-3);
-  max-height: 220px;
-  margin: var(--eqb-space-3) 0 0;
-  padding: 0;
-  overflow-y: auto;
+  margin: var(--eqb-space-4) 0 0;
+  padding: var(--eqb-space-4) 0 0;
+  border-top: 1px solid var(--eqb-color-border-subtle);
   font-size: var(--eqb-font-size-control);
   list-style: none;
 }
 
-.vocabulary-week-marks li {
+.vocabulary-week-wrong li {
   display: grid;
   align-content: start;
 }
 
-.vocabulary-week-marks img {
+.vocabulary-week-wrong img {
   width: 100%;
   max-width: 172px;
   border: 1px solid var(--eqb-color-border);
   border-radius: var(--eqb-radius-control);
 }
 
-.vocabulary-week-marks li span {
+.vocabulary-week-wrong li span {
   color: var(--eqb-color-text-muted);
   font-size: var(--eqb-font-size-xs);
 }
@@ -751,7 +750,8 @@
 
 .vocabulary-week-days > li {
   display: grid;
-  grid-template-columns: 160px minmax(0, 1fr);
+  grid-template-columns: 64px auto 148px minmax(0, 1fr);
+  align-items: center;
   gap: var(--eqb-space-2);
 }
 
@@ -764,6 +764,16 @@
   color: var(--eqb-color-text-muted);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .vocabulary-week-days > li {
+    grid-template-columns: 64px auto minmax(0, 1fr);
+  }
+
+  .vocabulary-week-days span[lang="en"] {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (max-width: 860px) {

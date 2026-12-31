@@ -1733,7 +1733,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       </div>
       <div className="vocabulary-set-actions">
         {downloadControl}
-        <Button tone="quiet" icon={<Calendar size={16} />} aria-haspopup="dialog" onClick={() => setWeekPlanOpen(true)}>分到一周</Button>
+        <Button tone="quiet" icon={<Calendar size={16} />} aria-haspopup="dialog" onClick={() => setWeekPlanOpen(true)}>分到几天</Button>
         <Button tone="quiet" icon={<Grid2X2 size={16} />} onClick={() => props.onOpenVocabularyPractice(set.id)}>趣味练习</Button>
         <Button tone="quiet" icon={<WordBubble size={16} />} onClick={() => props.onOpenVocabularyDictationWorkbench(set.programId, set.studentId, set.id)}>看词说义</Button>
       </div>

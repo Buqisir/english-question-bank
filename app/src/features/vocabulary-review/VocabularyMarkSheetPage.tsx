@@ -133,7 +133,7 @@ export function VocabularyMarkSheetPage({ sheetId, onExit, shellNav }: { sheetId
         )}
         {sheet && !draft && (
           <>
-            {pending.length === 0 && <Notice kind="success">{wrongCount ? `记好了，错 ${wrongCount} 个，下次分到一周会排在最前面` : '记好了，全对'}</Notice>}
+            {pending.length === 0 && <Notice kind="success">{wrongCount ? `记好了，错 ${wrongCount} 个，下次按天分时会排在最前面` : '记好了，全对'}</Notice>}
             <Button tone="primary" size="lg" disabled={busy !== null} aria-busy={busy === 'photo'} onClick={() => input.current?.click()}>
               {busy === 'photo' ? '正在看勾' : pending.length ? pageCount > 1 ? `拍第 ${pending[0]} 页` : '拍听写纸' : '重拍'}
             </Button>

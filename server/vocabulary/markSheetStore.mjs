@@ -188,7 +188,7 @@ export function getStudentMarkStates(db, userId, studentId, programId) {
   }
 }
 
-/** 分到一周时排进来的错词可能是别的词组的：它可能连着几周都被带来带去，所以在印过它的词组里挨个找。 */
+/** 按天分时排进来的错词可能是别的词组的：它可能连着几周都被带来带去，所以在印过它的词组里挨个找。 */
 export function readCarriedEntries(db, userId, vocabularySet, entryIds) {
   const own = new Set(vocabularySet.entries.map((entry) => entry.id))
   const missing = new Set(entryIds.filter((id) => !own.has(id)))

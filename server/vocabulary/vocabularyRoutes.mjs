@@ -234,7 +234,7 @@ function buildVocabularySetPrintPayload(vocabularySet, accent) {
 const WEEK_PLAN_KINDS = [...VOCABULARY_MATERIAL_KINDS, 'picture-practice', 'picture-answer']
 
 /**
- * 一组词分到一周（BUB-793）：哪天哪些词由页面排好传来，这里核对都是这组里的词，每种资料出一份 PDF，按天另起一页。
+ * 一组词分到几天（BUB-793）：哪天哪些词由页面排好传来，这里核对都是这组里的词，每种资料出一份 PDF，按天另起一页。
  * 字帖只印新背的四天，看图说义这一周的词各印一次；都不印听写二维码，扫码听写的次序和每天的次序对不上。
  */
 export function buildVocabularyWeekPrintPayloads(vocabularySet, input, carriedEntries = [], saveSheet = null) {
@@ -243,7 +243,7 @@ export function buildVocabularyWeekPrintPayloads(vocabularySet, input, carriedEn
     throw new VocabularyStoreError('请至少选一种资料。', 400, 'invalid_vocabulary_bundle_kinds')
   }
   const days = Array.isArray(input.days) ? input.days : []
-  if (!days.length || days.length > 7) throw new VocabularyStoreError('一周的词单无效。', 400, 'invalid_vocabulary_week_plan')
+  if (!days.length || days.length > 30) throw new VocabularyStoreError('分好的词单无效。', 400, 'invalid_vocabulary_week_plan')
   const entryById = new Map([...vocabularySet.entries, ...carriedEntries].map((entry) => [entry.id, entry]))
   const plan = days.map((day) => {
     const title = String(day?.title ?? '').trim().slice(0, 40)
@@ -1278,10 +1278,10 @@ export function createVocabularyRoutes() {
         }
         const safeTitle = payloads[0].vocabularySet.title.replace(/[\\/:*?"<>|]/gu, ' ')
         await streamVocabularyMaterialBundle({
-          request, response, context, userId, payloads, zipFileName: `${safeTitle}-一周词卡.zip`,
+          request, response, context, userId, payloads, zipFileName: `${safeTitle}-按天词卡.zip`,
         })
       } catch (error) {
-        if (response.headersSent) response.destroy(error instanceof Error ? error : new Error('一周词卡生成失败。'))
+        if (response.headersSent) response.destroy(error instanceof Error ? error : new Error('按天词卡生成失败。'))
         else sendVocabularyError(response, context, error)
       }
     }),

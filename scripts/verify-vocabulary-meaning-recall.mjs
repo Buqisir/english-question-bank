@@ -26,7 +26,7 @@ import {
   voidVocabularyMeaningRecallRecord,
 } from '../server/vocabulary/vocabularyStore.mjs'
 import { getMarkSheet, getStudentMarkStates, readCarriedEntries, saveMarkSheet, saveMarkSheetPage } from '../server/vocabulary/markSheetStore.mjs'
-import { planVocabularyWeeks } from '../app/src/features/vocabulary-review/weekPlan.ts'
+import { defaultDayKinds, planVocabularyDays } from '../app/src/features/vocabulary-review/weekPlan.ts'
 import { buildVocabularyWeekPrintPayloads } from '../server/vocabulary/vocabularyRoutes.mjs'
 import { runDictationBatch } from '../app/src/features/vocabulary-dictation-workbench/dictationBatch.ts'
 import { recallProbability } from '../server/vocabulary/recallRisk.mjs'
@@ -514,8 +514,10 @@ console.log('PASS: frozen meaning recall records, cross-day recovery, suggestion
 
 // 分到一周（BUB-793）：周三 = 周一二打乱，周六 = 周四五打乱，周日 = 全部；同一组每次排出来一样。
 {
+  const week = defaultDayKinds(7)
+  assert.deepEqual(week.map((kind) => kind === 'review' ? 1 : 0), [0, 0, 1, 0, 0, 1, 1])
   const words = Array.from({ length: 70 }, (_, index) => `w${index}`)
-  const [first, second, ...rest] = planVocabularyWeeks(words, 10, 'set-1')
+  const [first, second, ...rest] = planVocabularyDays(words, 10, week, 'set-1')
   assert.equal(rest.length, 0)
   assert.deepEqual(first.map((day) => day.entries.length), [10, 10, 20, 10, 10, 20, 40])
   assert.deepEqual(second.map((day) => day.entries.length), [8, 8, 16, 7, 7, 14, 30])
@@ -527,12 +529,21 @@ console.log('PASS: frozen meaning recall records, cross-day recovery, suggestion
   assert.deepEqual(sorted(sun), sorted(words.slice(0, 40)))
   assert.notDeepEqual(wed, [...mon, ...tue])
   assert.ok(wed.slice(0, 10).some((word) => tue.includes(word)), '周三要把两天混在一起')
-  assert.deepEqual(planVocabularyWeeks(words, 10, 'set-1'), [first, second])
-  const [tiny] = planVocabularyWeeks(['only'], 10, 'set-2')
+  assert.deepEqual(planVocabularyDays(words, 10, week, 'set-1'), [first, second])
+  const [tiny] = planVocabularyDays(['only'], 10, week, 'set-2')
   assert.deepEqual(tiny.map((day) => day.entries.length), [1, 0, 1, 0, 0, 0, 1])
 
+  // 老师自己挑复习日：每个复习日收上次复习以后新背的，紧接着再复习就是全部。
+  const [custom, ...more] = planVocabularyDays(words, 25, ['new', 'review', 'new', 'new', 'review', 'review'], 'set-3')
+  assert.equal(more.length, 0)
+  assert.deepEqual(custom.map((day) => day.entries.length), [24, 24, 23, 23, 46, 70])
+  assert.deepEqual(custom.map((day) => day.total), [false, false, false, false, false, true])
+  assert.deepEqual(sorted(custom[4].entries), sorted([...custom[2].entries, ...custom[3].entries]))
+  assert.equal(planVocabularyDays(words, 25, ['new', 'review', 'new', 'review'], 's')[0][3].entries.length, 50, '最后一天复习收全部')
+  for (let count = 1; count <= 30; count += 1) assert.equal(planVocabularyDays(words, 100, defaultDayKinds(count), 's')[0].flatMap((day) => day.kind === 'new' ? day.entries : []).length, 70)
+
   const set = { id: 'set-1', title: '生词', share: { status: 'active', shareId: 's' }, entries: words.map((id) => ({ id })) }
-  const days = first.map((day) => ({ title: day.label, entryIds: day.entries, review: day.kind === 'review' }))
+  const days = first.map((day) => ({ title: `第 ${day.index + 1} 天`, entryIds: day.entries, review: day.kind === 'review' }))
   const input = { accent: 'american', days, weekTitle: '第 1 周' }
   const payloads = buildVocabularyWeekPrintPayloads(set, { ...input, kinds: ['picture-practice', 'handwriting', 'dictation', 'cards'] })
   assert.deepEqual(payloads.map((item) => [item.kinds[0], item.vocabularySet.entries.length, item.sections.length, Boolean(item.vocabularySet.share)]),
