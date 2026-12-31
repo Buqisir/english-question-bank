@@ -11,6 +11,8 @@ export function getOptionalVocabularySpellings(headword) {
 export function getVocabularyHeadwordForms(headword) {
   const optional = getOptionalVocabularySpellings(headword)
   if (optional) return optional
+  // 「go with sb/sth」「the more …, the more …」是一个短语，不是两个词形
+  if (/\b(?:sb|sth)\/|…/u.test(headword.replace(/\([^)]*\)/gu, ''))) return [headword.replace(/\s*\([^)]*\)/gu, '').trim()]
 
   const forms = headword
     .replace(/\s*\(([^)]*)\)\s*/gu, (_, inner) => PHRASE_PARTICLE.test(inner.trim()) ? ` ${inner.trim()} ` : ' ')

@@ -975,6 +975,48 @@
     object-fit: contain;
   }
 
+  .vocabulary-cloze-list {
+    margin: 0;
+    padding: 2mm 0 0;
+    list-style: none;
+  }
+
+  .vocabulary-cloze-list > li {
+    display: grid;
+    grid-template-columns: 9mm minmax(0, 1fr);
+    align-content: center;
+    min-height: 19.5mm;
+    border-bottom: 1px solid #e8e8e4;
+    font-size: 11pt;
+    line-height: 1.45;
+    break-inside: avoid;
+  }
+
+  .vocabulary-cloze-list p {
+    margin: 0;
+  }
+
+  .vocabulary-cloze-list p[lang='en'] {
+    font-size: 12.5pt;
+    line-height: 1.6;
+  }
+
+  .vocabulary-cloze-list small {
+    color: #565650;
+    font-size: 9pt;
+  }
+
+  .vocabulary-cloze-list strong {
+    border-bottom: 1px solid currentcolor;
+  }
+
+  /* 空都一样长，不透露答案有几个字母。 */
+  .vocabulary-cloze-blank {
+    display: inline-block;
+    min-width: 24mm;
+    border-bottom: 1px solid currentcolor;
+  }
+
   .vocabulary-picture-answer-list {
     padding-top: 3mm;
     font-size: 11pt;

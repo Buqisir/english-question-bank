@@ -26,6 +26,7 @@ import {
 } from '../../icons'
 import { Fragment, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
+import { buildExampleCloze } from '../../../../shared/vocabulary/exampleCloze.mjs'
 import { MARK_SHEET, markSheetCode } from '../../../../shared/vocabulary/markSheet.mjs'
 import { getVocabularyDictationAnswer } from '../../../../shared/vocabulary/wordForms.mjs'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
@@ -121,6 +122,7 @@ const LEGACY_PAUSED_RUN_STORAGE_KEY = 'eqb-vocabulary-review-paused-wanwei-round
 const TARGET_UNFAMILIAR_COUNT = 15
 const CARD_PRINT_ENTRIES_PER_PAGE = 6
 const DICTATION_PRINT_ENTRIES_PER_PAGE = 15
+const CLOZE_PRINT_ENTRIES_PER_PAGE = 12
 const PUBLIC_LISTEN_ORIGIN = 'https://eqbank.cc'
 
 type VocabularyReviewPageProps = {
@@ -157,6 +159,8 @@ const VOCABULARY_DOWNLOAD_OPTIONS: Array<{
   { ...VOCABULARY_PICTURE_MATERIALS[1], description: '按题号核对，列出未出题的词' },
   { kind: 'dictation', label: '听写纸', description: '15题一页，扫码自动听写' },
   { kind: 'answer', label: '教师答案', description: '与听写纸逐题对应' },
+  { kind: 'cloze', label: '例句填空', description: '给中文，把例句里挖掉的词填回去，12 题一页' },
+  { kind: 'cloze-answer', label: '例句填空答案', description: '与例句填空逐题对应' },
   { kind: 'handwriting', label: '衡水体字帖', description: '自选单词，描红后独立书写' },
 ]
 
@@ -178,7 +182,7 @@ function readVocabularyPrintRequest(): VocabularyPrintRequest | null {
     printJobId: printJobId || null,
     accent: params.get('printAccent') === 'british' ? 'british' : 'american',
     kind: mode === 'dictation' || mode === 'answer' || mode === 'handwriting'
-      || mode === 'picture-practice' || mode === 'picture-answer' ? mode : 'cards',
+      || mode === 'picture-practice' || mode === 'picture-answer' || mode === 'cloze' || mode === 'cloze-answer' ? mode : 'cards',
   }
 }
 
@@ -465,6 +469,7 @@ function VocabularyPronunciationGuide({
 }) {
   const { mode } = entry.learning.pronunciationGuide
   const parts = entry.pronunciationParts?.[accent] ?? entry.learning.pronunciationGuide.parts
+  if (parts.length === 1 && !parts[0].phonetic && parts[0].spelling === entry.headword) return null // 短语不拆音节，也没有音标
   const separator = mode === 'forms' ? '/' : '·'
   const label = mode === 'forms'
     ? `${entry.headword} 的两个词形及读音`
@@ -537,6 +542,50 @@ function paginateVocabularyEntries(
     }
   })
   return pages
+}
+
+/** 例句填空：上面中文，下面挖了空的例句。挖哪几个词见 shared/vocabulary/exampleCloze.mjs。 */
+function VocabularyClozePrint({ pages, teacher, title }: {
+  pages: ReturnType<typeof paginateVocabularyEntries>
+  teacher: boolean
+  title: string
+}) {
+  const label = teacher ? '例句填空答案' : '例句填空'
+  return pages.map(({ entries, title: pageTitle, startIndex }, pageIndex) => (
+    <div className="vocabulary-print-page" key={pageIndex}>
+      <header className="vocabulary-print-header">
+        <div>
+          <h1>{pageTitle || title || label}</h1>
+          <p>{teacher ? label : '看中文，把例句补完整。给了首字母的从它写起。'}</p>
+        </div>
+      </header>
+      <ol className="vocabulary-cloze-list">
+        {entries.map((entry, index) => {
+          const { example } = entry.learning
+          return (
+            <li key={`${entry.id}-${index}`}>
+              <span>{startIndex + index + 1}</span>
+              <div>
+                <p>{example.chinese}</p>
+                <p lang="en">
+                  {buildExampleCloze(entry.headword, example).map((part, partIndex) => part.answer === undefined
+                    ? <Fragment key={partIndex}>{part.text}</Fragment>
+                    : teacher
+                      ? <strong key={partIndex}>{part.answer}</strong>
+                      : <span className="vocabulary-cloze-blank" key={partIndex}>{part.hint}</span>)}
+                </p>
+                {teacher && <small>{entry.headword} · {formatCoreMeanings(entry)}</small>}
+              </div>
+            </li>
+          )
+        })}
+      </ol>
+      <footer className="vocabulary-dictation-print-footer">
+        <span>{title} · {label}</span>
+        <span>第 {pageIndex + 1} / {pages.length} 页</span>
+      </footer>
+    </div>
+  ))
 }
 
 /** 教师答案一格放不下的长词收小一两档，不从词中间断开；档位按服务器出 PDF 用的较宽衬线字体量的。 */
@@ -796,6 +845,8 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
           ? printHandwritingMode === 'single'
             ? HANDWRITING_SINGLE_ENTRIES_PER_PAGE
             : HANDWRITING_PRINT_ENTRIES_PER_PAGE
+        : printRequest?.kind === 'cloze' || printRequest?.kind === 'cloze-answer'
+        ? CLOZE_PRINT_ENTRIES_PER_PAGE
         : printRequest?.kind === 'dictation' || printRequest?.kind === 'answer'
         ? DICTATION_PRINT_ENTRIES_PER_PAGE
         : CARD_PRINT_ENTRIES_PER_PAGE,
@@ -1530,6 +1581,8 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
           ? `${title}-看图说义教师答案.pdf`
           : kind === 'handwriting'
           ? `${title}-衡水体字帖${options.handwritingMode === 'single' ? '-每词1遍' : ''}-${options.selectedEntryIds?.length ?? printEntries.length}词.pdf`
+          : kind === 'cloze' || kind === 'cloze-answer'
+          ? `${title}-${option?.label}.pdf`
           : `${title}-${option?.label || '生词资料'}-${printAccent === 'american' ? '美音' : '英音'}.pdf`,
         mimeType: 'application/pdf',
       })
@@ -2319,6 +2372,8 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       <section className={`vocabulary-print-sheet is-${printRequest?.kind ?? 'cards'}`} aria-hidden="true">
         {picturePrint ? (
           <VocabularyPicturePrint rows={pictureRows ?? []} teacher={printRequest.kind === 'picture-answer'} title={vocabularySet?.title ?? ''} />
+        ) : printRequest?.kind === 'cloze' || printRequest?.kind === 'cloze-answer' ? (
+          <VocabularyClozePrint pages={printPages} teacher={printRequest.kind === 'cloze-answer'} title={vocabularySet?.title ?? ''} />
         ) : printRequest?.kind === 'handwriting' ? (
           <VocabularyHandwritingPrint
             title={vocabularySet?.title ?? '生词衡水体字帖'}
@@ -2429,7 +2484,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                     <VocabularyVisual entry={entry} compact />
                     <div className="vocabulary-print-word">
                       <div className="vocabulary-print-word-heading"><h2>{entry.headword}</h2></div>
-                      <p className="vocabulary-print-phonetic" lang="en-fonipa">{entry.phonetics?.[printAccent] ?? entry.phonetic}</p>
+                      {entry.phonetic && <p className="vocabulary-print-phonetic" lang="en-fonipa">{entry.phonetics?.[printAccent] ?? entry.phonetic}</p>}
                       <div className="vocabulary-print-meaning"><span>{entry.partOfSpeech}</span><strong>{formatCoreMeanings(entry)}</strong></div>
                       <VocabularyPronunciationGuide entry={entry} compact accent={printAccent} />
                     </div>

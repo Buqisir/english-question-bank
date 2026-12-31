@@ -272,7 +272,8 @@ export type VocabularyMeaningSuggestionDto = VocabularySetEntry & {
 
 export type VocabularyMaterialKind = 'cards' | 'dictation' | 'answer' | 'handwriting'
 export type VocabularyPictureMaterialKind = 'picture-practice' | 'picture-answer'
-export type VocabularyPdfKind = VocabularyMaterialKind | VocabularyPictureMaterialKind
+export type VocabularyClozeMaterialKind = 'cloze' | 'cloze-answer'
+export type VocabularyPdfKind = VocabularyMaterialKind | VocabularyPictureMaterialKind | VocabularyClozeMaterialKind
 export type VocabularyHandwritingMode = 'standard' | 'single'
 
 export const VOCABULARY_PICTURE_MATERIALS = [

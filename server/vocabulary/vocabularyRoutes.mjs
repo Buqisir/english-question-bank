@@ -166,6 +166,11 @@ function isVocabularyPictureKind(kind) {
   return kind === 'picture-practice' || kind === 'picture-answer'
 }
 
+/** 例句填空和答案：一组里每个词都出题，学生纸和答案页数一样。 */
+function isVocabularyClozeKind(kind) {
+  return kind === 'cloze' || kind === 'cloze-answer'
+}
+
 function readVocabularyMaterialKinds(input) {
   const kinds = Array.isArray(input.kinds)
     ? [...new Set(input.kinds.map((value) => String(value ?? '').trim()).filter(Boolean))]
@@ -232,7 +237,7 @@ function buildVocabularySetPrintPayload(vocabularySet, accent) {
   }
 }
 
-const WEEK_PLAN_KINDS = [...VOCABULARY_MATERIAL_KINDS, 'picture-practice', 'picture-answer']
+const WEEK_PLAN_KINDS = [...VOCABULARY_MATERIAL_KINDS, 'picture-practice', 'picture-answer', 'cloze', 'cloze-answer']
 
 /**
  * 一组词分到几天（BUB-793）：哪天哪些词由页面排好传来，这里核对都是这组里的词，每种资料出一份 PDF，按天另起一页。
@@ -324,6 +329,7 @@ function vocabularyPdfFileName(title, entryCount, accent, kind = 'cards', handwr
     .trim() || '生词组'
   if (kind === 'picture-practice') return '看图说义练习纸.pdf'
   if (kind === 'picture-answer') return `${exportTitle}-看图说义教师答案.pdf`
+  if (isVocabularyClozeKind(kind)) return `${exportTitle}-例句填空${kind === 'cloze' ? '' : '答案'}-${entryCount}词.pdf`
   if (kind === 'answer') return `${exportTitle}-教师答案-${entryCount}词.pdf`
   if (kind === 'dictation') {
     return `${exportTitle}-听写纸-${entryCount}词-${accent === 'american' ? '美式' : '英式'}.pdf`
@@ -337,6 +343,7 @@ function vocabularyPdfFileName(title, entryCount, accent, kind = 'cards', handwr
 function expectedVocabularyPrintPages(entryCount, kind, handwritingMode = 'standard') {
   if (kind === 'picture-practice') return undefined // Student sheets paginate after checking the actual images.
   if (kind === 'cards') return Math.ceil(entryCount / 6)
+  if (isVocabularyClozeKind(kind)) return Math.ceil(entryCount / 12)
   if (kind === 'handwriting') return Math.ceil(entryCount / (handwritingMode === 'single' ? 10 : 7))
   return Math.ceil(entryCount / 15)
 }
@@ -1171,7 +1178,7 @@ export function createVocabularyRoutes() {
         context.sendJson(response, 410, { error: 'vocabulary_word_search_retired', message: '圈词与拼写已停用。' })
         return
       }
-      if (!isVocabularyMaterialKind(kind) && !isVocabularyPictureKind(kind)) {
+      if (!isVocabularyMaterialKind(kind) && !isVocabularyPictureKind(kind) && !isVocabularyClozeKind(kind)) {
         context.sendJson(response, 400, { error: 'invalid_vocabulary_pdf_kind', message: '下载类型无效。' })
         return
       }
