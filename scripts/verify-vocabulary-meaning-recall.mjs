@@ -354,6 +354,8 @@ assert.equal(suggestion.length, 5)
   assert.deepEqual(saved, ['a-1-1', 'a-1-2', 'a-1-3'])
   assert.equal(batchRef.current, null)
   assert.deepEqual(await run('b'), ['b-2-1', 'b-2-2', 'b-2-3'], '换一批从头做')
+  await Promise.all([run('c'), run('c')])
+  assert.equal(saved.filter((input) => input.startsWith('c-')).length, 3, '双击只生成一批')
 }
 // 推荐按「现在还记得的可能」排（BUB-793）。
 {
