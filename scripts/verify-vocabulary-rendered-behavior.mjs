@@ -988,7 +988,9 @@ async function verifyPrint(page, count, expectedPages, expectedLastPageCount, ac
         })),
         imagesLoaded: cards.every((card) => {
           const image = card.querySelector('img')
+          // 竖着的图也要整张落在框里，不能比框高被裁掉（BUB-793）。
           return image?.complete && image.naturalWidth > 0 && image.naturalHeight > 0 && getComputedStyle(image).objectFit === 'contain'
+            && image.getBoundingClientRect().bottom <= image.parentElement.getBoundingClientRect().bottom
         }),
         imageWidthsMm: cards.map((card) => {
           const visual = card.querySelector('.vocabulary-visual-compact')

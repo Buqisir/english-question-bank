@@ -29,7 +29,7 @@ import { TextField } from '../../shared-ui/Field.tsx'
 import { WordCountField } from './WordCountField.tsx'
 import { dictationBatchFailure } from './dictationBatch.ts'
 import { SegmentedField, type ChoiceOption } from '../../shared-ui/OptionField.tsx'
-import type { VocabularySetEntry } from '../../domain/vocabulary'
+import { formatCoreMeanings, type VocabularySetEntry } from '../../domain/vocabulary'
 import {
   type createVocabularyDictationTask,
   createVocabularyMeaningRecallRecord,
@@ -370,6 +370,25 @@ export function VocabularyMeaningRecallPanel({
     void queueSave(nextRecord)
   }, [activeIndex, queueSave, revealWrong])
 
+  const currentEntry = activeRecord?.entries[activeIndex] ?? null
+  const currentAudioPath = activeRecord?.status === 'draft' && currentEntry ? getVocabularyAudioPath(currentEntry, accent) : null
+  const { play: playAudioIcon } = audioIcon
+  const playAudio = useCallback((path: string, reportError: boolean) => {
+    audioRef.current?.pause()
+    const audio = new Audio(path)
+    audioRef.current = audio
+    void playAudioIcon(audio).catch(() => {
+      if (audioRef.current === audio && reportError) setError('这个词的音频暂时无法播放。')
+    })
+  }, [playAudioIcon])
+
+  // 每换一个词念一遍，和过词页一样；自动播放失败不报错，按「重播」再报。
+  useEffect(() => {
+    if (!currentAudioPath) return
+    playAudio(currentAudioPath, false)
+    return () => audioRef.current?.pause()
+  }, [activeIndex, activeRecord?.id, currentAudioPath, playAudio])
+
   useEffect(() => {
     if (!activeRecord || activeRecord.status !== 'draft') return
     const onKeyDown = (event: KeyboardEvent) => {
@@ -396,6 +415,10 @@ export function VocabularyMeaningRecallPanel({
       } else if (event.key === 'Delete' || event.key === 'Backspace') {
         event.preventDefault()
         undoPrevious()
+      } else if (event.key === ' ' && currentAudioPath) {
+        if (targetElement?.closest('button, a[href]')) return
+        event.preventDefault()
+        playAudio(currentAudioPath, true)
       }
     }
     // Shift 松开才算答错：Shift 加别的键（截图、大写）不算。
@@ -413,7 +436,7 @@ export function VocabularyMeaningRecallPanel({
       window.removeEventListener('keyup', onKeyUp)
       window.removeEventListener('blur', onBlur)
     }
-  }, [activeRecord, busy, continueAfterWrong, markCurrent, revealWrong, undoPrevious])
+  }, [activeRecord, busy, continueAfterWrong, currentAudioPath, markCurrent, playAudio, revealWrong, undoPrevious])
 
   async function startRecall(entries: VocabularySetEntry[], sourceSetIds: string[]) {
     if (!entries.length || !sourceSetIds.length) return
@@ -535,13 +558,6 @@ export function VocabularyMeaningRecallPanel({
     }
   }
 
-  function playAudio(entry: VocabularySetEntry) {
-    audioRef.current?.pause()
-    const audio = new Audio(getVocabularyAudioPath(entry, accent))
-    audioRef.current = audio
-    void audioIcon.play(audio).catch(() => setError('这个词的音频暂时无法播放。'))
-  }
-
   async function editCompletedResult(entryId: string, result: 'correct' | 'wrong' | 'untested') {
     const current = recordRef.current
     if (!current || current.status !== 'completed') return
@@ -571,7 +587,6 @@ export function VocabularyMeaningRecallPanel({
     }
   }
 
-  const currentEntry = activeRecord?.entries[activeIndex] ?? null
   const counts = activeRecord ? resultCounts(activeRecord) : null
   const stageRecord = activeRecord
 
@@ -587,12 +602,12 @@ export function VocabularyMeaningRecallPanel({
         </header>
         <div className="meaning-recall-word" aria-live="polite">
           <h2 id="meaning-recall-word" lang="en">{currentEntry.headword}</h2>
+          <button type="button" {...iconMotionInput} aria-keyshortcuts="Space" onClick={(event) => { event.currentTarget.blur(); if (currentAudioPath) playAudio(currentAudioPath, true) }}><VolumeFeedbackIcon size={16} state={audioIcon.state} />重播 <kbd>空格</kbd></button>
           {/* 原来每个词下面都有一句「学生说出中文意思后，老师判对错。」，和首页说明重复，2026-12-08 删（H5 已讲过）。 */}
           {!revealWrong ? null : (
             <div className="meaning-recall-reveal">
               <span lang="en-fonipa">{currentEntry.phonetics?.[accent] ?? currentEntry.phonetic}</span>
-              <strong>{currentEntry.teachingSense}</strong>
-              <button type="button" {...iconMotionInput} onClick={(event) => { event.currentTarget.blur(); playAudio(currentEntry) }}><VolumeFeedbackIcon size={16} state={audioIcon.state} />播放{accent === 'american' ? '美音' : '英音'}</button>
+              <strong>{formatCoreMeanings(currentEntry)}</strong>
             </div>
           )}
         </div>

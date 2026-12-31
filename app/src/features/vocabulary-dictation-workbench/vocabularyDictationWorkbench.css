@@ -1494,11 +1494,14 @@
   text-align: center;
 }
 
+/* 学生坐在旁边看屏幕，词和意思都要大（Owner 2026-12-31）。 */
 .meaning-recall-word h2 {
   margin: 0;
-  font-size: 28px;
+  font-size: clamp(48px, 8vw, 96px);
   font-weight: 600;
   letter-spacing: -0.03em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
 }
 
 .meaning-recall-word > p {
@@ -1515,14 +1518,21 @@
 
 .meaning-recall-reveal > span {
   color: var(--eqb-color-text-muted);
-  font-size: 16px;
+  font-size: 24px;
 }
 
 .meaning-recall-reveal > strong {
-  max-width: 680px;
+  max-width: 880px;
   color: var(--eqb-color-text);
-  font-size: 28px;
+  font-size: clamp(32px, 4vw, 48px);
+  line-height: 1.3;
   font-weight: 600;
+}
+
+.meaning-recall-stage > footer button {
+  min-height: 48px;
+  padding: 8px 20px;
+  font-size: 18px;
 }
 
 .meaning-recall-stage > footer {
@@ -1906,14 +1916,6 @@
   .meaning-recall-word {
     min-height: 340px;
     padding: 36px 16px;
-  }
-
-  .meaning-recall-word h2 {
-    font-size: 28px;
-  }
-
-  .meaning-recall-reveal > strong {
-    font-size: 28px;
   }
 
   .meaning-recall-result-list article {
