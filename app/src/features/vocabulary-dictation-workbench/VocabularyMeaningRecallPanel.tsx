@@ -27,10 +27,11 @@ import { FIRST_USE_TIPS } from '../../shared-ui/firstUseTips.ts'
 import { InlineWaitDots } from '../../shared-ui/WaitDots.tsx'
 import { TextField } from '../../shared-ui/Field.tsx'
 import { WordCountField } from './WordCountField.tsx'
+import { dictationBatchFailure } from './dictationBatch.ts'
 import { SegmentedField, type ChoiceOption } from '../../shared-ui/OptionField.tsx'
 import type { VocabularySetEntry } from '../../domain/vocabulary'
 import {
-  createVocabularyDictationTask,
+  type createVocabularyDictationTask,
   createVocabularyMeaningRecallRecord,
   downloadVocabularyMeaningRecallRecordMaterialsZip,
   downloadVocabularyMeaningRecallRecordPdf,
@@ -52,6 +53,8 @@ import { failureText } from '../shared/errorCopy.ts'
 import { dayLabel } from '../../domain/dateLabel.ts'
 
 const DICTATION_TASK_WORD_LIMIT = 60
+
+type DictationTaskInput = Parameters<typeof createVocabularyDictationTask>[0]
 
 /** 「随机抽 N 词」先打乱再取，不然每次都只抽到前 N 个。 */
 function shuffled<T>(values: T[]): T[] {
@@ -83,6 +86,9 @@ type MeaningRecallPanelProps = {
   onRequestedReviewHandled: () => void
   onNeedSets: () => void
   onChanged: () => Promise<void>
+  generateDictationBatch: (key: string, makeInputs: () => DictationTaskInput[]) => Promise<VocabularyDictationTaskDto[]>
+  /** 只用来写失败提示：已经生成了几份。 */
+  dictationBatchRef: { readonly current: { created: unknown[] } | null }
   onCreatedTasks: (tasks: VocabularyDictationTaskDto[]) => void
   onSessionActiveChange: (active: boolean) => void
   onSaveBarrierChange: (barrier: (() => Promise<boolean>) | null) => void
@@ -131,6 +137,8 @@ export function VocabularyMeaningRecallPanel({
   onRequestedReviewHandled,
   onNeedSets,
   onChanged,
+  generateDictationBatch,
+  dictationBatchRef,
   onCreatedTasks,
   onSessionActiveChange,
   onSaveBarrierChange,
@@ -158,7 +166,6 @@ export function VocabularyMeaningRecallPanel({
   const saveQueueRef = useRef<Promise<unknown>>(Promise.resolve())
   const saveRevisionRef = useRef(0)
   // 排在队里、还没发的最后一次保存；同一轮里更早的不用再发。
-  const partialTasksRef = useRef<{ key: string; created: VocabularyDictationTaskDto[] } | null>(null)
   const latestSaveRef = useRef<{ recordId: string; revision: number }>({ recordId: '', revision: 0 })
   // 服务器已经确认收到的作答。只发和它不同的词；存失败就清空，下次整轮重发。
   const confirmedResultsRef = useRef<{ recordId: string; results: Map<string, string> } | null>(null)
@@ -436,32 +443,31 @@ export function VocabularyMeaningRecallPanel({
     setError('')
     try {
       // 一份扫码听写最多 60 词，错词多就分成几份，一个都不丢。
-      const chunkCount = Math.ceil(entries.length / DICTATION_TASK_WORD_LIMIT)
-      // 中途失败时留着已生成的几份，再点一次接着做，不重复生成。
-      const batchKey = JSON.stringify([studentId, activeRecord?.id, normalizedTitle, accent, entries.map((entry) => entry.id)])
-      if (partialTasksRef.current?.key !== batchKey) partialTasksRef.current = { key: batchKey, created: [] }
-      const { created } = partialTasksRef.current
-      for (let index = created.length; index < chunkCount; index += 1) {
-        const chunk = entries.slice(index * DICTATION_TASK_WORD_LIMIT, (index + 1) * DICTATION_TASK_WORD_LIMIT)
-        const suffix = chunkCount > 1 ? `（${index + 1}/${chunkCount}）` : ''
-        created.push(await createVocabularyDictationTask({
-          programId,
-          studentId,
-          sourceSetIds: [...new Set(chunk.flatMap((entry) => entry.sourceSetIds ?? []))],
-          entryIds: chunk.map((entry) => entry.id),
-          taskDate: activeRecord?.recallDate ?? today(),
-          title: `${Array.from(normalizedTitle).slice(0, 60 - suffix.length).join('')}${suffix}`,
-          accent,
-          share: true,
-          ...(activeRecord ? { meaningRecallRecordId: activeRecord.id } : {}),
-        }))
-      }
-      partialTasksRef.current = null
+      const created = await generateDictationBatch(
+        JSON.stringify(['recall', studentId, activeRecord?.id, normalizedTitle, accent, entries.map((entry) => [entry.id, entry.sourceSetIds])]),
+        () => {
+          const chunkCount = Math.ceil(entries.length / DICTATION_TASK_WORD_LIMIT)
+          return Array.from({ length: chunkCount }, (_, index) => {
+            const chunk = entries.slice(index * DICTATION_TASK_WORD_LIMIT, (index + 1) * DICTATION_TASK_WORD_LIMIT)
+            const suffix = chunkCount > 1 ? `（${index + 1}/${chunkCount}）` : ''
+            return {
+              programId,
+              studentId,
+              sourceSetIds: [...new Set(chunk.flatMap((entry) => entry.sourceSetIds ?? []))],
+              entryIds: chunk.map((entry) => entry.id),
+              taskDate: activeRecord?.recallDate ?? today(),
+              title: `${Array.from(normalizedTitle).slice(0, 60 - suffix.length).join('')}${suffix}`,
+              accent,
+              share: true,
+              ...(activeRecord ? { meaningRecallRecordId: activeRecord.id } : {}),
+            }
+          })
+        },
+      )
       onCreatedTasks(created)
       await onChanged()
     } catch (nextError) {
-      const madeCount = partialTasksRef.current?.created.length ?? 0
-      setError(failureText(madeCount ? `已生成 ${madeCount} 份，剩下的没生成。再点一次接着生成。` : '错词听写生成失败。', nextError))
+      setError(failureText(dictationBatchFailure(dictationBatchRef.current, '错词听写生成失败。'), nextError))
     } finally {
       setBusy(false)
     }
