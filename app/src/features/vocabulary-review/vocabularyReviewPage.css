@@ -979,6 +979,7 @@
     margin: 0;
     padding: 2mm 0 0;
     list-style: none;
+    font-family: 'Times New Roman', Times, SimSun, 'Songti SC', STSong, serif;
   }
 
   .vocabulary-cloze-list > li {
@@ -997,7 +998,7 @@
   }
 
   .vocabulary-cloze-list p[lang='en'] {
-    font-size: 12.5pt;
+    font-size: 13pt;
     line-height: 1.6;
   }
 
@@ -1014,6 +1015,7 @@
   .vocabulary-cloze-blank {
     display: inline-block;
     min-width: 24mm;
+    line-height: 1.2;
     border-bottom: 1px solid currentcolor;
   }
 
@@ -1170,6 +1172,7 @@
   }
 
   .vocabulary-print-meaning span {
+    flex: none;
     color: #6a6a64;
     font-size: 8.5pt;
     line-height: 1.4;
@@ -1598,6 +1601,10 @@
 
   .vocabulary-dictation-print-table.is-answer .vocabulary-dictation-print-row > p.is-long {
     font-size: 10.5pt;
+  }
+
+  .vocabulary-dictation-print-table.is-answer .vocabulary-dictation-print-row > p.is-longest {
+    font-size: 9pt;
   }
 
   .vocabulary-dictation-print-table.is-answer .vocabulary-dictation-word-cell strong {

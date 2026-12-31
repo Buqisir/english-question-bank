@@ -2,7 +2,7 @@ const PHRASE_PARTICLE = /^(?:to|for|at|on|of|with|from|up|down|out|in|off|over|a
 
 export function getOptionalVocabularySpellings(headword) {
   const match = /^(\p{L}+)(\s*)\((\s*)([a-z]+)\s*\)\s*(\p{L}*)$/iu.exec(headword.trim())
-  if (!match) return null
+  if (!match || /^(?:sb|sth)$/u.test(match[4])) return null // turn (sth) into 的 sth 是占位，不是可省的字母
   const [, before, gap, padding, optional, after] = match
   if (gap && !padding && !after) return null
   return [before + after, before + optional + after]

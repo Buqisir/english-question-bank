@@ -81,8 +81,8 @@
    "id": "be-going-to",
    "phrase": "be going to",
    "senses": [
-    "打算；计划要做",
-    "将要；预计会发生"
+    "打算，计划要做",
+    "将要，预计会发生"
    ],
    "audio": {
     "british": "fff96864ca11106acc8ffb024af3791f",
@@ -138,7 +138,7 @@
    "id": "focus-on",
    "phrase": "focus on",
    "senses": [
-    "把注意力集中在……上；以……为重点；（镜头、目光）对准"
+    "把注意力集中在……上"
    ],
    "audio": {
     "british": "1812d7927384d40a6f80f96819e07d5c",
@@ -257,8 +257,8 @@
    "id": "at-least",
    "phrase": "at least",
    "senses": [
-    "至少；不少于",
-    "起码；至少在这一点上"
+    "至少，不少于",
+    "起码，至少在这一点上"
    ],
    "audio": {
     "british": "a00ba58b43e8491cde4970903c5cef98",
@@ -321,9 +321,9 @@
    "id": "a-lot",
    "phrase": "a lot",
    "senses": [
-    "很；……得多",
-    "很多；许多事情或东西",
-    "经常；频繁地"
+    "很，……得多",
+    "很多，许多事情或东西",
+    "经常，频繁地"
    ],
    "audio": {
     "british": "a627a6ae5d2360f220d4cd1636e15677",
@@ -366,8 +366,8 @@
    "id": "a-little",
    "phrase": "a little",
    "senses": [
-    "有点；稍微",
-    "一点；少量"
+    "有点，稍微",
+    "一点，少量"
    ],
    "audio": {
     "british": "a9b9c365484d8727e959ef9e9e11930e",
@@ -398,9 +398,9 @@
    "id": "pick-up",
    "phrase": "pick (sb/sth) up",
    "senses": [
-    "拿起；捡起；抱起",
-    "偶然学会；学会",
-    "顺手买下；顺便买来"
+    "拿起，捡起，抱起",
+    "偶然学会，学会",
+    "顺手买下，顺便买来"
    ],
    "audio": {
     "british": "952836cfbdeb552fa531db0b80c2fc76",
@@ -468,8 +468,8 @@
    "id": "come-from",
    "phrase": "come from",
    "senses": [
-    "（事物）来自；源于；由……产生",
-    "（人、动物）来自；出身于"
+    "（事物）来自",
+    "（人、动物）来自"
    ],
    "audio": {
     "british": "72554c29347137c33b4ef9e6467ff2cb",
@@ -581,8 +581,8 @@
    "id": "think-of",
    "phrase": "think of",
    "senses": [
-    "对……有某种看法；觉得……怎么样",
-    "想到；想起"
+    "对……有某种看法，觉得……怎么样",
+    "想到，想起"
    ],
    "audio": {
     "british": "fc77fdf345773d0f0c819aab537266a9",
@@ -619,9 +619,9 @@
    "id": "up-to",
    "phrase": "up to",
    "senses": [
-    "最多达；不超过",
+    "最多达",
     "一直到（某时间、阶段或位置）",
-    "由……决定；由……负责"
+    "由……决定"
    ],
    "audio": {
     "british": "e3ee23dd6256831234fc638f88d5a6e2",
@@ -652,8 +652,8 @@
    "id": "turn-into",
    "phrase": "turn (sth) into",
    "senses": [
-    "变成；演变为",
-    "把……变成；把……改造成"
+    "变成，演变为",
+    "把……变成，把……改造成"
    ],
    "audio": {
     "british": "6e05d7e210524fb1de3a0c4f416955d5",
@@ -778,9 +778,9 @@
    "id": "out-of",
    "phrase": "out of",
    "senses": [
-    "从……里面出来；从……中取出或取用",
-    "用……制成；以……为材料",
-    "在……之外；不在……里"
+    "从……里面出来",
+    "用……制成",
+    "在……之外"
    ],
    "audio": {
     "british": "f691f86a118fec0c561fe3a744c5cc01",
@@ -898,8 +898,8 @@
    "id": "listen-to",
    "phrase": "listen to",
    "senses": [
-    "听；倾听",
-    "听从；重视（建议或信号）"
+    "听，倾听",
+    "听从，重视（建议或信号）"
    ],
    "audio": {
     "british": "7e14e0c41e7e52ad4a538e6cff0d6e80",
@@ -999,8 +999,8 @@
    "id": "get-to",
    "phrase": "get to",
    "senses": [
-    "到达；抵达",
-    "有机会做；获准做"
+    "到达，抵达",
+    "有机会做，获准做"
    ],
    "audio": {
     "british": "01da70f00d3ac5587cce5a5a789b0616",
@@ -1056,8 +1056,8 @@
    "id": "deal-with",
    "phrase": "deal with",
    "senses": [
-    "处理；应对",
-    "与……打交道；应对（某人）"
+    "处理，应对",
+    "与……打交道，应对（某人）"
    ],
    "audio": {
     "british": "a84a2fceccc347a3ca5807b1ede3daf3",
@@ -1119,9 +1119,9 @@
    "id": "close-to",
    "phrase": "close to",
    "senses": [
-    "与……亲近；与……有密切联系",
-    "接近（某种状态）；几乎达到",
-    "靠近；离……很近"
+    "与……亲近",
+    "接近（某种状态）",
+    "靠近"
    ],
    "audio": {
     "british": "4b66df0f96dc8802821a3f39e69285fb",
@@ -1215,7 +1215,7 @@
    "id": "look-like",
    "phrase": "look like",
    "senses": [
-    "看起来像；呈现……的样子",
+    "看起来像，呈现……的样子",
     "看样子似乎……"
    ],
    "audio": {
@@ -1260,8 +1260,8 @@
    "id": "be-born",
    "phrase": "be born",
    "senses": [
-    "出生；降生",
-    "产生；诞生"
+    "出生，降生",
+    "产生，诞生"
    ],
    "audio": {
     "british": "23a1b5cc2485eb813430c5ec5617da6c",
@@ -1368,8 +1368,8 @@
    "id": "go-on",
    "phrase": "go on",
    "senses": [
-    "发生；进行",
-    "继续；持续"
+    "发生，进行",
+    "继续，持续"
    ],
    "audio": {
     "british": "4a87553aa6d9235a63548d0afd2f9ab9",
@@ -1400,9 +1400,9 @@
    "id": "go-through",
    "phrase": "go through",
    "senses": [
-    "经历；经受",
-    "逐一查看；翻阅；翻查",
-    "穿过；（寒意等）掠过全身"
+    "经历",
+    "逐一查看",
+    "穿过"
    ],
    "audio": {
     "british": "da3edf8344e736d4b51e46e78b6a7495",
@@ -1490,7 +1490,7 @@
    "phrase": "base sth on sth",
    "senses": [
     "以……为基础或依据",
-    "取材于；根据……改编"
+    "取材于，根据……改编"
    ],
    "audio": {
     "british": "f8f805e56d6f1dafc3b1991c019292a3",
@@ -1540,8 +1540,8 @@
    "id": "figure-out",
    "phrase": "figure (sth) out",
    "senses": [
-    "搞清楚；想明白",
-    "想出（办法）；找到解决办法"
+    "搞清楚，想明白",
+    "想出（办法），找到解决办法"
    ],
    "audio": {
     "british": "6021bf2b0f28553bc40f63b7687b9967",
@@ -1628,8 +1628,8 @@
    "id": "work-out",
    "phrase": "work (sth) out",
    "senses": [
-    "锻炼；健身",
-    "进展顺利；结果如愿"
+    "锻炼，健身",
+    "进展顺利，结果如愿"
    ],
    "audio": {
     "british": "a9c3a988fabf9539e29e2858a028ff6c",
@@ -1673,9 +1673,9 @@
    "id": "set-up",
    "phrase": "set (sb/sth) up",
    "senses": [
-    "建立；创办；设立",
-    "搭建；安装就绪",
-    "安排；准备好"
+    "建立，创办，设立",
+    "搭建，安装就绪",
+    "安排，准备好"
    ],
    "audio": {
     "british": "002ec891cadec6ff0964634f8697dad9",
@@ -1749,8 +1749,8 @@
    "id": "go-for",
    "phrase": "go for",
    "senses": [
-    "去做某项活动；去吃喝",
-    "选择；选用"
+    "去做某项活动，去吃喝",
+    "选择，选用"
    ],
    "audio": {
     "british": "d307c5616d0a531b2fff666898e28317",
@@ -1787,8 +1787,8 @@
    "id": "take-care-of",
    "phrase": "take care of",
    "senses": [
-    "照顾；照料；照看",
-    "料理；负责处理"
+    "照顾，照料，照看",
+    "料理，负责处理"
    ],
    "audio": {
     "british": "034484124f42c10b8ecfe3c9a9cbcd9a",
@@ -1850,9 +1850,9 @@
    "id": "take-off",
    "phrase": "take (sth) off",
    "senses": [
-    "去掉；解除",
-    "起飞；飞离",
-    "迅速走红；很快成功"
+    "去掉，解除",
+    "起飞，飞离",
+    "迅速走红，很快成功"
    ],
    "audio": {
     "british": "2540020d0e137cf6efd881e139c5791a",
@@ -1964,8 +1964,8 @@
    "id": "turn-to-sb-sth",
    "phrase": "turn to sb/sth",
    "senses": [
-    "转而关注、谈起（新的对象）；转而采用",
-    "向……求助；求教于"
+    "转而关注、谈起（新的对象）",
+    "向……求助"
    ],
    "audio": {
     "british": "989a5b38242a5a1d7566123693f2e974",
@@ -2002,9 +2002,9 @@
    "id": "by-oneself",
    "phrase": "by oneself",
    "senses": [
-    "独自一人；无人陪伴",
-    "靠自己；独力完成",
-    "单独来看；就其本身而言"
+    "独自一人",
+    "靠自己",
+    "单独来看"
    ],
    "audio": {
     "british": "5a0455b3486491a2a466cca27923dea5",
@@ -2041,9 +2041,9 @@
    "id": "check-out",
    "phrase": "check (sb/sth) out",
    "senses": [
-    "借阅；办理借阅手续",
-    "结账离开；办理退房",
-    "查看；去看看"
+    "借阅，办理借阅手续",
+    "结账离开，办理退房",
+    "查看，去看看"
    ],
    "audio": {
     "british": "c03d6a15418eff0e6f621943118460d5",
@@ -2117,7 +2117,7 @@
    "id": "be-known-as",
    "phrase": "be known as",
    "senses": [
-    "被称为；以……之名为人所知",
+    "被称为，以……之名为人所知",
     "被公认为（某类人或事物）"
    ],
    "audio": {
@@ -2350,8 +2350,8 @@
    "id": "on-ones-own",
    "phrase": "on one's own",
    "senses": [
-    "独自；靠自己",
-    "单凭自身；单独来看"
+    "独自，靠自己",
+    "单凭自身，单独来看"
    ],
    "audio": {
     "british": "e1c2c399ae6a418a7a416d48ca64e861",
@@ -2376,8 +2376,8 @@
    "id": "right-now",
    "phrase": "right now",
    "senses": [
-    "现在；此刻",
-    "立刻；马上"
+    "现在，此刻",
+    "立刻，马上"
    ],
    "audio": {
     "british": "3048dfd9bc4722c0d763a7313287e4d9",
@@ -2415,8 +2415,8 @@
    "id": "live-with",
    "phrase": "live with",
    "senses": [
-    "与……一起生活；与……同住",
-    "接受并应对长期存在的情况；忍受"
+    "与……一起生活",
+    "接受并应对长期存在的情况"
    ],
    "audio": {
     "british": "5d0b43fcf9a90cd1af4228e7f09bf204",
@@ -2497,8 +2497,8 @@
    "id": "give-up",
    "phrase": "give (sth) up",
    "senses": [
-    "放弃；不再尝试",
-    "停止（习惯、活动）；舍弃"
+    "放弃，不再尝试",
+    "停止（习惯、活动），舍弃"
    ],
    "audio": {
     "british": "744b44801bfd9afca5d7496944cd5341",
@@ -2535,8 +2535,8 @@
    "id": "take-on",
    "phrase": "take on",
    "senses": [
-    "承担；接手（任务、责任或角色）",
-    "呈现出（新特征）；获得（新含义）"
+    "承担",
+    "呈现出（新特征）"
    ],
    "audio": {
     "british": "d0076c2057f3d959cb884068bc9914f1",
@@ -2573,8 +2573,8 @@
    "id": "at-all",
    "phrase": "at all",
    "senses": [
-    "一点儿也不；丝毫不（加强否定）",
-    "到底；哪怕一点儿（用于疑问或条件）"
+    "一点儿也不",
+    "到底"
    ],
    "audio": {
     "british": "85fa1eda09c0f88fffbd101f86a92338",
@@ -2637,8 +2637,8 @@
    "id": "long-term",
    "phrase": "long term",
    "senses": [
-    "较长时期；长远",
-    "长期的；着眼于长远的"
+    "较长时期，长远",
+    "长期的，着眼于长远的"
    ],
    "audio": {
     "british": "3ad0c424abf11b91e05c8ae3ad1f464f",
@@ -2675,9 +2675,9 @@
    "id": "break-down",
    "phrase": "break (sth) down",
    "senses": [
-    "消除；打破（壁垒或偏见）",
-    "拆分；分步骤说明",
-    "出故障；停止运转"
+    "消除",
+    "拆分",
+    "出故障"
    ],
    "audio": {
     "british": "40d83285cacd1a8930909ad693ef7f26",
@@ -2771,7 +2771,7 @@
    "phrase": "wake (sb) up",
    "senses": [
     "醒来",
-    "叫醒某人；使某人醒来",
+    "叫醒某人，使某人醒来",
     "使某人警醒，意识到问题"
    ],
    "audio": {
@@ -2853,9 +2853,9 @@
    "id": "come-out",
    "phrase": "come out",
    "senses": [
-    "出来；从里面到外面",
-    "（经过一番过程）得出某种结果；最终成为",
-    "（消息、真相等）被说出来；显露"
+    "出来",
+    "得出某种结果",
+    "（消息等）被说出来"
    ],
    "audio": {
     "british": "935265842bcb0cbbc1343f85a27c708b",
@@ -2917,9 +2917,9 @@
    "id": "go-with",
    "phrase": "go with sb/sth",
    "senses": [
-    "选择；采纳",
-    "与……搭配；与……配套",
-    "和某人一起去；陪同"
+    "选择",
+    "与……搭配",
+    "和某人一起去"
    ],
    "audio": {
     "british": "7b5aeb140639798e2422b4fa10c89406",
@@ -2968,8 +2968,8 @@
    "id": "refer-to",
    "phrase": "refer to",
    "senses": [
-    "指的是；指代",
-    "提及；谈到",
+    "指的是，指代",
+    "提及，谈到",
     "称……为……"
    ],
    "audio": {
@@ -3007,8 +3007,8 @@
    "id": "not-really",
    "phrase": "not really",
    "senses": [
-    "其实并非如此；并不完全是",
-    "不太；不怎么"
+    "其实并非如此，并不完全是",
+    "不太，不怎么"
    ],
    "audio": {
     "british": "c084b0f287091b2dbc66d56e43336c15",
@@ -3027,8 +3027,8 @@
    "id": "speed-up",
    "phrase": "speed (sth) up",
    "senses": [
-    "使……加速；加快……的进程",
-    "加速；变快"
+    "使……加速，加快……的进程",
+    "加速，变快"
    ],
    "audio": {
     "british": "21ff46bc3612a7e3b8ffa9fa0267f275",
@@ -3065,8 +3065,8 @@
    "id": "come-in",
    "phrase": "come in",
    "senses": [
-    "有（某种规格、颜色、包装等）；以……形式出现",
-    "介入；发挥作用；派上用场",
+    "以……形式出现",
+    "介入",
     "（比赛中）取得某个名次"
    ],
    "audio": {
@@ -3179,9 +3179,9 @@
    "id": "call-for",
    "phrase": "call for",
    "senses": [
-    "呼吁；公开要求",
-    "需要；要求具备",
-    "叫某人来；喊人来帮忙"
+    "呼吁，公开要求",
+    "需要，要求具备",
+    "叫某人来，喊人来帮忙"
    ],
    "audio": {
     "british": "b335754289ca756df7ce4dbdebcb5cd6",
@@ -3275,8 +3275,8 @@
    "id": "go-out",
    "phrase": "go out",
    "senses": [
-    "出去；外出活动",
-    "（设备、供电等）停止运转；失灵"
+    "出去，外出活动",
+    "（设备、供电等）停止运转，失灵"
    ],
    "audio": {
     "british": "316bdfd9b98807be2ca1a3bff1dc8321",
@@ -3313,8 +3313,8 @@
    "id": "slow-down",
    "phrase": "slow (sb/sth) down",
    "senses": [
-    "减速；放慢节奏",
-    "使……减速；拖慢……的进度"
+    "减速，放慢节奏",
+    "使……减速，拖慢……的进度"
    ],
    "audio": {
     "british": "df1d9395476a68c66ccf0f24c6bb940d",
@@ -3464,7 +3464,7 @@
    "id": "on-ones-way",
    "phrase": "on one's way",
    "senses": [
-    "在路上；在去……的途中",
+    "在路上，在去……的途中",
     "正在逐步走向某种状态或结果"
    ],
    "audio": {
@@ -3502,8 +3502,8 @@
    "id": "all-the-time",
    "phrase": "all the time",
    "senses": [
-    "老是；频繁地",
-    "一直；始终"
+    "老是，频繁地",
+    "一直，始终"
    ],
    "audio": {
     "british": "0376fd39879f7e68687ac5ae0bdf2712",
@@ -3540,8 +3540,8 @@
    "id": "a-bit-of-sth",
    "phrase": "a bit of sth",
    "senses": [
-    "一点儿；少量的",
-    "有点像……；多少算是……"
+    "一点儿，少量的",
+    "有点像……，多少算是……"
    ],
    "audio": {
     "british": "7a3f3edbc7ea80f88608c6016be9f009",
@@ -3566,9 +3566,9 @@
    "id": "make-it",
    "phrase": "make it",
    "senses": [
-    "赶到；设法抵达",
-    "活下来；挺过去",
-    "成功；做到"
+    "赶到，设法抵达",
+    "活下来，挺过去",
+    "成功，做到"
    ],
    "audio": {
     "british": "3c7db4dabb8d526bb4cc8d515d04c33e",
@@ -3617,8 +3617,8 @@
    "id": "be-sure-to",
    "phrase": "be sure to",
    "senses": [
-    "肯定会；必定会",
-    "务必；一定要"
+    "肯定会，必定会",
+    "务必，一定要"
    ],
    "audio": {
     "british": "8e09644af143039d27a46b8913858a18",
@@ -3649,8 +3649,8 @@
    "id": "like-that",
    "phrase": "like that",
    "senses": [
-    "像那样的；那种",
-    "以那种方式；那样做"
+    "像那样的，那种",
+    "以那种方式，那样做"
    ],
    "audio": {
     "british": "5fc36ebcfe24adb22a7504f6947e09f1",
@@ -3706,8 +3706,8 @@
    "id": "mean-to",
    "phrase": "mean to",
    "senses": [
-    "旨在；意在用于",
-    "打算做；有意做"
+    "旨在，意在用于",
+    "打算做，有意做"
    ],
    "audio": {
     "british": "d9d5be4ad92d055a2f28839802df8221",
@@ -3801,8 +3801,8 @@
    "id": "show-up",
    "phrase": "show up",
    "senses": [
-    "到场；露面",
-    "显现；变得可见或可察觉"
+    "到场，露面",
+    "显现，变得可见或可察觉"
    ],
    "audio": {
     "british": "90499dbb3e1d899607a66e165919f91d",
@@ -3839,8 +3839,8 @@
    "id": "come-with",
    "phrase": "come with",
    "senses": [
-    "伴随……而来；随着……产生",
-    "附带；配有"
+    "伴随……而来，随着……产生",
+    "附带，配有"
    ],
    "audio": {
     "british": "5932f4840851eeae49af4b064412703e",
@@ -3902,7 +3902,7 @@
    "id": "far-from-sth",
    "phrase": "far from sth",
    "senses": [
-    "远非；远未达到……",
+    "远非，远未达到……",
     "离……很远"
    ],
    "audio": {
@@ -4079,8 +4079,8 @@
    "id": "get-sth-back",
    "phrase": "get sth back",
    "senses": [
-    "恢复；重新获得（能力、状态等）",
-    "拿回；取回；要回"
+    "恢复，重新获得（能力、状态等）",
+    "拿回，取回，要回"
    ],
    "audio": {
     "british": "89b2e319190912f2ac05672263f13846",
@@ -4231,7 +4231,7 @@
    "phrase": "look (sb/sth) up",
    "senses": [
     "抬头看",
-    "查找；查阅（词条、资料等）"
+    "查找，查阅（词条、资料等）"
    ],
    "audio": {
     "british": "bd59f03234f1e846bd16ca2e4cee1f4a",
@@ -4308,7 +4308,7 @@
    "senses": [
     "放下手里拿着的东西",
     "铺设（地板等）",
-    "写下；记下"
+    "写下，记下"
    ],
    "audio": {
     "british": "039039f779b7f43a9e13ab5347aef440",
@@ -4357,9 +4357,9 @@
    "id": "make-up",
    "phrase": "make (sth) up",
    "senses": [
-    "构成；占（比例）",
-    "编造；虚构",
-    "调配；配制"
+    "构成，占（比例）",
+    "编造，虚构",
+    "调配，配制"
    ],
    "audio": {
     "british": "d7cdeebca847cc381d0a65367d8d312e",
@@ -4402,9 +4402,9 @@
    "id": "bring-sth-back",
    "phrase": "bring sb/sth back",
    "senses": [
-    "带回来；带回原处",
-    "恢复；使重新出现",
-    "唤起回忆；使想起往事"
+    "带回来",
+    "恢复",
+    "唤起回忆"
    ],
    "audio": {
     "british": "696a1759b372bdf702e78a84fc1464b8",
@@ -4453,8 +4453,8 @@
    "id": "turn-sth-around",
    "phrase": "turn sth around",
    "senses": [
-    "转过身；掉头；把某物转过来",
-    "扭转不利局面；使情况好转"
+    "转过身，掉头，把某物转过来",
+    "扭转不利局面，使情况好转"
    ],
    "audio": {
     "british": "1f3abb816911a979a1dc6aa1c3d9d611",
@@ -4560,9 +4560,9 @@
    "id": "bring-in",
    "phrase": "bring (sb/sth) in",
    "senses": [
-    "引进；纳入（物种、观点、规则等）",
-    "把……带进来；带回交来",
-    "赚得；带来收入"
+    "引进",
+    "把……带进来",
+    "赚得"
    ],
    "audio": {
     "british": "b1f8c142fdd4a98b5ab49c4693e0ba3d",
@@ -4611,8 +4611,8 @@
    "id": "set-off",
    "phrase": "set off",
    "senses": [
-    "出发；启程",
-    "引发（争论、反应等）；触发（警报等）"
+    "出发，启程",
+    "引发（争论、反应等），触发（警报等）"
    ],
    "audio": {
     "british": "2ab7a5d52b3a9d7aa4f63874a518ac6b",
@@ -4674,7 +4674,7 @@
    "id": "what-if",
    "phrase": "what if …",
    "senses": [
-    "要是……会怎样；如果……怎么办",
+    "要是……会怎样",
     "要不……怎么样（提出建议）"
    ],
    "audio": {
@@ -4750,9 +4750,9 @@
    "id": "put-on",
    "phrase": "put (sth) on",
    "senses": [
-    "穿上；戴上",
-    "露出（笑容等）；做出（某种表情）",
-    "上演；组织演出"
+    "穿上",
+    "露出（笑容等）",
+    "上演"
    ],
    "audio": {
     "british": "25d4175aebe12f981cea01438e213263",
@@ -4827,7 +4827,7 @@
    "phrase": "bring sb/sth together",
    "senses": [
     "把不同事物汇集或结合在一起",
-    "让人们相聚；促成人们建立联系或团结合作"
+    "让人们相聚"
    ],
    "audio": {
     "british": "6a2ba977dc5604cf54b792cca246e9c7",
@@ -4865,7 +4865,7 @@
    "phrase": "get up",
    "senses": [
     "起床",
-    "起身；站起来"
+    "起身，站起来"
    ],
    "audio": {
     "british": "37601130a35ef697fea241e464aadd37",
@@ -4946,8 +4946,8 @@
    "id": "make-sense",
    "phrase": "make sense",
    "senses": [
-    "说得通；有道理；容易理解",
-    "（做法或选择）合乎情理；值得做"
+    "说得通",
+    "（做法或选择）合乎情理"
    ],
    "audio": {
     "british": "eec345acc1dcf03184fdd853d55a2e91",
@@ -5003,7 +5003,7 @@
    "id": "more-and-more",
    "phrase": "more and more",
    "senses": [
-    "越来越……；日益",
+    "越来越……，日益",
     "越来越多（的）"
    ],
    "audio": {
@@ -5035,8 +5035,8 @@
    "id": "as-much-as",
    "phrase": "as much as",
    "senses": [
-    "与……一样多；与……程度相同",
-    "多达；高达"
+    "与……一样多，与……程度相同",
+    "多达，高达"
    ],
    "audio": {
     "british": "1d2a70ed8bf28afb09a1b27853705156",
@@ -5099,7 +5099,7 @@
    "id": "have-fun",
    "phrase": "have fun",
    "senses": [
-    "玩得开心；享受乐趣",
+    "玩得开心，享受乐趣",
     "祝你玩得开心"
    ],
    "audio": {
@@ -5206,8 +5206,8 @@
    "id": "put-together",
    "phrase": "put (sb/sth) together",
    "senses": [
-    "汇集编成；整理制定",
-    "使人或事物相遇；把两者配在一起",
+    "汇集编成",
+    "使人或事物相遇",
     "把零件或材料组装、拼合起来"
    ],
    "audio": {
@@ -5320,8 +5320,8 @@
    "id": "look-around",
    "phrase": "look around",
    "senses": [
-    "环顾四周；四下张望",
-    "四处逛逛；参观"
+    "环顾四周，四下张望",
+    "四处逛逛，参观"
    ],
    "audio": {
     "british": "72669ff4edaf870147276c61962cf436",
@@ -5452,8 +5452,8 @@
    "id": "turn-off",
    "phrase": "turn (sb/sth) off",
    "senses": [
-    "关掉；停止运转",
-    "使反感；使失去兴趣"
+    "关掉，停止运转",
+    "使反感，使失去兴趣"
    ],
    "audio": {
     "british": "8dfbc14395fefef7acedcc292f751519",
@@ -5490,7 +5490,7 @@
    "id": "come-over",
    "phrase": "come over",
    "senses": [
-    "走过来；来到某人身边",
+    "走过来，来到某人身边",
     "（情绪等）突然袭上心头"
    ],
    "audio": {
@@ -5528,9 +5528,9 @@
    "id": "hold-sb-sth-back",
    "phrase": "hold (sb/sth) back",
    "senses": [
-    "阻碍；拖累；妨碍进展",
-    "克制自己；有所保留",
-    "阻挡；遏制（前进或蔓延）"
+    "阻碍",
+    "克制自己",
+    "阻挡"
    ],
    "audio": {
     "british": "805f11768408cdfc6c0ad4cb87510685",
@@ -5579,7 +5579,7 @@
    "id": "put-in",
    "phrase": "put (sth) in",
    "senses": [
-    "放进去；加进去",
+    "放进去，加进去",
     "投入（时间、精力等）"
    ],
    "audio": {
@@ -5618,7 +5618,7 @@
    "phrase": "account for",
    "senses": [
     "占（一定数量或比例）",
-    "把……考虑在内；将……计入"
+    "把……考虑在内，将……计入"
    ],
    "audio": {
     "british": "ab3f38d5c88d0b544e0eb916ce3335a7",
@@ -5731,8 +5731,8 @@
    "id": "get-through",
    "phrase": "get through",
    "senses": [
-    "熬过；挺过（难关）",
-    "完成；做完",
+    "熬过，挺过（难关）",
+    "完成，做完",
     "成功联系上某人"
    ],
    "audio": {
@@ -5826,8 +5826,8 @@
    "id": "go-ahead",
    "phrase": "go ahead",
    "senses": [
-    "着手做；继续进行（计划中的事）",
-    "请便；做吧"
+    "着手做，继续进行（计划中的事）",
+    "请便，做吧"
    ],
    "audio": {
     "british": "6dbd936be0e4481173dc7e9aaa4a9f57",
@@ -6059,8 +6059,8 @@
    "id": "mess-sth-up",
    "phrase": "mess sth up",
    "senses": [
-    "把……搞糟；把……做砸",
-    "犯错；搞砸了"
+    "把……搞糟，把……做砸",
+    "犯错，搞砸了"
    ],
    "audio": {
     "british": "322d4c84342cc22d6de65e070b1642e3",
@@ -6122,9 +6122,9 @@
    "id": "get-into",
    "phrase": "get into",
    "senses": [
-    "进入；上车并坐进去",
-    "开始从事；对……产生兴趣",
-    "陷入（麻烦、债务等）；卷入（争执等）"
+    "进入",
+    "开始从事",
+    "陷入（麻烦、债务等）"
    ],
    "audio": {
     "british": "614a1a173b63d12e9af25b0d90da3e15",
@@ -6173,8 +6173,8 @@
    "id": "be-to",
    "phrase": "be to",
    "senses": [
-    "若要；如果想要",
-    "按计划将要；定于",
+    "若要，如果想要",
+    "按计划将要，定于",
     "后来注定会"
    ],
    "audio": {
@@ -6238,7 +6238,7 @@
    "id": "get-out",
    "phrase": "get out",
    "senses": [
-    "出去；离开；设法脱身",
+    "出去，离开，设法脱身",
     "出门活动"
    ],
    "audio": {
@@ -6314,8 +6314,8 @@
    "id": "take-down",
    "phrase": "take (sb/sth) down",
    "senses": [
-    "从高处取下；摘下悬挂物",
-    "打倒；击败"
+    "从高处取下，摘下悬挂物",
+    "打倒，击败"
    ],
    "audio": {
     "british": "560cffdeba5de17efa334a111acd6288",
@@ -6402,8 +6402,8 @@
    "id": "take-away",
    "phrase": "take (sb/sth) away",
    "senses": [
-    "夺走；剥夺；没收",
-    "拿走；带走；移走"
+    "夺走，剥夺，没收",
+    "拿走，带走，移走"
    ],
    "audio": {
     "british": "5ed49880f7e2a4d32093ed214751f0cd",
@@ -6440,9 +6440,9 @@
    "id": "ahead-of",
    "phrase": "ahead of",
    "senses": [
-    "在……前面；在……前方",
-    "领先于；超出",
-    "早于……；在……之前"
+    "在……前面",
+    "领先于",
+    "早于……"
    ],
    "audio": {
     "british": "4f29126881e3418652d66eab7a0d5633",
@@ -6686,9 +6686,9 @@
    "id": "take-in",
    "phrase": "take (sb/sth) in",
    "senses": [
-    "吸收；摄入",
-    "观看；欣赏（景色或演出）",
-    "理解；消化（信息）"
+    "吸收",
+    "观看",
+    "理解"
    ],
    "audio": {
     "british": "7f004cab94964eae0611c9418d7e3093",
@@ -6800,8 +6800,8 @@
    "id": "out-there",
    "phrase": "out there",
    "senses": [
-    "在外面的世界；在外界某处",
-    "在外面；在说话者所指的场地上"
+    "在外面的世界",
+    "在外面"
    ],
    "audio": {
     "british": "712d8bf2c653b7c2fb0cb124d58cce52",
@@ -6832,9 +6832,9 @@
    "id": "fall-into",
    "phrase": "fall into",
    "senses": [
-    "归入；属于（某类）",
+    "归入",
     "陷入（某种状态、处境或习惯）",
-    "掉进；落入（某处）"
+    "掉进"
    ],
    "audio": {
     "british": "8527697777277d20ed2b1dee091dee15",
@@ -6927,8 +6927,8 @@
    "id": "take-over",
    "phrase": "take (sth) over",
    "senses": [
-    "接管；控制；占据",
-    "接手；接替"
+    "接管，控制，占据",
+    "接手，接替"
    ],
    "audio": {
     "british": "1c9548ddcbda1ee1e9e893d73aae310d",
@@ -7009,8 +7009,8 @@
    "id": "light-up",
    "phrase": "light (sth) up",
    "senses": [
-    "（脸上）露出喜色；（眼睛）一亮",
-    "照亮；使……发亮",
+    "（脸上）露出喜色",
+    "照亮",
     "（灯、屏幕等）亮起"
    ],
    "audio": {
@@ -7154,9 +7154,9 @@
    "id": "go-up",
    "phrase": "go up",
    "senses": [
-    "走近；走上前去",
-    "向上移动；升高",
-    "（数值、价格等）上升；增加"
+    "走近",
+    "向上移动",
+    "（数值、价格等）上升"
    ],
    "audio": {
     "british": "4afc9e0695ce31db850bf3f522951bfc",
@@ -7230,8 +7230,8 @@
    "id": "pick-out",
    "phrase": "pick (sb/sth) out",
    "senses": [
-    "挑选；选出",
-    "辨认出；从中分辨出"
+    "挑选，选出",
+    "辨认出，从中分辨出"
    ],
    "audio": {
     "british": "8606bc42016c55c72e46a83165a7b4b6",
@@ -7293,9 +7293,9 @@
    "id": "catch-up",
    "phrase": "catch up",
    "senses": [
-    "追上；赶上（同等水平）",
-    "补上落下的进度；补看遗漏的消息",
-    "被卷入；沉浸于"
+    "追上",
+    "补上落下的进度",
+    "被卷入"
    ],
    "audio": {
     "british": "f976fefecc0a46ddbd4500bb47696358",
@@ -7344,8 +7344,8 @@
    "id": "take-out",
    "phrase": "take (sb/sth) out",
    "senses": [
-    "拿出；取出；移走",
-    "（从图书馆）借出；借阅"
+    "拿出，取出，移走",
+    "（从图书馆）借出，借阅"
    ],
    "audio": {
     "british": "4bc0285257b51e6b2df77f032133bc67",
@@ -7382,8 +7382,8 @@
    "id": "be-supposed-to",
    "phrase": "be supposed to",
    "senses": [
-    "按计划或预期会；原本要",
-    "按规定或职责应当；理应"
+    "按计划或预期会，原本要",
+    "按规定或职责应当，理应"
    ],
    "audio": {
     "british": "92931c52d08b1ca2bdff1b2432b7d878",
@@ -7445,7 +7445,7 @@
    "id": "on-top-of",
    "phrase": "on top of",
    "senses": [
-    "在……上面；在……顶部",
+    "在……上面，在……顶部",
     "掌握……的情况并及时处理"
    ],
    "audio": {
@@ -7522,7 +7522,7 @@
    "phrase": "get on",
    "senses": [
     "登上（公共汽车、火车、飞机等）",
-    "相处；合得来"
+    "相处，合得来"
    ],
    "audio": {
     "british": "f84688570f54658cb60bc51b52db55fc",
@@ -7578,8 +7578,8 @@
    "id": "no-way",
    "phrase": "no way",
    "senses": [
-    "绝不；没门",
-    "没有办法；无从",
+    "绝不，没门",
+    "没有办法，无从",
     "绝不可能"
    ],
    "audio": {
@@ -7618,7 +7618,7 @@
    "id": "turn-sth-on",
    "phrase": "turn sth on",
    "senses": [
-    "打开（灯、设备、水龙头等）；开启（供应）；播放（音乐等）"
+    "打开（灯、设备、水龙头等）"
    ],
    "audio": {
     "british": "82b0423ab0348b72447ed805d7a2fb1c",
@@ -7662,8 +7662,8 @@
    "id": "call-on",
    "phrase": "call on sb/sth",
    "senses": [
-    "号召；要求某人做某事",
-    "拜访；探望",
+    "号召",
+    "拜访",
     "点名让某人回答或发言"
    ],
    "audio": {
@@ -7788,7 +7788,7 @@
    "id": "engage-with-sth",
    "phrase": "engage with sb/sth",
    "senses": [
-    "主动接触；认真探究（主题、内容等）",
+    "主动接触，认真探究（主题、内容等）",
     "与……交流互动"
    ],
    "audio": {
@@ -7902,7 +7902,7 @@
    "phrase": "get back to sb/sth",
    "senses": [
     "回到（某处）",
-    "重新开始做；回到先前的工作或话题"
+    "重新开始做，回到先前的工作或话题"
    ],
    "audio": {
     "british": "8d08c828578bdd9da4eb75e3c8efef7f",
@@ -7989,8 +7989,8 @@
    "id": "put-up",
    "phrase": "put up",
    "senses": [
-    "搭建；竖起；安装",
-    "挂起（画等）；张贴（告示等）"
+    "搭建，竖起，安装",
+    "挂起（画等），张贴（告示等）"
    ],
    "audio": {
     "british": "7dc2d95105b29c8dd67d571ab2b50a46",
@@ -8071,9 +8071,9 @@
    "id": "come-up",
    "phrase": "come up",
    "senses": [
-    "被提到；（问题、话题等）出现",
-    "（活动、日期等）临近；即将到来",
-    "走近；走过来"
+    "被提到",
+    "（活动、日期等）临近",
+    "走近"
    ],
    "audio": {
     "british": "37888ab5a0e7fd2130d06a1337377f6b",
@@ -8204,9 +8204,9 @@
    "id": "draw-sth-from-sth",
    "phrase": "draw sth from sth",
    "senses": [
-    "从……取材；从……汲取（灵感等）",
-    "引起（某方的反应）；赢得（某方的支持）",
-    "根据……作出推断或得出结论"
+    "从……取材",
+    "引起（某方的反应）",
+    "根据……得出结论"
    ],
    "audio": {
     "british": "9a77df985f61b3b188ae8b1862a44950",
@@ -8338,7 +8338,7 @@
    "phrase": "let sb/sth out",
    "senses": [
     "发出（叫声、笑声等）",
-    "让……出去；放出"
+    "让……出去，放出"
    ],
    "audio": {
     "british": "46e425afee6040c7aa0f23480ac27e56",
@@ -8595,9 +8595,9 @@
    "id": "get-over",
    "phrase": "get over sb/sth",
    "senses": [
-    "从疾病或伤痛中恢复",
-    "从情绪打击中走出来；不再为某事介怀",
-    "克服（困难、恐惧等）"
+    "从病痛中恢复",
+    "从情绪打击中走出来",
+    "克服（困难、恐惧）"
    ],
    "audio": {
     "british": "ff28c3233bb88ddba1aa4b1010cd95cd",
@@ -8646,8 +8646,8 @@
    "id": "hold-on",
    "phrase": "hold on",
    "senses": [
-    "等一下；别挂电话",
-    "抓牢；别松手"
+    "等一下，别挂电话",
+    "抓牢，别松手"
    ],
    "audio": {
     "british": "72180a9788ab537177e8fde9266ba201",
@@ -8684,8 +8684,8 @@
    "id": "at-once",
    "phrase": "at once",
    "senses": [
-    "同时；一并",
-    "立刻；马上"
+    "同时，一并",
+    "立刻，马上"
    ],
    "audio": {
     "british": "cf3b236dc7c4152e5ec78c036c0bdcd3",
@@ -8817,8 +8817,8 @@
    "phrase": "go over",
    "senses": [
     "超过（限额、限速等）",
-    "走过去；到另一处去",
-    "仔细查看；检查或复习一遍"
+    "走过去",
+    "仔细查看"
    ],
    "audio": {
     "british": "15ba3e2a99a286d6c31ba1662647fa4c",
@@ -8911,8 +8911,8 @@
    "id": "stand-out",
    "phrase": "stand out",
    "senses": [
-    "出众；在同类中脱颖而出",
-    "显眼；格外引人注意"
+    "出众，在同类中脱颖而出",
+    "显眼，格外引人注意"
    ],
    "audio": {
     "british": "34e6f8a5d6ec943bb15df4d5b33a6a58",
@@ -9101,8 +9101,8 @@
    "phrase": "leave behind",
    "senses": [
     "留下（痕迹、影响等）",
-    "留下；离开时不带走",
-    "使……掉队；把……落在后面"
+    "留下",
+    "使……掉队"
    ],
    "audio": {
     "british": "eb166095494f017caf09e778c2fd2a6f",
@@ -9321,7 +9321,7 @@
    "phrase": "turn (sb/sth) down",
    "senses": [
     "调低（音量、温度、火力等）",
-    "拒绝；不接受（请求、提议等）"
+    "拒绝"
    ],
    "audio": {
     "british": "47deb3e7885fcce232843483a4a55c96",
@@ -9358,8 +9358,8 @@
    "id": "in-turn",
    "phrase": "in turn",
    "senses": [
-    "继而；由此又",
-    "作为回应；反过来"
+    "继而，由此又",
+    "作为回应，反过来"
    ],
    "audio": {
     "british": "105819bbaddec9af59412066babf8ea1",
@@ -9415,8 +9415,8 @@
    "id": "open-up",
    "phrase": "open up",
    "senses": [
-    "开拓（新领域）；创造（机会、可能性）",
-    "敞开心扉；吐露心事"
+    "开拓（新领域）",
+    "敞开心扉"
    ],
    "audio": {
     "british": "1a9de1f5527d957ff7b93c56c13fad9d",
@@ -9466,9 +9466,9 @@
    "id": "make-it-to",
    "phrase": "make it to",
    "senses": [
-    "活到（某个年龄或阶段）；撑到（某个时候）",
-    "成功抵达；赶到",
-    "成功入选；晋级到（下一阶段）"
+    "活到（某个年龄或阶段）",
+    "成功抵达",
+    "成功入选"
    ],
    "audio": {
     "british": "b00dc542c74d21c4736726c4126ae507",
@@ -9561,9 +9561,9 @@
    "id": "put-out",
    "phrase": "put (sb/sth) out",
    "senses": [
-    "熄灭；扑灭",
-    "摆出来供人取用；拿到外面放好",
-    "发布；发行"
+    "熄灭，扑灭",
+    "摆出来供人取用，拿到外面放好",
+    "发布，发行"
    ],
    "audio": {
     "british": "3cedcdf2a2c0bc3dcbbb335fd56e57b4",
@@ -9657,7 +9657,7 @@
    "phrase": "on board",
    "senses": [
     "在船、飞机、火车等交通工具上",
-    "同意并支持；愿意参与"
+    "同意并支持，愿意参与"
    ],
    "audio": {
     "british": "3fb92a7f6f5ab614d39cc79b0da23f70",
@@ -9708,7 +9708,7 @@
    "phrase": "along the way",
    "senses": [
     "在此过程中",
-    "沿途；一路上"
+    "沿途，一路上"
    ],
    "audio": {
     "british": "bdc8d3f53d4538556948fbe49b646329",
@@ -9770,8 +9770,8 @@
    "id": "look-to",
    "phrase": "look to",
    "senses": [
-    "求助于；指望……提供帮助或支持",
-    "打算；谋求"
+    "求助于，指望……提供帮助或支持",
+    "打算，谋求"
    ],
    "audio": {
     "british": "8726a5306866aab01b3c429e96b1c9dc",
@@ -9852,7 +9852,7 @@
    "id": "go-off",
    "phrase": "go off",
    "senses": [
-    "离开；动身去某处",
+    "离开，动身去某处",
     "（闹钟、警报器等）响起"
    ],
    "audio": {
@@ -9909,7 +9909,7 @@
    "id": "apart-from",
    "phrase": "apart from",
    "senses": [
-    "除了……还……；此外",
+    "除了……还……，此外",
     "除……之外（不包括该项）"
    ],
    "audio": {
@@ -9991,7 +9991,7 @@
    "id": "check-in",
    "phrase": "check in",
    "senses": [
-    "登记报到；办理入住或登机手续；托运（行李）",
+    "登记报到",
     "联系某人，沟通或了解近况"
    ],
    "audio": {
@@ -10048,8 +10048,8 @@
    "id": "not-exactly",
    "phrase": "not exactly",
    "senses": [
-    "并不算；并不是",
-    "不完全是；不完全吻合"
+    "并不算，并不是",
+    "不完全是，不完全吻合"
    ],
    "audio": {
     "british": "3beebaf778be4b8a1fda8588a75a7106",
@@ -10105,9 +10105,9 @@
    "id": "come-on",
    "phrase": "come on",
    "senses": [
-    "（疾病、症状等）开始出现；发作",
-    "快点；来吧",
-    "（灯）亮起；（设备）启动"
+    "（疾病、症状等）开始出现",
+    "快点",
+    "（灯）亮起"
    ],
    "audio": {
     "british": "e1fc0e0777ef58016f4186429616db96",
@@ -10181,8 +10181,8 @@
    "id": "spell-out",
    "phrase": "spell (sth) out",
    "senses": [
-    "逐个字母拼出；完整拼写",
-    "详细说明；把……讲清楚"
+    "逐个字母拼出，完整拼写",
+    "详细说明，把……讲清楚"
    ],
    "audio": {
     "british": "a5d8aa0c49efcca32503e6a7d5b2cdcf",
@@ -10270,7 +10270,7 @@
    "phrase": "get out of sth",
    "senses": [
     "摆脱（习惯或困境）",
-    "从……出来；离开"
+    "从……出来，离开"
    ],
    "audio": {
     "british": "a073c73d0a7ffb91251a32abe292c684",
@@ -10301,8 +10301,8 @@
    "id": "go-down",
    "phrase": "go down",
    "senses": [
-    "下去；往低处走",
-    "（价格、水平等）下降；降低"
+    "下去，往低处走",
+    "（价格、水平等）下降，降低"
    ],
    "audio": {
     "british": "09d3e796df701fe53c3c7e32c76603d2",
@@ -10340,8 +10340,8 @@
    "phrase": "move on",
    "senses": [
     "（使）转到下一个话题、任务或阶段",
-    "放下过去；继续新的生活",
-    "继续前行；离开原处往前走"
+    "放下过去",
+    "继续前行"
    ],
    "audio": {
     "british": "7ef0d72cb4420ba64376c7ddd468f748",
@@ -10390,8 +10390,8 @@
    "id": "turn-back",
    "phrase": "turn (sb/sth) back",
    "senses": [
-    "调头；折返",
-    "把时钟拨回；向后调"
+    "调头，折返",
+    "把时钟拨回，向后调"
    ],
    "audio": {
     "british": "a2445af73c912180781f19ab7eb4c02a",
@@ -10447,8 +10447,8 @@
    "id": "let-go",
    "phrase": "let go",
    "senses": [
-    "放下（烦恼、执念等）；不再纠结",
-    "放开；松手；放走"
+    "放下（烦恼、执念等），不再纠结",
+    "放开，松手，放走"
    ],
    "audio": {
     "british": "a838268cc9fd0b5a025c1a6dcf31d5d2",
@@ -10554,8 +10554,8 @@
    "id": "around-the-corner",
    "phrase": "around the corner",
    "senses": [
-    "就在附近；拐个弯就到",
-    "即将到来；马上就要发生"
+    "就在附近，拐个弯就到",
+    "即将到来，马上就要发生"
    ],
    "audio": {
     "british": "5317458f51a18ee8ae5e66c58d2622d4",
@@ -10592,9 +10592,9 @@
    "id": "break-up",
    "phrase": "break (sth) up",
    "senses": [
-    "散会；解散；使集体活动结束",
-    "使活动中断；打断连续的过程或规律",
-    "分割；拆散；碎裂"
+    "散会",
+    "使活动中断",
+    "分割"
    ],
    "audio": {
     "british": "c8c8c9ad53ab7a1d9f7f7552baa51609",
@@ -10744,7 +10744,7 @@
    "phrase": "cut (sth) down",
    "senses": [
     "砍倒（树木等）",
-    "减少；削减"
+    "减少，削减"
    ],
    "audio": {
     "british": "3fb8a8e5aa8eb74d2ee33e8b19633a13",
@@ -10963,8 +10963,8 @@
    "id": "hold-on-to-sth",
    "phrase": "hold on to sth",
    "senses": [
-    "保留；设法保住；不放弃",
-    "抓紧；抓牢"
+    "保留，设法保住，不放弃",
+    "抓紧，抓牢"
    ],
    "audio": {
     "british": "0d1ba93c18e805b4624bf2cbb88633c9",
@@ -11045,7 +11045,7 @@
    "id": "reach-for-sth",
    "phrase": "reach for sth",
    "senses": [
-    "伸手去够；伸手去拿",
+    "伸手去够，伸手去拿",
     "下意识地选用（词语、办法等）"
    ],
    "audio": {
@@ -11083,7 +11083,7 @@
    "id": "take-time",
    "phrase": "take time",
    "senses": [
-    "需要时间；耗费时间",
+    "需要时间，耗费时间",
     "抽出时间做某事"
    ],
    "audio": {
@@ -11140,8 +11140,8 @@
    "id": "back-and-forth",
    "phrase": "back and forth",
    "senses": [
-    "来回；往返",
-    "双方交替；此起彼落"
+    "来回，往返",
+    "双方交替，此起彼落"
    ],
    "audio": {
     "british": "2753400ecb79367e9cd5993e5ff5fa10",
@@ -11178,8 +11178,8 @@
    "id": "come-down",
    "phrase": "come down",
    "senses": [
-    "下来；从高处落下",
-    "（雨、雪）下起来；落下"
+    "下来，从高处落下",
+    "（雨、雪）下起来，落下"
    ],
    "audio": {
     "british": "4fbb958bfaf182cea302fb0e4d04ff6c",
@@ -11241,8 +11241,8 @@
    "id": "give-up-on",
    "phrase": "give up on sb/sth",
    "senses": [
-    "放弃（目标、计划等）；不再为之努力",
-    "对某人或某事失去信心；不再抱希望"
+    "放弃（目标、计划等）",
+    "对某人或某事失去信心"
    ],
    "audio": {
     "british": "f55a88445141e54a49c86cc957c46b9d",
@@ -11354,9 +11354,9 @@
    "id": "hold-up",
    "phrase": "hold (sb/sth) up",
    "senses": [
-    "举起；举着给人看",
-    "托住；支撑",
-    "经受住考验；仍然成立"
+    "举起，举着给人看",
+    "托住，支撑",
+    "经受住考验，仍然成立"
    ],
    "audio": {
     "british": "a6877e9d6e5feec734efdc23d34618f9",
@@ -11405,7 +11405,7 @@
    "id": "in-between",
    "phrase": "in between",
    "senses": [
-    "在两件事的间隔里；在其间",
+    "在两件事的间隔里",
     "介于两种类别、状态或程度之间"
    ],
    "audio": {
@@ -11437,8 +11437,8 @@
    "id": "line-up",
    "phrase": "line (sb/sth) up",
    "senses": [
-    "排队；使排成一列",
-    "事先安排好；备好"
+    "排队，使排成一列",
+    "事先安排好，备好"
    ],
    "audio": {
     "british": "3af6d85a735c10e44992bffaf34ef2be",
@@ -11739,8 +11739,8 @@
    "id": "warm-up",
    "phrase": "warm (sb/sth) up",
    "senses": [
-    "热身；为活动做准备",
-    "变暖；暖和起来"
+    "热身，为活动做准备",
+    "变暖，暖和起来"
    ],
    "audio": {
     "british": "dee270a4a29507fd805c9096a9749a1a",
@@ -11777,8 +11777,8 @@
    "id": "agree-with-sb",
    "phrase": "agree with sb/sth",
    "senses": [
-    "同意某人；赞同某种观点",
-    "与……一致；印证"
+    "同意某人，赞同某种观点",
+    "与……一致，印证"
    ],
    "audio": {
     "british": "d82033b3cadca95de817943ad6cd8588",
@@ -11853,9 +11853,9 @@
    "id": "look-back",
    "phrase": "look back",
    "senses": [
-    "回顾；回想（过去的经历）",
-    "回头看；向身后望",
-    "从此一路顺利；从此不再回头"
+    "回顾",
+    "回头看",
+    "从此一路顺利"
    ],
    "audio": {
     "british": "4806450625d6b98a6d16d80972d61dc1",
@@ -11973,8 +11973,8 @@
    "id": "act-on",
    "phrase": "act on sth",
    "senses": [
-    "根据建议、信息或想法采取行动；把想法付诸实践",
-    "作用于；对……产生影响"
+    "根据建议、信息或想法采取行动",
+    "作用于"
    ],
    "audio": {
     "british": "292cfd7adff8f413982a28094407ebb3",
@@ -12025,7 +12025,7 @@
    "phrase": "call (sb/sth) in",
    "senses": [
     "请（专业人员等）来帮忙",
-    "打电话联系；来电咨询、报告或请假"
+    "打电话联系"
    ],
    "audio": {
     "british": "dc94684e57e611fc95bd91b5e59a9ce3",
@@ -12175,8 +12175,8 @@
    "id": "make-the-best-of-sth",
    "phrase": "make the best of sth",
    "senses": [
-    "在不理想的处境中尽量把事情做好",
-    "尽量利用现有资源或机会"
+    "在不理想的处境中尽量做好",
+    "尽量利用"
    ],
    "audio": {
     "british": "f83681a3f36353f0d385621f906f04af",
@@ -12213,8 +12213,8 @@
    "id": "short-of",
    "phrase": "short of",
    "senses": [
-    "缺少；缺乏",
-    "离（目标或数值）还差；未达到"
+    "缺少，缺乏",
+    "离（目标或数值）还差，未达到"
    ],
    "audio": {
     "british": "15a49addc72b69c3769a90ebc38d539e",
@@ -12239,8 +12239,8 @@
    "id": "count-on",
    "phrase": "count on sb/sth",
    "senses": [
-    "依靠；指望某人帮忙",
-    "预料某事会发生；把……考虑在内"
+    "依靠，指望某人帮忙",
+    "预料某事会发生，把……考虑在内"
    ],
    "audio": {
     "british": "815455cd6f26e4a7062f1072811df3d0",
@@ -12378,7 +12378,7 @@
    "id": "send-out",
    "phrase": "send (sb/sth) out",
    "senses": [
-    "寄出；发送",
+    "寄出，发送",
     "发出（光、信号等）"
    ],
    "audio": {
@@ -12416,8 +12416,8 @@
    "id": "take-back",
    "phrase": "take (sb/sth) back",
    "senses": [
-    "把……带回原处；归还",
-    "拿回；夺回"
+    "把……带回原处，归还",
+    "拿回，夺回"
    ],
    "audio": {
     "british": "50bedf31110204fcc1ee10e990255235",
@@ -12473,8 +12473,8 @@
    "id": "drop-off",
    "phrase": "drop (sb/sth) off",
    "senses": [
-    "送某人到某处下车；把东西送到指定地点",
-    "（数量、水平等）下降；减少"
+    "送某人到某处下车",
+    "（数量、水平等）下降"
    ],
    "audio": {
     "british": "0cc82d4d5d547298216b472a2b1ef69f",
@@ -12536,8 +12536,8 @@
    "id": "in-time",
    "phrase": "in time",
    "senses": [
-    "及时；来得及",
-    "过一段时间；终有一天"
+    "及时，来得及",
+    "过一段时间，终有一天"
    ],
    "audio": {
     "british": "af3fff24f5cf494e368c1d4eb6ea5164",
@@ -12574,8 +12574,8 @@
    "id": "keep-up",
    "phrase": "keep up",
    "senses": [
-    "跟上（速度、进度等）；保持同步",
-    "维持（水平、速度等）；持续进行"
+    "跟上（速度、进度等）",
+    "维持（水平、速度等）"
    ],
    "audio": {
     "british": "625f236a01b5c339c3ae3bc6d7cde9e2",
@@ -12612,7 +12612,7 @@
    "id": "long-for",
    "phrase": "long for sb/sth",
    "senses": [
-    "渴望；盼望",
+    "渴望，盼望",
     "深切思念（某人或往昔）"
    ],
    "audio": {
@@ -12650,8 +12650,8 @@
    "id": "reach-out",
    "phrase": "reach out",
    "senses": [
-    "主动联系；主动与人沟通",
-    "伸出手；伸手去够"
+    "主动联系，主动与人沟通",
+    "伸出手，伸手去够"
    ],
    "audio": {
     "british": "c8abaceb7019a5cdb3a1a63798fa05bd",
@@ -12732,8 +12732,8 @@
    "id": "heat-up",
    "phrase": "heat (sth) up",
    "senses": [
-    "加剧；变得激烈",
-    "变热；给……加热"
+    "加剧，变得激烈",
+    "变热，给……加热"
    ],
    "audio": {
     "british": "28bb0b37fa9d2685447180123507e01c",
@@ -12958,8 +12958,8 @@
    "id": "go-away",
    "phrase": "go away",
    "senses": [
-    "离开；走开",
-    "（疼痛、问题等）消失；消退"
+    "离开，走开",
+    "（疼痛、问题等）消失，消退"
    ],
    "audio": {
     "british": "30d2b616a0cc075a74614fa1dbd50d52",
@@ -13078,8 +13078,8 @@
    "id": "leave-sb-alone",
    "phrase": "leave sb/sth alone",
    "senses": [
-    "让某人独处；留下某人独自待着",
-    "不打扰；不干涉（某人）"
+    "让某人独处，留下某人独自待着",
+    "不打扰，不干涉（某人）"
    ],
    "audio": {
     "british": "6297653fe8e31ef281abd6c26be5e11e",
@@ -13116,7 +13116,7 @@
    "id": "on-a-basis",
    "phrase": "on a … basis",
    "senses": [
-    "按某种频率；定期地",
+    "按某种频率，定期地",
     "按某种方式或规则"
    ],
    "audio": {
@@ -13299,7 +13299,7 @@
    "id": "better-off",
    "phrase": "better off",
    "senses": [
-    "处境更好；更有利",
+    "处境更好，更有利",
     "经济上更宽裕"
    ],
    "audio": {
@@ -13377,7 +13377,7 @@
    "phrase": "jump in",
    "senses": [
     "跳进去",
-    "马上介入；立刻加入"
+    "马上介入，立刻加入"
    ],
    "audio": {
     "british": "1801768e80390c1c75d5e631aa3db147",
@@ -13527,8 +13527,8 @@
    "id": "in-the-middle-of-sth",
    "phrase": "in the middle of sth",
    "senses": [
-    "在……的中央；在……之中",
-    "在……进行过程中；正忙于或经历……"
+    "在……的中央",
+    "在……进行过程中"
    ],
    "audio": {
     "british": "87b851694033394a65c625b3ef9f1db8",
@@ -13640,7 +13640,7 @@
    "id": "stay-on",
    "phrase": "stay on",
    "senses": [
-    "继续留下；留任",
+    "继续留下，留任",
     "（设备或灯光）保持开启"
    ],
    "audio": {
@@ -13722,8 +13722,8 @@
    "id": "meet-with",
    "phrase": "meet with",
    "senses": [
-    "遭遇（困难等）；得到（某种反应或结果）",
-    "与……会面；与……商谈"
+    "遭遇（困难等）",
+    "与……会面"
    ],
    "audio": {
     "british": "c8fc4fd40632dc2266fae6e10743c65c",
@@ -13829,9 +13829,9 @@
    "id": "live-out",
    "phrase": "live (sth) out",
    "senses": [
-    "在日常生活中践行（理念或价值观）",
-    "在想象中体验；借故事等身临其境地感受",
-    "实现（梦想或愿望）"
+    "在日常生活中践行",
+    "在想象中体验",
+    "实现（梦想）"
    ],
    "audio": {
     "british": "396a4a30d5e741265c6ad43b6dba986e",
@@ -13887,7 +13887,7 @@
    "id": "cant-help",
    "phrase": "can't help",
    "senses": [
-    "忍不住；不由得",
+    "忍不住，不由得",
     "无法避免或改变（某种情况）"
    ],
    "audio": {
@@ -13950,8 +13950,8 @@
    "id": "get-sth-away",
    "phrase": "get (sth) away",
    "senses": [
-    "把……赶走；使……远离",
-    "离开；暂时摆脱"
+    "把……赶走，使……远离",
+    "离开，暂时摆脱"
    ],
    "audio": {
     "british": "b1d48fc78f2caded30fe9598149a7cdd",
@@ -14057,8 +14057,8 @@
    "id": "bring-out",
    "phrase": "bring sth out",
    "senses": [
-    "使显露；突出原有的特点",
-    "拿出来；带到外面"
+    "使显露，突出原有的特点",
+    "拿出来，带到外面"
    ],
    "audio": {
     "british": "ad78b0f01f89286235c799638510877a",
@@ -14164,8 +14164,8 @@
    "id": "keep-up-with",
    "phrase": "keep up with",
    "senses": [
-    "跟上……的速度或进度；与……保持同步",
-    "及时了解；跟上（潮流、动态等）"
+    "跟上……的速度或进度",
+    "及时了解"
    ],
    "audio": {
     "british": "39867f9f07a57ac4ceb67f905ee1bc69",
@@ -14315,8 +14315,8 @@
    "id": "cut-out",
    "phrase": "cut out",
    "senses": [
-    "剪出；切出",
-    "停止做；戒掉或停止摄入"
+    "剪出，切出",
+    "停止做，戒掉或停止摄入"
    ],
    "audio": {
     "british": "4399b909f0e539508d72cdec27a6d76f",
@@ -14353,8 +14353,8 @@
    "id": "get-in-the-way",
    "phrase": "get in the way",
    "senses": [
-    "妨碍；干扰（行动或进展）",
-    "挡路；挡在前面"
+    "妨碍，干扰（行动或进展）",
+    "挡路，挡在前面"
    ],
    "audio": {
     "british": "03f22e1602eee99507d7e873f0179681",
@@ -14441,9 +14441,9 @@
    "id": "in-order",
    "phrase": "in order",
    "senses": [
-    "井井有条；收拾妥当",
-    "适当；合乎情理；（在当时）有必要",
-    "按顺序；依次"
+    "井井有条",
+    "适当",
+    "按顺序"
    ],
    "audio": {
     "british": "0fa88d1cfd9532c00cb617ab623cdc25",
@@ -14637,8 +14637,8 @@
    "id": "aim-at",
    "phrase": "aim at",
    "senses": [
-    "旨在；力求；以……为目标",
-    "面向（特定受众）；以……为对象"
+    "旨在",
+    "面向（特定受众）"
    ],
    "audio": {
     "british": "2018806602770e73acddbeb728c5202f",
@@ -14675,8 +14675,8 @@
    "id": "all-the-way",
    "phrase": "all the way",
    "senses": [
-    "一路；一直到（终点或范围的另一端）",
-    "彻底地；坚持到底"
+    "一路，一直到（终点或范围的另一端）",
+    "彻底地，坚持到底"
    ],
    "audio": {
     "british": "1e55a16f23d8295913b310f6b7add29b",
@@ -14713,8 +14713,8 @@
    "id": "believe-in-sb-sth",
    "phrase": "believe in sb/sth",
    "senses": [
-    "相信某人的能力；对某人有信心",
-    "认可……的价值；相信……是对的"
+    "相信某人的能力",
+    "认可……的价值"
    ],
    "audio": {
     "british": "2c4fed3f9f4922b7ab240d7dc2556951",
@@ -14751,8 +14751,8 @@
    "id": "cut-off",
    "phrase": "cut (sb/sth) off",
    "senses": [
-    "切断联系；使与外界隔绝",
-    "切下；剪掉",
+    "切断联系",
+    "切下",
     "切断供应、网络或通话"
    ],
    "audio": {
@@ -14852,7 +14852,7 @@
    "id": "set-aside",
    "phrase": "set (sth) aside",
    "senses": [
-    "留出；预留（钱、时间或空间等）",
+    "留出",
     "把……暂放一旁备用或待处理"
    ],
    "audio": {
@@ -14954,7 +14954,7 @@
      "highlight": "shoots out",
      "picture": {
       "path": "/vocabulary-assets/gaokao-frequency-v1/visuals/koboyo-full-v1/geyser.svg",
-      "alt": null,
+      "alt": "配图：热水每小时从地下喷出一次。",
       "mode": "direct-sense",
       "version": "sense-assets-v2"
      }
@@ -14966,7 +14966,7 @@
    "phrase": "at the end of the day",
    "senses": [
     "一天结束时",
-    "说到底；归根结底"
+    "说到底，归根结底"
    ],
    "audio": {
     "british": "eed2e51ef7b5853869e628fe18c7ba91",
@@ -15010,8 +15010,8 @@
    "id": "cut-back",
    "phrase": "cut back",
    "senses": [
-    "削减；减少（开支、用量或摄入量等）",
-    "修剪（植物）；把枝条剪短"
+    "削减",
+    "修剪（植物）"
    ],
    "audio": {
     "british": "b545e32d5ccdebbbda75ec9a0271c133",
@@ -15092,8 +15092,8 @@
    "id": "forget-about",
    "phrase": "forget about",
    "senses": [
-    "忘记；把……忘在脑后",
-    "不再考虑；放弃（某种做法或计划）"
+    "忘记",
+    "不再考虑"
    ],
    "audio": {
     "british": "16e494e6cb2030f37e8cb8f96ac7f119",
@@ -15262,8 +15262,8 @@
    "id": "give-back",
    "phrase": "give back",
    "senses": [
-    "回馈；回报他人或社会",
-    "归还；使重新获得"
+    "回馈，回报他人或社会",
+    "归还，使重新获得"
    ],
    "audio": {
     "british": "2d06e5d08c997d7180c2834f5a48a993",
@@ -15444,7 +15444,7 @@
    "id": "call-back",
    "phrase": "call (sb/sth) back",
    "senses": [
-    "把……叫回来；召回",
+    "把……叫回来，召回",
     "大声回话"
    ],
    "audio": {
@@ -15626,8 +15626,8 @@
    "id": "in-terms",
    "phrase": "in … terms",
    "senses": [
-    "用……的说法；以……的方式表述",
-    "从……的角度考虑；以……的方式思考"
+    "用……的说法",
+    "从……的角度考虑"
    ],
    "audio": {
     "british": "7d8189b44993d5de4889fc2607f35820",
@@ -15841,8 +15841,8 @@
    "id": "in-line",
    "phrase": "in line",
    "senses": [
-    "排着队；在队伍中",
-    "对齐；在同一直线上",
+    "排着队",
+    "对齐",
     "按顺序有望获得职位或机会"
    ],
    "audio": {
@@ -15961,8 +15961,8 @@
    "id": "dress-up",
    "phrase": "dress (sb/sth) up",
    "senses": [
-    "特意打扮；穿上讲究或应景的衣服",
-    "穿上戏服；装扮成某个角色"
+    "特意打扮",
+    "穿上戏服"
    ],
    "audio": {
     "british": "b2d72f043bc1020f6dbe8dc576956c57",
@@ -16024,8 +16024,8 @@
    "id": "feel-free",
    "phrase": "feel free to do sth",
    "senses": [
-    "觉得可以放心做某事；做某事没有顾虑",
-    "请随意；尽管做某事"
+    "觉得可以放心做某事",
+    "请随意"
    ],
    "audio": {
     "british": "2cc1538398f143714bd4716c4c102f83",
@@ -16138,9 +16138,9 @@
    "id": "look-over",
    "phrase": "look (sth) over",
    "senses": [
-    "俯瞰；纵览（一片区域）",
-    "快速查看；粗略检查",
-    "朝那边看；转头看过去"
+    "俯瞰",
+    "快速查看",
+    "朝那边看"
    ],
    "audio": {
     "british": "5ea9ea8681b268e3088bf9dc5ec61b5d",
@@ -16358,7 +16358,7 @@
    "id": "work-of-art",
    "phrase": "work of art",
    "senses": [
-    "艺术作品；艺术品",
+    "艺术作品，艺术品",
     "堪称艺术品的事物（形容精巧或精彩）"
    ],
    "audio": {
@@ -16396,9 +16396,9 @@
    "id": "cut-through",
    "phrase": "cut through sth",
    "senses": [
-    "（声音、光、气味等）穿透（嘈杂声、黑暗等阻隔）",
-    "突破层层障碍；直达要点",
-    "径直穿过；抄近路穿过"
+    "（声音、气味等）穿透",
+    "突破层层障碍",
+    "径直穿过"
    ],
    "audio": {
     "british": "416637c01f67e45ee4cff3f6701e8601",
@@ -16598,7 +16598,7 @@
    "phrase": "take a breath",
    "senses": [
     "吸一口气",
-    "先缓一缓；冷静一下"
+    "先缓一缓，冷静一下"
    ],
    "audio": {
     "british": "6f5fb06077471fd47e5c9de345d02379",
@@ -16704,9 +16704,9 @@
    "id": "down-to",
    "phrase": "down to",
    "senses": [
-    "降至；减少到；只剩",
-    "归因于；是由于",
-    "细到；直至最小的细节"
+    "降至",
+    "归因于",
+    "细到"
    ],
    "audio": {
     "british": "51a31e28031eefffb77ea942e14f36b1",
@@ -16850,8 +16850,8 @@
    "id": "shine-through",
    "phrase": "shine through",
    "senses": [
-    "显露出来；清楚地表现出来",
-    "（光）透进来；透过去"
+    "显露出来，清楚地表现出来",
+    "（光）透进来，透过去"
    ],
    "audio": {
     "british": "e28b5f25ae9133409f8a06ae63dde6b2",
@@ -16882,8 +16882,8 @@
    "id": "side-by-side",
    "phrase": "side by side",
    "senses": [
-    "并排；紧挨着",
-    "并肩合作；共同做事"
+    "并排，紧挨着",
+    "并肩合作，共同做事"
    ],
    "audio": {
     "british": "595048ea8c9dcacdabf52a8351cc4a6b",
@@ -16989,7 +16989,7 @@
    "id": "end-in",
    "phrase": "end in sth",
    "senses": [
-    "以……告终；最后导致（某结果）",
+    "以……告终",
     "以（某字母、字样等）结尾"
    ],
    "audio": {
@@ -17034,8 +17034,8 @@
    "id": "make-ones-way",
    "phrase": "make one's way",
    "senses": [
-    "朝某处前进；设法到达某处",
-    "逐渐进入；逐渐融入"
+    "朝某处前进，设法到达某处",
+    "逐渐进入，逐渐融入"
    ],
    "audio": {
     "british": "1ffef319f3d5c9582cabcada25f71f85",
@@ -17097,8 +17097,8 @@
    "id": "roll-out",
    "phrase": "roll out",
    "senses": [
-    "推出（产品或服务）；推行（方法或计划）",
-    "把卷起的东西展开；用滚动的方式铺开"
+    "推出（产品或服务）",
+    "把卷起的东西展开"
    ],
    "audio": {
     "british": "73780fb38f169020e89fd52189940233",
@@ -17135,8 +17135,8 @@
    "id": "run-around",
    "phrase": "run around",
    "senses": [
-    "到处跑；跑来跑去",
-    "为办事四处奔波；忙得团团转"
+    "到处跑，跑来跑去",
+    "为办事四处奔波，忙得团团转"
    ],
    "audio": {
     "british": "053eef29ee0564ee1d3f8b134417b259",
@@ -17173,9 +17173,9 @@
    "id": "settle-down",
    "phrase": "settle down",
    "senses": [
-    "安顿下来；定居",
+    "安顿下来",
     "安下心来开始做某事",
-    "安静下来；平静下来"
+    "安静下来"
    ],
    "audio": {
     "british": "750745c998d521d89971469640484c9f",
@@ -17249,7 +17249,7 @@
    "id": "stick-with",
    "phrase": "stick with sb/sth",
    "senses": [
-    "继续使用；坚持原有选择或做法",
+    "继续使用，坚持原有选择或做法",
     "继续陪伴或支持某人"
    ],
    "audio": {
@@ -17494,8 +17494,8 @@
    "id": "more-of-a",
    "phrase": "more of a …",
    "senses": [
-    "更像是……；更接近于……",
-    "更大的……；程度更强的……"
+    "更像是……，更接近于……",
+    "更大的……，程度更强的……"
    ],
    "audio": {
     "british": "9c5a9bc14f840119b3615e710d85129e",
@@ -17533,8 +17533,8 @@
    "id": "pull-up",
    "phrase": "pull up",
    "senses": [
-    "（车辆或驾车者）驶近并停下",
-    "把……往上拉；拔起",
+    "（车辆）驶近并停下",
+    "把……往上拉",
     "把椅子等拉到身边"
    ],
    "audio": {
@@ -17803,8 +17803,8 @@
    "id": "sort-of",
    "phrase": "sort of",
    "senses": [
-    "算是……；有点像……",
-    "有点；多少有些"
+    "算是……，有点像……",
+    "有点，多少有些"
    ],
    "audio": {
     "british": "6880e07c1a38665a06dc127c2143b200",
@@ -17854,8 +17854,8 @@
    "id": "walk-out",
    "phrase": "walk out",
    "senses": [
-    "走出去；步行离开",
-    "愤而离席；突然离场以示不满"
+    "走出去，步行离开",
+    "愤而离席，突然离场以示不满"
    ],
    "audio": {
     "british": "aaf67bbd7d01d8d30f9900346229180b",
@@ -17974,8 +17974,8 @@
    "id": "be-done-with",
    "phrase": "be done with sb/sth",
    "senses": [
-    "做完；处理完",
-    "摆脱；不必再应付"
+    "做完，处理完",
+    "摆脱，不必再应付"
    ],
    "audio": {
     "british": "b196aeca5ee8dcab1b517b623dfb6544",
@@ -18182,8 +18182,8 @@
    "id": "go-around",
    "phrase": "go around",
    "senses": [
-    "绕着走；绕行经过",
-    "四处走动；到多处去"
+    "绕着走，绕行经过",
+    "四处走动，到多处去"
    ],
    "audio": {
     "british": "a09a9b73e7284ea37c3da37122ce07c2",
@@ -18339,8 +18339,8 @@
    "id": "lets-say",
    "phrase": "let's say",
    "senses": [
-    "比如说；比方说",
-    "假设……；假定……"
+    "比如说，比方说",
+    "假设……，假定……"
    ],
    "audio": {
     "british": "ea92b008956cd1b3a98b767b54210913",
@@ -18528,8 +18528,8 @@
    "id": "switch-on",
    "phrase": "switch (sth) on",
    "senses": [
-    "打开电器；启动设备；开始运转",
-    "激活基因；开启基因表达"
+    "打开电器，启动设备，开始运转",
+    "激活基因，开启基因表达"
    ],
    "audio": {
     "british": "dd657745b16afb3df6a621875f85bc7f",
@@ -18641,8 +18641,8 @@
    "id": "clear-up",
    "phrase": "clear (sth) up",
    "senses": [
-    "清理干净；收拾整齐",
-    "说清（疑点）；澄清（误会）",
+    "清理干净",
+    "说清（疑点）",
     "（症状、皮疹等）（使）消退"
    ],
    "audio": {
@@ -18692,8 +18692,8 @@
    "id": "come-first",
    "phrase": "come first",
    "senses": [
-    "最重要；应优先考虑",
-    "最先出现；先发生"
+    "最重要，应优先考虑",
+    "最先出现，先发生"
    ],
    "audio": {
     "british": "517586c4eab05e5d1de8564789f33882",
@@ -18818,7 +18818,7 @@
    "id": "pile-up",
    "phrase": "pile (sth) up",
    "senses": [
-    "堆起来；堆积成堆",
+    "堆起来，堆积成堆",
     "（工作、任务等）越积越多"
    ],
    "audio": {
@@ -18900,9 +18900,9 @@
    "id": "shut-down",
    "phrase": "shut (sth) down",
    "senses": [
-    "关掉（机器、系统等）；停止运转",
-    "关闭（机构、场所等）；使活动停止",
-    "封闭自己；停止与人交流"
+    "关掉（机器、系统等）",
+    "关闭（机构、场所等）",
+    "封闭自己"
    ],
    "audio": {
     "british": "19f15f983cb05444f263368c2232812f",
@@ -18976,8 +18976,8 @@
    "id": "turning-point",
    "phrase": "turning point",
    "senses": [
-    "转折点；发生重大变化的关键时刻",
-    "转向点；改变行进方向的地点"
+    "转折点",
+    "转向点"
    ],
    "audio": {
     "british": "1936f04293e8083e99b64608aef68cc3",
@@ -19014,8 +19014,8 @@
    "id": "step-in",
    "phrase": "step in",
    "senses": [
-    "介入；出面帮忙",
-    "走进；迈入"
+    "介入，出面帮忙",
+    "走进，迈入"
    ],
    "audio": {
     "british": "b8885da1173db99511f494dc6a172095",
@@ -19416,9 +19416,9 @@
    "id": "come-together",
    "phrase": "come together",
    "senses": [
-    "聚集；汇合",
-    "联合起来；携手合作",
-    "各部分配合起来；顺利成形"
+    "聚集",
+    "联合起来",
+    "各部分配合起来"
    ],
    "audio": {
     "british": "9922e5f8dc104260aaf6989e2c0926e1",
@@ -19542,8 +19542,8 @@
    "id": "in-favor-of",
    "phrase": "in favor of sb/sth",
    "senses": [
-    "支持；赞成",
-    "转而选择；以……代替"
+    "支持，赞成",
+    "转而选择，以……代替"
    ],
    "audio": {
     "british": "d43a34f8229b86c573025bd60f1c230d",
@@ -19599,9 +19599,9 @@
    "id": "lay-sth-out",
    "phrase": "lay sth out",
    "senses": [
-    "规划；布置（场地或版面）",
-    "摆开；陈列（物品）",
-    "列出；清楚说明（计划、事实等）"
+    "规划",
+    "摆开",
+    "列出"
    ],
    "audio": {
     "british": "213571b2ba48568f24dcb6b0252a0afa",
@@ -19650,8 +19650,8 @@
    "id": "move-away",
    "phrase": "move away",
    "senses": [
-    "移开；退开",
-    "搬走；迁居别处",
+    "移开",
+    "搬走",
     "逐渐弃用（某种做法或说法）"
    ],
    "audio": {
@@ -20083,8 +20083,8 @@
    "id": "go-crazy",
    "phrase": "go crazy",
    "senses": [
-    "发疯；烦乱得快要失去理智",
-    "兴奋得发狂；表现得极为激动"
+    "发疯，烦乱得快要失去理智",
+    "兴奋得发狂，表现得极为激动"
    ],
    "audio": {
     "british": "de427b8db49868814a0acbe143ed94aa",
@@ -20135,7 +20135,7 @@
    "phrase": "have no time for",
    "senses": [
     "没有时间做或顾及……",
-    "不愿理会；无法容忍"
+    "不愿理会，无法容忍"
    ],
    "audio": {
     "british": "1403e5f71909d01c82f8ac3bcf0d227d",
@@ -20373,8 +20373,8 @@
    "id": "point-of-view",
    "phrase": "point of view",
    "senses": [
-    "看待问题的角度；观察视角",
-    "观点；看法"
+    "看待问题的角度，观察视角",
+    "观点，看法"
    ],
    "audio": {
     "british": "fc2e543773ba077991e9979b9ccd0f42",
@@ -20411,9 +20411,9 @@
    "id": "run-through",
    "phrase": "run through",
    "senses": [
-    "（管道、河流、路线等）穿过；贯通",
-    "（感觉）掠过某人；（特征）贯穿整体",
-    "快速过一遍；简要查看或讲解"
+    "（管道、河流等）穿过",
+    "（感觉）掠过某人",
+    "快速过一遍"
    ],
    "audio": {
     "british": "cd697d9036231b46193ea7995c59fe89",
@@ -20995,8 +20995,8 @@
    "id": "cool-down",
    "phrase": "cool (sb/sth) down",
    "senses": [
-    "（使）平静下来；（争论等）缓和下来",
-    "（使）变凉；（使）降温"
+    "（使）平静下来",
+    "（使）变凉"
    ],
    "audio": {
     "british": "eb8c7518758edbac24ca116fb1e83869",
@@ -21152,8 +21152,8 @@
    "id": "mix-up",
    "phrase": "mix (sb/sth) up",
    "senses": [
-    "把……弄混；混淆",
-    "把材料拌匀；调配"
+    "把……弄混，混淆",
+    "把材料拌匀，调配"
    ],
    "audio": {
     "british": "29c59f83a47ee5b935a5d457f10f8c16",
@@ -21190,8 +21190,8 @@
    "id": "on-the-spot",
    "phrase": "on the spot",
    "senses": [
-    "在现场；就在那个地点",
-    "当场；立刻"
+    "在现场，就在那个地点",
+    "当场，立刻"
    ],
    "audio": {
     "british": "23b8edcdc3fdf8731c8b3a42029eebf0",
@@ -21341,8 +21341,8 @@
    "id": "fit-in",
    "phrase": "fit in",
    "senses": [
-    "融入；合群",
-    "与整体相协调；相符",
+    "融入",
+    "与整体相协调",
     "腾出时间或空间安排进去"
    ],
    "audio": {
@@ -21392,8 +21392,8 @@
    "id": "leave-out",
    "phrase": "leave (sb/sth) out",
    "senses": [
-    "省略；漏掉（内容或要素）",
-    "把某人排除在外；不让某人参与"
+    "省略",
+    "把某人排除在外"
    ],
    "audio": {
     "british": "66d4625038f204a53373cb1442a0f2fa",
@@ -21681,8 +21681,8 @@
    "id": "in-place",
    "phrase": "in place",
    "senses": [
-    "已设立；已落实或生效",
-    "在应在的位置；固定在位"
+    "已设立，已落实或生效",
+    "在应在的位置，固定在位"
    ],
    "audio": {
     "british": "3a821bdb88b81ea23436eba05d996ae8",
@@ -21769,9 +21769,9 @@
    "id": "give-away",
    "phrase": "give (sb/sth) away",
    "senses": [
-    "赠送；送掉",
-    "泄露（信息）；暴露（身份、意图等）",
-    "放弃本可得到的奖励；让出机会或优势"
+    "赠送",
+    "泄露（信息）",
+    "放弃本可得到的奖励"
    ],
    "audio": {
     "british": "7b6912aa06f958465596613a10c4c71e",
@@ -21839,7 +21839,7 @@
    "id": "kick-off",
    "phrase": "kick (sth) off",
    "senses": [
-    "开始；启动（活动、项目等）",
+    "开始，启动（活动、项目等）",
     "踢掉（鞋袜等）"
    ],
    "audio": {
@@ -21896,8 +21896,8 @@
    "id": "come-along",
    "phrase": "come along",
    "senses": [
-    "一起来；跟着去；来参加",
-    "出现；到来"
+    "一起来，跟着去，来参加",
+    "出现，到来"
    ],
    "audio": {
     "british": "7d3f8c3ee7632ebad6e43baa5b7594bd",
@@ -21998,7 +21998,7 @@
    "phrase": "fall in love with sb/sth",
    "senses": [
     "深深喜欢上（某事物、活动等）",
-    "爱上某人；对某人产生爱意"
+    "爱上某人"
    ],
    "audio": {
     "british": "33162fb0ec99d818a32d8a6de3e45b70",
@@ -22036,7 +22036,7 @@
    "phrase": "step forward",
    "senses": [
     "主动站出来（发言、参与或提供帮助）",
-    "向前迈一步；走上前"
+    "向前迈一步"
    ],
    "audio": {
     "british": "5da5d4ee04e923b0f42c1ee2fa325409",

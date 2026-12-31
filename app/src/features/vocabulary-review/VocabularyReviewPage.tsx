@@ -572,7 +572,7 @@ function VocabularyClozePrint({ pages, teacher, title }: {
                     ? <Fragment key={partIndex}>{part.text}</Fragment>
                     : teacher
                       ? <strong key={partIndex}>{part.answer}</strong>
-                      : <span className="vocabulary-cloze-blank" key={partIndex}>{part.hint}</span>)}
+                      : <span className="vocabulary-cloze-blank" key={partIndex}>{part.hint || '\u00a0'}</span>)}
                 </p>
                 {teacher && <small>{entry.headword} · {formatCoreMeanings(entry)}</small>}
               </div>
@@ -2230,7 +2230,8 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                   <div className="vocabulary-revealed-card" id="vocabulary-word-hint">
                     {!separateHintScene && <VocabularyVisual entry={currentEntry} example={hintScene} />}
                     <div className="vocabulary-sense-block">
-                      <Button
+                      {/* 短语没有音标，上面「重播」就能听，不再单放一个喇叭 */}
+                      {currentEntry.phonetic && <Button
                         tone="subtle"
                         size="md"
                         className="vocabulary-pronunciation"
@@ -2239,7 +2240,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                         title={`播放${reviewAccent === 'american' ? '美音' : '英音'}`}
                       >
                         <span lang="en-fonipa">{currentEntry.phonetics?.[reviewAccent] ?? currentEntry.phonetic}</span>
-                      </Button>
+                      </Button>}
                       <div className="vocabulary-core-meanings">
                         <span>{currentEntry.partOfSpeech}</span>
                         <p>{formatCoreMeanings(currentEntry)}</p>
@@ -2453,7 +2454,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                               <Fragment key={partIndex}>{partIndex > 0 && <>/<wbr /></>}{part}</Fragment>
                             ))}</span>}
                           </span>
-                          <p className={formatCoreMeanings(entry).length > 11 ? 'is-long' : undefined} role="cell">{printRequest.kind === 'answer' ? formatCoreMeanings(entry) : ''}</p>
+                          <p className={formatCoreMeanings(entry).length > 20 ? 'is-longest' : formatCoreMeanings(entry).length > 11 ? 'is-long' : undefined} role="cell">{printRequest.kind === 'answer' ? formatCoreMeanings(entry) : ''}</p>
                           {markSheet && <b className="vocabulary-mark-box is-meaning" aria-hidden="true" />}
                         </div>
                       )
