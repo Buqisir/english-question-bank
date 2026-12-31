@@ -605,6 +605,7 @@ export async function getSuggestedVocabularyMeaningRecall(
     programId,
     target: String(target),
     today,
+    utcOffset: String(-new Date().getTimezoneOffset()),
   })
   const body = await requestJson(`/api/vocabulary/meaning-review-suggestion?${query.toString()}`)
   return body.entries as VocabularyMeaningSuggestionDto[]

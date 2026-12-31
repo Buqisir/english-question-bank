@@ -10,6 +10,7 @@ import {
 import {
   getMarkSheet,
   getStudentMarkStates,
+  listMarkHistory,
   readCarriedEntries,
   saveMarkSheet,
   saveMarkSheetPage,
@@ -904,13 +905,18 @@ export function createVocabularyRoutes() {
       const userId = context.resolveDataUserId(context)
       const query = readQuery(request)
       try {
+        const studentId = readQueryPart(request, 'studentId')
+        const programId = query.get('programId') ?? 'wanwei-round-one-v1'
+        const offset = Math.trunc(Number(query.get('utcOffset')))
+        const utcOffset = Math.abs(offset) <= 14 * 60 ? offset : 0
         const entries = withUserDb(context, false, (db) => getSuggestedVocabularyMeaningRecall(
           db,
           userId,
-          readQueryPart(request, 'studentId'),
-          query.get('programId') ?? 'wanwei-round-one-v1',
+          studentId,
+          programId,
           query.get('target'),
           query.get('today') ?? undefined,
+          listMarkHistory(db, userId, studentId, programId, utcOffset),
         ))
         context.sendJson(response, 200, { entries })
       } catch (error) {

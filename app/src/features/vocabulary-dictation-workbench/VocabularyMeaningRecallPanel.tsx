@@ -743,7 +743,7 @@ export function VocabularyMeaningRecallPanel({
       </div>
 
       {!selectedSets.length && <div className="meaning-recall-suggestion">
-        <div><strong>直接推荐一轮<InfoButton question="按什么挑词？" topic="推荐挑词的规则">先挑标了重点的，再挑上次没认出和快忘了的，然后是还没查过的。应该还记得的排在最后。</InfoButton></strong></div>
+        <div><strong>直接推荐一轮<InfoButton question="按什么挑词？" topic="推荐挑词的规则">先挑标了重点的，再挑上次没认出、听写错了和撑不到下次课（按 7 天算）的，然后是还没查过的。应该还记得的排在最后。</InfoButton></strong></div>
         {/* 切换组那一轮（2026-11-15）：「[n] 词」换成 TextField。原来没有标签，读屏只念「数值 20」；
             加一个只给读屏的标签「推荐词数」（hideLabel，看得见的样子不变），「词」跟在框后面、挂进 aria-describedby。 */}
         <WordCountField

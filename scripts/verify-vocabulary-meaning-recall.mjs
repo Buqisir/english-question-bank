@@ -25,7 +25,7 @@ import {
   updateVocabularyMeaningRecallRecord,
   voidVocabularyMeaningRecallRecord,
 } from '../server/vocabulary/vocabularyStore.mjs'
-import { getMarkSheet, getStudentMarkStates, readCarriedEntries, saveMarkSheet, saveMarkSheetPage } from '../server/vocabulary/markSheetStore.mjs'
+import { getMarkSheet, getStudentMarkStates, listMarkHistory, readCarriedEntries, saveMarkSheet, saveMarkSheetPage } from '../server/vocabulary/markSheetStore.mjs'
 import { defaultDayKinds, planVocabularyDays } from '../app/src/features/vocabulary-review/weekPlan.ts'
 import { buildVocabularyWeekPrintPayloads } from '../server/vocabulary/vocabularyRoutes.mjs'
 import { runDictationBatch } from '../app/src/features/vocabulary-dictation-workbench/dictationBatch.ts'
@@ -401,6 +401,16 @@ assert.equal(suggestion.length, 5)
   assert.equal(ranked[0].reason, '12 月 22 日没认出')
   assert.equal(ranked[1].reason, '12 月 8 日认得，快忘了')
   assert.equal(ranked[2].reason, '还没查过')
+  // 听写拼错的词，认词认得也要再来；只对过一次、撑不到下次课的，隔天就开始排进来。
+  const withMarks = getSuggestedVocabularyMeaningRecall(userDb, 'teacher-a', wordStudent.id, 'wanwei-round-one-v1', 10, '2026-12-30', [
+    { entryId: entries[0].id, date: '2026-12-29', result: 'wrong', mistake: '听写拼错' },
+    { entryId: entries[3].id, date: '2026-12-29', result: 'correct' },
+  ])
+  const reasonOf = (index) => withMarks.find((entry) => entry.id === entries[index].id).reason
+  assert.equal(reasonOf(0), '12 月 29 日听写拼错')
+  assert.equal(reasonOf(3), '12 月 29 日认得，到下次课可能会忘')
+  assert.equal(reasonOf(4), '12 月 30 日认得，应该还记得')
+  assert.deepEqual(withMarks.slice(0, 4).map((entry) => entries.findIndex((item) => item.id === entry.id)).sort(), [0, 1, 2, 3])
 }
 assert.equal(listVocabularyMeaningRecallRecords(userDb, 'teacher-a', student.id).length, 7)
 
@@ -462,6 +472,10 @@ assert.throws(() => getSuggestedVocabularyMeaningRecall(userDb, 'teacher-a', lar
   saveMarkSheetPage(userDb, 'teacher-a', carriedSheet, { page: 1, results: [{ entryId: ids[0], meaningWrong: true }] })
   assert.equal(states().wrong[0].wrongTimes, 2)
   assert.deepEqual(readCarriedEntries(userDb, 'teacher-a', setB, [ids[0]]).map((entry) => entry.id), [ids[0]])
+  const history = listMarkHistory(userDb, 'teacher-a', student.id, setA.programId)
+  assert.equal(history.filter((item) => item.entryId === ids[0]).at(-1).mistake, '听写意思错')
+  assert.equal(history.find((item) => item.entryId === ids[1]).mistake, '听写拼错')
+  assert.equal(history.find((item) => item.entryId === ids[2]).result, 'correct')
   const nextId = save()
   assert.notEqual(nextId, sheetId, '批改过的纸再下载不能盖掉上次的记录')
   record(nextId, [ids[1]])

@@ -2,7 +2,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { getVocabularyDictationAnswer } from '../../shared/vocabulary/wordForms.mjs'
 import { applyAmericanVocabularyPhonetics } from './americanPhonetics.mjs'
 import { applyVocabularyAudio } from './programAudio.mjs'
-import { dailyResults, RECALL_DUE_BELOW, recallProbability } from './recallRisk.mjs'
+import { dailyResults, nextClassRecallProbability, RECALL_DUE_BELOW, recallProbability } from './recallRisk.mjs'
 import { applyVocabularyVisualOverride } from './visualOverrides.mjs'
 
 // Owner 2026-12-30 要「无上限」：3000 约等于整套词库，只防误填和坏请求。扫码听写一份仍是 60 词。
@@ -3834,18 +3834,18 @@ export function getStudentVocabularyMeaningStates(userDb, userId, studentId, pro
 }
 
 /** 一句话说清为什么推荐这个词，只说记录里有的事。 */
-function recallReason({ entry, last, wrongDates, probability }) {
+function recallReason({ entry, last, wrongDates, probability, due }) {
   if (!last) return entry.pinned ? '老师重点关注 · 还没查过' : '还没查过'
   const [, month, day] = last.date.split('-').map(Number)
   const parts = [
     wrongDates > 1 ? `忘过 ${wrongDates} 天` : '',
-    `${month} 月 ${day} 日${last.result === 'wrong' ? '没认出' : '认得'}`,
-    last.result === 'correct' ? (probability < RECALL_DUE_BELOW ? '快忘了' : '应该还记得') : '',
+    `${month} 月 ${day} 日${last.result === 'wrong' ? last.mistake ?? '没认出' : '认得'}`,
+    last.result === 'correct' ? (probability < RECALL_DUE_BELOW ? '快忘了' : due ? '到下次课可能会忘' : '应该还记得') : '',
   ].filter(Boolean)
   return `${entry.pinned ? '老师重点关注 · ' : ''}${parts.join('，')}`
 }
 
-export function getSuggestedVocabularyMeaningRecall(userDb, userId, studentId, programId, target = 20, requestedToday = null) {
+export function getSuggestedVocabularyMeaningRecall(userDb, userId, studentId, programId, target = 20, requestedToday = null, markHistory = []) {
   const today = normalizeMeaningRecallDate(requestedToday)
   ensureUserVocabularyShape(userDb)
   requireOwnedVocabularyStudent(userDb, userId, studentId)
@@ -3857,6 +3857,7 @@ export function getSuggestedVocabularyMeaningRecall(userDb, userId, studentId, p
     WHERE user_id = ? AND student_id = ? AND program_id = ?
   `).all(userId, studentId, programId).map((row) => [row.entry_id, row]))
   const historyByEntry = new Map()
+  const addHistory = (entryId, item) => historyByEntry.set(entryId, [...historyByEntry.get(entryId) ?? [], item])
   for (const row of userDb.prepare(`
     SELECT entries.entry_id, records.recall_date AS date, entries.result
     FROM vocabulary_meaning_recall_records AS records
@@ -3865,10 +3866,20 @@ export function getSuggestedVocabularyMeaningRecall(userDb, userId, studentId, p
       AND records.status = 'completed' AND entries.result <> 'untested'
     ORDER BY records.recall_date, COALESCE(records.completed_at, records.updated_at), records.id
   `).all(userId, studentId, programId)) {
-    const history = historyByEntry.get(row.entry_id) ?? []
-    history.push({ date: row.date, result: row.result })
-    historyByEntry.set(row.entry_id, history)
+    addHistory(row.entry_id, { date: row.date, result: row.result })
   }
+  // 听写错的也算没掌握：旧的听写记录和拍照批改的都接进来（BUB-793）。
+  for (const row of userDb.prepare(`
+    SELECT results.entry_id, records.dictation_date AS date, results.result
+    FROM vocabulary_dictation_records AS records
+    JOIN vocabulary_dictation_tasks AS tasks ON tasks.id = records.task_id
+    JOIN vocabulary_dictation_record_results AS results ON results.record_id = records.id
+    WHERE records.user_id = ? AND records.student_id = ? AND tasks.program_id = ?
+      AND records.status = 'completed' AND results.result <> 'untested'
+    ORDER BY records.dictation_date, records.completed_at, records.id
+  `).all(userId, studentId, programId)) addHistory(row.entry_id, { date: row.date, result: row.result, mistake: '听写错了' })
+  for (const { entryId, ...item } of markHistory) addHistory(entryId, item)
+  for (const history of historyByEntry.values()) history.sort((left, right) => left.date.localeCompare(right.date))
   const candidatesByEntry = new Map()
   for (const row of userDb.prepare(`
     SELECT sets.id AS set_id, sets.created_at, entries.entry_id, entries.order_index, entries.snapshot_json
@@ -3893,6 +3904,7 @@ export function getSuggestedVocabularyMeaningRecall(userDb, userId, studentId, p
     const history = dailyResults(historyByEntry.get(entry.id) ?? [])
     const last = history.at(-1) ?? null
     const probability = recallProbability(history, today)
+    const nextClass = nextClassRecallProbability(history, today)
     const candidate = {
       ...entry,
       meaningStatus: meaningState?.status ?? (last ? 'remembered' : 'unchecked'),
@@ -3905,13 +3917,13 @@ export function getSuggestedVocabularyMeaningRecall(userDb, userId, studentId, p
       paused: flag?.paused === 1,
     }
     const wrongDates = history.filter((item) => item.result === 'wrong').length
-    // 先复习上次没认出和快忘了的，再查没查过的，最后才是应该还记得的。
-    const group = !last ? 1 : last.result === 'wrong' || probability < RECALL_DUE_BELOW ? 0 : 2
-    return { candidate, group, reason: recallReason({ entry: candidate, last, wrongDates, probability }) }
+    // 先复习上次错的和撑不到下次课的，再查没查过的，最后才是应该还记得的。今天刚认对的不用再来。
+    const due = Boolean(last) && (last.result === 'wrong' || (last.date < today && nextClass < RECALL_DUE_BELOW))
+    return { candidate, group: due ? 0 : last ? 2 : 1, nextClass, reason: recallReason({ entry: candidate, last, wrongDates, probability, due }) }
   }).filter(({ candidate }) => !candidate.paused)
   candidates.sort((left, right) => Number(right.candidate.pinned) - Number(left.candidate.pinned)
     || left.group - right.group
-    || (left.candidate.recallProbability ?? 0) - (right.candidate.recallProbability ?? 0)
+    || (left.nextClass ?? 0) - (right.nextClass ?? 0)
     || left.candidate.headword.localeCompare(right.candidate.headword, 'en'))
   return candidates.slice(0, safeTarget).map(({ candidate, reason }) => ({ ...candidate, reason }))
 }

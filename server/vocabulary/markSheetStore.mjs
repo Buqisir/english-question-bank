@@ -188,6 +188,23 @@ export function getStudentMarkStates(db, userId, studentId, programId) {
   }
 }
 
+/** 每次听写批改的结果，给推荐复习用；日期按老师那边的时区算。 */
+export function listMarkHistory(db, userId, studentId, programId, utcOffsetMinutes = 0) {
+  ensureMarkSheetShape(db)
+  return db.prepare(`
+    SELECT results.entry_id, results.spelling_wrong, results.meaning_wrong, results.recorded_at
+    FROM vocabulary_mark_results AS results
+    JOIN vocabulary_mark_sheets AS sheets ON sheets.id = results.sheet_id
+    WHERE sheets.user_id = ? AND sheets.student_id = ? AND sheets.program_id = ?
+    ORDER BY results.recorded_at, results.rowid
+  `).all(userId, studentId, programId).map((row) => ({
+    entryId: row.entry_id,
+    date: new Date(Date.parse(row.recorded_at) + utcOffsetMinutes * 60_000).toISOString().slice(0, 10),
+    result: row.spelling_wrong || row.meaning_wrong ? 'wrong' : 'correct',
+    mistake: row.spelling_wrong && row.meaning_wrong ? '听写拼写和意思都错' : row.spelling_wrong ? '听写拼错' : '听写意思错',
+  }))
+}
+
 /** 按天分时排进来的错词可能是别的词组的：它可能连着几周都被带来带去，所以在印过它的词组里挨个找。 */
 export function readCarriedEntries(db, userId, vocabularySet, entryIds) {
   const own = new Set(vocabularySet.entries.map((entry) => entry.id))
