@@ -2,7 +2,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { getVocabularyDictationAnswer } from '../../shared/vocabulary/wordForms.mjs'
 import { applyAmericanVocabularyPhonetics } from './americanPhonetics.mjs'
 import { applyVocabularyAudio } from './programAudio.mjs'
-import { dailyResults, nextClassRecallProbability, RECALL_DUE_BELOW, recallProbability } from './recallRisk.mjs'
+import { classGapDays, dailyResults, nextClassRecallProbability, RECALL_DUE_BELOW, recallProbability } from './recallRisk.mjs'
 import { applyVocabularyVisualOverride } from './visualOverrides.mjs'
 
 // Owner 2026-12-30 要「无上限」：3000 约等于整套词库，只防误填和坏请求。扫码听写一份仍是 60 词。
@@ -3868,6 +3868,8 @@ export function getSuggestedVocabularyMeaningRecall(userDb, userId, studentId, p
   `).all(userId, studentId, programId)) {
     addHistory(row.entry_id, { date: row.date, result: row.result })
   }
+  const lastRecallDates = new Map([...historyByEntry].map(([entryId, history]) => [entryId, history.at(-1).date]))
+  const gapDays = classGapDays([...historyByEntry.values()].flat().map((item) => item.date))
   // 听写错的也算没掌握：旧的听写记录和拍照批改的都接进来（BUB-793）。
   for (const row of userDb.prepare(`
     SELECT results.entry_id, records.dictation_date AS date, results.result
@@ -3907,7 +3909,7 @@ export function getSuggestedVocabularyMeaningRecall(userDb, userId, studentId, p
     const history = dailyResults(historyByEntry.get(entry.id) ?? [])
     const last = history.at(-1) ?? null
     const probability = recallProbability(history, today)
-    const nextClass = nextClassRecallProbability(history, today)
+    const nextClass = nextClassRecallProbability(history, today, gapDays)
     const candidate = {
       ...entry,
       meaningStatus: meaningState?.status ?? (last ? 'remembered' : 'unchecked'),
@@ -3922,6 +3924,7 @@ export function getSuggestedVocabularyMeaningRecall(userDb, userId, studentId, p
     const wrongDates = history.filter((item) => item.result === 'wrong').length
     // 先复习上次错的和撑不到下次课的，再查没查过的，最后才是应该还记得的。今天刚认对的不用再来。
     const due = Boolean(last) && (last.result === 'wrong' || (last.date < today && nextClass < RECALL_DUE_BELOW))
+    Object.assign(candidate, { due, lastRecallDate: lastRecallDates.get(entry.id) ?? null })
     return { candidate, group: due ? 0 : last ? 2 : 1, nextClass, reason: recallReason({ entry: candidate, last, wrongDates, probability, due }) }
   }).filter(({ candidate }) => !candidate.paused)
   candidates.sort((left, right) => Number(right.candidate.pinned) - Number(left.candidate.pinned)

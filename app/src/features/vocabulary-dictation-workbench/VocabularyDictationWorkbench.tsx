@@ -492,7 +492,8 @@ export function VocabularyDictationWorkbench({
 
   useEffect(() => {
     let cancelled = false
-    const loadSet = entryContext.setId ? getVocabularySet(entryContext.setId) : Promise.resolve(null)
+    const openToday = entryContext.setId === 'today'
+    const loadSet = entryContext.setId && !openToday ? getVocabularySet(entryContext.setId) : Promise.resolve(null)
     Promise.all([listVocabularyStudents(), loadSet])
       .then(([nextStudents, requestedSet]) => {
         if (cancelled) return
@@ -506,6 +507,7 @@ export function VocabularyDictationWorkbench({
         activeStudentIdRef.current = nextId
         setActiveStudentId(nextId)
         setCollectionTitle(defaultCollectionTitle(nextStudents.find((student) => student.id === nextId)?.displayName ?? '学生'))
+        if (openToday) setTab('meaning')
         if (requestedSet) {
           if (requestedSet.studentId === nextId) {
             setSelectedSets([{

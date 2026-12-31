@@ -1404,6 +1404,27 @@
   box-shadow: none;
 }
 
+.meaning-recall-today {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 16px;
+  border-bottom: 1px solid var(--eqb-color-border-subtle);
+}
+
+.meaning-recall-today > div {
+  display: flex;
+  flex: 1 1 240px;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.meaning-recall-today > div span {
+  color: var(--eqb-color-text-muted);
+  font-size: 14px;
+}
+
 .meaning-recall-suggestion {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;

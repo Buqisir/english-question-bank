@@ -26,10 +26,10 @@ import {
   voidVocabularyMeaningRecallRecord,
 } from '../server/vocabulary/vocabularyStore.mjs'
 import { getMarkSheet, getStudentMarkStates, listMarkHistory, readCarriedEntries, saveMarkSheet, saveMarkSheetPage } from '../server/vocabulary/markSheetStore.mjs'
-import { defaultDayKinds, planVocabularyDays } from '../app/src/features/vocabulary-review/weekPlan.ts'
+import { defaultDayKinds, pickTodayCheck, planNewWords, planVocabularyDays } from '../app/src/features/vocabulary-review/weekPlan.ts'
 import { buildVocabularyWeekPrintPayloads } from '../server/vocabulary/vocabularyRoutes.mjs'
 import { runDictationBatch } from '../app/src/features/vocabulary-dictation-workbench/dictationBatch.ts'
-import { recallProbability } from '../server/vocabulary/recallRisk.mjs'
+import { classGapDays, recallProbability } from '../server/vocabulary/recallRisk.mjs'
 
 function makeEntry(index) {
   const headword = `recall${String(index + 1).padStart(2, '0')}`
@@ -591,6 +591,30 @@ console.log('PASS: frozen meaning recall records, cross-day recovery, suggestion
   assert.notDeepEqual(wed, [...mon, ...tue])
   assert.ok(wed.slice(0, 10).some((word) => tue.includes(word)), '周三要把两天混在一起')
   assert.deepEqual(planVocabularyDays(words, 10, week, 'set-1'), [first, second])
+  assert.equal(planNewWords({ perDay: 10, kinds: week, startWeekday: 0 }, 6).fresh, 34)
+  assert.equal(planNewWords({ perDay: 10, kinds: week, startWeekday: 0 }, 79).fresh, 20, '错词最多占一半')
+  // 今天该查哪些：2026-12-27 周日收 34 个（计划 40，留 6 个给错词），从周一背起。
+  {
+    const inSet = words.slice(0, 34)
+    const old = Array.from({ length: 30 }, (_, index) => `old${index}`)
+    const word = (id, lastRecallDate = null) => ({ id, due: old.includes(id), lastRecallDate, lastCheckedDate: lastRecallDate })
+    const pick = (today, extra = {}, checked = {}) => pickTodayCheck({
+      words: [...old, ...inSet].map((id) => word(id, checked[id])), sets: [{ createdAt: '2026-12-27T12:00:00Z', entries: inSet.map((id) => ({ id })) }],
+      wrongIds: old.slice(20, 26), choice: { perDay: 10, kinds: week, startWeekday: 0 }, today, ...extra,
+    })
+    const counts = (result) => [result.learned.length, result.wrong.length, result.fading.length]
+    assert.deepEqual(counts(pick('2027-01-03')), [34, 6, 10], '一周来一次：整组、上次错的、几个快忘的')
+    assert.deepEqual(counts(pick('2026-12-28')), [0, 6, 10], '周一上课，新词还没背')
+    assert.deepEqual(counts(pick('2026-12-29')), [4, 6, 10], '周一背的 10 个里 6 个是错词')
+    assert.equal(pick('2026-12-29').dayName, '周一')
+    const checked = Object.fromEntries(inSet.slice(0, 4).map((id) => [id, '2026-12-29']))
+    assert.deepEqual(pick('2026-12-30', {}, checked).learned.map(({ id }) => id), inSet.slice(4, 14), '连着上课只查新背的，昨天查过的不重来')
+    assert.deepEqual(counts(pick('2026-12-28', { wholeSet: true }))[0], 34)
+    assert.deepEqual(counts(pick('2026-12-27')), [0, 6, 10], '刚收的当天不查')
+  }
+  assert.equal(classGapDays([]), 7)
+  assert.equal(classGapDays(['2026-12-08', '2026-12-15', '2026-12-22', '2026-12-22']), 7)
+  assert.equal(classGapDays(['2026-12-20', '2026-12-27', '2026-12-28', '2026-12-29']), 1)
   const [tiny] = planVocabularyDays(['only'], 10, week, 'set-2')
   assert.deepEqual(tiny.map((day) => day.entries.length), [1, 0, 1, 0, 0, 0, 1])
 

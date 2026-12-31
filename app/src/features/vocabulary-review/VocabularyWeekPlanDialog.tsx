@@ -13,6 +13,7 @@ import { PlanFields } from './PlanFields.tsx'
 import {
   planDayName,
   planDayTask,
+  planNewWords,
   planVocabularyDays,
   readPlanChoice,
   savePlanChoice,
@@ -49,14 +50,16 @@ export function VocabularyWeekPlanDialog({ open, onClose, vocabularySet, entries
   }, [open, studentId, programId])
   // 还错着的排最前面，写对的不再出；每天的个数不变，新词自然就少了。
   const wrong = marks?.wrong ?? []
+  // 错词最多占一轮名额的一半；没排上的，在这组里的照常排，别的由推荐复习再挑出来。
+  const carried = wrong.slice(0, planNewWords(choice, wrong.length).carried)
   const passed = new Set(marks?.passedEntryIds)
   const passedCount = entries.filter((entry) => passed.has(entry.id)).length
   const hasMarks = wrong.length > 0 || passedCount > 0
-  const wrongIds = new Set(wrong.map((state) => state.entryId))
+  const wrongIds = new Set(carried.map((state) => state.entryId))
   const allWords = entries.map(({ id, headword }) => ({ id, headword }))
   const continuing = hasMarks && continueFromMarks
   const words = continuing
-    ? [...wrong.map((state) => ({ id: state.entryId, headword: state.headword })), ...allWords.filter(({ id }) => !passed.has(id) && !wrongIds.has(id))]
+    ? [...carried.map((state) => ({ id: state.entryId, headword: state.headword })), ...allWords.filter(({ id }) => !passed.has(id) && !wrongIds.has(id))]
     : allWords
   const weeks = planVocabularyDays(words, perDay, dayKinds, vocabularySet.id)
   const roundName = (index: number) => `第 ${index + 1} ${dayKinds.length === 7 ? '周' : '轮'}`
@@ -113,7 +116,7 @@ export function VocabularyWeekPlanDialog({ open, onClose, vocabularySet, entries
       </div>
       {hasMarks && (<div className="vocabulary-week-marks">
         <Checkbox checked={continueFromMarks} disabled={busy} onChange={(event) => { setContinueFromMarks(event.target.checked); setWeekIndex(0) }}>
-          {`接着上次检测排：错的 ${wrong.length} 个放最前面，对的 ${passedCount} 个不再出`}
+          {`接着上次检测排：错的 ${wrong.length} 个${carried.length < wrong.length ? `，先排 ${carried.length} 个` : '放最前面'}，对的 ${passedCount} 个不再出`}
         </Checkbox>
       </div>)}
       {continuing && !days.length && <Notice kind="success">这组词上次检测都对了</Notice>}

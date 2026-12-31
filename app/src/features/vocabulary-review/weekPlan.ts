@@ -67,10 +67,72 @@ export function planVocabularyDays<T>(entries: readonly T[], perDay: number, kin
   return rounds
 }
 
-/** 这个计划一共要背几个；上次的错词先占名额，剩下的才是要新过的。 */
+/** 这个计划一共要背几个；上次的错词先占名额，最多占一半（Owner 2026-12-30），剩下的才是要新过的。 */
 export function planNewWords({ perDay, kinds }: PlanChoice, wrongCount: number) {
   const newDays = kinds.filter((kind) => kind === 'new').length
-  return { newDays, total: perDay * newDays, fresh: Math.max(0, perDay * newDays - wrongCount) }
+  const total = perDay * newDays
+  const carried = Math.min(wrongCount, Math.floor(total / 2))
+  return { newDays, total, carried, fresh: total - carried }
+}
+
+const DAY_MS = 86_400_000
+const dayNumber = (date: string) => Date.parse(`${date}T00:00:00Z`) / DAY_MS
+const localDate = (time: string) => {
+  const date = new Date(time)
+  return new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())).toISOString().slice(0, 10)
+}
+
+/** 收词那天排好计划，到今天上课为止背完了几个名额（今天的还没背）。 */
+function learnedSlots({ perDay, kinds, startWeekday }: PlanChoice, setDate: string, today: string) {
+  const collected = dayNumber(setDate)
+  // 1970-01-01 是周四；一周以内按周几开始，更长的从第二天开始。
+  const wait = kinds.length <= WEEKDAYS.length ? (((startWeekday - (collected + 3)) % 7) + 7) % 7 : 1
+  const elapsed = Math.max(0, dayNumber(today) - collected - wait)
+  const newIn = (days: readonly DayKind[]) => days.filter((kind) => kind === 'new').length
+  const slots = perDay * (Math.floor(elapsed / kinds.length) * newIn(kinds) + newIn(kinds.slice(0, elapsed % kinds.length)))
+  return { slots, dayName: elapsed > 0 ? planDayName((elapsed - 1) % kinds.length, kinds.length, startWeekday) : '' }
+}
+
+type CheckWord = { id: string; due: boolean; lastRecallDate: string | null; lastCheckedDate: string | null }
+const REFRESH_WORDS = 10
+
+/**
+ * 今天上课该查哪些，不用勾词组（Owner 2026-12-30）：最近一组里背到今天的、上次错的、再加几个快忘的旧词。
+ * 天天上课就只查昨天为止背过的，查过的不重来；wholeSet 是老师说整组都查。
+ */
+export function pickTodayCheck<T extends CheckWord>({ words, sets, wrongIds, choice, today, wholeSet = false }: {
+  words: readonly T[]
+  sets: ReadonlyArray<{ createdAt: string; entries: ReadonlyArray<{ id: string }> }>
+  wrongIds: readonly string[]
+  choice: PlanChoice
+  today: string
+  wholeSet?: boolean
+}) {
+  const dated = sets.map((set) => ({ date: localDate(set.createdAt), entries: set.entries })).filter(({ date }) => date < today)
+  const setDate = dated.reduce((latest, { date }) => (date > latest ? date : latest), '')
+  const setIds = [...new Set(dated.filter(({ date }) => date === setDate).flatMap(({ entries }) => entries.map(({ id }) => id)))]
+  const byId = new Map(words.map((word) => [word.id, word]))
+  const { total } = planNewWords(choice, 0)
+  const { slots, dayName } = setDate ? learnedSlots(choice, setDate, today) : { slots: 0, dayName: '' }
+  // 错词排在最前面，所以前几个名额不是这组的词；这组比计划少几个，就是给错词留了几个。
+  const carriedSlots = Math.max(0, Math.min(Math.floor(total / 2), total - setIds.length))
+  // 收词以后还没在课上查过的才算。
+  const pending = (ids: readonly string[]) => ids.flatMap((id) => {
+    const word = byId.get(id)
+    return word && (!word.lastRecallDate || word.lastRecallDate <= setDate) ? [word] : []
+  })
+  const whole = pending(setIds)
+  const learned = wholeSet ? whole : pending(setIds.slice(0, Math.max(0, slots - carriedSlots)))
+  const taken = new Set(learned.map(({ id }) => id))
+  const take = (candidates: readonly T[], limit: number) => {
+    const picked = candidates.filter((word) => !taken.has(word.id) && word.lastRecallDate !== today).slice(0, limit)
+    for (const { id } of picked) taken.add(id)
+    return picked
+  }
+  const wrong = take(wrongIds.flatMap((id) => byId.get(id) ?? []), Math.floor(total / 2))
+  const inSet = new Set(setIds)
+  const fading = take(words.filter((word) => word.due && !inSet.has(word.id)), REFRESH_WORDS)
+  return { learned, wrong, fading, dayName, wholeCount: whole.length }
 }
 
 /** 一周以内写周几，再长就写第几天。 */

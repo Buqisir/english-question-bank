@@ -10,12 +10,16 @@ const dayOf = (date) => new Date(`${date}T00:00:00.000Z`)
 /** 记得的可能低于这个数，就算快忘了。 */
 export const RECALL_DUE_BELOW = 0.85
 
-/** 多数学生约 7 天上一次课，所以挑词要看能不能撑到下次课，不只看今天。 */
-const NEXT_CLASS_DAYS = 7
+/** 隔几天上一次课：看最近三次间隔的中间那个，连着天天上就是 1；没有记录按一周算。挑词要看能不能撑到下次课。 */
+export function classGapDays(dates) {
+  const days = [...new Set(dates)].sort().slice(-4).map((date) => dayOf(date).getTime() / DAY_MS)
+  const gaps = days.slice(1).map((day, index) => day - days[index]).sort((left, right) => left - right)
+  return gaps.length ? Math.min(14, gaps[Math.floor(gaps.length / 2)]) : 7
+}
 
 /** 到下次课那天还记得的可能。 */
-export function nextClassRecallProbability(history, today) {
-  return recallProbability(history, new Date(dayOf(today).getTime() + NEXT_CLASS_DAYS * DAY_MS).toISOString().slice(0, 10))
+export function nextClassRecallProbability(history, today, gapDays) {
+  return recallProbability(history, new Date(dayOf(today).getTime() + gapDays * DAY_MS).toISOString().slice(0, 10))
 }
 
 /** 按时间排好的记录并成一天一条，当天有错就是错；mistake 是错在哪，跟着错的那次走。 */

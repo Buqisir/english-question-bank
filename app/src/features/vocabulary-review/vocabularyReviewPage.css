@@ -212,6 +212,10 @@
   min-width: 0;
 }
 
+.vocabulary-recent-actions {
+  display: flex;
+}
+
 .vocabulary-recent-heading {
   display: flex;
   align-items: center;

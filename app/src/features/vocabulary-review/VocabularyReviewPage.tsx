@@ -625,7 +625,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
   const wrongWordsHere = wrongWords?.studentId === activeStudentId && wrongWords.programId === activeProgramId ? wrongWords : null
   const wrongWordCount = wrongWordsHere?.count ?? 0
   const plan = planNewWords(planChoice, wrongWordCount)
-  const targetText = targetInput ?? String(Math.max(1, plan.fresh))
+  const targetText = targetInput ?? String(plan.fresh)
   const targetCount = Math.max(1, Math.min(VOCABULARY_WORD_LIMIT, Math.trunc(Number(targetText)) || 1))
   const changePlan = (choice: PlanChoice) => {
     if (activeStudentId) savePlanChoice(activeStudentId, choice)
@@ -1986,9 +1986,9 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
               <PlanReviewDays choice={planChoice} onChange={changePlan} disabled={requestBusy} />
               <p className="vocabulary-plan-sum">
                 新背 {plan.newDays} 天，每天 {planChoice.perDay} 个，共 {plan.total} 个
-                {wrongWordCount > 0 && (plan.fresh > 0 ? `；上次的错词占 ${wrongWordCount} 个` : `；上次的错词有 ${wrongWordCount} 个，已经排满，这次可以先不过新词`)}
+                {plan.carried > 0 && (plan.carried < wrongWordCount ? `；上次错了 ${wrongWordCount} 个，最多占一半，先排 ${plan.carried} 个` : `；上次的错词占 ${plan.carried} 个`)}
                 {wrongWordsHere?.count === null && '；没读到上次的错词，没有扣掉'}
-                {targetInput !== null && plan.fresh > 0 && targetCount !== plan.fresh && `；照计划要新过 ${plan.fresh} 个`}
+                {targetInput !== null && targetCount !== plan.fresh && `；照计划要新过 ${plan.fresh} 个`}
               </p>
               <div className="vocabulary-run-start-row">
                 <TextField
@@ -2071,11 +2071,18 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
               <section className="vocabulary-recent-sets" aria-labelledby="vocabulary-recent-title">
                 <div className="vocabulary-recent-heading">
                   <h2 id="vocabulary-recent-title">最近生词组</h2>
-                  {!printRequest && nextEntry && activeStudent && (
-                    <Button tone="quiet" size="md" icon={<BoardCheck size={16} />} onClick={() => props.onOpenVocabularyDictationWorkbench(activeProgramId, activeStudent.id)}>
-                      单词复习
-                    </Button>
-                  )}
+                  <div className="vocabulary-recent-actions">
+                    {!printRequest && activeStudent && recentSets.length > 0 && (
+                      <Button tone="strong" size="md" icon={<WordBubble size={16} />} onClick={() => props.onOpenVocabularyDictationWorkbench(activeProgramId, activeStudent.id, 'today')}>
+                        看词说义
+                      </Button>
+                    )}
+                    {!printRequest && nextEntry && activeStudent && (
+                      <Button tone="quiet" size="md" icon={<BoardCheck size={16} />} onClick={() => props.onOpenVocabularyDictationWorkbench(activeProgramId, activeStudent.id)}>
+                        单词复习
+                      </Button>
+                    )}
+                  </div>
                 </div>
                 {recentSets.length === 0 ? <p>过词时收下的词会存成词组，放在这里。</p> : <RowList className="vocabulary-recent-set-list">
                   {recentSets.slice(0, 6).map((set) => {

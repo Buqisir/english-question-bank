@@ -259,6 +259,10 @@ export type VocabularyMeaningSuggestionDto = VocabularySetEntry & {
   doublePending: boolean
   lastCheckedDate: string | null
   lastForgottenDate: string | null
+  /** 上次错了，或者撑不到下次课。 */
+  due: boolean
+  /** 上次看词说义是哪天；听写不算。 */
+  lastRecallDate: string | null
   /** 现在还记得的可能，0–1；没查过是 null。 */
   recallProbability: number | null
   pinned: boolean

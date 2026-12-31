@@ -1470,7 +1470,8 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
   }, [navigate])
 
   const openVocabularyDictationWorkbench = useCallback((programId: string, studentId: string, setId?: string) => {
-    const originSetId = setId ?? new URLSearchParams(window.location.search).get('setId')
+    // 'today' 不是词组号：直接打开看词说义，查今天该查的词。
+    const originSetId = (setId === 'today' ? null : setId) ?? new URLSearchParams(window.location.search).get('setId')
     navigate('vocabulary-dictation-workbench', {
       paperId: null, draftPaperId: null, focusGroupId: null, groupId: null,
       questionId: null, lecture: null, similar: null, setId: null, mode: null,
