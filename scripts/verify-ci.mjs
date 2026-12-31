@@ -536,6 +536,7 @@ const registry = {
   'scripts/verify-home-default-feed.mjs',
   'scripts/verify-concierge-filters.mjs',
   'scripts/verify-otter-3000-program.mjs',
+  'scripts/verify-otter-phrases-program.mjs',
   'scripts/verify-paper-series.mjs',
   'scripts/verify-paper-region-raw-roundtrip.mjs',
   'scripts/verify-error-copy-mainline.mjs',

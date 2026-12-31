@@ -269,11 +269,13 @@ function projectVocabularySnapshot(snapshot, invalid) {
     if (!normalized) invalid()
     return normalized
   }
+  // 短语没有音标，可以是空的
+  const phoneticText = (value) => (/\s/u.test(String(snapshot.headword ?? '').trim()) ? String(value ?? '').trim() : text(value))
   const visualBinding = projectVocabularyVisualBinding(visual.binding, invalid)
   const projected = applyAmericanVocabularyPhonetics({
     id: text(snapshot.id),
     headword: text(snapshot.headword),
-    phonetic: text(snapshot.phonetic),
+    phonetic: phoneticText(snapshot.phonetic),
     partOfSpeech: text(snapshot.partOfSpeech),
     teachingSense: text(snapshot.teachingSense),
     pronunciationMode: snapshot.pronunciationMode,
@@ -319,8 +321,8 @@ function projectVocabularySnapshot(snapshot, invalid) {
   return {
     ...projectedWithVariants,
     phonetics: {
-      american: text(phonetics.american),
-      british: text(phonetics.british),
+      american: phoneticText(phonetics.american),
+      british: phoneticText(phonetics.british),
     },
   }
 }
@@ -1387,7 +1389,8 @@ function normalizeProgramEntry(entry, program) {
     programId: program.id,
     groupId: requireNonEmpty(entry.groupId ?? source.groupId, 'Vocabulary Group id'),
     headword: requireNonEmpty(entry.headword, 'headword'),
-    phonetic: requireNonEmpty(entry.phonetic ?? phonetics.british, 'phonetic'),
+    // 短语没有音标（词典也不标），各页不显示这一行；单词必须有。
+    phonetic: /\s/u.test(String(entry.headword).trim()) ? String(entry.phonetic ?? phonetics.british ?? '').trim() : requireNonEmpty(entry.phonetic ?? phonetics.british, 'phonetic'),
     phonetics,
     partOfSpeech: requireNonEmpty(entry.partOfSpeech, 'partOfSpeech'),
     sourceMeanings: Array.isArray(entry.sourceMeanings) ? entry.sourceMeanings : [],

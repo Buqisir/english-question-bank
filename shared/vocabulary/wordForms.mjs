@@ -2,7 +2,7 @@ const PHRASE_PARTICLE = /^(?:to|for|at|on|of|with|from|up|down|out|in|off|over|a
 
 export function getOptionalVocabularySpellings(headword) {
   const match = /^(\p{L}+)(\s*)\((\s*)([a-z]+)\s*\)\s*(\p{L}*)$/iu.exec(headword.trim())
-  if (!match) return null
+  if (!match || /^(?:sb|sth)$/u.test(match[4])) return null // turn (sth) into 的 sth 是占位，不是可省的字母
   const [, before, gap, padding, optional, after] = match
   if (gap && !padding && !after) return null
   return [before + after, before + optional + after]
@@ -11,6 +11,8 @@ export function getOptionalVocabularySpellings(headword) {
 export function getVocabularyHeadwordForms(headword) {
   const optional = getOptionalVocabularySpellings(headword)
   if (optional) return optional
+  // 「go with sb/sth」「the more …, the more …」是一个短语，不是两个词形
+  if (/\b(?:sb|sth)\/|…/u.test(headword.replace(/\([^)]*\)/gu, ''))) return [headword.replace(/\s*\([^)]*\)/gu, '').trim()]
 
   const forms = headword
     .replace(/\s*\(([^)]*)\)\s*/gu, (_, inner) => PHRASE_PARTICLE.test(inner.trim()) ? ` ${inner.trim()} ` : ' ')

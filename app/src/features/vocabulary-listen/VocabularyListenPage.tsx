@@ -41,6 +41,8 @@ const WORD_GAP_MS = 2000
 function SyllableGuide({ entry, accent }: { entry: PublicVocabularyEntry; accent: VocabularyAudioAccent }) {
   const isForms = entry.pronunciationMode === 'forms'
   const parts = entry.pronunciationParts?.[accent] ?? entry.syllables
+  const [only] = parts
+  if (parts.length === 1 && (typeof only === 'string' ? only : only.spelling) === entry.headword) return null
   return (
     <div className="vocabulary-listen-syllables" aria-label={isForms ? `${entry.headword} 的词形拆分` : `${entry.headword} 的音节拆分`}>
       {parts.map((syllable, index) => (
@@ -143,7 +145,7 @@ export function VocabularyListenPage({ shareId }: { shareId: string }) {
     getBritishVocabularyAudioReadiness(controller.signal)
       .then((readiness) => {
         if (controller.signal.aborted) return
-        setBritishAudioReady(Boolean(readiness) && set.entries.every((entry) => Boolean(entry.phonetics?.british)))
+        setBritishAudioReady(Boolean(readiness) && set.entries.every((entry) => Boolean(entry.phonetics?.british || entry.audioVariants?.british)))
       })
       .catch(() => {})
     return () => controller.abort()
@@ -355,7 +357,7 @@ export function VocabularyListenPage({ shareId }: { shareId: string }) {
             <div className="vocabulary-listen-word">
               <h1>{currentEntry.headword}</h1>
               <SyllableGuide entry={currentEntry} accent={accent} />
-              <p className="vocabulary-listen-phonetic" lang="en-fonipa">{currentPhonetic}</p>
+              {currentPhonetic && <p className="vocabulary-listen-phonetic" lang="en-fonipa">{currentPhonetic}</p>}
               <p className="vocabulary-listen-sense">
                 <i>{currentEntry.partOfSpeech}</i>
                 <strong>{currentEntry.teachingSense}</strong>

@@ -416,6 +416,7 @@
   "scripts/verify-paper-selection-browser.mjs": 13.4,
   "scripts/verify-paper-selection-source.mjs": 0.8,
   "scripts/verify-otter-3000-program.mjs": 0.1,
+  "scripts/verify-otter-phrases-program.mjs": 0.3,
   "scripts/verify-paper-series.mjs": 0.1,
   "scripts/verify-paper-surface-mjs-declaration-parity.mjs": 0,
   "scripts/verify-paper-surface-tokens.mjs": 0,

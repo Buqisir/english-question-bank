@@ -1,6 +1,7 @@
 // 獭獭 3000 词（BUB-793）：名单本身、编号，和「新模拟卷按卷名归类、按超纲词收不收」。
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { readingKeywords } from './vocabulary/import-otter-reading-keywords-program.mjs'
 import { admitMockPaper, classifyMockPaper } from '../shared/paper-series/mockPaperClass.mjs'
 
 const { words } = JSON.parse(readFileSync(new URL('../data/vocabulary/otter-3000/otter-3000-v1.json', import.meta.url), 'utf8'))
@@ -29,4 +30,10 @@ assert.equal(admit('山东省滨州市2027届高三第一次模拟考试', 40).a
 assert.equal(admit('山东省滨州市2027届高三第一次模拟考试', 41).reason, 'over-limit')
 assert.equal(admit('2027届高三年级九月英语试卷', 3).reason, 'unknown-name')
 assert.throws(() => admit('山东省滨州市2027届高三第一次模拟考试'))
+// 獭獭阅读关键词：1,100 个，20 个一组，都在 3000 词里，不和小学词重复。
+const keywords = readingKeywords().map(({ word }) => word)
+assert.equal(keywords.length, 1100)
+assert.equal(new Set(keywords.map(idOf)).size, 1100)
+const primary = new Set(JSON.parse(readFileSync(new URL('../data/vocabulary/primary/primary-words-v1.json', import.meta.url), 'utf8')).words.map(({ word }) => word.toLowerCase()))
+assert.deepEqual(keywords.filter((word) => primary.has(word)), [])
 console.log('verify-otter-3000-program: ok')
