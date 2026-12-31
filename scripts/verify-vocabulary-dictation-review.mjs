@@ -895,6 +895,7 @@ rmSync(root, { recursive: true, force: true })
       const dx = Math.abs(x - bx)
       const dy = Math.abs(y - by)
       if (Math.max(dx, dy) < 2.5 && Math.max(dx, dy) > 2.2) return true
+      if (index === 20) return Math.max(dx, dy) < 2.3
       return marked.has(index) && Math.max(dx, dy) < 2 && Math.abs((x - bx) + (y - by)) < 0.4
     })
   }
@@ -913,7 +914,7 @@ rmSync(root, { recursive: true, force: true })
   for (const angle of [0.12, Math.PI + 0.1]) {
     const sheet = readMarkSheet(draw(angle), 15)
     assert.ok(sheet, '四个定位角都在时必须找得到')
-    assert.deepEqual(sheet.boxes.flatMap((box) => [box.spelling.state, box.meaning.state]), cells.slice(0, 30).map((_, index) => marked.has(index) ? 'marked' : 'empty'))
+    assert.deepEqual(sheet.boxes.flatMap((box) => [box.spelling.state, box.meaning.state]), cells.slice(0, 30).map((_, index) => index === 20 ? 'unsure' : marked.has(index) ? 'marked' : 'empty'))
     assert.equal(sheet.done.state, 'empty')
   }
   assert.equal(readMarkSheet({ gray: new Uint8Array(400 * 400).fill(200), width: 400, height: 400 }, 15), null, '不是听写纸就请老师重拍')

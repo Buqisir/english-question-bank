@@ -11,6 +11,8 @@ export const MARK_SHEET = Object.freeze({
   /** 格子里笔迹占比：到这么多算勾了，少到这么多算空，中间的交给老师。 */
   markedFrom: 0.08,
   emptyUpTo: 0.02,
+  /** 勾错了整格涂黑（AMC 等答题卡软件的通行做法）：不当成勾，交给老师。 */
+  filledFrom: 0.7,
 })
 
 /**
@@ -220,7 +222,7 @@ export function readMarkSheet({ gray, width, height }, count) {
     const inside = MARK_SHEET.boxSize * 0.7
     const ratio = inkRatio(ink, width, height, found.project, point, inside)
     const fine = inkRatio(fineInk, width, height, found.project, point, inside)
-    const state = !(weakest > 0.04) || Number.isNaN(ratio) ? 'unsure'
+    const state = !(weakest > 0.04) || Number.isNaN(ratio) || ratio >= MARK_SHEET.filledFrom ? 'unsure'
       : fine >= MARK_SHEET.markedFrom && ratio >= 0.03 ? 'marked'
         : fine <= MARK_SHEET.emptyUpTo && ratio <= 0.03 ? 'empty' : 'unsure'
     // 意思写出界、一直写进右边方格里，看着也像勾：笔迹从答题栏一路连到格子的，交给老师。
