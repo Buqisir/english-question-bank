@@ -58,14 +58,6 @@
   min-width: 0;
 }
 
-.vocabulary-heading-actions:has(.vocabulary-program-switcher) {
-  flex: 1;
-}
-
-.vocabulary-program-switcher {
-  margin-right: auto;
-}
-
 .vocabulary-student-create {
   order: 1;
   flex: 1 0 100%;
@@ -77,8 +69,7 @@
 }
 
 .vocabulary-review-heading h1,
-.vocabulary-collected h2,
-.vocabulary-recent-sets h3 {
+.vocabulary-collected h2 {
   margin: 0;
   font-size: var(--eqb-font-size-sm);
   font-weight: 500;
@@ -103,7 +94,7 @@
 .vocabulary-set-list-heading,
 .vocabulary-collected h2,
 .vocabulary-direct-set p,
-.vocabulary-recent-sets h3 {
+.vocabulary-recent-sets > p {
   margin: 0;
   color: var(--eqb-color-text-muted);
   font-size: var(--eqb-font-size-control);
@@ -141,15 +132,10 @@
   align-items: center;
 }
 
-.vocabulary-direct-set,
-.vocabulary-recent-sets {
-  width: 100%;
-  min-width: 0;
-  margin-top: var(--eqb-space-4);
-}
-
 .vocabulary-direct-set {
-  border-top: 1px solid var(--eqb-color-border);
+  grid-column: 1 / -1;
+  min-width: 0;
+  border-top: 1px solid var(--eqb-color-border-subtle);
   padding-top: var(--eqb-space-3);
 }
 
@@ -184,8 +170,60 @@
   overflow-wrap: anywhere;
 }
 
-.vocabulary-recent-sets h3 {
+/* 首页（Owner 2026-12-30 说原来那页丑、和整站不搭，重排）：左边一张纸，放接下来的词和开始键；右边最近的词组。 */
+.vocabulary-review-heading .vocabulary-home-title {
+  font-size: 26px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+
+.vocabulary-home {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: var(--eqb-space-5);
+}
+
+/* (0,2,0) 覆盖 surface.css 按 data-padding 给的内边距。 */
+.vocabulary-home > .vocabulary-home-start {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--eqb-space-5);
+  padding: var(--eqb-space-5) var(--eqb-space-5) var(--eqb-space-3);
+}
+
+/* 桌上的单词卡放大一点；环在左上角要露出来，留出位置。 */
+.vocabulary-home-start .eqb-desk-object {
+  --desk-scale: 1.25;
+  margin: var(--eqb-space-2) var(--eqb-space-2) 0 0;
+}
+
+.vocabulary-home-start > .vocabulary-run-setup:first-child {
+  grid-column: 1 / -1;
+}
+
+.vocabulary-home-actions {
+  margin-top: var(--eqb-space-1);
+}
+
+.vocabulary-recent-sets {
+  min-width: 0;
+}
+
+.vocabulary-recent-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--eqb-space-2);
   margin-bottom: var(--eqb-space-2);
+}
+
+.vocabulary-recent-heading h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
 }
 
 .vocabulary-recent-set-list .eqb-row {
@@ -639,7 +677,22 @@
   display: none;
 }
 
+@media (max-width: 860px) {
+  .vocabulary-home {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 640px) {
+  .vocabulary-review-heading .vocabulary-home-title {
+    font-size: 23px;
+  }
+
+  .vocabulary-home > .vocabulary-home-start {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--eqb-space-4) var(--eqb-space-4) var(--eqb-space-2);
+  }
+
   .vocabulary-review-shell {
     padding-block: var(--eqb-space-4);
   }

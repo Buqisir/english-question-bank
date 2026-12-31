@@ -27,6 +27,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { getVocabularyDictationAnswer } from '../../../../shared/vocabulary/wordForms.mjs'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
+import { DeskWordCards } from '../../shared-ui/deskObjects/DeskObjects.tsx'
 import { Row, RowChevron, RowList } from '../../shared-ui/Row'
 import { Surface } from '../../shared-ui/Surface'
 import { Dialog } from '../../shared-ui/Dialog'
@@ -221,7 +222,7 @@ function replaceVocabularyProgramUrl(programId: string) {
 
 function RunSetupSkeleton({ showSkeleton }: { showSkeleton: boolean }) {
   return (
-    <section className="vocabulary-run-setup" role="status" aria-busy="true">
+    <section className="vocabulary-run-setup vocabulary-home-loading" role="status" aria-busy="true">
       <span className="visually-hidden">正在读取过词进度</span>
       {showSkeleton && <>
         <Skeleton width={180} height={24} />
@@ -766,6 +767,8 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
   const setEntryInfoOpen = (open: boolean) => setEntryInfoFor(open && currentEntry ? currentEntry.id : null)
   const currentStageLabel = vocabularyStageLabel(program, currentStage)
   const showSetupTools = !progressExplorerOpen && !vocabularySet && runState !== 'active'
+  /** 开始页（还没进词、没开词组和进度）：页题用「过生词」。 */
+  const onHome = showSetupTools && programLoadState !== 'error' && studentsState !== 'error'
   const showingWord = runState === 'active' && completion === 'active' && !vocabularySet && !progressExplorerOpen
   const courseFinished = !mainProgressEntry
   const nextEntry = hasUnfinishedRun ? currentEntry : mainProgressEntry
@@ -1078,7 +1081,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
     const entry = program.entries[reviewState.cursor]
     if (programLoadState !== 'ready' || runState !== 'active' || progressExplorerOpen || !runId || !entry || requestBusy || completion !== 'active') return
     setRequestBusy(true)
-    setStudentFormError('')
+    setRequestError('')
     decideVocabularyReviewRun(runId, entry.id, verdict)
       .then(applyRun)
       .catch((error: unknown) => reportUnsaved(describeError('保存这次判断', error)))
@@ -1180,7 +1183,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       setVocabularySet(null)
       setShareId(null)
       window.localStorage.removeItem(pausedRunStorageKey(activeProgramId, activeStudentId))
-      applyRun(await createVocabularyReviewRun(activeProgramId, activeStudentId, targetCount, { mode: 'main' }))
+      applyRun(await createVocabularyReviewRun(activeProgramId, activeStudentId, targetCount, { mode: 'main', updateTarget: true }))
     } catch (error) {
       setRequestError(describeError('开始过词', error))
       setRunState('error')
@@ -1786,8 +1789,8 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
 
       <main {...pageColumnProps('standard', 'vocabulary-review-shell')} aria-label="过生词">
         <header className="vocabulary-review-heading">
-          <h1 className={showingWord || (showSetupTools && programs.length > 1 && !headingSkeletonPending) ? 'visually-hidden' : undefined}>
-            {programLoadState === 'ready' && program.id === activeProgramId
+          <h1 className={showingWord ? 'visually-hidden' : onHome ? 'vocabulary-home-title' : undefined}>
+            {onHome ? '过生词' : programLoadState === 'ready' && program.id === activeProgramId
               ? program.title : programs.find((item) => item.id === activeProgramId)?.title ?? '过生词'}
           </h1>
           {headingSkeletonPending ? (
@@ -1860,11 +1863,6 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                   />
                 </form>
               )}
-              {!printRequest && nextEntry && (
-                <Button tone="quiet" size="md" className="vocabulary-heading-review-link" icon={<BoardCheck size={16} />} onClick={() => props.onOpenVocabularyDictationWorkbench(activeProgramId, activeStudent.id)}>
-                  单词复习
-                </Button>
-              )}
             </div>
           ) : activeStudent && (progressExplorerOpen || vocabularySet || completion !== 'active') ? (
             <span className="vocabulary-context-student">{activeStudent.displayName}</span>
@@ -1923,7 +1921,10 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
         ) : runState === 'setup' && vocabularySet ? (
           renderVocabularySetPanel(vocabularySet, <Button tone="quiet" onClick={closeVocabularySet}>返回</Button>)
         ) : runState === 'setup' || runState === 'error' ? (
-          <section className="vocabulary-run-setup" aria-labelledby="vocabulary-run-title">
+          <div className="vocabulary-home">
+          <Surface as="section" variant="sheet" className="vocabulary-home-start" aria-labelledby="vocabulary-run-title">
+            {nextEntry && <DeskWordCards word={nextEntry.headword} layers={Math.min(3, recentSets.length)} />}
+            <div className="vocabulary-run-setup">
             <h2 id="vocabulary-run-title">{nextEntry
               ? <>从 <span lang="en">{nextEntry.headword}</span> {mainProgressCursor || runId ? '继续' : '开始'}</>
               : '这门课已过完'}</h2>
@@ -1942,7 +1943,6 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                   max={VOCABULARY_WORD_LIMIT}
                   step="1"
                   value={targetInput}
-                  disabled={Boolean(runId)}
                   onChange={(event) => setTargetInput(event.target.value)}
                   onBlur={() => setTargetInput(String(targetCount))}
                 />
@@ -1955,17 +1955,21 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                   onChange={chooseReviewAccent}
                 />
               </div>
+              <div className="vocabulary-inline-actions vocabulary-home-actions">
               <Button tone="primary" size="lg" className="vocabulary-run-start" onClick={() => void startReview()} disabled={requestBusy || (!runId && mainProgressCursor >= program.entries.length)}>
                 {runId ? '继续过词' : '开始过词'}
               </Button>
               {runId && unfamiliarEntries.length > 0 && (
-                <Button tone="quiet" onClick={() => void generateVocabularySet()} disabled={requestBusy}>
+                <Button tone="quiet" size="lg" onClick={() => void generateVocabularySet()} disabled={requestBusy}>
                   结束本轮，生成 {unfamiliarEntries.length} 词生词组
                 </Button>
               )}
+              </div>
             </> : activeStudent && (
               <Button tone="primary" size="lg" onClick={() => props.onOpenVocabularyDictationWorkbench(activeProgramId, activeStudent.id)}>去单词复习</Button>
             )}
+            {requestError && <Notice kind="error" className="vocabulary-request-error" danger={requestError === unsavedError} action={requestRetry?.text === requestError ? { label: '重试', onClick: requestRetry.run } : undefined}>{requestError}</Notice>}
+            </div>
             <section className="vocabulary-direct-set" aria-label="直接生成词表">
               <Button tone="strong" aria-expanded={directInputOpen} aria-controls="vocabulary-direct-fields"
                 icon={<ChevronRight size={16} />} onClick={() => setDirectInputOpen(!directInputOpen)}>直接生成词表</Button>
@@ -2006,11 +2010,17 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                 </Button>
               </div>}
             </section>
-            {requestError && <Notice kind="error" className="vocabulary-request-error" danger={requestError === unsavedError} action={requestRetry?.text === requestError ? { label: '重试', onClick: requestRetry.run } : undefined}>{requestError}</Notice>}
-            {recentSets.length > 0 && (
-              <div className="vocabulary-recent-sets">
-                <h3>最近生词组</h3>
-                <RowList className="vocabulary-recent-set-list">
+          </Surface>
+              <section className="vocabulary-recent-sets" aria-labelledby="vocabulary-recent-title">
+                <div className="vocabulary-recent-heading">
+                  <h2 id="vocabulary-recent-title">最近生词组</h2>
+                  {!printRequest && nextEntry && activeStudent && (
+                    <Button tone="quiet" size="md" icon={<BoardCheck size={16} />} onClick={() => props.onOpenVocabularyDictationWorkbench(activeProgramId, activeStudent.id)}>
+                      单词复习
+                    </Button>
+                  )}
+                </div>
+                {recentSets.length === 0 ? <p>过词时收下的词会存成词组，放在这里。</p> : <RowList className="vocabulary-recent-set-list">
                   {recentSets.slice(0, 6).map((set) => {
                     const words = set.entries.slice(0, 4).map((entry) => entry.headword).join('、')
                     const preview = set.entryCount > 4 ? `${words}…` : words
@@ -2029,10 +2039,9 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                       </Row>
                     )
                   })}
-                </RowList>
-              </div>
-            )}
-          </section>
+                </RowList>}
+              </section>
+          </div>
         ) : <div className="vocabulary-review-layout">
           <section className="vocabulary-review-stage" aria-live="polite">
             {completion === 'active' && currentEntry && !vocabularySet ? (

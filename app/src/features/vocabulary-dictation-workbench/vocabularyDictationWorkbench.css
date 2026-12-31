@@ -129,7 +129,7 @@
   flex: 1;
 }
 
-/* 日期框宽 142（原值）。Explicit-Cascade：本条 (0,2,0) 覆盖 field.css .eqb-field-control 的 width: 100% (0,1,0)。 */
+/* 收词时间下拉宽 142（原来日期框的宽）。Explicit-Cascade：本条 (0,2,0) 覆盖 field.css .eqb-field-control 的 width: 100% (0,1,0)。 */
 .dictation-date-field .eqb-field-control {
   width: 142px;
 }
@@ -1687,7 +1687,7 @@
     flex: 1;
   }
 
-  /* 窄屏日期框占满。本条和上面 142 那条同为 (0,2,0)，写在后面（媒体查询里），按先后赢。 */
+  /* 窄屏收词时间占满。本条和上面 142 那条同为 (0,2,0)，写在后面（媒体查询里），按先后赢。 */
   .dictation-date-field .eqb-field-control {
     width: 100%;
   }

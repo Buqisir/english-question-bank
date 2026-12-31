@@ -385,7 +385,8 @@ export async function createVocabularyReviewRun(
   programId: string,
   studentId: string,
   targetUnfamiliarCount: number,
-  scope: { mode?: 'main' | 'temporary'; stage?: VocabularyStage; day?: number } = {},
+  /** updateTarget：已有没过完的一轮时，把它的目标改成这次填的数。 */
+  scope: { mode?: 'main' | 'temporary'; stage?: VocabularyStage; day?: number; updateTarget?: boolean } = {},
 ): Promise<VocabularyReviewRunDto> {
   const body = await requestJson('/api/vocabulary/review-runs', {
     method: 'POST',
@@ -396,6 +397,7 @@ export async function createVocabularyReviewRun(
       targetUnfamiliarCount,
       ...(scope.stage ? { temporaryStage: scope.stage } : {}),
       ...(scope.day ? { temporaryDay: scope.day } : {}),
+      ...(scope.updateTarget ? { updateTarget: true } : {}),
     }),
   })
   return body.reviewRun as VocabularyReviewRunDto

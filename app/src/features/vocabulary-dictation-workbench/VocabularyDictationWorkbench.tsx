@@ -58,6 +58,7 @@ import {
   updateStudentVocabularyWordFlag,
   vocabularyMeaningRecallRecordMaterialFileName,
   vocabularyReviewStudentStorageKey,
+  restoreVocabularyMeaningRecallRecord,
   voidVocabularyMeaningRecallRecord,
   type StudentVocabularyMeaningStateDto,
   type VocabularyDictationRecordDto,
@@ -149,11 +150,9 @@ function DictationWorkbenchSkeleton({ show }: { show: boolean }) {
             <Field className="dictation-search-field" label="搜索词组" hideLabel labelledByControl>
               {() => <SkeletonOver><input className="eqb-field-control" data-size="lg" /></SkeletonOver>}
             </Field>
-            {['从', '到'].map((label) => (
-              <Field key={label} className="dictation-date-field" label={label} layout="inline" labelledByControl>
-                {() => <SkeletonOver><input className="eqb-field-control" data-size="lg" type="date" /></SkeletonOver>}
-              </Field>
-            ))}
+            <Field className="dictation-date-field" label="收词时间" hideLabel labelledByControl>
+              {() => <SkeletonOver><span className="eqb-field-select" data-size="lg"><select className="eqb-field-control" data-size="lg"><option>全部时间</option></select></span></SkeletonOver>}
+            </Field>
           </div>
           <div className="dictation-set-list">
             {Array.from({ length: SKELETON_SET_ROWS }, (_, index) => (
@@ -218,13 +217,22 @@ function DownloadMenuItems({ children }: { children: React.ReactNode }) {
 
 type DictationTaskInput = Parameters<typeof createVocabularyDictationTask>[0]
 
-function today() {
+/** 这台电脑时区的日期，2026-12-31 这种写法；给负数就是几天前。 */
+function today(offsetDays = 0) {
   const date = new Date()
+  date.setDate(date.getDate() + offsetDays)
   const year = date.getFullYear()
   const month = String(date.getMonth() + 1).padStart(2, '0')
   const day = String(date.getDate()).padStart(2, '0')
   return `${year}-${month}-${day}`
 }
+
+const LIBRARY_PERIODS = [
+  { value: '', label: '全部时间' },
+  { value: '7', label: '最近一周' },
+  { value: '30', label: '最近一个月' },
+  { value: '90', label: '最近三个月' },
+]
 
 function displayDate(value: string | null) {
   if (!value) return '—'
@@ -352,8 +360,8 @@ export function VocabularyDictationWorkbench({
   const [selectedReviewIds, setSelectedReviewIds] = useState<string[]>([])
   const [searchInput, setSearchInput] = useState('')
   const [query, setQuery] = useState('')
-  const [fromDate, setFromDate] = useState('')
-  const [toDate, setToDate] = useState('')
+  const [libraryPeriod, setLibraryPeriod] = useState('')
+  const fromDate = libraryPeriod ? today(-Number(libraryPeriod)) : ''
   const [printMode, setPrintMode] = useState<'dedupe' | 'grouped'>('dedupe')
   const [accent, setAccent] = useState<Accent>('american')
   const [shuffleBeforeFreeze, setShuffleBeforeFreeze] = useState(false)
@@ -543,7 +551,6 @@ export function VocabularyDictationWorkbench({
       pageSize: library.pageSize,
       query,
       from: fromDate,
-      to: toDate,
     }).then((nextLibrary) => {
       if (cancelled) return
       setLibrary(nextLibrary)
@@ -552,7 +559,7 @@ export function VocabularyDictationWorkbench({
       if (!cancelled) setError(failureText('词组加载失败。', nextError))
     })
     return () => { cancelled = true }
-  }, [activeStudentId, fromDate, library.page, library.pageSize, libraryRefreshVersion, programId, query, toDate])
+  }, [activeStudentId, fromDate, library.page, library.pageSize, libraryRefreshVersion, programId, query])
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -586,6 +593,8 @@ export function VocabularyDictationWorkbench({
     setRequestedMeaningReview(null)
     setSuggestion([])
     setShowPausedReview(false)
+    setError('')
+    setMessage('')
     setLibrary((current) => ({ ...current, items: [], page: 1, total: 0, hasMore: false }))
     setCollectionTitle(defaultCollectionTitle(students.find((student) => student.id === studentId)?.displayName ?? '学生'))
   }
@@ -768,7 +777,8 @@ export function VocabularyDictationWorkbench({
     setBusy(true)
     setError('')
     try {
-      await voidVocabularyMeaningRecallRecord(record.id)
+      if (record.status === 'void') await restoreVocabularyMeaningRecallRecord(record.id)
+      else await voidVocabularyMeaningRecallRecord(record.id)
       if (activeStudentId) await refreshStudentData(activeStudentId)
     } catch (nextError) {
       setError(failureText('认词记录状态修改失败。', nextError))
@@ -1170,7 +1180,7 @@ export function VocabularyDictationWorkbench({
           <section ref={createdTasksRef} className="dictation-created-results" aria-label="刚刚生成的听写" tabIndex={-1}>
             <header>
               <div className="dictation-created-summary">
-                <strong>{createdTasks.length > 1 ? `已生成 ${createdTasks.length} 份错词听写` : '错词听写已生成'}</strong>
+                <strong>{createdTasks.length > 1 ? `已生成 ${createdTasks.length} 份听写` : '听写已生成'}</strong>
                 <span>{createdTasks.every((task) => task.share?.status === 'active') ? '单词卡扫码听音频，听写纸扫码自动听写。' : '词序已固定，可以下载资料。'}</span>
               </div>
               <div className="dictation-created-header-actions">
@@ -1216,9 +1226,9 @@ export function VocabularyDictationWorkbench({
                 placeholder="搜索标题或单词"
                 onChange={(event) => setSearchInput(event.target.value)}
               />
-              <TextField className="dictation-date-field" label="从" layout="inline" size="lg" type="date" value={fromDate} onChange={(event) => { setLibrary((current) => ({ ...current, page: 1 })); setFromDate(event.target.value) }} />
-              <TextField className="dictation-date-field" label="到" layout="inline" size="lg" type="date" value={toDate} onChange={(event) => { setLibrary((current) => ({ ...current, page: 1 })); setToDate(event.target.value) }} />
-              {(query || fromDate || toDate) && <button type="button" onClick={() => { setSearchInput(''); setQuery(''); setFromDate(''); setToDate('') }}>清除筛选</button>}
+              <SelectField className="dictation-date-field" label="收词时间" hideLabel size="lg" value={libraryPeriod} options={LIBRARY_PERIODS}
+                onChange={(event) => { setLibrary((current) => ({ ...current, page: 1 })); setLibraryPeriod(event.target.value) }} />
+              {(query || libraryPeriod) && <button type="button" onClick={() => { setSearchInput(''); setQuery(''); setLibraryPeriod('') }}>清除筛选</button>}
             </div>
 
             <FluidHoverList as="div" className="dictation-set-list" aria-label="词组列表" axis="y" itemSelector=".dictation-set-row">
@@ -1246,10 +1256,10 @@ export function VocabularyDictationWorkbench({
                     </span>
                   </label>
                 )
-              }) : libraryLoadedFor !== activeStudentId ? null : (query || fromDate || toDate) ? (
-                <p className="dictation-empty-line">没有符合条件的词组。<button type="button" className="dictation-empty-inline" onClick={() => { setSearchInput(''); setQuery(''); setFromDate(''); setToDate('') }}>清除搜索和日期</button></p>
+              }) : libraryLoadedFor !== activeStudentId ? null : (query || libraryPeriod) ? (
+                <p className="dictation-empty-line">没有符合条件的词组。<button type="button" className="dictation-empty-inline" onClick={() => { setSearchInput(''); setQuery(''); setLibraryPeriod('') }}>清除筛选</button></p>
               ) : (
-                <EmptyState className="dictation-empty-state" illustration="paper-lined">还没有词组。在看卷时把生词收进生词本，就能在这里组成词组。</EmptyState>
+                <EmptyState className="dictation-empty-state" illustration="paper-lined" action={{ label: '去过生词', onClick: () => { void leaveWorkbench(() => onBackToVocabulary(programId, activeStudentId)) } }}>还没有词组。先去过生词，收下的词会存成词组。</EmptyState>
               )}
             </FluidHoverList>
 
@@ -1360,7 +1370,7 @@ export function VocabularyDictationWorkbench({
                     })}</div>
                   </section>
                 )
-              })}</div> : studentDataLoadedFor !== activeStudentId ? null : <EmptyState className="dictation-empty-state" illustration="paper-lined" action={{ label: '去选词组', onClick: () => { void switchWorkbenchTab('sets') } }}>还没有听写。先到「词组」里选好单词。</EmptyState>}
+              })}</div> : studentDataLoadedFor !== activeStudentId ? null : <EmptyState className="dictation-empty-state" illustration="paper-lined" action={{ label: '去选词组', onClick: () => { void switchWorkbenchTab('sets') } }}>{selectedSets.length ? '还没有听写。回「词组」点「生成扫码听写」。' : '还没有听写。先到「词组」里选好单词。'}</EmptyState>}
             </div>
 
             {selectedTasks.length > 0 && (
@@ -1410,7 +1420,7 @@ export function VocabularyDictationWorkbench({
                           </DownloadMenuItems>
                         </details>
                       )}
-                      {record.status === 'completed' && <button type="button" onClick={() => void toggleMeaningRecordVoid(record)} disabled={busy}>作废</button>}
+                      <button type="button" onClick={() => void toggleMeaningRecordVoid(record)} disabled={busy}>{record.status === 'void' ? '恢复' : '作废'}</button>
                     </div>
                   </article>
                 )

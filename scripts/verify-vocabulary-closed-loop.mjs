@@ -629,6 +629,14 @@ assert.equal(userDb.prepare(`
 run = decideVocabularyReviewEntry(dbs, 'teacher-a', run.id, { entryId: entries[0].id, verdict: 'unfamiliar' })
 assert.equal(run.cursor, 1)
 assert.equal(run.status, 'active')
+// 过到一半改目标（BUB-793）：不带 updateTarget 不动；带了就改，够数当场收满，调高又接着过，判断都留着。
+const retarget = (targetUnfamiliarCount, extra = { updateTarget: true }) => createVocabularyReviewRun(dbs, 'teacher-a', {
+  studentId: studentA.id, programId: 'wanwei-round-one-v1', targetUnfamiliarCount, mode: 'main', ...extra,
+})
+assert.equal(retarget(5, {}).targetUnfamiliarCount, 2)
+assert.deepEqual([retarget(1).id, retarget(1).status, retarget(1).targetUnfamiliarCount], [run.id, 'target_reached', 1])
+run = retarget(2)
+assert.deepEqual([run.status, run.targetUnfamiliarCount, run.cursor, run.decisionOrder.length], ['active', 2, 1, 1])
 run = decideVocabularyReviewEntry(dbs, 'teacher-a', run.id, { entryId: entries[1].id, verdict: 'known' })
 assert.equal(run.cursor, 2)
 

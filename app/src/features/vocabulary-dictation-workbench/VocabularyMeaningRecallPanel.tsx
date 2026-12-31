@@ -171,11 +171,15 @@ export function VocabularyMeaningRecallPanel({
   const confirmedResultsRef = useRef<{ recordId: string; results: Map<string, string> } | null>(null)
   const lastSaveSucceededRef = useRef(true)
   const savePendingRef = useRef(false)
+  const shiftAloneRef = useRef(false)
+  const retrySaveRef = useRef<() => Promise<unknown>>(() => Promise.resolve())
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const recallTitleRef = useRef<HTMLDivElement | null>(null)
 
   const flushPendingSaves = useCallback(async () => {
     await saveQueueRef.current.catch(() => undefined)
+    // 上一次没存住：离开前自动再存一次，还不行才拦下来。
+    if (!lastSaveSucceededRef.current) await retrySaveRef.current()
     return lastSaveSucceededRef.current
   }, [])
 
@@ -272,6 +276,7 @@ export function VocabularyMeaningRecallPanel({
           lastSaveSucceededRef.current = true
           savePendingRef.current = false
           setSaveState('saved')
+          setError('')
           if (saved) {
             setActiveRecord(saved)
             recordRef.current = saved
@@ -289,6 +294,13 @@ export function VocabularyMeaningRecallPanel({
       })
     return saveQueueRef.current
   }, [])
+
+  useEffect(() => {
+    retrySaveRef.current = async () => {
+      const current = recordRef.current
+      if (current && current.status !== 'void') await queueSave(current, current.status)
+    }
+  }, [queueSave])
 
   const finishRecord = useCallback(async (record: VocabularyMeaningRecallRecordDto) => {
     if (!record.entries.some((entry) => entry.result !== 'untested')) return
@@ -362,21 +374,44 @@ export function VocabularyMeaningRecallPanel({
     const onKeyDown = (event: KeyboardEvent) => {
       if (busy) return
       const targetElement = event.target as HTMLElement | null
-      if (targetElement?.matches('input, textarea, select, button')) return
+      if (targetElement?.closest('input, textarea, select, [role="menu"], dialog')
+        || event.metaKey || event.ctrlKey || event.altKey) {
+        shiftAloneRef.current = false
+        return
+      }
+      if (event.key === 'Shift') {
+        if (!event.repeat) shiftAloneRef.current = true
+        return
+      }
+      shiftAloneRef.current = false
+      // 按住不放只算一次，不然会一口气判掉好几个词。
+      if (event.repeat) return
       if (event.key === 'Enter') {
+        // 焦点在按钮上（Tab 过去的）时，回车由按钮自己处理。
+        if (targetElement?.closest('button, a[href]')) return
         event.preventDefault()
         if (revealWrong) continueAfterWrong()
         else markCurrent('correct')
-      } else if (event.key === 'Shift' && !event.repeat) {
-        event.preventDefault()
-        if (!revealWrong) markCurrent('wrong')
       } else if (event.key === 'Delete' || event.key === 'Backspace') {
         event.preventDefault()
         undoPrevious()
       }
     }
+    // Shift 松开才算答错：Shift 加别的键（截图、大写）不算。
+    const onKeyUp = (event: KeyboardEvent) => {
+      if (event.key !== 'Shift' || !shiftAloneRef.current) return
+      shiftAloneRef.current = false
+      if (!busy && !revealWrong) markCurrent('wrong')
+    }
+    const onBlur = () => { shiftAloneRef.current = false }
     window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
+    window.addEventListener('keyup', onKeyUp)
+    window.addEventListener('blur', onBlur)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('keyup', onKeyUp)
+      window.removeEventListener('blur', onBlur)
+    }
   }, [activeRecord, busy, continueAfterWrong, markCurrent, revealWrong, undoPrevious])
 
   async function startRecall(entries: VocabularySetEntry[], sourceSetIds: string[]) {
@@ -556,10 +591,11 @@ export function VocabularyMeaningRecallPanel({
             <div className="meaning-recall-reveal">
               <span lang="en-fonipa">{currentEntry.phonetics?.[accent] ?? currentEntry.phonetic}</span>
               <strong>{currentEntry.teachingSense}</strong>
-              <button type="button" {...iconMotionInput} onClick={() => playAudio(currentEntry)}><VolumeFeedbackIcon size={16} state={audioIcon.state} />播放{accent === 'american' ? '美音' : '英音'}</button>
+              <button type="button" {...iconMotionInput} onClick={(event) => { event.currentTarget.blur(); playAudio(currentEntry) }}><VolumeFeedbackIcon size={16} state={audioIcon.state} />播放{accent === 'american' ? '美音' : '英音'}</button>
             </div>
           )}
         </div>
+        {error && <Notice kind="error" className="meaning-recall-error" danger={saveState === 'error'} action={saveState === 'error' ? { label: '重试', onClick: () => void retrySaveRef.current() } : undefined}>{error}</Notice>}
         <footer>
           <button type="button" onClick={undoPrevious} disabled={busy}><RotateCcw size={16} />撤销 <kbd>Delete</kbd></button>
           {!revealWrong ? <>
@@ -726,7 +762,7 @@ export function VocabularyMeaningRecallPanel({
       </div>}
       {!selectedSets.length && suggestion.length > 0 && <div className="meaning-recall-suggestion-result">
         <ol>{suggestion.map((entry) => <li key={entry.id}><strong>{entry.headword}</strong><span>{entry.reason}</span></li>)}</ol>
-        <div><button type="button" className="is-primary" onClick={() => void startRecall(suggestion, [...new Set(suggestion.flatMap((entry) => entry.sourceSetIds))])}><Play size={16} />开始这一轮</button><button type="button" onClick={() => setSuggestion([])}>收起</button></div>
+        <div><button type="button" className="is-primary" disabled={busy} onClick={() => void startRecall(suggestion, [...new Set(suggestion.flatMap((entry) => entry.sourceSetIds))])}><Play size={16} />开始这一轮</button><button type="button" onClick={() => setSuggestion([])}>收起</button></div>
       </div>}
     </section>
   )

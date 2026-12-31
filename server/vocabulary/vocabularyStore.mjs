@@ -1845,7 +1845,33 @@ export function createVocabularyReviewRun({ userDb, bankDb }, userId, input) {
   const program = bankDb.prepare('SELECT id, total_planned_entries FROM vocabulary_programs WHERE id = ?').get(programId)
   if (!program) throw new VocabularyStoreError('词汇课程不存在。', 404, 'program_not_found')
   const existing = getCurrentVocabularyReviewRun(userDb, userId, studentId, programId)
-  if (existing) return existing
+  if (existing) {
+    // 过到一半也能改目标：老师在开始页改了数，点「继续过词」时带上来（BUB-793）。
+    if (input?.updateTarget !== true) return existing
+    const target = normalizeTarget(input.targetUnfamiliarCount, existing.targetUnfamiliarCount)
+    if (target === existing.targetUnfamiliarCount) return existing
+    userDb.exec('BEGIN IMMEDIATE')
+    try {
+      const run = getOwnedRun(userDb, userId, existing.id)
+      if (run.status !== 'frozen') {
+        const status = computeRunStatus(userDb, bankDb, { ...run, target_unfamiliar_count: target }, run.cursor)
+        const timestamp = nowIso()
+        userDb.prepare('UPDATE vocabulary_review_runs SET target_unfamiliar_count = ?, status = ?, updated_at = ? WHERE id = ?')
+          .run(target, status, timestamp, run.id)
+        if (run.mode === 'main') {
+          userDb.prepare(`
+            UPDATE vocabulary_review_progress SET last_target = ?, updated_at = ?
+            WHERE user_id = ? AND student_id = ? AND program_id = ?
+          `).run(target, timestamp, userId, studentId, programId)
+        }
+      }
+      userDb.exec('COMMIT')
+    } catch (error) {
+      userDb.exec('ROLLBACK')
+      throw error
+    }
+    return serializeRun(userDb, getOwnedRun(userDb, userId, existing.id))
+  }
   const mode = input?.mode === 'temporary' ? 'temporary' : 'main'
   const progress = getVocabularyProgress(userDb, userId, studentId, programId)
   const target = normalizeTarget(input?.targetUnfamiliarCount, progress.lastTarget)
