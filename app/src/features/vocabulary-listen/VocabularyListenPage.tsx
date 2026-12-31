@@ -347,7 +347,7 @@ export function VocabularyListenPage({ shareId }: { shareId: string }) {
             <strong>{currentIndex + 1} / {entries.length}</strong>
           </div>
           <div className="vocabulary-listen-card-body">
-            {currentEntry.visual.binding?.mode !== 'sentence-scene' && (
+            {currentEntry.visual.binding?.mode !== 'sentence-scene' && currentEntry.visual.binding?.mode !== 'no-picture' && (
               <figure>
                 <img src={currentEntry.visual.path} alt={currentEntry.visual.alt} />
               </figure>

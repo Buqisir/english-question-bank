@@ -7,6 +7,6 @@ export function groupName(source: { group: number; sourceLabel?: string }): stri
   return hasOwnName(source.sourceLabel) ? source.sourceLabel : `Day ${source.group}`
 }
 
-function hasOwnName(label: string | undefined): label is string {
+export function hasOwnName(label: string | undefined): label is string {
   return Boolean(label) && !/^Day\b/.test(label!)
 }

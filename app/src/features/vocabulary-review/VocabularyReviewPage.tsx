@@ -251,6 +251,7 @@ function vocabularyExampleHighlightStart({ english, highlight }: VocabularyExamp
 
 function canShowVocabularyVisual(entry: VocabularyEntry, example: VocabularyExampleContent): boolean {
   const binding = entry.visual?.binding
+  if (binding?.mode === 'no-picture') return false
   return binding?.mode !== 'sentence-scene'
     || (binding.sentenceId === `candidate-${example.candidateId}` && !entry.visual?.exampleTextMismatch
       && vocabularyExampleHighlightStart(example) >= 0)
@@ -275,7 +276,7 @@ async function readPicturePracticeRows(entries: VocabularySetEntry[], signal: Ab
   return Promise.all(entries.map(async (entry, index) => {
     const row = { entry, number: index + 1 }
     const path = entry.visual?.path || vocabularyVisualManifest[entry.visual?.key]?.src
-    if (!path) return { ...row, reason: '没有配图' }
+    if (!path || entry.visual?.binding?.mode === 'no-picture') return { ...row, reason: '没有配图' }
     if (picturePracticeAnswerPaths.has(path)) return { ...row, reason: '图片印有答案提示' }
     if (/(?:\/gaokao-frequency-0123-live(?:--[^/]+)?|--(?:cartoon-last-will|cartoon-word-beside-book))\.svg$/u.test(path)) {
       return { ...row, reason: '图片印有目标词' }

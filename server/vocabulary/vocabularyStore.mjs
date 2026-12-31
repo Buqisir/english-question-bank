@@ -95,6 +95,7 @@ function normalizeVocabularyVisualBinding(rawBinding, exampleCandidates) {
   }
   if (Object.keys(rawBinding).length === 0) return null
   const mode = requireNonEmpty(rawBinding.mode, 'visual.binding.mode')
+  if (mode === 'no-picture') return { mode } // 这个词还没有合适的图：各页不显示图，path 只是占位
   if (mode === 'direct-sense') {
     if (rawBinding.sentenceId != null || rawBinding.sentenceTextSha256 != null) {
       throw new VocabularyStoreError('direct-sense 视觉不能绑定例句。')
@@ -216,6 +217,7 @@ function defaultStudentId(userId) {
 function projectVocabularyVisualBinding(rawBinding, invalid) {
   if (rawBinding == null) return undefined
   if (!rawBinding || typeof rawBinding !== 'object' || Array.isArray(rawBinding)) invalid()
+  if (rawBinding.mode === 'no-picture') return { mode: 'no-picture' }
   if (rawBinding.mode === 'direct-sense') {
     if (rawBinding.sentenceId != null || rawBinding.sentenceTextSha256 != null || rawBinding.displayContract !== 'image_may_appear_with_headword_only') invalid()
     return { mode: 'direct-sense', displayContract: rawBinding.displayContract }

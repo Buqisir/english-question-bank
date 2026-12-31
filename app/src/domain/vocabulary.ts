@@ -12,6 +12,13 @@ export type VocabularyAsset = {
 
 export type VocabularyVisualBinding =
   | {
+      /** 还没有合适的图：不显示，path 只是占位。 */
+      mode: 'no-picture'
+      sentenceId?: never
+      sentenceTextSha256?: never
+      displayContract?: never
+    }
+  | {
       mode: 'direct-sense'
       sentenceId?: never
       sentenceTextSha256?: never

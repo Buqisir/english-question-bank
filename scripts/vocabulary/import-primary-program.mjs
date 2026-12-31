@@ -10,7 +10,6 @@ const rootDir = path.resolve(import.meta.dirname, '../..')
 const PROGRAM_ID = 'primary-curriculum-2022-v1'
 const MIDDLE = 'wanwei-round-one-v1'
 const HIGH = 'gaokao-curriculum-3000-frequency-v1'
-const GROUPS_PER_WEEK = 5
 const BOOKS = ['三上', '三下', '四上', '四下', '五上', '五下', '六上', '六下']
 const GRADE_NAMES = { 三: '三年级', 四: '四年级', 五: '五年级', 六: '六年级' }
 const KIND_LABELS = { cardinal: '数词', ordinal: '序数词', weekday: '星期', month: '月份' }
@@ -65,7 +64,7 @@ export function buildPrimaryProgram(db, words) {
     let group = groups.at(-1)
     if (group?.order !== place.order) {
       const number = groups.length + 1
-      group = { id: `primary-group-${String(number).padStart(2, '0')}`, stage: place.stage, week: Math.ceil(number / GROUPS_PER_WEEK),
+      group = { id: `primary-group-${String(number).padStart(2, '0')}`, stage: place.stage, week: (groups.at(-1)?.week ?? 0) + (groups.at(-1)?.stage === place.stage ? 0 : 1), // 选进度时一个年级一格
         group: number, sourceLabel: place.label, startOrder: sourceOrder, endOrder: sourceOrder, order: place.order }
       groups.push(group)
     }
@@ -76,7 +75,8 @@ export function buildPrimaryProgram(db, words) {
       id, groupId: group.id, headword,
       phonetic: base.phonetic, phonetics: base.phonetics,
       partOfSpeech: word.partOfSpeech ?? base.partOfSpeech,
-      sourceMeanings: senses, teachingSense: senses[0], teachingSenses: senses.slice(0, 3), // 库里最多存三个核心义，全部意思在 sourceMeanings
+      sourceMeanings: senses, // 和中考那套一样合成一条：词表页只印第一条意思，分开存会漏掉后面的
+      teachingSense: senses.slice(0, 3).join('；'), teachingSenses: [senses.slice(0, 3).join('；')],
       examFrequency: 0,
       pronunciationMode: base.pronunciationMode, syllables: base.syllables, pronunciationParts: base.pronunciationParts,
       example: { english: example.english, chinese: example.chinese, highlight: example.highlight, reviewStatus: 'approved' },
@@ -100,7 +100,7 @@ export function buildPrimaryProgram(db, words) {
     sourceTitle: '义务教育英语课程标准（2022年版）二级词，加数词、星期、月份',
     sourceEdition: '意思取自人教版（PEP）新旧两版单元词表',
     totalPlannedEntries: entries.length,
-    structure: { dayCount: groups.length, weekCount: groups.at(-1).week, daysPerWeek: GROUPS_PER_WEEK, stages },
+    structure: { dayCount: groups.length, weekCount: groups.at(-1).week, stages },
     groups: groups.map(({ order: _order, ...group }) => group),
     entries,
   }

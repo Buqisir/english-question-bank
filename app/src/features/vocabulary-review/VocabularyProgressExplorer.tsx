@@ -1,4 +1,4 @@
-import { coursePlace, groupName } from './coursePlace.ts'
+import { coursePlace, groupName, hasOwnName } from './coursePlace.ts'
 import { ArrowLeft } from '../../icons'
 import { Button } from '../../shared-ui/Button.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
@@ -67,6 +67,15 @@ export function VocabularyProgressExplorer({
     ?? groups[0]
   const entries = group ? program.entries.filter((entry) =>
     entry.source.week === group.week && entry.source.group === group.group && (!group.stage || entry.source.stage === group.stage)) : []
+  // 按课本分组的词表：第一格选册，第二格选单元；别的照旧选周次和天次。
+  const byBook = hasOwnName(group?.sourceLabel)
+  const weekLabel = (week: number) => (byBook && stageLabel(program, program.groups.find((item) => item.week === week)?.stage)) || `第 ${week} 周`
+  const groupLabel = (item: (typeof groups)[number]) => {
+    const name = groupName(item)
+    const stage = stageLabel(program, item.stage)
+    if (byBook) return (stage && name.startsWith(stage) && name.slice(stage.length).trim()) || name
+    return name.startsWith(stage) ? name : `${name} · ${stage}`
+  }
   const selectedCursor = selectedEntry ? selectedEntry.source.globalOrder - 1 : null
   const selectionIsCurrent = selectedCursor === cursor
 
@@ -81,14 +90,14 @@ export function VocabularyProgressExplorer({
       </div>
       {statusMessage && <Notice kind="success" className="vocabulary-progress-status">{statusMessage}</Notice>}
       <div className="vocabulary-progress-fields">
-        <SelectField disabled={busy} label="周次" value={String(selectedWeek)} layout="inline"
-          options={weeks.map((week) => ({ value: String(week), label: `第 ${week} 周` }))}
+        <SelectField disabled={busy} label={byBook ? '册' : '周次'} value={String(selectedWeek)} layout="inline"
+          options={weeks.map((week) => ({ value: String(week), label: weekLabel(week) }))}
           onChange={(event) => {
             setDayId(null)
             onWeekChange(Number(event.target.value))
           }} />
-        {group && <SelectField disabled={busy} label="天次" value={group.id} layout="inline"
-          options={groups.map((item) => ({ value: item.id, label: groupName(item).startsWith(stageLabel(program, item.stage)) ? groupName(item) : `${groupName(item)} · ${stageLabel(program, item.stage)}` }))}
+        {group && <SelectField disabled={busy} label={byBook ? '单元' : '天次'} value={group.id} layout="inline"
+          options={groups.map((item) => ({ value: item.id, label: groupLabel(item) }))}
           onChange={(event) => {
             setDayId(event.target.value)
             onEntrySelect(null)
@@ -119,7 +128,7 @@ export function VocabularyProgressExplorer({
                 {/* 空的项（没有频序、没有课标标签）不留「频序 · · 」这样的空位。 */}
                 {[
                   selectedEntry.source.metadata.frequencyRank ? `频序 ${selectedEntry.source.metadata.frequencyRank}` : '',
-                  stageLabel(program, selectedEntry.source.metadata.frequencyStage),
+                  selectedEntry.source.metadata.frequencyStage ? stageLabel(program, selectedEntry.source.metadata.frequencyStage) : '',
                   curriculumTagLabel(selectedEntry.source.metadata.curriculumTag),
                   (selectedEntry.teachingSenses?.length ? selectedEntry.teachingSenses : [selectedEntry.teachingSense]).filter(Boolean).join('；'),
                 ].filter(Boolean).join(' · ')}
