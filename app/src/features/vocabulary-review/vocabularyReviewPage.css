@@ -1254,7 +1254,17 @@
   .vocabulary-dictation-print-table.is-answer .vocabulary-dictation-print-table-head,
   .vocabulary-dictation-print-table.is-answer .vocabulary-dictation-print-row {
     /* Teacher answers trade handwriting width for longer part-of-speech and meaning copy. */
-    grid-template-columns: 6mm 31mm 15mm minmax(0, 1fr);
+    grid-template-columns: 6mm 32mm 15mm minmax(0, 1fr);
+  }
+
+  .vocabulary-dictation-print-table.is-answer .vocabulary-dictation-print-table-head {
+    font-size: 9pt;
+    white-space: nowrap;
+  }
+
+  /* 行距 20mm 与听写纸一致，方便并排对答案；格子加高给大字用。 */
+  .vocabulary-dictation-print-table.is-answer .vocabulary-dictation-print-row > :not(:first-child) {
+    height: 17mm;
   }
 
   .vocabulary-dictation-print-table-head {
@@ -1346,8 +1356,35 @@
 
   .vocabulary-dictation-print-table.is-answer .vocabulary-dictation-word-cell {
     color: #1e1e1c;
-    font-size: 8.5pt;
+    font-size: 14pt;
     line-height: 1.05;
+  }
+
+  .vocabulary-dictation-print-table.is-answer .vocabulary-dictation-word-cell.is-long {
+    font-size: 11pt;
+  }
+
+  .vocabulary-dictation-print-table.is-answer .vocabulary-dictation-number {
+    font-size: 10pt;
+  }
+
+  .vocabulary-dictation-print-table.is-answer .vocabulary-dictation-part-of-speech {
+    padding: 0.6mm;
+    color: #4a4438;
+    font-size: 10pt;
+  }
+
+  .vocabulary-dictation-print-table.is-answer .vocabulary-dictation-part-of-speech.is-long {
+    font-size: 7pt;
+  }
+
+  .vocabulary-dictation-print-table.is-answer .vocabulary-dictation-print-row > p {
+    font-size: 12pt;
+    line-height: 1.2;
+  }
+
+  .vocabulary-dictation-print-table.is-answer .vocabulary-dictation-print-row > p.is-long {
+    font-size: 10.5pt;
   }
 
   .vocabulary-dictation-print-table.is-answer .vocabulary-dictation-word-cell strong {

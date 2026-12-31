@@ -24,7 +24,7 @@ import {
   VocabularyReview,
   WordBubble,
 } from '../../icons'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { getVocabularyDictationAnswer } from '../../../../shared/vocabulary/wordForms.mjs'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
@@ -524,6 +524,11 @@ function paginateVocabularyEntries(
     }
   })
   return pages
+}
+
+/** 教师答案一格放不下的长词收小一档，不从词中间断开。 */
+function answerFitClass(text: string, limit: number): string {
+  return Math.max(...text.split(/[\s/]+/u).map((part) => part.length)) > limit ? ' is-long' : ''
 }
 
 function splitVocabularyDictationColumns(entries: VocabularyEntry[]): [VocabularyEntry[], VocabularyEntry[]] {
@@ -2288,26 +2293,30 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                     {columnEntries.map((entry, entryIndex) => {
                       const columnOffset = columnIndex === 0 ? 0 : columns[0].length
                       const number = pageStartIndex + columnOffset + entryIndex + 1
+                      const answer = printRequest.kind === 'answer' ? getVocabularyDictationAnswer(
+                        entry.headword,
+                        entry.learning.pronunciationGuide.mode,
+                        (entry.pronunciationParts?.american?.[0] ?? entry.learning.pronunciationGuide.parts[0])?.spelling,
+                      ) : ''
                       return (
                         <div className="vocabulary-dictation-print-row" role="row" key={`${entry.id}-${entryIndex}`}>
                           <span className="vocabulary-dictation-number" role="cell">{number}</span>
-                          <div className="vocabulary-dictation-word-cell" role="cell">
+                          <div className={`vocabulary-dictation-word-cell${answerFitClass(answer, 11)}`} role="cell">
                             {printRequest.kind === 'answer' ? (
-                              <strong>{getVocabularyDictationAnswer(
-                                entry.headword,
-                                entry.learning.pronunciationGuide.mode,
-                                (entry.pronunciationParts?.american?.[0] ?? entry.learning.pronunciationGuide.parts[0])?.spelling,
-                              )}</strong>
+                              <strong>{answer}</strong>
                             ) : (
                               <span className="vocabulary-dictation-writing-guide" aria-hidden="true">
                                 <i /><i /><i /><i />
                               </span>
                             )}
                           </div>
-                          <span className="vocabulary-dictation-part-of-speech" role="cell">
-                            {printRequest.kind === 'answer' ? entry.partOfSpeech : ''}
+                          <span className={`vocabulary-dictation-part-of-speech${answerFitClass(entry.partOfSpeech, 8)}`} role="cell">
+                            {/* 「prep./conj.」中间没有空格，在斜杠后给一个可换行处。 */}
+                            {printRequest.kind === 'answer' && <span>{entry.partOfSpeech.split('/').map((part, partIndex) => (
+                              <Fragment key={partIndex}>{partIndex > 0 && <>/<wbr /></>}{part}</Fragment>
+                            ))}</span>}
                           </span>
-                          <p role="cell">{printRequest.kind === 'answer' ? formatCoreMeanings(entry) : ''}</p>
+                          <p className={formatCoreMeanings(entry).length > 11 ? 'is-long' : undefined} role="cell">{printRequest.kind === 'answer' ? formatCoreMeanings(entry) : ''}</p>
                         </div>
                       )
                     })}
