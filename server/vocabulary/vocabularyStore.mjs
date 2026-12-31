@@ -2,7 +2,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { getVocabularyDictationAnswer } from '../../shared/vocabulary/wordForms.mjs'
 import { applyAmericanVocabularyPhonetics } from './americanPhonetics.mjs'
 import { applyVocabularyAudio } from './programAudio.mjs'
-import { RECALL_DUE_BELOW, recallProbability } from './recallRisk.mjs'
+import { dailyResults, RECALL_DUE_BELOW, recallProbability } from './recallRisk.mjs'
 import { applyVocabularyVisualOverride } from './visualOverrides.mjs'
 
 // Owner 2026-12-30 要「无上限」：3000 约等于整套词库，只防误填和坏请求。扫码听写一份仍是 60 词。
@@ -3840,7 +3840,7 @@ export function getSuggestedVocabularyMeaningRecall(userDb, userId, studentId, p
     ORDER BY records.recall_date, COALESCE(records.completed_at, records.updated_at), records.id
   `).all(userId, studentId, programId)) {
     const history = historyByEntry.get(row.entry_id) ?? []
-    if (history.at(-1)?.date !== row.date) history.push({ date: row.date, result: row.result })
+    history.push({ date: row.date, result: row.result })
     historyByEntry.set(row.entry_id, history)
   }
   const candidatesByEntry = new Map()
@@ -3864,7 +3864,7 @@ export function getSuggestedVocabularyMeaningRecall(userDb, userId, studentId, p
   const candidates = [...candidatesByEntry.values()].map((entry) => {
     const meaningState = statesByEntry.get(entry.id)
     const flag = flags.get(entry.id)
-    const history = historyByEntry.get(entry.id) ?? []
+    const history = dailyResults(historyByEntry.get(entry.id) ?? [])
     const last = history.at(-1) ?? null
     const probability = recallProbability(history, today)
     const candidate = {

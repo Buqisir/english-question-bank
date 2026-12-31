@@ -347,6 +347,11 @@ assert.equal(suggestion.length, 5)
     recallProbability(checks(['2026-12-01', 'wrong']), '2026-12-08'),
     '同一天看过答案后再答对，不算记住了',
   )
+  assert.equal(
+    recallProbability(checks(['2026-12-01', 'correct'], ['2026-12-01', 'wrong']), '2026-12-08'),
+    recallProbability(checks(['2026-12-01', 'wrong']), '2026-12-08'),
+    '同一天先对后错，也算没记住',
+  )
   const wordStudent = createVocabularyStudent(userDb, 'teacher-a', { displayName: '排序' })
   const wordSet = createVocabularySetFromEntries(dbs, 'teacher-a', {
     studentId: wordStudent.id, programId: 'wanwei-round-one-v1', title: '排序组', entryIds: entries.slice(0, 5).map((entry) => entry.id),

@@ -371,6 +371,7 @@ export function VocabularyDictationWorkbench({
   const printMenuSummaryRef = useRef<HTMLElement>(null)
   // 「选择练字单词」是从下拉里的「衡水体字帖」（或它的「另存为…」）打开的，打开时下拉已收起、那一项看不见了。
   // 记下那个下拉的 summary（「打印资料」或那一行的「下载资料」），取消、Esc、右上角关闭、确认生成后焦点都回到它（界面收尾 2026-11-16）。
+  const partialTasksRef = useRef<{ key: string; created: VocabularyDictationTaskDto[] } | null>(null)
   const handwritingReturnFocusRef = useRef<HTMLElement | null>(null)
   const [suggestionTarget, setSuggestionTarget] = useState(() => {
     const stored = Number(window.localStorage.getItem(SUGGESTION_TARGET_STORAGE_KEY))
@@ -605,8 +606,12 @@ export function VocabularyDictationWorkbench({
     setError('')
     setMessage('')
     try {
-      const nextTasks: VocabularyDictationTaskDto[] = []
+      // 中途失败时留着已生成的几份，再点一次接着做，不重复生成。
+      const batchKey = JSON.stringify([activeStudent.id, taskTitle, accent, share, chunks.map((chunk) => chunk.map((entry) => entry.id))])
+      if (partialTasksRef.current?.key !== batchKey) partialTasksRef.current = { key: batchKey, created: [] }
+      const nextTasks = partialTasksRef.current.created
       for (const [index, chunk] of chunks.entries()) {
+        if (index < nextTasks.length) continue
         const title = chunks.length > 1 ? `${taskTitle}（${index + 1}/${chunks.length}）` : taskTitle
         const chunkEntryIds = new Set(chunk.map((entry) => entry.id))
         const chunkSourceSetIds = selectedSets
@@ -624,11 +629,13 @@ export function VocabularyDictationWorkbench({
         })
         nextTasks.push(task)
       }
+      partialTasksRef.current = null
       setCreatedTasks(nextTasks)
       setTasks((current) => [...nextTasks, ...current])
       setSelectedSets([])
     } catch (nextError) {
-      setError(failureText('听写生成失败。', nextError))
+      const madeCount = partialTasksRef.current?.created.length ?? 0
+      setError(failureText(madeCount ? `已生成 ${madeCount} 份，剩下的没生成。再点一次接着生成。` : '听写生成失败。', nextError))
     } finally {
       setBusy(false)
     }

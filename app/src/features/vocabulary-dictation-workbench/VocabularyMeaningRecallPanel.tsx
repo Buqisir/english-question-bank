@@ -158,6 +158,7 @@ export function VocabularyMeaningRecallPanel({
   const saveQueueRef = useRef<Promise<unknown>>(Promise.resolve())
   const saveRevisionRef = useRef(0)
   // 排在队里、还没发的最后一次保存；同一轮里更早的不用再发。
+  const partialTasksRef = useRef<{ key: string; created: VocabularyDictationTaskDto[] } | null>(null)
   const latestSaveRef = useRef<{ recordId: string; revision: number }>({ recordId: '', revision: 0 })
   // 服务器已经确认收到的作答。只发和它不同的词；存失败就清空，下次整轮重发。
   const confirmedResultsRef = useRef<{ recordId: string; results: Map<string, string> } | null>(null)
@@ -436,8 +437,11 @@ export function VocabularyMeaningRecallPanel({
     try {
       // 一份扫码听写最多 60 词，错词多就分成几份，一个都不丢。
       const chunkCount = Math.ceil(entries.length / DICTATION_TASK_WORD_LIMIT)
-      const created: VocabularyDictationTaskDto[] = []
-      for (let index = 0; index < chunkCount; index += 1) {
+      // 中途失败时留着已生成的几份，再点一次接着做，不重复生成。
+      const batchKey = JSON.stringify([studentId, activeRecord?.id, normalizedTitle, accent, entries.map((entry) => entry.id)])
+      if (partialTasksRef.current?.key !== batchKey) partialTasksRef.current = { key: batchKey, created: [] }
+      const { created } = partialTasksRef.current
+      for (let index = created.length; index < chunkCount; index += 1) {
         const chunk = entries.slice(index * DICTATION_TASK_WORD_LIMIT, (index + 1) * DICTATION_TASK_WORD_LIMIT)
         const suffix = chunkCount > 1 ? `（${index + 1}/${chunkCount}）` : ''
         created.push(await createVocabularyDictationTask({
@@ -452,10 +456,12 @@ export function VocabularyMeaningRecallPanel({
           ...(activeRecord ? { meaningRecallRecordId: activeRecord.id } : {}),
         }))
       }
+      partialTasksRef.current = null
       onCreatedTasks(created)
       await onChanged()
     } catch (nextError) {
-      setError(failureText('错词听写生成失败。', nextError))
+      const madeCount = partialTasksRef.current?.created.length ?? 0
+      setError(failureText(madeCount ? `已生成 ${madeCount} 份，剩下的没生成。再点一次接着生成。` : '错词听写生成失败。', nextError))
     } finally {
       setBusy(false)
     }
