@@ -884,11 +884,13 @@ rmSync(root, { recursive: true, force: true })
 
 // 听写纸勾选格：画一张带四个定位角的纸，歪着、转着各读一遍，勾了哪几格要读得出来。
 {
-  const { MARK_SHEET, markSheetBoxes, readMarkSheet } = await import('../shared/vocabulary/markSheet.mjs')
+  const { MARK_SHEET, markSheetBoxes, markSheetCode, matchMarkSheetPage, readMarkSheet } = await import('../shared/vocabulary/markSheet.mjs')
   const marked = new Set([1, 6, 9, 29])
   const boxes = markSheetBoxes(15)
   const cells = [...boxes.flatMap(({ spelling, meaning }) => [spelling, meaning]), MARK_SHEET.done]
+  const code = markSheetCode('sheet-1', 2)
   const inkAt = (x, y) => {
+    if (Math.abs(y - 2) < 1.5 && code.some((bit, index) => bit && Math.abs(x - MARK_SHEET.codeStart - index * MARK_SHEET.codeStep) < 1)) return true
     if (MARK_SHEET.anchors.some(([ax, ay]) => Math.abs(x - ax) < 2.5 && Math.abs(y - ay) < 2.5)) return true
     if (Math.abs(x - MARK_SHEET.orientation[0]) < 1.25 && Math.abs(y - MARK_SHEET.orientation[1]) < 1.25) return true
     return cells.some(([bx, by], index) => {
@@ -916,6 +918,9 @@ rmSync(root, { recursive: true, force: true })
     assert.ok(sheet, '四个定位角都在时必须找得到')
     assert.deepEqual(sheet.boxes.flatMap((box) => [box.spelling.state, box.meaning.state]), cells.slice(0, 30).map((_, index) => index === 20 ? 'unsure' : marked.has(index) ? 'marked' : 'empty'))
     assert.equal(sheet.done.state, 'empty')
+    assert.deepEqual(sheet.code, code, '纸上的黑条要读得出是哪张哪页')
+    assert.equal(matchMarkSheetPage(sheet.code, 'sheet-1', 3), 2)
+    assert.equal(matchMarkSheetPage(sheet.code, 'sheet-2', 3), null, '别的听写纸不能记到这张上')
   }
   assert.equal(readMarkSheet({ gray: new Uint8Array(400 * 400).fill(200), width: 400, height: 400 }, 15), null, '不是听写纸就请老师重拍')
 }

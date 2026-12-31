@@ -706,6 +706,39 @@
   font-size: var(--eqb-font-size-xs);
 }
 
+.vocabulary-week-marks {
+  margin-top: var(--eqb-space-4);
+}
+
+.vocabulary-week-marks ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--eqb-space-3);
+  max-height: 220px;
+  margin: var(--eqb-space-3) 0 0;
+  padding: 0;
+  overflow-y: auto;
+  font-size: var(--eqb-font-size-control);
+  list-style: none;
+}
+
+.vocabulary-week-marks li {
+  display: grid;
+  align-content: start;
+}
+
+.vocabulary-week-marks img {
+  width: 100%;
+  max-width: 172px;
+  border: 1px solid var(--eqb-color-border);
+  border-radius: 6px;
+}
+
+.vocabulary-week-marks li span {
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-xs);
+}
+
 .vocabulary-week-days {
   display: grid;
   gap: var(--eqb-space-2);
@@ -718,7 +751,7 @@
 
 .vocabulary-week-days > li {
   display: grid;
-  grid-template-columns: 132px minmax(0, 1fr);
+  grid-template-columns: 160px minmax(0, 1fr);
   gap: var(--eqb-space-2);
 }
 
@@ -1221,8 +1254,8 @@
   }
 
   /* 勾选格和定位角的位置由 shared/vocabulary/markSheet.mjs 按毫米去读，改一边要改两边。 */
-  .vocabulary-print-sheet.is-dictation .vocabulary-dictation-print-meta,
-  .vocabulary-print-sheet.is-dictation .vocabulary-dictation-print-row {
+  .vocabulary-print-page.is-mark-sheet .vocabulary-dictation-print-meta,
+  .vocabulary-print-page.is-mark-sheet .vocabulary-dictation-print-row {
     position: relative;
   }
 
@@ -1243,8 +1276,8 @@
   }
 
   /* 右边留 6mm 给「意思」格。 */
-  .vocabulary-dictation-print-table.is-dictation .vocabulary-dictation-print-table-head,
-  .vocabulary-dictation-print-table.is-dictation .vocabulary-dictation-print-row {
+  .vocabulary-print-page.is-mark-sheet .vocabulary-dictation-print-table-head,
+  .vocabulary-print-page.is-mark-sheet .vocabulary-dictation-print-row {
     padding-right: 6mm;
   }
 
@@ -1275,6 +1308,32 @@
     background: #000;
   }
 
+  /* 哪张纸第几页：小黑条的横向位置由 markSheet.mjs 给。 */
+  .vocabulary-mark-code b {
+    position: absolute;
+    top: calc(100% + 0.5mm);
+    width: 2mm;
+    height: 3mm;
+    background: #000;
+  }
+
+  .vocabulary-mark-scan {
+    position: absolute;
+    top: calc(100% + 186mm);
+    right: 0;
+    display: flex;
+    align-items: center;
+    gap: 3mm;
+    font-size: 8pt;
+    line-height: 1.5;
+    text-align: right;
+  }
+
+  .vocabulary-mark-scan svg {
+    width: 19mm;
+    height: 19mm;
+  }
+
   .vocabulary-mark-anchors b:nth-child(2),
   .vocabulary-mark-anchors b:nth-child(3) {
     left: 185.5mm;
@@ -1292,7 +1351,7 @@
     height: 2.5mm;
   }
 
-  .vocabulary-print-sheet.is-dictation .vocabulary-dictation-number {
+  .vocabulary-print-page.is-mark-sheet .vocabulary-dictation-number {
     height: 13mm;
     align-items: flex-start;
     padding-top: 1.6mm;

@@ -10,6 +10,7 @@ import {
   createVocabularyMeaningRecallRecord,
   createVocabularySetFromEntries,
   createVocabularyStudent,
+  getVocabularySet,
   ensureSharedVocabularyShape,
   ensureUserVocabularyShape,
   getStudentVocabularyMeaningStates,
@@ -24,6 +25,7 @@ import {
   updateVocabularyMeaningRecallRecord,
   voidVocabularyMeaningRecallRecord,
 } from '../server/vocabulary/vocabularyStore.mjs'
+import { getMarkSheet, getStudentMarkStates, readCarriedEntries, saveMarkSheet, saveMarkSheetPage } from '../server/vocabulary/markSheetStore.mjs'
 import { planVocabularyWeeks } from '../app/src/features/vocabulary-review/weekPlan.ts'
 import { buildVocabularyWeekPrintPayloads } from '../server/vocabulary/vocabularyRoutes.mjs'
 import { runDictationBatch } from '../app/src/features/vocabulary-dictation-workbench/dictationBatch.ts'
@@ -432,6 +434,36 @@ assert.equal(largeReloaded.entries[699].result, 'correct')
 assert.equal(largeReloaded.entries.filter((entry) => entry.result === 'untested').length, 698)
 assert.equal(getSuggestedVocabularyMeaningRecall(userDb, 'teacher-a', largeStudent.id, 'large-round-v1', 3000).length, 700)
 assert.throws(() => getSuggestedVocabularyMeaningRecall(userDb, 'teacher-a', largeStudent.id, 'large-round-v1', 3001), /1–3000/)
+
+// 听写纸拍照记错词：同一张重下不变号，批改过再下是新的一张；错的带进下一组，写对的不再出。
+{
+  const entriesA = getVocabularySet(userDb, 'teacher-a', setA.id).entries
+  const ids = entriesA.map((entry) => entry.id)
+  const states = () => getStudentMarkStates(userDb, 'teacher-a', student.id, setA.programId)
+  const sheetInput = { title: '周一', entries: entriesA }
+  const save = () => saveMarkSheet(userDb, 'teacher-a', setA, sheetInput)
+  const record = (sheetId, wrongIds) => saveMarkSheetPage(userDb, 'teacher-a', sheetId, {
+    page: 1,
+    results: ids.map((entryId) => ({ entryId, spellingWrong: wrongIds.includes(entryId), meaningWrong: false, wrongSpelling: 'oldd', crop: null })),
+  })
+  const sheetId = save()
+  assert.equal(save(), sheetId)
+  assert.throws(() => getMarkSheet(userDb, 'teacher-b', sheetId), { status: 404 })
+  assert.throws(() => saveMarkSheetPage(userDb, 'teacher-a', sheetId, { page: 1, results: [] }), { code: 'invalid_vocabulary_mark_page' })
+  assert.throws(() => saveMarkSheetPage(userDb, 'teacher-a', sheetId, { page: 2, results: [] }), { code: 'invalid_vocabulary_mark_page' })
+  const saved = record(sheetId, [ids[0], ids[1]])
+  assert.deepEqual(saved.entries.map((entry) => entry.result.wrongSpelling), ['oldd', 'oldd', '', '', '', ''])
+  record(sheetId, [ids[0], ids[1]])
+  assert.deepEqual(states().wrong.map((state) => [state.entryId, state.wrongTimes]), [[ids[0], 1], [ids[1], 1]], '同一页重拍不能多算一次')
+  assert.deepEqual(readCarriedEntries(userDb, 'teacher-a', setB, [ids[0]]).map((entry) => entry.id), [ids[0]])
+  assert.deepEqual(readCarriedEntries(userDb, 'teacher-a', setB, ['别人的词']), [])
+  const nextId = save()
+  assert.notEqual(nextId, sheetId, '批改过的纸再下载不能盖掉上次的记录')
+  record(nextId, [ids[1]])
+  assert.deepEqual(states().wrong.map((state) => [state.entryId, state.wrongTimes]), [[ids[1], 2]])
+  assert.ok(states().passedEntryIds.includes(ids[0]))
+  assert.deepEqual(getStudentMarkStates(userDb, 'teacher-a', otherStudent.id, setA.programId), { wrong: [], passedEntryIds: [] })
+}
 
 const panelSource = readFileSync(new URL('../app/src/features/vocabulary-dictation-workbench/VocabularyMeaningRecallPanel.tsx', import.meta.url), 'utf8')
 assert.match(panelSource, /savePendingRef\.current/u, '词义保存队列必须暴露同步的待保存标记')

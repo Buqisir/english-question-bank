@@ -26,6 +26,7 @@ import {
 } from '../../icons'
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
+import { MARK_SHEET, markSheetCode } from '../../../../shared/vocabulary/markSheet.mjs'
 import { getVocabularyDictationAnswer } from '../../../../shared/vocabulary/wordForms.mjs'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
 import { DeskWordCards } from '../../shared-ui/deskObjects/DeskObjects.tsx'
@@ -507,11 +508,11 @@ function VocabularyExample({
 function paginateVocabularyEntries(
   entries: VocabularyEntry[],
   entriesPerPage: number,
-  sections: Array<{ startIndex: number; title: string }> = [],
+  sections: Array<{ startIndex: number; title: string; markSheetId?: string; markSheetUrl?: string }> = [],
   restartNumbers = false,
-): Array<{ entries: VocabularyEntry[]; title: string; startIndex: number }> {
+): Array<{ entries: VocabularyEntry[]; title: string; startIndex: number; markSheet?: { id: string; url: string; page: number } }> {
   const normalizedSections = sections.length ? sections : [{ startIndex: 0, title: '' }]
-  const pages: Array<{ entries: VocabularyEntry[]; title: string; startIndex: number }> = []
+  const pages: ReturnType<typeof paginateVocabularyEntries> = []
   normalizedSections.forEach((section, sectionIndex) => {
     const endIndex = normalizedSections[sectionIndex + 1]?.startIndex ?? entries.length
     const sectionEntries = entries.slice(section.startIndex, endIndex)
@@ -520,6 +521,7 @@ function paginateVocabularyEntries(
         entries: sectionEntries.slice(index, index + entriesPerPage),
         title: section.title,
         startIndex: (restartNumbers ? 0 : section.startIndex) + index,
+        ...(section.markSheetId ? { markSheet: { id: section.markSheetId, url: section.markSheetUrl ?? '', page: index / entriesPerPage + 1 } } : {}),
       })
     }
   })
@@ -665,7 +667,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
   const [printAccent, setPrintAccent] = useState<VocabularyAccent>(printRequest?.accent ?? 'american')
   const [printLoadState, setPrintLoadState] = useState<'idle' | 'loading' | 'ready' | 'error'>(printRequest ? 'loading' : 'idle')
   const [pictureRows, setPictureRows] = useState<PicturePracticeRow[] | null>(null)
-  const [printSections, setPrintSections] = useState<Array<{ startIndex: number; title: string }>>([])
+  const [printSections, setPrintSections] = useState<Array<{ startIndex: number; title: string; markSheetId?: string; markSheetUrl?: string }>>([])
   const [printRestartNumbers, setPrintRestartNumbers] = useState(false)
   const [printShareKind, setPrintShareKind] = useState<'listen' | 'dictation' | null>(null)
   const [printHandwritingMode, setPrintHandwritingMode] = useState<VocabularyHandwritingMode>('standard')
@@ -2258,9 +2260,9 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
             pages={printPages}
             mode={printHandwritingMode}
           />
-        ) : printPages.map(({ entries: pageEntries, title: pageTitle, startIndex: pageStartIndex }, pageIndex) => (
+        ) : printPages.map(({ entries: pageEntries, title: pageTitle, startIndex: pageStartIndex, markSheet }, pageIndex) => (
           printRequest?.kind === 'dictation' || printRequest?.kind === 'answer' ? (
-            <div className="vocabulary-print-page vocabulary-dictation-print-page" key={`print-page-${pageIndex + 1}`}>
+            <div className={`vocabulary-print-page vocabulary-dictation-print-page${markSheet ? ' is-mark-sheet' : ''}`} key={`print-page-${pageIndex + 1}`}>
               <header className="vocabulary-dictation-print-header">
                 <div>
                   <h1>{pageTitle || vocabularySet?.title || '生词听写纸'}</h1>
@@ -2277,9 +2279,17 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                 <span>姓名：</span><i />
                 <span>日期：</span><i />
                 <span>得分：</span><i />
-                {printRequest.kind === 'dictation' && <>
+                {markSheet && <>
                   <p className="vocabulary-mark-tip">拼写错勾左格，意思错勾右格<br />全部改完，勾这里<b className="vocabulary-mark-box" /></p>
                   <span className="vocabulary-mark-anchors" aria-hidden="true"><b /><b /><b /><b /><b /></span>
+                  <span className="vocabulary-mark-code" aria-hidden="true">
+                    {markSheetCode(markSheet.id, markSheet.page).map((bit, index) => bit === 1
+                      && <b key={index} style={{ left: `${MARK_SHEET.codeStart + index * MARK_SHEET.codeStep - 1}mm` }} />)}
+                  </span>
+                  <aside className="vocabulary-mark-scan">
+                    <span>改完后老师扫码拍照，<br />错词会排进下一周</span>
+                    <QRCodeSVG value={markSheet.url} size={72} level="M" marginSize={0} title="扫码记错词" />
+                  </aside>
                 </>}
               </div>
               <div
@@ -2306,7 +2316,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                       return (
                         <div className="vocabulary-dictation-print-row" role="row" key={`${entry.id}-${entryIndex}`}>
                           <span className="vocabulary-dictation-number" role="cell">{number}</span>
-                          {printRequest.kind === 'dictation' && <b className="vocabulary-mark-box" aria-hidden="true" />}
+                          {markSheet && <b className="vocabulary-mark-box" aria-hidden="true" />}
                           <div className={`vocabulary-dictation-word-cell${answerFitClass(answer, 8, 11)}`} role="cell">
                             {printRequest.kind === 'answer' ? (
                               <strong>{answer}</strong>
@@ -2323,7 +2333,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                             ))}</span>}
                           </span>
                           <p className={formatCoreMeanings(entry).length > 11 ? 'is-long' : undefined} role="cell">{printRequest.kind === 'answer' ? formatCoreMeanings(entry) : ''}</p>
-                          {printRequest.kind === 'dictation' && <b className="vocabulary-mark-box is-meaning" aria-hidden="true" />}
+                          {markSheet && <b className="vocabulary-mark-box is-meaning" aria-hidden="true" />}
                         </div>
                       )
                     })}

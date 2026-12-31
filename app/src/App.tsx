@@ -74,6 +74,7 @@ const ListeningTodayPage = lazy(() => import('./features/listening-today/Listeni
 const ListeningReplayPage = lazy(() => import('./features/listening-today/ListeningReplayPage').then(module => ({ default: module.ListeningReplayPage })))
 const AdminWorkbench = lazy(() => import('./features/admin/AdminWorkbench').then(module => ({ default: module.AdminWorkbench })))
 const VocabularyReviewPage = lazy(() => import('./features/vocabulary-review/VocabularyReviewPage').then(module => ({ default: module.VocabularyReviewPage })))
+const VocabularyMarkSheetPage = lazy(() => import('./features/vocabulary-review/VocabularyMarkSheetPage').then(module => ({ default: module.VocabularyMarkSheetPage })))
 const VocabularyPracticePage = lazy(() => import('./features/vocabulary-practice/VocabularyPracticePage').then(module => ({ default: module.VocabularyPracticePage })))
 const VocabularyDictationWorkbench = lazy(() => import('./features/vocabulary-dictation-workbench/VocabularyDictationWorkbench').then(module => ({ default: module.VocabularyDictationWorkbench })))
 // 教材单元（BUB-385）：只对 staff 开，按需加载。
@@ -282,6 +283,8 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
   // never re-derive from `currentUser`.
   const isOwnerView = useIsOwnerView()
   const [route, setRoute] = useState(parseAppRoute)
+  // 听写纸上的码：手机扫开就是这张纸，关掉回过生词。
+  const [markSheetId, setMarkSheetId] = useState(() => new URLSearchParams(window.location.search).get('markSheet'))
   // 换页（BUB-499，规矩 R1/R2）：换到另一块页面走过渡更新，新页的代码没到之前旧页留着、旧正文变淡；
   // 等过 300ms 换成新页的壳（usePageShellWaiting）。连点只认最后一次：过渡更新本来就只留最后一次的 setRoute。
   const pageShellTarget = useSyncExternalStore(pageTransition.subscribe, pageTransition.getShellTarget)
@@ -1671,6 +1674,14 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
           onBack={() => openVocabularyNotebook(null)}
           onOpenOrigin={(paperId, groupId) => openPaperBrowse(paperId, groupId)}
         />
+      </PageShellBoundary>
+    )
+  }
+
+  if (view === 'vocabulary-review' && markSheetId) {
+    return (
+      <PageShellBoundary fallback={pageFallback}>
+        <VocabularyMarkSheetPage sheetId={markSheetId} onExit={() => { setMarkSheetId(null); navigate('vocabulary-review', { setId: null, markSheet: null }, { replace: true }) }} shellNav={{ ...shellNav, currentNav: 'vocabulary-review' }} />
       </PageShellBoundary>
     )
   }

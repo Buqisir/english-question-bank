@@ -57,7 +57,12 @@ export function planVocabularyWeeks<T>(entries: readonly T[], perDay: number, se
   return weeks
 }
 
-export function weekDayHeading(day: WeekDay<unknown>): string {
+/** 新背那天排进了上次的错词，就分开写几个是错词、几个是新词。 */
+export function weekDayHeading(day: WeekDay<unknown>, wrongCount = 0): string {
+  if (day.kind === 'new' && wrongCount > 0) {
+    const newCount = day.entries.length - wrongCount
+    return `${day.label} 错词 ${wrongCount} 个${newCount ? ` 新背 ${newCount} 个` : ''}`
+  }
   const what = day.key === 'sun' ? '总复习' : day.kind === 'new' ? '新背' : '复习'
   return `${day.label} ${what} ${day.entries.length} 个`
 }

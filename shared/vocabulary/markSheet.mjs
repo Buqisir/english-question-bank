@@ -1,5 +1,7 @@
 // 听写纸勾选格的识别：只看格子里有没有笔迹，不认字，在浏览器和 Node 里都能跑。
 // 坐标单位 mm，原点是听写纸「姓名、日期」那一行的左下角；打印样式在 vocabularyReviewPage.css，改一边要改两边。
+export const MARK_SHEET_PAGE_SIZE = 15
+
 export const MARK_SHEET = Object.freeze({
   rowsPerColumn: 8,
   boxSize: 5,
@@ -8,6 +10,10 @@ export const MARK_SHEET = Object.freeze({
   /** 只有左上角旁边有这个小方块，用来认照片转了多少度。 */
   orientation: Object.freeze([2, 2]),
   done: Object.freeze([179.5, -5.5]),
+  /** 定位角之间的一排小黑条：这是哪张纸的第几页，拍错纸能认出来。 */
+  codeBits: 12,
+  codeStart: 20,
+  codeStep: 5,
   /** 格子里笔迹占比：到这么多算勾了，少到这么多算空，中间的交给老师。 */
   markedFrom: 0.08,
   emptyUpTo: 0.02,
@@ -27,6 +33,22 @@ export function markSheetBoxes(count) {
     const [x, y] = [column * 94, 5 + 9 + row * 20]
     return { spelling: [x + 3, y + 12.5], meaning: [x + 85.5, y + 10] }
   })
+}
+
+/** 纸的编号加页码压成 12 位，印成黑条。 */
+export function markSheetCode(sheetId, page) {
+  let hash = 2166136261
+  for (const char of `${sheetId}:${page}`) hash = Math.imul(hash ^ char.codePointAt(0), 16777619) >>> 0
+  hash = (hash ^ (hash >>> 12) ^ (hash >>> 24)) & 0xfff
+  return Array.from({ length: MARK_SHEET.codeBits }, (_, index) => (hash >> index) & 1)
+}
+
+/** 黑条对得上哪一页；允许看错一条，对不上返回 null。 */
+export function matchMarkSheetPage(code, sheetId, pageCount) {
+  const pages = Array.from({ length: pageCount }, (_, index) => index + 1)
+    .map((page) => ({ page, off: markSheetCode(sheetId, page).filter((bit, index) => bit !== code[index]).length }))
+    .sort((left, right) => left.off - right.off)
+  return pages[0]?.off <= 1 && (pages.length === 1 || pages[1].off > pages[0].off) ? pages[0].page : null
 }
 
 /** 每个点比周围暗多少（0–1）：和附近的纸比，阴影里的白纸不会被当成墨。 */
@@ -238,6 +260,12 @@ export function readMarkSheet({ gray, width, height }, count) {
   return {
     boxes: markSheetBoxes(count).map(({ spelling, meaning }) => ({ spelling: judge(spelling), meaning: judge(meaning, true) })),
     done: judge(MARK_SHEET.done),
+    code: Array.from({ length: MARK_SHEET.codeBits }, (_, index) => {
+      const x = MARK_SHEET.codeStart + index * MARK_SHEET.codeStep
+      const seen = [-0.7, 0, 0.7].flatMap((dx) => [-0.7, 0, 0.7].map((dy) => (
+        inkRatio(ink, width, height, found.project, [x + dx, 2 + dy], 1.2))))
+      return Math.max(...seen) > 0.7 ? 1 : 0
+    }),
     project: found.project,
   }
 }

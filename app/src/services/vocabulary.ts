@@ -285,7 +285,7 @@ export const VOCABULARY_MATERIAL_KINDS: VocabularyMaterialKind[] = [
 
 export type VocabularyPrintJobDto = {
   vocabularySet: VocabularySetDto
-  sections: Array<{ startIndex: number; title: string }>
+  sections: Array<{ startIndex: number; title: string; markSheetId?: string; markSheetUrl?: string }>
   /** 每一段的题号从 1 起（分到一周的资料）。 */
   restartNumbers?: boolean
   shareKind: 'listen' | 'dictation' | null
@@ -921,6 +921,39 @@ export async function downloadVocabularySetMaterialsZip(
     '生词组-全套资料.zip',
     target,
   )
+}
+
+export type VocabularyMarkResult = { spellingWrong: boolean; meaningWrong: boolean; wrongSpelling: string; crop: string | null }
+
+export type VocabularyMarkSheetDto = {
+  id: string
+  title: string
+  setTitle: string
+  studentName: string
+  entries: Array<{ id: string; headword: string; meaning: string; result: VocabularyMarkResult | null }>
+}
+
+/** 学生最近一次听写还错着的词；写对的只给编号。 */
+export type VocabularyMarkStatesDto = {
+  wrong: Array<VocabularyMarkResult & { entryId: string; headword: string; meaning: string; wrongTimes: number }>
+  passedEntryIds: string[]
+}
+
+export async function getVocabularyMarkSheet(sheetId: string) {
+  const body = await requestJson(`/api/vocabulary/mark-sheets/${encodeURIComponent(sheetId)}`)
+  return body.sheet as VocabularyMarkSheetDto
+}
+
+export async function saveVocabularyMarkSheetPage(sheetId: string, page: number, results: Array<VocabularyMarkResult & { entryId: string }>) {
+  const body = await requestJson(`/api/vocabulary/mark-sheets/${encodeURIComponent(sheetId)}/results`, {
+    method: 'POST',
+    body: JSON.stringify({ page, results }),
+  })
+  return body.sheet as VocabularyMarkSheetDto
+}
+
+export async function getVocabularyMarkStates(studentId: string, programId: string) {
+  return await requestJson(`/api/vocabulary/students/${encodeURIComponent(studentId)}/mark-states?programId=${encodeURIComponent(programId)}`) as VocabularyMarkStatesDto
 }
 
 export type VocabularyWeekPrintDay = { title: string; entryIds: string[]; review: boolean }

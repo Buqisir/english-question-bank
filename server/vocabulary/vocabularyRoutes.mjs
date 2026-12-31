@@ -1,11 +1,19 @@
 import { defineRoute } from '../router/index.mjs'
 import { transientErrorCode, transientErrorResponse } from '../renderErrors.mjs'
 import archiver from 'archiver'
+import { vocabularyAppOrigin } from '../config.mjs'
 import {
   createVocabularyPrintJob,
   deleteVocabularyPrintJob,
   readVocabularyPrintJob,
 } from './vocabularyPrintJobs.mjs'
+import {
+  getMarkSheet,
+  getStudentMarkStates,
+  readCarriedEntries,
+  saveMarkSheet,
+  saveMarkSheetPage,
+} from './markSheetStore.mjs'
 import { readVocabularyProgramResponse, sendVocabularyProgramResponse } from './programResponse.mjs'
 import {
   VocabularyStoreError,
@@ -71,6 +79,12 @@ function readQueryPart(request, name) {
   const value = new URL(request.url ?? '/', 'http://localhost').searchParams.get(name)
   if (!value) throw new VocabularyStoreError(`${name}不能为空。`)
   return value
+}
+
+/** 纸上的码要用老师手机能打开的网址：老师从哪个网址下载，就印哪个。 */
+function siteOrigin(request) {
+  const origin = String(request.headers.origin ?? '')
+  return /^https?:\/\/[\w.:-]+$/u.test(origin) ? origin : vocabularyAppOrigin
 }
 
 function readQuery(request) {
@@ -223,14 +237,14 @@ const WEEK_PLAN_KINDS = [...VOCABULARY_MATERIAL_KINDS, 'picture-practice', 'pict
  * 一组词分到一周（BUB-793）：哪天哪些词由页面排好传来，这里核对都是这组里的词，每种资料出一份 PDF，按天另起一页。
  * 字帖只印新背的四天，看图说义这一周的词各印一次；都不印听写二维码，扫码听写的次序和每天的次序对不上。
  */
-export function buildVocabularyWeekPrintPayloads(vocabularySet, input) {
+export function buildVocabularyWeekPrintPayloads(vocabularySet, input, carriedEntries = [], saveSheet = null) {
   const kinds = Array.isArray(input.kinds) ? WEEK_PLAN_KINDS.filter((kind) => input.kinds.includes(kind)) : []
   if (!kinds.length || kinds.length !== new Set(input.kinds).size) {
     throw new VocabularyStoreError('请至少选一种资料。', 400, 'invalid_vocabulary_bundle_kinds')
   }
   const days = Array.isArray(input.days) ? input.days : []
   if (!days.length || days.length > 7) throw new VocabularyStoreError('一周的词单无效。', 400, 'invalid_vocabulary_week_plan')
-  const entryById = new Map(vocabularySet.entries.map((entry) => [entry.id, entry]))
+  const entryById = new Map([...vocabularySet.entries, ...carriedEntries].map((entry) => [entry.id, entry]))
   const plan = days.map((day) => {
     const title = String(day?.title ?? '').trim().slice(0, 40)
     const entries = Array.isArray(day?.entryIds) ? day.entryIds.map((id) => entryById.get(id)) : []
@@ -252,7 +266,14 @@ export function buildVocabularyWeekPrintPayloads(vocabularySet, input) {
     const sections = []
     const entries = []
     for (const day of printed) {
-      sections.push({ startIndex: entries.length, title: day.title })
+      sections.push({
+        startIndex: entries.length,
+        title: day.title,
+        // 听写纸要能拍照记错词，每天一张，先记下这张纸上是哪些词。
+        ...(kind === 'dictation' && saveSheet
+          ? saveSheet({ title: [weekTitle, day.title].filter(Boolean).join(' '), entries: day.entries })
+          : {}),
+      })
       entries.push(...day.entries)
     }
     return {
@@ -1188,6 +1209,39 @@ export function createVocabularyRoutes() {
       }
     }),
 
+    defineRoute('GET', /^\/api\/vocabulary\/mark-sheets\/([^/]+)$/, ({ response, match, context }) => {
+      const userId = context.resolveDataUserId(context)
+      try {
+        const sheet = withUserDb(context, false, (db) => getMarkSheet(db, userId, decodePathPart(match[1])))
+        context.sendJson(response, 200, { sheet })
+      } catch (error) {
+        sendVocabularyError(response, context, error)
+      }
+    }),
+
+    defineRoute('POST', /^\/api\/vocabulary\/mark-sheets\/([^/]+)\/results$/, async ({ request, response, match, context }) => {
+      const userId = context.resolveDataUserId(context)
+      const input = await context.readJsonBody(request, { maxBytes: 1_500_000 })
+      try {
+        const sheet = withUserDb(context, false, (db) => saveMarkSheetPage(db, userId, decodePathPart(match[1]), input))
+        context.sendJson(response, 200, { sheet })
+      } catch (error) {
+        sendVocabularyError(response, context, error)
+      }
+    }),
+
+    defineRoute('GET', /^\/api\/vocabulary\/students\/([^/]+)\/mark-states$/, ({ request, response, match, context }) => {
+      const userId = context.resolveDataUserId(context)
+      const query = readQuery(request)
+      try {
+        const states = withUserDb(context, false, (db) =>
+          getStudentMarkStates(db, userId, decodePathPart(match[1]), query.get('programId') ?? ''))
+        context.sendJson(response, 200, states)
+      } catch (error) {
+        sendVocabularyError(response, context, error)
+      }
+    }),
+
     defineRoute('POST', /^\/api\/vocabulary\/sets\/([^/]+)\/week-materials$/, async ({ request, response, match, context }) => {
       const userId = context.resolveDataUserId(context)
       const input = await context.readJsonBody(request, { maxBytes: WORD_LIST_BODY_MAX_BYTES })
@@ -1196,8 +1250,16 @@ export function createVocabularyRoutes() {
         return
       }
       try {
-        const vocabularySet = withUserDb(context, true, (db) => getVocabularySet(db, userId, decodePathPart(match[1])))
-        const payloads = buildVocabularyWeekPrintPayloads(vocabularySet, input)
+        const payloads = withUserDb(context, false, (db) => {
+          const vocabularySet = getVocabularySet(db, userId, decodePathPart(match[1]))
+          const entryIds = (Array.isArray(input.days) ? input.days : []).flatMap((day) => Array.isArray(day?.entryIds) ? day.entryIds : [])
+          return buildVocabularyWeekPrintPayloads(vocabularySet, input,
+            readCarriedEntries(db, userId, vocabularySet, entryIds),
+            (sheet) => {
+              const markSheetId = saveMarkSheet(db, userId, vocabularySet, sheet)
+              return { markSheetId, markSheetUrl: `${siteOrigin(request)}/?view=vocabulary-review&markSheet=${markSheetId}` }
+            })
+        })
         // 只勾一种就直接给 PDF，不套一层压缩包。
         if (payloads.length === 1) {
           const [{ kinds: [kind], ...payload }] = payloads
