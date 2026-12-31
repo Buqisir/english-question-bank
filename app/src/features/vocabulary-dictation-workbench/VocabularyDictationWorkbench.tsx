@@ -1461,7 +1461,7 @@ export function VocabularyDictationWorkbench({
               <aside className="dictation-suggestion-panel">
                 <div><strong>推荐 {suggestion.length} 词</strong><span>确认名单后直接开始认词复习。</span></div>
                 <ol>{suggestion.map((entry) => <li key={entry.id}><span>{entry.headword}</span><small>{entry.reason}</small></li>)}</ol>
-                <div><button type="button" className="is-primary" onClick={() => startMeaningReview(suggestion)}><Eye size={16} />开始认词复习</button><button type="button" onClick={() => void createTaskFromReviewEntries(suggestion)}><QrCode size={16} />生成听写</button><button type="button" onClick={() => setSuggestion([])}>收起</button></div>
+                <div><button type="button" className="is-primary" onClick={() => startMeaningReview(suggestion)}><Eye size={16} />开始认词复习</button><button type="button" disabled={busy} onClick={() => void createTaskFromReviewEntries(suggestion)}><QrCode size={16} />生成听写</button><button type="button" onClick={() => setSuggestion([])}>收起</button></div>
               </aside>
             )}
 
