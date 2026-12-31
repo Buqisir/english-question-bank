@@ -375,7 +375,8 @@ export function VocabularyMeaningRecallPanel({
       setActiveIndex(0)
       setRevealWrong(false)
       setSuggestion([])
-      await onChanged()
+      // 列表在后台刷新，不挡住第一个词：等它时按键会被吞掉。
+      void onChanged().catch(() => undefined)
     } catch (nextError) {
       setError(failureText('认词暂时无法开始。', nextError))
     } finally {

@@ -925,9 +925,9 @@
   gap: 8px;
 }
 
-/* 推荐词数框宽 64（原值）。Explicit-Cascade：本条 (0,2,0) 覆盖 field.css .eqb-field-control 的 width: 100% (0,1,0)。 */
+/* 推荐词数框宽 84，放得下四位数。Explicit-Cascade：本条 (0,2,0) 覆盖 field.css .eqb-field-control 的 width: 100% (0,1,0)。 */
 .dictation-suggestion-count .eqb-field-control {
-  width: 64px;
+  width: 84px;
 }
 
 .dictation-suggestion-panel {
@@ -962,8 +962,9 @@
   gap: 4px 12px;
   max-height: 84px;
   margin: 0;
-  padding-left: 20px;
+  padding-left: 0;
   overflow: auto;
+  list-style: none;
 }
 
 .dictation-suggestion-panel li {
@@ -1342,15 +1343,15 @@
   font-size: 12px;
 }
 
-/* 「直接推荐一轮」的词数框换成 TextField（切换组那一轮 2026-11-15），原来的 label / input 两条删了。框宽 64（原值，同「抽」）。
+/* 「直接推荐一轮」的词数框换成 TextField（切换组那一轮 2026-11-15），原来的 label / input 两条删了。框宽 84，同「抽」。
  * Explicit-Cascade：本条 (0,2,0) 覆盖 field.css .eqb-field-control 的 width: 100% (0,1,0)。 */
 .meaning-recall-suggestion-count .eqb-field-control {
-  width: 64px;
+  width: 84px;
 }
 
-/* 「抽」的词数框宽 64（原值）。Explicit-Cascade：本条 (0,2,0) 覆盖 field.css .eqb-field-control 的 width: 100% (0,1,0)。 */
+/* 「抽」的词数框宽 84，放得下四位数。Explicit-Cascade：本条 (0,2,0) 覆盖 field.css .eqb-field-control 的 width: 100% (0,1,0)。 */
 .meaning-recall-count .eqb-field-control {
-  width: 64px;
+  width: 84px;
 }
 
 .meaning-recall-result-list fieldset {
@@ -1425,8 +1426,11 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px 16px;
+  max-height: 320px;
   margin: 0;
-  padding-left: 24px;
+  padding-left: 0;
+  overflow: auto;
+  list-style: none;
 }
 
 .meaning-recall-suggestion-result li {
