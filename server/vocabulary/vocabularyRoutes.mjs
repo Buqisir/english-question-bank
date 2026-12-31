@@ -56,6 +56,7 @@ import {
 // 一次最多 3000 个词条编号，连作答约 300 KB。
 const WORD_LIST_BODY_MAX_BYTES = 600_000
 
+const REVIEW_PRINT_MAX_ENTRIES = 1200
 const VOCABULARY_MATERIAL_KINDS = ['cards', 'dictation', 'answer', 'handwriting']
 
 function decodePathPart(raw) {
@@ -216,6 +217,61 @@ function buildVocabularySetPrintPayload(vocabularySet, accent) {
   }
 }
 
+const WEEK_PLAN_KINDS = [...VOCABULARY_MATERIAL_KINDS, 'picture-practice', 'picture-answer']
+
+/**
+ * 一组词分到一周（BUB-793）：哪天哪些词由页面排好传来，这里核对都是这组里的词，每种资料出一份 PDF，按天另起一页。
+ * 字帖只印新背的四天，看图说义这一周的词各印一次；都不印听写二维码，扫码听写的次序和每天的次序对不上。
+ */
+export function buildVocabularyWeekPrintPayloads(vocabularySet, input) {
+  const kinds = Array.isArray(input.kinds) ? WEEK_PLAN_KINDS.filter((kind) => input.kinds.includes(kind)) : []
+  if (!kinds.length || kinds.length !== new Set(input.kinds).size) {
+    throw new VocabularyStoreError('请至少选一种资料。', 400, 'invalid_vocabulary_bundle_kinds')
+  }
+  const days = Array.isArray(input.days) ? input.days : []
+  if (!days.length || days.length > 7) throw new VocabularyStoreError('一周的词单无效。', 400, 'invalid_vocabulary_week_plan')
+  const entryById = new Map(vocabularySet.entries.map((entry) => [entry.id, entry]))
+  const plan = days.map((day) => {
+    const title = String(day?.title ?? '').trim().slice(0, 40)
+    const entries = Array.isArray(day?.entryIds) ? day.entryIds.map((id) => entryById.get(id)) : []
+    if (!title || !entries.length || entries.some((entry) => !entry)) {
+      throw new VocabularyStoreError('一周的词单里有不属于这组的词，请刷新页面。', 400, 'invalid_vocabulary_week_plan')
+    }
+    return { title, entries, review: day.review === true }
+  })
+  if (plan.reduce((total, day) => total + day.entries.length, 0) > REVIEW_PRINT_MAX_ENTRIES) {
+    throw new VocabularyStoreError('一周的词太多，请把每天新背的个数调小。', 400, 'vocabulary_week_plan_too_large')
+  }
+  const newDays = plan.filter((day) => !day.review)
+  const weekEntries = [...new Map(plan.flatMap((day) => day.entries).map((entry) => [entry.id, entry])).values()]
+  const weekTitle = String(input.weekTitle ?? '').trim().slice(0, 20)
+  const title = [vocabularySet.title, weekTitle].filter(Boolean).join(' ')
+  return kinds.map((kind) => {
+    const printed = kind === 'handwriting' && newDays.length ? newDays
+      : isVocabularyPictureKind(kind) ? [{ title, entries: weekEntries }] : plan
+    const sections = []
+    const entries = []
+    for (const day of printed) {
+      sections.push({ startIndex: entries.length, title: day.title })
+      entries.push(...day.entries)
+    }
+    return {
+      vocabularySet: {
+        ...vocabularySet,
+        title,
+        entryCount: weekEntries.length,
+        entries,
+        share: kind === 'cards' ? vocabularySet.share : null,
+      },
+      sections,
+      kinds: [kind],
+      accent: input.accent,
+      materialLayout: 'grouped',
+      restartNumbers: true,
+    }
+  })
+}
+
 function readVocabularyHandwritingMode(rawMode) {
   if (rawMode === undefined || rawMode === null || rawMode === '') return 'standard'
   if (rawMode === 'standard' || rawMode === 'single') return rawMode
@@ -290,7 +346,7 @@ async function streamVocabularyMaterialBundle({
   try {
     renderMaterials:
     for (const payload of payloads) {
-      for (const kind of kinds) {
+      for (const kind of payload.kinds ?? kinds) {
         if (clientDisconnected) break renderMaterials
         if (archiveError) throw archiveError
         activePrintJobId = createVocabularyPrintJob(userId, {
@@ -1129,6 +1185,42 @@ export function createVocabularyRoutes() {
         sendVocabularyError(response, context, error)
       } finally {
         if (printJobId) deleteVocabularyPrintJob(printJobId)
+      }
+    }),
+
+    defineRoute('POST', /^\/api\/vocabulary\/sets\/([^/]+)\/week-materials$/, async ({ request, response, match, context }) => {
+      const userId = context.resolveDataUserId(context)
+      const input = await context.readJsonBody(request, { maxBytes: WORD_LIST_BODY_MAX_BYTES })
+      if (input.accent !== 'american' && input.accent !== 'british') {
+        context.sendJson(response, 400, { error: 'invalid_vocabulary_accent', message: '资料包必须选择英式或美式。' })
+        return
+      }
+      try {
+        const vocabularySet = withUserDb(context, true, (db) => getVocabularySet(db, userId, decodePathPart(match[1])))
+        const payloads = buildVocabularyWeekPrintPayloads(vocabularySet, input)
+        // 只勾一种就直接给 PDF，不套一层压缩包。
+        if (payloads.length === 1) {
+          const [{ kinds: [kind], ...payload }] = payloads
+          const hasQr = kind === 'cards' && payload.vocabularySet.share?.status === 'active'
+          const printJobId = createVocabularyPrintJob(userId, { ...payload, kind, shareKind: hasQr ? 'listen' : null })
+          try {
+            const result = await context.renderVocabularySetPdf({
+              cookie: request.headers.cookie ?? '', printJobId, accent: input.accent, kind, expectedQrCount: hasQr ? 1 : 0,
+            })
+            sendVocabularyPdf(response, result.pdfBytes,
+              vocabularyPdfFileName(payload.vocabularySet.title, payload.vocabularySet.entryCount, input.accent, kind))
+          } finally {
+            deleteVocabularyPrintJob(printJobId)
+          }
+          return
+        }
+        const safeTitle = payloads[0].vocabularySet.title.replace(/[\\/:*?"<>|]/gu, ' ')
+        await streamVocabularyMaterialBundle({
+          request, response, context, userId, payloads, zipFileName: `${safeTitle}-一周词卡.zip`,
+        })
+      } catch (error) {
+        if (response.headersSent) response.destroy(error instanceof Error ? error : new Error('一周词卡生成失败。'))
+        else sendVocabularyError(response, context, error)
       }
     }),
 

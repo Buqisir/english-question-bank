@@ -1,74 +1,89 @@
-import { useState } from 'react'
-import { formatCoreMeanings, getCoreMeanings, type VocabularyEntry } from '../../domain/vocabulary'
-import { useClipboardCopy } from '../../hooks/useClipboardCopy'
-import { CopyFeedbackIcon } from '../../icons/MotionIcons'
-import { Button } from '../../shared-ui/Button.tsx'
+import { useState, type ReactNode } from 'react'
+import type { VocabularyEntry } from '../../domain/vocabulary'
+import { discardFileSaveTarget, prepareFileSaveTarget, type FileSaveTarget } from '../../services/fileDownload.ts'
+import { downloadVocabularyWeekMaterials, type VocabularyPdfKind, type VocabularySetDto } from '../../services/vocabulary'
+import { Checkbox } from '../../shared-ui/Checkbox.tsx'
 import { Dialog } from '../../shared-ui/Dialog'
 import { SelectField } from '../../shared-ui/Field.tsx'
-import { SegmentedField, type ChoiceOption } from '../../shared-ui/OptionField.tsx'
+import { Notice } from '../../shared-ui/Notice.tsx'
+import { describeError } from '../shared/errorCopy.ts'
 import { WordCountField } from '../vocabulary-dictation-workbench/WordCountField.tsx'
-import { formatWeekPlan, planVocabularyWeeks, weekDayHeading, type WeekDay } from './weekPlan.ts'
+import { planVocabularyWeeks, weekDayHeading } from './weekPlan.ts'
 
-type CopyContent = 'both' | 'english'
-
-const CONTENT_OPTIONS: ChoiceOption<CopyContent>[] = [
-  { value: 'both', label: '英文加中文' },
-  { value: 'english', label: '只要英文' },
-]
-
-/** 把一组词分到一周，按天复制给学生。 */
-export function VocabularyWeekPlanDialog({ open, onClose, setId, entries }: {
+/** 把一组词分到一周，勾好资料直接下载（Owner 2026-12-30：不要复制，直接出词卡）。 */
+export function VocabularyWeekPlanDialog({ open, onClose, vocabularySet, entries, accent, accentControl, materials }: {
   open: boolean
   onClose: () => void
-  setId: string
+  vocabularySet: VocabularySetDto
   entries: VocabularyEntry[]
+  accent: 'american' | 'british'
+  accentControl: ReactNode
+  materials: ReadonlyArray<{ kind: VocabularyPdfKind; label: string }>
 }) {
   const [perDay, setPerDay] = useState(10)
   const [weekIndex, setWeekIndex] = useState(0)
-  const [content, setContent] = useState<CopyContent>('both')
-  const [copiedKey, setCopiedKey] = useState('')
-  const clipboard = useClipboardCopy()
-  const weeks = planVocabularyWeeks(entries, perDay, setId)
-  const week = weeks[Math.min(weekIndex, weeks.length - 1)] ?? []
+  const [kinds, setKinds] = useState<VocabularyPdfKind[]>(['cards'])
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const weeks = planVocabularyWeeks(entries, perDay, vocabularySet.id)
+  const shownWeek = Math.min(weekIndex, weeks.length - 1)
+  const days = (weeks[shownWeek] ?? []).filter((day) => day.entries.length)
 
-  const copy = (key: string, days: WeekDay<VocabularyEntry>[]) => {
-    setCopiedKey(key)
-    void clipboard.copy(formatWeekPlan(days, (entry) => content === 'english' ? entry.headword : `${entry.headword} ${formatCoreMeanings(entry)}`))
+  async function download() {
+    setBusy(true)
+    setError('')
+    let target: FileSaveTarget | null = null
+    try {
+      const weekTitle = weeks.length > 1 ? `第 ${shownWeek + 1} 周` : ''
+      target = await prepareFileSaveTarget({ mode: 'download', suggestedName: `${vocabularySet.title}-一周词卡.${kinds.length > 1 ? 'zip' : 'pdf'}`, mimeType: kinds.length > 1 ? 'application/zip' : 'application/pdf' })
+      if (!target) return
+      await downloadVocabularyWeekMaterials(vocabularySet.id, {
+        accent,
+        kinds,
+        weekTitle,
+        days: days.map((day) => ({ title: weekDayHeading(day), entryIds: day.entries.map((entry) => entry.id), review: day.kind === 'review' })),
+      }, target)
+    } catch (nextError) {
+      await discardFileSaveTarget(target)
+      setError(describeError('一周词卡下载', nextError))
+    } finally {
+      setBusy(false)
+    }
   }
-  const feedback = (key: string, idle: string) => copiedKey !== key ? idle
-    : clipboard.copied ? '已复制' : clipboard.error ? '复制失败' : idle
 
   return (
-    <Dialog open={open} onClose={onClose} size="lg" title="分到一周" closeLabel="关闭"
-      description="周一二、周四五新背，周三、周六打乱复习，周日总复习。"
+    <Dialog open={open} onClose={onClose} size="lg" title="分到一周" closeLabel="关闭" busy={busy}
       cancel={{ label: '关闭' }}
-      confirm={{ label: feedback('week', weeks.length > 1 ? '复制这一周' : '复制整周'), onClick: () => copy('week', week), disabled: !week.length }}>
+      confirm={{ label: '下载', onClick: () => void download(), disabled: !days.length || !kinds.length, busy }}>
       <div className="vocabulary-week-options">
-        <WordCountField className="vocabulary-week-count" label="每天新背" size="md" value={perDay} max={100}
+        <WordCountField className="vocabulary-week-count" label="每天新背" size="md" value={perDay} max={50} disabled={busy}
           onValueChange={(value) => { setPerDay(value); setWeekIndex(0) }} />
         {weeks.length > 1 && (
-          <SelectField label={`共 ${weeks.length} 周`} size="md" value={String(Math.min(weekIndex, weeks.length - 1))}
+          <SelectField label={`共 ${weeks.length} 周`} size="md" value={String(shownWeek)} disabled={busy}
             onChange={(event) => setWeekIndex(Number(event.target.value))}
             options={weeks.map((_, index) => ({ value: String(index), label: `第 ${index + 1} 周` }))} />
         )}
-        <SegmentedField label="复制内容" value={content} options={CONTENT_OPTIONS} onChange={setContent} />
+        {accentControl}
       </div>
+      <fieldset className="vocabulary-week-materials" disabled={busy}>
+        <legend>要哪几种</legend>
+        {materials.map(({ kind, label }) => (
+          <Checkbox key={kind} checked={kinds.includes(kind)}
+            onChange={(event) => setKinds((current) => event.target.checked ? [...current, kind] : current.filter((item) => item !== kind))}>
+            {label}
+          </Checkbox>
+        ))}
+      </fieldset>
       <ol className="vocabulary-week-days">
-        {week.filter((day) => day.entries.length).map((day) => (
-          <li key={day.key} data-day={day.key}>
-            <div className="vocabulary-week-day-heading">
-              <h3>{weekDayHeading(day)}</h3>
-              <Button tone="quiet" size="sm" aria-label={`复制${day.label}`} onClick={() => copy(day.key, [day])}
-                icon={<CopyFeedbackIcon size={14} state={copiedKey === day.key ? clipboard.state : 'idle'} />}>
-                {feedback(day.key, '复制')}
-              </Button>
-            </div>
-            <p>{day.entries.map((entry) => (
-              <span key={entry.id}><b lang="en">{entry.headword}</b>{content === 'both' && ` ${getCoreMeanings(entry)[0] ?? ''}`}</span>
-            ))}</p>
+        {days.map((day) => (
+          <li key={day.key}>
+            <strong>{weekDayHeading(day)}</strong>
+            <span lang="en">{day.entries.map((entry) => entry.headword).join(', ')}</span>
           </li>
         ))}
       </ol>
+      {error ? <Notice kind="error">{error}</Notice>
+        : busy && <Notice kind="waiting">正在生成，词多时要等一会儿</Notice>}
     </Dialog>
   )
 }

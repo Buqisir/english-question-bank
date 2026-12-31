@@ -24,7 +24,8 @@ import {
   updateVocabularyMeaningRecallRecord,
   voidVocabularyMeaningRecallRecord,
 } from '../server/vocabulary/vocabularyStore.mjs'
-import { formatWeekPlan, planVocabularyWeeks } from '../app/src/features/vocabulary-review/weekPlan.ts'
+import { planVocabularyWeeks } from '../app/src/features/vocabulary-review/weekPlan.ts'
+import { buildVocabularyWeekPrintPayloads } from '../server/vocabulary/vocabularyRoutes.mjs'
 import { runDictationBatch } from '../app/src/features/vocabulary-dictation-workbench/dictationBatch.ts'
 import { recallProbability } from '../server/vocabulary/recallRisk.mjs'
 
@@ -491,5 +492,17 @@ console.log('PASS: frozen meaning recall records, cross-day recovery, suggestion
   assert.ok(wed.slice(0, 10).some((word) => tue.includes(word)), '周三要把两天混在一起')
   assert.deepEqual(planVocabularyWeeks(words, 10, 'set-1'), [first, second])
   const [tiny] = planVocabularyWeeks(['only'], 10, 'set-2')
-  assert.equal(formatWeekPlan(tiny, (word) => word), '周一 新背 1 个\n1. only\n\n周三 复习 1 个\n1. only\n\n周日 总复习 1 个\n1. only')
+  assert.deepEqual(tiny.map((day) => day.entries.length), [1, 0, 1, 0, 0, 0, 1])
+
+  const set = { id: 'set-1', title: '生词', share: { status: 'active', shareId: 's' }, entries: words.map((id) => ({ id })) }
+  const days = first.map((day) => ({ title: day.label, entryIds: day.entries, review: day.kind === 'review' }))
+  const input = { accent: 'american', days, weekTitle: '第 1 周' }
+  const payloads = buildVocabularyWeekPrintPayloads(set, { ...input, kinds: ['picture-practice', 'handwriting', 'dictation', 'cards'] })
+  assert.deepEqual(payloads.map((item) => [item.kinds[0], item.vocabularySet.entries.length, item.sections.length, Boolean(item.vocabularySet.share)]),
+    [['cards', 120, 7, true], ['dictation', 120, 7, false], ['handwriting', 40, 4, false], ['picture-practice', 40, 1, false]])
+  assert.deepEqual(payloads[0].sections.map((section) => section.startIndex), [0, 10, 20, 40, 50, 60, 80])
+  assert.equal(payloads[0].vocabularySet.entryCount, 40)
+  assert.throws(() => buildVocabularyWeekPrintPayloads(set, { ...input, kinds: [] }), { code: 'invalid_vocabulary_bundle_kinds' })
+  assert.throws(() => buildVocabularyWeekPrintPayloads(set, { ...input, kinds: ['word-search'] }), { code: 'invalid_vocabulary_bundle_kinds' })
+  assert.throws(() => buildVocabularyWeekPrintPayloads(set, { ...input, kinds: ['cards'], days: [{ title: '周一', entryIds: ['别人的词'] }] }), { code: 'invalid_vocabulary_week_plan' })
 }

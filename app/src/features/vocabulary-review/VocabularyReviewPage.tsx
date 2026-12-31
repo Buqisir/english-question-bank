@@ -508,6 +508,7 @@ function paginateVocabularyEntries(
   entries: VocabularyEntry[],
   entriesPerPage: number,
   sections: Array<{ startIndex: number; title: string }> = [],
+  restartNumbers = false,
 ): Array<{ entries: VocabularyEntry[]; title: string; startIndex: number }> {
   const normalizedSections = sections.length ? sections : [{ startIndex: 0, title: '' }]
   const pages: Array<{ entries: VocabularyEntry[]; title: string; startIndex: number }> = []
@@ -518,7 +519,7 @@ function paginateVocabularyEntries(
       pages.push({
         entries: sectionEntries.slice(index, index + entriesPerPage),
         title: section.title,
-        startIndex: section.startIndex + index,
+        startIndex: (restartNumbers ? 0 : section.startIndex) + index,
       })
     }
   })
@@ -659,6 +660,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
   const [printLoadState, setPrintLoadState] = useState<'idle' | 'loading' | 'ready' | 'error'>(printRequest ? 'loading' : 'idle')
   const [pictureRows, setPictureRows] = useState<PicturePracticeRow[] | null>(null)
   const [printSections, setPrintSections] = useState<Array<{ startIndex: number; title: string }>>([])
+  const [printRestartNumbers, setPrintRestartNumbers] = useState(false)
   const [printShareKind, setPrintShareKind] = useState<'listen' | 'dictation' | null>(null)
   const [printHandwritingMode, setPrintHandwritingMode] = useState<VocabularyHandwritingMode>('standard')
   const [pdfDownloadBusy, setPdfDownloadBusy] = useState(false)
@@ -754,8 +756,9 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
         ? DICTATION_PRINT_ENTRIES_PER_PAGE
         : CARD_PRINT_ENTRIES_PER_PAGE,
       printSections,
+      printRestartNumbers,
     ),
-    [printEntries, printHandwritingMode, printRequest?.kind, printSections],
+    [printEntries, printHandwritingMode, printRequest?.kind, printRestartNumbers, printSections],
   )
   const directInputResult = useMemo(
     () => filterVocabularyInput(directVocabularyInput, program.entries),
@@ -910,6 +913,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
             setVocabularySet(printJob.vocabularySet)
             setShareId(printJob.vocabularySet.share?.status === 'active' ? printJob.vocabularySet.share.shareId : null)
             setPrintSections(printJob.sections)
+            setPrintRestartNumbers(printJob.restartNumbers === true)
             setPrintShareKind(printJob.shareKind)
             setPrintAccent(printJob.accent)
             setPrintHandwritingMode(printJob.handwritingMode === 'single' ? 'single' : 'standard')
@@ -1725,7 +1729,8 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
         <Button tone="quiet" icon={<Grid2X2 size={16} />} onClick={() => props.onOpenVocabularyPractice(set.id)}>趣味练习</Button>
         <Button tone="quiet" icon={<WordBubble size={16} />} onClick={() => props.onOpenVocabularyDictationWorkbench(set.programId, set.studentId, set.id)}>看词说义</Button>
       </div>
-      <VocabularyWeekPlanDialog key={set.id} open={weekPlanOpen} onClose={() => setWeekPlanOpen(false)} setId={set.id} entries={printEntries} />
+      <VocabularyWeekPlanDialog key={set.id} open={weekPlanOpen} onClose={() => setWeekPlanOpen(false)} vocabularySet={set} entries={printEntries}
+        accent={printAccent} accentControl={printAccentControl} materials={VOCABULARY_DOWNLOAD_OPTIONS} />
       {downloadOptions}
       <div className="vocabulary-set-list-heading">
         <span>词表</span>
@@ -2310,7 +2315,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                 ))}
               </div>
               <footer className="vocabulary-dictation-print-footer">
-                <span><strong>{vocabularySet?.title ?? program.title}</strong> · {printRequest.kind === 'answer' ? '教师答案' : '听写纸'} · {printEntries.length}词</span>
+                <span><strong>{vocabularySet?.title ?? program.title}</strong> · {printRequest.kind === 'answer' ? '教师答案' : '听写纸'} · {vocabularySet?.entryCount ?? printEntries.length}词</span>
                 <span>第 {pageIndex + 1} / {printPages.length} 页</span>
               </footer>
             </div>
@@ -2341,7 +2346,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                 ))}
               </div>
               <footer className={pageIndex === 0 && shareId ? 'vocabulary-print-footer has-qr' : 'vocabulary-print-footer'}>
-                <span><strong>{vocabularySet?.title ?? program.title}</strong> · 固定生词组 · 本轮{printEntries.length}词</span>
+                <span><strong>{vocabularySet?.title ?? program.title}</strong> · 固定生词组 · 本轮{vocabularySet?.entryCount ?? printEntries.length}词</span>
                 <span>第 {pageIndex + 1} / {printPages.length} 页</span>
                 {pageIndex === 0 && shareId && (
                   <aside className="vocabulary-print-qr" aria-label={printShareKind === 'dictation' ? '扫码自动听写二维码' : '扫码听音频二维码'}>

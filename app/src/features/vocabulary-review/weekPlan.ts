@@ -1,7 +1,7 @@
 /**
  * 一组生词分到一周（Owner 2026-12-30 定的排法，BUB-793）：
  * 周一、周二新背，周三把前两天的打乱合并；周四、周五新背，周六把这两天的打乱合并；周日总复习。
- * 只排词，不存库。打乱按 seed 定死：同一组词哪天打开、复制几次，顺序都一样，和已经发给学生的对得上。
+ * 只排词，不存库。打乱按 seed 定死：同一组词哪天再下载，顺序都一样，和已经发给学生的对得上。
  */
 export type WeekDay<T> = { key: string; label: string; kind: 'new' | 'review'; entries: T[] }
 
@@ -60,11 +60,4 @@ export function planVocabularyWeeks<T>(entries: readonly T[], perDay: number, se
 export function weekDayHeading(day: WeekDay<unknown>): string {
   const what = day.key === 'sun' ? '总复习' : day.kind === 'new' ? '新背' : '复习'
   return `${day.label} ${what} ${day.entries.length} 个`
-}
-
-/** 发给学生的字：每天一段，词前带序号。没有词的那天不写。 */
-export function formatWeekPlan<T>(days: readonly WeekDay<T>[], line: (entry: T) => string): string {
-  return days.filter((day) => day.entries.length)
-    .map((day) => [weekDayHeading(day), ...day.entries.map((entry, index) => `${index + 1}. ${line(entry)}`)].join('\n'))
-    .join('\n\n')
 }

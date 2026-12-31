@@ -689,44 +689,48 @@
   width: 96px;
 }
 
-.vocabulary-week-days {
-  display: grid;
-  gap: var(--eqb-space-3);
+.vocabulary-week-materials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--eqb-space-2) var(--eqb-space-4);
+  min-width: 0;
   margin: var(--eqb-space-4) 0 0;
   padding: 0;
+  border: 0;
+}
+
+.vocabulary-week-materials legend {
+  margin-bottom: var(--eqb-space-2);
+  padding: 0;
+  color: var(--eqb-color-text-muted);
+  font-size: var(--eqb-font-size-xs);
+}
+
+.vocabulary-week-days {
+  display: grid;
+  gap: var(--eqb-space-2);
+  margin: var(--eqb-space-4) 0;
+  padding: var(--eqb-space-3) 0 0;
+  border-top: 1px solid var(--eqb-color-border-subtle);
+  font-size: var(--eqb-font-size-control);
   list-style: none;
 }
 
 .vocabulary-week-days > li {
-  border-top: 1px solid var(--eqb-color-border-subtle);
-  padding-top: var(--eqb-space-3);
-}
-
-.vocabulary-week-day-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
   gap: var(--eqb-space-2);
 }
 
-.vocabulary-week-day-heading h3 {
-  margin: 0;
-  font-size: var(--eqb-font-size-sm);
-  font-weight: 600;
-}
-
-.vocabulary-week-days p {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--eqb-space-1) var(--eqb-space-4);
-  margin: var(--eqb-space-1) 0 0;
-  color: var(--eqb-color-text-muted);
-  font-size: var(--eqb-font-size-control);
-}
-
-.vocabulary-week-days b {
-  color: var(--eqb-color-text);
+.vocabulary-week-days strong {
   font-weight: 500;
+}
+
+.vocabulary-week-days span {
+  overflow: hidden;
+  color: var(--eqb-color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 @media (max-width: 860px) {

@@ -286,6 +286,8 @@ export const VOCABULARY_MATERIAL_KINDS: VocabularyMaterialKind[] = [
 export type VocabularyPrintJobDto = {
   vocabularySet: VocabularySetDto
   sections: Array<{ startIndex: number; title: string }>
+  /** 每一段的题号从 1 起（分到一周的资料）。 */
+  restartNumbers?: boolean
   shareKind: 'listen' | 'dictation' | null
   accent: 'american' | 'british'
   kind: VocabularyPdfKind
@@ -919,6 +921,18 @@ export async function downloadVocabularySetMaterialsZip(
     '生词组-全套资料.zip',
     target,
   )
+}
+
+export type VocabularyWeekPrintDay = { title: string; entryIds: string[]; review: boolean }
+
+/** 一组词分到一周：勾了几种资料就有几份 PDF，每份按天另起一页；只勾一种直接是 PDF。 */
+export async function downloadVocabularyWeekMaterials(setId: string, input: {
+  accent: 'american' | 'british'
+  kinds: VocabularyPdfKind[]
+  days: VocabularyWeekPrintDay[]
+  weekTitle: string
+}, target: FileSaveTarget = directDownloadTarget()) {
+  await downloadVocabularyMaterialsZip(`/api/vocabulary/sets/${encodeURIComponent(setId)}/week-materials`, input, input.kinds.length > 1 ? '一周词卡.zip' : '一周词卡.pdf', target)
 }
 
 export async function downloadCombinedVocabularyMaterialsZip(input: {
