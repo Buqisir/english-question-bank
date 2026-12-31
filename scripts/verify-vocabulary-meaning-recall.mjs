@@ -24,6 +24,7 @@ import {
   updateVocabularyMeaningRecallRecord,
   voidVocabularyMeaningRecallRecord,
 } from '../server/vocabulary/vocabularyStore.mjs'
+import { runDictationBatch } from '../app/src/features/vocabulary-dictation-workbench/dictationBatch.ts'
 import { recallProbability } from '../server/vocabulary/recallRisk.mjs'
 
 function makeEntry(index) {
@@ -334,6 +335,26 @@ const suggestion = getSuggestedVocabularyMeaningRecall(userDb, 'teacher-a', stud
 assert.equal(suggestion[0].id, entries[1].id, '重点关注应提升推荐顺序')
 assert.equal(suggestion.some((entry) => entry.id === entries[0].id), false, '暂停词不得进入推荐')
 assert.equal(suggestion.length, 5)
+// 分份听写中途失败，再来一次沿用原来的词序接着做，不重复也不漏。
+{
+  const batchRef = { current: null }
+  const saved = []
+  let failOn = 2
+  let shuffles = 0
+  const run = (key) => runDictationBatch({
+    batchRef,
+    key,
+    makeInputs: () => { shuffles += 1; return [1, 2, 3].map((part) => `${key}-${shuffles}-${part}`) },
+    create: async (input) => { if (saved.length + 1 === failOn) { failOn = 0; throw new Error('断网') } saved.push(input); return input },
+    onCreated: () => {},
+  })
+  await assert.rejects(run('a'), /断网/)
+  assert.deepEqual(batchRef.current.created, ['a-1-1'])
+  assert.deepEqual(await run('a'), ['a-1-1', 'a-1-2', 'a-1-3'])
+  assert.deepEqual(saved, ['a-1-1', 'a-1-2', 'a-1-3'])
+  assert.equal(batchRef.current, null)
+  assert.deepEqual(await run('b'), ['b-2-1', 'b-2-2', 'b-2-3'], '换一批从头做')
+}
 // 推荐按「现在还记得的可能」排（BUB-793）。
 {
   const checks = (...items) => items.map(([date, result]) => ({ date, result }))

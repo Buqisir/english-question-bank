@@ -29,6 +29,7 @@ import { Button } from '../../shared-ui/Button.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
 import { Field, SelectField, TextField } from '../../shared-ui/Field.tsx'
 import { WordCountField } from './WordCountField.tsx'
+import { dictationBatchFailure, runDictationBatch, type DictationBatch } from './dictationBatch.ts'
 import { Skeleton, SkeletonOver } from '../../shared-ui/Skeleton.tsx'
 import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
 import { pageNavigationStartedAt } from '../../components/pageShellMotion.ts'
@@ -215,6 +216,8 @@ function DownloadMenuItems({ children }: { children: React.ReactNode }) {
   )
 }
 
+type DictationTaskInput = Parameters<typeof createVocabularyDictationTask>[0]
+
 function today() {
   const date = new Date()
   const year = date.getFullYear()
@@ -371,7 +374,7 @@ export function VocabularyDictationWorkbench({
   const printMenuSummaryRef = useRef<HTMLElement>(null)
   // 「选择练字单词」是从下拉里的「衡水体字帖」（或它的「另存为…」）打开的，打开时下拉已收起、那一项看不见了。
   // 记下那个下拉的 summary（「打印资料」或那一行的「下载资料」），取消、Esc、右上角关闭、确认生成后焦点都回到它（界面收尾 2026-11-16）。
-  const partialTasksRef = useRef<{ key: string; created: VocabularyDictationTaskDto[] } | null>(null)
+  const dictationBatchRef = useRef<DictationBatch<DictationTaskInput> | null>(null)
   const handwritingReturnFocusRef = useRef<HTMLElement | null>(null)
   const [suggestionTarget, setSuggestionTarget] = useState(() => {
     const stored = Number(window.localStorage.getItem(SUGGESTION_TARGET_STORAGE_KEY))
@@ -600,42 +603,55 @@ export function VocabularyDictationWorkbench({
     void createTaskChunks({ share, chunks })
   }
 
+  function addTasks(created: VocabularyDictationTaskDto[]) {
+    const mine = created.filter((task) => task.studentId === activeStudentIdRef.current)
+    setTasks((current) => [...mine, ...current.filter((item) => !mine.some((task) => task.id === item.id))])
+  }
+
+  function showCreatedTasks(created: VocabularyDictationTaskDto[]) {
+    setCreatedTasks(created)
+    addTasks(created)
+  }
+
+  /** 三处分份生成听写共用；每生成一份就放进任务列表，中途失败也看得到。 */
+  function generateDictationBatch(key: string, makeInputs: () => DictationTaskInput[]) {
+    return runDictationBatch({
+      batchRef: dictationBatchRef,
+      key: `${programId}:${key}`,
+      makeInputs,
+      create: createVocabularyDictationTask,
+      onCreated: (task) => addTasks([task]),
+    })
+  }
+
   async function createTaskChunks({ share, chunks }: { share: boolean; chunks: VocabularySetEntry[][] }) {
     if (!activeStudent) return
     setBusy(true)
     setError('')
     setMessage('')
     try {
-      // 中途失败时留着已生成的几份，再点一次接着做，不重复生成。
-      const batchKey = JSON.stringify([activeStudent.id, taskTitle, accent, share, chunks.map((chunk) => chunk.map((entry) => entry.id))])
-      if (partialTasksRef.current?.key !== batchKey) partialTasksRef.current = { key: batchKey, created: [] }
-      const nextTasks = partialTasksRef.current.created
-      for (const [index, chunk] of chunks.entries()) {
-        if (index < nextTasks.length) continue
-        const title = chunks.length > 1 ? `${taskTitle}（${index + 1}/${chunks.length}）` : taskTitle
-        const chunkEntryIds = new Set(chunk.map((entry) => entry.id))
-        const chunkSourceSetIds = selectedSets
-          .filter((set) => set.entries.some((entry) => chunkEntryIds.has(entry.id)))
-          .map((set) => set.id)
-        const task = await createVocabularyDictationTask({
-          programId,
-          studentId: activeStudent.id,
-          sourceSetIds: chunkSourceSetIds,
-          entryIds: chunk.map((entry) => entry.id),
-          taskDate: today(),
-          title,
-          accent,
-          share,
-        })
-        nextTasks.push(task)
-      }
-      partialTasksRef.current = null
-      setCreatedTasks(nextTasks)
-      setTasks((current) => [...nextTasks, ...current])
+      const nextTasks = await generateDictationBatch(
+        JSON.stringify(['sets', activeStudent.id, taskTitle, accent, share, shuffleBeforeFreeze, selectedSets.map((set) => set.id), uniqueSelectedEntries.map((entry) => entry.id)]),
+        () => chunks.map((chunk, index) => {
+          const chunkEntryIds = new Set(chunk.map((entry) => entry.id))
+          return {
+            programId,
+            studentId: activeStudent.id,
+            sourceSetIds: selectedSets
+              .filter((set) => set.entries.some((entry) => chunkEntryIds.has(entry.id)))
+              .map((set) => set.id),
+            entryIds: chunk.map((entry) => entry.id),
+            taskDate: today(),
+            title: chunks.length > 1 ? `${taskTitle}（${index + 1}/${chunks.length}）` : taskTitle,
+            accent,
+            share,
+          }
+        }),
+      )
+      showCreatedTasks(nextTasks)
       setSelectedSets([])
     } catch (nextError) {
-      const madeCount = partialTasksRef.current?.created.length ?? 0
-      setError(failureText(madeCount ? `已生成 ${madeCount} 份，剩下的没生成。再点一次接着生成。` : '听写生成失败。', nextError))
+      setError(failureText(dictationBatchFailure(dictationBatchRef.current, '听写生成失败。'), nextError))
     } finally {
       setBusy(false)
     }
@@ -835,10 +851,9 @@ export function VocabularyDictationWorkbench({
     setError('')
     setMessage('')
     try {
-      const chunks = splitEvery(entries, 60)
-      const nextTasks: VocabularyDictationTaskDto[] = []
-      for (const [index, chunk] of chunks.entries()) {
-        const task = await createVocabularyDictationTask({
+      const nextTasks = await generateDictationBatch(
+        JSON.stringify(['review', activeStudent.id, accent, entries.map((entry) => [entry.id, entry.sourceSetIds])]),
+        () => splitEvery(entries, 60).map((chunk, index, chunks) => ({
           programId,
           studentId: activeStudent.id,
           sourceSetIds: [...new Set(chunk.flatMap((entry) => entry.sourceSetIds))],
@@ -847,15 +862,13 @@ export function VocabularyDictationWorkbench({
           title: chunks.length > 1 ? `${defaultTaskTitle()}（${index + 1}/${chunks.length}）` : defaultTaskTitle(),
           accent,
           share: true,
-        })
-        nextTasks.push(task)
-      }
-      setCreatedTasks(nextTasks)
-      setTasks((current) => [...nextTasks, ...current])
+        })),
+      )
+      showCreatedTasks(nextTasks)
       setSelectedReviewIds([])
       setSuggestion([])
     } catch (nextError) {
-      setError(failureText('错词听写生成失败。', nextError))
+      setError(failureText(dictationBatchFailure(dictationBatchRef.current, '错词听写生成失败。'), nextError))
     } finally {
       setBusy(false)
     }
@@ -1301,9 +1314,10 @@ export function VocabularyDictationWorkbench({
             onRequestedReviewHandled={() => setRequestedMeaningReview(null)}
             onNeedSets={() => setTab('sets')}
             onChanged={() => refreshStudentData(activeStudentId)}
+            generateDictationBatch={generateDictationBatch}
+            dictationBatchRef={dictationBatchRef}
             onCreatedTasks={(created) => {
-              setCreatedTasks(created)
-              setTasks((current) => [...created, ...current.filter((item) => !created.some((task) => task.id === item.id))])
+              showCreatedTasks(created)
               void switchWorkbenchTab('tasks')
             }}
             onSessionActiveChange={setMeaningSessionActive}
