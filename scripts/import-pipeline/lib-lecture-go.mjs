@@ -146,14 +146,15 @@ export function doublePriceNow(now = new Date()) {
   return ![0, 6].includes(beijing.getUTCDay()) && ((hour >= 9 && hour < 12) || (hour >= 14 && hour < 18))
 }
 
-// Offsets follow their quotes; nobody has to read them.
+// Offsets follow their quotes; a quote that stays and moves is only named.
 const OFFSETS = new Set(['start', 'end'])
-/** Every field that differs between two drafts: [{ path, before, after }]; a side is undefined where the field is missing. */
+/** Every field that differs between two drafts: [{ path, before, after }], a side undefined where the field is missing, or { path, moved: quote }. */
 export function draftChanges(before, after, path = '') {
   if (JSON.stringify(before) === JSON.stringify(after)) return []
   const nested = value => value && typeof value === 'object'
   if (!nested(before) || !nested(after) || Array.isArray(before) !== Array.isArray(after)) return [{ path, before, after }]
-  return [...new Set([...Object.keys(before), ...Object.keys(after)])].filter(key => !OFFSETS.has(key)).flatMap(key => draftChanges(before[key], after[key], `${path}/${key}`))
+  const moved = typeof before.quote === 'string' && before.quote === after.quote && [...OFFSETS].some(key => before[key] !== after[key])
+  return [...(moved ? [{ path, moved: before.quote }] : []), ...new Set([...Object.keys(before), ...Object.keys(after)])].flatMap(entry => typeof entry !== 'string' ? entry : OFFSETS.has(entry) ? [] : draftChanges(before[entry], after[entry], `${path}/${entry}`))
 }
 
 // Only the stretch that differs, with some words around it: two long translations look the same at a glance.
@@ -166,7 +167,10 @@ function differing(before, after) {
   return [before === undefined ? '（没有）' : cut(a), after === undefined ? '（删掉）' : cut(b)]
 }
 /** Before and after of every change, for the one who has to confirm it. */
-export const changeLines = changes => changes.map(({ path, before, after }) => {
-  const [was, now] = differing(before, after)
-  return `  ${path.split('/').slice(-4).join('/')}\n    改前：${was}\n    改后：${now}`
-}).join('\n')
+export function changeLines(changes) {
+  const moved = changes.filter(change => Object.hasOwn(change, 'moved'))
+  return [...changes.filter(change => !moved.includes(change)).map(({ path, before, after }) => {
+    const [was, now] = differing(before, after)
+    return `  ${path.split('/').slice(-4).join('/')}\n    改前：${was}\n    改后：${now}`
+  }), ...(moved.length ? [`  引文没变、标的位置挪了 ${moved.length} 处：${moved.map(({ moved: quote }) => `「${quote.slice(0, 40)}」`).join('、')}`] : [])].join('\n')
+}

@@ -112,7 +112,7 @@ import { FINDING_DECISION_FORMAT, advanceLectureReview, findingLines, lectureRev
 import { CANNOT_TAKE_APART, readTakesApart, takesApartText } from './lib-takes-apart.mjs'
 import { LISTENING_LECTURE_GROUP, advanceListeningLectureReview, listeningDraftDigest, listeningLectureReviewers, listeningLectureStop, repairsOnlineVersion } from './lib-listening-lecture-review.mjs'
 import { overwrittenLines } from './lib-line-restore.mjs'
-import { goEnvironment } from './lecture-go.mjs'
+import { carryGoState, goEnvironment } from './lecture-go.mjs'
 import { askedLectureWriter, changeLines, doublePriceNow, draftChanges } from './lib-lecture-go.mjs'
 import { askedShortLectures, lectureSource, putShortDraftsAside, refreshDraft, writeShortBrief } from './lecture-short.mjs'
 import { againstDrafts, answersFile, askedDualAnswers, dualAnswersProblem, leftoverProblems, leftoverWorker, prepareDualAnswers, settleDualAnswers } from './dual-answers.mjs'
@@ -3159,9 +3159,7 @@ async function lecture(ctx, args = []) {
   }
   if (ctx.state.data.lecturePrevious) {
     const carried = carryLectureDrafts({ previous: ctx.state.data.lecturePrevious, work })
-    // A draft a worker wrote stays the worker's.
-    const handed = readGo(ctx.state.data.lecturePrevious, 'handed.json', []).filter(key => carried.includes(key))
-    if (handed.length) writeJson(goFile(work, 'handed.json'), handed)
+    carryGoState({ previous: ctx.state.data.lecturePrevious, work, carried })
     delete ctx.state.data.lecturePrevious
     save(ctx)
     say(`题面和答案没变、沿用旧讲评的题组：${carried.join('、') || '无'}`)
@@ -3235,7 +3233,7 @@ async function lecture(ctx, args = []) {
   const text = path.join(qa, 'analysis.txt')
   const reviewDir = path.join(work, 'review')
   const draftOf = new Map(groups.map(({ key, draft }) => [key, draft]))
-  if (existsSync(goFile(work, 'unseen.json'))) {
+  if (readGo(work, 'unseen.json', []).length) {
     const unseen = goChanges(work, draftOf)
     goSeen(work)
     throw new Stop(`上次中途停了，DeepSeek 已经改过的地方还没看过，先逐处对着原文看，再运行 ${resume}：\n${unseen}`, { resume, writeTo: rel(path.join(reviewDir, 'decisions.json')), drafts: groups.map(source) })

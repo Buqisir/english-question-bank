@@ -8,7 +8,7 @@
 //   rejected  the model could not do it; a last try is in go/<key>.last.json, the draft is untouched
 //   offline   no answer from the service, or the draft was changed meanwhile; nothing was written, run it again
 // It stops when the program that started it is gone, and never writes over a draft it has not read.
-import { appendFileSync, existsSync, linkSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { appendFileSync, copyFileSync, existsSync, linkSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import path from 'node:path'
 import { alignQuotes, applyEdits, changeMessages, draftProblem, parseReply, writeMessages } from './lib-lecture-go.mjs'
@@ -31,6 +31,26 @@ function serviceAddress() {
 export function goEnvironment(env = process.env) {
   const kept = ['PATH', 'HOME', 'LANG', 'TMPDIR', 'HTTPS_PROXY', 'https_proxy', 'NO_PROXY', 'no_proxy', 'NODE_EXTRA_CA_CERTS', 'SSL_CERT_FILE', 'EQB_LECTURE_GO_URL']
   return { ...Object.fromEntries(kept.filter(name => env[name]).map(name => [name, env[name]])), NODE_USE_ENV_PROXY: '1' }
+}
+
+/**
+ * The lectures are prepared again and these groups keep their drafts: what is known about the drafts comes along, above
+ * all the changes nobody has seen yet, with the drafts from before them.
+ */
+export function carryGoState({ previous, work, carried }) {
+  const from = name => path.join(previous, 'go', name), to = name => path.join(work, 'go', name)
+  if (!existsSync(path.join(previous, 'go'))) return
+  mkdirSync(path.join(work, 'go'), { recursive: true })
+  const keep = (name, belongs) => { if (existsSync(from(name))) writeFileSync(to(name), `${JSON.stringify(read(from(name)).filter(belongs), null, 2)}\n`) }
+  keep('handed.json', key => carried.includes(key))
+  for (const name of ['fixes.json', 'usage.jsonl']) if (existsSync(from(name))) copyFileSync(from(name), to(name))
+  for (const round of existsSync(from('before')) ? readdirSync(from('before')) : []) {
+    for (const key of carried.filter(name => existsSync(from(`before/${round}/${name}.json`)))) {
+      mkdirSync(to(`before/${round}`), { recursive: true })
+      copyFileSync(from(`before/${round}/${key}.json`), to(`before/${round}/${key}.json`))
+    }
+  }
+  keep('unseen.json', ({ key }) => carried.includes(key))
 }
 
 class Offline extends Error {}
@@ -100,7 +120,7 @@ async function settle({ work, key, request, options, draft, first }) {
       draft = alignQuotes(request, applied.draft)
       asking = null
       changes.push(...applied.changes)
-      if (Array.isArray(reply.rejected)) rejected.push(...reply.rejected)
+      if (Array.isArray(reply.rejected)) rejected.push(...reply.rejected.filter(entry => entry && typeof entry === 'object'))
       problem = draftProblem(request, draft)
     } catch (error) {
       if (error instanceof Offline) throw error

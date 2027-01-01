@@ -8,7 +8,7 @@ import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { openDeepSeek, readAsk } from '../../test-fixtures/paper-import/import-whole-v1/deepseek.mjs'
-import { goEnvironment } from './lecture-go.mjs'
+import { carryGoState, goEnvironment } from './lecture-go.mjs'
 import { alignQuotes, applyEdits, askedLectureWriter, changeLines, doublePriceNow, draftChanges, draftProblem, parseReply, writeMessages } from './lib-lecture-go.mjs'
 import { expandLecture } from './lib-lecture-short.mjs'
 
@@ -65,6 +65,27 @@ test('the list for the reader shows every difference, far into a long text too',
   assert.match(text, /改前：旧\n {4}改后：（删掉）/u)
   assert.match(text, /改前：（没有）\n {4}改后：新/u)
   assert.ok(text.length < 600)
+  assert.equal(changeLines(draftChanges({ r: [{ quote: 'an', start: 1, end: 3 }] }, { r: [{ quote: 'an', start: 9, end: 11 }] })), '  引文没变、标的位置挪了 1 处：「an」')
+})
+
+test('changes nobody has seen come along when the lectures are prepared again', t => {
+  const base = mkdtempSync(path.join(os.tmpdir(), 'lecture-go-'))
+  t.after(() => rmSync(base, { recursive: true, force: true }))
+  const [previous, work] = ['old', 'new'].map(name => path.join(base, name))
+  const put = (name, value) => { mkdirSync(path.dirname(path.join(previous, 'go', name)), { recursive: true }); writeFileSync(path.join(previous, 'go', name), JSON.stringify(value)) }
+  const get = name => JSON.parse(readFileSync(path.join(work, 'go', name), 'utf8'))
+  carryGoState({ previous, work, carried: ['cloze'] })
+  assert.ok(!existsSync(work), '没用过 DeepSeek 的卷什么也不多')
+  for (const key of ['cloze', 'seven']) put(`before/1/${key}.json`, { key })
+  put('unseen.json', [{ round: 1, key: 'cloze' }, { round: 1, key: 'seven' }])
+  put('handed.json', ['grammar', 'seven'])
+  put('fixes.json', { '1-1-1': { reason: '错了' } })
+  carryGoState({ previous, work, carried: ['cloze', 'grammar'] })
+  assert.deepEqual(get('unseen.json'), [{ round: 1, key: 'cloze' }])
+  assert.deepEqual(get('before/1/cloze.json'), { key: 'cloze' })
+  assert.ok(!existsSync(path.join(work, 'go/before/1/seven.json')))
+  assert.deepEqual(get('handed.json'), ['grammar'])
+  assert.deepEqual(get('fixes.json'), { '1-1-1': { reason: '错了' } })
 })
 
 test('offsets are counted again from the quotes, and nothing else changes', () => {
