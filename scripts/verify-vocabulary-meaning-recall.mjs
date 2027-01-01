@@ -667,7 +667,11 @@ console.log('PASS: frozen meaning recall records, cross-day recovery, suggestion
     const choice = { perDay: 10, kinds: week, startWeekday: 0, mode: 'once', onceCount: 10 }
     const picked = pickReviewWords({ words: [...pool, state('old'), state('oldwrong')], sets: [one, two], wrongIds: ['b5', 'oldwrong'], choice })
     assert.deepEqual(picked.ordered.slice(0, 5).map(({ id }) => id), ['b5', 'oldwrong', 'a1', 'b1', 'b2'], '还错着的、这一轮错过的、没查过的、最快忘的')
-    assert.deepEqual([picked.ordered.length, picked.missed, picked.unchecked, picked.suggested], [61, 3, 1, 10], '快忘的只补到平时一份的量；没错的旧词不进来')
+    assert.deepEqual([picked.ordered.length, picked.missed, picked.unchecked, picked.suggested], [61, 3, 1, 3], '默认只放错词（Owner 2026-12-31）；没错的旧词不进来')
+    const clean = one.entries.map(({ id }) => state(id))
+    assert.deepEqual([pickReviewWords({ words: clean, sets: [one], wrongIds: [], choice }).suggested], [10], '一个没错，给平时一份的量')
+    const notYet = pool.map((item) => item.id.startsWith('b') ? { ...item, lastCheckedDate: '2026-12-13', lastForgottenDate: null } : item)
+    assert.equal(pickReviewWords({ words: notYet, sets: [one, two], wrongIds: [], choice }).unchecked, 30, '第二组发下去以后还没查：先查，再挑错词')
     assert.equal(pickReviewWords({ words: pool, sets: [one, two], wrongIds: pool.slice(0, 25).map(({ id }) => id), choice }).suggested, 25, '错过的比平时一份多，也全放')
     const review = give('a', '2026-12-20', 10, reviewSetTitle(10))
     assert.ok(isReviewSet(review))

@@ -1,5 +1,5 @@
 /**
- * 背几份、复习一份（BUB-797，Owner 2026-12-31）：背几份由老师给每个学生选，复习那份只重背错过的和快忘的。
+ * 背几份、复习一份（BUB-797，Owner 2026-12-31）：背几份由老师给每个学生选，复习那份默认只重背这一轮的错词，想多背再补快忘的。
  * 只从已有的词组和检测记录算，不存新状态。按发过几次算，不按日历，学生缺课就顺延。
  */
 import { isOncePlan, onceWords, planNewWords, type PlanChoice } from './weekPlan.ts'
@@ -48,8 +48,8 @@ type ReviewWord = {
 }
 
 /**
- * 复习份放哪些：这一轮里错过的全放（上次还错着的在最前），再放没查过的，最后按最快忘的补。
- * 快忘的没有天然的界线：只查对过一次的词隔两周都会掉，全收就等于整轮重背，所以只补到平时一份的量。
+ * 复习份放哪些：默认就是这一轮里错过的（上次还错着的在最前）；老师把个数调大，再补没查过的和最快忘的。
+ * 一个都没错过时，按平时一份的量给快忘的。发下去以后还没查过的算 unchecked：先查完，才知道哪些是错词。
  */
 export function pickReviewWords<T extends ReviewWord>({ words, sets, wrongIds, choice }: {
   words: readonly T[]
@@ -68,11 +68,13 @@ export function pickReviewWords<T extends ReviewWord>({ words, sets, wrongIds, c
   const missed = [...wrong, ...slipped]
   const taken = new Set(missed.map(({ id }) => id))
   const rest = pool.filter(({ id }) => !taken.has(id))
-  const unchecked = rest.filter(({ lastCheckedDate }) => !lastCheckedDate || lastCheckedDate < start)
+  const givenOn = new Map<string, string>()
+  for (const { createdAt, entries } of sets) for (const { id } of entries) if (localDay(createdAt) > (givenOn.get(id) ?? '')) givenOn.set(id, localDay(createdAt))
+  const unchecked = rest.filter(({ id, lastCheckedDate }) => !lastCheckedDate || lastCheckedDate <= (givenOn.get(id) ?? ''))
   const fading = rest.filter((word) => !unchecked.includes(word)).sort(byRisk)
   const usual = isOncePlan(choice) ? onceWords(choice) : planNewWords(choice, 0).total
   const ordered = [...missed, ...unchecked, ...fading]
-  return { ordered, missed: missed.length, unchecked: unchecked.length, suggested: Math.min(ordered.length, Math.max(missed.length, usual)) }
+  return { ordered, missed: missed.length, unchecked: unchecked.length, suggested: missed.length || Math.min(ordered.length, usual) }
 }
 
 /** 复习份之后那次课，这一轮没重背的也要查一遍；查过的不重来。 */

@@ -7,8 +7,8 @@ import { WordCountField } from '../vocabulary-dictation-workbench/WordCountField
 import { localDay, pickReviewWords } from './reviewCycle.ts'
 import type { PlanChoice } from './weekPlan.ts'
 
-/** 到了复习那份：挑好错过的和快忘的，老师看一眼就能生成；也可以先不复习（BUB-797）。 */
-export function ReviewSetStart({ programId, studentId, sets, lessons, choice, busy, onCreate, onSkip }: {
+/** 到了复习那份：先把上一组查完，再挑好这一轮的错词，老师看一眼就能生成；也可以先不复习（BUB-797）。 */
+export function ReviewSetStart({ programId, studentId, sets, lessons, choice, busy, onCheck, onCreate, onSkip }: {
   programId: string
   studentId: string
   /** 这一轮发过的词组。 */
@@ -16,12 +16,14 @@ export function ReviewSetStart({ programId, studentId, sets, lessons, choice, bu
   lessons: number
   choice: PlanChoice
   busy: boolean
+  onCheck: () => void
   onCreate: (entryIds: string[]) => void
   onSkip?: () => void
 }) {
   const [source, setSource] = useState<{ words: VocabularyMeaningSuggestionDto[]; wrongIds: string[] } | null>(null)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
+  const [checkSkipped, setCheckSkipped] = useState(false)
   const [chosenCount, setChosenCount] = useState<number | null>(null)
   useEffect(() => {
     let cancelled = false
@@ -41,6 +43,16 @@ export function ReviewSetStart({ programId, studentId, sets, lessons, choice, bu
   const unchecked = Math.min(count - missed, pick?.unchecked ?? 0)
   const fading = count - missed - unchecked
   const parts = [missed > 0 && `错过的 ${missed} 个`, unchecked > 0 && `还没查过的 ${unchecked} 个`, fading > 0 && `快忘的 ${fading} 个`].filter(Boolean).join('，')
+  if (pick && pick.unchecked > 0 && !checkSkipped) return (
+    <>
+      <p className="vocabulary-plan-sum">已背 {lessons} 份，还有 {pick.unchecked} 个没查。查完再挑错词</p>
+      <div className="vocabulary-inline-actions vocabulary-home-actions">
+        <Button tone="primary" size="lg" disabled={busy} onClick={onCheck}>去看词说义</Button>
+        <Button tone="quiet" size="lg" disabled={busy} onClick={() => setCheckSkipped(true)}>不查了，直接挑</Button>
+        {onSkip && <Button tone="quiet" size="lg" disabled={busy} onClick={onSkip}>先不复习，过新词</Button>}
+      </div>
+    </>
+  )
   return (
     <>
       <p className="vocabulary-plan-sum" aria-live="polite">

@@ -2084,7 +2084,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
             </p>}
             {reviewNow && activeStudentId ? (
               <ReviewSetStart key={reviewKey} programId={activeProgramId} studentId={activeStudentId} sets={cycle!.sets} lessons={cycle!.done} choice={planChoice}
-                busy={requestBusy} onCreate={(entryIds) => void generateReviewSet(entryIds)} onSkip={nextEntry ? () => setReviewSkippedFor(reviewKey) : undefined} />
+                busy={requestBusy} onCheck={() => props.onOpenVocabularyDictationWorkbench(activeProgramId, activeStudentId, 'today')} onCreate={(entryIds) => void generateReviewSet(entryIds)} onSkip={nextEntry ? () => setReviewSkippedFor(reviewKey) : undefined} />
             ) : nextEntry ? <>
               {!oncePlan && <>
                 <div className="vocabulary-week-options">
