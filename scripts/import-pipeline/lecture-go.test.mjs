@@ -85,7 +85,7 @@ test('changes nobody has seen come along when the lectures are prepared again', 
   assert.deepEqual(get('before/1/cloze.json'), { key: 'cloze' })
   assert.ok(!existsSync(path.join(work, 'go/before/1/seven.json')))
   assert.deepEqual(get('handed.json'), ['grammar'])
-  assert.deepEqual(get('fixes.json'), { '1-1-1': { reason: '错了' } })
+  assert.ok(!existsSync(path.join(work, 'go/fixes.json')), '重写过的组没有改前稿，意见要重新发')
 })
 
 test('offsets are counted again from the quotes, and nothing else changes', () => {

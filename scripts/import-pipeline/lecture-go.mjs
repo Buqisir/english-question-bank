@@ -35,7 +35,8 @@ export function goEnvironment(env = process.env) {
 
 /**
  * The lectures are prepared again and these groups keep their drafts: what is known about the drafts comes along, above
- * all the changes nobody has seen yet, with the drafts from before them.
+ * all the changes nobody has seen yet, with the drafts from before them. Not which findings were sent: a group written
+ * anew has no draft from before, so an open finding is asked once more.
  */
 export function carryGoState({ previous, work, carried }) {
   const from = name => path.join(previous, 'go', name), to = name => path.join(work, 'go', name)
@@ -43,7 +44,7 @@ export function carryGoState({ previous, work, carried }) {
   mkdirSync(path.join(work, 'go'), { recursive: true })
   const keep = (name, belongs) => { if (existsSync(from(name))) writeFileSync(to(name), `${JSON.stringify(read(from(name)).filter(belongs), null, 2)}\n`) }
   keep('handed.json', key => carried.includes(key))
-  for (const name of ['fixes.json', 'usage.jsonl']) if (existsSync(from(name))) copyFileSync(from(name), to(name))
+  if (existsSync(from('usage.jsonl'))) copyFileSync(from('usage.jsonl'), to('usage.jsonl'))
   for (const round of existsSync(from('before')) ? readdirSync(from('before')) : []) {
     for (const key of carried.filter(name => existsSync(from(`before/${round}/${name}.json`)))) {
       mkdirSync(to(`before/${round}`), { recursive: true })
