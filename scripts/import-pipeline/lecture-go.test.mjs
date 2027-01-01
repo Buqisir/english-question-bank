@@ -9,7 +9,7 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { openDeepSeek, readAsk } from '../../test-fixtures/paper-import/import-whole-v1/deepseek.mjs'
 import { goEnvironment } from './lecture-go.mjs'
-import { alignQuotes, applyEdits, askedLectureWriter, changeLines, doublePriceNow, draftProblem, parseReply, writeMessages } from './lib-lecture-go.mjs'
+import { alignQuotes, applyEdits, askedLectureWriter, changeLines, doublePriceNow, draftChanges, draftProblem, parseReply, writeMessages } from './lib-lecture-go.mjs'
 import { expandLecture } from './lib-lecture-short.mjs'
 
 const guide = readFileSync(new URL('../../docs/agents/lecture-short-form.md', import.meta.url), 'utf8')
@@ -48,10 +48,23 @@ test('changes go to the field they name, and one that does not fit refuses them 
   assert.deepEqual(next, { groups: { 'a/b': { list: ['零', '贰'], text: '新', added: 1 } } })
   assert.equal(draft.groups['a/b'].text, '旧')
   assert.equal(changes.length, 5, '没变的不列')
-  assert.match(changeLines(changes), /text（1-1-1）\n {4}改前：旧\n {4}改后：新/u)
+  assert.equal(changes.find(({ finding }) => finding === '1-1-1').after, '新')
   for (const edit of [{ path: '/groups/x/text', value: 1 }, { path: 'groups', value: 1 }, { path: '/groups/a~1b/list/9', value: 1 }, { path: '/groups/a~1b/list/length', value: 0 }, { path: '/groups/a~1b/none', remove: true },
     { path: '/groups/a~1b/text' }, { path: '/__proto__/polluted', value: 1 }, { path: '/groups/__proto__', value: {} }, null]) assert.throws(() => applyEdits(draft, [edit]), /套不上/u)
   assert.throws(() => applyEdits(draft, undefined), /缺 edits/u)
+  assert.throws(() => applyEdits(draft, [{ path: '/groups/a~1b/list/1', remove: true }, { path: '/groups/a~1b/list/1', remove: true }]), /写了两遍/u)
+})
+
+test('the list for the reader shows every difference, far into a long text too', () => {
+  const long = '译'.repeat(600)
+  const before = { a: [{ text: `${long}他去了。${long}`, start: 1, end: 5 }], gone: '旧', same: 1 }
+  const changes = draftChanges(before, { a: [{ text: `${long}她去了。${long}`, start: 2, end: 6 }], fresh: '新', same: 1 })
+  assert.deepEqual(changes.map(({ path }) => path), ['/a/0/text', '/gone', '/fresh'])
+  const text = changeLines(changes)
+  assert.match(text, /改前：…译{40}他去了。译{0,40}…\n {4}改后：…译{40}她去了。/u)
+  assert.match(text, /改前：旧\n {4}改后：（删掉）/u)
+  assert.match(text, /改前：（没有）\n {4}改后：新/u)
+  assert.ok(text.length < 600)
 })
 
 test('offsets are counted again from the quotes, and nothing else changes', () => {
@@ -99,12 +112,14 @@ test('a reply may come in a code fence', () => {
   assert.throws(() => parseReply('[1]'), /JSON 对象/u)
 })
 
+const paths = {}
 const program = fileURLToPath(new URL('lecture-go.mjs', import.meta.url))
 async function runGo(t, answer, { mode = 'write', task = {}, draft = null, pictures } = {}) {
   const work = mkdtempSync(path.join(os.tmpdir(), 'lecture-go-'))
   const service = await openDeepSeek((body, count) => answer(readAsk(body), count))
   t.after(async () => { await service.close(); rmSync(work, { recursive: true, force: true }) })
   const draftPath = path.join(work, 'drafts/a.json')
+  paths.draft = draftPath
   for (const folder of ['requests', 'drafts']) mkdirSync(path.join(work, folder))
   if (draft) writeFileSync(draftPath, JSON.stringify(draft))
   if (pictures) writeFileSync(path.join(work, 'p.png'), 'png')
@@ -150,11 +165,41 @@ test('a draft that never passes is kept aside', async t => {
   assert.ok(existsSync(path.join(work, 'go/reading-a.last.json')))
 })
 
+test('a draft handed in meanwhile is not written over', async t => {
+  const other = { by: 'someone else' }
+  const handIn = reply => () => { writeFileSync(paths.draft, JSON.stringify(other)); return JSON.stringify(reply) }
+  assert.deepEqual((await runGo(t, handIn(good()))).draft, other)
+  const changed = await runGo(t, handIn({ edits: [] }), { mode: 'change', draft: good(), task: { feedback: '简介说错了' } })
+  assert.deepEqual([changed.result.status, changed.draft], ['offline', other])
+})
+
+test('the writer stops with the program that started it', async t => {
+  const work = mkdtempSync(path.join(os.tmpdir(), 'lecture-go-'))
+  const asked = Promise.withResolvers()
+  const answer = Promise.withResolvers()
+  const service = await openDeepSeek(async () => { asked.resolve(); await answer.promise; return JSON.stringify(good()) })
+  t.after(async () => { await service.close(); rmSync(work, { recursive: true, force: true }) })
+  mkdirSync(path.join(work, 'requests'))
+  const draftPath = path.join(work, 'a.json')
+  writeFileSync(path.join(work, 'requests/reading-a.request.json'), JSON.stringify({ ...request(), draftPath }))
+  writeFileSync(path.join(work, 'tasks.json'), '[{"key":"reading-a"}]')
+  const parent = spawn(process.execPath, ['-e', `require('node:child_process').spawn(process.execPath, ${JSON.stringify([program, 'write', work, path.join(work, 'tasks.json')])}, { stdio: 'ignore' })`],
+    { env: goEnvironment({ PATH: process.env.PATH, HOME: work, EQB_LECTURE_GO_URL: service.url }), stdio: 'ignore' })
+  await asked.promise
+  const closed = new Promise(resolve => { parent.on('close', resolve) })
+  parent.kill('SIGKILL')
+  await closed
+  await new Promise(resolve => { setTimeout(resolve, 1500) })
+  answer.resolve()
+  await new Promise(resolve => { setTimeout(resolve, 1000) })
+  assert.ok(!existsSync(draftPath))
+})
+
 test('a fix changes what was asked; one that breaks the draft leaves the old one', async t => {
   const path0 = `${overview(good())}/overview`
-  const fixed = await runGo(t, (_, count) => (count === 1 ? '不是 JSON' : JSON.stringify({ edits: [{ path: path0, value: '改过的简介，说的是蓝色巴士每周五进村卖菜。', finding: '1-1-1' }], rejected: [] })), { mode: 'change', draft: good(), task: { feedback: '简介说错了' } })
+  const fixed = await runGo(t, (_, count) => (count <= 2 ? '不是 JSON' : JSON.stringify({ edits: [{ path: path0, value: '改过的简介，说的是蓝色巴士每周五进村卖菜。', finding: '1-1-1' }], rejected: [] })), { mode: 'change', draft: good(), task: { feedback: '简介说错了' } })
   assert.equal(fixed.result.status, 'done')
-  assert.match(readAsk(fixed.asked[1].body).change, /简介说错了[^]*用不了/u, '回答作废时把要改什么再说一遍')
+  assert.match(readAsk(fixed.asked[2].body).change, /简介说错了[^]*用不了/u, '回答作废时把要改什么再说一遍')
   assert.deepEqual(fixed.result.changes.map(({ finding, before }) => [finding, before]), [['1-1-1', group(good()).overview]])
   assert.equal(group(fixed.draft).overview, '改过的简介，说的是蓝色巴士每周五进村卖菜。')
   const broken = await runGo(t, () => JSON.stringify({ edits: [{ path: path0, value: '' }] }), { mode: 'change', draft: good(), task: { feedback: '简介说错了' } })

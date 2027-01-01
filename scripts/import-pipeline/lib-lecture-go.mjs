@@ -52,6 +52,9 @@ export function applyEdits(draft, edits) {
   if (!Array.isArray(edits)) throw new Error('缺 edits 数组')
   const next = clone(draft)
   const changes = []
+  const paths = edits.map(edit => edit?.path)
+  const twice = paths.find((path, index) => paths.indexOf(path) !== index)
+  if (twice !== undefined) throw new Error(`改动 ${twice} 套不上：同一处写了两遍`)
   // Every path counts the draft as the model read it, so what leaves a list goes last and from the back.
   const removed = edits.filter(edit => edit?.remove).sort((a, b) => String(b.path).localeCompare(String(a.path), 'en', { numeric: true }))
   for (const edit of [...edits.filter(entry => !entry?.remove), ...removed]) {
@@ -143,7 +146,27 @@ export function doublePriceNow(now = new Date()) {
   return ![0, 6].includes(beijing.getUTCDay()) && ((hour >= 9 && hour < 12) || (hour >= 14 && hour < 18))
 }
 
-const short = value => { const text = typeof value === 'string' ? value : JSON.stringify(value); return text.length > 300 ? `${text.slice(0, 300)}…` : text }
+// Offsets follow their quotes; nobody has to read them.
+const OFFSETS = new Set(['start', 'end'])
+/** Every field that differs between two drafts: [{ path, before, after }]; a side is undefined where the field is missing. */
+export function draftChanges(before, after, path = '') {
+  if (JSON.stringify(before) === JSON.stringify(after)) return []
+  const nested = value => value && typeof value === 'object'
+  if (!nested(before) || !nested(after) || Array.isArray(before) !== Array.isArray(after)) return [{ path, before, after }]
+  return [...new Set([...Object.keys(before), ...Object.keys(after)])].filter(key => !OFFSETS.has(key)).flatMap(key => draftChanges(before[key], after[key], `${path}/${key}`))
+}
+
+// Only the stretch that differs, with some words around it: two long translations look the same at a glance.
+function differing(before, after) {
+  const [a, b] = [before, after].map(value => [...(typeof value === 'string' ? value : JSON.stringify(value) ?? '')])
+  let head = 0, tail = 0
+  while (head < Math.min(a.length, b.length) && a[head] === b[head]) head += 1
+  while (tail < Math.min(a.length, b.length) - head && a.at(-1 - tail) === b.at(-1 - tail)) tail += 1
+  const cut = list => `${head > 40 ? '…' : ''}${list.slice(Math.max(0, head - 40), list.length - Math.max(0, tail - 40)).join('')}${tail > 40 ? '…' : ''}`
+  return [before === undefined ? '（没有）' : cut(a), after === undefined ? '（删掉）' : cut(b)]
+}
 /** Before and after of every change, for the one who has to confirm it. */
-export const changeLines = changes => changes.map(({ path, finding, before, after }) =>
-  `  ${path.split('/').slice(-4).join('/')}${finding ? `（${finding}）` : ''}\n    改前：${before === undefined ? '（没有）' : short(before)}\n    改后：${after === undefined ? '（删掉）' : short(after)}`).join('\n')
+export const changeLines = changes => changes.map(({ path, before, after }) => {
+  const [was, now] = differing(before, after)
+  return `  ${path.split('/').slice(-4).join('/')}\n    改前：${was}\n    改后：${now}`
+}).join('\n')

@@ -5,9 +5,10 @@
 //   lecture-go.mjs change <lecture work dir> <tasks.json>   [{ key, feedback }]
 // One line per group on stdout, and last a JSON document { groups: [{ key, status, … }] }:
 //   done      the draft passed the checks and is in its place
-//   rejected  the model could not pass the checks; its last try is in go/<key>.last.json, the draft is untouched
-//   offline   no answer from the service; nothing was changed, run it again
-import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+//   rejected  the model could not do it; a last try is in go/<key>.last.json, the draft is untouched
+//   offline   no answer from the service, or the draft was changed meanwhile; nothing was written, run it again
+// It stops when the program that started it is gone, and never writes over a draft it has not read.
+import { appendFileSync, existsSync, linkSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import path from 'node:path'
 import { alignQuotes, applyEdits, changeMessages, draftProblem, parseReply, writeMessages } from './lib-lecture-go.mjs'
@@ -86,22 +87,24 @@ function pictures(request) {
 // Asks for changes until the draft passes. `first` is what to change before the first check, if anything.
 async function settle({ work, key, request, options, draft, first }) {
   const changes = [], rejected = []
+  // What was asked stays in the request until an answer to it could be used.
+  let asking = first
   let problem = first ?? draftProblem(request, draft)
   for (let round = 0; problem; round += 1) {
     if (round === CHANGES + (first ? 1 : 0)) return { status: 'rejected', draft, problem }
-    const feedback = round === 0 && first ? first : `程序检查没过，改到能过：\n${problem}`
+    const feedback = asking ? (problem === asking ? asking : `${asking}\n\n${problem}`) : `程序检查没过，改到能过：\n${problem}`
     const { text } = await ask(work, key, 'change', changeMessages(request, draft, feedback, options))
     try {
       const reply = parseReply(text)
       const applied = applyEdits(draft, reply.edits)
       draft = alignQuotes(request, applied.draft)
+      asking = null
       changes.push(...applied.changes)
       if (Array.isArray(reply.rejected)) rejected.push(...reply.rejected)
       problem = draftProblem(request, draft)
     } catch (error) {
       if (error instanceof Offline) throw error
-      // Asked again with the reason; the first request itself has to be answered, so it is said again.
-      problem = `${round === 0 && first ? `${first}\n\n` : ''}上次的回答用不了：${error.message}`
+      problem = `上次的回答用不了：${error.message}`
     }
   }
   return { status: 'done', draft, changes, rejected }
@@ -119,28 +122,43 @@ async function write(work, { key, missed }, request) {
 
 const change = (work, { key, feedback }, request) => settle({ work, key, request, options: { images: pictures(request) }, draft: read(request.draftPath), first: feedback })
 
+// A draft that someone else handed in meanwhile stays.
+function land(mode, file, draft, readAs) {
+  mkdirSync(path.dirname(file), { recursive: true })
+  const part = `${file}.${process.pid}.part`
+  writeFileSync(part, `${JSON.stringify(draft, null, 2)}\n`)
+  try {
+    if (mode === 'write') linkSync(part, file)
+    else if (readFileSync(file, 'utf8') !== readAs) throw new Offline('草稿在这期间被别人改过，没有动它')
+    else renameSync(part, file)
+  } catch (error) {
+    if (error.code !== 'EEXIST') throw error
+    console.log(`${file} 已经有别人交的稿子，留着`)
+  } finally { rmSync(part, { force: true }) }
+}
+
 async function main([mode, work, tasksFile]) {
   const job = { write, change }[mode]
   if (!job || !tasksFile) throw new Error('用法：lecture-go.mjs write|change <讲评目录> <tasks.json>')
   mkdirSync(path.join(work, 'go'), { recursive: true })
+  const parent = process.ppid
+  setInterval(() => { if (process.ppid !== parent) process.exit(1) }, 500).unref()
   const groups = await Promise.all(read(tasksFile).map(async task => {
     const { key } = task
-    const request = read(path.join(work, 'requests', `${key}.request.json`))
     try {
+      const request = read(path.join(work, 'requests', `${key}.request.json`))
       if (mode === 'write' && existsSync(request.draftPath)) throw new Error(`${request.draftPath} 已经有稿子`)
+      const readAs = mode === 'change' ? readFileSync(request.draftPath, 'utf8') : null
       const { draft, ...result } = await job(work, task, request)
-      const file = result.status === 'done' ? request.draftPath : path.join(work, 'go', `${key}.last.json`)
-      if (draft) {
-        mkdirSync(path.dirname(file), { recursive: true })
-        writeFileSync(`${file}.part`, `${JSON.stringify(draft, null, 2)}\n`)
-        renameSync(`${file}.part`, file)
-      }
+      if (result.status === 'done') land(mode, request.draftPath, draft, readAs)
+      else if (draft) writeFileSync(path.join(work, 'go', `${key}.last.json`), `${JSON.stringify(draft, null, 2)}\n`)
       console.log(`${key} ${result.status}`)
       return { key, ...result }
     } catch (error) {
-      if (!(error instanceof Offline)) throw new Error(`${key}：${error.message}`, { cause: error })
-      console.log(`${key} offline`)
-      return { key, status: 'offline', problem: error.message }
+      // One group's trouble must not lose the answers the others are waiting for.
+      const status = error instanceof Offline ? 'offline' : 'rejected'
+      console.log(`${key} ${status}`)
+      return { key, status, problem: error.message }
     }
   }))
   console.log(JSON.stringify({ groups }, null, 2))

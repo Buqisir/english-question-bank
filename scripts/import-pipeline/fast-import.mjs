@@ -113,7 +113,7 @@ import { CANNOT_TAKE_APART, readTakesApart, takesApartText } from './lib-takes-a
 import { LISTENING_LECTURE_GROUP, advanceListeningLectureReview, listeningDraftDigest, listeningLectureReviewers, listeningLectureStop, repairsOnlineVersion } from './lib-listening-lecture-review.mjs'
 import { overwrittenLines } from './lib-line-restore.mjs'
 import { goEnvironment } from './lecture-go.mjs'
-import { askedLectureWriter, changeLines, doublePriceNow } from './lib-lecture-go.mjs'
+import { askedLectureWriter, changeLines, doublePriceNow, draftChanges } from './lib-lecture-go.mjs'
 import { askedShortLectures, lectureSource, putShortDraftsAside, refreshDraft, writeShortBrief } from './lecture-short.mjs'
 import { againstDrafts, answersFile, askedDualAnswers, dualAnswersProblem, leftoverProblems, leftoverWorker, prepareDualAnswers, settleDualAnswers } from './dual-answers.mjs'
 
@@ -509,8 +509,8 @@ async function prep(ctx, args) {
   declareFastListening({}, declaration, audio)
   const workers = Number(option(own, '--proofreaders') || 7)
   const askedDual = askedDualAnswers(own)
-  recordShortLectures(ctx, own)
   recordLectureWriter(ctx, own)
+  recordShortLectures(ctx, own)
   // Recorded so a compacted or replaced session keeps dispatching this paper the same way (BUB-678).
   const roles = resolveWorkerRoles({ recorded: ctx.state.data.workerRoles, asked: askedWorkerRoles(own),
     initialized: Boolean(ctx.state.steps.init?.finishedAt), dispatched: Boolean(ctx.state.steps['round1-plan']?.finishedAt) })
@@ -3002,7 +3002,8 @@ function recordShortLectures(ctx, args) {
 // independent review and every decision stay where they are. Kept in the state file; absent means claude.
 function recordLectureWriter(ctx, args) {
   const writer = askedLectureWriter(args) ?? ctx.state.data.lectureWriter ?? 'claude'
-  if (writer !== 'claude' && ctx.state.data.shortLectures) fail('讲评短稿和 DeepSeek 写讲评只能选一个：加 --short-lectures off，或加 --lecture-writer claude')
+  const short = askedShortLectures(args)
+  if (writer !== 'claude' && (short ? short === 'on' : ctx.state.data.shortLectures)) fail('讲评短稿和 DeepSeek 写讲评只能选一个：加 --short-lectures off，或加 --lecture-writer claude')
   if (writer === (ctx.state.data.lectureWriter ?? 'claude')) return
   ctx.state.data.lectureWriter = writer
   save(ctx)
@@ -3016,9 +3017,8 @@ const readGo = (work, name, empty) => existsSync(goFile(work, name)) ? readJson(
 const goCost = work => existsSync(goFile(work, 'usage.jsonl'))
   ? readFileSync(goFile(work, 'usage.jsonl'), 'utf8').trim().split('\n').reduce((sum, line) => sum + (JSON.parse(line).listCost ?? 0), 0) : 0
 
-// Runs lecture-go.mjs on these groups and returns what became of each. `offline()` stops the command for groups the
-// service never answered: what was finished is kept, and the same command goes on with the rest.
-async function goLectures(ctx, work, mode, tasks, resume) {
+// Runs lecture-go.mjs on these groups and returns what became of each.
+async function goLectures(ctx, work, mode, tasks) {
   say(`DeepSeek ${mode === 'write' ? '写' : '改'} ${tasks.length} 组讲评：${tasks.map(({ key }) => key).join('、')}${doublePriceNow() ? '（现在是双倍价时段）' : ''}`)
   const before = goCost(work)
   mkdirSync(path.join(work, 'go'), { recursive: true })
@@ -3027,11 +3027,7 @@ async function goLectures(ctx, work, mode, tasks, resume) {
   const { groups } = await run(ctx, `lecture-go-${mode}`, cli('lecture-go.mjs', mode, work, file), { only: goEnvironment() })
   const cost = goCost(work)
   say(`Go 用量：这次 $${(cost - before).toFixed(2)}，本卷共 $${cost.toFixed(2)}（服务标价，双倍价时段已翻倍）`)
-  const offline = () => {
-    const lost = groups.filter(({ status }) => status === 'offline')
-    if (lost.length) throw new Stop(`DeepSeek 没连上，${lost.length} 组没做：\n${lost.map(({ key, problem }) => `- ${key}：${problem}`).join('\n')}\n做好的都留着。过一会儿重跑 ${resume}；一直连不上就加 --lecture-writer claude 改回小工写。`, { resume })
-  }
-  return { groups, offline }
+  return groups
 }
 
 // The writing: groups that could not pass the checks are handed to a worker, and stay with the worker.
@@ -3039,44 +3035,61 @@ async function goWrite(ctx, work, unwritten, resume) {
   const handed = readGo(work, 'handed.json', [])
   const tasks = unwritten.filter(({ key }) => !handed.includes(key)).map(({ key, missed }) => ({ key, missed: missed.length ? missedText(missed) : '' }))
   if (!tasks.length) return
-  const { groups, offline } = await goLectures(ctx, work, 'write', tasks, resume)
+  const groups = await goLectures(ctx, work, 'write', tasks)
   const failed = groups.filter(({ status }) => status === 'rejected')
   if (failed.length) {
     writeJson(goFile(work, 'handed.json'), [...handed, ...failed.map(({ key }) => key)])
     say(`DeepSeek 没写过检查、转给小工写的题组：\n${failed.map(({ key, problem }) => `- ${key}：${problem}`).join('\n')}`)
   }
-  offline()
+  const lost = groups.filter(({ status }) => status === 'offline')
+  if (lost.length) throw new Stop(`DeepSeek 没连上，${lost.length} 组没写：\n${lost.map(({ key, problem }) => `- ${key}：${problem}`).join('\n')}\n写好的都留着。过一会儿重跑 ${resume}；一直连不上就加 --lecture-writer claude 改回小工写。`, { resume })
 }
+
+// What DeepSeek changed in reviewed drafts has to be seen by the Agent, whatever happens in between: the draft as it was
+// before the first change of a round is kept, `unseen.json` names the changed groups until their list has been shown,
+// and the list is the difference of the two files.
+const goBefore = (work, round, key) => goFile(work, `before/${round}/${key}.json`)
+function goChanges(work, drafts) {
+  return readGo(work, 'unseen.json', []).map(({ round, key }) => {
+    const changes = draftChanges(readJson(goBefore(work, round, key)), readJson(drafts.get(key)))
+    return `【${key}】\n${changes.length ? changeLines(changes) : '  没有改动'}`
+  }).join('\n')
+}
+const goSeen = work => rmSync(goFile(work, 'unseen.json'), { force: true })
 
 // Adopted findings: DeepSeek changes the drafts, and the Agent confirms each one by writing `changed`. A finding is
 // sent once; a new `reason` sends it again. Returns the text for the stop, null when a worker wrote all these groups.
-async function goFix(ctx, work, review, resume) {
+async function goFix(ctx, work, review, drafts, resume) {
   const handed = readGo(work, 'handed.json', [])
   const findings = goWrites(ctx) ? review.findings.filter(({ group }) => !handed.includes(group)) : []
   if (!findings.length) return null
+  const round = Number(findings[0].id.split('-')[0])
   const reasons = new Map(readJson(review.file).decisions.map(({ id, reason }) => [id, reason]))
   const fixes = readGo(work, 'fixes.json', {})
-  const fresh = Map.groupBy(findings.filter(({ id, group }) => fixes[group]?.asked[id] !== reasons.get(id)), ({ group }) => group)
+  const fresh = Map.groupBy(findings.filter(({ id }) => fixes[id]?.reason !== reasons.get(id)), ({ group }) => group)
+  const groups = [...new Set(findings.map(({ group }) => group))]
+  const lost = []
   if (fresh.size) {
+    for (const key of fresh.keys()) {
+      const before = goBefore(work, round, key)
+      mkdirSync(path.dirname(before), { recursive: true })
+      if (!existsSync(before)) copyFileSync(drafts.get(key), before)
+    }
+    writeJson(goFile(work, 'unseen.json'), groups.filter(key => existsSync(goBefore(work, round, key))).map(key => ({ round, key })))
     const tasks = [...fresh].map(([key, list]) => ({ key, feedback: `审稿人提了下面这些问题，已经核过、要改：\n${list.map(({ id, question, problem, evidence, suggestion }) =>
       `- 编号 ${id}，第 ${question ?? '?'} 题：${problem}\n  依据：${evidence ?? ''}\n  建议：${suggestion ?? ''}\n  定稿人：${reasons.get(id)}`).join('\n')}` }))
-    const { groups, offline } = await goLectures(ctx, work, 'change', tasks, resume)
-    for (const { key, status, problem, changes = [], rejected = [] } of groups) {
-      if (status === 'offline') continue
-      // A new round of review starts its own list.
-      const same = findings.some(({ id, group }) => group === key && Object.hasOwn(fixes[key]?.asked ?? {}, id))
-      const old = same ? fixes[key] : { asked: {}, changes: [] }
-      fixes[key] = { asked: { ...old.asked, ...Object.fromEntries(fresh.get(key).map(({ id }) => [id, reasons.get(id)])) },
-        changes: [...old.changes, ...changes], rejected, problem: status === 'rejected' ? problem : null }
+    const done = await goLectures(ctx, work, 'change', tasks)
+    for (const { key, status, problem, changes = [], rejected = [] } of done) {
+      if (status === 'offline') { lost.push(`- ${key}：${problem}`); continue }
+      for (const { id } of fresh.get(key)) {
+        const why = rejected.find(({ finding }) => finding === id)?.why
+        fixes[id] = { reason: reasons.get(id), note: status === 'rejected' ? `没改成，草稿没动：${problem}` : why ? `DeepSeek 认为不用改：${why}` : changes.some(({ finding }) => finding === id) ? '' : 'DeepSeek 没说这条改了哪里' }
+      }
     }
     writeJson(goFile(work, 'fixes.json'), fixes)
-    offline()
-  }
-  return [...Map.groupBy(findings, ({ group }) => group)].map(([group, list]) => {
-    const { changes, rejected, problem } = fixes[group]
-    return [`【${group}】`, findingLines(list), changes.length ? changeLines(changes) : '  没有改动',
-      ...rejected.map(({ finding, why }) => `  DeepSeek 认为不用改 ${finding ?? ''}：${why ?? ''}`), ...(problem ? [`  这次改完没过检查，草稿没动：${problem}`] : [])].join('\n')
-  }).join('\n')
+  } else writeJson(goFile(work, 'unseen.json'), groups.map(key => ({ round, key })))
+  return [goChanges(work, drafts), '要确认的意见：', ...findings.map(finding => `${findingLines([finding])}${fixes[finding.id]?.note ? `（${fixes[finding.id].note}）` : ''}`),
+    ...(lost.length ? [`这几组这次没做成，重跑 ${resume} 会接着改；一直连不上就自己改，或加 --lecture-writer claude：`, ...lost] : [])].join('\n')
 }
 
 // `short`: { brief, file, check } when the writer hands in a short draft and the program fills in the full one (BUB-784).
@@ -3111,8 +3124,8 @@ export const groupsSolversMissed = document => byGroup(document && document.comm
 // queue the independent review, settle its findings, queue the analysis PDF check, upload to the local
 // Review, then install the result into the paper directory for the one production submit (BUB-625).
 async function lecture(ctx, args = []) {
-  recordShortLectures(ctx, args)
   recordLectureWriter(ctx, args)
+  recordShortLectures(ctx, args)
   if (!target.local) fail('讲评在本机写好、复核、装回之后才送生产（BUB-625）。先换回本机绑定再跑 lecture；已上线的卷改讲评用 lecture-redo.mjs')
   const candidate = ctx.state.steps['local-preview']?.result?.revisionId
   if (!ctx.state.steps['local-preview']?.finishedAt || !candidate) fail('先完成 preview-local 再写讲评')
@@ -3146,6 +3159,9 @@ async function lecture(ctx, args = []) {
   }
   if (ctx.state.data.lecturePrevious) {
     const carried = carryLectureDrafts({ previous: ctx.state.data.lecturePrevious, work })
+    // A draft a worker wrote stays the worker's.
+    const handed = readGo(ctx.state.data.lecturePrevious, 'handed.json', []).filter(key => carried.includes(key))
+    if (handed.length) writeJson(goFile(work, 'handed.json'), handed)
     delete ctx.state.data.lecturePrevious
     save(ctx)
     say(`题面和答案没变、沿用旧讲评的题组：${carried.join('、') || '无'}`)
@@ -3218,6 +3234,12 @@ async function lecture(ctx, args = []) {
   }
   const text = path.join(qa, 'analysis.txt')
   const reviewDir = path.join(work, 'review')
+  const draftOf = new Map(groups.map(({ key, draft }) => [key, draft]))
+  if (existsSync(goFile(work, 'unseen.json'))) {
+    const unseen = goChanges(work, draftOf)
+    goSeen(work)
+    throw new Stop(`上次中途停了，DeepSeek 已经改过的地方还没看过，先逐处对着原文看，再运行 ${resume}：\n${unseen}`, { resume, writeTo: rel(path.join(reviewDir, 'decisions.json')), drafts: groups.map(source) })
+  }
   const review = advanceLectureReview({ directory: reviewDir, reviewers: lectureReviewers(ctx), drafts })
   if (review.action === 'review') {
     say(`讲评已合稿，派 ${review.reviewers.length} 位只读复核（互不看结果）。复核文件写好后运行：${resume}`)
@@ -3236,9 +3258,10 @@ async function lecture(ctx, args = []) {
     throw new Stop(`复核意见要逐条定采纳或不采纳，都写理由：\n${listed}`, { resume, writeTo: rel(review.file),
       format: FINDING_DECISION_FORMAT })
   }
-  const fixed = review.action === 'fix' ? await goFix(ctx, work, review, resume) : null
+  const fixed = review.action === 'fix' ? await goFix(ctx, work, review, draftOf, resume) : null
   if (fixed) {
-    throw new Stop(`DeepSeek 按采纳的意见改过了，逐处对着原文看：\n${fixed}\n改对的，在 ${rel(review.file)} 该条的 changed 写明改了哪句、改成什么；没改对的，把该条的 reason 写得更清楚再重跑，只重改那一条，也可以自己改草稿。没有改动的意见要自己改，或改成不采纳。`,
+    goSeen(work)
+    throw new Stop(`DeepSeek 按采纳的意见改过了，下面是这一轮改前改后的全部不同，逐处对着原文看：\n${fixed}\n改对的，在 ${rel(review.file)} 该条的 changed 写明改了哪句、改成什么；没改对的，把该条的 reason 写得更清楚再重跑，只重改那一条，也可以自己改草稿。没有改动的意见要自己改，或改成不采纳。`,
       { resume, writeTo: rel(review.file), drafts: groups.map(source) })
   }
   if (review.action === 'fix') throw new Stop(`采纳的意见还没改进草稿，或没在 ${rel(review.file)} 该条的 changed 写明改了哪句、改成什么：\n${listed}`, { resume, writeTo: rel(review.file), drafts: groups.map(source) })

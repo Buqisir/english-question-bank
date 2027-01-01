@@ -9,7 +9,7 @@ export async function openDeepSeek(answer) {
     for await (const part of request) parts.push(part)
     const body = JSON.parse(Buffer.concat(parts))
     asked.push({ body, headers: request.headers })
-    const reply = answer(body, asked.length)
+    const reply = await answer(body, asked.length)
     if (reply?.status) return response.writeHead(reply.status).end('refused')
     response.writeHead(200, { 'content-type': 'text/event-stream' })
     const bytes = Buffer.from(`${(reply?.cut ?? reply).match(/[^]{1,997}/gu).map(content => `data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`).join('')}${reply?.cut ? '' : `data: ${JSON.stringify({ choices: [{ delta: {}, finish_reason: 'stop' }], usage: { prompt_tokens: 10, completion_tokens: 5, opencode: { list_cost: 0.01 } } })}\n\ndata: [DONE]\n\n`}`)

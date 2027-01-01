@@ -116,12 +116,16 @@ test('a paper goes from its proofread pages to a finished done sheet', async t =
   equal(people.writeReviews(shop, [{ group: 'cloze', question: '41', problem: '简介说错了', evidence: '原文第一段', suggestion: '改简介' }]), 3)
   deepSeekSays = ({ draft, change }) => JSON.stringify({ edits: /写清楚点/u.test(change) ? [{ path: `/groups/${Object.keys(draft.groups)[0].replaceAll('/', '~1')}/overview`, value: '改对了的简介。', finding: '1-1-1' }] : [], rejected: [] })
   decide(1, { decision: 'adopt', reason: '确实错了' })
-  match(await shop.stop(/按采纳的意见改过了/u, 'lecture'), /【cloze】\n- 1-1-1 [^\n]*\n {2}没有改动/u)
+  match(await shop.stop(/按采纳的意见改过了/u, 'lecture'), /【cloze】\n {2}没有改动\n要确认的意见：\n- 1-1-1 [^\n]*（DeepSeek 没说这条改了哪里）/u)
   const once = deepSeek.asked.length
   await shop.stop(/没有改动/u, 'lecture')
   equal(deepSeek.asked.length, once, '同一条意见只发一次')
   decide(1, { decision: 'adopt', reason: '确实错了，简介写清楚点' })
   match(await shop.stop(/按采纳的意见改过了/u, 'lecture'), /改后：改对了的简介。/u)
+  // A command that was killed before it could show the changes: the next one shows them, whoever writes now.
+  writeFileSync(path.join(shop.fast, 'lecture/go/unseen.json'), JSON.stringify([{ round: 1, key: 'cloze' }]))
+  decide(1, { decision: 'adopt', reason: '确实错了，简介写清楚点', changed: '早就填了' })
+  match(await shop.stop(/上次中途停了/u, 'lecture', '--lecture-writer', 'claude'), /改后：改对了的简介。/u)
   decide(1, { decision: 'adopt', reason: '确实错了，简介写清楚点', changed: '简介改对了' })
   match(await shop.pass('lecture'), /目检解析 PDF 后运行/u, '讲评装回以前要先看过 PDF')
   match(await shop.pass('lecture'), /讲评已装回本卷/u)
