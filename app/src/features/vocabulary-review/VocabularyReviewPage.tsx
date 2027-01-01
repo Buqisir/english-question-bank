@@ -686,10 +686,10 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
   const wrongWordCount = wrongWordsHere?.count ?? 0
   const reviewEvery = planChoice.reviewEvery ?? 0
   // 定了几份一复习的，错词等复习份，顽固生词另外带，都不占新词；没定的照旧给上次的错词留名额（BUB-797）。
-  const [stubborn, setStubborn] = useState<{ key: string; total: number; ready: number } | null>(null)
+  const [stubborn, setStubborn] = useState<{ key: string; total: number; ready: number; carriedToday: number } | null>(null)
   const stubbornKey = `${activeProgramId}:${activeStudentId}`
   const stubbornHere = reviewEvery && stubborn?.key === stubbornKey ? stubborn : null
-  const stubbornCount = Math.min(stubbornHere?.ready ?? 0, stubbornLimit(planChoice))
+  const stubbornCount = Math.min(stubbornHere?.ready ?? 0, stubbornLimit(planChoice, stubbornHere?.carriedToday))
   const plan = planNewWords(planChoice, reviewEvery ? 0 : wrongWordCount)
   const oncePlan = isOncePlan(planChoice)
   const targetText = targetInput ?? String(oncePlan ? onceWords(planChoice) : plan.fresh)
@@ -761,12 +761,13 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
     if (!planOnScreen || !activeStudentId || !reviewEvery) return
     let cancelled = false
     loadStubbornWords({ programId: activeProgramId, studentId: activeStudentId, sets: recentSets })
-      .then(({ total, readyIds }) => { if (!cancelled) setStubborn({ key: stubbornKey, total, ready: readyIds.length }) })
+      .then(({ total, readyIds, carriedToday }) => { if (!cancelled) setStubborn({ key: stubbornKey, total, ready: readyIds.length, carriedToday }) })
       .catch((error: unknown) => { if (!cancelled) setRequestError(describeError('读取顽固生词', error)) })
     return () => { cancelled = true }
   }, [planOnScreen, activeStudentId, activeProgramId, reviewEvery, recentSets, stubbornKey])
   const cycle = reviewEvery ? reviewCycle(recentSets, reviewEvery, localDay(new Date())) : null
-  const reviewKey = `${activeProgramId}:${activeStudentId}`
+  // 带上日期：今天说了先不复习，下次来还会提醒。
+  const reviewKey = `${activeProgramId}:${activeStudentId}:${localDay(new Date())}`
   // 过到一半的那轮先过完，不拦。
   const reviewNow = Boolean(cycle?.due) && !runId && reviewSkippedFor !== reviewKey
   const shareClipboard = useClipboardCopy()
@@ -1431,8 +1432,9 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
   async function saveRunVocabularySet(id: string) {
     // 结束时再挑一次：中途刷新过页面，或者刚查过，也不会漏、不会多。
     const choice = readPlanChoice(activeStudentId ?? '')
-    const extra = choice.reviewEvery && activeStudentId
-      ? (await loadStubbornWords({ programId: activeProgramId, studentId: activeStudentId, sets: recentSets })).readyIds.slice(0, stubbornLimit(choice)) : []
+    const stubbornNow = choice.reviewEvery && activeStudentId
+      ? await loadStubbornWords({ programId: activeProgramId, studentId: activeStudentId, sets: recentSets }) : null
+    const extra = stubbornNow?.readyIds.slice(0, stubbornLimit(choice, stubbornNow.carriedToday)) ?? []
     const nextSet = await freezeVocabularyReviewRun(id, extra)
     setRecentSets((current) => [nextSet, ...current.filter((item) => item.id !== nextSet.id)])
     return nextSet

@@ -13,11 +13,11 @@ export async function loadStubbornWords({ programId, studentId, sets }: {
   sets: readonly VocabularySetDto[]
 }) {
   const reviews = await loadReviewSets(programId, studentId)
-  if (!reviews.length) return { total: 0, readyIds: [] }
+  if (!reviews.length) return { total: 0, readyIds: [], carriedToday: 0 }
   const [words, { wrong }] = await Promise.all([
     getSuggestedVocabularyMeaningRecall(studentId, VOCABULARY_WORD_LIMIT, localDay(new Date()), programId),
     getVocabularyMarkStates(studentId, programId),
   ])
-  const { all, ready } = pickStubbornWords({ words, reviews, sets, wrongIds: wrong.map(({ entryId }) => entryId) })
-  return { total: all.length, readyIds: ready.map(({ id }) => id) }
+  const { all, ready, carriedToday } = pickStubbornWords({ words, reviews, sets, wrongIds: wrong.map(({ entryId }) => entryId), today: localDay(new Date()) })
+  return { total: all.length, readyIds: ready.map(({ id }) => id), carriedToday }
 }

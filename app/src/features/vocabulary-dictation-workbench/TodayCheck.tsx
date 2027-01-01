@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Button } from '../../shared-ui/Button.tsx'
 import { Checkbox } from '../../shared-ui/Checkbox.tsx'
-import { VOCABULARY_WORD_LIMIT, getSuggestedVocabularyMeaningRecall, getVocabularyMarkStates, listVocabularySets, type VocabularyMeaningRecallRecordDto, type VocabularyMeaningSuggestionDto, type VocabularySetDto } from '../../services/vocabulary'
+import { VOCABULARY_WORD_LIMIT, getSuggestedVocabularyMeaningRecall, getVocabularyMarkStates, listVocabularySets, type VocabularyMeaningRecallRecordDto, type VocabularyMeaningSuggestionDto, type VocabularySetDto, type VocabularySetLibraryItemDto } from '../../services/vocabulary'
 import { isReviewSet, localDay, stubbornInSet } from '../vocabulary-review/reviewCycle.ts'
+import { loadReviewSets } from '../vocabulary-review/stubbornWords.ts'
 import { isOncePlan, pickTodayCheck, readPlanChoice } from '../vocabulary-review/weekPlan.ts'
 
 const today = () => localDay(new Date())
@@ -16,7 +17,7 @@ export function TodayCheck({ programId, studentId, records, busy, onStart }: {
   busy: boolean
   onStart: (entries: VocabularyMeaningSuggestionDto[]) => void
 }) {
-  const [source, setSource] = useState<{ words: VocabularyMeaningSuggestionDto[]; sets: VocabularySetDto[]; wrongIds: string[] } | null>(null)
+  const [source, setSource] = useState<{ words: VocabularyMeaningSuggestionDto[]; sets: VocabularySetDto[]; reviews: readonly VocabularySetLibraryItemDto[]; wrongIds: string[] } | null>(null)
   const [failed, setFailed] = useState(false)
   const [wholeChecked, setWholeSet] = useState(false)
   useEffect(() => {
@@ -25,9 +26,10 @@ export function TodayCheck({ programId, studentId, records, busy, onStart }: {
       getSuggestedVocabularyMeaningRecall(studentId, VOCABULARY_WORD_LIMIT, today(), programId),
       listVocabularySets(programId, studentId),
       getVocabularyMarkStates(studentId, programId),
-    ]).then(([words, sets, { wrong }]) => {
+      readPlanChoice(studentId).reviewEvery ? loadReviewSets(programId, studentId) : [],
+    ]).then(([words, sets, { wrong }, reviews]) => {
       if (cancelled) return
-      setSource({ words, sets, wrongIds: wrong.map(({ entryId }) => entryId) })
+      setSource({ words, sets, reviews, wrongIds: wrong.map(({ entryId }) => entryId) })
       setFailed(false)
     }).catch(() => { if (!cancelled) setFailed(true) })
     return () => { cancelled = true }
@@ -38,7 +40,10 @@ export function TodayCheck({ programId, studentId, records, busy, onStart }: {
   const wholeSet = once || wholeChecked
   const latestSet = source?.sets.filter((set) => localDay(set.createdAt) < today()).reduce<VocabularySetDto | null>((latest, set) => !latest || set.createdAt > latest.createdAt ? set : latest, null)
   const reviewSet = Boolean(latestSet && isReviewSet(latestSet))
-  const pick = source && pickTodayCheck({ ...source, choice, today: today(), wholeSet, stubbornIds: choice.reviewEvery && latestSet ? stubbornInSet(latestSet, source.sets) : undefined })
+  // 同一天收的几组是一份，都算。
+  const stubbornIds = choice.reviewEvery && source && latestSet
+    ? new Set(source.sets.filter((set) => localDay(set.createdAt) === localDay(latestSet.createdAt)).flatMap((set) => [...stubbornInSet(set, source.reviews)])) : undefined
+  const pick = source && pickTodayCheck({ ...source, choice, today: today(), wholeSet, stubbornIds })
   const entries = pick ? [...pick.missed, ...pick.learned, ...pick.wrong, ...pick.fading] : []
   const parts = pick ? [
     pick.missed.length > 0 && `缺课没查的 ${pick.missed.length} 个`,

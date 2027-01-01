@@ -62,7 +62,7 @@ export function VocabularyWeekPlanDialog({ open, onClose, vocabularySet, entries
   const passed = new Set(marks?.passedEntryIds)
   const passedCount = entries.filter((entry) => passed.has(entry.id)).length
   // 复习份已经挑好了；定了几份一复习的，错词等到复习份，不提前加进来。
-  const reviewing = isReviewSet(vocabularySet)
+  const reviewing = Boolean(choice.reviewEvery) && isReviewSet(vocabularySet)
   const hasMarks = !reviewing && !choice.reviewEvery && (wrong.length > 0 || passedCount > 0)
   const wrongIds = new Set(carried.map((state) => state.entryId))
   const allWords = entries.map(({ id, headword }) => ({ id, headword }))
