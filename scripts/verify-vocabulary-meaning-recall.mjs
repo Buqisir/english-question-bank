@@ -668,6 +668,10 @@ console.log('PASS: frozen meaning recall records, cross-day recovery, suggestion
     const picked = pickReviewWords({ words: [...pool, state('old'), state('oldwrong')], sets: [one, two], wrongIds: ['b5', 'oldwrong'], choice })
     assert.deepEqual(picked.ordered.slice(0, 4).map(({ id }) => id), ['b5', 'a1', 'b1', 'b2'], '还错着的、这一轮错过的、没查过的、最快忘的')
     assert.deepEqual([picked.ordered.length, picked.missed, picked.unchecked, picked.suggested], [60, 2, 1, 2], '默认只放这一轮的错词（Owner 2026-12-31）；以前的旧词不进来')
+    const switched = { words: [...pool, state('old'), state('oldwrong', { lastCheckedDate: '2026-12-13', lastForgottenDate: '2026-12-13' }), state('ancient', { lastCheckedDate: '2026-11-01', lastForgottenDate: '2026-11-01' })], sets: [one, two], wrongIds: [], choice }
+    assert.ok(pickReviewWords({ ...switched, first: true }).ordered.some(({ id }) => id === 'oldwrong'), '刚换成这种背法：这几份期间查错的旧词留到第一次复习')
+    assert.ok(!pickReviewWords({ ...switched, first: true }).ordered.some(({ id }) => id === 'old' || id === 'ancient'), '早就没查的、没错的不进来')
+    assert.ok(!pickReviewWords(switched).ordered.some(({ id }) => id === 'oldwrong'), '复习过以后只看这一轮')
     const clean = one.entries.map(({ id }) => state(id))
     assert.deepEqual([pickReviewWords({ words: clean, sets: [one], wrongIds: [], choice }).suggested], [10], '一个没错，给平时一份的量')
     const notYet = pool.map((item) => item.id.startsWith('b') ? { ...item, lastCheckedDate: '2026-12-13', lastForgottenDate: null } : item)

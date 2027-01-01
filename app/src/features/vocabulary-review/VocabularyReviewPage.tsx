@@ -2102,7 +2102,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
               {stubbornHere && stubbornHere.total > 0 && <><br />顽固生词 {stubbornHere.total} 个，这次放 {stubbornCount} 个</>}
             </p>}
             {reviewNow && activeStudentId ? (
-              <ReviewSetStart key={reviewKey} programId={activeProgramId} studentId={activeStudentId} sets={cycle!.sets} lessons={cycle!.done} choice={planChoice}
+              <ReviewSetStart key={reviewKey} programId={activeProgramId} studentId={activeStudentId} sets={cycle!.sets} first={cycle!.first} lessons={cycle!.done} choice={planChoice}
                 busy={requestBusy} onCheck={() => props.onOpenVocabularyDictationWorkbench(activeProgramId, activeStudentId, 'today')} onCreate={(entryIds) => void generateReviewSet(entryIds)} onSkip={nextEntry ? () => setReviewSkippedFor(reviewKey) : undefined} />
             ) : nextEntry ? <>
               {!oncePlan && <>

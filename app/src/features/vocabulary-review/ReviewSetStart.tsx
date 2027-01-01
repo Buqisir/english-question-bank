@@ -8,11 +8,13 @@ import { localDay, pickReviewWords } from './reviewCycle.ts'
 import type { PlanChoice } from './weekPlan.ts'
 
 /** 到了复习那份：先把上一组查完，再挑好这一轮的错词，老师看一眼就能生成；也可以先不复习（BUB-797）。 */
-export function ReviewSetStart({ programId, studentId, sets, lessons, choice, busy, onCheck, onCreate, onSkip }: {
+export function ReviewSetStart({ programId, studentId, sets, first, lessons, choice, busy, onCheck, onCreate, onSkip }: {
   programId: string
   studentId: string
   /** 这一轮发过的词组。 */
   sets: readonly VocabularySetDto[]
+  /** 以前没有复习过。 */
+  first: boolean
   lessons: number
   choice: PlanChoice
   busy: boolean
@@ -36,7 +38,7 @@ export function ReviewSetStart({ programId, studentId, sets, lessons, choice, bu
     return () => { cancelled = true }
   }, [programId, studentId, attempt])
 
-  const pick = source && pickReviewWords({ ...source, sets, choice })
+  const pick = source && pickReviewWords({ ...source, sets, first, choice })
   const count = pick ? Math.min(pick.ordered.length, chosenCount ?? pick.suggested) : 0
   const chosen = pick?.ordered.slice(0, count) ?? []
   const missed = Math.min(count, pick?.missed ?? 0)

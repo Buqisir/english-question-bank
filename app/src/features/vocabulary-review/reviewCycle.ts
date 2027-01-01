@@ -36,7 +36,7 @@ function cycleSets<T extends CycleSet>(sets: readonly T[], every: number) {
 export function reviewCycle<T extends CycleSet>(sets: readonly T[], every: number, today: string) {
   const { days, learned } = cycleSets(sets, every)
   const reached = days.length >= every
-  return { done: days.length, sets: learned, reached, due: reached && days.at(-1)! < today }
+  return { done: days.length, sets: learned, first: !sets.some(isReviewSet), reached, due: reached && days.at(-1)! < today }
 }
 
 type ReviewWord = {
@@ -50,16 +50,19 @@ type ReviewWord = {
  * 复习份放哪些：默认就是这一轮里错过的（上次还错着的在最前）；老师把个数调大，再补没查过的和最快忘的。
  * 一个都没错过时，按平时一份的量给快忘的。发下去以后还没查过的算 unchecked：先查完，才知道哪些是错词。
  */
-export function pickReviewWords<T extends ReviewWord>({ words, sets, wrongIds, choice }: {
+export function pickReviewWords<T extends ReviewWord>({ words, sets, first = false, wrongIds, choice }: {
   words: readonly T[]
   sets: readonly CycleSet[]
+  /** 这个学生还没复习过：这几份期间查错的旧词也一起带上，不然换成这种背法时它们就没人管了。 */
+  first?: boolean
   wrongIds: readonly string[]
   choice: PlanChoice
 }) {
   const inCycle = new Set(sets.flatMap(({ entries }) => entries.map(({ id }) => id)))
   const start = sets.map(({ createdAt }) => localDay(createdAt)).sort()[0] ?? ''
   const stillWrong = new Set(wrongIds)
-  const pool = words.filter(({ id }) => inCycle.has(id))
+  const pool = words.filter(({ id, lastCheckedDate, lastForgottenDate }) => inCycle.has(id)
+    || (first && lastCheckedDate !== null && lastCheckedDate >= start && (stillWrong.has(id) || lastForgottenDate === lastCheckedDate)))
   const byRisk = (left: T, right: T) => (left.recallProbability ?? 0) - (right.recallProbability ?? 0)
   const wrong = pool.filter(({ id }) => stillWrong.has(id)).sort(byRisk)
   const slipped = pool.filter(({ id, lastForgottenDate }) => !stillWrong.has(id) && lastForgottenDate !== null && lastForgottenDate >= start).sort(byRisk)
