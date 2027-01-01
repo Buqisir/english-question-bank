@@ -36,8 +36,9 @@ import { Surface } from '../../shared-ui/Surface'
 import { Dialog } from '../../shared-ui/Dialog'
 import { VocabularyWeekPlanDialog } from './VocabularyWeekPlanDialog.tsx'
 import { PlanFields, PlanReviewDays } from './PlanFields.tsx'
+import { loadStubbornWords } from './stubbornWords.ts'
 import { ReviewSetStart } from './ReviewSetStart.tsx'
-import { REVIEW_EVERY_OPTIONS, localDay, reviewCycle, reviewSetTitle } from './reviewCycle.ts'
+import { REVIEW_EVERY_OPTIONS, localDay, reviewCycle, reviewSetTitle, stubbornLimit } from './reviewCycle.ts'
 import { isOncePlan, onceWords, planNewWords, readPlanChoice, savePlanChoice, type PlanChoice } from './weekPlan.ts'
 import { coursePlace, groupName } from './coursePlace.ts'
 import { Button } from '../../shared-ui/Button.tsx'
@@ -683,11 +684,16 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
   const planChoice = readPlanChoice(activeStudentId ?? '')
   const wrongWordsHere = wrongWords?.studentId === activeStudentId && wrongWords.programId === activeProgramId ? wrongWords : null
   const wrongWordCount = wrongWordsHere?.count ?? 0
-  const plan = planNewWords(planChoice, wrongWordCount)
-  const oncePlan = isOncePlan(planChoice)
-  const targetText = targetInput ?? String(oncePlan ? onceWords(planChoice) : plan.fresh)
-  const targetCount = Math.max(1, Math.min(VOCABULARY_WORD_LIMIT, Math.trunc(Number(targetText)) || 1))
   const reviewEvery = planChoice.reviewEvery ?? 0
+  // 定了几份一复习的，名额里留给顽固生词；没定的照旧留给上次的错词（BUB-797）。
+  const [stubborn, setStubborn] = useState<{ key: string; total: number; ready: number } | null>(null)
+  const stubbornKey = `${activeProgramId}:${activeStudentId}`
+  const stubbornHere = reviewEvery && stubborn?.key === stubbornKey ? stubborn : null
+  const stubbornCount = Math.min(stubbornHere?.ready ?? 0, stubbornLimit(planChoice))
+  const plan = planNewWords(planChoice, reviewEvery ? stubbornCount : wrongWordCount)
+  const oncePlan = isOncePlan(planChoice)
+  const targetText = targetInput ?? String(oncePlan ? Math.max(1, onceWords(planChoice) - stubbornCount) : plan.fresh)
+  const targetCount = Math.max(1, Math.min(VOCABULARY_WORD_LIMIT, Math.trunc(Number(targetText)) || 1))
   // 到了该复习的那次，老师也可以先不复习、照常过新词；下次来再提醒。
   const [reviewSkippedFor, setReviewSkippedFor] = useState<string | null>(null)
   const changePlan = (choice: PlanChoice) => {
@@ -751,6 +757,14 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       .catch(() => { if (!cancelled) setWrongWords({ studentId, programId: activeProgramId, count: null }) })
     return () => { cancelled = true }
   }, [planOnScreen, activeStudentId, activeProgramId])
+  useEffect(() => {
+    if (!planOnScreen || !activeStudentId || !reviewEvery) return
+    let cancelled = false
+    loadStubbornWords({ programId: activeProgramId, studentId: activeStudentId, sets: recentSets })
+      .then(({ total, readyIds }) => { if (!cancelled) setStubborn({ key: stubbornKey, total, ready: readyIds.length }) })
+      .catch((error: unknown) => { if (!cancelled) setRequestError(describeError('读取顽固生词', error)) })
+    return () => { cancelled = true }
+  }, [planOnScreen, activeStudentId, activeProgramId, reviewEvery, recentSets, stubbornKey])
   const cycle = reviewEvery ? reviewCycle(recentSets, reviewEvery, localDay(new Date())) : null
   const reviewKey = `${activeProgramId}:${activeStudentId}`
   // 过到一半的那轮先过完，不拦。
@@ -1415,7 +1429,11 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
   }
 
   async function saveRunVocabularySet(id: string) {
-    const nextSet = await freezeVocabularyReviewRun(id)
+    // 结束时再挑一次：中途刷新过页面，或者刚查过，也不会漏、不会多。
+    const choice = readPlanChoice(activeStudentId ?? '')
+    const extra = choice.reviewEvery && activeStudentId
+      ? (await loadStubbornWords({ programId: activeProgramId, studentId: activeStudentId, sets: recentSets })).readyIds.slice(0, stubbornLimit(choice)) : []
+    const nextSet = await freezeVocabularyReviewRun(id, extra)
     setRecentSets((current) => [nextSet, ...current.filter((item) => item.id !== nextSet.id)])
     return nextSet
   }
@@ -2081,6 +2099,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
             </div>}
             {cycle && !reviewNow && <p className="vocabulary-plan-sum">
               {cycle.due ? `已背 ${cycle.done} 份，该复习了` : cycle.reached ? `已背 ${cycle.done} 份，下次来复习` : `这一轮已背 ${cycle.done} 份，再背 ${reviewEvery - cycle.done} 份就复习`}
+              {stubbornHere && stubbornHere.total > 0 && <><br />顽固生词 {stubbornHere.total} 个，这次放 {stubbornCount} 个</>}
             </p>}
             {reviewNow && activeStudentId ? (
               <ReviewSetStart key={reviewKey} programId={activeProgramId} studentId={activeStudentId} sets={cycle!.sets} lessons={cycle!.done} choice={planChoice}
@@ -2093,8 +2112,8 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                 <PlanReviewDays choice={planChoice} onChange={changePlan} disabled={requestBusy} />
                 <p className="vocabulary-plan-sum">
                   新背 {plan.newDays} 天，每天 {planChoice.perDay} 个，共 {plan.total} 个
-                  {plan.carried > 0 && (plan.carried < wrongWordCount ? `；上次错了 ${wrongWordCount} 个，最多占一半，先排 ${plan.carried} 个` : `；上次的错词占 ${plan.carried} 个`)}
-                  {wrongWordsHere?.count === null && '；没读到上次的错词，没有扣掉'}
+                  {!reviewEvery && plan.carried > 0 && (plan.carried < wrongWordCount ? `；上次错了 ${wrongWordCount} 个，最多占一半，先排 ${plan.carried} 个` : `；上次的错词占 ${plan.carried} 个`)}
+                  {!reviewEvery && wrongWordsHere?.count === null && '；没读到上次的错词，没有扣掉'}
                   {targetInput !== null && targetCount !== plan.fresh && `；照计划要新过 ${plan.fresh} 个`}
                 </p>
               </>}
@@ -2110,7 +2129,10 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                   value={targetText}
                   onChange={(event) => setTargetInput(event.target.value)}
                   onBlur={() => {
-                    if (oncePlan) changePlan({ ...planChoice, onceCount: targetCount })
+                    if (oncePlan) {
+                      changePlan({ ...planChoice, onceCount: Math.min(VOCABULARY_WORD_LIMIT, targetCount + stubbornCount) })
+                      if (stubbornCount) setTargetInput(String(targetCount))
+                    }
                     else setTargetInput(String(targetCount))
                   }}
                 />

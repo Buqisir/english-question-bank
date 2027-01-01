@@ -55,9 +55,9 @@ export function VocabularyWeekPlanDialog({ open, onClose, vocabularySet, entries
   const carried = wrong.slice(0, planNewWords(choice, wrong.length).carried)
   const passed = new Set(marks?.passedEntryIds)
   const passedCount = entries.filter((entry) => passed.has(entry.id)).length
-  // 复习份已经是按错过的和快忘的挑好的：上次对的也要重背，错的也不再加一遍。
+  // 复习份已经挑好了；定了几份一复习的，错词等到复习份，不提前加进来。
   const reviewing = isReviewSet(vocabularySet)
-  const hasMarks = !reviewing && (wrong.length > 0 || passedCount > 0)
+  const hasMarks = !reviewing && !choice.reviewEvery && (wrong.length > 0 || passedCount > 0)
   const wrongIds = new Set(carried.map((state) => state.entryId))
   const allWords = entries.map(({ id, headword }) => ({ id, headword }))
   const continuing = hasMarks && continueFromMarks

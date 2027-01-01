@@ -453,10 +453,11 @@ export async function undoVocabularyReviewRun(runId: string, expectedEntryId: st
   return body.reviewRun as VocabularyReviewRunDto
 }
 
-export async function freezeVocabularyReviewRun(runId: string, title?: string): Promise<VocabularySetDto> {
+/** extraEntryIds：排在新词前面一起发的旧词（顽固生词）。 */
+export async function freezeVocabularyReviewRun(runId: string, extraEntryIds: string[] = []): Promise<VocabularySetDto> {
   const body = await requestJson(`/api/vocabulary/review-runs/${encodeURIComponent(runId)}/freeze`, {
     method: 'POST',
-    body: JSON.stringify(title ? { title } : {}),
+    body: JSON.stringify(extraEntryIds.length ? { extraEntryIds } : {}),
   })
   return body.vocabularySet as VocabularySetDto
 }

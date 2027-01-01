@@ -100,15 +100,13 @@ const REFRESH_WORDS = 10
  * 今天上课该查哪些，不用勾词组（Owner 2026-12-30）：最近一组里背到今天的、上次错的、再加几个快忘的旧词。
  * 天天上课就只查昨天为止背过的，查过的不重来；wholeSet 是老师说整组都查，整份背一周的本来就整组查。
  */
-export function pickTodayCheck<T extends CheckWord>({ words, sets, wrongIds, choice, today, wholeSet = isOncePlan(choice), reviewSet = false }: {
+export function pickTodayCheck<T extends CheckWord>({ words, sets, wrongIds, choice, today, wholeSet = isOncePlan(choice) }: {
   words: readonly T[]
   sets: ReadonlyArray<{ createdAt: string; entries: ReadonlyArray<{ id: string }> }>
   wrongIds: readonly string[]
   choice: PlanChoice
   today: string
   wholeSet?: boolean
-  /** 最近一组是复习份：错词已经在里面，没有另外留名额（BUB-797）。 */
-  reviewSet?: boolean
 }) {
   const dated = sets.map((set) => ({ date: localDate(set.createdAt), entries: set.entries })).filter(({ date }) => date < today)
   const setDate = dated.reduce((latest, { date }) => (date > latest ? date : latest), '')
@@ -116,8 +114,9 @@ export function pickTodayCheck<T extends CheckWord>({ words, sets, wrongIds, cho
   const byId = new Map(words.map((word) => [word.id, word]))
   const total = isOncePlan(choice) ? onceWords(choice) : planNewWords(choice, 0).total
   const { slots, dayName } = setDate ? learnedSlots(choice, setDate, today) : { slots: 0, dayName: '' }
+  // 定了几份一复习的，错词等到复习份，没有占名额（BUB-797）。
   // 错词排在最前面，所以前几个名额不是这组的词；这组比计划少几个，就是给错词留了几个。
-  const carriedSlots = reviewSet ? 0 : Math.max(0, Math.min(Math.floor(total / 2), total - setIds.length))
+  const carriedSlots = choice.reviewEvery ? 0 : Math.max(0, Math.min(Math.floor(total / 2), total - setIds.length))
   // 收词以后还没在课上查过的才算。
   const pending = (ids: readonly string[]) => ids.flatMap((id) => {
     const word = byId.get(id)
@@ -136,6 +135,8 @@ export function pickTodayCheck<T extends CheckWord>({ words, sets, wrongIds, cho
     for (const { id } of picked) taken.add(id)
     return picked
   }
+  // 定了几份一复习的，平时只查上一份；错词等复习份，再错的进顽固生词（Owner 2026-12-31）。
+  if (choice.reviewEvery) return { missed, learned, wrong: [], fading: [], dayName, wholeCount: whole.length }
   const wrong = take(wrongIds.flatMap((id) => byId.get(id) ?? []), Math.floor(total / 2))
   const inSet = new Set(setIds)
   const wrongLeft = new Set(wrongIds) // 错词最多占一半，多出来的留到下次，不从快忘的里再混进来

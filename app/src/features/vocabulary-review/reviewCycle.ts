@@ -11,7 +11,7 @@ export const REVIEW_EVERY_OPTIONS = [
 ]
 
 /** 复习那份靠名字认，换一台设备也认得；改掉开头这三个字就当普通词组。 */
-const REVIEW_TITLE = '复习周'
+export const REVIEW_TITLE = '复习周'
 export const reviewSetTitle = (count: number) => `${REVIEW_TITLE} · ${count}词`
 export const isReviewSet = (set: { title: string }) => set.title.startsWith(REVIEW_TITLE)
 
@@ -22,11 +22,10 @@ export const localDay = (time: string | Date) => {
   return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-')
 }
 
-/** 复习份前面那一轮发过的词组；没复习过就取最近 every 次。同一天收的几组算一份。before 是复习份自己的时间。 */
-function cycleSets<T extends CycleSet>(sets: readonly T[], every: number, before = '\uffff') {
-  const earlier = sets.filter(({ createdAt }) => createdAt < before)
-  const lastReview = earlier.filter(isReviewSet).reduce((latest, { createdAt }) => createdAt > latest ? createdAt : latest, '')
-  const learned = earlier.filter((set) => !isReviewSet(set) && set.createdAt > lastReview)
+/** 上次复习以后发过的词组；没复习过就取最近 every 次。同一天收的几组算一份。 */
+function cycleSets<T extends CycleSet>(sets: readonly T[], every: number) {
+  const lastReview = sets.filter(isReviewSet).reduce((latest, { createdAt }) => createdAt > latest ? createdAt : latest, '')
+  const learned = sets.filter((set) => !isReviewSet(set) && set.createdAt > lastReview)
   const days = [...new Set(learned.map(({ createdAt }) => localDay(createdAt)))].sort()
   if (lastReview) return { days, learned }
   const recent = days.slice(-every)
@@ -60,8 +59,7 @@ export function pickReviewWords<T extends ReviewWord>({ words, sets, wrongIds, c
   const inCycle = new Set(sets.flatMap(({ entries }) => entries.map(({ id }) => id)))
   const start = sets.map(({ createdAt }) => localDay(createdAt)).sort()[0] ?? ''
   const stillWrong = new Set(wrongIds)
-  // 上一轮留下来、到现在还错着的，也跟着复习。
-  const pool = words.filter(({ id }) => inCycle.has(id) || stillWrong.has(id))
+  const pool = words.filter(({ id }) => inCycle.has(id))
   const byRisk = (left: T, right: T) => (left.recallProbability ?? 0) - (right.recallProbability ?? 0)
   const wrong = pool.filter(({ id }) => stillWrong.has(id)).sort(byRisk)
   const slipped = pool.filter(({ id, lastForgottenDate }) => !stillWrong.has(id) && lastForgottenDate !== null && lastForgottenDate >= start).sort(byRisk)
@@ -72,18 +70,46 @@ export function pickReviewWords<T extends ReviewWord>({ words, sets, wrongIds, c
   for (const { createdAt, entries } of sets) for (const { id } of entries) if (localDay(createdAt) > (givenOn.get(id) ?? '')) givenOn.set(id, localDay(createdAt))
   const unchecked = rest.filter(({ id, lastCheckedDate }) => !lastCheckedDate || lastCheckedDate <= (givenOn.get(id) ?? ''))
   const fading = rest.filter((word) => !unchecked.includes(word)).sort(byRisk)
-  const usual = isOncePlan(choice) ? onceWords(choice) : planNewWords(choice, 0).total
+  const usual = usualCount(choice)
   const ordered = [...missed, ...unchecked, ...fading]
   return { ordered, missed: missed.length, unchecked: unchecked.length, suggested: missed.length || Math.min(ordered.length, usual) }
 }
 
-/** 复习份之后那次课，这一轮没重背的也要查一遍；查过的不重来。 */
-export function restOfCycle<T extends { id: string; lastRecallDate: string | null }>(words: readonly T[], sets: readonly CycleSet[], every: number, today: string) {
-  const latest = sets.filter(({ createdAt }) => localDay(createdAt) < today)
-    .reduce<CycleSet | null>((newest, set) => !newest || set.createdAt > newest.createdAt ? set : newest, null)
-  if (!latest || !isReviewSet(latest)) return []
-  const reviewed = new Set(latest.entries.map(({ id }) => id))
-  const inCycle = new Set(cycleSets(sets, Math.max(1, every), latest.createdAt).learned.flatMap(({ entries }) => entries.map(({ id }) => id)))
-  const since = localDay(latest.createdAt)
-  return words.filter(({ id, lastRecallDate }) => inCycle.has(id) && !reviewed.has(id) && (!lastRecallDate || lastRecallDate <= since))
+type StubbornWord = {
+  id: string
+  sourceSetIds: readonly string[]
+  lastCheckedDate: string | null
+  lastForgottenDate: string | null
+  meaningStatus: string
+}
+
+/** 平时一份是几个：整份背就是那个数，分到每天就是几天加起来。 */
+const usualCount = (choice: PlanChoice) => isOncePlan(choice) ? onceWords(choice) : planNewWords(choice, 0).total
+
+/** 一份里最多放几个顽固生词。 */
+export const stubbornLimit = (choice: PlanChoice) => Math.floor(usualCount(choice) / 5)
+
+/**
+ * 顽固生词：复习份背完再查还错的（Owner 2026-12-31：一个周期内没背下来的就是顽固生词）。
+ * 下一轮每份穿插一些，最多占五分之一；上一份刚放过的隔一份再来。之后隔天连对两次（improved）就不算了。
+ * ready 按最久没查的排，用的时候取前 stubbornLimit 个。
+ */
+export function pickStubbornWords<T extends StubbornWord>({ words, reviews, sets, wrongIds }: {
+  words: readonly T[]
+  reviews: ReadonlyArray<{ id: string; createdAt: string }>
+  sets: readonly CycleSet[]
+  wrongIds: readonly string[]
+}) {
+  const reviewDays = new Map(reviews.map(({ id, createdAt }) => [id, localDay(createdAt)]))
+  const wrong = new Set(wrongIds)
+  const all = words.filter(({ id, sourceSetIds, lastCheckedDate, lastForgottenDate, meaningStatus }) => sourceSetIds.some((setId) => {
+    const day = reviewDays.get(setId)
+    if (!day) return false
+    return (meaningStatus !== 'improved' && (lastForgottenDate ?? '') > day) || (wrong.has(id) && (lastCheckedDate ?? '') > day)
+  }))
+  const lastDay = sets.reduce((latest, { createdAt }) => localDay(createdAt) > latest ? localDay(createdAt) : latest, '')
+  const justGiven = new Set(sets.filter((set) => !isReviewSet(set) && localDay(set.createdAt) === lastDay).flatMap(({ entries }) => entries.map(({ id }) => id)))
+  const ready = all.filter(({ id }) => !justGiven.has(id))
+    .sort((left, right) => (left.lastCheckedDate ?? '').localeCompare(right.lastCheckedDate ?? ''))
+  return { all, ready }
 }

@@ -2191,7 +2191,11 @@ export function freezeVocabularySet({ userDb, bankDb }, userId, runId, input = {
     if (!program) throw new VocabularyStoreError('词汇课程不存在。', 404, 'program_not_found')
     const entriesById = new Map(program.entries.map((entry) => [entry.id, entry]))
     const id = `vocabulary-set-${randomUUID()}`
-    const snapshots = decisions.map(({ entry_id: entryId }) => {
+    // 顽固生词排在新词前面一起发（BUB-797）；课程里已经没有的就略过，不挡住新词。
+    const extraIds = (Array.isArray(input?.extraEntryIds) ? input.extraEntryIds : []).filter((entryId) => entriesById.has(entryId))
+    const entryIds = [...new Set([...extraIds, ...decisions.map(({ entry_id: entryId }) => entryId)])]
+    normalizeTarget(entryIds.length)
+    const snapshots = entryIds.map((entryId) => {
       const entry = entriesById.get(entryId)
       if (!entry) throw new VocabularyStoreError('生词集引用了不存在的词条。', 409, 'vocabulary_entry_drift')
       return snapshotEntry(entry, id)

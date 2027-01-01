@@ -974,8 +974,10 @@ for (const expectedRunId of [continuousDayRun.id, undefined]) {
 }
 assert.deepEqual(getCurrentVocabularyReviewRun(userDb, 'teacher-a', studentB.id, afterClass.programId).decisionOrder,
   [entries[0].id, entries[1].id])
-const partialSet = freezeVocabularySet(dbs, 'teacher-a', afterClass.id)
-assert.deepEqual(partialSet.entries.map((entry) => entry.id), [entries[1].id])
+// 顽固生词排在新词前面一起发；重复的只放一次，课程里没有的略过（BUB-797）。
+const partialSet = freezeVocabularySet(dbs, 'teacher-a', afterClass.id, { extraEntryIds: [entries[2].id, entries[1].id, entries[2].id, 'not-in-program'] })
+assert.deepEqual(partialSet.entries.map((entry) => entry.id), [entries[2].id, entries[1].id])
+assert.equal(partialSet.entryCount, 2)
 assert.equal(freezeVocabularySet(dbs, 'teacher-a', afterClass.id).id, partialSet.id)
 assert.equal(getVocabularyProgress(userDb, 'teacher-a', studentB.id, afterClass.programId).cursor, 2)
 
