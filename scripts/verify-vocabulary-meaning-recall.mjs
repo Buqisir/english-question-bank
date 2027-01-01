@@ -26,6 +26,7 @@ import {
   voidVocabularyMeaningRecallRecord,
 } from '../server/vocabulary/vocabularyStore.mjs'
 import { getMarkSheet, getStudentMarkStates, listMarkHistory, readCarriedEntries, saveMarkSheet, saveMarkSheetPage } from '../server/vocabulary/markSheetStore.mjs'
+import { isReviewSet, pickReviewWords, restOfCycle, reviewCycle, reviewSetTitle } from '../app/src/features/vocabulary-review/reviewCycle.ts'
 import { defaultDayKinds, pickTodayCheck, planNewWords, planVocabularyDays } from '../app/src/features/vocabulary-review/weekPlan.ts'
 import { buildVocabularyWeekPrintPayloads } from '../server/vocabulary/vocabularyRoutes.mjs'
 import { runDictationBatch } from '../app/src/features/vocabulary-dictation-workbench/dictationBatch.ts'
@@ -645,6 +646,41 @@ console.log('PASS: frozen meaning recall records, cross-day recovery, suggestion
   assert.deepEqual(sorted(custom[4].entries), sorted([...custom[2].entries, ...custom[3].entries]))
   assert.equal(planVocabularyDays(words, 25, ['new', 'review', 'new', 'review'], 's')[0][3].entries.length, 50, '最后一天复习收全部')
   for (let count = 1; count <= 30; count += 1) assert.equal(planVocabularyDays(words, 100, defaultDayKinds(count), 's')[0].flatMap((day) => day.kind === 'new' ? day.entries : []).length, 70)
+
+  // 背几份、复习一份（BUB-797）。
+  {
+    const give = (name, date, count = 30, title = `课 · ${count}词`) => ({ title, createdAt: `${date}T20:00:00.000Z`, entries: Array.from({ length: count }, (_, index) => ({ id: `${name}${index}` })) })
+    const one = give('a', '2026-12-06'), two = give('b', '2026-12-13')
+    const status = (sets, every, today) => { const { done, reached, due } = reviewCycle(sets, every, today); return [done, reached, due] }
+    assert.deepEqual(status([two, one], 3, '2026-12-20'), [2, false, false])
+    assert.deepEqual(status([two, one], 2, '2026-12-13'), [2, true, false], '第二份今天刚发，下次来才复习')
+    assert.deepEqual(status([two, one], 2, '2026-12-20'), [2, true, true])
+    assert.deepEqual(status([two, one], 2, '2027-01-20'), [2, true, true], '缺课顺延，不按日历')
+    assert.deepEqual(status([two, one, give('a2', '2026-12-06', 5)], 3, '2026-12-20'), [2, false, false], '同一天收的两组算一份')
+    for (let every = 1; every <= 10; every += 1) {
+      const sets = Array.from({ length: 10 }, (_, index) => give(`s${index}-`, `2026-11-${String(index + 10)}`))
+      assert.deepEqual([reviewCycle(sets, every, '2026-12-20').due, reviewCycle(sets, every, '2026-12-20').sets.length], [true, every], '第一次设：只取最近几份')
+    }
+    const state = (id, extra = {}) => ({ id, lastCheckedDate: '2026-12-20', lastForgottenDate: null, recallProbability: 0.8, lastRecallDate: '2026-12-20', ...extra })
+    const pool = [...one.entries, ...two.entries].map(({ id }) => state(id,
+      id === 'a1' ? { lastForgottenDate: '2026-12-13', recallProbability: 0.9 } : id === 'a2' ? { lastForgottenDate: '2026-11-01' } : id === 'b1' ? { lastCheckedDate: null, recallProbability: null, lastRecallDate: null } : id === 'b2' ? { recallProbability: 0.3 } : {}))
+    const choice = { perDay: 10, kinds: week, startWeekday: 0, mode: 'once', onceCount: 10 }
+    const picked = pickReviewWords({ words: [...pool, state('old'), state('oldwrong')], sets: [one, two], wrongIds: ['b5', 'oldwrong'], choice })
+    assert.deepEqual(picked.ordered.slice(0, 5).map(({ id }) => id), ['b5', 'oldwrong', 'a1', 'b1', 'b2'], '还错着的、这一轮错过的、没查过的、最快忘的')
+    assert.deepEqual([picked.ordered.length, picked.missed, picked.unchecked, picked.suggested], [61, 3, 1, 10], '快忘的只补到平时一份的量；没错的旧词不进来')
+    assert.equal(pickReviewWords({ words: pool, sets: [one, two], wrongIds: pool.slice(0, 25).map(({ id }) => id), choice }).suggested, 25, '错过的比平时一份多，也全放')
+    const review = give('a', '2026-12-20', 10, reviewSetTitle(10))
+    assert.ok(isReviewSet(review))
+    assert.deepEqual(status([review, two, one], 2, '2026-12-27'), [0, false, false], '复习完重新数')
+    assert.deepEqual(status([give('c', '2026-12-27'), review, two, one], 2, '2027-01-03'), [1, false, false])
+    assert.equal(restOfCycle(pool, [review, two, one], 2, '2026-12-27').length, 50, '复习完那次课，其余的查一遍')
+    assert.equal(restOfCycle(pool.map((item) => ({ ...item, lastRecallDate: '2026-12-27' })), [review, two, one], 2, '2026-12-27').length, 0, '查过的不重来')
+    assert.equal(restOfCycle(pool, [review, two, one], 2, '2026-12-20').length, 0, '刚发的当天不查')
+    assert.equal(restOfCycle(pool, [two, one], 2, '2026-12-27').length, 0, '平时不多查')
+    const daysChoice = { perDay: 10, kinds: week, startWeekday: 0 }
+    const check = { words: review.entries.map(({ id }) => ({ id, due: false, lastRecallDate: null, lastCheckedDate: null })), sets: [review], wrongIds: [], choice: daysChoice, today: '2026-12-22' }
+    assert.equal(pickTodayCheck({ ...check, reviewSet: true }).learned.length, 10, '复习份没有另外替错词留名额')
+  }
 
   const set = { id: 'set-1', title: '生词', share: { status: 'active', shareId: 's' }, entries: words.map((id) => ({ id })) }
   const days = first.map((day) => ({ title: `第 ${day.index + 1} 天`, entryIds: day.entries, review: day.kind === 'review' }))

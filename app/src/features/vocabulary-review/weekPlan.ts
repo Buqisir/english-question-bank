@@ -100,13 +100,15 @@ const REFRESH_WORDS = 10
  * 今天上课该查哪些，不用勾词组（Owner 2026-12-30）：最近一组里背到今天的、上次错的、再加几个快忘的旧词。
  * 天天上课就只查昨天为止背过的，查过的不重来；wholeSet 是老师说整组都查，整份背一周的本来就整组查。
  */
-export function pickTodayCheck<T extends CheckWord>({ words, sets, wrongIds, choice, today, wholeSet = isOncePlan(choice) }: {
+export function pickTodayCheck<T extends CheckWord>({ words, sets, wrongIds, choice, today, wholeSet = isOncePlan(choice), reviewSet = false }: {
   words: readonly T[]
   sets: ReadonlyArray<{ createdAt: string; entries: ReadonlyArray<{ id: string }> }>
   wrongIds: readonly string[]
   choice: PlanChoice
   today: string
   wholeSet?: boolean
+  /** 最近一组是复习份：错词已经在里面，没有另外留名额（BUB-797）。 */
+  reviewSet?: boolean
 }) {
   const dated = sets.map((set) => ({ date: localDate(set.createdAt), entries: set.entries })).filter(({ date }) => date < today)
   const setDate = dated.reduce((latest, { date }) => (date > latest ? date : latest), '')
@@ -115,7 +117,7 @@ export function pickTodayCheck<T extends CheckWord>({ words, sets, wrongIds, cho
   const total = isOncePlan(choice) ? onceWords(choice) : planNewWords(choice, 0).total
   const { slots, dayName } = setDate ? learnedSlots(choice, setDate, today) : { slots: 0, dayName: '' }
   // 错词排在最前面，所以前几个名额不是这组的词；这组比计划少几个，就是给错词留了几个。
-  const carriedSlots = Math.max(0, Math.min(Math.floor(total / 2), total - setIds.length))
+  const carriedSlots = reviewSet ? 0 : Math.max(0, Math.min(Math.floor(total / 2), total - setIds.length))
   // 收词以后还没在课上查过的才算。
   const pending = (ids: readonly string[]) => ids.flatMap((id) => {
     const word = byId.get(id)
@@ -147,11 +149,11 @@ export function planDayName(index: number, dayCount: number, startWeekday: numbe
 }
 
 /** 新背那天排进了上次的错词，就分开写几个是错词、几个是新词。 */
-export function planDayTask(day: PlanDay<unknown>, wrongCount = 0): string {
+export function planDayTask(day: PlanDay<unknown>, wrongCount = 0, newLabel = '新背'): string {
   const count = day.entries.length
   if (!count) return day.kind === 'new' ? '没有新词了' : '不用复习'
   if (day.kind === 'review') return `${day.total ? '总复习' : '复习'} ${count} 个`
-  if (!wrongCount) return `新背 ${count} 个`
+  if (!wrongCount) return `${newLabel} ${count} 个`
   return `错词 ${wrongCount} 个${count > wrongCount ? ` 新背 ${count - wrongCount} 个` : ''}`
 }
 
@@ -163,6 +165,8 @@ export type PlanChoice = {
   /** once：整份带回去背一周，不分到每天（Owner 2026-12-31）；没存过的旧记录是 days。 */
   mode?: 'once' | 'days'
   onceCount?: number
+  /** 背几份、复习一份；没有或 0 就是不专门复习（BUB-797）。 */
+  reviewEvery?: number
 }
 const ONCE_WORDS = 30
 export const isOncePlan = (choice: PlanChoice) => choice.mode === 'once'

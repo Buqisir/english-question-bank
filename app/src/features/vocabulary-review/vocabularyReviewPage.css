@@ -755,6 +755,14 @@
   font-size: var(--eqb-font-size-control);
 }
 
+.vocabulary-review-words {
+  max-height: 7.5em;
+  margin: 0;
+  overflow-y: auto;
+  font-size: var(--eqb-font-size-control);
+  line-height: 1.5;
+}
+
 .vocabulary-week-days {
   display: grid;
   gap: var(--eqb-space-2);

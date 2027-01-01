@@ -36,6 +36,8 @@ import { Surface } from '../../shared-ui/Surface'
 import { Dialog } from '../../shared-ui/Dialog'
 import { VocabularyWeekPlanDialog } from './VocabularyWeekPlanDialog.tsx'
 import { PlanFields, PlanReviewDays } from './PlanFields.tsx'
+import { ReviewSetStart } from './ReviewSetStart.tsx'
+import { REVIEW_EVERY_OPTIONS, localDay, reviewCycle, reviewSetTitle } from './reviewCycle.ts'
 import { isOncePlan, onceWords, planNewWords, readPlanChoice, savePlanChoice, type PlanChoice } from './weekPlan.ts'
 import { coursePlace, groupName } from './coursePlace.ts'
 import { Button } from '../../shared-ui/Button.tsx'
@@ -685,6 +687,9 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
   const oncePlan = isOncePlan(planChoice)
   const targetText = targetInput ?? String(oncePlan ? onceWords(planChoice) : plan.fresh)
   const targetCount = Math.max(1, Math.min(VOCABULARY_WORD_LIMIT, Math.trunc(Number(targetText)) || 1))
+  const reviewEvery = planChoice.reviewEvery ?? 0
+  // 到了该复习的那次，老师也可以先不复习、照常过新词；下次来再提醒。
+  const [reviewSkippedFor, setReviewSkippedFor] = useState<string | null>(null)
   const changePlan = (choice: PlanChoice) => {
     if (activeStudentId) savePlanChoice(activeStudentId, choice)
     setTargetInput(null)
@@ -746,6 +751,10 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       .catch(() => { if (!cancelled) setWrongWords({ studentId, programId: activeProgramId, count: null }) })
     return () => { cancelled = true }
   }, [planOnScreen, activeStudentId, activeProgramId])
+  const cycle = reviewEvery ? reviewCycle(recentSets, reviewEvery, localDay(new Date())) : null
+  const reviewKey = `${activeProgramId}:${activeStudentId}`
+  // 过到一半的那轮先过完，不拦。
+  const reviewNow = Boolean(cycle?.due) && !runId && reviewSkippedFor !== reviewKey
   const shareClipboard = useClipboardCopy()
   const copyStatus = listClipboard.copied ? 'copied' : listClipboard.error ? 'error' : 'idle'
   const shareCopyStatus = shareClipboard.copied ? 'copied' : shareClipboard.error ? 'error' : 'idle'
@@ -1433,6 +1442,25 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
     }
   }
 
+  async function generateReviewSet(entryIds: string[]) {
+    if (!activeStudentId || requestBusy || !entryIds.length) return
+    setRequestBusy(true)
+    setRequestError('')
+    try {
+      const nextSet = await createVocabularySetFromEntries(activeProgramId, activeStudentId, entryIds, reviewSetTitle(entryIds.length))
+      syncVocabularySetRoute(nextSet.id)
+      setVocabularySet(nextSet)
+      setRecentSets((current) => [nextSet, ...current.filter((item) => item.id !== nextSet.id)])
+      setShareId(null)
+      setSetTitleInput(nextSet.title)
+      setWeekPlanOpen(!oncePlan)
+    } catch (error) {
+      setRequestError(describeError('生成复习词组', error))
+    } finally {
+      setRequestBusy(false)
+    }
+  }
+
   async function generateVocabularySetFromInput() {
     if (
       programLoadState !== 'ready'
@@ -2032,22 +2060,32 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
         ) : runState === 'setup' || runState === 'error' ? (
           <div className="vocabulary-home">
           <Surface as="section" variant="sheet" className="vocabulary-home-start" aria-labelledby="vocabulary-run-title">
-            {nextEntry && <DeskWordCards word={nextEntry.headword} layers={Math.min(3, recentSets.length)} />}
+            {(reviewNow || nextEntry) && <DeskWordCards word={(reviewNow ? cycle?.sets[0]?.entries[0] : nextEntry)?.headword ?? ''} layers={Math.min(3, recentSets.length)} />}
             <div className="vocabulary-run-setup">
-            <h2 id="vocabulary-run-title">{nextEntry
+            <h2 id="vocabulary-run-title">{reviewNow ? '这次该复习了' : nextEntry
               ? <>从 <span lang="en">{nextEntry.headword}</span> {mainProgressCursor || runId ? '继续' : '开始'}</>
               : '这门课已过完'}</h2>
-            <div className="vocabulary-run-position">
+            {!reviewNow && <div className="vocabulary-run-position">
               <p>{nextEntry ? `${coursePlace(nextEntry.source)} · 第 ${nextEntry.source.globalOrder} / ${program.entries.length} 词` : `已过完 ${program.entries.length} 词`}</p>
               <Button tone="quiet" size="sm" ref={progressToggleRef} onClick={toggleProgressExplorer}>查看 / 调整进度</Button>
-            </div>
-            {nextEntry ? <>
+            </div>}
+            {(nextEntry || cycle) && <div className="vocabulary-week-options">
               <SegmentedField
                 label="怎么背"
                 value={oncePlan ? 'once' : 'days'}
                 options={PLAN_MODE_OPTIONS}
                 onChange={(mode) => changePlan({ ...planChoice, mode })}
               />
+              <SelectField label="多久复习一次" size="md" value={String(reviewEvery)} disabled={requestBusy} options={REVIEW_EVERY_OPTIONS}
+                onChange={(event) => { setReviewSkippedFor(null); changePlan({ ...planChoice, reviewEvery: Number(event.target.value) }) }} />
+            </div>}
+            {cycle && !reviewNow && <p className="vocabulary-plan-sum">
+              {cycle.due ? `已背 ${cycle.done} 份，该复习了` : cycle.reached ? `已背 ${cycle.done} 份，下次来复习` : `这一轮已背 ${cycle.done} 份，再背 ${reviewEvery - cycle.done} 份就复习`}
+            </p>}
+            {reviewNow && activeStudentId ? (
+              <ReviewSetStart key={reviewKey} programId={activeProgramId} studentId={activeStudentId} sets={cycle!.sets} lessons={cycle!.done} choice={planChoice}
+                busy={requestBusy} onCreate={(entryIds) => void generateReviewSet(entryIds)} onSkip={nextEntry ? () => setReviewSkippedFor(reviewKey) : undefined} />
+            ) : nextEntry ? <>
               {!oncePlan && <>
                 <div className="vocabulary-week-options">
                   <PlanFields choice={planChoice} onChange={changePlan} disabled={requestBusy} />

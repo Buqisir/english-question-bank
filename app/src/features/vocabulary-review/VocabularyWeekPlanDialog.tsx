@@ -10,6 +10,7 @@ import { SelectField } from '../../shared-ui/Field.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
 import { describeError } from '../shared/errorCopy.ts'
 import { PlanFields } from './PlanFields.tsx'
+import { isReviewSet } from './reviewCycle.ts'
 import {
   planDayName,
   planDayTask,
@@ -54,7 +55,9 @@ export function VocabularyWeekPlanDialog({ open, onClose, vocabularySet, entries
   const carried = wrong.slice(0, planNewWords(choice, wrong.length).carried)
   const passed = new Set(marks?.passedEntryIds)
   const passedCount = entries.filter((entry) => passed.has(entry.id)).length
-  const hasMarks = wrong.length > 0 || passedCount > 0
+  // 复习份已经是按错过的和快忘的挑好的：上次对的也要重背，错的也不再加一遍。
+  const reviewing = isReviewSet(vocabularySet)
+  const hasMarks = !reviewing && (wrong.length > 0 || passedCount > 0)
   const wrongIds = new Set(carried.map((state) => state.entryId))
   const allWords = entries.map(({ id, headword }) => ({ id, headword }))
   const continuing = hasMarks && continueFromMarks
@@ -75,7 +78,7 @@ export function VocabularyWeekPlanDialog({ open, onClose, vocabularySet, entries
   const planned = weeks[shownWeek] ?? []
   const days = planned.filter((day) => day.entries.length)
   const dayName = (index: number) => planDayName(index, dayKinds.length, startWeekday)
-  const task = (day: (typeof days)[number]) => planDayTask(day, continuing ? day.entries.filter(({ id }) => wrongIds.has(id)).length : 0)
+  const task = (day: (typeof days)[number]) => planDayTask(day, continuing ? day.entries.filter(({ id }) => wrongIds.has(id)).length : 0, reviewing ? '重背' : undefined)
 
   async function download() {
     setBusy(true)
