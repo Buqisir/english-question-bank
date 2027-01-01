@@ -22,10 +22,10 @@ export const localDay = (time: string | Date) => {
   return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-')
 }
 
-/** 上次复习以后发过的词组；没复习过就取最近 every 次。同一天收的几组算一份。 */
-function cycleSets<T extends CycleSet>(sets: readonly T[], every: number) {
+/** 上次复习以后发过的词组；没复习过就从 since 那天起取最近 every 次。同一天收的几组算一份。 */
+function cycleSets<T extends CycleSet>(sets: readonly T[], every: number, since: string) {
   const lastReview = sets.filter(isReviewSet).reduce((latest, { createdAt }) => createdAt > latest ? createdAt : latest, '')
-  const learned = sets.filter((set) => !isReviewSet(set) && set.createdAt > lastReview)
+  const learned = sets.filter((set) => !isReviewSet(set) && set.createdAt > lastReview && (lastReview || localDay(set.createdAt) >= since))
   const days = [...new Set(learned.map(({ createdAt }) => localDay(createdAt)))].sort()
   if (lastReview) return { days, learned }
   const recent = days.slice(-every)
@@ -36,8 +36,8 @@ function cycleSets<T extends CycleSet>(sets: readonly T[], every: number) {
 const RECENT_SETS = 20
 
 /** 这一轮背了几份、这次该不该复习。今天已经发过词的，下次来再说。 */
-export function reviewCycle<T extends CycleSet>(sets: readonly T[], every: number, today: string) {
-  const { days, learned } = cycleSets(sets, every)
+export function reviewCycle<T extends CycleSet>(sets: readonly T[], every: number, today: string, since = '') {
+  const { days, learned } = cycleSets(sets, every, since)
   const reached = days.length >= every || learned.length >= RECENT_SETS
   return { done: days.length, sets: learned, first: !sets.some(isReviewSet), reached, due: reached && days.at(-1)! < today }
 }

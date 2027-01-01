@@ -765,7 +765,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
       .catch((error: unknown) => { if (!cancelled) setRequestError(describeError('读取顽固生词', error)) })
     return () => { cancelled = true }
   }, [planOnScreen, activeStudentId, activeProgramId, reviewEvery, recentSets, stubbornKey])
-  const cycle = reviewEvery ? reviewCycle(recentSets, reviewEvery, localDay(new Date())) : null
+  const cycle = reviewEvery ? reviewCycle(recentSets, reviewEvery, localDay(new Date()), planChoice.reviewSince) : null
   // 带上日期：今天说了先不复习，下次来还会提醒。
   const reviewKey = `${activeProgramId}:${activeStudentId}:${localDay(new Date())}`
   // 过到一半的那轮先过完，不拦。
@@ -2105,7 +2105,11 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
             </p>}
             {reviewNow && activeStudentId ? (
               <ReviewSetStart key={reviewKey} programId={activeProgramId} studentId={activeStudentId} sets={cycle!.sets} first={cycle!.first} lessons={cycle!.done} choice={planChoice}
-                busy={requestBusy} onCheck={() => props.onOpenVocabularyDictationWorkbench(activeProgramId, activeStudentId, 'today')} onCreate={(entryIds) => void generateReviewSet(entryIds)} onSkip={nextEntry ? () => setReviewSkippedFor(reviewKey) : undefined} />
+                busy={requestBusy} onCheck={() => props.onOpenVocabularyDictationWorkbench(activeProgramId, activeStudentId, 'today')} onCreate={(entryIds) => void generateReviewSet(entryIds)} onSkip={nextEntry ? () => {
+                  // 还没复习过的，以前背的不算，从今天起数；不然攒了几份的学生每次来都拦一下。
+                  if (cycle!.first) changePlan({ ...planChoice, reviewSince: localDay(new Date()) })
+                  setReviewSkippedFor(reviewKey)
+                } : undefined} />
             ) : nextEntry ? <>
               {!oncePlan && <>
                 <div className="vocabulary-week-options">

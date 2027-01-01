@@ -182,6 +182,8 @@ export type PlanChoice = {
   onceCount?: number
   /** 背几份、复习一份；没有或 0 就是不专门复习（BUB-797）。 */
   reviewEvery?: number
+  /** 还没复习过的学生说了「先不复习」：以前背的不算，从这天起重新数几份。 */
+  reviewSince?: string
 }
 const ONCE_WORDS = 30
 export const isOncePlan = (choice: PlanChoice) => choice.mode === 'once'

@@ -657,6 +657,12 @@ console.log('PASS: frozen meaning recall records, cross-day recovery, suggestion
     assert.deepEqual(status([two, one], 2, '2026-12-20'), [2, true, true])
     assert.deepEqual(status([two, one], 2, '2027-01-20'), [2, true, true], '缺课顺延，不按日历')
     assert.deepEqual(status([two, one, give('a2', '2026-12-06', 5)], 3, '2026-12-20'), [2, false, false], '同一天收的两组算一份')
+    const many = Array.from({ length: 20 }, (_, index) => give(`m${index}-`, ['2026-12-05', '2026-12-19', '2026-12-26'][index % 3], 5))
+    const since = (sets, today) => { const { done, due } = reviewCycle(sets, 4, today, '2027-01-02'); return [done, due] }
+    assert.equal(reviewCycle(many, 4, '2027-01-02').due, true, '词组多到数不全：先提醒')
+    assert.deepEqual(since(many, '2027-01-02'), [0, false], '说了先不复习，以前背的不算')
+    const later = ['2027-01-02', '2027-01-09', '2027-01-16', '2027-01-23'].map((date, index) => give(`n${index}-`, date))
+    assert.deepEqual([since([...later.slice(0, 3), ...many].slice(0, 20), '2027-01-23'), since([...later, ...many].slice(0, 20), '2027-01-30')], [[3, false], [4, true]], '再背满 4 份才复习')
     for (let every = 1; every <= 10; every += 1) {
       const sets = Array.from({ length: 10 }, (_, index) => give(`s${index}-`, `2026-11-${String(index + 10)}`))
       assert.deepEqual([reviewCycle(sets, every, '2026-12-20').due, reviewCycle(sets, every, '2026-12-20').sets.length], [true, every], '第一次设：只取最近几份')
