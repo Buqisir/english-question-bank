@@ -85,7 +85,7 @@ export function VocabularyWeekPlanDialog({ open, onClose, vocabularySet, entries
   const planned = weeks[shownWeek] ?? []
   const days = planned.filter((day) => day.entries.length)
   const dayName = (index: number) => planDayName(index, dayKinds.length, startWeekday)
-  const task = (day: (typeof days)[number]) => stubbornIds.size ? planDayTask(day, day.entries.filter(({ id }) => stubbornIds.has(id)).length, '新背', '顽固生词') : planDayTask(day, continuing ? day.entries.filter(({ id }) => wrongIds.has(id)).length : 0, reviewing ? '重背' : undefined)
+  const task = (day: (typeof days)[number]) => stubbornIds.size ? planDayTask(day, day.entries.filter(({ id }) => stubbornIds.has(id)).length, '新背', '顽固') : planDayTask(day, continuing ? day.entries.filter(({ id }) => wrongIds.has(id)).length : 0, reviewing ? '重背' : undefined)
 
   async function download() {
     setBusy(true)
