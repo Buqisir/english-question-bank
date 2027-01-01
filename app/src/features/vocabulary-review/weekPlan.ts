@@ -40,27 +40,34 @@ function shuffled<T>(values: readonly T[], seed: string): T[] {
   return result
 }
 
+/** 背新词那天最多带几个顽固生词（Owner 2026-12-31：每天只带一两个）。 */
+export const STUBBORN_PER_DAY = 2
+
 /**
  * 每个新背日 perDay 个；先排满前面的日子，词不够后面就空着；词多排成几轮。
  * 复习日收上次复习以后新背的词；最后一天，或者紧跟着又是复习日，就是到这天为止的总复习。
+ * stubborn 是另外带的顽固生词，每个新背日最多两个，不占 perDay。
  */
-export function planVocabularyDays<T>(entries: readonly T[], perDay: number, kinds: readonly DayKind[], seed: string): PlanDay<T>[][] {
+export function planVocabularyDays<T>(entries: readonly T[], perDay: number, kinds: readonly DayKind[], seed: string, stubborn: readonly T[] = []): PlanDay<T>[][] {
   const newDays = kinds.filter((kind) => kind === 'new').length
-  const perRound = perDay * newDays
   const rounds: PlanDay<T>[][] = []
-  for (let start = 0; perRound > 0 && start < entries.length; start += perRound) {
-    const round = entries.slice(start, start + perRound)
-    let from = 0
+  if (perDay * newDays <= 0) return rounds
+  let taken = 0
+  let carried = 0
+  while (taken < entries.length || carried < stubborn.length) {
+    const learned: T[] = []
     let reviewedTo = 0
     rounds.push(kinds.map((kind, index) => {
       if (kind === 'new') {
-        const part = round.slice(from, from + perDay)
-        from += part.length
+        const part = [...stubborn.slice(carried, carried + STUBBORN_PER_DAY), ...entries.slice(taken, taken + perDay)]
+        carried += STUBBORN_PER_DAY
+        taken += perDay
+        learned.push(...part)
         return { index, kind, total: false, entries: part }
       }
       const total = index === kinds.length - 1 || kinds[index - 1] === 'review'
-      const part = round.slice(total ? 0 : reviewedTo, from)
-      reviewedTo = from
+      const part = learned.slice(total ? 0 : reviewedTo)
+      reviewedTo = learned.length
       return { index, kind, total, entries: shuffled(part, `${seed}:${rounds.length}:${index}`) }
     }))
   }
@@ -82,15 +89,15 @@ const localDate = (time: string) => {
   return new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())).toISOString().slice(0, 10)
 }
 
-/** 收词那天排好计划，到今天上课为止背完了几个名额（今天的还没背）。 */
-function learnedSlots({ perDay, kinds, startWeekday }: PlanChoice, setDate: string, today: string) {
+/** 收词那天排好计划，到今天上课为止背了几个新背日（今天的还没背）。 */
+function learnedDays({ kinds, startWeekday }: PlanChoice, setDate: string, today: string) {
   const collected = dayNumber(setDate)
   // 1970-01-01 是周四；一周以内按周几开始，更长的从第二天开始；只背一天就是当天回去背，明天来查。
   const wait = kinds.length === 1 ? 0 : kinds.length <= WEEKDAYS.length ? (((startWeekday - (collected + 3)) % 7) + 7) % 7 : 1
   const elapsed = Math.max(0, dayNumber(today) - collected - wait)
   const newIn = (days: readonly DayKind[]) => days.filter((kind) => kind === 'new').length
-  const slots = perDay * (Math.floor(elapsed / kinds.length) * newIn(kinds) + newIn(kinds.slice(0, elapsed % kinds.length)))
-  return { slots, dayName: elapsed > 0 ? planDayName((elapsed - 1) % kinds.length, kinds.length, startWeekday) : '' }
+  const newDays = Math.floor(elapsed / kinds.length) * newIn(kinds) + newIn(kinds.slice(0, elapsed % kinds.length))
+  return { newDays, dayName: elapsed > 0 ? planDayName((elapsed - 1) % kinds.length, kinds.length, startWeekday) : '' }
 }
 
 type CheckWord = { id: string; due: boolean; lastRecallDate: string | null; lastCheckedDate: string | null }
@@ -100,20 +107,22 @@ const REFRESH_WORDS = 10
  * 今天上课该查哪些，不用勾词组（Owner 2026-12-30）：最近一组里背到今天的、上次错的、再加几个快忘的旧词。
  * 天天上课就只查昨天为止背过的，查过的不重来；wholeSet 是老师说整组都查，整份背一周的本来就整组查。
  */
-export function pickTodayCheck<T extends CheckWord>({ words, sets, wrongIds, choice, today, wholeSet = isOncePlan(choice) }: {
+export function pickTodayCheck<T extends CheckWord>({ words, sets, wrongIds, choice, today, wholeSet = isOncePlan(choice), stubbornIds = new Set() }: {
   words: readonly T[]
   sets: ReadonlyArray<{ createdAt: string; entries: ReadonlyArray<{ id: string }> }>
   wrongIds: readonly string[]
   choice: PlanChoice
   today: string
   wholeSet?: boolean
+  /** 最近一组里另外带的顽固生词，不占每天的名额。 */
+  stubbornIds?: ReadonlySet<string>
 }) {
   const dated = sets.map((set) => ({ date: localDate(set.createdAt), entries: set.entries })).filter(({ date }) => date < today)
   const setDate = dated.reduce((latest, { date }) => (date > latest ? date : latest), '')
   const setIds = [...new Set(dated.filter(({ date }) => date === setDate).flatMap(({ entries }) => entries.map(({ id }) => id)))]
   const byId = new Map(words.map((word) => [word.id, word]))
   const total = isOncePlan(choice) ? onceWords(choice) : planNewWords(choice, 0).total
-  const { slots, dayName } = setDate ? learnedSlots(choice, setDate, today) : { slots: 0, dayName: '' }
+  const { newDays, dayName } = setDate ? learnedDays(choice, setDate, today) : { newDays: 0, dayName: '' }
   // 定了几份一复习的，错词等到复习份，没有占名额（BUB-797）。
   // 错词排在最前面，所以前几个名额不是这组的词；这组比计划少几个，就是给错词留了几个。
   const carriedSlots = choice.reviewEvery ? 0 : Math.max(0, Math.min(Math.floor(total / 2), total - setIds.length))
@@ -128,7 +137,11 @@ export function pickTodayCheck<T extends CheckWord>({ words, sets, wrongIds, cho
   const missed = lastClass ? pending([...new Set(dated.filter(({ date }) => date >= lastClass && date < setDate).flatMap(({ entries }) => entries.map(({ id }) => id)))]
     .filter((id) => !setIds.includes(id))) : []
   const whole = pending(setIds)
-  const learned = wholeSet ? whole : pending(setIds.slice(0, Math.max(0, slots - carriedSlots)))
+  const setStubborn = setIds.filter((id) => stubbornIds.has(id))
+  const learned = wholeSet ? whole : pending([
+    ...setStubborn.slice(0, newDays * STUBBORN_PER_DAY),
+    ...setIds.filter((id) => !stubbornIds.has(id)).slice(0, Math.max(0, newDays * choice.perDay - carriedSlots)),
+  ])
   const taken = new Set([...missed, ...learned].map(({ id }) => id))
   const take = (candidates: readonly T[], limit: number) => {
     const picked = candidates.filter((word) => !taken.has(word.id) && word.lastRecallDate !== today).slice(0, limit)
@@ -150,10 +163,11 @@ export function planDayName(index: number, dayCount: number, startWeekday: numbe
 }
 
 /** 新背那天排进了上次的错词，就分开写几个是错词、几个是新词。 */
-export function planDayTask(day: PlanDay<unknown>, wrongCount = 0, newLabel = '新背'): string {
+export function planDayTask(day: PlanDay<unknown>, wrongCount = 0, newLabel = '新背', wrongLabel = ''): string {
   const count = day.entries.length
   if (!count) return day.kind === 'new' ? '没有新词了' : '不用复习'
   if (day.kind === 'review') return `${day.total ? '总复习' : '复习'} ${count} 个`
+  if (wrongLabel) return [count > wrongCount && `${newLabel} ${count - wrongCount} 个`, wrongCount > 0 && `${wrongLabel} ${wrongCount} 个`].filter(Boolean).join('，')
   if (!wrongCount) return `${newLabel} ${count} 个`
   return `错词 ${wrongCount} 个${count > wrongCount ? ` 新背 ${count - wrongCount} 个` : ''}`
 }

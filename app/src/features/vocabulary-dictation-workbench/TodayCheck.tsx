@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Button } from '../../shared-ui/Button.tsx'
 import { Checkbox } from '../../shared-ui/Checkbox.tsx'
 import { VOCABULARY_WORD_LIMIT, getSuggestedVocabularyMeaningRecall, getVocabularyMarkStates, listVocabularySets, type VocabularyMeaningRecallRecordDto, type VocabularyMeaningSuggestionDto, type VocabularySetDto } from '../../services/vocabulary'
-import { isReviewSet, localDay } from '../vocabulary-review/reviewCycle.ts'
+import { isReviewSet, localDay, stubbornInSet } from '../vocabulary-review/reviewCycle.ts'
 import { isOncePlan, pickTodayCheck, readPlanChoice } from '../vocabulary-review/weekPlan.ts'
 
 const today = () => localDay(new Date())
@@ -38,7 +38,7 @@ export function TodayCheck({ programId, studentId, records, busy, onStart }: {
   const wholeSet = once || wholeChecked
   const latestSet = source?.sets.filter((set) => localDay(set.createdAt) < today()).reduce<VocabularySetDto | null>((latest, set) => !latest || set.createdAt > latest.createdAt ? set : latest, null)
   const reviewSet = Boolean(latestSet && isReviewSet(latestSet))
-  const pick = source && pickTodayCheck({ ...source, choice, today: today(), wholeSet })
+  const pick = source && pickTodayCheck({ ...source, choice, today: today(), wholeSet, stubbornIds: choice.reviewEvery && latestSet ? stubbornInSet(latestSet, source.sets) : undefined })
   const entries = pick ? [...pick.missed, ...pick.learned, ...pick.wrong, ...pick.fading] : []
   const parts = pick ? [
     pick.missed.length > 0 && `缺课没查的 ${pick.missed.length} 个`,

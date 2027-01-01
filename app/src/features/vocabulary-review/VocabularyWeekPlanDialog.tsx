@@ -10,7 +10,8 @@ import { SelectField } from '../../shared-ui/Field.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
 import { describeError } from '../shared/errorCopy.ts'
 import { PlanFields } from './PlanFields.tsx'
-import { isReviewSet } from './reviewCycle.ts'
+import { isReviewSet, stubbornInSet } from './reviewCycle.ts'
+import { loadReviewSets } from './stubbornWords.ts'
 import {
   planDayName,
   planDayTask,
@@ -39,16 +40,21 @@ export function VocabularyWeekPlanDialog({ open, onClose, vocabularySet, entries
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [marks, setMarks] = useState<VocabularyMarkStatesDto | null>(null)
+  const [stubbornIds, setStubbornIds] = useState<ReadonlySet<string>>(new Set())
   const [continueFromMarks, setContinueFromMarks] = useState(true)
   const { studentId, programId } = vocabularySet
   useEffect(() => {
     if (!open) return
     let cancelled = false
-    getVocabularyMarkStates(studentId, programId)
-      .then((next) => { if (!cancelled) setMarks(next) })
+    Promise.all([getVocabularyMarkStates(studentId, programId), readPlanChoice(studentId).reviewEvery ? loadReviewSets(programId, studentId) : []])
+      .then(([next, reviews]) => {
+        if (cancelled) return
+        setStubbornIds(stubbornInSet(vocabularySet, reviews))
+        setMarks(next)
+      })
       .catch((nextError: unknown) => { if (!cancelled) setError(describeError('读取上次的错词', nextError)) })
     return () => { cancelled = true }
-  }, [open, studentId, programId])
+  }, [open, studentId, programId, vocabularySet])
   // 还错着的排最前面，写对的不再出；每天的个数不变，新词自然就少了。
   const wrong = marks?.wrong ?? []
   // 错词最多占一轮名额的一半；没排上的，在这组里的照常排，别的由推荐复习再挑出来。
@@ -64,10 +70,11 @@ export function VocabularyWeekPlanDialog({ open, onClose, vocabularySet, entries
   const words = continuing
     ? [...carried.map((state) => ({ id: state.entryId, headword: state.headword })), ...allWords.filter(({ id }) => !passed.has(id) && !wrongIds.has(id))]
     : allWords
-  const weeks = planVocabularyDays(words, perDay, dayKinds, vocabularySet.id)
+  // 顽固生词摊到每个新背日，不占新词的名额。
+  const weeks = planVocabularyDays(words.filter(({ id }) => !stubbornIds.has(id)), perDay, dayKinds, vocabularySet.id, words.filter(({ id }) => stubbornIds.has(id)))
   const roundName = (index: number) => `第 ${index + 1} ${dayKinds.length === 7 ? '周' : '轮'}`
   // 一轮就分完要每天背几个；多到一天背不完就不提。
-  const perDayForOneRound = Math.ceil(words.length / dayKinds.filter((kind) => kind === 'new').length)
+  const perDayForOneRound = Math.ceil((words.length - stubbornIds.size) / dayKinds.filter((kind) => kind === 'new').length)
   const changeChoice = (plan: PlanChoice) => {
     const next: PlanChoice = { ...plan, mode: 'days' }
     setChoice(next)
@@ -78,7 +85,7 @@ export function VocabularyWeekPlanDialog({ open, onClose, vocabularySet, entries
   const planned = weeks[shownWeek] ?? []
   const days = planned.filter((day) => day.entries.length)
   const dayName = (index: number) => planDayName(index, dayKinds.length, startWeekday)
-  const task = (day: (typeof days)[number]) => planDayTask(day, continuing ? day.entries.filter(({ id }) => wrongIds.has(id)).length : 0, reviewing ? '重背' : undefined)
+  const task = (day: (typeof days)[number]) => stubbornIds.size ? planDayTask(day, day.entries.filter(({ id }) => stubbornIds.has(id)).length, '新背', '顽固生词') : planDayTask(day, continuing ? day.entries.filter(({ id }) => wrongIds.has(id)).length : 0, reviewing ? '重背' : undefined)
 
   async function download() {
     setBusy(true)

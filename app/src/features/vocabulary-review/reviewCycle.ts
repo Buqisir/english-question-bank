@@ -2,7 +2,7 @@
  * 背几份、复习一份（BUB-797，Owner 2026-12-31）：背几份由老师给每个学生选，复习那份默认只重背这一轮的错词，想多背再补快忘的。
  * 只从已有的词组和检测记录算，不存新状态。按发过几次算，不按日历，学生缺课就顺延。
  */
-import { isOncePlan, onceWords, planNewWords, type PlanChoice } from './weekPlan.ts'
+import { STUBBORN_PER_DAY, isOncePlan, onceWords, planNewWords, type PlanChoice } from './weekPlan.ts'
 
 export const REVIEW_EVERY_MAX = 10
 export const REVIEW_EVERY_OPTIONS = [
@@ -89,12 +89,21 @@ type StubbornWord = {
 /** 平时一份是几个：整份背就是那个数，分到每天就是几天加起来。 */
 const usualCount = (choice: PlanChoice) => isOncePlan(choice) ? onceWords(choice) : planNewWords(choice, 0).total
 
-/** 一份里最多放几个顽固生词。 */
-export const stubbornLimit = (choice: PlanChoice) => Math.floor(usualCount(choice) / 5)
+/** 一份里最多另外带几个顽固生词：分到每天的，每个新背日两个；整份背一周的，五个词带一个。都不占新词。 */
+export const stubbornLimit = (choice: PlanChoice) => isOncePlan(choice)
+  ? Math.floor(onceWords(choice) / 5)
+  : planNewWords(choice, 0).newDays * STUBBORN_PER_DAY
+
+/** 词组里另外带的顽固生词：以前的复习份里有过的。复习份自己不算。 */
+export function stubbornInSet(set: CycleSet, reviews: readonly CycleSet[]) {
+  if (isReviewSet(set)) return new Set<string>()
+  const reviewed = new Set(reviews.filter((review) => isReviewSet(review) && review.createdAt < set.createdAt).flatMap(({ entries }) => entries.map(({ id }) => id)))
+  return new Set(set.entries.map(({ id }) => id).filter((id) => reviewed.has(id)))
+}
 
 /**
  * 顽固生词：复习份背完再查还错的（Owner 2026-12-31：一个周期内没背下来的就是顽固生词）。
- * 下一轮每份穿插一些，最多占五分之一；上一份刚放过的隔一份再来。之后隔天连对两次（improved）就不算了。
+ * 下一轮每份另外带几个（stubbornLimit）；上一份刚放过的隔一份再来。之后隔天连对两次（improved）就不算了。
  * ready 按最久没查的排，用的时候取前 stubbornLimit 个。
  */
 export function pickStubbornWords<T extends StubbornWord>({ words, reviews, sets, wrongIds }: {

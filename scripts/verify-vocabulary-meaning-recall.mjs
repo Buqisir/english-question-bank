@@ -26,7 +26,7 @@ import {
   voidVocabularyMeaningRecallRecord,
 } from '../server/vocabulary/vocabularyStore.mjs'
 import { getMarkSheet, getStudentMarkStates, listMarkHistory, readCarriedEntries, saveMarkSheet, saveMarkSheetPage } from '../server/vocabulary/markSheetStore.mjs'
-import { isReviewSet, pickReviewWords, pickStubbornWords, stubbornLimit, reviewCycle, reviewSetTitle } from '../app/src/features/vocabulary-review/reviewCycle.ts'
+import { isReviewSet, pickReviewWords, pickStubbornWords, stubbornInSet, stubbornLimit, reviewCycle, reviewSetTitle } from '../app/src/features/vocabulary-review/reviewCycle.ts'
 import { defaultDayKinds, pickTodayCheck, planNewWords, planVocabularyDays } from '../app/src/features/vocabulary-review/weekPlan.ts'
 import { buildVocabularyWeekPrintPayloads } from '../server/vocabulary/vocabularyRoutes.mjs'
 import { runDictationBatch } from '../app/src/features/vocabulary-dictation-workbench/dictationBatch.ts'
@@ -681,13 +681,26 @@ console.log('PASS: frozen meaning recall records, cross-day recovery, suggestion
     assert.ok(isReviewSet(review))
     assert.deepEqual(status([review, two, one], 2, '2026-12-27'), [0, false, false], '复习完重新数')
     assert.deepEqual(status([give('c', '2026-12-27'), review, two, one], 2, '2027-01-03'), [1, false, false])
-    // 顽固生词：复习份之后那次还错的；隔天连对两次就出去；每份最多占五分之一，刚放过的隔一份。
+    // 顽固生词：复习份之后那次还错的；隔天连对两次就出去；每份带的有上限，刚放过的隔一份。
     const hard = (id, extra = {}) => ({ id, sourceSetIds: ['r1'], lastCheckedDate: '2026-12-27', lastForgottenDate: '2026-12-27', meaningStatus: 'repeated', ...extra })
     const reviews = [{ id: 'r1', createdAt: review.createdAt }], cycleChoice = { ...choice, reviewEvery: 2 }
     const stubborn = (words, sets, wrong = []) => { const { all, ready } = pickStubbornWords({ words, reviews, sets, wrongIds: wrong }); return [all.map(({ id }) => id), ready.slice(0, stubbornLimit(cycleChoice)).map(({ id }) => id)] }
     const words5 = [hard('a0'), hard('a1', { lastForgottenDate: '2026-12-13' }), hard('a2', { meaningStatus: 'improved' }), hard('a3', { lastCheckedDate: '2026-12-26' }), hard('a4'), hard('b9', { sourceSetIds: ['s2'] })]
-    assert.deepEqual(stubborn(words5, [review, two, one]), [['a0', 'a3', 'a4'], ['a3', 'a0']], '每份 10 个，最多放 2 个')
+    assert.deepEqual(stubborn(words5, [review, two, one]), [['a0', 'a3', 'a4'], ['a3', 'a0']], '一份 10 个，最多另带 2 个')
     assert.deepEqual(stubborn(words5, [{ ...give('c', '2026-12-27', 5), entries: [{ id: 'a3' }, { id: 'a0' }] }, review])[1], ['a4'], '上一份刚放过的隔一份')
+    // 每个新背日 12 个新词，另外最多带 2 个顽固生词（Owner 2026-12-31）。
+    const fresh = Array.from({ length: 48 }, (_, index) => `n${index}`), hardIds = ['h0', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6']
+    const [carry, ...extraRounds] = planVocabularyDays(fresh, 12, week, 's', hardIds)
+    assert.equal(extraRounds.length, 0)
+    assert.deepEqual(carry.map((day) => [day.entries.length, day.entries.filter((id) => id.startsWith('h')).length]), [[14, 2], [14, 2], [28, 4], [14, 2], [13, 1], [27, 3], [55, 7]])
+    const dayPlan = { perDay: 12, kinds: week, startWeekday: 0, reviewEvery: 2 }
+    assert.deepEqual([stubbornLimit(dayPlan), stubbornLimit(cycleChoice)], [8, 2])
+    const given = { title: '课 · 55词', createdAt: '2026-12-27T20:00:00.000Z', entries: [...hardIds, ...fresh].map((id) => ({ id })) }
+    const past = { title: reviewSetTitle(7), createdAt: '2026-12-20T20:00:00.000Z', entries: hardIds.map((id) => ({ id })) }
+    assert.deepEqual([...stubbornInSet(given, [past])], hardIds)
+    assert.equal(stubbornInSet(past, [past]).size, 0)
+    const midweek = pickTodayCheck({ words: given.entries.map(({ id }) => ({ id, due: false, lastRecallDate: null, lastCheckedDate: null })), sets: [given, past], wrongIds: [], choice: dayPlan, today: '2026-12-30', stubbornIds: stubbornInSet(given, [past]) })
+    assert.deepEqual([midweek.learned.length, midweek.learned.filter(({ id }) => id.startsWith('h')).length], [28, 4], '周三来：查周一二背的 24 个新词和 4 个顽固生词')
     assert.deepEqual(stubborn([hard('a1', { lastForgottenDate: null, meaningStatus: 'remembered' })], [review], ['a1'])[0], ['a1'], '听写还错着的也算')
     const daysChoice = { perDay: 10, kinds: week, startWeekday: 0, reviewEvery: 2 }
     const check = { words: review.entries.map(({ id }) => ({ id, due: false, lastRecallDate: null, lastCheckedDate: null })), sets: [review], wrongIds: [], choice: daysChoice, today: '2026-12-22' }

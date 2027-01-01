@@ -39,7 +39,7 @@ import { PlanFields, PlanReviewDays } from './PlanFields.tsx'
 import { loadStubbornWords } from './stubbornWords.ts'
 import { ReviewSetStart } from './ReviewSetStart.tsx'
 import { REVIEW_EVERY_OPTIONS, localDay, reviewCycle, reviewSetTitle, stubbornLimit } from './reviewCycle.ts'
-import { isOncePlan, onceWords, planNewWords, readPlanChoice, savePlanChoice, type PlanChoice } from './weekPlan.ts'
+import { STUBBORN_PER_DAY, isOncePlan, onceWords, planNewWords, readPlanChoice, savePlanChoice, type PlanChoice } from './weekPlan.ts'
 import { coursePlace, groupName } from './coursePlace.ts'
 import { Button } from '../../shared-ui/Button.tsx'
 import { Notice } from '../../shared-ui/Notice.tsx'
@@ -685,14 +685,14 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
   const wrongWordsHere = wrongWords?.studentId === activeStudentId && wrongWords.programId === activeProgramId ? wrongWords : null
   const wrongWordCount = wrongWordsHere?.count ?? 0
   const reviewEvery = planChoice.reviewEvery ?? 0
-  // 定了几份一复习的，名额里留给顽固生词；没定的照旧留给上次的错词（BUB-797）。
+  // 定了几份一复习的，错词等复习份，顽固生词另外带，都不占新词；没定的照旧给上次的错词留名额（BUB-797）。
   const [stubborn, setStubborn] = useState<{ key: string; total: number; ready: number } | null>(null)
   const stubbornKey = `${activeProgramId}:${activeStudentId}`
   const stubbornHere = reviewEvery && stubborn?.key === stubbornKey ? stubborn : null
   const stubbornCount = Math.min(stubbornHere?.ready ?? 0, stubbornLimit(planChoice))
-  const plan = planNewWords(planChoice, reviewEvery ? stubbornCount : wrongWordCount)
+  const plan = planNewWords(planChoice, reviewEvery ? 0 : wrongWordCount)
   const oncePlan = isOncePlan(planChoice)
-  const targetText = targetInput ?? String(oncePlan ? Math.max(1, onceWords(planChoice) - stubbornCount) : plan.fresh)
+  const targetText = targetInput ?? String(oncePlan ? onceWords(planChoice) : plan.fresh)
   const targetCount = Math.max(1, Math.min(VOCABULARY_WORD_LIMIT, Math.trunc(Number(targetText)) || 1))
   // 到了该复习的那次，老师也可以先不复习、照常过新词；下次来再提醒。
   const [reviewSkippedFor, setReviewSkippedFor] = useState<string | null>(null)
@@ -2099,7 +2099,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
             </div>}
             {cycle && !reviewNow && <p className="vocabulary-plan-sum">
               {cycle.due ? `已背 ${cycle.done} 份，该复习了` : cycle.reached ? `已背 ${cycle.done} 份，下次来复习` : `这一轮已背 ${cycle.done} 份，再背 ${reviewEvery - cycle.done} 份就复习`}
-              {stubbornHere && stubbornHere.total > 0 && <><br />顽固生词 {stubbornHere.total} 个，这次放 {stubbornCount} 个</>}
+              {stubbornHere && stubbornHere.total > 0 && <><br />顽固生词 {stubbornHere.total} 个，{oncePlan ? `这次另带 ${stubbornCount} 个` : `每天最多带 ${STUBBORN_PER_DAY} 个，这次共 ${stubbornCount} 个`}</>}
             </p>}
             {reviewNow && activeStudentId ? (
               <ReviewSetStart key={reviewKey} programId={activeProgramId} studentId={activeStudentId} sets={cycle!.sets} first={cycle!.first} lessons={cycle!.done} choice={planChoice}
@@ -2129,10 +2129,7 @@ export function VocabularyReviewPage(props: VocabularyReviewPageProps) {
                   value={targetText}
                   onChange={(event) => setTargetInput(event.target.value)}
                   onBlur={() => {
-                    if (oncePlan) {
-                      changePlan({ ...planChoice, onceCount: Math.min(VOCABULARY_WORD_LIMIT, targetCount + stubbornCount) })
-                      if (stubbornCount) setTargetInput(String(targetCount))
-                    }
+                    if (oncePlan) changePlan({ ...planChoice, onceCount: targetCount })
                     else setTargetInput(String(targetCount))
                   }}
                 />
