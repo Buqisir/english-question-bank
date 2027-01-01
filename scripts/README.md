@@ -8,6 +8,7 @@
 | `verify-import-review-upload-reuse.mjs` | 私有上传重复使用与重试丢失原字节 |
 | `reviewFileParts.test.mjs` | 捕获服务端分片续传在请求超时或重启后丢失已确认偏移、错误分片污染暂存文件，以及整文件摘要不符仍被接纳 |
 | `import-pipeline/lecture-short.test.mjs` | 讲评短稿补齐时猜错引文或编号、漏掉写错的字段，或没开开关就改了派工词 | yes |
+| `import-pipeline/lecture-go.test.mjs` | DeepSeek 写讲评时把密钥或本机路径发出去、改动套错字段、坐标没重算、断线当成写坏，或没过检查的稿子也放进去 | yes |
 | `import-pipeline/review-upload.test.mjs` | 捕获上传 CLI 在响应丢失后跳过状态核对、从错误偏移续传、重复上传已确认文件，或在文件未传完整时发起封存 |
 | `import-pipeline/review-soft-publish.test.mjs` | 捕获导题账号软发布带错版本（非最新、OCR 版、渲染过期）或缺摘要仍发出请求，或请求体自带可见性字段 |
 | `import-pipeline/repair.test.mjs` | 捕获返修命令未经 Owner 同意改答案、讲评答案位置对不上仍硬改、讲评说明仍写旧答案、非大小写或非语法填空的答案更正自动同步讲评、没装向量依赖仍软发布、补向量没做完却没写进回执 |

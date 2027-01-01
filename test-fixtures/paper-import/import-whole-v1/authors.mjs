@@ -84,19 +84,23 @@ export function solve(shop, attempt = 'a', wrong = []) {
     quote: text.slice(0, 20), confidence: 'high', why: '原文写明了这一点。' }))) })
 }
 
+/** Every lecture draft as a writer would hand it in. */
+export function lectureDrafts(shop) {
+  const drafts = lectures(shop)
+  // A model essay keeps the words the paper prints in its frame.
+  Object.assign(drafts.application, { officialModelAnswer: material(shop).groups.find(({ slotId }) => slotId === 'writing.application').writingTask.officialModelAnswer,
+    modelAnswer: `Dear Chris,\n${drafts.application.modelAnswer} ${'We hope to see you there. '.repeat(4).trim()}\nYours,\nLi Hua` })
+  drafts.continuation.modelAnswer = `Paragraph one starter. ${drafts.continuation.modelAnswer}\nParagraph two starter. They thanked her and walked home together.`
+  return drafts
+}
+
 /** The lecture drafts `next.json` asks for. */
 export function writeLectures(shop) {
-  const drafts = lectures(shop)
-  const essay = material(shop).groups.find(({ slotId }) => slotId === 'writing.application').writingTask.officialModelAnswer
+  const drafts = lectureDrafts(shop)
   for (const { kind, outputs: [file] } of shop.next().queue) {
     if (kind !== 'lecture') continue
-    const group = /.*__([\w-]+)\.json$/u.exec(file)[1]
-    const draft = drafts[group]
-    // A model essay keeps the words the paper prints in its frame.
-    if (group === 'application') Object.assign(draft, { officialModelAnswer: essay, modelAnswer: `Dear Chris,\n${draft.modelAnswer} ${'We hope to see you there. '.repeat(4).trim()}\nYours,\nLi Hua` })
-    if (group === 'continuation') draft.modelAnswer = `Paragraph one starter. ${draft.modelAnswer}\nParagraph two starter. They thanked her and walked home together.`
     mkdirSync(path.dirname(path.join(shop.root, file)), { recursive: true })
-    writeFileSync(path.join(shop.root, file), json(draft))
+    writeFileSync(path.join(shop.root, file), json(drafts[/.*__([\w-]+)\.json$/u.exec(file)[1]]))
   }
 }
 

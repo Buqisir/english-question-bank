@@ -8,6 +8,7 @@ import test, { after } from 'node:test'
 import * as people from '../../test-fixtures/paper-import/import-whole-v1/authors.mjs'
 import { FLAGS, PAPER_ID } from '../../test-fixtures/paper-import/import-whole-v1/paper.mjs'
 import { preparePaper } from '../../test-fixtures/paper-import/import-whole-v1/prep.mjs'
+import { openDeepSeek, readAsk } from '../../test-fixtures/paper-import/import-whole-v1/deepseek.mjs'
 import { openPublicSite } from '../../test-fixtures/paper-import/import-whole-v1/public.mjs'
 import { openSite, TOKEN } from '../../test-fixtures/paper-import/import-whole-v1/site.mjs'
 import { openWorkshop } from '../../test-fixtures/paper-import/import-whole-v1/workshop.mjs'
@@ -15,9 +16,20 @@ import { openWorkshop } from '../../test-fixtures/paper-import/import-whole-v1/w
 const shop = openWorkshop(PAPER_ID)
 const localSite = await openSite({ directory: path.join(shop.base, 'local-site'), token: TOKEN })
 const publicSite = await openPublicSite({ paperId: PAPER_ID, directory: path.join(shop.base, 'public-site') })
-after(async () => { await localSite.close(); await publicSite.close(); shop.close() })
+// What DeepSeek answers is set while the paper goes on.
+let deepSeekSays
+const deepSeek = await openDeepSeek(body => deepSeekSays(readAsk(body)))
+shop.env.EQB_LECTURE_GO_URL = deepSeek.url
+after(async () => { await deepSeek.close(); await localSite.close(); await publicSite.close(); shop.close() })
 const { received } = publicSite
 const SEEN = ['--screen', '抽查了两屏', '--pdf', '看了四份']
+
+const decide = (adopted, entry) => {
+  const findings = [1, 2, 3].map(reviewer => `1-${reviewer}-1`)
+  const decisions = findings.map((id, index) => ({ id, ...(index < adopted ? entry : { decision: 'reject', reason: '和第一条重复' }) }))
+  writeFileSync(path.join(shop.fast, 'lecture/review/decisions.json'), JSON.stringify({ decisions }))
+  return decisions
+}
 
 test('a paper goes from its proofread pages to a finished done sheet', async t => {
   const started = Date.now()
@@ -70,7 +82,24 @@ test('a paper goes from its proofread pages to a finished done sheet', async t =
   await shop.stop(/讲评不齐，不能送审/u, 'submit')
   throws(() => publicSite.store.agentPaperStatus(PAPER_ID), /Paper not found/u)
   shop.localReview(localSite.origin, TOKEN)
-  await shop.pass('lecture', '--short-lectures', 'on')
+  // DeepSeek writes every group but grammar, which never passes the checks and goes to a worker.
+  const drafts = people.lectureDrafts(shop)
+  // Its 七选五 first quotes words that are not on the page, which the staged check lets through.
+  const [clue, { topicClues }] = Object.entries(drafts.seven.questions)[0]
+  deepSeekSays = ({ group, change }) => {
+    if (group === 'grammar') return JSON.stringify(change ? { edits: [] } : {})
+    if (group !== 'seven') return JSON.stringify(drafts[group])
+    if (change) return match(change, /卷面上没有的话：「words it never had」/u) ?? JSON.stringify({ edits: [{ path: `/questions/${clue}/topicClues`, value: topicClues }] })
+    return JSON.stringify({ ...drafts.seven, questions: { ...drafts.seven.questions, [clue]: { ...drafts.seven.questions[clue], topicClues: ['words it never had'] } } })
+  }
+  match(await shop.pass('lecture', '--lecture-writer', 'go-check'), /转给小工写的题组：\n- grammar：/u)
+  deepStrictEqual(shop.next().queue.map(({ label }) => label), ['讲评 grammar'])
+  equal(deepSeek.asked.filter(({ body }) => readAsk(body).group === 'grammar').length, 6, '写一次、退改五次')
+  const asks = deepSeek.asked.length
+  await shop.pass('lecture')
+  equal(deepSeek.asked.length, asks, '写好的和转出去的都不再问 DeepSeek')
+  match(await shop.stop(/只能选一个/u, 'lecture', '--short-lectures', 'on'), /--lecture-writer claude/u)
+  await shop.pass('lecture', '--short-lectures', 'on', '--lecture-writer', 'claude')
   equal(shop.state().data.shortLectures, true)
   match(shop.next().queue.find(({ label }) => label === '讲评 grammar').prompt, /lecture\/short\/grammar\.md[^]*lecture-short\.mjs check \S+ grammar/u)
   people.writeLectures(shop)
@@ -82,8 +111,18 @@ test('a paper goes from its proofread pages to a finished done sheet', async t =
   finishTheLetter()
   match(await shop.stop(/讲评和卷面对不上/u, 'lecture'), /^- seven（.*「words it never had」/mu)
   quoteThePaper()
-  await shop.pass('lecture')
-  equal(people.writeReviews(shop), 2)
+  // Two readers, and a third for the first papers DeepSeek writes. One finding is fixed, one is not.
+  await shop.pass('lecture', '--short-lectures', 'off', '--lecture-writer', 'go-check')
+  equal(people.writeReviews(shop, [{ group: 'cloze', question: '41', problem: '简介说错了', evidence: '原文第一段', suggestion: '改简介' }]), 3)
+  deepSeekSays = ({ draft, change }) => JSON.stringify({ edits: /写清楚点/u.test(change) ? [{ path: `/groups/${Object.keys(draft.groups)[0].replaceAll('/', '~1')}/overview`, value: '改对了的简介。', finding: '1-1-1' }] : [], rejected: [] })
+  decide(1, { decision: 'adopt', reason: '确实错了' })
+  match(await shop.stop(/按采纳的意见改过了/u, 'lecture'), /【cloze】\n- 1-1-1 [^\n]*\n {2}没有改动/u)
+  const once = deepSeek.asked.length
+  await shop.stop(/没有改动/u, 'lecture')
+  equal(deepSeek.asked.length, once, '同一条意见只发一次')
+  decide(1, { decision: 'adopt', reason: '确实错了，简介写清楚点' })
+  match(await shop.stop(/按采纳的意见改过了/u, 'lecture'), /改后：改对了的简介。/u)
+  decide(1, { decision: 'adopt', reason: '确实错了，简介写清楚点', changed: '简介改对了' })
   match(await shop.pass('lecture'), /目检解析 PDF 后运行/u, '讲评装回以前要先看过 PDF')
   match(await shop.pass('lecture'), /讲评已装回本卷/u)
   at('讲评')

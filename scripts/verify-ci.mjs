@@ -156,6 +156,7 @@ const importPipelineUnitChecks = [
   'scripts/import-pipeline/blind-solve.test.mjs',
   'scripts/import-pipeline/dual-answers.test.mjs',
   'scripts/import-pipeline/lecture-short.test.mjs',
+  'scripts/import-pipeline/lecture-go.test.mjs',
   'scripts/import-pipeline/fast-import-whole.test.mjs',
   'scripts/import-pipeline/fast-import-whole-faults.test.mjs',
   'scripts/import-pipeline/fast-products.test.mjs',

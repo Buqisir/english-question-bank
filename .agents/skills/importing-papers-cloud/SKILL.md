@@ -86,6 +86,18 @@ cat imports/ocr-proofread/<id>/fast/next.json
 打开后写稿小工读 `fast/lecture/short/<题组>.md`，只写 `fast/lecture/short/<题组>.json`（自己的判断和中文），`lecture-short.mjs check` 补齐编号、原文和坐标，过了检查才写出原来的全稿，合稿、复核、装回都不变。写法在 `docs/agents/lecture-short-form.md`。
 合稿报错和复核意见都改短稿（报错里的 `drafts` 会指到它），再跑 `lecture`，程序重新补齐。有人直接改过全稿时会停下，不会盖掉。听力讲解和沿用旧讲评的题组照旧。
 
+### 讲评由 DeepSeek 写（BUB-798，默认关）
+
+只在派工词写明要用时，给 `prep` 或 `lecture` 加 `--lecture-writer go`，这份卷的讲评就由 OpenCode Go 的 DeepSeek 写和改，之后一直照这个办；`--lecture-writer claude` 随时改回，写好的稿子照用。头几份卷用 `go-check`，同 `go`，只多派一位独立复核。不能和讲评短稿同时开。
+
+1. 写：`lecture` 让各组同时写，程序重算引文坐标、跑讲评检查，没过的只退改动，最多五次；还不过的那一组照旧排给写稿 worker，以后也归 worker 改。
+2. 挑错：派复核和逐条定采纳都不变，理由写清楚，DeepSeek 会看到。
+3. 改：再跑 `lecture`，DeepSeek 按采纳的意见只改那几处，程序停下来列出改前改后。逐处对着原文看：改对的在 `decisions.json` 该条写 `changed`；没改对的把 `reason` 写清楚再跑，只重改那一条，或自己改草稿。
+4. 听力讲解、PDF 目检、装回、送审照旧。已上线卷改讲评不走这条路。
+
+发出去的只有题面、答案、题图和写法说明，不带密钥；凭据由云端代理加，只能在配了 opencode.ai 的云端环境跑。`DeepSeek 没连上` 时好了的组都留着，重跑只补没做的。用量记在 `fast/lecture/go/usage.jsonl`；北京时间周一到周五 9–12 点、14–18 点是双倍价。
+不要让 DeepSeek 自己复核自己：2026-12-31 试过，12 处已知的错只查出 1 处。
+
 ### 独立做题（BUB-624）
 
 第二轮里标着「做题」的 worker 看不到官方答案，自己做听力、阅读、七选五、完形和语法填空。脚本拿它和生效答案比；
