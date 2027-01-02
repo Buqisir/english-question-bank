@@ -331,7 +331,15 @@ test('a pause handed to the word after it does not let the pause before a one-wo
   const second = heard(words.slice(1), 9)
   second[0].start = 6.4
   const result = readTwice(text, [...heard(words.slice(0, -1), 1), ...heard(['Guess.'], 6), ...second])
-  if (!result.degraded) assert.ok(result.passes[0].endSeconds > 6.3, `split at ${result.passes[0].endSeconds}`)
+  assert.deepEqual(result.reasons, ['pass boundaries unavailable'])
+})
+
+test('a misheard overlong word after the pause keeps the seam before it, not at the pause before the answer', () => {
+  const question = 'Could you find the small red book for me?'.split(' ')
+  // "Yes, sir." heard as one word 1.5 s after the question; "Could you" as one word of 1.4 s, 3 s later.
+  const first = [...heard(question, 1), ...heard(['Zog.'], 6)], bim = { ...heard(['Bim'], 9.3)[0], end: 10.7 }
+  const result = readTwice([...question, 'Yes, sir.'].join(' '), [...first, bim, ...heard([...question.slice(2), 'Yes,', 'sir.'], 10.75)])
+  assert.ok(result.passes[0].endSeconds > 6.3, `split at ${result.passes[0]?.endSeconds}`)
 })
 
 for (const mode of ['preserves all other bundle bytes', 'rejects a newer revision before writing',

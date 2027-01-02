@@ -215,14 +215,17 @@ function wordsIn(words, { startSeconds, endSeconds }) {
 const READINGS_APART_SECONDS = 1
 const NO_BOUNDS = 'pass boundaries unavailable'
 const wordEnd = ({ startSeconds, endSeconds }) => Math.min(endSeconds, startSeconds + LONGEST_WORD_SECONDS)
+const isOverlong = word => wordEnd(word) !== word.endSeconds
 const wordStart = ({ startSeconds, endSeconds }) => Math.max(startSeconds, endSeconds - LONGEST_FIRST_WORD_SECONDS)
 function seamAt(seams, words, pause) {
   if (seams.length < 2) return seams[0] ?? null
   if (!pause) return null
   const gaps = seams.filter(seam => words[seam - 1] && words[seam]).sort((left, right) => left - right)
     .map(seam => ({ seam, gap: wordStart(words[seam]) - wordEnd(words[seam - 1]) }))
-    // Both sides of one overlong word are the same pause, the one inside it: keep the later side.
-    .filter(({ seam }, i, all) => all[i + 1]?.seam !== seam + 1 || wordEnd(words[seam]) === words[seam].endSeconds)
+    // Both sides of one overlong word are the same pause, the one inside it: keep the later side, unless the earlier is
+    // over twice as wide. Any other pause that then wins is at least as wide as both.
+    .filter(({ seam, gap }, i, all) => !(all[i + 1]?.seam === seam + 1 && isOverlong(words[seam]) && all[i + 1].gap * 2 >= gap)
+      && !(all[i - 1]?.seam === seam - 1 && isOverlong(words[seam - 1]) && all[i - 1].gap > gap * 2))
   const [widest, next] = gaps.sort((left, right) => right.gap - left.gap)
   return widest?.gap >= READINGS_APART_SECONDS && !(next?.gap > widest.gap / 2) ? widest.seam : null
 }
