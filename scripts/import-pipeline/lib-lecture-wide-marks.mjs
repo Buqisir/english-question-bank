@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs'
 const TAIL = /[\s。！？.!?，,；;：:”’」』）)"']+$/u
 const bare = text => text.trim().replace(TAIL, '')
 const SPEECH = /^[^。！？，,]{0,12}(?:说|问|道|喊|叫|答|写)/u
-const ABBREVIATION = /(?:^|[\s(“"‘])(?:Mr|Mrs|Ms|Dr|St|Prof|vs|No|[A-Z]|[ap]\.m|e\.g|i\.e)\.$/u
+const ABBREVIATION = /(?:^|[\s(“"‘])(?:Mr|Mrs|Ms|Dr|St|Prof|vs|No|[A-Z]|[ap]\.m|[AP]\.M|e\.g|i\.e)\.$/u
 
 /** How many sentences a paragraph holds, Chinese or English. What someone says and the "he said" after it are one. */
 export function sentenceCount(text) {
@@ -31,9 +31,9 @@ const list = (value, type = 'object') => Array.isArray(value) ? value.filter(ite
 // unless it asks for one word there or why one example is there. Too little is better caught than a right mark refused:
 // there is no way past this check but to narrow the mark.
 const WHOLE = /\b(?:main(?:ly)?|title|purpose|topic|theme|summar\w*|text|passage|article)\b|主旨|大意|标题/iu
-const IN_PASSING = /\b(?:according to|in|from) (?:the|this) (?:text|passage|article)\b/giu
+const IN_PASSING = /\baccording to (?:the|this) (?:text|passage|article)\b/giu
 const PARAGRAPH = /\bpara(?:graph)?s?\b|第\s?[\d一二三四五六七八九十、—–-]+\s?段|[首末尾]段|最后[一两]?段/iu
-const ONE_PLACE = /\bunderlined\b|\b(?:word|phrase|sentence)s?\b.*\b(?:mean|refer)|\brefers? to\b|\bwhy\b.*\b(?:mention|cite|quote|example|refer)|画线|划线|指代|为什么.*(?:提到|举)/iu
+const ONE_PLACE = /\bunderlined\b|\b(?:closest|similar) in meaning\b|\bexplains? the (?:word|phrase)\b|一词|\b(?:word|phrase|sentence)s?\b.*\b(?:mean|refer)|\brefers? to\b|\bwhy\b.*\b(?:mention|cite|quote|example|refer)|画线|划线|指代|为什么.*(?:提到|举)/iu
 export const asksWhole = stem => WHOLE.test(stem.replace(IN_PASSING, ' ')) || (PARAGRAPH.test(stem) && !ONE_PLACE.test(stem))
 const letters = text => text.replace(/\s+/gu, ' ').trim().length
 
