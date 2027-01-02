@@ -167,6 +167,8 @@ claim fails when returned to the passage. Do not stop after naming the trap.
 `原文未提及` is valid only when no source anchor exists; when possible, add what
 the passage actually discusses so the student can see the boundary. Never turn
 “not mentioned” into “does not exist in reality.”
+Read the sentence back: the passage words you cite must be about the same person or thing
+as the option and must by themselves make the option fail.
 
 How the wrong-option sentence prints: 「**B 项**（译文）错在：<your sentence>」.
 The reader already sees 错在, so say only what the option claims and what the
@@ -303,7 +305,7 @@ For each reading group:
     "fullTranslationZh": "Accurate full Chinese translation of the passage in source order",
     "selectedLongSentences": [
       {
-        "sentenceId": "sentence-{groupId}-1",
+        "sentenceId": "sentence-reading-a-1",
         "paragraphId": "para-...",
         "sourceText": "One exact sentence or substring from that paragraph",
         "displayText": "The same text, with authoritative answers inserted if it contains gaps",
@@ -359,12 +361,16 @@ For each reading group:
   and every `relatedQuestionIds` value must belong to this group. Explain the
   sentence as a teacher would: find the main trunk first, then attach clauses,
   non-finite phrases, comparisons, or logical relations. Do not just name grammar.
-  `analysisZh` runs 85–125 Chinese characters in three or four plain sentences: the
+  `analysisZh` runs 85–125 characters (an English word counts as one) in three or four plain sentences: the
   main trunk in Chinese with its English words, then what each remaining part
   attaches to and what it says; spell out what an omitted or reordered part stands for.
+  After see / hear / find / keep / leave / have + somebody or something, a following doing or
+  done is the object complement (宾补): say what the object is doing or what state it is in, never
+  「修饰」 that noun as an attribute. When you say what he / it / this / they stands for, the
+  referent normally comes earlier in the passage; do not name one that first appears later.
   Choose 2 sentences unless the passage has no second one worth teaching.
 - `discourseStructure` is a map the student scans, not a retelling: `summary` about 50
-  Chinese characters, each paragraph's `summary` about 20, each `function` about 10.
+  Chinese characters, each paragraph's `summary` about 20–30, each `function` about 10.
 - Give every selected sentence a stable `sentenceId`, short and local to the group
   (`sentence-reading-a-1`), never with the paper id in front. Complete `teachingContent`
   as the closed group-local annotation annex: translation paragraphs are exact
@@ -562,7 +568,8 @@ Rules:
 `role: "supporting"` item whenever the answer rests on two places: an inference that joins
 two facts, a comparison, a main idea or title, a purpose question (the example and the view
 it serves). One item is right only when a single sentence settles the answer. Quote the
-deciding clause, usually 8–20 words, not a whole long sentence:
+deciding clause, usually 8–20 words, not a whole long sentence. The items quote different
+sentences; never quote one sentence twice, once whole and once in part:
 
 ```json
 "evidence": [
@@ -629,7 +636,8 @@ Rules:
   from something in the passage: a word it copies, a thing it swaps, a claim it stretches
   or reverses. When you can quote the place, use that type and its `trapEvidence`, and say
   what the passage really says there. Use `unsupportedClaim` only when no place can be
-  quoted; about one wrong option in four, rarely more than one per question.
+  quoted. That is usually about one wrong option in four; it describes good work, it is not
+  a quota to meet.
 - A trap quote is the few words the option plays on, usually 5–14 words.
 - `secondaryType` optional, must not equal `primaryType`
 
@@ -719,6 +727,10 @@ Chinese label: 无中生有
   "explanation": "Chinese explanation stating what the passage does not say; no type name"
 }
 ```
+
+When the passage simply never says it, choose this type and say so in one short sentence.
+Do not borrow words from a passage part that has nothing to do with the option to make it
+look like another type.
 
 **MUST NOT** include `sourceQuote`.
 **MUST NOT** include `trapEvidence`.

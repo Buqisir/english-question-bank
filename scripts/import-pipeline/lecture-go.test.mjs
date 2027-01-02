@@ -33,9 +33,10 @@ test('the flag takes three values', () => {
 })
 
 test('only the paper goes out, and the program sees none of the secrets', () => {
-  const sent = JSON.stringify(writeMessages({ ...request(), pictureFiles: [{ mediaId: 'm', path: '/home/someone/m.png' }] }, { images: ['data:image/png;base64,AA=='], missed: '第 24 题（他们选了 A）' }))
+  const sent = JSON.stringify(writeMessages({ ...request(), pictureFiles: [{ mediaId: 'm', path: '/home/someone/m.png' }] }, { images: ['data:image/png;base64,AA=='], missed: '第 24 题（他们选了 A）', earlier: '第 25 题译文漏了「之一」' }))
   assert.match(sent, /A Market on Wheels/u)
   assert.match(sent, /第 24 题（他们选了 A）/u)
+  assert.match(sent, /不要再犯[^]*第 25 题译文漏了「之一」/u)
   assert.match(sent, /image_url/u)
   assert.doesNotMatch(sent, /\/home\/someone|rev-secret-id/u)
   assert.deepEqual(goEnvironment({ PATH: '/bin', HOME: '/h', QUESTION_BANK_IMPORT_OPS_AGENT_PASSWORD: 'x', NODE_OPTIONS: '--import x' }), { PATH: '/bin', HOME: '/h', NODE_USE_ENV_PROXY: '1' })
