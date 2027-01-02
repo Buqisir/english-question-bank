@@ -237,7 +237,7 @@ async function main() {
     ? draftStore.slice(draftPdfStart, draftPdfEnd)
     : ''
   assert('draft PDF entry point is present', Boolean(draftPdfSource))
-  assert('draft PDF consumes the draft product render PDF bytes', /await getDraftPaperProduct\([\s\S]*pagination\.pdfBytes/.test(draftPdfSource))
+  assert('draft PDF consumes the draft product render PDF bytes', /await renderDraftProduct\([\s\S]*pdfBytes = await render\.pdf[\s\S]*body: pdfBytes/.test(draftPdfSource))
   assert('draft PDF entry point never calls DOCX or LibreOffice', !/docx|libreoffice|soffice|convert/i.test(draftPdfSource))
   assert('pagination renderer generates PDF with Playwright page.pdf', /await page\.pdf\(\{/.test(paginationRenderer))
   assert('pagination renderer pins Chromium CSS page geometry', /preferCSSPageSize:\s*true/.test(paginationRenderer))
