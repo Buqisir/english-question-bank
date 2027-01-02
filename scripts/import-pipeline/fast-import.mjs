@@ -89,7 +89,7 @@ import { repeatedPageTops } from '../../shared/paper-qa/dataText.mjs'
 import { missingUnderlines } from './lib-source-marks.mjs'
 import { strayUnderlines } from './lib-stray-underline.mjs'
 import { PAPER_QA_DECISIONS, PAPER_QA_REPORT, readPaperQaDecisions, runPaperQa, summarizePaperQa, writePaperQaReport, withDataQa, withListeningChecks, writingGivensStop } from './lib-paper-qa.mjs'
-import { blindSolveSources, blindSolveStop, blindSolveSummary, blindSolveUnreadableStop, blindSolveWorker, heldFlagsFile, runBlindSolve, summaryProof, summaryUnreadableAsk, summaryUnreadableProblems } from './lib-blind-solve-import.mjs'
+import { blindSolveSources, blindSolveStop, blindSolveSummary, blindSolveUnreadableStop, blindSolveWorker, heldFlagsFile, runBlindSolve, runBlindSolveInFinish, summaryProof, summaryUnreadableAsk, summaryUnreadableProblems } from './lib-blind-solve-import.mjs'
 import { listeningEdgeSubject, readListeningEdgeResult, runListeningEdgeCheck } from './lib-listening-edge-gate.mjs'
 import { RECORDING_TRANSCRIPT_ID } from '../../server/paper-import/nck1DocxMaterializationProducer.mjs'
 import { recordingCheckIssues } from './lib-listening-recording-check.mjs'
@@ -2648,7 +2648,7 @@ export async function finish(ctx, args, { referenceStages = {}, readStatus } = {
   if (ctx.state.data.blindSolve) {
     const problems = summaryUnreadableProblems(ctx, blindSolveSources(ctx.paperDir).materialization)
     if (problems.length) fail(`摘要里的 unreadable 不合格，交回写该分片的 worker 只改这个数组：\n${problems.join('\n')}`)
-    const stop = blindSolveUnreadableStop(ctx, runBlindSolve(ctx), `node scripts/import-pipeline/fast-import.mjs finish ${ctx.paperId}`)
+    const stop = blindSolveUnreadableStop(ctx, runBlindSolveInFinish(ctx), `node scripts/import-pipeline/fast-import.mjs finish ${ctx.paperId}`)
     if (stop) throw new Stop(stop.message, stop.details)
   }
   await step(ctx, 'summaries', () => installSummaries(ctx))
