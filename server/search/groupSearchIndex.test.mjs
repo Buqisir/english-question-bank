@@ -345,5 +345,7 @@ test('意思向量表读不出来时，词面检索照常（BUB-800）', async (
     await store.buildInBackground()
     assert.equal(store.isWarm(), true)
     assert.ok(warnings.some(line => line.includes('只用词面')))
+    const reply = await call(store, { q: '塑料' }, { reader: rig.memberReader })
+    assert.deepEqual(reply.payload.hits.map(hit => hit.groupId), [rig.publicGroup])
   } finally { rig.cleanup() }
 })

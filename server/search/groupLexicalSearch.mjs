@@ -424,23 +424,30 @@ export function searchLexicalIndex(index, query, { limit = MAX_HITS, visible = (
     rows.sort((a, b) => b[1] - a[1] || order(index.documents[a[0]], index.documents[b[0]]) || a[0] - b[0])
     return rows
   }
-  const active = { ...conditions }
-  const relaxed = []
-  const queryVector = hasText && index.meaning ? embedText(index.meaning.words, parsed.text) : null
-  const rankedRows = () => {
-    const lexical = rowsFor(active)
-    if (!hasText) return lexical
-    const floor = lexical.length ? lexical[0][1] * RELATIVE_SCORE_FLOOR : 0
-    const kept = lexical.filter(([, score]) => score >= floor)
-    return queryVector ? mergeMeaning(index, kept, queryVector, active, visible) : kept
-  }
-  let rows = rankedRows()
+  let active = { ...conditions }
+  let relaxed = []
+  let rows = rowsFor(active)
   if (hasText) {
+    // 放不放宽只看对没对上字：成功 / 失败这样的反义词意思分也高，不能算「条件内已经有了」（BUB-800 复核）。
     for (const key of present) {
       if (rows.length) break
       active[key] = key === 'section' ? [] : null
       relaxed.push(key)
-      rows = rankedRows()
+      rows = rowsFor(active)
+    }
+    if (rows.length) {
+      const floor = rows[0][1] * RELATIVE_SCORE_FLOOR
+      rows = rows.filter(([, score]) => score >= floor)
+    }
+    const queryVector = index.meaning ? embedText(index.meaning.words, parsed.text) : null
+    if (queryVector) {
+      if (rows.length) rows = mergeMeaning(index, rows, parsed.text, queryVector, active, visible)
+      else {
+        // 放到哪一步都没对上字：条件内有意思相近的，就按原条件列。
+        const within = mergeMeaning(index, [], parsed.text, queryVector, conditions, visible)
+        if (within.length) { rows = within; active = conditions; relaxed = [] }
+        else rows = mergeMeaning(index, [], parsed.text, queryVector, active, visible)
+      }
     }
   }
   const hits = rows.slice(0, Math.min(limit, MAX_HITS)).map(([docIndex, score]) => {
@@ -461,11 +468,14 @@ export function searchLexicalIndex(index, query, { limit = MAX_HITS, visible = (
  * 词面分除以最高分，加上按本次前 MEANING_TOP 名归一的意思分。应用文没有向量，当它的意思分等于词面分。
  * 一个字都没对上的，余弦过 MEANING_ONLY_FLOOR 才进结果。
  */
-function mergeMeaning(index, lexicalRows, queryVector, active, visible) {
+function mergeMeaning(index, lexicalRows, text, queryVector, active, visible) {
   const candidates = []
   index.documents.forEach((document, docIndex) => { if (documentMatches(document, active)) candidates.push(docIndex) })
   const ranked = rankByMeaning(index.meaning, queryVector, candidates, docIndex => visible(index.documents[docIndex]))
-  if (!ranked.length) return lexicalRows
+  if (!ranked.length || ranked[0][1] <= 0) return lexicalRows
+  // 意思只看得懂汉字：查询里夹着英文词（steve jobs 故事）时，按汉字词片占的份额减权。
+  const tokens = lexicalTokens(text)
+  const weight = MEANING_WEIGHT * tokens.filter(token => isCjkChar(token[0])).length / tokens.length
   const high = ranked[0][1]
   const low = ranked.length < MEANING_TOP ? Math.min(0, ranked.at(-1)[1]) : ranked.at(-1)[1]
   const meaningOf = new Map(ranked.map(([docIndex, cosine]) => [docIndex, high > low ? (cosine - low) / (high - low) : 1]))
@@ -473,11 +483,11 @@ function mergeMeaning(index, lexicalRows, queryVector, active, visible) {
   const rows = lexicalRows.map(([docIndex, score]) => {
     const lexical = score / top
     const meaning = hasMeaningVector(index.meaning, docIndex) ? meaningOf.get(docIndex) || 0 : lexical
-    return [docIndex, lexical + MEANING_WEIGHT * meaning]
+    return [docIndex, lexical + weight * meaning]
   })
   const seen = new Set(lexicalRows.map(([docIndex]) => docIndex))
   for (const [docIndex, cosine] of ranked) {
-    if (!seen.has(docIndex) && cosine >= MEANING_ONLY_FLOOR) rows.push([docIndex, MEANING_WEIGHT * meaningOf.get(docIndex)])
+    if (!seen.has(docIndex) && cosine >= MEANING_ONLY_FLOOR) rows.push([docIndex, weight * meaningOf.get(docIndex)])
   }
   return rows.sort((a, b) => b[1] - a[1] || order(index.documents[a[0]], index.documents[b[0]]) || a[0] - b[0])
 }

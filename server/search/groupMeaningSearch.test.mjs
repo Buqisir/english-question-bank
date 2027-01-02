@@ -1,6 +1,10 @@
 // 找题检索第二期（BUB-800）：换个说法也能搜到。用仓库里真的词片向量表测。
 import assert from 'node:assert/strict'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 import { test } from 'node:test'
+import { pathToFileURL } from 'node:url'
 import { buildLexicalIndex, searchLexicalIndex } from './groupLexicalSearch.mjs'
 import {
   MEANING_ONLY_FLOOR, MEANING_TOP, buildMeaningIndexSteps, embedText, loadWordVectors, rankByMeaning, segmentHan,
@@ -61,7 +65,28 @@ test('条件和可见范围照样管意思分', () => {
   const index = build(library)
   assert.ok(!ids(searchLexicalIndex(index, '母亲', { visible: document => document.groupId !== 'mother' })).includes('mother'))
   const cloze = build([...library, doc('cloze', { family: 'cloze', profile: '妈妈陪伴孩子', phrases: ['妈妈'] })])
-  assert.deepEqual(ids(searchLexicalIndex(cloze, '母亲 完型')), ['cloze'])
+  const result = searchLexicalIndex(cloze, '母亲 完型')
+  assert.deepEqual(ids(result), ['cloze'], '全库都没对上字时，按原条件列意思相近的')
+  assert.deepEqual(result.relaxed, [])
+})
+
+test('条件内只有意思相近的、条件外有对上字的：照旧放宽并说明，不把对上字的藏掉', () => {
+  const index = build([
+    doc('fail', { profile: '失败的经历', phrases: ['失败'], year: 2023 }),
+    doc('win', { profile: '成功的秘诀', phrases: ['成功'], year: 2024 }),
+  ])
+  const result = searchLexicalIndex(index, '2023 成功')
+  assert.deepEqual(result.relaxed, ['year'])
+  assert.equal(ids(result)[0], 'win')
+})
+
+test('中英混合：意思分不把只对上「故事」的顶到人名前面', () => {
+  const index = build([
+    doc('jobs', { profile: '乔布斯的创业故事', english: 'steve jobs steve jobs' }),
+    doc('story', { profile: '成长故事', phrases: ['成长故事', '感人故事'] }),
+    ...['友谊', '勇气', '旅行', '家庭'].map(topic => doc(topic, { profile: `关于${topic}的故事` })),
+  ])
+  assert.equal(ids(searchLexicalIndex(index, 'steve jobs 故事'))[0], 'jobs')
 })
 
 test('英文查询、只有条件的查询和没有向量时一样', () => {
@@ -81,5 +106,10 @@ test('可见范围只问排在前面的，最多回 MEANING_TOP 组', () => {
 })
 
 test('词片清单和向量表对不上时报错，不悄悄算错', () => {
-  assert.throws(() => loadWordVectors(new URL('./no-such-dir/', import.meta.url)))
+  const dir = mkdtempSync(path.join(tmpdir(), 'meaning-'))
+  try {
+    writeFileSync(path.join(dir, 'pieces.txt'), '母亲\n妈妈\n')
+    writeFileSync(path.join(dir, 'vectors.bin'), Buffer.alloc(100))
+    assert.throws(() => loadWordVectors(pathToFileURL(`${dir}/`)), /对不上/)
+  } finally { rmSync(dir, { recursive: true, force: true }) }
 })

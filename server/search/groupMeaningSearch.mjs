@@ -3,7 +3,7 @@
 // 词面索引（groupLexicalSearch.mjs）只认相同的字。这里给每个题组另存「意思」的向量：把中文画像和每条搜法
 // 切成词片，查词片向量表取平均。查询同样处理，按余弦排，再和词面分合并。只查表，不跑模型，也不联网。
 //
-// 词片表来自 minishlab/potion-multilingual-128M（MIT），只留含汉字的 1.9 万片，压成 int8，约 5 MB；
+// 词片表来自 minishlab/potion-multilingual-128M（MIT），只留全是汉字的 1.7 万片，压成 int8，约 5 MB；
 // 生成见 scripts/similar/build-meaning-vectors.py。英文查询没有汉字词片，照旧只走词面。
 // 应用文没有大意和搜法，不算向量；合并时按「意思分和词面分一样高」处理，不会因为缺这一项被挤下去。
 import { readFileSync } from 'node:fs'
@@ -41,6 +41,10 @@ export function loadWordVectors(dir = ASSET_DIR) {
     vectors: new Int8Array(bytes, count * 8),
   }
 }
+
+let shared = null
+/** 整个进程共用一份：重建索引时新旧两份快照不各带一张表。 */
+export const sharedWordVectors = () => (shared ??= loadWordVectors())
 
 /** 一段连续汉字切成词片：取总对数概率最大的切法（SentencePiece unigram）；表里没有的字跳过。 */
 export function segmentHan(words, run) {
@@ -92,7 +96,7 @@ const BUILD_STEP_DOCUMENTS = 5
  * @param {Array<{profile?: string, phrases?: string[], family: string}>} documents
  * @param {() => WordVectors} load
  */
-export function* buildMeaningIndexSteps(documents, load = loadWordVectors) {
+export function* buildMeaningIndexSteps(documents, load = sharedWordVectors) {
   const words = load()
   yield 'meaning-words'
   const starts = new Int32Array(documents.length + 1)

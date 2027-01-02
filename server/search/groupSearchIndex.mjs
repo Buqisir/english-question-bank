@@ -19,7 +19,7 @@ import { hasPublicationRequest, groupHidden, paperHidden, publishedAssetPaths } 
 import { defineRoute } from '../router/index.mjs'
 import { backgroundTurns } from './backgroundTurns.mjs'
 import { runSliced } from './libraryScan.mjs'
-import { buildMeaningIndexSteps, loadWordVectors } from './groupMeaningSearch.mjs'
+import { buildMeaningIndexSteps, sharedWordVectors } from './groupMeaningSearch.mjs'
 import { LEXICAL_SEARCH_VERSION, MAX_HITS, buildLexicalIndexSteps, searchLexicalIndex } from './groupLexicalSearch.mjs'
 
 const PAPER_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,127}$/i
@@ -101,7 +101,7 @@ export function paperSearchDocuments({ paperId, publicSearchMetadata, paragraphS
  */
 export function createGroupSearchIndexStore({
   paperAssetsDir, searchPhraseStore = null, runWithReader = null, warn = console.warn,
-  loadWords = loadWordVectors, buildSliceMs = GROUP_SEARCH_BUILD_SLICE_MS, rewarmQuietMs = 30_000, now = () => performance.now(),
+  loadWords = sharedWordVectors, buildSliceMs = GROUP_SEARCH_BUILD_SLICE_MS, rewarmQuietMs = 30_000, now = () => performance.now(),
 }) {
   let cache = null
   // rewarm 之后旧快照照常答，新快照建好再换（BUB-502 验收 E）：可见性每次请求现查，旧索引不会多给。
