@@ -1,14 +1,15 @@
 // 找题「不看用过的」（BUB-807）：本人用过的题组。怎样算用过由服务器定（server/used-groups/usedGroups.mjs），
 // 这里只管取和查。每次打开找题页都重新取（刚导出完回来要算上），取的时候先用上一份；换账号就丢掉。
 import { useCallback, useEffect, useState } from 'react'
-import { onAuthChange } from '../auth/session.ts'
+import { currentAuthGenerationNumber, onAuthChange } from '../auth/session.ts'
 import { apiFetch, apiErrorFromResponse, readJsonResponse } from './httpClient'
 import type { UsedGroups } from '../concierge/filters'
 
 export type UsedGroupsState = { status: 'loading' | 'ready' | 'error'; used: UsedGroups }
 
-let last: UsedGroups = null
-let generation = 0
+// 记着是哪一次登录取的：换了人但没收到登录广播时（靠窗口聚焦才发现），代号也会变，旧的一份就不作数。
+let last: { generation: number; used: UsedGroups } | null = null
+const lastUsed = (): UsedGroups => (last?.generation === currentAuthGenerationNumber() ? last.used : null)
 const reloaders = new Set<() => void>()
 let watching = false
 
@@ -17,7 +18,6 @@ function watchAuth() {
   watching = true
   onAuthChange(() => {
     last = null
-    generation += 1
     for (const reload of reloaders) reload()
   })
 }
@@ -30,17 +30,25 @@ async function fetchUsedGroups(): Promise<UsedGroups> {
 }
 
 export function useUsedGroups(): UsedGroupsState & { reload: () => void } {
-  const [state, setState] = useState<UsedGroupsState>(() => ({ status: last ? 'ready' : 'loading', used: last }))
+  const [state, setState] = useState<UsedGroupsState>(() => {
+    const used = lastUsed()
+    return { status: used ? 'ready' : 'loading', used }
+  })
   const reload = useCallback(() => {
-    const mine = generation
+    const generation = currentAuthGenerationNumber()
+    const current = () => generation === currentAuthGenerationNumber()
     fetchUsedGroups().then(
       used => {
         // 取的中途换了账号：这份是上一个人的，不用。
-        if (mine !== generation) return
-        last = used
+        if (!current()) return
+        last = { generation, used }
         setState({ status: 'ready', used })
       },
-      () => { if (mine === generation) setState({ status: last ? 'ready' : 'error', used: last }) },
+      () => {
+        if (!current()) return
+        const used = lastUsed()
+        setState({ status: used ? 'ready' : 'error', used })
+      },
     )
   }, [])
   useEffect(() => {

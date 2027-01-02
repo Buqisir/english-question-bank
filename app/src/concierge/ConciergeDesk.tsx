@@ -235,6 +235,47 @@ const RESULTS_SORT_LABEL: Record<ResultsSort, string> = { relevance: '按相关�
 /** 浏览页那排胶囊自己就显示着的筛选（见 summaryFilterEntries）。 */
 const BROWSE_CHIP_FILTERS: ReadonlySet<string> = new Set(['sourceType', 'year', 'yearBefore', 'month', 'series', 'unused'])
 
+const MAX_URL_QUERY = 200
+
+/** 地址里的筛选、排序和搜索词（`f.*`）。太长的词（贴来找原卷的整段英文）不进地址。 */
+function readDeskUrl(): { filters: ConciergeFilters; sort: ResultsSort; query: string } {
+  if (typeof window === 'undefined') return { filters: {}, sort: 'relevance', query: '' }
+  const params = new URLSearchParams(window.location.search)
+  const next: ConciergeFilters = {}
+  const groupType = params.get('f.groupType')
+  if (groupType) next.groupType = groupType
+  const yearRaw = params.get('f.year')
+  if (yearRaw !== null) {
+    const year = Number(yearRaw)
+    if (Number.isFinite(year)) next.year = year
+  }
+  const yearBefore = params.get('f.yearBefore')
+  if (next.year === undefined && yearBefore !== null && /^\d{4}$/.test(yearBefore)) next.yearBefore = Number(yearBefore)
+  const monthRaw = params.get('f.month')
+  if (monthRaw !== null && /^(?:[1-9]|1[0-2])$/.test(monthRaw)) next.month = Number(monthRaw)
+  const region = params.get('f.region')
+  if (region) next.region = region
+  const sourceType = params.get('f.sourceType')
+  if (sourceType) next.sourceType = sourceType
+  const series = params.get('f.series')
+  if (series && isPaperSeriesKey(series)) {
+    next.series = series
+    // 只带 f.series 的链接按「模拟」打开，第二排才看得见。
+    next.sourceType ??= 'mock_exam'
+  }
+  const topicGroup = params.get('f.topicGroup')
+  if (topicGroup) next.topicGroup = topicGroup
+  const vocabBand = params.get('f.vocabBand')
+  if (vocabBand && /^(?:easy|medium|hard)$/.test(vocabBand)) next.vocabBand = vocabBand
+  if (params.get('f.unused') === '1') next.unused = true
+  const query = (params.get('f.q') ?? '').trim()
+  return {
+    filters: settleSeriesFilter(next),
+    sort: params.get('f.sort') === 'newest' ? 'newest' : 'relevance',
+    query: query.length <= MAX_URL_QUERY ? query : '',
+  }
+}
+
 export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   const {
     retrieval,
@@ -404,47 +445,14 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   // that one dimension rather than crashing or defaulting the whole filter
   // set. Re-mounting this component (e.g. after returning from the detail
   // view) re-reads the URL, so filters survive that round-trip too.
-  const [filters, setFilters] = useState<ConciergeFilters>(() => {
-    if (typeof window === 'undefined') return {}
-    const params = new URLSearchParams(window.location.search)
-    const next: ConciergeFilters = {}
-    const groupType = params.get('f.groupType')
-    if (groupType) next.groupType = groupType
-    const yearRaw = params.get('f.year')
-    if (yearRaw !== null) {
-      const year = Number(yearRaw)
-      if (Number.isFinite(year)) next.year = year
-    }
-    const monthRaw = params.get('f.month')
-    if (monthRaw !== null && /^(?:[1-9]|1[0-2])$/.test(monthRaw)) next.month = Number(monthRaw)
-    const region = params.get('f.region')
-    if (region) next.region = region
-    const sourceType = params.get('f.sourceType')
-    if (sourceType) next.sourceType = sourceType
-    const series = params.get('f.series')
-    if (series && isPaperSeriesKey(series)) {
-      next.series = series
-      // 只带 f.series 的链接按「模拟」打开，第二排才看得见。
-      next.sourceType ??= 'mock_exam'
-    }
-    const topicGroup = params.get('f.topicGroup')
-    if (topicGroup) next.topicGroup = topicGroup
-    const vocabBand = params.get('f.vocabBand')
-    if (vocabBand && /^(?:easy|medium|hard)$/.test(vocabBand)) next.vocabBand = vocabBand
-    if (params.get('f.unused') === '1') next.unused = true
-    return settleSeriesFilter(next)
-  })
-  const [resultsSort, setResultsSort] = useState<ResultsSort>(() =>
-    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('f.sort') === 'newest' ? 'newest' : 'relevance')
-  // 搜索词也在地址里（`f.q`）：只留筛选的话，刷新或发给别人看到的就不是刚才那批结果。太长的（贴来找原卷的整段英文）不写。
+  const [booted] = useState(readDeskUrl)
+  const [filters, setFilters] = useState<ConciergeFilters>(booted.filters)
+  const [resultsSort, setResultsSort] = useState<ResultsSort>(booted.sort)
+  // 搜索词也在地址里（`f.q`）：只留筛选的话，刷新或发给别人看到的就不是刚才那批结果。
   const searchedQuery = state.kind === 'empty' ? '' : state.kind === 'clarification' ? state.pendingQuery : state.query
-  const urlQuery = searchedQuery.length <= 200 ? searchedQuery : ''
+  const urlQuery = searchedQuery.length <= MAX_URL_QUERY ? searchedQuery : ''
   // 打开时地址里有词、手上却不是这次搜索（刷新、别人发来的链接、后退）：题库到了就照着搜一次。搜之前地址里的词先别动。
-  const [bootQuery] = useState(() => {
-    const fromUrl = typeof window === 'undefined' ? '' : (new URLSearchParams(window.location.search).get('f.q') ?? '').trim()
-    return fromUrl && fromUrl.length <= 200 && fromUrl !== urlQuery ? fromUrl : null
-  })
-  const queryToRestoreRef = useRef(bootQuery)
+  const queryToRestoreRef = useRef(booted.query && booted.query !== urlQuery ? booted.query : null)
 
   // C4 — write filters back to the URL on every change via replaceState (a
   // refinement, not a new navigation — no history entry). Only the `f.*`
@@ -458,6 +466,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
       const FILTER_PARAM_BY_DIM = {
         groupType: 'f.groupType',
         year: 'f.year',
+        yearBefore: 'f.yearBefore',
         month: 'f.month',
         region: 'f.region',
         sourceType: 'f.sourceType',
@@ -497,6 +506,30 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     queryToRestoreRef.current = null
     void submit(query)
   }, [dataLoading, setIntent, submit])
+  // 首页和浏览页共用这一个组件，在两页之间后退、前进时它不重新挂载：照新地址换筛选、排序和搜索词。
+  useEffect(() => {
+    const onPopState = () => {
+      const view = new URLSearchParams(window.location.search).get('view')
+      if (view !== null && view !== 'browse') return
+      const next = readDeskUrl()
+      setFilters(next.filters)
+      setResultsSort(next.sort)
+      // 手上这次搜索的词太长、本来就没进地址：留着，别当成「没搜」清掉。
+      if (next.query === urlQuery) return
+      if (next.query === '') {
+        queryToRestoreRef.current = null
+        actions.reset()
+      } else if (dataLoading) {
+        queryToRestoreRef.current = next.query
+        setIntent(next.query)
+      } else {
+        queryToRestoreRef.current = null
+        void submit(next.query)
+      }
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [actions, dataLoading, setIntent, submit, urlQuery])
   // Chip counts: in search mode (a search found hits) count within those hits,
   // so a chip's number is what clicking it leaves in the results; otherwise
   // (home, browse, a search that found nothing and shows the catalog) count

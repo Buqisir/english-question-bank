@@ -747,6 +747,13 @@ async function runOwnerFlow(browser) {
       fail('Owner PDF export should return 200 with a %PDF body', JSON.stringify(pdfResult))
     }
     pass(`Owner PDF export returns 200 with a %PDF body (${pdfResult.byteLength} bytes)`)
+    // 找题「不看用过的」（BUB-807）：真导出过才算用过，卷里的题组都记上。
+    const usedAfterExport = await page.evaluate(async () => (await fetch('/api/used-groups')).json())
+    const exportedGroupIds = draftInfo.draftPaper.items.map((item) => item.groupId)
+    if (!exportedGroupIds.length || !exportedGroupIds.every((id) => usedAfterExport.groupIds.includes(id))) {
+      fail('Exported draft groups should count as used', JSON.stringify({ exportedGroupIds, usedAfterExport }))
+    }
+    pass('Exported draft groups count as used')
     await verifyRetiredDraftRead(page, draftPaperId)
     await verifyAutomaticDraftReadKeepsWriteOrder(page, context, draftPaperId)
 

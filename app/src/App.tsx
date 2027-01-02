@@ -1559,7 +1559,11 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
 
   const handleLogout = useCallback(() => {
     if (draftSessionRef.current) draftSessionRef.current.active = false
-    void finishCopybookSaves().then(logout).then(() => signOutCopybooks()).finally(() => window.location.reload())
+    void finishCopybookSaves().then(logout).then(() => signOutCopybooks()).finally(() => {
+      // 搜索词在地址里（f.q）：共用电脑时别留给下一个登录的人。
+      window.history.replaceState(window.history.state, '', appRouteUrl(parseAppRoute().view, { 'f.q': null }))
+      window.location.reload()
+    })
   }, [])
 
   // Shared shell navigation for the unified AppTopbar (ui-shell-unify).

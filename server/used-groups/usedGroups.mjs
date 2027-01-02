@@ -4,11 +4,12 @@
 export function recordExportedGroupsSafely(db, { userId, groupIds, now = new Date() }) {
   try {
     const at = now.toISOString()
-    const upsert = db.prepare(`
-      INSERT INTO exported_groups (user_id, group_id, first_at, last_at) VALUES (?, ?, ?, ?)
+    // 一条语句写完：要么全记上，要么全没记，不会只记一部分。
+    db.prepare(`
+      INSERT INTO exported_groups (user_id, group_id, first_at, last_at)
+      SELECT DISTINCT ?, value, ?, ? FROM json_each(?) WHERE value <> ''
       ON CONFLICT (user_id, group_id) DO UPDATE SET last_at = MAX(last_at, excluded.last_at)
-    `)
-    for (const groupId of new Set(groupIds)) if (groupId) upsert.run(userId, groupId, at, at)
+    `).run(userId, at, at, JSON.stringify(groupIds.filter(Boolean)))
   } catch (error) {
     console.warn(`[used-groups] export not recorded: ${error instanceof Error ? error.message : String(error)}`)
   }
