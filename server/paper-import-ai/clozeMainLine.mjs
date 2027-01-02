@@ -133,15 +133,16 @@ function assertBlankLines({ questionId, item, question, quoteCheck }) {
     assertNoDot(value, `${where} ${label}`)
   }
   if (meaning && meaning === dictMeaning) throw new Error(`${where} 语境义: 和词典义一样就不写 meaning，只留 dictMeaning。`)
-  for (const gloss of item.distractorGlosses) {
-    const label = `${where} ${gloss?.optionLabel} 项`
-    const meaning = text(gloss?.meaning)
-    if (!meaning) throw new Error(`${label}: 缺少 meaning。`)
-    assertLength(meaning, LIMITS.distractor, label)
-    if (ABSENCE.test(meaning)) throw new Error(`${label}: 「${meaning.match(ABSENCE)[0]}」只说原文没有，要说原文写的是什么。`)
-    assertNoDot(meaning, label)
-    assertQuotedInside(meaning, quoteCheck(gloss?.quote, label), label)
-  }
+}
+
+function assertDistractorLine({ questionId: where, gloss, quoteCheck }) {
+  const label = `${where} ${gloss?.optionLabel} 项`
+  const meaning = text(gloss?.meaning)
+  if (!meaning) throw new Error(`${label}: 缺少 meaning。`)
+  assertLength(meaning, LIMITS.distractor, label)
+  if (ABSENCE.test(meaning)) throw new Error(`${label}: 「${meaning.match(ABSENCE)[0]}」只说原文没有，要说原文写的是什么。`)
+  assertNoDot(meaning, label)
+  assertQuotedInside(meaning, quoteCheck(gloss?.quote, label), label)
 }
 
 function assertMainLine({ mainLine, group, quoteCheck }) {
@@ -167,16 +168,22 @@ function assertMainLine({ mainLine, group, quoteCheck }) {
 }
 
 // required：新生成必须齐全。否则只校验已经写了的部分，旧解析不受影响。
+// 一次报全所有错处：写稿的模型改的轮数有限，一次只报一处，改到最后一处就没轮数了（2027-01-02 武汉五调完形）。
 export function assertClozeTeachingLines(analysis, group, { required = false } = {}) {
   const groupAnalysis = analysis.groups?.[group.groupId] || {}
   const quoteCheck = makeQuoteCheck(group.paragraphs.map((paragraph) => paragraph.text).join('\n'))
+  const problems = []
+  const collect = (check) => { try { check() } catch (error) { problems.push(error.message) } }
   for (const question of group.questions) {
     const item = analysis.blanks?.[question.id]
     if (!item) continue
     const present = item.context !== undefined || item.find !== undefined || item.role !== undefined
-    if (required || present) assertBlankLines({ questionId: question.id, item, question, quoteCheck })
+    if (!required && !present) continue
+    collect(() => assertBlankLines({ questionId: question.id, item, question, quoteCheck }))
+    for (const gloss of item.distractorGlosses) collect(() => assertDistractorLine({ questionId: question.id, gloss, quoteCheck }))
   }
   if (required || groupAnalysis.mainLine !== undefined) {
-    assertMainLine({ mainLine: groupAnalysis.mainLine, group, quoteCheck })
+    collect(() => assertMainLine({ mainLine: groupAnalysis.mainLine, group, quoteCheck }))
   }
+  if (problems.length) throw new Error(problems.join('\n'))
 }
