@@ -54,6 +54,8 @@ test('single-answer case, spaces and apostrophe normalization remain unchanged',
   assert.equal(answerKeyValuesMatch('  SOME   Time ', 'some time'), true)
   assert.equal(answerKeyValuesMatch('it’s', "it's"), true)
   assert.equal(answerKeyValuesMatch('A', 'a'), true)
+  assert.equal(answerKeyValuesMatch('model(l)ing', 'modeling/modelling'), true)
+  assert.equal(answerKeyValuesMatch('model(l)ing', 'modeling'), false)
 })
 
 test('explicit Chinese English alternatives compare symmetrically as complete sets', () => {
