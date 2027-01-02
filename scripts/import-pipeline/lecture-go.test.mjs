@@ -113,14 +113,21 @@ test('a typed paragraph number that is wrong is sent back', () => {
   assert.match(draftProblem(request(), draft) ?? '', /段/u)
 })
 
-test('an internal id in the Chinese is sent back, in a reference it is fine', () => {
+test('an internal id in the words is sent back; only in reading is [[paragraphId]] a reference', () => {
   const draft = good()
   const question = Object.values(group(draft).questions ?? draft.questions)[0]
   const before = question.analysisZh ?? ''
-  question.analysisZh = `${before}你的看法；〔来源：block:paper-mock-x:writing-application:2〕`
-  assert.match(draftProblem(request(), draft) ?? '', /内部编号/u)
-  question.analysisZh = `${before}见 [[block:paper-mock-x:2]]`
+  for (const id of ['block:paper-mock-x:2', 'blank:paper-mock-x:41', 'cell:paper-mock-x:t1:1:2', 'media:paper-mock-x:ocr-1', 'block：paper-mock-x:2']) {
+    question.analysisZh = `${before}你的看法；〔来源：${id}〕`
+    assert.match(draftProblem(request(), draft) ?? '', /内部编号/u, id)
+  }
+  question.analysisZh = `${before}见 [[block:paper-mock-x:2]] 和 [[block:paper-mock-x:3|a word]]`
   assert.doesNotMatch(draftProblem(request(), draft) ?? '', /内部编号/u)
+  const long = `${'说明看法。'.repeat(60)}见 [[block:paper-mock-x:writing-application:2]]`
+  const letter = point => ({ taskType: 'application', modelAnswer: 'Dear Sir,', applicationAnalysis: { points: [{ point, sourceId: 'block:paper-mock-x:writing-application:2' }] } })
+  assert.ok(draftProblem({ group: 'application' }, letter(long)).includes(long), '整段都给')
+  assert.match(draftProblem({ group: 'application' }, letter('Give advice (block:paper-mock-x:2)')), /内部编号/u)
+  assert.doesNotMatch(draftProblem({ group: 'application' }, letter('说明看法')) ?? '', /内部编号/u)
 })
 
 test('a mark whose translation is most of the paragraph is sent back', () => {
