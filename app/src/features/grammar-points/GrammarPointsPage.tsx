@@ -13,6 +13,7 @@
  * 只用共享组件：TreeNav、RowList / Row、Checkbox、ChipToggle、Chip、StickyActionBar、Button、SelectField、Notice、EmptyState、Skeleton。
  * 一期不放「收进题本」（通用题本还没建）和「没练过的」（单空题还没有作答记录）。
  */
+import { usePageName } from '../../components/documentTitle.ts'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
 import { Button } from '../../shared-ui/Button.tsx'
@@ -138,9 +139,7 @@ export function GrammarPointsPage({ shellNav, nodeId, legacyFacet, legacyRoute, 
     })
   }, [tree, path])
 
-  useEffect(() => {
-    document.title = `${node ? node.label : '语法考点'} · 语法考点`
-  }, [node])
+  usePageName(node ? `${node.label} · 语法考点` : null)
 
   const neededFacets = useMemo(() => facetKeysUnder(node), [node])
   useEffect(() => { setFilters(DEFAULT_FILTERS) }, [nodeId])

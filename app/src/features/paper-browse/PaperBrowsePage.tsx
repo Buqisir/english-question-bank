@@ -54,6 +54,7 @@
  * no remove action and no whole-paper "整卷加入" action (aggregate add is
  * out of scope per aggregatePaperResults.ts:8-11).
  */
+import { PageName } from '../../components/PageName.tsx'
 import { communityLine, communityShortLine, useCommunityUsage } from '../community/communityUsage.ts'
 import { RateDialog, type RateTarget } from '../community/RateDialog.tsx'
 import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
@@ -3722,6 +3723,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
           onOpenMistake(target, questionId)
         } } : undefined} />}
       {embeddedReview && (renderEmbeddedToolbar ? renderEmbeddedToolbar(lectureToggle) : lectureToggle)}
+      {!embeddedReview && <PageName name={displayTitle} />}
       {!embeddedReview && <AppTopbar
         accountMenu
         {...shellNav}

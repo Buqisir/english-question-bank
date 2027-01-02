@@ -6,6 +6,7 @@
 // The recipe is the only state that matters: layoutCopybook turns it into
 // pages, the shared HTML renderer draws them, and the same recipe goes to the
 // server for the PDF.
+import { PageName } from '../../components/PageName.tsx'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar.tsx'
 import { ArrowDown, ArrowUp, Check, ChevronDown, ChevronUp, Printer, Trash } from '../../icons'
@@ -429,6 +430,7 @@ export function CopybookEditorPage({ documentId, sourcePreset = null, onSourcePr
 
   return (
     <div className="copybook-page">
+      <PageName name={recipe.title} />
       <AppTopbar
         {...shellNav}
         pageTitle={recipe.title}

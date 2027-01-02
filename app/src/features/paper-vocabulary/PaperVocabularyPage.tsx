@@ -1,3 +1,4 @@
+import { usePageName } from '../../components/documentTitle.ts'
 import { useEffect, useMemo, useState } from 'react'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
 import { readBackOrigin } from '../../components/backOrigin'
@@ -196,10 +197,7 @@ export function PaperVocabularyPage({ paperId, version, shellNav, onBack, onOpen
     })).filter((section) => section.items.length > 0)
     : [{ category: filter, items: sortVocabulary(visible, sortMode) }]
 
-  useEffect(() => {
-    if (title) document.title = `${title} · 本卷词汇`
-    else if (settled) document.title = '本卷词汇'
-  }, [title, settled])
+  usePageName(title ? `${title} · 本卷词汇` : null)
 
   function toggle(item: PaperVocabularyItem) {
     setPicked((current) => new Map(current).set(item.entryId, !(current.get(item.entryId) ?? item.defaultSelected)))

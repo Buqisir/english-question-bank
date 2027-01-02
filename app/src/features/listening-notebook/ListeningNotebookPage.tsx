@@ -1,3 +1,4 @@
+import { PageName } from '../../components/PageName.tsx'
 import { MySpaceBackLink } from '../my-space/MySpaceBackLink'
 import { pageColumnProps } from '../../shared-ui/pageColumnProps.ts'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -410,6 +411,7 @@ function NotebookPage({ notebookId, userId, shellNav, onBack, onBrowse, onReturn
   }
 
   return <div className="notebook-page">
+    <PageName name={data?.notebook.name} />
     <AppTopbar {...shellNav} pageTitle="听力题本" onBack={onBrowse} onOpenMySpace={onBack} onReturnToMySpace={onBack} pageWidth="wide" />
     <main {...pageColumnProps('wide', 'notebook-shell')}>
       {!(phone && current) && <div className="notebook-title-block">

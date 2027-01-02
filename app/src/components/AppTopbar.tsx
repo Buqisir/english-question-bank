@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Armchair, ArrowLeft, OtterDictionary, PaperCheck, LogOut, Pencil, Settings } from '../icons'
+import { Armchair, ArrowLeft, OtterDictionary, PaperCheck, LogOut, Pencil, QuestionBank, Settings } from '../icons'
 import { Button, ButtonLink } from '../shared-ui/Button.tsx'
 import { inAppLinkClick } from '../shared-ui/linkClick.ts'
 import { programmaticFocusTarget } from '../shared-ui/focusAfterRemoval.ts'
@@ -236,7 +236,9 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
   // 卷面页（整卷、草稿卷）和长标题的页把地方让给标题，导航照旧只留图标。
   const phoneLabels = !props.actionsSlot && (variant === 'home' || (props.pageWidth !== undefined && (props.pageTitle ?? '').length <= PHONE_TITLE_MAX))
   // 手机：管理、试卷审核、退出收进头像菜单，顶栏只留两个人人都用的入口。
+  // 回首页排第一：手机草稿卷页的标志让给了标题，从这里回（BUB-803，Owner 2027-01-02 选定）。
   const accountItems: MenuEntry[] = [
+    ...(props.onGoHome ? [{ key: 'home', label: '回首页', icon: <QuestionBank size={16} />, onSelect: props.onGoHome }] : []),
     ...(props.onOpenOpsReview ? [{ key: 'review', label: '试卷审核', icon: <PaperCheck size={16} />, onSelect: props.onOpenOpsReview }] : []),
     ...(props.showAdmin && props.onToggleAdmin
       ? [{ key: 'admin', label: props.adminActive ? '退出管理' : '管理', icon: <Settings size={16} />, onSelect: props.onToggleAdmin }] : []),

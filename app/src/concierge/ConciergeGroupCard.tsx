@@ -21,7 +21,8 @@ import { Menu, type MenuAction } from '../shared-ui/Menu.tsx'
 import { Row, type RowAction } from '../shared-ui/Row.tsx'
 import { HighlightText } from '../shared-ui/HighlightText.tsx'
 import { HIGHLIGHT_STOP_WORDS } from './passageText.ts'
-import { buildPaperBrowseLectureHref } from './paperSurfaceHref.ts'
+import { buildPaperBrowseLectureHref, paperBrowseHref } from './paperSurfaceHref.ts'
+import { isPlainClick } from '../shared-ui/linkClick.ts'
 import {
   SimilarPassagesPanel,
   similarPassagesRecipeSummary,
@@ -139,7 +140,12 @@ export function ConciergeGroupCard(props: ConciergeGroupCardProps): ReactNode {
       label: '看整卷',
       icon: <Eye size={16} aria-hidden="true" />,
       data: { 'data-open-paper-id': paperId },
-      onSelect: () => onOpenPaperBrowse(paperId),
+      href: paperBrowseHref(paperId),
+      onSelect: (event) => {
+        if (!isPlainClick(event)) return
+        event.preventDefault()
+        onOpenPaperBrowse(paperId)
+      },
     })
   }
   // 篇章在前的行点整行就是详情，菜单里不再写一遍。
@@ -150,6 +156,7 @@ export function ConciergeGroupCard(props: ConciergeGroupCardProps): ReactNode {
       icon: <Paper size={16} aria-hidden="true" />,
       href: detailHref,
       onSelect: (event) => {
+        if (!isPlainClick(event)) return
         event.preventDefault()
         onOpenDetail(group)
       },

@@ -1691,6 +1691,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
           onOpenList={() => openVocabularyNotebook(null, { replace: !readBackOrigin() })}
           onOpenWordReview={openWordReview}
         />
+        <BackToTop />
       </PageShellBoundary>
     )
   }
@@ -1867,6 +1868,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
             focusParagraphId: null, questionId: null, draftPaperId: null, groupId: null, w: null, wordSense: null,
           })}
         />
+        <BackToTop />
       </PageShellBoundary>
     )
   }
@@ -1882,6 +1884,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
           onBack={() => navigate('my-space', { spaceSection: 'listening-notebooks', paperId: null, questionId: null }, { replace: true })}
           openFirst={route.paperId && route.questionId ? { paperId: route.paperId, questionId: route.questionId } : undefined}
         />
+        <BackToTop />
       </PageShellBoundary>
     )
   }
@@ -1910,6 +1913,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
           onBack={() => navigate('my-space', { spaceSection: 'listening-notebooks' }, { replace: true })}
           onBrowse={enterBrowse}
         />
+        <BackToTop />
       </PageShellBoundary>
     )
   }
@@ -1927,6 +1931,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
             paperId: null, setId: null, meaningRecallSetId: null, programId: PAPER_VOCABULARY_DICTATION_PROGRAM_ID,
           }, { state: { vocabularyDirectInput: words.join('，') } })}
         />
+        <BackToTop />
       </PageShellBoundary>
     )
   }
@@ -1986,6 +1991,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
           onDraftChanged={() => onDraftChanged()}
           onOpenDraft={draftPaperId => openDraftPaperWorkbench(draftPaperId)}
         />
+        <BackToTop />
       </Suspense>
     )
   }
@@ -2003,6 +2009,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
             }} />
           </Suspense>
         </main>
+        <BackToTop />
       </div>
     )
   }
@@ -2018,6 +2025,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
           })} />
         </main>
       </div>
+        <BackToTop />
       </PageShellBoundary>
     )
   }

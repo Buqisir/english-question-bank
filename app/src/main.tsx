@@ -8,6 +8,7 @@ import { discardPaperBrowseBoot, readPaperBrowseTarget, readPaperSheetItems, sta
   startPaperSheetBoot } from './auth/paperBrowseBoot.ts'
 import { installClientLog, reportPageError } from './services/clientLog.ts'
 import { PageErrorBoundary } from './components/PageErrorBoundary.tsx'
+import { pageTitleOf, setPageTitle } from './components/documentTitle.ts'
 import { readMotionMs } from './shared-ui/waitDotsMotion.ts'
 // 启动壳和启动失败页（等待第五轮，2026-11-15）：只有壳的标记和样式，不拿页面代码；页面代码块照旧按需加载（verify-launch-deploy Slice 1）。
 import {
@@ -97,6 +98,11 @@ function getPublicVocabularyDictationRequest(): { shareId: string; accent: Vocab
 }
 
 const publicVocabularyDictationRequest = getPublicVocabularyDictationRequest()
+
+// 不经过 App 的页（审卷、学生扫码页、分享页）在这里给标签名；App 里的页换页时由 App 设（BUB-803）。
+setPageTitle(pageTitleOf(publicVocabularyShareId !== null ? 'vocabulary-listen'
+  : publicVocabularyDictationRequest ? 'vocabulary-dictation'
+    : new URLSearchParams(window.location.search).get('view')))
 
 const root = createRoot(document.getElementById('root')!)
 

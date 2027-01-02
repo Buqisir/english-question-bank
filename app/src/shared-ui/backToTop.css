@@ -19,3 +19,8 @@
 @keyframes eqb-back-to-top-in {
   from { opacity: 0; }
 }
+
+/* 本卷词汇这类页会打印：浮件不上纸。 */
+@media print {
+  .eqb-button.eqb-back-to-top[data-size] { display: none; }
+}
