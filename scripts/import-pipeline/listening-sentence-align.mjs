@@ -145,7 +145,7 @@ function align(source, words, sentenceStarts, seamRow = null) {
   const matched = Array(source.length).fill(null)
   const insertions = new Map()
   let j = previous.reduce((best, cost, index) => cost < previous[best] ? index : best, 0)
-  const seamIndex = ties && uniqueSeamIndex(ties, previous, previous[j], seamRow)
+  const seams = ties && tiedSeams(ties, previous, previous[j], seamRow)
   let i = source.length
   while (i > 0) {
     switch (trace[i][j]) {
@@ -178,10 +178,10 @@ function align(source, words, sentenceStarts, seamRow = null) {
     }
   }
   for (const inserted of insertions.values()) inserted.reverse()
-  return { matched, insertions, seamIndex }
+  return { matched, insertions, seams }
 }
 
-function uniqueSeamIndex(ties, finalCosts, bestCost, seamRow) {
+function tiedSeams(ties, finalCosts, bestCost, seamRow) {
   // Walk every optimal path back to the transition that enters the seam row.
   // A tie wholly within either reading need not change the split.
   const columns = finalCosts.length
@@ -189,26 +189,33 @@ function uniqueSeamIndex(ties, finalCosts, bestCost, seamRow) {
   const pending = []
   finalCosts.forEach((cost, j) => { if (cost === bestCost) pending.push((ties.length - 1) * columns + j) })
   const visited = new Set()
-  let seam
+  const seams = new Set()
   while (pending.length) {
     const cell = pending.pop()
     if (visited.has(cell)) continue
     visited.add(cell)
     const i = Math.floor(cell / columns), j = cell % columns
     const mask = ties[i][j]
-    if (i === seamRow && (mask & ~(1 << 2))) {
-      if (seam !== undefined && seam !== j) return null
-      seam = j
-    }
+    if (i === seamRow && (mask & ~(1 << 2))) seams.add(j)
     for (const [move, offset] of offsets.entries()) {
       if ((mask & (1 << move)) && (i > seamRow || move === 2)) pending.push(cell - offset)
     }
   }
-  return seam ?? null
+  return [...seams]
 }
 
 function wordsIn(words, { startSeconds, endSeconds }) {
   return words.filter(word => midpoint(word) >= startSeconds && midpoint(word) < endSeconds)
+}
+
+// The last word of one reading misheard and the first word of the next unheard ("... John Batees. | may date back ...")
+// fit on either side of the seam at the same cost. Only then the pause tells: two readings stand apart, two words do not.
+const READINGS_APART_SECONDS = 1
+function seamAt(seams, words) {
+  if (seams.length < 2) return seams[0] ?? null
+  const [widest, next] = seams.filter(seam => words[seam - 1] && words[seam])
+    .map(seam => ({ seam, gap: words[seam].startSeconds - words[seam - 1].endSeconds })).sort((left, right) => right.gap - left.gap)
+  return widest?.gap >= READINGS_APART_SECONDS && !(next?.gap > widest.gap / 2) ? widest.seam : null
 }
 
 function passBounds(group, count, source, sentenceStarts, words) {
@@ -224,7 +231,7 @@ function passBounds(group, count, source, sentenceStarts, words) {
   if (count !== 2 || !source.length) return []
   const repeatedStarts = new Set([...sentenceStarts, ...[...sentenceStarts].map(start => start + source.length)])
   const observed = wordsIn(words, playback)
-  const { seamIndex } = align([...source, ...source], observed, repeatedStarts, source.length)
+  const seamIndex = seamAt(align([...source, ...source], observed, repeatedStarts, source.length).seams, observed)
   if (seamIndex === null) return []
   const tail = observed[seamIndex - 1], head = observed[seamIndex]
   if (!tail || !head || tail.endSeconds > head.startSeconds) return []

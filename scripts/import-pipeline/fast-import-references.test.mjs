@@ -315,6 +315,25 @@ test('a cloud review whose only word-timed window is Parakeet still gets sentenc
     file => file === 'a.json' ? { startSeconds: 0, endSeconds: 10, segments: [] } : parakeet)[0].degraded, true)
 })
 
+test('a misheard last word and an unheard first word leave the seam to the pause between two readings', () => {
+  const text = 'Kites may date back three thousand years. The book was written by John Bate.'
+  const document = { listening: { transcript: [{ segmentId: 's', text, instruction: '读两遍', questionNumbers: [18] }] } }
+  const spoken = text.split(' ')
+  const run = (word, start) => ({ text: word, start, end: start + .3, timing: 'tdt_token_duration' })
+  const align = secondStart => {
+    const first = [...spoken.slice(0, -1), 'Batees.'].map((word, i) => run(word, 1 + i * .4))
+    const second = spoken.slice(1).map((word, i) => run(word, secondStart + i * .4))
+    const window = { startSeconds: 0, endSeconds: 20, result: { segments: [{ text: '', start: 1, end: 20, runs: [...first, ...second] }] } }
+    const evidence = [{ path: 'p.json', kind: 'asr_window', settings: { engine: 'Parakeet TDT/onnx-asr/not_exposed' } }]
+    return alignReviewedListeningSentences(document, { evidence, groups: [{ segmentId: 's', decision: 'usable', playback: { startSeconds: 0, endSeconds: 20 } }] }, () => window)[0]
+  }
+  const apart = align(9)
+  assert.deepEqual(apart.sentences.map(({ passes }) => passes.length), [2, 2])
+  assert.ok(apart.sentences[1].passes[0].end < apart.sentences[0].passes[1].start)
+  // No pause to tell them apart: nothing is guessed.
+  assert.deepEqual(align(6.6).reasons, ['pass boundaries unavailable'])
+})
+
 for (const mode of ['preserves all other bundle bytes', 'rejects a newer revision before writing',
   'rejects files inconsistent with the original manifest']) test(`hydrated listening-only redo ${mode}`, async t => {
   const stale = mode.includes('newer revision'), mismatch = mode.includes('original manifest')
