@@ -130,7 +130,7 @@ inventing a grammar rule or a missing event to justify the answer.
 
 例：exercise 只写词典义「锻炼」；inspiration 写词典义「鼓舞人心的人或事」、语境义「激励别人的榜样」，印成「inspiration 鼓舞人心的人或事；此处指激励别人的榜样」。只写「榜样」不行：基础弱的学生会把 inspiration 记成「榜样」。
 
-**错项** `distractorGlosses`：三个错项都写，每项一句，不超过 45 字。写 what the word or phrase would mean here（这个词放进这句是什么意思），再写原文哪个词让它不成立，也就是放回当前语境为何不成立。`meaning` 先写词义，用「；」接上排除的理由，开头不重复选项词本身（页面会印）。好的空放进去语法都对，错项靠意思排除；只说「原文没有这回事」不算排除，要说出原文写的是什么。有的错项放进这一句也说得通，但会让主线断掉，这时就用主线排除，说出放进去以后前后哪件事对不上。一般写到 25–35 字。`quote` 是你在 `meaning` 里引的那处原文，两处一字不差：先在 `meaning` 里写出引文，再把它抄进 `quote`。
+**错项** `distractorGlosses`：三个错项都写，每项一句，不超过 45 字。引的原文要和这个空说的是同一个人、同一件事，并且单凭它就能推出这个词不成立；推不出就换一处。写 what the word or phrase would mean here（这个词放进这句是什么意思），再写原文哪个词让它不成立，也就是放回当前语境为何不成立。`meaning` 先写词义，用「；」接上排除的理由，开头不重复选项词本身（页面会印）。好的空放进去语法都对，错项靠意思排除；只说「原文没有这回事」不算排除，要说出原文写的是什么。有的错项放进这一句也说得通，但会让主线断掉，这时就用主线排除，说出放进去以后前后哪件事对不上。一般写到 25–35 字。`quote` 是你在 `meaning` 里引的那处原文，两处一字不差：先在 `meaning` 里写出引文，再把它抄进 `quote`。
 
 先排除与正确项最像的干扰项。理由写出与上下文的具体冲突，例如动作对象、情绪方向、前后事件或因果关系，不用「说不通」「讲不通」代替。
 
@@ -341,6 +341,10 @@ write `thread`.
   `analysisZh` runs 85–125 characters (an English word counts as one) in three or four plain sentences: the
   main trunk in Chinese with its English words, then what each remaining part
   attaches to and what it says; spell out what an omitted or reordered part stands for.
+  After see / hear / find / keep / leave / have + somebody or something, a following doing or
+  done is the object complement (宾补): say what the object is doing or what state it is in, never
+  「修饰」 that noun as an attribute. When you say what he / it / this / they stands for, the
+  referent normally comes earlier in the passage; do not name one that first appears later.
   A `sentenceId` is short and local to the group (`sentence-cloze-1`), never with the
   paper id in front, and is written the same way everywhere it is used.
   `underlineRanges` locates the

@@ -107,7 +107,7 @@ Chinese characters. Usually three or four signals a blank, only those that settl
 - `kind`：`shadow`（影子项，与某个正确选项相似）、`context`（语境项，复现某空前后的原文词）、`topic`（话题项，只和全文话题沾边）。判断顺序：先拿它和五个正确答案逐个比，共用一个核心词（单复数、大小写、词形不同也算，如 plant 和 plants、This 和 this）、采用同一种开头（This、They、But、Both）、或是同一句话换成问句或反过来说，就是影子项，哪怕它同时也借了空前后的原文词；都不是，再看语境项、话题项。
 - `shadowOf`：影子项写与它相似的正确选项的字母，其余写 `null`。
 - `shared`：影子项写两边共同的英文词，取两边都有的那一段字母（plant 和 plants 写 "plant"，This 和 this 写 "this"，不分大小写）；其余写空数组。
-- `text`（100 字以内，一般写到 70–100 字，像在哪和断在哪都讲完整）：依次说**像在哪**（多余选项和空前后原文共享哪个词，或哪两个词意思相近）；**断在哪**（优先找空后，指出哪个词或事实把它排除，例如代词没有先行词、连接词方向相反、后文的例子不支持它或对象换了）。影子项也只讲选项和原文，不写「它是照答案 G 改的」。有次目标就说它为什么在那个位置也有迷惑性。话题项写它与全文共享的词或话题，再用最接近的位置说明为什么仍接不上；没有共用原词时按实际意思写。
+- `text`（100 字以内，一般写到 70–100 字，像在哪和断在哪都讲完整；引的原文要单凭它就能说明接不上）：依次说**像在哪**（多余选项和空前后原文共享哪个词，或哪两个词意思相近）；**断在哪**（优先找空后，指出哪个词或事实把它排除，例如代词没有先行词、连接词方向相反、后文的例子不支持它或对象换了）。影子项也只讲选项和原文，不写「它是照答案 G 改的」。有次目标就说它为什么在那个位置也有迷惑性。话题项写它与全文共享的词或话题，再用最接近的位置说明为什么仍接不上；没有共用原词时按实际意思写。
 - `quotes`：`text` 里引的英文，原样抄。
 
 导出在 `target` 指定的题后印「多余项」，并标明 `secondary`；`target` 为 `null` 时印在题组末尾。`text` 里用题号（如「第 38 题」）或明确的段落位置（如「第 3 段第 2 空」）指代，避免「这一空」「那一空」。
@@ -277,6 +277,10 @@ relations attach.
 `analysisZh` runs 85–125 characters (an English word counts as one) in three or four plain sentences: the
 main trunk in Chinese with its English words, then what each remaining part
 attaches to and what it says; spell out what an omitted or reordered part stands for.
+After see / hear / find / keep / leave / have + somebody or something, a following doing or
+done is the object complement (宾补): say what the object is doing or what state it is in, never
+「修饰」 that noun as an attribute. When you say what he / it / this / they stands for, the
+referent normally comes earlier in the passage; do not name one that first appears later.
 A `sentenceId` is short and local to the group (`sentence-seven-1`), never with the
 paper id in front, and is written the same way everywhere it is used.
 `underlineRanges` locates decisive structure in `displayText`:
