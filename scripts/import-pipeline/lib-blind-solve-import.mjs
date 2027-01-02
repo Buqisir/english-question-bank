@@ -63,6 +63,9 @@ const textReview = ({ paperDir }) => {
   return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null
 }
 
+/** The same for `finish`. Once the local preview has sealed the paper its own record stays as it was sealed, because `reopen` checks it. */
+export const runBlindSolveInFinish = ctx => runBlindSolve(ctx, ctx.state.steps['local-preview'] ? { resultFile: path.join(ctx.fast, 'blind-solve/sealed.json') } : {})
+
 /** Spelling and grammar the proofreaders flagged, set aside by the text review for the list. */
 export const heldFlagsFile = ctx => path.join(ctx.fast, 'held-flags.json')
 const heldFlags = ctx => existsSync(heldFlagsFile(ctx)) ? JSON.parse(readFileSync(heldFlagsFile(ctx), 'utf8')) : []
