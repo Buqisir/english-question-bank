@@ -376,6 +376,23 @@ async function assertAnalysisValidation() {
     }
   }
 
+  for (const [hint, route, accepted] of [['set', 'past-explicit-time', true], ['value', 'present-stable-description', true], ['value', 'past-explicit-time', false]]) {
+    const authority = structuredClone(input)
+    const [question] = authority.group.questions
+    Object.assign(question, { answerKey: hint, prompt: hint })
+    const analysis = validGfAnalysis(authority)
+    Object.assign(analysis.blanks[question.id], { hint, similarityProfile: { route, features: [] } })
+    stampGrammarFillDerivedFields(analysis)
+    assert(`${hint} → ${hint} is stamped other`, analysis.blanks[question.id].tense === 'other')
+    if (accepted) {
+      validateGrammarFillShape(analysis, authority)
+      assert(`${hint} → ${hint} may take ${route}`, true)
+    } else {
+      await assertRejects(`${hint} → ${hint} may not take ${route}`,
+        () => validateGrammarFillShape(analysis, authority), /与程序判定的 tense other 不一致/)
+    }
+  }
+
   for (const answer of ['learning/chosen', 'learning(chosen)']) {
     const analysis = { blanks: { q: { facetKey: 'grammar-fill.given.verb.non-finite', answer } } }
     stampGrammarFillDerivedFields(analysis)

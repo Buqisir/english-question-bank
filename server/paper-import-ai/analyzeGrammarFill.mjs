@@ -223,6 +223,16 @@ const FINITE_ROUTE_TENSES = new Map([
   ['future-explicit-marker', 'other'],
 ])
 
+// An answer printed exactly like its hint (set → set, value → value) is stamped tense 'other': its shape says
+// nothing. The present routes are then open, the past ones only to verbs whose past keeps the base form (BUB-843).
+const SAME_FORM_PAST = new Set(['bet', 'broadcast', 'burst', 'cast', 'cost', 'cut', 'forecast', 'hit', 'hurt', 'let', 'put',
+  'quit', 'read', 'rid', 'set', 'shed', 'shut', 'split', 'spread', 'thrust', 'upset'])
+function sameFormTense(item, expectedTense) {
+  const answer = grammarFillAnswerAlternatives(item.answer)[0]?.trim().toLowerCase()
+  if (item.tense !== 'other' || !answer || answer !== String(item.hint || '').trim().toLowerCase()) return false
+  return expectedTense === 'present' || (expectedTense === 'past' && SAME_FORM_PAST.has(answer))
+}
+
 // after: the text printed after the blank. A lone be form is stamped present / past, but with the doing
 // printed outside the blank (are ____ now questioning) the progressive routes are open too (BUB-663).
 function validateSimilarityProfile(item, questionId, after) {
@@ -311,7 +321,7 @@ function validateSimilarityProfile(item, questionId, after) {
     if (route === 'finite-result') {
       const [finiteRoute] = seen
       const expectedTense = FINITE_ROUTE_TENSES.get(finiteRoute)
-      if (expectedTense && item.tense !== expectedTense) {
+      if (expectedTense && item.tense !== expectedTense && !sameFormTense(item, expectedTense)) {
         throw new Error(`${questionId}: noun-to-verb 谓语路线与程序判定的 tense ${item.tense} 不一致。`)
       }
       if (finiteRoute === 'modal-passive' && item.voice !== 'passive') {
@@ -340,7 +350,7 @@ function validateSimilarityProfile(item, questionId, after) {
   if (item.facetKey === 'grammar-fill.given.verb.finite') {
     const expectedTense = FINITE_ROUTE_TENSES.get(route)
     const acrossBlank = { 'present-progressive-current-action': 'present-progressive', 'past-progressive-background': 'past-progressive' }[route]
-    if (expectedTense && item.tense !== expectedTense
+    if (expectedTense && item.tense !== expectedTense && !sameFormTense(item, expectedTense)
       && !(acrossBlank && progressiveAcrossBlank(grammarFillAnswerAlternatives(item.answer)[0], after) === acrossBlank)) {
       throw new Error(`${questionId}: similarityProfile.route 与程序判定的 tense ${item.tense} 不一致。`)
     }
