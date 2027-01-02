@@ -210,11 +210,13 @@ function wordsIn(words, { startSeconds, endSeconds }) {
 
 // The last word of one reading misheard and the first word of the next unheard ("... John Batees. | may date back ...")
 // fit on either side of the seam at the same cost. Only then the pause tells: two readings stand apart, two words do not.
+// An engine may even write both as one word that lasts over the pause; no word is that long (LONGEST_WORD_SECONDS).
 const READINGS_APART_SECONDS = 1
+const wordEnd = ({ startSeconds, endSeconds }) => Math.min(endSeconds, startSeconds + LONGEST_WORD_SECONDS)
 function seamAt(seams, words) {
   if (seams.length < 2) return seams[0] ?? null
   const [widest, next] = seams.filter(seam => words[seam - 1] && words[seam])
-    .map(seam => ({ seam, gap: words[seam].startSeconds - words[seam - 1].endSeconds })).sort((left, right) => right.gap - left.gap)
+    .map(seam => ({ seam, gap: words[seam].startSeconds - wordEnd(words[seam - 1]) })).sort((left, right) => right.gap - left.gap)
   return widest?.gap >= READINGS_APART_SECONDS && !(next?.gap > widest.gap / 2) ? widest.seam : null
 }
 
@@ -231,11 +233,12 @@ function passBounds(group, count, source, sentenceStarts, words) {
   if (count !== 2 || !source.length) return []
   const repeatedStarts = new Set([...sentenceStarts, ...[...sentenceStarts].map(start => start + source.length)])
   const observed = wordsIn(words, playback)
-  const seamIndex = seamAt(align([...source, ...source], observed, repeatedStarts, source.length).seams, observed)
+  const { seams } = align([...source, ...source], observed, repeatedStarts, source.length)
+  const seamIndex = seamAt(seams, observed)
   if (seamIndex === null) return []
   const tail = observed[seamIndex - 1], head = observed[seamIndex]
   if (!tail || !head || tail.endSeconds > head.startSeconds) return []
-  const seam = (tail.endSeconds + head.startSeconds) / 2
+  const seam = ((seams.length > 1 ? wordEnd(tail) : tail.endSeconds) + head.startSeconds) / 2
   return [{ ...playback, endSeconds: seam }, { ...playback, startSeconds: seam }]
 }
 
