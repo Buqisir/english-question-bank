@@ -562,7 +562,8 @@ Rules:
 `role: "supporting"` item whenever the answer rests on two places: an inference that joins
 two facts, a comparison, a main idea or title, a purpose question (the example and the view
 it serves). One item is right only when a single sentence settles the answer. Quote the
-deciding clause, usually 8–20 words, not a whole long sentence:
+deciding clause, usually 8–20 words, not a whole long sentence. The items quote different
+sentences; never quote one sentence twice, once whole and once in part:
 
 ```json
 "evidence": [
@@ -629,7 +630,8 @@ Rules:
   from something in the passage: a word it copies, a thing it swaps, a claim it stretches
   or reverses. When you can quote the place, use that type and its `trapEvidence`, and say
   what the passage really says there. Use `unsupportedClaim` only when no place can be
-  quoted; about one wrong option in four, rarely more than one per question.
+  quoted. That is usually about one wrong option in four; it describes good work, it is not
+  a quota to meet.
 - A trap quote is the few words the option plays on, usually 5–14 words.
 - `secondaryType` optional, must not equal `primaryType`
 
@@ -719,6 +721,10 @@ Chinese label: 无中生有
   "explanation": "Chinese explanation stating what the passage does not say; no type name"
 }
 ```
+
+When the passage simply never says it, choose this type and say so in one short sentence.
+Do not borrow words from a passage part that has nothing to do with the option to make it
+look like another type.
 
 **MUST NOT** include `sourceQuote`.
 **MUST NOT** include `trapEvidence`.

@@ -1,5 +1,5 @@
 import { resolveFigureTextRegion } from '../../../shared/paper-canonical/richContent.mjs'
-import { renderDiscourseStructure, renderEvidenceQuote, renderFullTranslation, renderGroupHeading, renderHeadingLead, renderOverview, renderQuestionHeader, renderQuestionLead, renderSelectedLongSentences, renderUnderlinedText } from './blocks.mjs'
+import { renderDiscourseStructure, renderEvidenceQuote, renderFullTranslation, renderGroupHeading, renderHeadingLead, renderOverview, renderQuestionHeader, renderQuestionLead, renderSelectedLongSentences, renderUnderlinedText, uniqueQuotes } from './blocks.mjs'
 import { answerData, answerOptionText, passageQuote, questionData } from './paper.mjs'
 import { array, escapeHtml, exactTextRange, innerQuote, nonEmptyString, passageHtml, trimOuterQuotes, withoutClosingPunctuation } from './text.mjs'
 import { stripTrapName } from '../../paper-import/trapNameTail.mjs'
@@ -171,13 +171,13 @@ function locateExcerpt(locate, group) {
 function renderLocateQuote(locate, group, correct, underlineTexts) {
   const { html, pieces } = locateExcerpt(locate, group)
   const texts = paragraphTexts(group)
-  const others = [...new Set(array(correct?.evidence).filter((evidence) => {
+  const others = uniqueQuotes(array(correct?.evidence).filter((evidence) => {
     const paragraph = texts.get(evidence?.paragraphId)
     const start = paragraph?.indexOf(evidence?.quote ?? '') ?? -1
     if (start < 0) return false
     const end = start + evidence.quote.length
     return !pieces.some(piece => piece.paragraphId === evidence.paragraphId && piece.start < end && piece.end > start)
-  }).map(evidence => evidence.quote))]
+  }).map(evidence => evidence.quote))
   const quotes = [`<p lang="en">“${html}”</p>`, ...others.map(quote =>
     `<p lang="en">“${renderUnderlinedText(innerQuote(quote), underlineTexts.map(innerQuote))}”</p>`)]
   return `<div class="evidence-quote"><span class="micro-heading">原文依据</span>${quotes.join('；')}${locate.bridge
