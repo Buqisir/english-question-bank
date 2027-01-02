@@ -171,6 +171,18 @@
   vertical-align: middle;
 }
 
+.detail-opening-skeleton .peek-summary > dd > span {
+  display: block;
+}
+
+/* 次要键的灰块：占真键的位置（Button 中号 32px 高），横条画在中间。 */
+.detail-opening-key {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding-inline: var(--eqb-space-3);
+}
+
 .peek-paper-placeholder {
   padding: 40px 24px 64px;
   font-size: 13px;

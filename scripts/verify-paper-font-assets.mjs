@@ -425,6 +425,15 @@ try {
   })
   await page.goto(`${gateOrigin}/__font-gate`)
   await page.getByRole('status').waitFor()
+  // BUB-820：等字体时画灰块，那句话只给读屏，不再冒一行看得见的字。
+  const waiting = await page.evaluate(() => {
+    const status = document.querySelector('[role=status]')
+    const spoken = status?.querySelector('.visually-hidden')
+    return { busy: status?.getAttribute('aria-busy'), spoken: spoken?.textContent, all: status?.textContent,
+      blocks: status?.querySelectorAll('.eqb-skeleton').length ?? 0 }
+  })
+  assert.deepEqual({ ...waiting, blocks: waiting.blocks > 0 },
+    { busy: 'true', spoken: '正在加载试卷字体', all: '正在加载试卷字体', blocks: true }, 'the font wait must draw skeleton blocks, not a visible line of text')
   assert.equal(await page.locator('#sample').count(), 0, 'no measured content before fonts are verified')
   await page.locator('#sample').waitFor()
   assert(downloaded < 2_000_000, `ordinary cold paper must not download full CJK fonts: ${downloaded}`)

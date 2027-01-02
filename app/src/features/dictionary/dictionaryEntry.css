@@ -326,3 +326,12 @@
   .otter-occurrences .eqb-source-line-source > a + :not(a) { margin-inline-start: auto; }
 }
 .otter-heard-item + .otter-heard-item { padding-block-start: var(--eqb-space-4); }
+
+/* 词条还没来时的灰块（EntrySkeleton.tsx，BUB-820）：和真词条同一套行距；没过 300ms 门槛时只占位置。 */
+.otter-entry[data-reserved] .eqb-skeleton,
+.otter-skeleton[data-reserved] .eqb-skeleton { visibility: hidden; }
+.otter-skeleton { display: grid; gap: var(--eqb-space-2); }
+.otter-skeleton-word { font: 600 var(--otter-size-word)/1.15 var(--otter-serif); }
+.otter-skeleton-heading { font-size: var(--otter-size-read); }
+.otter-skeleton-sense { padding-block-start: var(--eqb-space-3); }
+.otter-skeleton-fit { flex: none; justify-self: start; }

@@ -8,7 +8,7 @@ import { Chip } from '../../shared-ui/Chip'
 import { Notice } from '../../shared-ui/Notice'
 import { PronunciationButton } from '../../shared-ui/PronunciationButton'
 import { SenseFigure } from '../../shared-ui/SenseFigure'
-import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton'
+import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
 import { fetchOtterEntry, fetchOtterSenseExamples, isEntryId, isExtraEntry, type Accents, type OtterEntry, type OtterEntryLink, type OtterExample, type OtterFrequencyBadge, type OtterNameMark, type OtterSense } from '../../services/paperDictionary'
 import { getDictionaryAudioSnapshot, playDictionaryAudio, prepareDictionaryAudio, subscribeDictionaryAudio } from '../paper-browse/selection/dictionaryAudio'
 import { SourceLine, SourceLineList } from '../../shared-ui/SourceLine'
@@ -21,6 +21,8 @@ import { NAME_KIND_LABELS, WORD_ALONE_LABEL, WORD_HERE_LABEL } from './otterLabe
 import { FrequencyBadge } from '../../shared-ui/FrequencyBadge'
 import { EntryHeard, WordPartners } from './WordInsights'
 import { BreakdownFormula, WordBreakdown } from './WordBreakdown'
+import { EntryBodySkeleton, EntryTitleSkeleton } from './EntrySkeleton'
+import { LookupStartContext } from './lookupStart'
 import './dictionaryEntry.css'
 import { errorText } from '../shared/errorCopy.ts'
 
@@ -76,6 +78,8 @@ type EntryProps = {
     actions: ReactNode
   }
   | { density: 'full'; entry?: OtterEntry; word?: string; returnHref?: string; alternatives?: OtterEntryLink[]
+    /** 从查词框过来：那次查词从哪一刻等起（performance.now()），两段等待接成一段，灰块中间不断（BUB-820）。 */
+    pendingSince?: number
     /** 手机底部抽屉里：词头、读音已经在收起那一行里了，这里只放下面的内容。 */
     headless?: boolean
     /** 「在卷子里」一节；词条页由 App 给（带题组卡片，能加入草稿卷），不给就出不带加入键的那一版。 */
@@ -97,7 +101,12 @@ export function DictionaryEntry(props: EntryProps) {
   const audio = useSyncExternalStore(subscribeDictionaryAudio, getDictionaryAudioSnapshot)
   const titleRef = useRef<HTMLHeadingElement>(null)
   const contextRef = useRef<HTMLLIElement>(null)
-  const entry = props.entry ?? loaded
+  // 整页自己去取词条时，灰块出了就留满 500ms，真词条到了也先不换上；小卡照旧等完就换（DESIGN.md §5 Waiting）。
+  const fetching = Boolean(word && loaded === undefined && !error)
+  const pendingSince = props.density === 'full' ? props.pendingSince : undefined
+  const phase = useDelayedBusy(quick?.pending ?? fetching, { pendingSince })
+  const holding = Boolean(word) && phase === 'waiting'
+  const entry = props.entry ?? (holding ? undefined : loaded)
   const isPhrase = entry?.kind === 'phrase'
   const leadPhrase = props.leadPhrase ?? null
   const phraseLeads = leadPhrase !== null
@@ -116,7 +125,7 @@ export function DictionaryEntry(props: EntryProps) {
   const relatedPhrases = entry?.relatedPhraseLinks ?? []
   const relatedOpen = openRelatedEntryId === entry?.entryId
   const morePhrases = relatedPhrases.length - RELATED_PHRASE_LIMIT
-  const pending = quick?.pending ?? Boolean(word && entry === undefined && !error)
+  const pending = quick?.pending ?? (fetching || holding)
   const Title = word ? 'h1' : 'h2'
   const nameWord = nameMark && quick ? nameSurfaceOf(quick.surface) : null
   // 卷面写法不是这个词条的词头（Fuller 查到 full）：音标、释义都不是这个名字的，小卡不列，只留去那个词条的键。
@@ -125,6 +134,12 @@ export function DictionaryEntry(props: EntryProps) {
     {nameMark.text && <>，<span lang="en">{nameMark.text}</span></>}</p>
   const title = nameWord ?? entry?.headword ?? (word && isEntryId(word) ? null : word) ?? quick?.surface
   const returnInHistory = Boolean(returnHref && window.history.state?.otterFromSelection)
+
+  const lookupStart = useRef<number>(undefined)
+  const waitingKey = quick ? quick.pending : word
+  useLayoutEffect(() => {
+    if (waitingKey) lookupStart.current = pendingSince ?? performance.now()
+  }, [waitingKey, pendingSince])
 
   useEffect(() => {
     if (!word) return
@@ -297,7 +312,7 @@ export function DictionaryEntry(props: EntryProps) {
 
   return (
     <div className={`otter-entry otter-entry--${props.density}${full ? '' : ' paper-selection-card paper-dictionary-card'}`}
-      data-loading={quick && pending ? '' : undefined} onKeyDown={returnHref ? event => {
+      data-loading={quick && pending ? '' : undefined} data-reserved={pending && phase !== 'waiting' ? '' : undefined} onKeyDown={returnHref ? event => {
       if (event.key === 'Escape') {
         if (returnInHistory) window.history.back()
         else window.location.replace(returnHref)
@@ -310,6 +325,7 @@ export function DictionaryEntry(props: EntryProps) {
       }}>回到原句</ButtonLink>}
       {!headless && <header className="otter-entry-heading">
         {title && <Title ref={titleRef} tabIndex={full ? -1 : undefined} lang="en">{title}</Title>}
+        {!title && pending && <EntryTitleSkeleton />}
         {entry && listLabel && !nameWord && <Chip>{listLabel}</Chip>}
         {quick?.fallback && <Chip>通用词典</Chip>}
         {quick?.menu}
@@ -331,13 +347,13 @@ export function DictionaryEntry(props: EntryProps) {
             {...(quick ? { target: '_blank', rel: 'noopener' } : {})} href={`?${new URLSearchParams({ view: 'word', w: entryId })}`}>{headword}</a></span>
         ))}</p>
       )}
-      {pending && <SkeletonGate pending label="正在查词典" skeleton={<><Skeleton height={12} /><Skeleton width="68%" height={12} /></>} />}
-      {error && <Notice kind="error" action={{ label: '重试', onClick: () => { setError(''); setAttempt(n => n + 1) } }}>{error}</Notice>}
+      {pending && <EntryBodySkeleton density={props.density} reserved={phase !== 'waiting'} actions={quick?.actions} />}
+      {error && !holding && <Notice kind="error" action={{ label: '重试', onClick: () => { setError(''); setAttempt(n => n + 1) } }}>{error}</Notice>}
       {/* 没有词条的派生词出拆词卡（BUB-518），拆词表里也没有才说「暂未加入」。 */}
       {!quick && entry === null && (word && !isEntryId(word)
-        ? <WordBreakdown word={word} density="full" notFound={<Notice kind="info">该词暂未加入</Notice>} />
+        ? <LookupStartContext value={lookupStart}><WordBreakdown word={word} density="full" notFound={<Notice kind="info">该词暂未加入</Notice>} /></LookupStartContext>
         : <Notice kind="info">该词暂未加入</Notice>)}
-      {quick?.notice}
+      {quick && <LookupStartContext value={lookupStart}>{quick.notice}</LookupStartContext>}
       {entry && !headless && !nameOnly && !(nameWord && nameMark?.kind === 'abbr') && pronunciations(full ? entry.pronunciations : quickPronunciations, full || quickPronunciations.length > 1)}
       {!headless && !ownBadgeInBody && !baseFirst && !nameWord && badge}
       {audioError && <Notice kind="error">读音播放失败，请重试</Notice>}
@@ -352,7 +368,7 @@ export function DictionaryEntry(props: EntryProps) {
         {!nameMark && props.verdict?.line && <p className="otter-verdict">{props.verdict.line}</p>}
         {quick.fallback}
         {quick.phrases}
-        {quick.actions && <div className="otter-actions">{quick.actions}</div>}
+        {quick.actions && !pending && <div className="otter-actions">{quick.actions}</div>}
       </>}
       {full && <div className="otter-entry-body"><div className="otter-entry-main">
       {baseLeads && baseSection}
