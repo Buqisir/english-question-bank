@@ -812,6 +812,16 @@ for (const [edit, expectation] of [
     assert.equal(ctx.state.steps['asr-apple-rule-v2'], asrStage)
   }
   assert.equal(sha256(readFileSync(path.join(reviewRoot, notePath))), note.sha256)
+  if (edit === 'stem') {
+    // Another whole `finish` after the local preview leaves the sealed blind-solve record alone: `reopen` checks it (BUB-824).
+    ctx.state.data.blindSolve = true
+    ctx.state.steps['local-preview'] = completed({ target: 'local', revisionId: 'rev-local' })
+    const record = path.join(reviewRoot, 'signals/blind-solve.json')
+    json(record, { sealed: true })
+    await finish(ctx, [], options)
+    assert.deepEqual(JSON.parse(readFileSync(record)), { sealed: true })
+    assert.ok(fs.existsSync(path.join(ctx.fast, 'blind-solve/sealed.json')))
+  }
   if (edit === 'reading') {
     prebindReviewFixtureReferences(reviewRoot, { expectedCandidateDigest: candidate.candidateDigest })
     const projection = buildLocalReviewProjection(reviewRoot)

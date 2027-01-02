@@ -7,7 +7,7 @@ export const LISTENING_SEGMENT_RULE = Object.freeze({
   // v10 (2026-12-23): an ending heard before the first opening is a lost reading, not a shorter material.
   // v11 (2026-12-29, BUB-770): at most 0.3 s of quiet before the voice; the 1 s buffer let prompts in.
   version: 'listening-segment-rule-v11',
-  normalizationVersion: 'listening-equivalences-v6',
+  normalizationVersion: 'listening-equivalences-v7',
   anchorWords: 6,
   expandedAnchorWords: 12,
   fuzzyAnchorsEnabled: false,
@@ -72,7 +72,7 @@ export const LISTENING_EQUIVALENCES = Object.freeze({
   theatre: 'theater', theatres: 'theaters', travelled: 'traveled',
   travelling: 'traveling', colour: 'color', colours: 'colors',
   centre: 'center', centres: 'centers', favourite: 'favorite',
-  organise: 'organize', organised: 'organized', realise: 'realize',
+  organise: 'organize', organised: 'organized', realise: 'realize', maths: 'math',
   ...Object.fromEntries(ordinalEntries),
   'a.m.': 'am', 'a.m': 'am', 'p.m.': 'pm', 'p.m': 'pm',
   ...Object.fromEntries(['do', 'does', 'did', 'is', 'are', 'was', 'were', 'has', 'have', 'had',

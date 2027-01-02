@@ -182,6 +182,12 @@ else
   echo "[orb-setup] faster-whisper $listening_asr_version, onnx-asr $onnx_asr_version already installed"
 fi
 # The HF cache keeps models across runs; snapshot_download only fetches what is missing.
+# fast-import.mjs puts this Python first on PATH, so the walk's PDF check (paper-walk/check-pack.mjs) runs
+# with it and needs Pillow; separate from the version check above so an existing environment is kept.
+if ! "$listening_asr_python" -c "import importlib.metadata as m; assert m.version('pillow') == '13.0.0'" >/dev/null 2>&1; then
+  step "installing Pillow into the listening ASR environment" \
+    "$listening_asr_home/bin/pip" install --disable-pip-version-check "pillow==13.0.0"
+fi
 step "caching the pinned listening ASR models" "$listening_asr_python" -c \
   "from huggingface_hub import snapshot_download as s; s('$listening_asr_model', revision='$listening_asr_revision'); s('$parakeet_model', revision='$parakeet_revision', allow_patterns=['config.json', 'vocab.txt', '*.int8.onnx'])"
 step "checking the pinned Parakeet model file hashes" bash -c \

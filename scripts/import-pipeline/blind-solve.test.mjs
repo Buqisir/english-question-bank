@@ -6,7 +6,7 @@ import test from 'node:test'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { answerKeyAccepts } from './lib-answer-key-comparison.mjs'
 import { BLIND_SOLVE_FILE, advanceBlindSolve, assertBlind, blindSolveGroups, readBlindSolve, solveProblems, solvePrompt, solveRequest, summaryTextProof } from './lib-blind-solve.mjs'
-import { blindSolveSentence, blindSolveStop, blindSolveSummary, blindSolveWorker, runBlindSolve } from './lib-blind-solve-import.mjs'
+import { blindSolveSentence, blindSolveStop, blindSolveSummary, blindSolveWorker, runBlindSolve, runBlindSolveBesideSeal } from './lib-blind-solve-import.mjs'
 import { onlyMarks, unreadableStop } from './lib-unreadable.mjs'
 
 const paper = 'paper-mock-blind'
@@ -147,7 +147,7 @@ test('reported print errors need a verbatim quote, and only the solver check ask
 
 test('one acceptable answer matches a key that lists several', () => {
   for (const [key, given, expected] of [['which/that', 'That', true], ['which 或 that', 'which', true], ['wealth(y)', 'wealthy', true],
-    ['model(l)ing', 'modeling', true], ['model(l)ing', 'modelling', true], ['model(l)ing', 'model', false],
+    ['model(l)ing', 'modeling', true], ['model(l)ing', 'modelling', true], ['model(l)ing', 'model', false], ['model(l)ing 或 shaping', 'modelling', true],
     ['which##that', 'that', false], ['a', 'featuring', false], ['are resigned', 'are redesigned', false]]) {
     assert.equal(answerKeyAccepts(key, given), expected, `${key} ${given}`)
   }
@@ -549,5 +549,12 @@ test('a sealed Review workspace is solved, held and reported from its own files'
   const official = new Map(document.questions.map(row => [row.id, row.effectiveAnswer.split('##')[0]]))
   writeFileSync(need.answers, JSON.stringify(solve(JSON.parse(readFileSync(need.request, 'utf8')), Object.fromEntries(official))))
   assert.equal(runBlindSolve(ctx).need, null)
+  // A later `finish` leaves the sealed record alone, or `reopen` refuses the paper.
+  const record = path.join(reviewRoot, 'signals/blind-solve.json')
+  writeFileSync(record, 'sealed')
+  assert.equal(runBlindSolveBesideSeal({ ...ctx, state: { steps: { 'local-preview': {} } } }).need, null)
+  assert.equal(readFileSync(record, 'utf8'), 'sealed')
+  assert.equal(runBlindSolveBesideSeal({ ...ctx, state: { steps: {} } }).need, null)
+  assert.notEqual(readFileSync(record, 'utf8'), 'sealed')
   assert.match(blindSolveSummary(ctx), new RegExp(`独立做题 ${document.questions.length} 题.*第一遍与答案一致 ${document.questions.length} 题`, 'u'))
 })

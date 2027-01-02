@@ -6,7 +6,7 @@ const normalize = value => String(value ?? '').replace(/（/gu, '(').replace(/�
 function normalizeChineseAlternatives(value) {
   if (!value.includes('或')) return value
   const parts = value.split(/或者?|\//u).map(part => part.trim())
-  const englishPhrase = /^[a-z]+(?:['-][a-z]+)*(?: [a-z]+(?:['-][a-z]+)*)*(?:\([a-z]+\))?$/u
+  const englishPhrase = /^[a-z]+(?:['-][a-z]+)*(?: [a-z]+(?:['-][a-z]+)*)*(?:\([a-z]+\)[a-z]*)?$/u
   if (!parts.every(part => englishPhrase.test(part))) return value
   return parts.join('/')
 }
