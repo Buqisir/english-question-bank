@@ -113,6 +113,16 @@ test('a typed paragraph number that is wrong is sent back', () => {
   assert.match(draftProblem(request(), draft) ?? '', /段/u)
 })
 
+test('an internal id in the Chinese is sent back, in a reference it is fine', () => {
+  const draft = good()
+  const question = Object.values(group(draft).questions ?? draft.questions)[0]
+  const before = question.analysisZh ?? ''
+  question.analysisZh = `${before}你的看法；〔来源：block:paper-mock-x:writing-application:2〕`
+  assert.match(draftProblem(request(), draft) ?? '', /内部编号/u)
+  question.analysisZh = `${before}见 [[block:paper-mock-x:2]]`
+  assert.doesNotMatch(draftProblem(request(), draft) ?? '', /内部编号/u)
+})
+
 test('a mark whose translation is most of the paragraph is sent back', () => {
   const draft = good()
   const { translation, annotations } = group(draft).teachingContent

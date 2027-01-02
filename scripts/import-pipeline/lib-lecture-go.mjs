@@ -119,6 +119,12 @@ export function alignQuotes(request, draft) {
 }
 
 const FAMILY = { seven: ['seven-choices', 'sevenChoices'], cloze: ['cloze', 'cloze'], grammar: ['grammar-fill', 'grammarFill'] }
+// An id copied into the Chinese is printed for students: 「你的看法；〔来源：block:paper-…:2〕」 (BUB-834). In [[…]] it is a reference.
+function printedIds(value) {
+  if (typeof value === 'string') return /\p{Script=Han}/u.test(value) && /(?:block|question|group):paper-/u.test(value.replace(/\[\[.*?\]\]/gsu, '')) ? [value] : []
+  return value && typeof value === 'object' ? Object.values(value).flatMap(printedIds) : []
+}
+
 /**
  * What is wrong with this draft in words the writer can act on, or null. First the staged check the merge runs, then
  * what the merged paper is asked: quotes that are on the page, and paragraph numbers that are right.
@@ -130,6 +136,8 @@ export function draftProblem(request, draft) {
     full = completeStagedDraft(key, draft, request) ?? draft
     validateNck1StagedAnalysis(request, full)
   } catch (error) { return String(error.message).slice(0, 2500) }
+  const ids = printedIds(full)
+  if (ids.length) return `内部编号写进了给学生看的话，删掉编号和「来源」：\n${ids.map(text => `- ${text.slice(0, 160)}`).join('\n')}`
   if (WRITING.includes(key)) return null
   const wide = wideMarks(request, full).map(({ text }) => text)
   const { group } = request.sourceGroup.material
