@@ -1,6 +1,6 @@
 // 一张小卡（BUB-647）。电脑上是贴着标记的浮层（Popover），手机（≤640）是底部面板（DockedSheet），里面的内容同一份。
 // 出处不给学生看。和题目有关的那句：讲评开着才给；讲评没开时只说第几题会用到，点了打开讲评。
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import type { ReadingCard } from '../../../../../shared/reading-cards/cards.mjs'
 import { CARD_MARK_SELECTOR } from '../../../shared-ui/cardMarkHost.ts'
@@ -8,16 +8,24 @@ import { ChevronRight, X } from '../../../icons'
 import { Button } from '../../../shared-ui/Button.tsx'
 import { DockedSheet } from '../../../shared-ui/DockedSheet.tsx'
 import { Popover } from '../../../shared-ui/Popover.tsx'
+import { PronunciationButton } from '../../../shared-ui/PronunciationButton.tsx'
 import { readingCardPictureUrl } from '../../../services/readingCards.ts'
+import { getDictionaryAudioSnapshot, playDictionaryClip, prepareDictionaryClip, stopDictionaryAudio, subscribeDictionaryAudio } from '../selection/dictionaryAudio.ts'
 import { focusCardAnchor, liftAboveSheet } from './cardAnchor.ts'
 import { ensureCardTitleFont } from './cardTitleFont.ts'
+import { TRANSCRIPT_LEAF } from './transcriptCards.ts'
 import './readingCards.css'
 
 /** closed：讲评没开；hidden：投屏里这道题的答案还藏着；shown：讲评开着。 */
 export type ReadingCardAnswerState = 'closed' | 'hidden' | 'shown'
 
+/** 录音里的这一句：整卷录音的地址和起止秒。 */
+export type ReadingCardSound = { url: string; start: number; end: number }
+
 export type ReadingCardViewProps = {
   card: ReadingCard
+  sound?: ReadingCardSound
+  onSound?: () => void
   anchor: HTMLElement
   narrow: boolean
   /** 投屏：卡里的字跟讲评栏一起放大，后排看得清。 */
@@ -34,6 +42,27 @@ function Picture({ picture }: { picture: string }) {
   const [broken, setBroken] = useState(false)
   if (broken) return null
   return <img className="reading-card-picture" src={readingCardPictureUrl(picture)} alt="" width={240} height={120} draggable={false} onError={() => setBroken(true)} />
+}
+
+/** 原声：放录音里的这一句，和词条页「听录音里怎么读」同一个键、同一个播放位。关卡就停。 */
+function SoundKey({ sound, onSound }: { sound: ReadingCardSound; onSound?: () => void }) {
+  const key = `card:${sound.url}:${sound.start}`
+  const audio = useSyncExternalStore(subscribeDictionaryAudio, getDictionaryAudioSnapshot)
+  const [failed, setFailed] = useState(false)
+  useEffect(() => () => { if (getDictionaryAudioSnapshot().key === key) stopDictionaryAudio() }, [key])
+  return <div className="reading-card-sound">
+    <PronunciationButton label="原声" ipa={null} playback={{
+      label: '听录音里的这一句',
+      state: audio.key === key ? audio.state : 'idle',
+      prepare: () => prepareDictionaryClip(sound.url, sound.start, sound.end),
+      play: () => {
+        setFailed(false)
+        onSound?.()
+        playDictionaryClip(sound.url, sound.start, sound.end, key).catch(() => setFailed(true))
+      },
+    }} />
+    {failed && <span role="status">暂时无法播放</span>}
+  </div>
 }
 
 function QuestionLine({ card, answers, onOpenLecture }: Pick<ReadingCardViewProps, 'card' | 'answers' | 'onOpenLecture'>) {
@@ -57,8 +86,10 @@ function QuestionLine({ card, answers, onOpenLecture }: Pick<ReadingCardViewProp
   )
 }
 
-export function ReadingCardView({ card, anchor, narrow, projector, instant, answers, onOpenLecture, onClose }: ReadingCardViewProps) {
-  const anchorRef = useMemo(() => ({ current: anchor }), [anchor])
+export function ReadingCardView({ card, sound, onSound, anchor, narrow, projector, instant, answers, onOpenLecture, onClose }: ReadingCardViewProps) {
+  // 录音稿里的卡放在讲评栏左边、和这一句对齐：不盖住正在看的录音稿。
+  const line = anchor.closest<HTMLElement>('.listening-follow-line')
+  const anchorRef = useMemo(() => ({ current: line ?? anchor }), [anchor, line])
   const closeRef = useRef(onClose)
   useEffect(() => { closeRef.current = onClose })
   const explained = answers === 'shown' || !card.testsThis
@@ -125,7 +156,8 @@ export function ReadingCardView({ card, anchor, narrow, projector, instant, answ
       <p className="reading-card-title" lang="en">{card.title}</p>
       {explained && card.picture && <Picture picture={card.picture} />}
       {explained && card.concept && <p className="reading-card-text">{card.concept}</p>}
-      {explained && card.here && <p className="reading-card-text">{card.here}</p>}
+      {explained && card.here && <p className="reading-card-text">{card.leafKind === TRANSCRIPT_LEAF && <span className="reading-card-question-no">什么时候说</span>}{card.here}</p>}
+      {sound && <SoundKey sound={sound} onSound={onSound} />}
       <QuestionLine card={card} answers={answers} onOpenLecture={onOpenLecture} />
     </div>
   )
@@ -138,7 +170,11 @@ export function ReadingCardView({ card, anchor, narrow, projector, instant, answ
     )
   }
   return (
-    <Popover open onClose={onClose} anchorRef={anchorRef} label={label} placement="bottom-start" keepInView instant={instant}
+    <Popover open anchorRef={anchorRef} label={label} placement={line ? 'left-start' : 'bottom-start'}
+      onClose={reason => {
+        onClose()
+        if (line && reason === 'escape') requestAnimationFrame(() => focusCardAnchor(anchor, true))
+      }} keepInView instant={instant}
       className={projector ? 'reading-card-popover reading-card-popover--projector' : 'reading-card-popover'}>
       {body}
     </Popover>

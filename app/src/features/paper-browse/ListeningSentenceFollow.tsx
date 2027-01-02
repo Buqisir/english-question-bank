@@ -8,7 +8,9 @@ import { paperSurfaceTokens } from '../../../../shared/papersurface/tokens.mjs'
 import { clipMovedEvent, clipPlayer } from './clipPlayer'
 import { ListeningTransport, listeningPlayerSeekEvent } from './ListeningSegmentPlayer'
 import { useSentencePlayback } from './sentencePlayback'
-import { TranscriptLongSentence, TranscriptLongSentenceSpace, type TranscriptLongSentences } from './long-sentences/TranscriptLongSentence.tsx'
+import { TranscriptLongSentence, TranscriptLongSentenceSpace, TranscriptMarkedRow, type TranscriptLongSentences } from './long-sentences/TranscriptLongSentence.tsx'
+import { TranscriptCardWords } from './reading-cards/TranscriptCardMarks.tsx'
+import type { TranscriptCards } from './reading-cards/transcriptCards.ts'
 import { ConnectedSpeechExplanation, ConnectedSpeechLegend, MarkedSentence, TranscriptMarksInfo } from '../../shared-ui/ConnectedSpeechMarks'
 import { describeMarks, marksAtWord, useConnectedSpeechLayer,
   type ConnectedSpeechMark, type ConnectedSpeechMarks, type TranscriptMarkHit } from '../../shared-ui/connectedSpeechMarkRules'
@@ -99,7 +101,7 @@ const noSentences: ListeningSentence[] = []
 
 export function ListeningSentenceFollow({ sentences = noSentences, marks, audio, onActivate, onQuestion, reviewedSentence, children,
   precision = false, connected: connectedMarks, cues = false, renderLookup,
-  transcriptCollapsed = false, onShowTranscript, onLookupWord, longSentences, longSwitch }: {
+  transcriptCollapsed = false, onShowTranscript, onLookupWord, longSentences, longSwitch, cards }: {
   sentences?: ListeningSentence[]
   /** Per sentence, its text cut into question-mark runs (shared/analysis/questionMarks.mjs). */
   marks?: QuestionMarkSegment[][]
@@ -125,6 +127,8 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
   longSentences?: TranscriptLongSentences
   /** 手机上「长难句」开关放在录音稿标题旁：那时栏头没有工具。 */
   longSwitch?: ReactNode
+  /** 小卡（BUB-818）：标记跟在句子里的词组后面。不给就没有。 */
+  cards?: TranscriptCards
 }) {
   const [current, setCurrent] = useState(-1)
   const { controller, state: playback } = useSentencePlayback(audio, sentences)
@@ -435,6 +439,11 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
           const questionNumbers = sentence.questionNumbers ?? []
           const previous = sentences[index - 1]
           const speakerChange = previous?.speaker !== sentence.speaker
+          const cardSpots = !precision && cards && !transcriptCollapsed ? cards.find(sentence) : []
+          const words = cards && cardSpots.length
+            ? <TranscriptCardWords sentence={sentence} runs={marks?.[index]} spots={cardSpots}
+              cards={{ ...cards, onToggle: input => { setFollow(false); cards.onToggle(input) } }} />
+            : <span aria-hidden>{plainText(sentence.en, marks?.[index])}</span>
           const long = !precision && longSentences?.marksShown && !transcriptCollapsed ? longOf[index] : null
           return <div key={sentence.id} className="listening-follow-line" data-sentence-id={sentence.id}
             data-speaker-change={previous && speakerChange ? true : undefined}
@@ -471,8 +480,12 @@ export function ListeningSentenceFollow({ sentences = noSentences, marks, audio,
               </span> : long && longSentences ? <TranscriptLongSentence key={long.id} sentence={long} text={sentence.en} zh={sentence.zh}
                 fontFamily={paperSurfaceTokens.paperFontStack} disabled={!audio} onPlay={() => playSentence(index)}
                 long={{ ...longSentences, onToggle: input => { setFollow(false); longSentences.onToggle(input) } }}>
-                {plainText(sentence.en, marks?.[index])}
-              </TranscriptLongSentence> : <button className="listening-follow-sentence" type="button" lang="en" disabled={!audio}
+                {words}
+              </TranscriptLongSentence> : cardSpots.length ? <TranscriptMarkedRow text={sentence.en} zh={sentence.zh}
+                fontFamily={paperSurfaceTokens.paperFontStack} disabled={!audio} onPlay={() => playSentence(index)}>
+                {words}
+                {longOf[index] && <TranscriptLongSentenceSpace />}
+              </TranscriptMarkedRow> : <button className="listening-follow-sentence" type="button" lang="en" disabled={!audio}
                 aria-description={sentence.zh} style={{ fontFamily: paperSurfaceTokens.paperFontStack }}
                 onClick={() => playSentence(index)}>
                 {plainText(sentence.en, marks?.[index])}

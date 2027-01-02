@@ -22,19 +22,28 @@ export type TranscriptLongSentences = {
 
 type Props = { sentence: LongSentence; long: TranscriptLongSentences; text: string; zh?: string; fontFamily: string; disabled: boolean; onPlay: () => void; children: ReactNode }
 
-/** 录音稿里有小笔的一句。 */
-export function TranscriptLongSentence({ sentence, long, text, zh, fontFamily, disabled, onPlay, children }: Props) {
-  const wordsRef = useRef<HTMLSpanElement>(null)
+/** 录音稿里字中间或句尾有标记的一句：透明的播放按钮垫在字和标记之间。children 里的字由调用方对读屏藏起来，按钮已经念了整句。 */
+export function TranscriptMarkedRow({ text, zh, fontFamily, disabled, onPlay, children }: Omit<Props, 'sentence' | 'long'>) {
   return <span className="long-sentence-row" lang="en" style={{ fontFamily }}>
     <button className="long-sentence-play" type="button" aria-label={text} aria-description={zh} disabled={disabled} onClick={onPlay} />
-    <span className="listening-follow-sentence">
-      <span ref={wordsRef} aria-hidden>{children}</span>
-      <TranscriptLongSentenceMark sentence={sentence} long={long} wordsRef={wordsRef} />
-    </span>
+    <span className="listening-follow-sentence">{children}</span>
   </span>
 }
 
+/** 录音稿里有小笔的一句。 */
+export function TranscriptLongSentence({ sentence, long, children, ...row }: Props) {
+  const wordsRef = useRef<HTMLSpanElement>(null)
+  return <TranscriptMarkedRow {...row}>
+    <span ref={wordsRef}>{children}</span>
+    <TranscriptLongSentenceMark sentence={sentence} long={long} wordsRef={wordsRef} />
+  </TranscriptMarkedRow>
+}
+
 /** 开关没开时替小笔留的位置：开、关时换行不变，下面几句不上下跳。 */
+export function TranscriptMarkSpace() {
+  return <span className="long-sentence-space" />
+}
+
 export function TranscriptLongSentenceSpace() {
   return <span className="long-sentence-space">{'\u00a0'}</span>
 }

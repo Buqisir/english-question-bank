@@ -61,6 +61,15 @@
   margin-block-start: var(--eqb-space-2);
 }
 
+/* 原声键：和字的左边对齐（按钮自己带的内边距往外让）。 */
+.reading-card-sound {
+  display: flex;
+  align-items: center;
+  gap: var(--eqb-space-2);
+  margin-block: var(--eqb-space-2) calc(-1 * var(--eqb-space-1));
+  margin-inline-start: calc(-1 * var(--eqb-space-2));
+}
+
 .reading-card .reading-card-question,
 .reading-card-lecture {
   margin-block-start: var(--eqb-space-3);

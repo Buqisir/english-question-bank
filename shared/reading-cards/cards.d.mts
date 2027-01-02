@@ -7,6 +7,8 @@ export type ReadingCard = {
   id: string; category: string; title: string; concept?: string; here?: string; picture?: string
   questionNo: number | null; questionLine?: string; testsThis: boolean
   groupId: string; leafKind: string; textHash: string; sentenceHash?: string; anchor: string; nth: number
+  /** 钉在听力录音稿上的卡（leafKind 'transcript'）：第几句。 */
+  sentenceId?: string
 }
 export type PlacedReadingCard<C = ReadingCard> = {
   card: C; streamId: string; groupId: string; kind: string; leafId: string; leafStart: number; start: number; end: number; bySentence?: true; byAnchor?: true

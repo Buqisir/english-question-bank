@@ -12,8 +12,9 @@ import { focusCardAnchor } from './cardAnchor.ts'
 import { fetchPicturesNearby } from './cardPicturesAhead.ts'
 import type { CardMarkSpot } from './cardMarkPlacement.ts'
 import { loadCardTitleFont } from './cardTitleFont.ts'
+import { TRANSCRIPT_LEAF, transcriptCardFinder, type TranscriptCards } from './transcriptCards.ts'
 import { useMarksInPaper } from './useMarksInPaper.ts'
-import { ReadingCardView, type ReadingCardAnswerState } from './ReadingCardView.tsx'
+import { ReadingCardView, type ReadingCardAnswerState, type ReadingCardSound } from './ReadingCardView.tsx'
 
 const NARROW = '(max-width: 640px)'
 function subscribeNarrow(onChange: () => void) {
@@ -29,9 +30,9 @@ const NO_SPOTS: readonly CardMarkSpot[] = []
 const inOption = ({ placed }: CardMarkSpot) => placed.kind === 'option' || placed.kind === 'option-bank'
 const questionOfOption = ({ placed }: CardMarkSpot) => (placed.kind === 'option' ? placed.leafId.slice(0, placed.leafId.lastIndexOf(':')) : null)
 
-type OpenCard = { card: ReadingCard; anchor: HTMLElement; instant: boolean }
+type OpenCard = { card: ReadingCard; anchor: HTMLElement; instant: boolean; sound?: ReadingCardSound }
 
-export function useReadingCards({ paperId, source, hostRef, enabled, marksShown, wordCardOpen, projector, questionIdOf, answerState, optionAnswersShown, onOpenLecture, onOpen }: {
+export function useReadingCards({ paperId, source, hostRef, enabled, marksShown, wordCardOpen, projector, questionIdOf, answerState, optionAnswersShown, onOpenLecture, onOpen, recordingUrl, onSound }: {
   paperId: string
   /** 选区来源：和查词同一份叶子，对位和它走。 */
   source: PaperSelectionSource | null
@@ -49,6 +50,10 @@ export function useReadingCards({ paperId, source, hostRef, enabled, marksShown,
   onOpenLecture: (groupId: string, questionId: string) => void
   /** 开卡时收掉词卡（同时只开一张）。 */
   onOpen: () => void
+  /** 整卷听力录音的地址：录音稿里的卡用它放原声。 */
+  recordingUrl?: string
+  /** 要放原声了：正在放的整段录音停下，不两个一起响。 */
+  onSound?: () => void
 }) {
   const [loaded, setLoaded] = useState<{ paperId: string; cards: readonly ReadingCard[] } | null>(null)
   const [openCard, setOpenCard] = useState<OpenCard | null>(null)
@@ -105,7 +110,8 @@ export function useReadingCards({ paperId, source, hostRef, enabled, marksShown,
 
   const close = useCallback(() => setOpenCard(null), [])
   // 换卷、换版本：开着的卡跟着收。
-  const shown = openCard && spots.some(spot => spot.placed.card === openCard.card) ? openCard : null
+  const inTranscript = openCard?.card.leafKind === TRANSCRIPT_LEAF && cards.includes(openCard.card)
+  const shown = openCard && (inTranscript || spots.some(spot => spot.placed.card === openCard.card)) ? openCard : null
   // 从正文标记点开的卡，标记收走就跟着收。
   if (openCard && !marksShown && openCard.anchor.hasAttribute('data-card-mark')) setOpenCard(null)
   // 选项里的卡开着时收起讲评：标记收走，卡也算关了，再开讲评不会自己弹出来。
@@ -129,25 +135,25 @@ export function useReadingCards({ paperId, source, hostRef, enabled, marksShown,
     }
   }, [paper, shownSpot])
 
-  const toggle = (card: ReadingCard, anchor: HTMLElement, instant: boolean) => {
+  const toggle = (card: ReadingCard, anchor: HTMLElement, instant: boolean, sound?: ReadingCardSound) => {
     if (shown?.card === card && shown.anchor === anchor) {
       setOpenCard(null)
       return
     }
     window.getSelection()?.removeAllRanges()
     onOpen()
-    setOpenCard({ card, anchor, instant })
+    setOpenCard({ card, anchor, instant, sound })
   }
 
   const questionId = shown?.card.questionNo ? questionIdOf(shown.card.groupId, shown.card.questionNo) : null
-  const overlay: ReactNode = spots.length ? <>
+  const overlay: ReactNode = spots.length || shown ? <>
     {spots.map(({ placed: { card }, host }) => (
       <CardMark key={card.id} host={host} label={`${card.category}：${card.title}`} open={shown?.anchor === host}
         onToggle={({ keyboard }) => toggle(card, host, keyboard)} />
     ))}
     {shown && (
       <ReadingCardView key={shown.card.id} card={shown.card} anchor={shown.anchor} narrow={narrow} projector={projector} instant={shown.instant}
-        answers={answerState(questionId)} onClose={close}
+        sound={shown.sound} onSound={onSound} answers={answerState(questionId)} onClose={close}
         onOpenLecture={questionId ? keyboard => {
           setOpenCard(null)
           focusCardAnchor(shown.anchor, keyboard)
@@ -177,6 +183,19 @@ export function useReadingCards({ paperId, source, hostRef, enabled, marksShown,
     )
   }
 
+  const findInTranscript = useMemo(() => transcriptCardFinder(cards), [cards])
+  const transcriptCards: TranscriptCards = {
+    find: findInTranscript,
+    marksShown,
+    openId: shown && inTranscript ? shown.card.id : null,
+    onToggle: ({ card, sentence, host, keyboard }) => {
+      const [{ start, end }] = sentence.passes
+      toggle(card, host, keyboard, recordingUrl ? { url: recordingUrl, start, end } : undefined)
+    },
+    onGone: id => setOpenCard(open => (open?.card.id === id ? null : open)),
+  }
+  const transcriptCount = (groupId: string) => cards.filter(card => card.leafKind === TRANSCRIPT_LEAF && card.groupId === groupId).length
+
   // marks：标记放上、换掉时才变；七选五线索色块按它重新量位置。
-  return { overlay, lectureEntries, marks: spots, cardOpen: Boolean(shown), sheetOpen: Boolean(shown) && narrow }
+  return { overlay, lectureEntries, transcriptCards, transcriptCount, marks: spots, cardOpen: Boolean(shown), sheetOpen: Boolean(shown) && narrow }
 }

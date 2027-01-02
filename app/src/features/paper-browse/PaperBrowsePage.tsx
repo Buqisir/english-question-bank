@@ -1141,6 +1141,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
       selectLectureQuestion(groupId, questionId)
     },
     onOpen: paperSelection.closeDictionaryPanel,
+    recordingUrl: canonicalConsumption?.listeningAudio?.url,
+    onSound: () => activeAudioRef.current?.pause(),
   })
   // CR D-MF1：活跃沉降巡检的退场把手——scrollToAnchor 重入时先退旧循环
   // 再起新的（桌面端连点 rail 项不触发 wheel/touch/keydown，若无此把手
@@ -2782,6 +2784,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
   }
 
   const cardCountOf = (groupId?: string | null) => readingCards.marks.filter(({ placed }) => placed.groupId === groupId).length
+    + (groupId ? readingCards.transcriptCount(groupId) : 0)
 
   /** 听力原文里有几句能看分析；讲评还没取到时是 0。 */
   function transcriptLongCount(groupId: string): number {
@@ -2915,6 +2918,7 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
         answerHidden={projectorActive ? answerHidden : undefined}
         onRevealAnswer={(questionId) => setAnswerRevealed(questionId, true)}
         longSentences={paperSelection.transcriptLongSentences}
+        cards={readingCards.transcriptCards}
         vocab={transcriptVocab}
         groupId={groupId}
         longSwitch={lectureSheet ? longSwitch(transcriptLongCount(groupId), true) : undefined}
