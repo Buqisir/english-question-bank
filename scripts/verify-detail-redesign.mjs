@@ -188,6 +188,10 @@ for (const [full, short] of [
   const visible = dictionary.filter(([, source]) => source.split('\n').some(line =>
     /正在查词/.test(line) && !/visually-hidden|label(=| = )/.test(line))).map(([name]) => name)
   assert('词典里「正在查词」只给读屏，画面上是灰块', visible.length === 0, visible.join(', '))
+  const [search, , breakdown] = dictionary.map(([, source]) => source)
+  assert('查不到时灰块也留满 500ms：那句话等灰块撤了再出', /message && !covering && <Notice/.test(search) && /\{covering \? <EntryBoardSkeleton/.test(search))
+  assert('整页拆词卡的灰块出了就留满 500ms', /density === 'full' && phase === 'waiting'/.test(breakdown))
+  assert('查词的起点只用一次，后退再前进重新数 300ms', /return \(\) => setWordLookupStart\(start => start\?\.entryId === entryId \? null : start\)/.test(appTsx))
 }
 
 // ------------------------------------------------------------------

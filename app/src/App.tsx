@@ -543,6 +543,12 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
   // 直接打开题组详情的网址时第一帧就是详情，不先闪一下找题台（BUB-820）。
   const [viewMode, setViewMode] = useState<'list' | 'detail'>(() => detailId ? 'detail' : 'list')
   const [wordLookupStart, setWordLookupStart] = useState<{ entryId: string; startedAt: number } | null>(null)
+  // 那次查词的起点只给它打开的这一次用：离开这个词条就作废，后退再前进照常重新数 300ms。
+  useEffect(() => {
+    const entryId = route.word
+    if (!entryId) return
+    return () => setWordLookupStart(start => start?.entryId === entryId ? null : start)
+  }, [route.word])
   const onPaperList = (view === null || view === 'browse') && viewMode === 'list'
   useLayoutEffect(() => {
     if (onPaperList) {

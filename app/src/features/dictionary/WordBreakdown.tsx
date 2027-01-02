@@ -64,7 +64,8 @@ export function WordBreakdown({ word, density, notFound, context = '', markConte
     return () => controller.abort()
   }, [word, context])
 
-  if (state?.word !== word) {
+  // 整页的灰块出了就留满 500ms；小卡等完就换（DESIGN.md §5 Waiting）。
+  if (state?.word !== word || (density === 'full' && phase === 'waiting')) {
     return <EntryBodySkeleton density={density} reserved={phase !== 'waiting'} />
   }
   const { result } = state

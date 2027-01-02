@@ -5,8 +5,6 @@
  * 一挂上就占好位置，过了 300ms 门槛才看得见（和 EntryOccurrences 的出处灰块同一个做法）：板和小卡不会先矮后高。
  * 整张词条页、点词小卡、手机抽屉、查词框、拆词卡共用。
  */
-import { type ReactNode } from 'react'
-import { Button } from '../../shared-ui/Button'
 import { FrequencyBadge } from '../../shared-ui/FrequencyBadge'
 import { PronunciationButton } from '../../shared-ui/PronunciationButton'
 import { Skeleton, SkeletonOver } from '../../shared-ui/Skeleton'
@@ -29,12 +27,10 @@ export function EntryTitleSkeleton() {
 }
 
 /** 词头下面的部分。reserved：还没过门槛，只占位置。label 只给读屏，一挂上就念。 */
-export function EntryBodySkeleton({ density, reserved, label = '正在查词典', actions }: {
+export function EntryBodySkeleton({ density, reserved, label = '正在查词典' }: {
   density: 'quick' | 'full'
   reserved: boolean
   label?: string
-  /** 小卡底下一排键里这时就有的（加入生词本）：「完整词条」的位置先占着，词条来了它不挪。 */
-  actions?: ReactNode
 }) {
   return <div className="eqb-skeleton-region otter-skeleton" role="status" aria-busy="true" data-reserved={reserved ? '' : undefined}>
     <span className="visually-hidden">{label}</span>
@@ -46,13 +42,7 @@ export function EntryBodySkeleton({ density, reserved, label = '正在查词典'
     <SkeletonOver className="otter-skeleton-fit">
       <FrequencyBadge gaokao={10} mock={100} papers={10} realPapers={30} />
     </SkeletonOver>
-    {density === 'quick' ? <>
-      <p className="otter-gloss" aria-hidden="true">{line('62%')}</p>
-      <div className="otter-actions">
-        <SkeletonOver className="otter-skeleton-fit"><Button size="sm" tone="strong">完整词条</Button></SkeletonOver>
-        {actions}
-      </div>
-    </> : <div className="otter-entry-body" aria-hidden="true">
+    {density === 'quick' ? <p className="otter-gloss" aria-hidden="true">{line('62%')}</p> : <div className="otter-entry-body" aria-hidden="true">
       <div className="otter-entry-main"><div className="otter-senses">
         <p className="otter-skeleton-heading">{line(96)}</p>
         {SENSES.map(({ gloss, example, source }) => <div key={gloss} className="otter-skeleton-sense">

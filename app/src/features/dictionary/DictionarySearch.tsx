@@ -23,6 +23,8 @@ export function DictionarySearch({ onFound, idle }: {
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
   const phase = useDelayedBusy(busy)
+  // 灰块出了就留满 500ms：查不到、出错时那句话等它撤了再出，不闪一下也不同屏。
+  const covering = Boolean(idle) && phase === 'waiting'
   const input = useRef<HTMLInputElement>(null)
   const request = useRef<AbortController>(null)
   useEffect(() => () => request.current?.abort(), [])
@@ -66,8 +68,8 @@ export function DictionarySearch({ onFound, idle }: {
       inputRef={input} value={query} onValueChange={change} maxLength={128} spellCheck={false}
       onClear={() => { change(''); input.current?.focus() }}
       onSubmit={event => { event.preventDefault(); void search() }} />
-    {message && <Notice kind="info">{message}</Notice>}
-    {idle && busy && phase === 'waiting' ? <EntryBoardSkeleton label="正在查词" /> : <>
+    {message && !covering && <Notice kind="info">{message}</Notice>}
+    {covering ? <EntryBoardSkeleton label="正在查词" /> : <>
       {busy && <span className="visually-hidden" role="status">正在查词</span>}
       {idle}
     </>}

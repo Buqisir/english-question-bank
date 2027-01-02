@@ -8,6 +8,7 @@ import { Chip } from '../../shared-ui/Chip'
 import { Notice } from '../../shared-ui/Notice'
 import { PronunciationButton } from '../../shared-ui/PronunciationButton'
 import { SenseFigure } from '../../shared-ui/SenseFigure'
+import { SkeletonOver } from '../../shared-ui/Skeleton'
 import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
 import { fetchOtterEntry, fetchOtterSenseExamples, isEntryId, isExtraEntry, type Accents, type OtterEntry, type OtterEntryLink, type OtterExample, type OtterFrequencyBadge, type OtterNameMark, type OtterSense } from '../../services/paperDictionary'
 import { getDictionaryAudioSnapshot, playDictionaryAudio, prepareDictionaryAudio, subscribeDictionaryAudio } from '../paper-browse/selection/dictionaryAudio'
@@ -137,9 +138,10 @@ export function DictionaryEntry(props: EntryProps) {
 
   const lookupStart = useRef<number>(undefined)
   const waitingKey = quick ? quick.pending : word
+  // 点「重试」是新的一段等待，从那一刻重新数。
   useLayoutEffect(() => {
-    if (waitingKey) lookupStart.current = pendingSince ?? performance.now()
-  }, [waitingKey, pendingSince])
+    if (waitingKey) lookupStart.current = (attempt ? undefined : pendingSince) ?? performance.now()
+  }, [waitingKey, pendingSince, attempt])
 
   useEffect(() => {
     if (!word) return
@@ -347,7 +349,7 @@ export function DictionaryEntry(props: EntryProps) {
             {...(quick ? { target: '_blank', rel: 'noopener' } : {})} href={`?${new URLSearchParams({ view: 'word', w: entryId })}`}>{headword}</a></span>
         ))}</p>
       )}
-      {pending && <EntryBodySkeleton density={props.density} reserved={phase !== 'waiting'} actions={quick?.actions} />}
+      {pending && <EntryBodySkeleton density={props.density} reserved={phase !== 'waiting'} />}
       {error && !holding && <Notice kind="error" action={{ label: '重试', onClick: () => { setError(''); setAttempt(n => n + 1) } }}>{error}</Notice>}
       {/* 没有词条的派生词出拆词卡（BUB-518），拆词表里也没有才说「暂未加入」。 */}
       {!quick && entry === null && (word && !isEntryId(word)
@@ -368,7 +370,11 @@ export function DictionaryEntry(props: EntryProps) {
         {!nameMark && props.verdict?.line && <p className="otter-verdict">{props.verdict.line}</p>}
         {quick.fallback}
         {quick.phrases}
-        {quick.actions && !pending && <div className="otter-actions">{quick.actions}</div>}
+        {/* 「加入生词本」等的时候就能点；「完整词条」的位置先占着，词条来了它不挪。 */}
+        {quick.actions && <div className="otter-actions">
+          {pending && <SkeletonOver className="otter-skeleton-fit"><Button size="sm" tone="strong">完整词条</Button></SkeletonOver>}
+          {quick.actions}
+        </div>}
       </>}
       {full && <div className="otter-entry-body"><div className="otter-entry-main">
       {baseLeads && baseSection}
