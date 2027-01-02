@@ -1720,7 +1720,7 @@ async function main() {
         await fresh('/')
         const cpu = await mainThreadCpu(page)
         await arm(page, { topbar: 'header.topbar', main: 'main:not([data-page-shell-placeholder])' })
-        const { spent } = await spend(cpu, () => page.getByRole('button', { name: '个人空间' }).first().click())
+        const { spent } = await spend(cpu, () => page.locator('header.topbar').getByRole('link', { name: '个人空间' }).click())
         const run = await collect(page, 1800)
         return { run, respond: firstResponse(run, 'main'), cost: await cpu.cost(spent) }
       })
@@ -1731,7 +1731,7 @@ async function main() {
 
       // 2. 个人空间 → 獭獭词典
       await arm(page, { topbar: 'header.topbar' })
-      await page.getByRole('button', { name: '獭獭词典' }).first().click()
+      await page.locator('header.topbar').getByRole('link', { name: '獭獭词典' }).click()
       run = await collect(page, 1500)
       check(label('个人空间 → 獭獭词典：顶栏每一帧不动'), run.after.every(f => sameTopbar(f.o.topbar, run.base.o.topbar)), describe(run, 'topbar'))
 
@@ -1913,9 +1913,9 @@ async function main() {
 
       // 7. 连点只算最后一下
       await fresh('/')
-      await page.getByRole('button', { name: '个人空间' }).first().click()
+      await page.locator('header.topbar').getByRole('link', { name: '个人空间' }).click()
       await page.waitForTimeout(60)
-      await page.getByRole('button', { name: '獭獭词典' }).first().click()
+      await page.locator('header.topbar').getByRole('link', { name: '獭獭词典' }).click()
       await page.waitForTimeout(2500)
       await page.locator('main:not([data-page-shell-placeholder])').first().waitFor({ timeout: 30_000 }).catch(() => {})
       check(label('连点：停在最后点的獭獭词典'), new URL(page.url()).searchParams.get('view') === 'word'
@@ -1937,7 +1937,7 @@ async function main() {
 
       // 9. 新页的壳出来以后后退：马上回到首页，不再挂着「正在打开」（审查 Must Fix）
       await fresh('/')
-      await page.getByRole('button', { name: '个人空间' }).first().click()
+      await page.locator('header.topbar').getByRole('link', { name: '个人空间' }).click()
       // 每帧看一次：壳只露面约 300ms，locator.waitFor 的轮询最慢隔 500ms，会错过。
       const shellShown = await page.waitForFunction(() => document.querySelector('main[data-page-shell-placeholder]') !== null, null, { polling: 'raf' }).then(() => true, () => false)
       await page.goBack()

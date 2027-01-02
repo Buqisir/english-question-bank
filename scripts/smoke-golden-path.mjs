@@ -307,7 +307,7 @@ async function drainView(page) {
 }
 
 async function refreshFromMySpace(page, base) {
-  await page.getByRole('button', { name: '个人空间', exact: true }).click()
+  await page.locator('header.topbar').getByRole('link', { name: '个人空间', exact: true }).click()
   const read = path => page.waitForResponse(response => response.url() === base + path && response.ok())
   const summary = read('/api/draft-papers/current?summary=1')
   const cards = read('/api/question-groups')

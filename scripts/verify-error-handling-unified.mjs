@@ -295,10 +295,10 @@ try {
     const page = await context.newPage()
     await installApi(page, { user })
     await page.goto(origin + '/?view=vocabulary-notebook')
-    await page.getByRole('button', { name: '獭獭词典' }).waitFor({ timeout: 15000 })
-    assert.equal(await page.getByRole('button', { name: '试卷审核' }).count(), reviewCount, user.role)
+    await page.locator('header.topbar').getByRole('link', { name: '獭獭词典' }).waitFor({ timeout: 15000 })
+    assert.equal(await page.locator('header.topbar').getByRole('link', { name: '试卷审核' }).count(), reviewCount, user.role)
     if (user === owner) {
-      await page.getByRole('button', { name: '獭獭词典' }).click()
+      await page.locator('header.topbar').getByRole('link', { name: '獭獭词典' }).click()
       await page.waitForFunction(() => window.location.search === '?view=word')
       assert.equal(await page.locator('h1').count(), 1)
       await page.getByRole('textbox').fill('苹果')

@@ -630,6 +630,7 @@ const registry = {
   'scripts/verify-my-space-shelf.mjs',
   'scripts/verify-my-space-overview.mjs',
   'scripts/verify-topbar-back.mjs',
+  'scripts/verify-site-basics.mjs',
   'scripts/verify-c8-my-space-contracts.mjs',
   'scripts/smoke-c8-my-space.mjs',
   'scripts/verify-site-transitions.mjs',

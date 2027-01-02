@@ -208,7 +208,7 @@ async function teacherFlow(browser, base) {
 
   // 开着首页时页面代码取不到了（赶上部署）：不空白，后退回得去，重新加载进得去那一页（BUB-708）。
   await page.goto(`${base}/`)
-  const mySpace = page.getByRole('button', { name: '个人空间' }).first()
+  const mySpace = page.locator('header.topbar').getByRole('link', { name: '个人空间' })
   await mySpace.waitFor()
   await page.route('**/MySpaceHome.tsx*', route => route.abort())
   await mySpace.click()
