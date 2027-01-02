@@ -1102,7 +1102,7 @@ test('a change lands on the place it was judged for, or nowhere (BUB-754)', () =
     paper.auto()
     const again = paper.settle()
     paper.auto()
-    return { faults: first.map(({ fault }) => fault), body: paper.body(), after: stateOf(again), last: stateOf(paper.settle()), prompt: paper.now.groups[1]?.questions[0].prompt }
+    return { faults: first.map(({ fault }) => fault), body: paper.body(), after: stateOf(again), last: stateOf(paper.settle()), prompt: paper.now.groups[1]?.questions[0].prompt, end: paper.now.groups[1]?.blocks[0].content.at(-1).text }
   })
   const underline = run([printed('The boy improves ', underlined('form'), ' day to day.'), printed('It improves form to shape all of us.')], [agreed('improves form day', 'improves from day')])
   assert.deepEqual([underline.body, underline.last], [['The boy improves from day to day.', 'It improves form to shape all of us.'], ['fixed']])
@@ -1115,6 +1115,10 @@ test('a change lands on the place it was judged for, or nowhere (BUB-754)', () =
   assert.deepEqual([twice.faults[0], twice.body], [null, ['The boy went from home today.']])
   assert.match(twice.faults[1], /和 e0 是同一处/u)
   assert.match(run([printed('He go school every day.')], [agreed('He go', 'He goes'), agreed('go school', 'go to school')]).faults[1], /合成一条/u)
+  // A full stop added after a blank stands close to it, without the space the paper left there.
+  const open = { ...grammarGroup('run'), blocks: [printed('He ran ', { kind: 'blank_ref', blankId: 'b:56' }, ' This is not only fun.')] }
+  const stop = run([printed('Hello there.')], [{ groupId: 'g:grammar', section: 'grammar-fill', now: '__56__ This is', fixed: '__56__. This is', kind: '标点' }], open)
+  assert.deepEqual([stop.faults, stop.last, stop.end], [[null], ['fixed'], '. This is not only fun.'])
   const given = run([printed('Hello there.')], [agreed('(not biuld) by', '(not build) by', { groupId: 'g:grammar', section: 'grammar-fill' })], grammarGroup('not biuld'))
   assert.deepEqual([given.last, given.prompt], [['fixed'], 'not build'])
 })
