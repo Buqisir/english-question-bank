@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createPaperBrowseDraftClock } from '../app/src/auth/paperBrowseBoot.ts'
 import { PaperBrowsePrefetch } from '../app/src/features/paper-browse/paperBrowsePrefetch.ts'
+import { DraftPaperPrepare } from '../app/src/services/draftPaperPrepare.ts'
 import { ApiError, apiFetch, onProtectedAccessDenied } from '../app/src/services/httpClient.ts'
 
 const MiB = 1024 * 1024
@@ -220,4 +221,57 @@ test('access denial uses the lease when the HTTP request began', async t => {
   deny(403, origin + '/api/similar-passages')
   assert.equal((await rejected).status, 403)
   assert.equal(fresh.signal.aborted, true)
+})
+
+// 先备好一套卷（BUB-326）：只问眼前这一套，服务器忙时过一会儿再问，不成也不出声。
+function arrangePrepare(t, answer) {
+  let now = 0
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  t.mock.method(Date, 'now', () => now)
+  const asked = []
+  const prepare = new DraftPaperPrepare(async paperId => { asked.push(paperId); return answer(asked.length) })
+  const advance = async ms => { now += ms; t.mock.timers.tick(ms); for (let n = 0; n < 5; n += 1) await Promise.resolve() }
+  return { prepare, asked, advance }
+}
+
+test('opening many papers in a row asks the server only for the one that stays open', async t => {
+  const { prepare, asked, advance } = arrangePrepare(t, () => 'started')
+  for (const id of ['a', 'b', 'c']) { const leave = prepare.want(id); await advance(200); leave() }
+  const leave = prepare.want('d')
+  await advance(400)
+  assert.deepEqual(asked, ['d'])
+  leave()
+  prepare.want('d')
+  await advance(5_000)
+  assert.deepEqual(asked, ['d'], 'asked again while still fresh')
+  prepare.want('d')
+  await advance(10 * 60_000)
+  prepare.want('d')
+  await advance(400)
+  assert.deepEqual(asked, ['d', 'd'])
+})
+
+test('a busy server is asked again only while the paper stays open, and not forever', async t => {
+  const { prepare, asked, advance } = arrangePrepare(t, () => 'busy')
+  const leave = prepare.want('a')
+  await advance(400)
+  await advance(1_500)
+  assert.equal(asked.length, 2)
+  leave()
+  await advance(10_000)
+  assert.equal(asked.length, 2)
+  prepare.want('b')
+  for (let n = 0; n < 20; n += 1) await advance(1_500)
+  assert.equal(asked.filter(id => id === 'b').length, 6)
+})
+
+test('a failed ask stays quiet and is tried again next time the paper opens', async t => {
+  const { prepare, asked, advance } = arrangePrepare(t, n => { if (n === 1) throw new Error('offline'); return 'started' })
+  prepare.want('a')()
+  const leave = prepare.want('a')
+  await advance(400)
+  leave()
+  prepare.want('a')
+  await advance(400)
+  assert.deepEqual(asked, ['a', 'a'])
 })

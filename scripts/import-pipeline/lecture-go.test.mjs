@@ -33,9 +33,10 @@ test('the flag takes three values', () => {
 })
 
 test('only the paper goes out, and the program sees none of the secrets', () => {
-  const sent = JSON.stringify(writeMessages({ ...request(), pictureFiles: [{ mediaId: 'm', path: '/home/someone/m.png' }] }, { images: ['data:image/png;base64,AA=='], missed: '第 24 题（他们选了 A）' }))
+  const sent = JSON.stringify(writeMessages({ ...request(), pictureFiles: [{ mediaId: 'm', path: '/home/someone/m.png' }] }, { images: ['data:image/png;base64,AA=='], missed: '第 24 题（他们选了 A）', earlier: '第 25 题译文漏了「之一」' }))
   assert.match(sent, /A Market on Wheels/u)
   assert.match(sent, /第 24 题（他们选了 A）/u)
+  assert.match(sent, /不要再犯[^]*第 25 题译文漏了「之一」/u)
   assert.match(sent, /image_url/u)
   assert.doesNotMatch(sent, /\/home\/someone|rev-secret-id/u)
   assert.deepEqual(goEnvironment({ PATH: '/bin', HOME: '/h', QUESTION_BANK_IMPORT_OPS_AGENT_PASSWORD: 'x', NODE_OPTIONS: '--import x' }), { PATH: '/bin', HOME: '/h', NODE_USE_ENV_PROXY: '1' })
@@ -111,6 +112,26 @@ test('a typed paragraph number that is wrong is sent back', () => {
   const question = Object.values(group(draft).questions ?? draft.questions)[0]
   question.analysisZh = `${question.analysisZh ?? ''}第四段写到 the nearest shop closed two years ago。`
   assert.match(draftProblem(request(), draft) ?? '', /段/u)
+})
+
+test('an internal id in the words is sent back; only in reading is [[paragraphId]] a reference', () => {
+  const draft = good()
+  const question = Object.values(group(draft).questions ?? draft.questions)[0]
+  const before = question.note ?? ''
+  for (const id of ['block:paper-mock-x:2', 'blank:paper-mock-x:41', 'cell:paper-mock-x:t1:1:2', 'media:paper-mock-x:ocr-1', 'block：paper-mock-x:2', 'row:paper-mock-x:t1:1', 'Block:paper-mock-x:2', 'paper-mock-x-2024:reading-a:3', 'block:reading-a:3']) {
+    question.note = `${before}你的看法；〔来源：${id}〕`
+    assert.match(draftProblem(request(), draft) ?? '', /内部编号/u, id)
+  }
+  question.note = `${before}见 [[block:paper-mock-x:2]] 和 [[cell:paper-mock-x:3|a word]]，paper-thin: very thin，a cup: paper-thin`
+  assert.doesNotMatch(draftProblem(request(), draft) ?? '', /内部编号/u)
+  question.note = before
+  group(draft).selectedLongSentences[0].analysisZh += '见 [[block:paper-mock-x:2]]'
+  assert.match(draftProblem(request(), draft) ?? '', /内部编号/u, '长难句的 PDF 不换成第几段')
+  const long = `${'说明看法。'.repeat(60)}见 [[block:paper-mock-x:writing-application:2]]`
+  const letter = point => ({ taskType: 'application', modelAnswer: 'Dear Sir,', applicationAnalysis: { points: [{ point, sourceId: 'block:paper-mock-x:writing-application:2' }] } })
+  assert.ok(draftProblem({ group: 'application' }, letter(long)).includes(long), '整段都给')
+  assert.match(draftProblem({ group: 'application' }, letter('Give advice (block:paper-mock-x:2)')), /内部编号/u)
+  assert.doesNotMatch(draftProblem({ group: 'application' }, letter('说明看法')) ?? '', /内部编号/u)
 })
 
 test('a mark whose translation is most of the paragraph is sent back', () => {

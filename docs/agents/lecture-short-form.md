@@ -14,8 +14,8 @@
 - `@b` 这类代号只写在规定的位置，不写进给学生看的中文。
 - `overview`：50–80 字中文简介，写主题和主要事件或信息，不凑字；记叙文要写出事情的发展或转折。
 - `translation`：键是段落，值是这一段的中文。按原文次序，每段都要有，标题和图注也译；几个段落（如一行表格）合译一段，键写成 `"@c @d"`。空格填好答案再译，不漏句，不加解释，不写题号。
-- `sentences`：1–2 句真正值得讲的长难句，优先选和答题有关又难的；答题句很简单，就选对理解全文要紧的难句，不因为长就选。
-  - `at` 句子在原文的位置，有空格就连 `__44__` 一起引；`for` 相关题号，没有就不写；`zh` 这句的中文；`analysis` 先找主干，再说从句、非谓语、逻辑关系怎么接上，不只报语法名称。
+- `sentences`：2 句真正值得讲的长难句（找不出第二句才写 1 句），优先选和答题有关又难的；答题句很简单，就选对理解全文要紧的难句，不因为长就选。
+  - `at` 句子在原文的位置，有空格就连 `__44__` 一起引；`for` 相关题号，没有就不写；`zh` 这句的中文；`analysis` 先找主干，再说从句、非谓语、逻辑关系怎么接上，不只报语法名称；三四个短句，85–125 字（一个英文词算 1 字）。see、find、keep、leave、have 等接名词再接 doing 或 done 时先试：删掉它动词意思就变的是宾补，讲宾语在做什么、处于什么状态；动词意思不变、能改写成定语从句的才是定语。说 he、it、this、they 指谁时往前文找。
   - `underline` 1–3 处点出主干或关键关系的短词，从填好答案的句子里抄，不划整句。
   - `mainZh` 这句在 `translation` 里的原话，`["…"]`。`zh` 和译文里的话一字不差时不写。
   - `main` 只想指这句里的几处结构时写，`["原文一处", "原文另一处"]`，从填好答案的句子里抄；不写就是整句。
@@ -75,14 +75,14 @@
 | `profile` | `similarityProfile`，写成 `family/subtype`；`detail` 后面加 `/single` 或 `/multiple`，`writing-method` 后面加 `/technique`。`skill.primary` 由程序按它推出 |
 | `secondary` | `skill.secondary`，只能写 `"inference"`，只用于细节题和态度题 |
 | `focus`、`stemZh`、`find` | `questionFocus`、`stemTranslationZh`、`locateFindZh`（没有找法时写 `""`） |
-| 正确项 `evidence` | 1–3 条 `["@段落\|原文", "给人看的短标签"]`，第一条是主要依据。依据在图里写 `{ "figure": "图1", "seenZh": "图上看到什么", "lookZh": "看图的哪里" }` |
+| 正确项 `evidence` | 1–3 条 `["@段落\|原文", "给人看的短标签"]`，第一条是主要依据；要合起来看两处才能答的题写两条。依据在图里写 `{ "figure": "图1", "seenZh": "图上看到什么", "lookZh": "看图的哪里" }` |
 | 错项 `trap`、`why` | `primaryType` 加 `/subtype`；`explanation` 或 `relationNote`。每个错项都要写 |
 | 错项 `at` | `trapEvidence` 和 `sourceQuote`，写成 `["@段落\|原文", "短标签"]`，除 `unsupportedClaim` 外都要写，还有别处写进 `alsoAt`（数组） |
 | 错项其余 | `sourceEntity`、`optionEntity`、`sourceHighlight`、`optionHighlight`、`sourceText`、`matchType`、`secondaryType` 照说明写；`optionText`（只有 `sourceLexicalTrap` 必写）和 `claim` 不写就是整个选项 |
 | `locate` | 题干的 `locationCue` 那一条，只在 `locateBy` 是 `stem` 时写：`word`＝`sourceText`，`at`＝`targetText`（整个定位句），`cue`＝`targetCue`，`wordZh`＝`sourceZh`，`cueZh`＝`targetCueZh`，`answerText`、`bridgeZh` 同名 |
 | `answer` | 其余 1–2 条 `locationParaphrases`：`at`＝`targetText`，`note` 同名；`word`＝`sourceText`（不写就是整个正确选项），`relation`＝`relationType`（不写就是 `paraphrase`） |
 | `evidenceEn` | 不写就是正确项的 `evidence`；依据全在图里时，`evidenceEn`、`evidenceZh` 都不写 |
-| `discourse.paragraphs` | 每段 `["这段讲什么", "这段起什么作用"]`；表格的格子不用写 |
+| `discourse.paragraphs` | 每段 `["这段讲什么", "这段起什么作用"]`，约 20 字和 10 字；表格的格子不用写 |
 
 - 选项译文准确自然，不夹带分析。
 - `find`、`why`、`note`、`bridgeZh` 里指段落写 `[[@b]]`，指段里的词写 `[[@b|原文的词]]`（这里要写全，不能用 `>>`），别的地方不写这个记号。都不写第几段、第几句、首句、末句、首段、末段。
@@ -192,8 +192,8 @@
 | `facet` | `facetKey` 去掉开头的 `grammar-fill.` |
 | `role` | 只有非谓语（`given.verb.non-finite`）写 |
 | `route`、`features` | `similarityProfile` 的两项，取值照说明；没有 `features` 就不写 |
-| `reason` | 同名 |
-| `evidence` | 每条 `[type, signalText, relation]`，引文不含空位标记和提示词括号 |
+| `reason` | 同名；2–4 个短句，一般 60–80 字，一步一句 |
+| `evidence` | 每条 `[type, signalText, relation]`，引文不含空位标记和提示词括号；一般两条，定职责的词和定形式的词各一条，只有一处能定时写一条 |
 | `evidenceEn` | 本段的原文不用写 `@段落\|`，别的段要写；引触发词，不引空位标记 |
 | `insertZh` | 答案在 `translation` 里对应的中文，从译文里抄；虚词的意思融进别的词时，抄管着它的那个词组（如 for 抄「为……做准备」那一段） |
 

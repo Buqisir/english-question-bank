@@ -44,6 +44,7 @@
           "id": "guangzhou",
           "label": "广州",
           "paperIds": [
+            "paper-mock-guangdong-guangzhou-2024-12-survey",
             "paper-mock-guangdong-guangzhou-2025-08-stage-training",
             "paper-mock-guangdong-guangzhou-2025-12-survey",
             "paper-mock-guangdong-guangzhou-2026-03-first",
@@ -54,6 +55,10 @@
           "id": "wuhan",
           "label": "武汉",
           "paperIds": [
+            "paper-mock-hubei-wuhan-2024-09-senior-three-september-survey-exam",
+            "paper-mock-hubei-wuhan-2025-02-senior-three-february-survey-exam",
+            "paper-mock-hubei-wuhan-2025-04-senior-three-april-survey-exam",
+            "paper-mock-hubei-wuhan-2025-05-senior-three-may-survey-exam",
             "paper-mock-hubei-wuhan-2025-09-senior-three-september-survey-exam",
             "paper-mock-hubei-wuhan-2026-04-senior-three-april-survey-exam",
             "paper-mock-hubei-wuhan-2026-05-senior-three-may-survey-exam",
@@ -74,8 +79,8 @@
           "label": "南京",
           "paperIds": [
             "paper-mock-jiangsu-nanjing-yancheng-2025-01-first-semester-final-survey",
-            "paper-mock-jiangsu-nanjing-2025-05-second-mock-exam",
             "paper-mock-jiangsu-nanjing-yancheng-2025-03-first-mock-exam",
+            "paper-mock-jiangsu-nanjing-2025-05-second-mock-exam",
             "paper-mock-jiangsu-nanjing-2025-09-senior-three-opening-survey",
             "paper-mock-jiangsu-nanjing-2026-05-second-mock-exam",
             "paper-mock-jiangsu-nanjing-yancheng-2026-01-first-semester-final-survey",

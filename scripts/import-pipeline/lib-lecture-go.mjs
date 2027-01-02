@@ -2,9 +2,11 @@
 // changes put into the draft, offsets counted again from the quotes, and the checks a draft must pass.
 // The model changes single fields instead of writing the draft again: 16–75 s against minutes (2027-01-01).
 import { validateNck1StagedAnalysis } from '../../server/import-review/nck1AnalysisProjection.mjs'
+import { PARAGRAPH_TOKEN } from '../../shared/analysis/readingProse.mjs'
 import { lectureItems } from '../../shared/paper-qa/lecturePanel.mjs'
 import { paragraphNumberFindings } from '../../shared/paper-qa/paragraphNumbers.mjs'
 import { completeStagedDraft } from './lecture-redo.mjs'
+import { draftPaper, strayMarks } from './lib-lecture-mark-quotes.mjs'
 import { wideMarks } from './lib-lecture-wide-marks.mjs'
 
 const WRITERS = ['claude', 'go', 'go-check']
@@ -25,10 +27,12 @@ function material(request) {
   return `${outputContract}\n\n# 本次请求\n${instructions ?? ''}\n${JSON.stringify(rest)}`
 }
 
-/** @param images data URLs of the group's pictures; @param missed what both blind solvers chose wrongly, in words */
-export function writeMessages(request, { images = [], missed = '' } = {}) {
+/** @param images data URLs of the group's pictures; @param missed what both blind solvers chose wrongly, in words;
+ *  @param earlier what reviewers corrected in this group's last draft, in words: writing anew must not bring it back */
+export function writeMessages(request, { images = [], missed = '', earlier = '' } = {}) {
   const text = [material(request),
     ...(missed ? [`两位独立做题的人都没选官方答案、核对后官方没错的题，学生也容易错。这些题要讲清为什么不选那个答案：${missed}。`] : []),
+    ...(earlier ? [`这一组以前写过一稿，下面是复核时改掉的错。这次重写不要再犯，对照原文确认后再写：\n${earlier}`] : []),
     ...(images.length ? ['本组题图见附图。'] : []), '只输出一个 JSON 对象，不要代码围栏。'].join('\n\n')
   return [{ role: 'user', content: images.length ? [{ type: 'text', text }, ...images.map(url => ({ type: 'image_url', image_url: { url } }))] : text }]
 }
@@ -118,13 +122,23 @@ export function alignQuotes(request, draft) {
   return next
 }
 
-const FAMILY = { seven: ['seven-choices', 'sevenChoices'], cloze: ['cloze', 'cloze'], grammar: ['grammar-fill', 'grammarFill'] }
+// An id copied into the words is printed for students: 「你的看法；〔来源：block:paper-…:2〕」 (BUB-834). Only reading turns
+// [[paragraphId]] into 「第 N 段」, and its PDF does not in PLAIN; anywhere else the brackets are printed with the id in them.
+const PRINTED_ID = /[a-z]\s*[:：]\s*paper-[a-z0-9-]+\s*[:：]|\bpaper-[a-z-]*\d|\b(?:block|blank|question|group):[a-z-]+:\d/iu
+const PLAIN = new Set(['analysisZh', 'translationZh', 'stemTranslationZh'])
+function printedIds(value, reading) {
+  if (typeof value === 'string') return /[\p{Script=Han}\s]/u.test(value.trim()) && PRINTED_ID.test(reading ? value.replace(PARAGRAPH_TOKEN, '') : value) ? [value] : []
+  return value && typeof value === 'object' ? Object.entries(value).flatMap(([name, item]) => printedIds(item, reading && !PLAIN.has(name))) : []
+}
+
 /**
  * What is wrong with this draft in words the writer can act on, or null. First the staged check the merge runs, then
  * what the merged paper is asked: quotes that are on the page, and paragraph numbers that are right.
  */
 export function draftProblem(request, draft) {
   const key = request.group
+  const ids = printedIds(draft, key.startsWith('reading'))
+  if (ids.length) return `内部编号写进了给学生看的话，删掉编号和「来源」：\n${ids.map(text => `- ${text}`).join('\n')}`
   let full
   try {
     full = completeStagedDraft(key, draft, request) ?? draft
@@ -132,11 +146,8 @@ export function draftProblem(request, draft) {
   } catch (error) { return String(error.message).slice(0, 2500) }
   if (WRITING.includes(key)) return null
   const wide = wideMarks(request, full).map(({ text }) => text)
-  const { group } = request.sourceGroup.material
-  const [stem, groupType] = FAMILY[key] ?? ['reading-choice', 'reading']
-  const paper = { analyses: { [stem]: full }, groups: { [group.groupId]: { ...group, groupType, questionIds: group.questions.map(({ id }) => id), passage: { paragraphs: group.paragraphs.map(({ id, ...rest }) => ({ ...rest, paragraphId: id })) } } },
-    questions: Object.fromEntries(group.questions.map(question => [question.id, { ...question, options: Object.values(question.options ?? {}).map(text => ({ text })) }])) }
-  return [...wide, ...lectureItems(paper).items.filter(({ absentQuotes }) => absentQuotes?.length).map(({ no, absentQuotes }) => `第 ${no} 题引用了卷面上没有的话：${absentQuotes.map(quote => `「${quote.slice(0, 80)}」`).join('、')}，要改成卷面原句`),
+  const paper = draftPaper(request, full)
+  return [...wide, ...strayMarks(request, full).map(({ text }) => text), ...lectureItems(paper).items.filter(({ absentQuotes }) => absentQuotes?.length).map(({ no, absentQuotes }) => `第 ${no} 题引用了卷面上没有的话：${absentQuotes.map(quote => `「${quote.slice(0, 80)}」`).join('、')}，要改成卷面原句`),
     ...paragraphNumberFindings(paper).filter(({ level }) => level === 'fail').map(({ no, message, excerpt }) => `${no ? `第 ${no} 题` : '题组开头'}的${message}：${String(excerpt ?? '').slice(0, 80)}`)].join('\n') || null
 }
 

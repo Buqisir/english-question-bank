@@ -8,7 +8,7 @@ import { paragraphAliases } from '../../../scripts/import-pipeline/lib-lecture-s
 import { SCRIPTS } from '../repair-whole-v1/spoken.mjs'
 
 process.env.EQB_ANALYZED_PACKAGE_FIXTURE_ONLY ??= '1'
-const { publicMetadataFixture, writeStagedAnalyses } = await import('../../../scripts/verify-universal-nck1-publish.mjs')
+const { objectiveFixtureGroup, publicMetadataFixture, writeStagedAnalyses } = await import('../../../scripts/verify-universal-nck1-publish.mjs')
 
 const json = value => `${JSON.stringify(value, null, 2)}\n`
 const read = file => JSON.parse(readFileSync(file, 'utf8'))
@@ -16,14 +16,31 @@ const read = file => JSON.parse(readFileSync(file, 'utf8'))
 const material = shop => loadNck1ReviewSource(shop.paperDir).materialization
 const hand = (shop, file, value) => { mkdirSync(path.dirname(path.join(shop.fast, file)), { recursive: true }); writeFileSync(path.join(shop.fast, file), json(value)) }
 
+// The shared fixture marks only the blank itself; a writer marks the words the lecture quotes.
+function markTheQuote(drafts, materialization) {
+  const quote = /\S+ source text/u
+  for (const group of materialization.groups) {
+    const draft = Object.values(drafts).find(({ groups }) => groups?.[group.groupId])
+    const paragraphs = new Map(objectiveFixtureGroup(group, new Map()).paragraphs.map(({ id, text }) => [id, text]))
+    for (const { kind, sourceRanges } of draft?.groups[group.groupId].teachingContent.annotations ?? []) {
+      if (kind !== 'answer-evidence') continue
+      for (const range of sourceRanges) {
+        const found = /^__\d+__$/u.test(range.quote) && quote.exec(paragraphs.get(range.paragraphId))
+        if (found) Object.assign(range, { start: found.index, end: found.index + found[0].length, quote: found[0] })
+      }
+    }
+  }
+  return drafts
+}
+
 /** Every lecture draft of the shared teaching fixture, by group. */
 export function lectures(shop) {
   const folder = mkdtempSync(path.join(shop.base, 'lectures-'))
   try {
     writeStagedAnalyses(folder, material(shop))
-    return Object.fromEntries(readdirSync(folder).map(name => [name.slice('analysis-'.length, -'.json'.length), JSON.parse(readFileSync(path.join(folder, name), 'utf8').replaceAll('A option', 'An option')
+    return markTheQuote(Object.fromEntries(readdirSync(folder).map(name => [name.slice('analysis-'.length, -'.json'.length), JSON.parse(readFileSync(path.join(folder, name), 'utf8').replaceAll('A option', 'An option')
       // A lecture quotes only what the paper prints.
-      .replace(/"topic"(?!\s*:)/gu, '"learners"'))]))
+      .replace(/"topic"(?!\s*:)/gu, '"learners"'))])), material(shop))
   } finally { rmSync(folder, { recursive: true, force: true }) }
 }
 
@@ -114,7 +131,7 @@ export function writeGrammarShort(shop) {
   writeFileSync(path.join(work, 'short/grammar.json'), json({ overview: '短稿写的简介。', translation: { [[...paragraphAliases(group).keys()].join(' ')]: translation },
     sentences: [{ at: `@a|${first.text}`, zh: translation, analysis: '先找主干，再看修饰。', underline: [first.text.split(' ')[0]] }],
     questions: Object.fromEntries(group.questions.map(({ stem, prompt }, index) => [stem, { ...(prompt ? { facet: 'given.conversion.verb-to-noun', route: 'derived-noun' } : { facet: 'no-hint.article', route: 'indefinite-first-mention' }),
-      reason: '空格由句子结构定下形式。', evidence: [['clause-frame', 'grammar-fill source text', '句子框架定下形式。']], evidenceEn: [`__${stem}__`], evidenceZh: [translation], insertZh: '译文' }])) }))
+      reason: '空格由句子结构定下形式。', evidence: [['clause-frame', 'grammar-fill source text', '句子框架定下形式。']], evidenceEn: ['grammar-fill source text'], evidenceZh: [translation], insertZh: '译文' }])) }))
   rmSync(request.draftPath)
   return () => Object.values(read(request.draftPath).groups)[0].overview
 }

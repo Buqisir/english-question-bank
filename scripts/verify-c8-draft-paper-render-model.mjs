@@ -233,11 +233,13 @@ assert(
 // a change to what the assertion actually proves (the PDF endpoint still routes
 // through the shared pipeline rather than rendering its own copy).
 // draft-paper-v2 step 1: the draft PDF is the single draft-product render the
-// preview also reads (getDraftPaperProduct), never a candidate-layout search.
+// preview also reads (renderDraftProduct), never a candidate-layout search. Since
+// BUB-554 the export takes its PDF directly, without the standalone HTML beside it.
 assert(
   'draft PDF endpoint consumes the same draft product render as the preview (paged.js pipeline, Vivliostyle CLI line retired)',
-  /pagination = await getDraftPaperProduct\(userId, draftPaperId, product\)/.test(draftStore)
-    && /body: pagination\.pdfBytes/.test(draftStore)
+  /const \{ render, \.\.\.pagination \} = await renderDraftProduct\(prepareDraftProductInput\(userId, draftPaperId, product\), product, userId\)/.test(draftStore)
+    && /const pdfBytes = await render\.pdf\n/.test(draftStore) && /body: pdfBytes, fileName/.test(draftStore)
+    && /const result = await renderDraftProduct\(input, product, userId\)/.test(draftStore)
     && draftRoutes.includes('exportDraftPaperPdf'),
 )
 {

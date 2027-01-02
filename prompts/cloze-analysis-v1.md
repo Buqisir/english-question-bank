@@ -98,13 +98,13 @@ inventing a grammar rule or a missing event to justify the answer.
 | `contextual-meaning` | 看语境义 |
 | `logic` | 看逻辑 |
 
-选考点时按这个次序查，前面的对上了就用前面的：
+先看两种例外：选项本身是连词、逻辑副词或表逻辑的词组，用 `logic`；词组空四个语法都对、只能靠意思选的，用 `contextual-meaning`。其余的空按这个次序查，前面的对上了就用前面的：
 
 1. `collocation`：看同一句里谁做什么、对谁做、什么修饰什么，就能定下答案。大多数动词空停在这里；旧卷一篇 15 个空里约有 6 个。
 2. `echo`：前后文另有一个具体的词或短语，和答案是原词、同义、反义、上下义或概括的关系，指得出是哪个词对哪个词。只是后面的情节和答案说得通，不算复现。旧卷一篇约 4 个。要往后看到文末，不只看本句和前一句；末段点题的话呼应这一空时，引那几个词。
 3. `affect`：靠正负或态度定下来的形容词、副词、名词和表态度的动词。
 4. `action-sequence`、`direction`、`topic`：靠动作先后、长期变化或程度、文章领域定下来的。
-5. `contextual-meaning`：词组空和熟词僻义用它。其他词性的空，只有前四条都对不上才用，一篇通常不超过 1 个。次数是旧卷的样子，不用凑。引得出同义、反义的词，或说得出正负，就不是看语境义。
+5. `contextual-meaning`：熟词僻义用它。其他的空，只有前四条都对不上才用，一篇通常不超过 1 个。次数是旧卷的样子，不用凑。引得出同义、反义的词，或说得出正负，就不是看语境义。
 
 `find.text` 写「怎么做」：往哪里找、原文哪几个词（英文原样抄）、这几个词怎么锁定答案。一般 30–45 字，不超过 55 字。英文引文放在中文意思后面的括号里，如「后一句说结果更好（the better the results）」。不以考点名开头：页面会按 `pos` 和 `find.check` 自动印成「名词看复现：……」。`find.quotes` 列出你在 `find.text` 里引的原文，页面会把它们加粗。
 
@@ -130,7 +130,7 @@ inventing a grammar rule or a missing event to justify the answer.
 
 例：exercise 只写词典义「锻炼」；inspiration 写词典义「鼓舞人心的人或事」、语境义「激励别人的榜样」，印成「inspiration 鼓舞人心的人或事；此处指激励别人的榜样」。只写「榜样」不行：基础弱的学生会把 inspiration 记成「榜样」。
 
-**错项** `distractorGlosses`：三个错项都写，每项一句，不超过 45 字。写 what the word or phrase would mean here（这个词放进这句是什么意思），再写原文哪个词让它不成立，也就是放回当前语境为何不成立。`meaning` 先写词义，用「；」接上排除的理由，开头不重复选项词本身（页面会印）。好的空放进去语法都对，错项靠意思排除；只说「原文没有这回事」不算排除，要说出原文写的是什么。有的错项放进这一句也说得通，但会让主线断掉，这时就用主线排除，说出放进去以后前后哪件事对不上。一般写到 25–35 字。`quote` 是你在 `meaning` 里引的那处原文，两处一字不差：先在 `meaning` 里写出引文，再把它抄进 `quote`。
+**错项** `distractorGlosses`：三个错项都写，每项一句，不超过 45 字。引的原文要和这个空说的是同一个人、同一件事，并且单凭它就能推出这个词不成立；推不出就换一处（只有下面说的用主线排除时，可以用前后两件事合起来推）。写 what the word or phrase would mean here（这个词放进这句是什么意思），再写原文哪个词让它不成立，也就是放回当前语境为何不成立。`meaning` 先写词义，用「；」接上排除的理由，开头不重复选项词本身（页面会印）。好的空放进去语法都对，错项靠意思排除；只说「原文没有这回事」不算排除，要说出原文写的是什么。有的错项放进这一句也说得通，但会让主线断掉，这时就用主线排除，说出放进去以后前后哪件事对不上。一般写到 25–35 字。`quote` 是你在 `meaning` 里引的那处原文，两处一字不差：先在 `meaning` 里写出引文，再把它抄进 `quote`。
 
 先排除与正确项最像的干扰项。理由写出与上下文的具体冲突，例如动作对象、情绪方向、前后事件或因果关系，不用「说不通」「讲不通」代替。
 
@@ -338,9 +338,15 @@ write `thread`.
   authoritative option texts. `relatedQuestionIds` must belong to this group.
   `analysisZh` first restores the main trunk, then attaches modifiers and logical
   relations instead of listing grammar labels.
-  `analysisZh` runs 85–125 Chinese characters in three or four plain sentences: the
+  `analysisZh` runs 85–125 characters (an English word counts as one) in three or four plain sentences: the
   main trunk in Chinese with its English words, then what each remaining part
   attaches to and what it says; spell out what an omitted or reordered part stands for.
+  After see / hear / find / keep / leave / have + somebody or something, test a following doing or
+  done before naming it. If the verb means something else without it (found the door locked), it is
+  the object complement (宾补): say what the object is doing or what state it is in, never
+  「修饰」 that noun. If the verb keeps its meaning and the phrase turns into a relative clause (has a
+  guide showing how = a guide that shows how), it is an attribute (定语). When you say what he / it / this / they stands for, the
+  referent normally comes earlier in the passage; do not name one that first appears later.
   A `sentenceId` is short and local to the group (`sentence-cloze-1`), never with the
   paper id in front, and is written the same way everywhere it is used.
   `underlineRanges` locates the

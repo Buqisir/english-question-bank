@@ -111,6 +111,8 @@ async function scenario(name, arrange, verify, target = { version }) {
         return route.fulfill({ json: papers.get(paperId).consumption })
       }
       if (url.pathname.endsWith('/asset/paper-asset.json')) return route.fulfill({ json: asset('Agent route') })
+      // 抢跑的先备好（BUB-326）不是加入，不算进各场景数的写请求。
+      if (url.pathname === '/api/draft-papers/prepare-paper') return route.fulfill({ status: 202, json: { status: 'started' } })
       if (setup.handle && await setup.handle(route, url)) return
       if (url.pathname === '/api/question-groups') return route.fulfill({ json: { questionGroups: [] } })
       if (url.pathname === '/api/draft-papers/current') return route.fulfill({ json: { draftSummary: null } })

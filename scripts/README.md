@@ -71,12 +71,13 @@
 | `startupLocks.test.mjs` (`server/`) | BUB-764：服务器启动要改题库、导题库或用户库的表结构时，别的程序正在写同一份库，不等锁就报 database is locked 退出 |
 | `reviewProcessTree.test.mjs` (`server/import-review/`) | BUB-651：捕获按命令行找残留发布进程时漏认活着的进程，或进程列表不完整、有读不懂的行时当成「没有残留」（会误放发布位） |
 | `canonicalValidationWorker.test.mjs` (`server/paper-canonical/`) | BUB-503：冷卷 canonical 校验又回到主线程同步做、worker 结果与同步校验不一致（consumption、来源记录）、校验期间版本文件被改仍写进缓存、worker 失败后不退回同步校验、看不到卷的人也触发校验 |
+| `answerSourceWorker.test.mjs` (`server/paper-import/`) | BUB-554：草稿卷答案版的册子和同步核对出来的不一样、改过的答案没被拒绝、没核过的答案源跳过核对，或后台线程排满、超时、崩溃后不可重试 |
 | `validatedConsumptionCache.test.mjs` (`server/paper-canonical/`) | BUB-504：开卷校验落盘缓存在版本文件字节/增删/inode/ctime 变了、缓存被改坏、换了校验器身份时仍被命中；2 秒内刚改过或校验期间被改的目录照样写缓存；值经 JSON 往返有变仍写；需要原卷字节的调用拿到没核过哈希的字节；删缓存后行为不同；每日清理不删过期/超预算/旧身份/临时文件、抽检不出不一致的条目 |
 | `validatedCacheWarm.test.mjs` (`server/paper-canonical/`) | BUB-577：换了校验代码后，后台先校验常用卷时不按最近打开的先后、把预先校验算成一次打开、同时起两个进程、主线程有活或发布/词典重建/负载高/内存紧时照样起、已撤下的卷反复试、一份坏卷挡住后面的卷、数据库锁住时让服务退出、关掉开关仍运行 |
 | `draftCanonicalPrepare.test.mjs` (`server/draft-paper/`) | BUB-495：草稿卷详情和当前草稿卷打开前没有先把来源卷放进 worker 预校验（print_pdf）、摘要读取也去预校验、列来源卷失败时打不开草稿卷 |
 | `routeCanonicalTargets.test.mjs` (`server/paper-canonical/`) | BUB-554：捕获服务端 beforeHandle 在门禁之前就列出或预热路由声明的卷（被拒的人也触发校验）、canonicalTargets 或预热出错时改变了接口行为、没声明的路由也去预热 |
 | `verify-route-canonical-targets.mjs` | BUB-554（静态）：捕获有路由同步开卷（withReadablePaperGroupWorkset / loadCanonicalConsumption / resolveCanonicalConsumption，含跨文件调用）却既没在 defineRoute 声明 canonicalTargets、也不在写了理由的「handler 首行自己预热」白名单里；或某文件的同步开卷处数目变了没重新归类（新开卷点要先归类再改 OPENER_SITES）；多层路由工厂（route → notebookRoute → defineRoute）注册的路由、把开卷函数当参数传下去的开卷也要认出；白名单条目对不上现有路由也报 |
-| `verify-heavy-routes-main-thread.mjs` | BUB-554（运行时）：真起接口、冷进程、空校验缓存，先用一份单独的卷出一次答题卡付掉进程首次加载 Playwright 和启动 Chromium 的一次性开销（B 上线后去掉），再依次打答题卡、consumption、草稿卷分页、草稿卷学生卷 PDF、整卷打开、语法单空质检清单、看审卷版的整卷内容和分页（BUB-681，各带 7 MB 审卷证据，卡顿 >100 ms 且 cpu ≥60 ms 就算失败）；捕获任一请求期间主线程卡顿 >200 ms 且该次主线程 cpu ≥150 ms（只超 200 ms 的打警告）、出现 `canonical-sync-cold`（冷卷在主线程同步校验），请求里一口气扫全库（`library-scan-sync`），或接口没返回 2xx |
+| `verify-heavy-routes-main-thread.mjs` | BUB-554（运行时）：真起接口、冷进程、空校验缓存，先用一份单独的卷出一次答题卡付掉进程首次加载 Playwright 和启动 Chromium 的一次性开销（B 上线后去掉），再确认「先备好」接口（BUB-326）正忙就不排队，并依次打答题卡、consumption、草稿卷分页、草稿卷学生卷 PDF、整卷打开、语法单空质检清单、看审卷版的整卷内容和分页（BUB-681，各带 7 MB 审卷证据，卡顿 >100 ms 且 cpu ≥60 ms 就算失败）；捕获任一请求期间主线程卡顿 >200 ms 且该次主线程 cpu ≥150 ms（只超 200 ms 的打警告）、出现 `canonical-sync-cold`（冷卷在主线程同步校验），请求里一口气扫全库（`library-scan-sync`），或接口没返回 2xx |
 | `verify-library-scans.mjs` | BUB-559（静态）：捕获 `server/` 里新增的「列出整个卷库目录」的循环没有归类、标成分片的循环里没有 yield、标成有日志的一口气重建没走 `syncLibraryScan`、后台建索引绕开排队自己让路、启动时新加的预热没排队，请求里一口气重建的后备路径没写明请求在哪等、读整库快照的接口不在 `LIBRARY_STORE_ROUTES` 里（12-23 质检清单、题组列表两处，BUB-554），或归类清单已经过时 |
 | `verify-review-revision-list.mjs` | BUB-554：一份卷的送审状态又把每一版 OCR 确认的全文（确认过的每一行、整份更正报告，一份卷可到 3.5 MB）读进主线程，或少了别的字段；查询和索引写法对不上、SQLite 又去读全文；索引在服务启动或请求里建（要占写锁）。建索引用 `build-review-list-index.mjs`（默认只看，`--apply` 建，`--drop` 撤） |
 | `verify-startup-turns.mjs` | BUB-559（约 12 秒）：真的启动一次服务，捕获启动时绕开后台排队、自己在主线程上分片干活的文件（不靠人工归类；线上词典加载从 6 秒变 25 秒就是归类写错漏掉的） |
@@ -898,6 +899,8 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `import-pipeline/ocr-proofread.test.mjs` | 捕获 OCR 校对稿拼行、粗体、释义、图注或表格处理退化，或把疑点悄悄丢掉 |
 | `import-pipeline/lecture-redo.test.mjs` | 捕获讲评返工缺稿、文件名或身份不符、答案过期仍合并，或听力卷四份 PDF 不齐 |
 | `import-pipeline/lib-lecture-install.test.mjs` | 捕获新卷缺一组讲评仍能送审、装回时题面答案或题卷 PDF 变了没停，或重做时丢掉没变的旧稿 |
+| `import-pipeline/lib-lecture-mark-quotes.test.mjs` | 捕获完形、语法、七选五点开后标亮的词和解析引文对不上却放行，或跨空格、带单引号、省略号、题图的对的标注被拦（BUB-825） | yes |
+| `import-pipeline/lib-lecture-wide-marks.test.mjs` | 捕获讲评把译文或原文的整段都标上却放行，问整段、全文的题也被拦，或草稿格式坏了让检查先崩（BUB-824） | yes |
 | `import-pipeline/lib-takes-apart.test.mjs` | 捕获不能按题组拆开存的新卷照样上传，或改已上线的卷也被这一步拦下（BUB-759） |
 | `import-pipeline/lib-done-sheet.test.mjs` | 捕获线上少一个向量、一组解析、一款新 PDF 或一段听力资料仍算导完，返修后没标过期，或查不到被当成齐了；词汇报告没判的篇没点名、挡了发布，或没查成被当成不缺 |
 | `paper-dictionary/vocab-report/pending.test.mjs` | 捕获词汇报告待判清单丢了发现日期、判完了还挂着，本机检出的判断表和 main 不同时加错删错，返修只改一句却要把整篇的人名重判一遍，或听力从卷面取的文字和底座的不一样 |
@@ -962,7 +965,7 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `verify-objective-preparation.mjs` | 捕获客观题备稿的位置（重复答案、emoji、段内偏移）标错，或覆盖已有输出 |
 | `verify-inline-figure-enoent-classification.mjs` | 捕获草稿卷缺图片文件时三个接口报成 500 或排版失败，看不出缺哪张图 |
 | `verify-pa-only-add-detail-consistency.mjs` | 捕获找题列表说能加、详情页或加入接口却说不能加（只有 paper-asset 的题组） |
-| `verify-paper-browse-prefetch.mjs` | 捕获整卷页预取在滑过时就发请求、同一份卷重复取，或把别的账号的结果拿来用 |
+| `verify-paper-browse-prefetch.mjs` | 捕获整卷页预取在滑过时就发请求、同一份卷重复取，或把别的账号的结果拿来用；整卷加入的先备好（BUB-326）连着展开时每套都去问，或服务器忙时问个不停 |
 | `verify-paper-browse-bootstrap.mjs` | 捕获整卷页打开时重复读、登录身份变了仍显示旧卷，以及换页时在途的加题丢失、旧页提前消失（真 Chromium） |
 | `verify-lecture-otter-board.mjs` | 捕获整卷页讲评栏里关不掉、关了卷面跳走、跟随卡片打开的不是正在看的组，獭獭的黑板不跟滚动换组、教鞭不指悬停的那道题、小题的键打不开那道题、没有讲评的组还写「看讲评」，以及手机上跟随卡片折行、黑板上的键太小（真 Chromium） |
 | `verify-paper-dock-marks.mjs` | 捕获跟随卡片的「词汇显色」两类一起亮、展开时键挪了或矮窗口里出界、亮着的词单击不出词卡或顺带开了讲评、没亮的词单击出了卡、没有报告的卷也出开关、颜色带进打印，以及「小卡」关不掉正文里的标记、手机「⋯」里勾选不互斥（真 Chromium） |
