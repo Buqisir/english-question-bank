@@ -424,7 +424,7 @@ export function searchLexicalIndex(index, query, { limit = MAX_HITS, visible = (
     rows.sort((a, b) => b[1] - a[1] || order(index.documents[a[0]], index.documents[b[0]]) || a[0] - b[0])
     return rows
   }
-  let active = { ...conditions }
+  const active = { ...conditions }
   let relaxed = []
   let rows = rowsFor(active)
   if (hasText) {
@@ -445,7 +445,7 @@ export function searchLexicalIndex(index, query, { limit = MAX_HITS, visible = (
       else {
         // 放到哪一步都没对上字：条件内有意思相近的，就按原条件列。
         const within = mergeMeaning(index, [], parsed.text, queryVector, conditions, visible)
-        if (within.length) { rows = within; active = conditions; relaxed = [] }
+        if (within.length) { rows = within; relaxed = [] }
         else rows = mergeMeaning(index, [], parsed.text, queryVector, active, visible)
       }
     }

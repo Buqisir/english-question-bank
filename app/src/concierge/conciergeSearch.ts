@@ -1190,11 +1190,12 @@ export async function runConciergeSearch(
   const useServer = input.serverSearch && !isPaperLookupQuery(intent, input.questionGroups)
   const server = useServer ? await input.serverSearch!(intent) : null
   const serverHits = server ? serverSearchHits(input.questionGroups, server) : []
-  const candidates = rankKeywordCandidates(input.questionGroups, intent)
-  const localDirectHits = highConfidenceLocalHits(candidates)
-  // 服务器一个字都没对上、只有意思相近的（BUB-800）：本地按卷名、标题、来源有准的，以本地为准。
-  const meaningOnly = Boolean(server?.parsed.text && server.hits.length) && server!.hits.every((hit) => hit.matchedFields.length === 0)
-  if (server && serverHits.length > 0 && !(meaningOnly && localDirectHits.length > 0)) {
+  // 服务器一个字都没对上、只有意思相近的（BUB-800）：本地按标题、来源有准的，以本地为准。
+  // 只拿去掉题型、年份等条件后的内容词判断，不然「完形填空」四个字就算准了；平时不跑，本地排序要几十毫秒。
+  const meaningOnly = Boolean(server?.parsed.text && serverHits.length) && server!.hits.every((hit) => hit.matchedFields.length === 0)
+  const localKnowsBetter = meaningOnly
+    && highConfidenceLocalHits(rankKeywordCandidates(input.questionGroups, server!.parsed.text)).length > 0
+  if (server && serverHits.length > 0 && !localKnowsBetter) {
     return {
       kind: 'results',
       hits: serverHits,
@@ -1205,6 +1206,9 @@ export async function runConciergeSearch(
       hints: { relaxed: server.relaxed, parsed: server.parsed, truncated: server.hits.length >= SERVER_HIT_LIMIT },
     }
   }
+  const candidates = rankKeywordCandidates(input.questionGroups, intent)
+  const localDirectHits = highConfidenceLocalHits(candidates)
+
   if (localDirectHits.length > 0) {
     return {
       kind: 'results',

@@ -1029,10 +1029,14 @@ console.log('\n-- BUB-502: server lexical search first, local ranking as the fal
   const titled = [{ ...first, passageTitle: '长城守护人' }, ...pool.slice(1)]
   const titledLocal = await runConciergeSearch({ intent: '长城守护人', questionGroups: titled })
   assertEqual('the fixture query has an exact local hit', titledLocal.fallbackReason, 'local-direct-match')
-  const nearLocal = await runConciergeSearch({ intent: '长城守护人', questionGroups: titled, serverSearch: async () => near })
+  const nearLocal = await runConciergeSearch({ intent: '长城守护人', questionGroups: titled, serverSearch: async () => ({ ...near, parsed: { ...near.parsed, text: '长城守护人' } }) })
   assertEqual('meaning-only server hits give way to an exact local hit', `${nearLocal.source}:${nearLocal.hits[0]?.group.id}`, `fallback:${first.id}`)
   const nearServer = await runConciergeSearch({ intent: '甲乙丙丁', questionGroups: pool, serverSearch: async () => near })
   assertEqual('meaning-only server hits show when nothing local matches', nearServer.source, 'server')
+  const cloze = pool.find((group) => group.groupType === 'cloze')
+  const typed = { ...near, parsed: { ...near.parsed, family: 'cloze', text: '甲乙丙丁' }, hits: [{ groupId: cloze.id, matchedFields: [], matchedSegments: [] }] }
+  const typedQuery = await runConciergeSearch({ intent: '甲乙丙丁完形填空', questionGroups: pool, serverSearch: async () => typed })
+  assertEqual('the 题型 word alone is not an exact local hit', typedQuery.source, 'server')
   const conditionOnly = await runConciergeSearch({ intent: '长城守护人', questionGroups: titled, serverSearch: async () => ({ ...near, parsed: { ...near.parsed, text: '' } }) })
   assertEqual('condition-only server lists (no query words) are not meaning-only', conditionOnly.source, 'server')
   // 点名某套卷 / 考试 / 地方的查询不问服务器（BUB-502 验收 A）。
