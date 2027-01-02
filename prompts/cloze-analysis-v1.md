@@ -98,13 +98,13 @@ inventing a grammar rule or a missing event to justify the answer.
 | `contextual-meaning` | 看语境义 |
 | `logic` | 看逻辑 |
 
-选考点时按这个次序查，前面的对上了就用前面的：
+先看两种例外：选项本身是连词、逻辑副词或表逻辑的词组，用 `logic`；词组空四个语法都对、只能靠意思选的，用 `contextual-meaning`。其余的空按这个次序查，前面的对上了就用前面的：
 
 1. `collocation`：看同一句里谁做什么、对谁做、什么修饰什么，就能定下答案。大多数动词空停在这里；旧卷一篇 15 个空里约有 6 个。
 2. `echo`：前后文另有一个具体的词或短语，和答案是原词、同义、反义、上下义或概括的关系，指得出是哪个词对哪个词。只是后面的情节和答案说得通，不算复现。旧卷一篇约 4 个。要往后看到文末，不只看本句和前一句；末段点题的话呼应这一空时，引那几个词。
 3. `affect`：靠正负或态度定下来的形容词、副词、名词和表态度的动词。
 4. `action-sequence`、`direction`、`topic`：靠动作先后、长期变化或程度、文章领域定下来的。
-5. `contextual-meaning`：词组空和熟词僻义用它。其他词性的空，只有前四条都对不上才用，一篇通常不超过 1 个。次数是旧卷的样子，不用凑。引得出同义、反义的词，或说得出正负，就不是看语境义。
+5. `contextual-meaning`：熟词僻义用它。其他的空，只有前四条都对不上才用，一篇通常不超过 1 个。次数是旧卷的样子，不用凑。引得出同义、反义的词，或说得出正负，就不是看语境义。
 
 `find.text` 写「怎么做」：往哪里找、原文哪几个词（英文原样抄）、这几个词怎么锁定答案。一般 30–45 字，不超过 55 字。英文引文放在中文意思后面的括号里，如「后一句说结果更好（the better the results）」。不以考点名开头：页面会按 `pos` 和 `find.check` 自动印成「名词看复现：……」。`find.quotes` 列出你在 `find.text` 里引的原文，页面会把它们加粗。
 
@@ -338,7 +338,7 @@ write `thread`.
   authoritative option texts. `relatedQuestionIds` must belong to this group.
   `analysisZh` first restores the main trunk, then attaches modifiers and logical
   relations instead of listing grammar labels.
-  `analysisZh` runs 85–125 Chinese characters in three or four plain sentences: the
+  `analysisZh` runs 85–125 characters (an English word counts as one) in three or four plain sentences: the
   main trunk in Chinese with its English words, then what each remaining part
   attaches to and what it says; spell out what an omitted or reordered part stands for.
   A `sentenceId` is short and local to the group (`sentence-cloze-1`), never with the

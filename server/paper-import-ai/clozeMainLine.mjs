@@ -168,7 +168,7 @@ function assertMainLine({ mainLine, group, quoteCheck }) {
 }
 
 // required：新生成必须齐全。否则只校验已经写了的部分，旧解析不受影响。
-// 一次报全所有错处：写稿的模型改的轮数有限，一次只报一处，改到最后一处就没轮数了（2027-01-02 武汉五调完形）。
+// 每个空、每个错项和题组主线各报一处，一次全报：写稿的模型改的轮数有限，一次只报一处就改不完（2027-01-02 武汉五调完形）。
 export function assertClozeTeachingLines(analysis, group, { required = false } = {}) {
   const groupAnalysis = analysis.groups?.[group.groupId] || {}
   const quoteCheck = makeQuoteCheck(group.paragraphs.map((paragraph) => paragraph.text).join('\n'))
@@ -180,7 +180,7 @@ export function assertClozeTeachingLines(analysis, group, { required = false } =
     const present = item.context !== undefined || item.find !== undefined || item.role !== undefined
     if (!required && !present) continue
     collect(() => assertBlankLines({ questionId: question.id, item, question, quoteCheck }))
-    for (const gloss of item.distractorGlosses) collect(() => assertDistractorLine({ questionId: question.id, gloss, quoteCheck }))
+    for (const gloss of Array.isArray(item.distractorGlosses) ? item.distractorGlosses : []) collect(() => assertDistractorLine({ questionId: question.id, gloss, quoteCheck }))
   }
   if (required || groupAnalysis.mainLine !== undefined) {
     collect(() => assertMainLine({ mainLine: groupAnalysis.mainLine, group, quoteCheck }))

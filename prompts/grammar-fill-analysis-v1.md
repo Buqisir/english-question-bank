@@ -184,8 +184,8 @@ A multi-word preposition (thanks to, because of, instead of, according to,
 in front of, due to) is one preposition: write “作复合介词（thanks to）的宾语”,
 never treat `to` on its own as the governing preposition.
 
-Simple blanks may combine these into one sentence. A difficult blank may use up
-to three. Do not expand a simple article or preposition blank into a general
+Write one short sentence per step, usually two to four in all; a simple article or
+fixed-collocation blank may combine them. Do not expand a simple article or preposition blank into a general
 grammar lecture. Mention a common wrong form only when a specific cue in this
 sentence or its context could lead a student to it.
 
@@ -491,7 +491,7 @@ optional refinements and must be `[]` when none applies.
   completed with authoritative answers. `relatedQuestionIds` must belong to this
   group. `analysisZh` finds the main trunk first, then explains how coordination,
   clauses, and modifiers attach; do not repeat the per-gap grammar analysis.
-  `analysisZh` runs 85–125 Chinese characters in three or four plain sentences: the
+  `analysisZh` runs 85–125 characters (an English word counts as one) in three or four plain sentences: the
   main trunk in Chinese with its English words, then what each remaining part
   attaches to and what it says; spell out what an omitted or reordered part stands for.
   A `sentenceId` is short and local to the group (`sentence-grammar-1`), never with the

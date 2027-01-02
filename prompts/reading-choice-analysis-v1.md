@@ -303,7 +303,7 @@ For each reading group:
     "fullTranslationZh": "Accurate full Chinese translation of the passage in source order",
     "selectedLongSentences": [
       {
-        "sentenceId": "sentence-{groupId}-1",
+        "sentenceId": "sentence-reading-a-1",
         "paragraphId": "para-...",
         "sourceText": "One exact sentence or substring from that paragraph",
         "displayText": "The same text, with authoritative answers inserted if it contains gaps",
@@ -359,12 +359,12 @@ For each reading group:
   and every `relatedQuestionIds` value must belong to this group. Explain the
   sentence as a teacher would: find the main trunk first, then attach clauses,
   non-finite phrases, comparisons, or logical relations. Do not just name grammar.
-  `analysisZh` runs 85–125 Chinese characters in three or four plain sentences: the
+  `analysisZh` runs 85–125 characters (an English word counts as one) in three or four plain sentences: the
   main trunk in Chinese with its English words, then what each remaining part
   attaches to and what it says; spell out what an omitted or reordered part stands for.
   Choose 2 sentences unless the passage has no second one worth teaching.
 - `discourseStructure` is a map the student scans, not a retelling: `summary` about 50
-  Chinese characters, each paragraph's `summary` about 20, each `function` about 10.
+  Chinese characters, each paragraph's `summary` about 20–30, each `function` about 10.
 - Give every selected sentence a stable `sentenceId`, short and local to the group
   (`sentence-reading-a-1`), never with the paper id in front. Complete `teachingContent`
   as the closed group-local annotation annex: translation paragraphs are exact

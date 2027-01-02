@@ -13,11 +13,11 @@ const STYLE = { reading: '### 阅读理解', seven: '### 七选五', cloze: '###
 const REPLACED = {
   reading: ['# Reading Choice Analysis Prompt', '## Purpose', '## Input', '## Output', '### JSON file output contract', '### Required top-level shape', '### Schema obedience rule', '## STRICTLY FORBIDDEN',
     '## Group Analysis Schema', '## Question Analysis Schema', '## Field Specifications', '### skill', '### stemTranslationZh', '### optionAnalysis', '### Correct Option Evidence', '## Trap Evidence', '### Example:',
-    '## Analysis Meta', '## Validation Checklist'],
+    '## Analysis Meta', '## Validation Checklist', '## 旧卷写好的例子'],
   seven: ['# Seven Choices Analysis Prompt', '## Purpose', '## Output Requirement', '## Reasoning Rule', '## Legacy Fields the Server Derives', '## Required Top-Level Shape', '## Group Analysis', '## Required Per-Blank Shape',
-    '## Option Fit', '## Context Evidence', '## Distractors', '## Final Literal-Substring Check', '## Strictly Forbidden'],
-  cloze: ['# Cloze Analysis Prompt', '## Purpose', '## Output Requirement', '## Legacy Fields the Server Derives', '## Required Top-Level Shape', '## Required Fields Per Blank', '## Group Analysis', '## Strictly Forbidden'],
-  grammar: ['# Grammar-Fill Analysis Prompt', '## Purpose', '## Output Requirement', '## Required Top-Level Shape', '## Required Fields Per Blank', '## Group Analysis', '### `teachingContent` structure', '## Answer Authority', '## Strictly Forbidden'],
+    '## Option Fit', '## Context Evidence', '## Distractors', '## Final Literal-Substring Check', '## Strictly Forbidden', '## 旧卷写好的例子'],
+  cloze: ['# Cloze Analysis Prompt', '## Purpose', '## Output Requirement', '## Legacy Fields the Server Derives', '## Required Top-Level Shape', '## Required Fields Per Blank', '## Group Analysis', '## Strictly Forbidden', '## 旧卷写好的例子'],
+  grammar: ['# Grammar-Fill Analysis Prompt', '## Purpose', '## Output Requirement', '## Required Top-Level Shape', '## Required Fields Per Blank', '## Group Analysis', '### `teachingContent` structure', '## Answer Authority', '## Strictly Forbidden', '## 旧卷写好的例子'],
   application: ['# NCK1 Staged Application Analysis Packaging Contract'],
   continuation: ['# NCK1 Staged Narrative Continuation Packaging Contract'],
 }
