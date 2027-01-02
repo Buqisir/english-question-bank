@@ -269,6 +269,11 @@ async function assertAnalysisValidation() {
       ['cloze 语境义 is a short phrase', (bad) => { bad.blanks[firstId].correctFit.meaning = '走进屋里坐下来然后慢慢地翻开那本旧书' }, /语境义: \d+ 字，超过 12/],
       ['cloze 语境义 has no reason or English', (bad) => { bad.blanks[firstId].correctFit.meaning = '意为 walk 走进' }, /语境义/],
       ['cloze 语境义 is not written as 此处指', (bad) => { bad.blanks[firstId].correctFit.meaning = '此处指走进屋' }, /此处指/],
+      ['cloze reports every fault at once', (bad) => {
+        bad.blanks[firstId].context = '41 是男孩进屋的动作。'
+        delete bad.blanks[firstId].distractorGlosses[0].quote
+        bad.groups[input.group.groupId].mainLine.paragraphs.pop()
+      }, /题号[\s\S]*引文为空[\s\S]*对应原文/],
       ['cloze 语境义 the same as the dictionary sense is left out', (bad) => { bad.blanks[firstId].correctFit.meaning = '走' }, /只留 dictMeaning/],
     ]
     for (const [name, mutate, pattern] of cases) {
