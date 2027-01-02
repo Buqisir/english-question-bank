@@ -345,6 +345,10 @@ write `thread`.
   overlap or share questions. Select repeated occurrences by explicit offsets;
   never first-match, trim, normalize, or overwrite original exam blanks.
   Locate the actual replacement for each blank, not another copy of its answer.
+  `translationRanges` cover only the Chinese for the words in `sourceRanges`: for
+  `answer-evidence` the matching clause, for `answer-insertion` the one or two
+  Chinese words that carry the answer, for `sentence-structure` that sentence.
+  Never the whole paragraph (e.g. `walked downriver` → 向下游走去).
   Text identities must be distinct. A non-key difficult sentence has empty
   `relatedQuestionIds` and sentence-structure `questionIds`; do not invent links.
 
