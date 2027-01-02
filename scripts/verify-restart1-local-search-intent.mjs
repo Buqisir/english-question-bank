@@ -1026,12 +1026,14 @@ console.log('\n-- BUB-502: server lexical search first, local ranking as the fal
   assertEqual('server finds nothing → local ranking (titles, source names)', empty.source, 'fallback')
   // BUB-800：服务器一个字都没对上、只有意思相近的时，本地有准的以本地为准；本地没有准的就用服务器的。
   const near = { ...response, relaxed: [], parsed: { ...parsed, family: null, year: null, text: '生态环境' }, hits: [{ groupId: second.id, matchedFields: [], matchedSegments: [] }] }
-  assertEqual('the fixture query has an exact local hit', warming.fallbackReason, 'local-direct-match')
-  const nearLocal = await runConciergeSearch({ intent: '生态环境', questionGroups: pool, serverSearch: async () => near })
-  assertEqual('meaning-only server hits give way to an exact local hit', nearLocal.source, 'fallback')
+  const titled = [{ ...first, passageTitle: '长城守护人' }, ...pool.slice(1)]
+  const titledLocal = await runConciergeSearch({ intent: '长城守护人', questionGroups: titled })
+  assertEqual('the fixture query has an exact local hit', titledLocal.fallbackReason, 'local-direct-match')
+  const nearLocal = await runConciergeSearch({ intent: '长城守护人', questionGroups: titled, serverSearch: async () => near })
+  assertEqual('meaning-only server hits give way to an exact local hit', `${nearLocal.source}:${nearLocal.hits[0]?.group.id}`, `fallback:${first.id}`)
   const nearServer = await runConciergeSearch({ intent: '甲乙丙丁', questionGroups: pool, serverSearch: async () => near })
   assertEqual('meaning-only server hits show when nothing local matches', nearServer.source, 'server')
-  const conditionOnly = await runConciergeSearch({ intent: '生态环境', questionGroups: pool, serverSearch: async () => ({ ...near, parsed: { ...near.parsed, text: '' } }) })
+  const conditionOnly = await runConciergeSearch({ intent: '长城守护人', questionGroups: titled, serverSearch: async () => ({ ...near, parsed: { ...near.parsed, text: '' } }) })
   assertEqual('condition-only server lists (no query words) are not meaning-only', conditionOnly.source, 'server')
   // 点名某套卷 / 考试 / 地方的查询不问服务器（BUB-502 验收 A）。
   const { isPaperLookupQuery } = await import(path.join(root, 'app/src/concierge/conciergeSearch.ts'))
