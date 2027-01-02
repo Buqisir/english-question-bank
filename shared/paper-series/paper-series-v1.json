@@ -55,6 +55,7 @@
           "id": "wuhan",
           "label": "武汉",
           "paperIds": [
+            "paper-mock-hubei-wuhan-2025-02-senior-three-february-survey-exam",
             "paper-mock-hubei-wuhan-2025-04-senior-three-april-survey-exam",
             "paper-mock-hubei-wuhan-2025-05-senior-three-may-survey-exam",
             "paper-mock-hubei-wuhan-2025-09-senior-three-september-survey-exam",
