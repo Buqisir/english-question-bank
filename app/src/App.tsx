@@ -42,14 +42,15 @@ import { DictionarySearch } from './features/dictionary/DictionarySearch'
 import { Surface } from './shared-ui/Surface'
 import { pageColumnProps } from './shared-ui/pageColumnProps.ts'
 import { EmptyState } from './shared-ui/EmptyState.tsx'
-import { addGroupToCurrentDraftPaper as addGroupToCurrentDraftPaperRequest, deleteDraftPaperItem, fetchCurrentDraftPaper, fetchCurrentDraftPaperSummary, fetchDraftPaper } from './services/draftPapers'
+import { addGroupToCurrentDraftPaper as addGroupToCurrentDraftPaperRequest, addGroupsToCurrentDraftPaper, deleteDraftPaperItem, removeDraftPaperItems, fetchCurrentDraftPaper, fetchCurrentDraftPaperSummary, fetchDraftPaper } from './services/draftPapers'
 import { BackToTop } from './shared-ui/BackToTop.tsx'
 import { Button } from './shared-ui/Button.tsx'
 import { Row, RowChevron, RowList } from './shared-ui/Row.tsx'
 import { Dialog } from './shared-ui/Dialog.tsx'
 import { Notice } from './shared-ui/Notice.tsx'
 import { programmaticFocusTarget } from './shared-ui/focusAfterRemoval.ts'
-import { DraftAddContext, type DraftAddActions, type DraftAddReceipt } from './shared-ui/draftAddContext.ts'
+import { WholePaperDraftProvider } from './shared-ui/WholePaperDraftButton.tsx'
+import { DraftAddContext, type DraftAddActions, type DraftAddPaperActions, type DraftAddPaperReceipt, type DraftAddReceipt } from './shared-ui/draftAddContext.ts'
 import { useAuthLease, useCurrentUser, useIsOwnerView } from './auth/AuthGate.tsx'
 import { finishCopybookSaves, OPEN_MODE_USER, setCopybookUser, signOutCopybooks } from './services/copybookLocalCopies.ts'
 import { logout, openSessionChannel, SESSION_CHANGE_EVENT } from './auth/session.ts'
@@ -997,6 +998,64 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
       const removed = result.status === 'sent' ? result.value : result.status === 'landed' ? result.draft : undefined
       onDraftChanged(removed)
     })
+  }
+
+  // 整卷加入和整批撤销（BUB-326）：和单篇加入走同一条写队列，各只发一次请求。
+  function addPaperToDraft(groupIds: string[]): Promise<DraftAddPaperReceipt> {
+    const noteAdded = conciergeDesk.actions.startAddNote()
+    return queueDraftWrite(async (assertSession) => {
+      const result = await settleDraftWrite({
+        send: () => addGroupsToCurrentDraftPaper(groupIds),
+        read: async () => {
+          assertSession()
+          return fetchCurrentDraftPaper(false)
+        },
+        landed: (current) => groupIds.every(groupId => current.items.some(item => item.groupId === groupId)),
+        refusedMeansStale: false,
+      })
+      assertSession()
+      if (result.status === 'sent') {
+        onDraftChanged(result.value.draftPaper)
+        for (const { groupId } of result.value.added) noteAdded(groupId, questionGroups.find(group => group.id === groupId)?.canonicalPaperId)
+        return { draftPaperId: result.value.draftPaper.id, addedCount: result.value.added.length, itemIds: result.value.added.map(item => item.itemId) }
+      }
+      if (result.status === 'landed') {
+        // 读回来的分不清哪几条是这一次加的，不给「撤销」。
+        onDraftChanged(result.draft)
+        return { draftPaperId: result.draft.id, addedCount: null, itemIds: [] }
+      }
+      onDraftChanged(result.status === 'failed' ? result.draft ?? undefined : undefined)
+      throw result.error
+    })
+  }
+
+  function undoAddPaperToDraft({ draftPaperId, itemIds }: DraftAddPaperReceipt): Promise<number | null> {
+    const queuedIdentity = confirmedDraftIdentityRef.current
+    if (queuedIdentity.id !== draftPaperId) return Promise.reject(new Error('当前草稿卷已变更，无法撤回'))
+    return queueDraftWrite(async (assertSession) => {
+      const currentIdentity = confirmedDraftIdentityRef.current
+      if (currentIdentity.id !== draftPaperId || currentIdentity.generation !== queuedIdentity.generation) {
+        throw new Error('当前草稿卷已变更，无法撤回')
+      }
+      const result = await settleDraftWrite({
+        send: () => removeDraftPaperItems(draftPaperId, itemIds),
+        read: async () => {
+          assertSession()
+          return fetchDraftPaper(draftPaperId)
+        },
+        landed: (draft) => !draft.items.some(item => itemIds.includes(item.id)),
+      })
+      assertSession()
+      if (result.status === 'failed' || result.status === 'unknown') throw result.error
+      onDraftChanged(result.status === 'sent' ? result.value.draftPaper : result.draft)
+      return result.status === 'sent' ? result.value.removedGroupIds.length : null
+    })
+  }
+
+  const draftAddPaperActions: DraftAddPaperActions = {
+    add: addPaperToDraft,
+    undo: undoAddPaperToDraft,
+    openDraft: draftPaperId => openDraftPaperWorkbench(draftPaperId),
   }
 
   // 「已加入」点了打开草稿卷工作台并定位到这一组（Owner 2026-11-14：恢复成改之前「再点一下」的去处）。
@@ -2074,6 +2133,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
     return (
       <PageShellBoundary fallback={pageFallback}>
       <DraftAddContext.Provider value={draftAddActions}>
+      <WholePaperDraftProvider actions={draftAddPaperActions}>
       {/* 代码块还没到时：页面壳的 fallback 画整卷的顶栏和首屏容器（PageShell，BUB-499），300ms 门槛内只有读屏那一句（BUB-332）。 */}
       <PaperBrowsePage
         paperId={route.paperId}
@@ -2106,6 +2166,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
         onBackToWorkbench={paperBrowseOnBackToWorkbench}
         shellNav={shellNav}
       />
+      </WholePaperDraftProvider>
       </DraftAddContext.Provider>
       </PageShellBoundary>
     )
@@ -2114,6 +2175,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
   return (
     <PageShellBoundary fallback={pageFallback}>
     <DraftAddContext.Provider value={draftAddActions}>
+    <WholePaperDraftProvider actions={draftAddPaperActions}>
     <div className="app-shell home-mode-ai">
       <AppTopbar
         variant="home"
@@ -2274,6 +2336,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
         />
       )}
     </div>
+    </WholePaperDraftProvider>
     </DraftAddContext.Provider>
     </PageShellBoundary>
   )

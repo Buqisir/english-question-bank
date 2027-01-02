@@ -105,6 +105,11 @@
   margin-left: auto;
 }
 
+.draft-phone-add.eqb-button {
+  flex: none;
+  min-height: 44px;
+}
+
 .draft-phone-history .eqb-button {
   min-width: 52px;
   min-height: 44px;
@@ -236,6 +241,11 @@
   background: transparent;
   color: var(--eqb-color-text-muted);
   cursor: pointer;
+}
+
+/* 加题面板自己的左右内衬是给电脑右栏的；底部面板已经有内衬，不叠两层。 */
+.draft-phone-add-sheet .draft-add-panel {
+  padding-inline: 0;
 }
 
 /* 一排三个大按钮（44 高），放不下就换行；字是正文墨，危险的「移除」用危险色字。 */

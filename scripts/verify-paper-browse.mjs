@@ -1054,6 +1054,8 @@ assert(
 // ─── 22-25. flow-panel 刀 1: 一页两姿态布局 + 讲评栏骨架 ───
 
 const pageCssSrc = read('app/src/features/paper-browse/paperBrowsePage.css')
+// 相似篇章卡片的样式自成一份（BUB-822）：首页、草稿卷换篇也用，不能只跟着整卷页加载。
+const similarCardsCssSrc = read('app/src/features/similar-passages/similarCards.css')
 
 // BUB-522 跟进（Owner 2026-12-17「讲评栏 UI 很糙」）：讲评栏整栏 zoom 15/14、投屏 zoom 1.6，
 // 共享悬停滑块要先把 getBoundingClientRect 的屏幕像素除回容器自己的像素，否则滑块偏右偏大、撑出横向滚动条。
@@ -2123,7 +2125,7 @@ assert(
   '81. paper-browse assigns the twelve approved UI declarations to Label, Compact Body, and Body roles',
   expectedPaperBrowseTypeRoles.every(([selector, fontSize]) => {
     const escapedSelector = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    return new RegExp(`${escapedSelector}\\s*\\{[^}]*font-size:\\s*${fontSize}`).test(pageCssSrc)
+    return new RegExp(`${escapedSelector}\\s*\\{[^}]*font-size:\\s*${fontSize}`).test(pageCssSrc + similarCardsCssSrc)
   }) &&
     /--pb-lecture-font-base:\s*14px/.test(pageCssSrc) &&
     /--pb-lecture-font-body:\s*14px/.test(pageCssSrc),

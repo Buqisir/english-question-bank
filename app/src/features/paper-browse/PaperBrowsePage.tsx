@@ -50,15 +50,15 @@
  * detail page (looked up from App's loaded `questionGroups` by groupId,
  * which is the paper-asset `groupId` verbatim — see
  * `server/api.mjs#buildPaperAssetQuestionGroupCard`: `id: groupId`).
- * The dock shows the active group’s available actions. There is
- * no remove action and no whole-paper "整卷加入" action (aggregate add is
- * out of scope per aggregatePaperResults.ts:8-11).
+ * The dock shows the active group’s available actions. There is no remove
+ * action here. 「整卷加入草稿卷」(BUB-326) belongs to the whole paper, so it
+ * sits in the topbar, or in its ⋯ menu below 1100px.
  */
 import { PageName } from '../../components/PageName.tsx'
 import { communityLine, communityShortLine, useCommunityUsage } from '../community/communityUsage.ts'
 import { RateDialog, type RateTarget } from '../community/RateDialog.tsx'
-import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { AlertTriangle, BoardList, BookOpen, Grid2X2, List, Maximize, NoteCard, SentenceAnalysis, WordBubble, Notebook, Palette, PaperLined, PaperX, Presentation, RefreshCw, RotateCcw, Star } from '../../icons'
+import { Fragment, lazy, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { AlertTriangle, BoardList, BookOpen, FolderPlus, Grid2X2, List, Maximize, NoteCard, SentenceAnalysis, WordBubble, Notebook, Palette, PaperLined, PaperX, Presentation, RefreshCw, RotateCcw, Star } from '../../icons'
 import { copybookFromSourceHref } from '../copybook/copybookLinks.ts'
 import { ThanksMoment } from '../../shared-ui/ThanksMoment.tsx'
 import { ReportProblemDialog, type ReportTarget } from '../member-reports/ReportProblemDialog.tsx'
@@ -126,6 +126,9 @@ import {
 } from '../../../../shared/paper-canonical/grammarFillPublicGeometryFixtures.mjs'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
 import { DraftAddButton } from '../../shared-ui/DraftAddButton.tsx'
+import { WholePaperDraftButton } from '../../shared-ui/WholePaperDraftButton.tsx'
+import { WholePaperDraftContext } from '../../shared-ui/draftAddContext.ts'
+import { useWide } from '../../shared-ui/useSidePanelDocked.ts'
 import { WritingPaperPage } from '../paper-intelligence/WritingPaperPage'
 import {
   selectConsumerGroupMode,
@@ -1011,6 +1014,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     mq.addEventListener('change', sync)
     return () => mq.removeEventListener('change', sync)
   }, [])
+  const wholePaperDraft = useContext(WholePaperDraftContext)
+  const wholePaperInTopbar = useWide(1100)
   // 手机宽（≤640，和 paperBrowsePage.css 里跟随卡片收成一行的断点一样）。
   const [phoneDock, setPhoneDock] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches)
   useEffect(() => {
@@ -3489,7 +3494,6 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     key: 'withdraw', label: '撤回为软发布', tone: 'danger', description: '老师将看不到这张卷',
     onSelect: () => setWithdrawingKey(paperReviewKey),
   })
-  const moreMenu = moreItems.length ? <Menu label="更多" triggerSize="sm" items={moreItems} /> : null
   // 本卷词汇（獭獭第五期第一档）：考点词、熟词生义、短语等，能生成听写单、打印。
   const vocabularyHref = `?${new URLSearchParams({ view: 'paper-vocabulary', paperId, ...(version && { version }) })}`
 
@@ -3593,10 +3597,20 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     }]
   }
   const activeDockGroup = dockGroups.find(({ groupId }) => groupId === effectiveActiveAnchor)
+  // 整卷加入草稿卷（BUB-326）：卷面顺序就是 dockGroups 的顺序。顶栏窄了放不下一个键，收进「⋯」。
+  const wholePaperCards = sheet ? [] : dockGroups.flatMap(({ card }) => card ? [card] : [])
+  if (wholePaperDraft && wholePaperCards.length && !wholePaperInTopbar) moreItems.unshift({
+    key: 'whole-paper-draft',
+    label: '整卷加入草稿卷',
+    icon: <FolderPlus size={16} aria-hidden="true" />,
+    onSelect: () => void wholePaperDraft.addPaper(paperId, wholePaperCards),
+  })
+  const moreMenu = moreItems.length ? <Menu label="更多" triggerSize="sm" items={moreItems} /> : null
   const topbarActionsSlot = !reviewRevision ? (
     <>
       {/* 讲评从跟随卡片开；卷里没有题组、没有卡片时键还在这里。 */}
       {!activeDockGroup && lectureToggle}
+      {wholePaperInTopbar && <WholePaperDraftButton paperId={paperId} groups={wholePaperCards} />}
       <ButtonLink className="paper-browse-vocabulary-link" size="sm" icon={<BookOpen size={16} aria-hidden="true" />} href={vocabularyHref}>本卷词汇</ButtonLink>
       <PaperPdfPanel papers={pdfItems} answerSheets={answerSheetItems} pending={pdfProductsPending} busyKey={pdfBusyKey} slow={pdfSlow} behindText={pdfBehindText} onOpen={recheckPdfProducts} />
       {moreMenu}

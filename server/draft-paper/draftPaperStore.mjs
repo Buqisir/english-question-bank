@@ -88,6 +88,9 @@ import { UNIT_PRACTICE_KIND } from '../unit-pack/practice.mjs'
 // base (including about:blank), so the resulting HTML is fully self-contained and
 // safe to hand to page.setContent() with no dependency on a live static file route
 // or a temp directory on disk.
+// 一次最多加入 / 移出几组。一套卷现在最多 11 组，留足余量。
+export const DRAFT_BATCH_MAX = 40
+
 const FIGURE_IMAGE_MIME_TYPES = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
@@ -1636,6 +1639,47 @@ export function createDraftPaperStore({
     }
   }
 
+  function requireIdList(value, label) {
+    if (!Array.isArray(value) || !value.length || value.length > DRAFT_BATCH_MAX
+      || value.some(id => typeof id !== 'string' || !id.trim()) || new Set(value).size !== value.length) {
+      throw new Error(`${label} is invalid`)
+    }
+    return value
+  }
+
+  // 整卷加入草稿卷（BUB-326）：按给的先后加到当前草稿卷最后，已经在卷里的跳过；一个事务，
+  // 有一组加不进去就全都不加。added 是这一次真正加进去的条目，撤销整批时按它删。
+  function addGroupsToCurrentDraftPaper(userId, input) {
+    requireUserId(userId)
+    const groupIds = requireIdList(input?.groupIds, 'groupIds')
+    const userDb = openUserDatabase({ readOnly: false })
+    const bankDb = openDatabase()
+    try {
+      return withQuestionGroupWorkset(bankDb, workset => {
+        userDb.exec('BEGIN')
+        try {
+          const current = getCurrentDraftPaperRow(userDb, userId) ?? createDraftPaper({ userDb, bankDb }, userId)
+          const added = []
+          const skippedGroupIds = []
+          for (const groupId of groupIds) {
+            const itemId = addGroupToDraftPaper({ userDb, bankDb }, userId, current.id, groupId, { workset })
+            if (itemId) added.push({ groupId, itemId })
+            else skippedGroupIds.push(groupId)
+          }
+          const draftPaper = finishDraftEdit({ userDb, bankDb }, userId, current.id)
+          userDb.exec('COMMIT')
+          return { draftPaper, added, skippedGroupIds }
+        } catch (error) {
+          userDb.exec('ROLLBACK')
+          throw error
+        }
+      })
+    } finally {
+      userDb.close()
+      bankDb.close()
+    }
+  }
+
   function finishDraftEdit({ userDb, bankDb }, userId, draftPaperId, options) {
     markCurrentDraftPaper(userDb, userId, draftPaperId)
     // Build the response from the same rows we validate, before COMMIT.
@@ -1946,6 +1990,23 @@ export function createDraftPaperStore({
       userDb.close()
       bankDb.close()
     }
+  }
+
+  /** 一次移出几组（撤销整卷加入）。已经不在卷里的跳过，老师可能先手动删过一两组。 */
+  function removeDraftPaperItems(userId, draftPaperId, input) {
+    const itemIds = requireIdList(input?.itemIds, 'itemIds')
+    return withOwnedDraftEdit(userId, draftPaperId, userDb => {
+      const find = userDb.prepare('SELECT group_id FROM draft_paper_items WHERE id = ? AND draft_paper_id = ?')
+      const remove = userDb.prepare('DELETE FROM draft_paper_items WHERE id = ? AND draft_paper_id = ?')
+      const removedGroupIds = []
+      for (const itemId of itemIds) {
+        const row = find.get(itemId, draftPaperId)
+        if (!row) continue
+        remove.run(itemId, draftPaperId)
+        removedGroupIds.push(row.group_id)
+      }
+      return { removedGroupIds }
+    })
   }
 
   function readOwnedBlockRow(userDb, draftPaperId, blockId, { removed = false } = {}) {
@@ -2762,6 +2823,7 @@ export function createDraftPaperStore({
 
   return {
     addGroupToCurrentDraftPaper,
+    addGroupsToCurrentDraftPaper,
     copyDraftPaper,
     createBlankDraftPaper,
     addBlockToCurrentDraftPaper,
@@ -2774,6 +2836,7 @@ export function createDraftPaperStore({
     insertDraftPaperItem,
     buildDraftPrintHtml,
     deleteDraftPaperItem,
+    removeDraftPaperItems,
     exportDraftPaperPdf,
     getCurrentDraftPaperRow,
     getCurrentDraftPaperSummary,

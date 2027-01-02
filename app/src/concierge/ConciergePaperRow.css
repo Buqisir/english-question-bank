@@ -367,6 +367,18 @@
   background: transparent;
 }
 
+/* 整卷加入那一条：图标和下面的题组名同一条左边线（题组行左内边距 28，减去小号键自己的 8）。 */
+.concierge-whole-paper-bar {
+  display: flex;
+  padding: var(--eqb-space-1) 0 var(--eqb-space-1) calc(28px - var(--eqb-space-2));
+}
+
+@media (max-width: 640px) {
+  .concierge-whole-paper-bar > .eqb-button {
+    min-height: 44px;
+  }
+}
+
 /* Passage list is not a nested card — same outer paper-list surface. */
 .concierge-group-index {
   list-style: none;

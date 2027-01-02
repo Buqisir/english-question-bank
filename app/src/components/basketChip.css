@@ -46,6 +46,13 @@
   }
 }
 
+/* 手机上底部提示占满中间，会压住草稿丸上的组数（刚整卷加入时正要看它）：提示抬到草稿丸上面。 */
+@media (max-width: 640px) {
+  body:has(.app-shell .basket-chip):not(:has(.home-sections)) .eqb-toast-region {
+    --eqb-toast-clearance: 48px;
+  }
+}
+
 /* 筛选胶囊在触屏上加高到 36 的那条搬进了 shared-ui/chip.css。 */
 /* 草稿卷里有题时的点睛小圆点：全站唯一常驻的强调色，每加一组跳一下。 */
 .basket-chip-dot {

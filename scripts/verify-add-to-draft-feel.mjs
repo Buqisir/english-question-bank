@@ -114,7 +114,7 @@ try {
 }
 
 // --- B. behavioral: getDraftPaper -> getDraftPaperItems batches print-ready lookups ---
-const { createDraftPaperStore } = await import(path.join(rootDir, 'server/draft-paper/draftPaperStore.mjs'))
+const { createDraftPaperStore, DRAFT_BATCH_MAX } = await import(path.join(rootDir, 'server/draft-paper/draftPaperStore.mjs'))
 
 const tempRoot = mkdtempSync(path.join(tmpdir(), 'eqb-verify-add-to-draft-feel-'))
 try {
@@ -350,6 +350,38 @@ try {
     })
     assertStrict.equal(reverted.items[0].groupId, group.id)
     assertStrict.equal(reverted.items[0].pageBreakBefore, true)
+    // BUB-326 整卷加入：追加到最后、跳过已有、一个事务、一次撤销。
+    const batchUser = 'batch-user'
+    const batchDraftIds = () => legacyDb.prepare('SELECT id FROM draft_papers WHERE user_id = ?').all(batchUser).map(row => row.id)
+    for (const groupIds of [undefined, [], 'x', [''], [group.id, group.id], Array.from({ length: DRAFT_BATCH_MAX + 1 }, (_, i) => `g-${i}`)]) {
+      assertStrict.throws(() => legacyStore.addGroupsToCurrentDraftPaper(batchUser, { groupIds }), /groupIds is invalid/)
+    }
+    const beforeBatch = items()
+    assertStrict.throws(() => legacyStore.addGroupsToCurrentDraftPaper(batchUser, { groupIds: [group.id, badReplacement.id] }), /in-text blank count/)
+    assertStrict.deepEqual(batchDraftIds(), [], 'a failed first batch creates no draft')
+    assertStrict.deepEqual(items(), beforeBatch, 'a failed batch leaves no half-added items')
+    const firstBatch = legacyStore.addGroupsToCurrentDraftPaper(batchUser, { groupIds: [validReplacement.id] })
+    assertStrict.equal(batchDraftIds().length, 1, 'the first batch creates the current draft')
+    const secondBatch = legacyStore.addGroupsToCurrentDraftPaper(batchUser, { groupIds: [group.id, validReplacement.id] })
+    assertStrict.equal(secondBatch.draftPaper.id, firstBatch.draftPaper.id)
+    assertStrict.deepEqual(secondBatch.draftPaper.items.map(item => [item.groupId, item.orderIndex]),
+      [[validReplacement.id, 1], [group.id, 2]], 'new groups go last, the one already there keeps its place')
+    assertStrict.deepEqual(secondBatch.added.map(item => item.groupId), [group.id])
+    assertStrict.equal(secondBatch.added[0].itemId, secondBatch.draftPaper.items[1].id)
+    assertStrict.deepEqual(secondBatch.skippedGroupIds, [validReplacement.id])
+    const repeat = legacyStore.addGroupsToCurrentDraftPaper(batchUser, { groupIds: [group.id, validReplacement.id] })
+    assertStrict.deepEqual(repeat.added, [], 'adding the same paper again adds nothing')
+    assertStrict.equal(repeat.draftPaper.items.length, 2)
+    const batchItemIds = secondBatch.added.map(item => item.itemId)
+    assertStrict.throws(() => legacyStore.removeDraftPaperItems(userId, firstBatch.draftPaper.id, { itemIds: batchItemIds }), /Draft paper not found/)
+    assertStrict.throws(() => legacyStore.removeDraftPaperItems(batchUser, firstBatch.draftPaper.id, { itemIds: [] }), /itemIds is invalid/)
+    const undone = legacyStore.removeDraftPaperItems(batchUser, firstBatch.draftPaper.id, { itemIds: [...batchItemIds, 'draft-item-gone', seed.id] })
+    assertStrict.deepEqual(undone.removedGroupIds, [group.id], 'undo ignores items already gone and items of another draft')
+    assertStrict.deepEqual(undone.draftPaper.items.map(item => [item.groupId, item.orderIndex]), [[validReplacement.id, 1]])
+    legacyDb.prepare('DELETE FROM draft_paper_items WHERE draft_paper_id = ?').run(firstBatch.draftPaper.id)
+    legacyDb.prepare('DELETE FROM draft_papers WHERE id = ?').run(firstBatch.draftPaper.id)
+    assert('whole-paper add appends in order, skips existing groups, rolls back as one and undoes as one', true)
+
     group.passage.materialText = 'Invalid legacy source with no blanks'
     const original = drafts()
     assertStrict.throws(() => legacyStore.updateDraftPaper(userId, valid.id, { title: 'Invalid rename' }), /in-text blank count/)

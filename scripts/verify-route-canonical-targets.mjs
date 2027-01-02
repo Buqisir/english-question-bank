@@ -72,6 +72,7 @@ const BOUNDED = {
 const EXPLICIT = {
   'server/draft-paper/draftPaperRoutes.mjs::^\\/api\\/draft-papers\\/current$': 'only the non-summary read opens the draft',
   'server/draft-paper/draftPaperRoutes.mjs::^\\/api\\/draft-papers\\/current\\/items$': 'the added group comes from the body',
+  'server/draft-paper/draftPaperRoutes.mjs::^\\/api\\/draft-papers\\/current\\/items\\/batch$': 'the added groups come from the body',
   'server/exports/exportRoutes.mjs::^\\/api\\/exports\\/print-(html|pdf)$': 'the groups come from the body',
   'server/paper-browse/paperBrowseOpen.mjs::^\\/api\\/paper-browse\\/open$': 'prepare and open share one read snapshot (preparedWorkset)',
   'server/paper-browse/paperBrowseOpen.mjs::^\\/api\\/paper-browse\\/slice$': 'prepare and open share one read snapshot (preparedWorkset)',

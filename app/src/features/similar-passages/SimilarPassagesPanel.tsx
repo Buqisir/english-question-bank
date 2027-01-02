@@ -15,14 +15,9 @@
  * `notice` (种子零话题标签的诚实空态) rendered verbatim when present.
  *
  * Styling reuses the `.similar-*` / `.paper-browse-lecture-*` class
- * language already established in
- * app/src/features/paper-browse/paperBrowsePage.css (DESIGN.md §7 — no new
- * color literals invented here); this file adds no CSS import of its own —
- * that stylesheet is part of the single app bundle regardless of route
- * (PaperBrowsePage.tsx is statically imported by App.tsx). The handful of
- * panel-specific rules this component needs
- * (`.similar-passages-panel/-head/-sub`) live alongside the rest of the
- * `.similar-*` block in that same file, not duplicated here.
+ * language (DESIGN.md §7 — no new color literals invented here). The cards
+ * and the panel live in similarCards.css, imported here: the paper page's
+ * stylesheet is lazy, so a page must not rely on it (BUB-822).
  *
  * SW-3 parity: a candidate groupId absent from `questionGroupById` (paper-
  * asset analyzed, DB not yet synced) renders thin — disabled add button +
@@ -40,9 +35,11 @@ import { SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
 import { useRowReveal } from '../../shared-ui/useRowReveal.ts'
 import { SimilarCardSkeletons } from './SimilarCardSkeletons.tsx'
+import { compactTopicReasonLabel } from './topicReasonLabel.ts'
 import type { QuestionGroupCard, SimilarPassagesResponse } from '../../domain/questionBank'
 import { sendSimilarPassageFeedback, similarFeedbackFields } from '../../services/similarQuestions.ts'
 import { paperSourceName } from '../../domain/paperSourceName'
+import './similarCards.css'
 import './similarPassagesPanel.css'
 
 export type SimilarPassagesRequestState =
@@ -122,19 +119,6 @@ export type SimilarPassagesPanelProps = {
   onOpenDetail?: (card: QuestionGroupCard) => void
 }
 
-/** 「同话题·人与自我-生活与学习-社区服务」在窄卡上只看得到前半截，看不到真正相同的那一层。
- * 侧栏只留每条话题的最后一层（「同话题·社区服务」），完整的路径放进 title。 */
-function compactTopicReasonLabel(label: string): string {
-  const prefix = '同话题·'
-  if (!label.startsWith(prefix)) return label
-  const leaves = label
-    .slice(prefix.length)
-    .split('/')
-    .map((topic) => topic.split('-').pop()?.trim() || topic.trim())
-    .filter(Boolean)
-  return leaves.length ? `${prefix}${leaves.join('/')}` : label
-}
-
 export function SimilarPassagesPanel(props: SimilarPassagesPanelProps): ReactNode {
   const { request, questionGroupById, onCollapse, onRetry, variant = 'panel', limit, seedGroupId, onRefresh, onOpenDetail } = props
   const rail = variant === 'rail'
@@ -207,9 +191,9 @@ export function SimilarPassagesPanel(props: SimilarPassagesPanelProps): ReactNod
                           <Chip
                             key={`${reason.kind}-${index}`}
                             className="similar-chip"
-                            title={rail && reason.kind === 'topic-match' ? reason.label : undefined}
+                            title={reason.kind === 'topic-match' ? reason.label : undefined}
                           >
-                            {rail && reason.kind === 'topic-match' ? compactTopicReasonLabel(reason.label) : reason.label}
+                            {reason.kind === 'topic-match' ? compactTopicReasonLabel(reason.label) : reason.label}
                           </Chip>
                         ))}
                       </div>

@@ -269,7 +269,7 @@ export function DraftPaperStructure(props: DraftPaperStructureProps): ReactNode 
       />
       {filtering && <p className="draft-toc-hint">清空筛选后可拖动</p>}
       <div className="draft-toc-list draft-paper-rail-list" ref={listRef as Ref<HTMLDivElement> | undefined}>
-        {shown.length === 0 && <p className="draft-paper-rail-empty">{items.length === 0 ? '从搜索结果添加题组。' : '没有对得上的题组。'}</p>}
+        {shown.length === 0 && <p className="draft-paper-rail-empty">{items.length === 0 ? '还没有题组，点「加题」找题。' : '没有对得上的题组。'}</p>}
         <SortableList
           items={ids}
           disabled={filtering}

@@ -408,7 +408,7 @@
 }
 
 /* similar-workbench-swap (E7, plan.md "抽屉"): the swap drawer's own wrapper
-   — everything inside it reuses paperBrowsePage.css's `.similar-*` token
+   — everything inside it reuses similarCards.css's `.similar-*` token
    language verbatim (head/sub/rcard/chip/btn/pool-note, DESIGN.md §7 — no
    new color literal here either), this rule only gives it the same flex
    layout `.similar-passages-panel` uses minus that class's dashed
@@ -423,7 +423,7 @@
 /* 换篇栏头上的「返回目录」：Owner 2026-11-14 决定 #1 换成 Button 淡墨小号以后，共用的 .similar-backlink 给了右负边距
  * （paperBrowsePage.css）。左栏窄（约 208px）、外层会裁掉超出的部分，右负边距会让字和悬停的底被切掉一截（改后第一次拍到），
  * 这里不要右负边距；也不让键被标题挤窄（改前字被挤成两行，Button 的字不折行，挤窄会被截断），让标题去折行。
- * 覆盖：本条 (0,4,0) 盖过 paperBrowsePage.css 的 .eqb-button.similar-backlink (0,2,0)。 */
+ * 覆盖：本条 (0,4,0) 盖过 similarCards.css 的 .eqb-button.similar-backlink (0,2,0)。 */
 .draft-swap-drawer .similar-passages-head > .eqb-button.similar-backlink {
   flex-shrink: 0;
   margin-right: 0;
@@ -432,16 +432,31 @@
 /* 换篇栏卡片（DraftPaperRail.tsx）：理由小签那一行放在卡片底部、跨满整张卡（胶囊第二轮，2026-11-14）。
  * 胶囊不折行、放不下打省略号以后，挤在标题左栏（约 90px）里连短理由都被截成「同话题：…」；跨满后有约 166px，
  * 短理由能写全，只有特别长的才打省略号。
- * 覆盖：前两条 (0,2,0) 盖过 paperBrowsePage.css 的 .similar-rcard / .similar-rcard-body (0,1,0)，只在换篇栏里：
+ * 覆盖：前两条 (0,2,0) 盖过 similarCards.css 的 .similar-rcard / .similar-rcard-body (0,1,0)，只在换篇栏里：
  * 卡片允许换行（第一行标题 + 两个键，第二行小签）；标题栏的基准宽度归零，让它和两个键分第一行，
  * 不然按标题的整行宽度算会把两个键挤到下一行。首页相似篇章面板的卡片不受影响。 */
 .draft-swap-drawer .similar-rcard {
+  cursor: default;
   flex-wrap: wrap;
   row-gap: 8px;
 }
 
 .draft-swap-drawer .similar-rcard-body {
   flex: 1 1 0;
+}
+
+/* 大意：帮老师不点开就知道讲什么，最多两行，整句在 title 里。 */
+.draft-swap-drawer .similar-rcard-summary {
+  display: -webkit-box;
+  flex: 1 0 100%;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--eqb-color-text);
+  font-size: var(--eqb-font-size-sm);
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .draft-swap-drawer .similar-rcard-chips--foot {
@@ -1178,11 +1193,18 @@
 
 /* 覆盖（BUB-467）：右栏只有约 400 宽，首页卷行尾的「草稿卷已用 N 篇」在这里挤得卷名一字一行；
    而且这里每篇行上已经是「已加入」，这句重复，藏掉。卷名太长时一行截断，不竖着折。
-   本条 (0,2,0) 盖过 ConciergePaperRow.css .concierge-paper-indraft (0,1,0)。 */
+   第一条 (0,2,0) 盖过 ConciergePaperRow.css .concierge-paper-indraft (0,1,0)；卷名几条 (0,4,0) 盖过整卷行折行的 (0,3,0)，
+   原来 (0,2,0) 盖不过，年份、卷名、月份竖着折成三行（BUB-822）。 */
 .draft-add-panel .concierge-paper-indraft {
   display: none;
 }
-.draft-add-panel .concierge-paper-headline {
+.draft-add-panel .concierge-paper-row[data-canonical] .concierge-paper-title-line {
+  flex-wrap: nowrap;
+}
+.draft-add-panel .concierge-paper-row .concierge-paper-sourcetype {
+  flex: none;
+}
+.draft-add-panel .concierge-paper-row[data-canonical] .concierge-paper-headline {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;

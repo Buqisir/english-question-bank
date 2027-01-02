@@ -38,7 +38,7 @@
  *     header parsed from `group.section` (see `parseSectionGroupLabel`).
  */
 
-import { memo, useEffect, useId, type ReactNode } from 'react'
+import { memo, useContext, useEffect, useId, useMemo, type ReactNode } from 'react'
 import { ChevronDown, Eye } from '../icons'
 import { DisclosureIcon } from '../icons/MotionIcons'
 import { iconMotionInput } from '../icons/motionInput'
@@ -59,6 +59,8 @@ import { HighlightText } from '../shared-ui/HighlightText.tsx'
 import { excerptHighlightTerms, excerptSegments } from './passageLocateHits.ts'
 import type { SimilarPassagesRequestState } from '../features/similar-passages/SimilarPassagesPanel'
 import { SERVER_REASON } from './reason.ts'
+import { WholePaperDraftButton } from '../shared-ui/WholePaperDraftButton.tsx'
+import { WholePaperDraftContext } from '../shared-ui/draftAddContext.ts'
 import { SOURCE_TYPE_LABEL } from './sourceTypeLabel.ts'
 import { sortByPaperOrder } from '../domain/groupDisplayName.ts'
 import { communityLine, communityShortLine, useCommunityUsage } from '../features/community/communityUsage.ts'
@@ -99,6 +101,15 @@ function headlineTitle(paper: PaperResult, shortHeadline: string): string {
 /** Only whole-paper Screen admission advertises a whole-paper entry. */
 function findRowPaperId(paper: PaperResult): string | null {
   return paper.groups[0]?.group.canonicalPaperId || null
+}
+
+/** 展开后最上面那一条：整卷加入草稿卷（BUB-326）。搜索和筛选的行只带命中的几组，这里从全库取整套卷。 */
+function WholePaperBar({ paperId, questionGroupById }: { paperId: string; questionGroupById: Map<string, QuestionGroupCard> }): ReactNode {
+  const groups = useMemo(() => sortByPaperOrder(
+    [...questionGroupById.values()].filter(group => group.canonicalPaperId === paperId), group => group,
+  ), [paperId, questionGroupById])
+  if (!useContext(WholePaperDraftContext)) return null
+  return <div className="concierge-whole-paper-bar"><WholePaperDraftButton paperId={paperId} groups={groups} /></div>
 }
 
 /**
@@ -339,7 +350,7 @@ function ConciergePaperRowView(props: ConciergePaperRowProps): ReactNode {
         {variant === 'feed' && showGroupCount && (
           <span className="concierge-paper-hitcount">{paper.hitCount} 篇章</span>
         )}
-        {!rowPaperId && <span className="concierge-paper-hitcount">整卷未上线</span>}
+        {!usagePaperId && <span className="concierge-paper-hitcount">整卷未上线</span>}
         {/* Owner 2026-11-14 决定 #4：「看整卷」换成 shared-ui/Button；BUB-803 起是真链接（ButtonLink），能中键开新标签。它嵌在行头里（行头才是滑块列表的项），
             滑块停在这一行时它悬停会自己垫一块底（button.css 嵌在行里的键）。 */}
         {rowPaperId && (
@@ -372,6 +383,7 @@ function ConciergePaperRowView(props: ConciergePaperRowProps): ReactNode {
       {/* 折叠块（全站过渡二期 BUB-500）：展开时这一行不动，内容原地淡入、跟着下面那一行的上边露出来，下面的行走过去；
           收起反过来。改开合前由 ConciergeDesk 在点击处理里 armFlip。收起时外层留着（hidden），aria-controls 一直指得到。 */}
       <Fold as="section" open={expanded} id={detailId} className="concierge-paper-detail" aria-live="polite">
+          {usagePaperId && <WholePaperBar paperId={usagePaperId} questionGroupById={questionGroupById} />}
           <FluidHoverList
             as="ul"
             className="concierge-group-index"

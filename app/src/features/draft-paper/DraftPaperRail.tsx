@@ -8,6 +8,9 @@ import { useRowReveal } from '../../shared-ui/useRowReveal.ts'
 import type { QuestionGroupCard } from '../../domain/questionBank'
 import { groupDisplayName } from '../../domain/groupDisplayName'
 import { SimilarRecipeInfo, type SimilarPassagesRequestState } from '../similar-passages/SimilarPassagesPanel'
+import { compactTopicReasonLabel } from '../similar-passages/topicReasonLabel.ts'
+import '../similar-passages/similarCards.css'
+import { compactSummary } from '../../concierge/passageText.ts'
 import { InfoButton } from '../../shared-ui/InfoButton.tsx'
 import { SimilarCardSkeletons } from '../similar-passages/SimilarCardSkeletons.tsx'
 
@@ -89,6 +92,7 @@ export function DraftPaperSwapDrawer(props: DraftPaperSwapDrawerProps): ReactNod
                 const isThin = !group
                 const alreadyInDraft = existingGroupIds.has(result.groupId)
                 const disabled = isThin || alreadyInDraft
+                const summary = group ? compactSummary(group) : ''
                 const title = alreadyInDraft
                   ? '已在草稿卷中'
                   : isThin
@@ -127,10 +131,11 @@ export function DraftPaperSwapDrawer(props: DraftPaperSwapDrawerProps): ReactNod
                     {/* 胶囊第二轮（2026-11-14）：换篇栏只有 208 宽，理由小签挤在标题左栏里，胶囊不折行以后连「同话题：人与自然」
                         都只剩「同话题：…」。这里把这一行挪到卡片底部、两个键下面，跨满整张卡（DraftPaperWorkbench.css .draft-swap-drawer）。
                         首页相似篇章面板（SimilarPassagesPanel.tsx）不动。 */}
+                    {summary && <p className="similar-rcard-summary" title={summary}>{summary}</p>}
                     <div className="similar-rcard-chips similar-rcard-chips--foot">
                       {result.reasons.map((reason, index) => (
-                        <Chip key={`${reason.kind}-${index}`} className="similar-chip">
-                          {reason.label}
+                        <Chip key={`${reason.kind}-${index}`} className="similar-chip" title={reason.kind === 'topic-match' ? reason.label : undefined}>
+                          {reason.kind === 'topic-match' ? compactTopicReasonLabel(reason.label) : reason.label}
                         </Chip>
                       ))}
                     </div>

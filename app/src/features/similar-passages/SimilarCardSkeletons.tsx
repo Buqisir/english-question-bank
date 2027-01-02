@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react'
 import { Skeleton } from '../../shared-ui/Skeleton.tsx'
+import './similarCards.css'
 
 /**
  * 相似候选卡在等时的灰块（等待第六轮，2026-11-15；DESIGN.md §5「Waiting 等待」：整块内容还没来时，按真东西的位置和大小画灰块）。
  * 原来三处都是一行字的「加载中」：讲评栏「配相似 / 相似篇章」（SimilarQuestionsRailView）、首页和详情页的「相似篇章」
  * （SimilarPassagesPanel）、草稿卷换篇抽屉（DraftPaperRail 的 DraftPaperSwapDrawer）。
  * 照真卡画 3 张：外框、内边距、行高都用真卡同一套 class（.similar-rcard、.similar-rcard-title、.similar-rcard-source、
- * .similar-rcard-chips，样子在 paperBrowsePage.css），灰块放在字的位置（Skeleton inline），一张卡和真卡一样高。
+ * .similar-rcard-chips，样子在 similarCards.css），灰块放在字的位置（Skeleton inline），一张卡和真卡一样高。
  * 三处的卡不一样，按 variant 画：
  * - rail   讲评栏：左边勾选框，正文三行（标题、出处、理由小签）。
  * - panel  相似篇章面板：正文三行，右边一个「加入草稿卷」键。

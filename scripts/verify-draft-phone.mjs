@@ -22,6 +22,18 @@ import { createServer } from '../app/node_modules/vite/dist/node/index.js'
 import { chromium, devices } from '../app/node_modules/playwright/index.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+// 加题（BUB-822）和整卷加入（BUB-326）用的题库：一套上线的卷三组（其中一组没法组卷），一套没上线的卷一组。
+const bankCard = (id, paperName, section, canonicalPaperId, extra = {}) => ({
+  id, title: `${paperName} ${section}`, source: '样例', sourceType: 'mock_exam', year: 2025, region: '山东', paperName, section,
+  passageTitle: `海洋 ${section}`, summary: '海洋保护', groupType: 'reading', questionCount: 4, difficulty: 'medium', tags: ['海洋'],
+  topicLabels: [], hit: 'The ocean is changing.', answerPreview: '', defaultScore: 2.5, canonicalPaperId,
+  canAddToDraftPaper: true, draftPaperButtonState: 'add', currentDraftPaperId: null, printUnavailableReason: null, ...extra })
+const BANK = [
+  bankCard('bank-C', '海洋联考', '阅读理解 C', 'paper-online', { canAddToDraftPaper: false, draftPaperButtonState: 'disabled', printUnavailableReason: '存在空选项' }),
+  bankCard('bank-B', '海洋联考', '阅读理解 B', 'paper-online'),
+  bankCard('bank-A', '海洋联考', '阅读理解 A', 'paper-online'),
+  bankCard('bank-off', '海洋散题', '阅读理解 A', null),
+]
 const server = await createServer({
   root: path.join(root, 'app'),
   logLevel: 'error',
@@ -41,7 +53,7 @@ const server = await createServer({
           history.replaceState(null, '', location.pathname + '?surface=print');
           createRoot(document.getElementById('root')).render(React.createElement(DraftPaperWorkbench, {
             draftPaperId: 'A', onBackToWorkbench() {}, shellNav: {user: null, onLogout() {}},
-            questionGroupById: new Map()
+            questionGroupById: new Map(${JSON.stringify(BANK)}.map(group => [group.id, group]))
           }));
         </script>`))
       })
@@ -72,6 +84,8 @@ page.on('pageerror', e => errors.push(e.message))
 const draft = { id: 'A', title: 'Draft A', items: [1, 2, 3, 4].map(item), itemCount: 4, totalQuestions: 16,
   printForm: 'a4', printHtml: '', studentLabel: null }
 const writes = []
+let failBatch = false
+let loseBatchReply = false
 function paginatedHtml() {
   const block = (id) => `<section class="question-group" data-group-id="${id}" style="height:300px;margin:0 60px 24px">${id}</section>`
   const ids = draft.items.map(i => i.groupId)
@@ -101,6 +115,34 @@ await page.route('**/api/**', async route => {
     const body = request.postDataJSON()
     writes.push({ method, pathname, body })
     draft.items = draft.items.map(i => i.id === pathname.split('/').at(-1) ? { ...i, ...body } : i)
+    return json({ draftPaper: structuredClone(draft) })
+  }
+  if (pathname === '/api/draft-papers/current/items/batch') {
+    const body = request.postDataJSON()
+    writes.push({ method, pathname, body })
+    if (failBatch) return route.fulfill({ status: 400, json: { error: 'refused' } })
+    const added = body.groupIds.filter(id => !draft.items.some(i => i.groupId === id)).map(groupId => ({ groupId, itemId: `whole-${groupId}` }))
+    draft.items = [...draft.items, ...added.map(({ groupId, itemId }, n) => ({ ...item(9), id: itemId, groupId, orderIndex: draft.items.length + n + 1,
+      questionGroup: BANK.find(group => group.id === groupId) }))]
+    if (loseBatchReply) return route.abort('connectionreset') // 存上了，回信丢了
+    return route.fulfill({ status: 201, json: { draftPaper: structuredClone(draft), added, skippedGroupIds: [] } })
+  }
+  if (pathname === '/api/draft-papers/A/items/remove') {
+    const body = request.postDataJSON()
+    writes.push({ method, pathname, body })
+    const gone = draft.items.filter(i => body.itemIds.includes(i.id))
+    draft.items = draft.items.filter(i => !gone.includes(i))
+    return json({ draftPaper: structuredClone(draft), removedGroupIds: gone.map(i => i.groupId) })
+  }
+  if (pathname === '/api/question-groups') return json({ questionGroups: BANK.map(group => draft.items.some(i => i.groupId === group.id)
+    ? { ...group, currentDraftPaperId: 'A', draftPaperButtonState: 'in_current_draft', canAddToDraftPaper: false } : group) })
+  if (pathname === '/api/draft-papers/current' && !request.url().includes('summary')) return json({ draftPaper: structuredClone(draft) })
+  if (pathname === '/api/draft-papers/current' && request.url().includes('summary')) return json({ draftSummary: { id: 'A', count: draft.items.length } })
+  if (method === 'POST' && /^\/api\/draft-papers\/(A|current)\/items$/.test(pathname)) {
+    const body = request.postDataJSON()
+    writes.push({ method, pathname, body })
+    draft.items = [...draft.items, { ...item(9), id: `added-${body.groupId}`, groupId: body.groupId, orderIndex: draft.items.length + 1,
+      questionGroup: { ...BANK.find(group => group.id === body.groupId) } }]
     return json({ draftPaper: structuredClone(draft) })
   }
   if (method !== 'GET') return route.fulfill({ status: 500, json: { error: `unexpected ${method} ${pathname}` } })
@@ -289,6 +331,31 @@ try {
   await sheet.locator('.draft-phone-sheet-close').tap()
   await settle()
 
+  // 加题（BUB-822）：结构页有键，从底部升起，搜、加都不离开草稿卷。
+  await tab('结构').tap()
+  await settle()
+  const addButton = page.locator('.draft-phone-add')
+  const addSheet = page.locator('.draft-phone-add-sheet')
+  check('结构 has 加题, 44 tall', (await box(addButton)).height >= 44)
+  await addButton.tap()
+  await addSheet.getByPlaceholder('篇名、话题、年份、地区').fill('海洋')
+  await addSheet.getByPlaceholder('篇名、话题、年份、地区').press('Enter')
+  await addSheet.locator('.concierge-paper-row').nth(1).waitFor()
+  await settle()
+  const offlineMarks = root => root.locator('.concierge-paper-row').evaluateAll(rows => rows.map(row => [row.textContent.includes('海洋联考') ? 'online' : 'offline', row.textContent.includes('整卷未上线')]).sort())
+  const panelMarks = JSON.stringify(await offlineMarks(addSheet))
+  check('加题 says 整卷未上线 only on the paper that is not online', panelMarks === '[["offline",true],["online",false]]', panelMarks)
+  check('加题 has no whole-paper button', await addSheet.locator('.whole-paper-draft-add').count() === 0)
+  const beforeAdd = writes.length
+  await addSheet.locator('.concierge-group-row-add').first().tap()
+  await page.waitForFunction(() => document.querySelector('.draft-phone-add-sheet')?.textContent.includes('已加入'))
+  check('adding sends one POST and keeps the sheet open', writes.slice(beforeAdd).filter(w => w.method === 'POST').length === 1 && await addSheet.count() === 1, JSON.stringify(writes.slice(beforeAdd)))
+  await page.keyboard.press('Escape')
+  await settle()
+  check('Esc closes 加题, focus goes back to the button, the new group is in 结构',
+    await addSheet.count() === 0 && await addButton.evaluate(el => el === document.activeElement)
+      && await page.locator('.draft-structure-body.is-phone .draft-toc-row[data-draft-group-id^="bank-"]').count() === 1)
+
   // 7
   await tab('设置').tap()
   await settle()
@@ -303,10 +370,59 @@ try {
   check('641 wide is the desktop skeleton (no tabs, page rail and band back)',
     await page.locator('.eqb-bottom-tabs').count() === 0 && await page.locator('.draft-page-rail').count() === 1 && await page.locator('.draft-band').count() === 1)
 
+  // 首页（真 App，接口是假的，BUB-822、BUB-326）：和加题面板说法一致；整卷加入取整套、按卷面先后、一次请求，撤销一次移出。
+  draft.items = [item(1)]
+  await page.setViewportSize({ width: 390, height: 664 })
+  await page.goto(new URL('/?view=browse', url).href)
+  const homeRow = name => page.locator('.concierge-paper-row').filter({ hasText: name })
+  const whole = page.locator('.whole-paper-draft-add')
+  const toast = page.locator('.whole-paper-draft-toast')
+  const pill = count => page.waitForFunction(n => document.querySelector('.basket-chip')?.textContent.includes(n), String(count))
+  const openOnline = async () => {
+    await homeRow('海洋联考').waitFor()
+    if (!await whole.count()) await homeRow('海洋联考').locator('[aria-controls]').first().tap()
+    await whole.waitFor()
+  }
+  await openOnline()
+  check('home describes the same papers the same way as 加题', JSON.stringify(await offlineMarks(page)) === panelMarks, JSON.stringify(await offlineMarks(page)))
+  check('the whole-paper button is 44 tall on a phone', (await box(whole)).height >= 44)
+  const sent = () => writes.slice(homeWrites).map(w => `${w.pathname.split('/').slice(3).join('/')} ${(w.body.groupIds ?? w.body.itemIds).join(',')}`)
+  const homeWrites = writes.length
+  failBatch = true
+  await whole.tap()
+  await toast.filter({ hasText: '没成功' }).waitFor()
+  check('a refused batch says so and adds nothing', draft.items.length === 1 && await toast.getByRole('button', { name: '撤销' }).count() === 0, await toast.textContent())
+  failBatch = false
+  await whole.tap()
+  await toast.filter({ hasText: '已加入 2 组' }).waitFor()
+  await pill(3)
+  check('the whole paper goes in paper order in one request, the unprintable group is named',
+    sent()[1] === 'current/items/batch bank-A,bank-B' && sent().length === 2 && /暂不可组卷/.test(await toast.textContent()), JSON.stringify([sent(), await toast.textContent()]))
+  await toast.getByRole('button', { name: '撤销' }).tap()
+  await toast.filter({ hasText: '已移出 2 组' }).waitFor()
+  await pill(1)
+  check('undo takes the whole batch out in one request and leaves the rest', sent().length === 3 && sent()[2] === 'A/items/remove whole-bank-A,whole-bank-B'
+    && draft.items.map(i => i.id).join() === 'A-1', JSON.stringify(sent()))
+  await whole.tap()
+  await toast.filter({ hasText: '已加入 2 组' }).waitFor()
+  await whole.tap()
+  await toast.filter({ hasText: '都已在草稿卷' }).waitFor()
+  check('a second tap sends nothing and says so', sent().length === 4, JSON.stringify(sent()))
+  draft.items = [item(1)]
+  loseBatchReply = true
+  await page.reload()
+  await openOnline()
+  await whole.tap()
+  await toast.filter({ hasText: '整卷已在草稿卷' }).waitFor()
+  await pill(3)
+  check('a lost reply that did land is read back: no count, no undo, never sent twice', sent().length === 5
+    && await toast.getByRole('button', { name: '撤销' }).count() === 0, JSON.stringify([sent(), await toast.textContent()]))
+
   check('no page errors', errors.length === 0, errors.join('\n'))
 } catch (error) {
   failed += 1
   console.error(`FAIL unexpected: ${error.stack || error}`)
+  if (errors.length) console.error(errors.join('\n'))
   if (process.env.DRAFT_PHONE_SHOT) await page.screenshot({ path: process.env.DRAFT_PHONE_SHOT }).catch(() => {})
 } finally {
   await browser.close()

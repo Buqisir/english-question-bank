@@ -154,6 +154,34 @@ export async function addGroupToCurrentDraftPaper(groupId: string): Promise<{ dr
   return { draftPaper: withBlockItems(data.draftPaper), addedItemId: data.addedItemId ?? null }
 }
 
+/** 整卷加入当前草稿卷（BUB-326）：一次请求，已经在卷里的由服务器跳过；要么都加上，要么都不加。 */
+export async function addGroupsToCurrentDraftPaper(groupIds: string[]): Promise<{
+  draftPaper: DraftPaper
+  added: Array<{ groupId: string; itemId: string }>
+  skippedGroupIds: string[]
+}> {
+  const response = await draftWriteFetch(apiPath('/api/draft-papers/current/items/batch'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ groupIds }),
+  })
+  if (!response.ok) throw await apiErrorFromResponse(response)
+  const data = (await response.json()) as { draftPaper: DraftPaper; added: Array<{ groupId: string; itemId: string }>; skippedGroupIds: string[] }
+  return { ...data, draftPaper: withBlockItems(data.draftPaper) }
+}
+
+/** 一次移出几组（撤销整卷加入）；已经不在卷里的由服务器跳过，removedGroupIds 是真正移出的。 */
+export async function removeDraftPaperItems(draftPaperId: string, itemIds: string[]): Promise<{ draftPaper: DraftPaper; removedGroupIds: string[] }> {
+  const response = await draftWriteFetch(apiPath(`/api/draft-papers/${encodeURIComponent(draftPaperId)}/items/remove`), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ itemIds }),
+  })
+  if (!response.ok) throw await apiErrorFromResponse(response)
+  const data = (await response.json()) as { draftPaper: DraftPaper; removedGroupIds: string[] }
+  return { ...data, draftPaper: withBlockItems(data.draftPaper) }
+}
+
 /** 草稿卷内容块（单句语法填空等）放进当前草稿卷（没有就新建），放在最后。 */
 export async function addBlockToCurrentDraftPaper(
   kind: string,

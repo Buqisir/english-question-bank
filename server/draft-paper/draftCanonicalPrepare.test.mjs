@@ -101,6 +101,7 @@ test('every draft edit prepares the draft\'s source papers before the synchronou
     ['PATCH', '/api/draft-papers/draft-1', 'updateDraftPaper'],
     ['POST', '/api/draft-papers/draft-1/items', 'insertDraftPaperItem'],
     ['POST', '/api/draft-papers/draft-1/items/restore', 'restoreDraftPaperItem'],
+    ['POST', '/api/draft-papers/draft-1/items/remove', 'removeDraftPaperItems'],
     ['POST', '/api/draft-papers/draft-1/items/item-1/replace', 'replaceDraftPaperItem'],
     ['PATCH', '/api/draft-papers/draft-1/items/item-1', 'patchDraftPaperItem'],
     ['DELETE', '/api/draft-papers/draft-1/items/item-1', 'deleteDraftPaperItem', { body: false }],
@@ -145,6 +146,10 @@ function coldCountingContext() {
     editOpens(['paper-a', 'paper-b', 'paper-cold'])
     return { draftPaper: { id: 'current', items: [] }, addedItemId: 'x' }
   }
+  context.draftPaperStore.addGroupsToCurrentDraftPaper = () => {
+    editOpens(['paper-a', 'paper-b', 'paper-cold'])
+    return { draftPaper: { id: 'current', items: [] }, added: [], skippedGroupIds: [] }
+  }
   return context
 }
 
@@ -154,6 +159,7 @@ test('adding a group from a cold paper validates nothing cold on the serving thr
     ['POST', '/api/draft-papers/draft-1/items/restore', { groupId: 'g-cold' }],
     ['POST', '/api/draft-papers/draft-1/items/item-1/replace', { targetGroupId: 'g-cold' }],
     ['POST', '/api/draft-papers/current/items', { groupId: 'g-cold' }],
+    ['POST', '/api/draft-papers/current/items/batch', { groupIds: ['g-warm', 'g-cold'] }],
   ]
   for (const [method, path, body] of adds) {
     const context = coldCountingContext()

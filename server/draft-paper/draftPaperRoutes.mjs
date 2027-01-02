@@ -2,7 +2,7 @@ import { defineRoute } from '../router/index.mjs'
 import { assertSameOrigin } from '../paper-translation/csrf.mjs'
 import { DRAFT_PAPER_PRODUCTS, requireDraftPaperProduct } from '../../shared/draftPaperProducts.mjs'
 import { paperFontUnavailableResponse, withWebPaperFonts } from '../paper-fonts.mjs'
-import { derivePageBreakSuggestions, derivePageBreakSuggestionsFromSpans } from './draftPaperStore.mjs'
+import { DRAFT_BATCH_MAX, derivePageBreakSuggestions, derivePageBreakSuggestionsFromSpans } from './draftPaperStore.mjs'
 import { recordServerPhase, timeServerPhase, withServerTiming } from '../serverTiming.mjs'
 import { transientErrorCode, transientErrorResponse } from '../renderErrors.mjs'
 import { CreateRequestError, createRequestId, createdTargetId } from '../user-data/createRequests.mjs'
@@ -306,6 +306,22 @@ function draftPaperRouteList() {
       }
     }),
 
+    // 整卷加入当前草稿卷（BUB-326）：一次请求加一套卷的各组，要么都加上，要么都不加。
+    defineRoute('POST', /^\/api\/draft-papers\/current\/items\/batch$/, async ({ request, response, context }) => {
+      const userId = context.resolveDataUserId(context)
+      const input = await context.readJsonBody(request, { maxBytes: 20_000 })
+      const groupIds = Array.isArray(input?.groupIds) ? input.groupIds.slice(0, DRAFT_BATCH_MAX) : []
+      await prepareDraftSources(context, () => [...new Set([
+        ...context.draftPaperStore.currentCanonicalSourcePaperIds(userId),
+        ...groupIds.flatMap(groupId => addedGroupPaperIds(context, groupId)),
+      ])])
+      try {
+        context.sendJson(response, 201, context.draftPaperStore.addGroupsToCurrentDraftPaper(userId, input))
+      } catch (error) {
+        sendDraftMutationError(response, context, error)
+      }
+    }),
+
     // 草稿卷内容块（draftPaperBlocks.mjs）：加到当前草稿卷（没有就新建）。
     defineRoute('POST', /^\/api\/draft-papers\/current\/blocks$/, async ({ request, response, context }) => {
       const userId = context.resolveDataUserId(context)
@@ -391,6 +407,18 @@ function draftPaperRouteList() {
           },
         )
         context.sendJson(response, 201, { draftPaper })
+      } catch (error) {
+        sendDraftMutationError(response, context, error)
+      }
+    }),
+
+    // 撤销整卷加入：一次移出那一批。不记 improvementLog 的 removed：那是老师不要哪一篇，这里是整批反悔。
+    defineRoute('POST', /^\/api\/draft-papers\/([^/]+)\/items\/remove$/, async ({ request, response, match, context }) => {
+      const userId = context.resolveDataUserId(context)
+      const input = await context.readJsonBody(request, { maxBytes: 20_000 })
+      try {
+        const result = context.draftPaperStore.removeDraftPaperItems(userId, decodeURIComponent(match[1]), input)
+        context.sendJson(response, 200, result)
       } catch (error) {
         sendDraftMutationError(response, context, error)
       }

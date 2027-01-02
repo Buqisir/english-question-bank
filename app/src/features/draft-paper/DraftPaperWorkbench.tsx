@@ -1499,6 +1499,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   const phoneScrollRef = useRef<Record<DraftPhoneTab, number>>({ structure: 0, paper: 0, settings: 0 })
   const phoneTabRef = useRef(phoneTab)
   const [phoneSwapSnap, setPhoneSwapSnap] = useState<'half' | 'full'>('full')
+  const [phoneAddSnap, setPhoneAddSnap] = useState<'half' | 'full'>('full')
   // 手机卷面上单击刚选中、还没确认不是双击（300ms）：选中框先出，操作面板先不升。
   const [phoneSheetHeld, setPhoneSheetHeld] = useState(false)
   // 换了标签（等确认的定时器随卷面缩放一起停了）或选中没了：不再压着面板。
@@ -3810,7 +3811,13 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     add: addFromPanel,
     undo: undoPanelAdd,
     // 加题面板里的「已加入」：卷面滚到这一组并选中（本来就在这份卷上）。
-    openDraft: (_draftId, groupId) => pickGroupFromRail(groupId),
+    // 手机上面板盖着卷面：先收起，切到「卷面」再滚过去。
+    openDraft: (_draftId, groupId) => {
+      if (!phone) return pickGroupFromRail(groupId)
+      closePhoneAdd()
+      switchPhoneTab('paper')
+      window.requestAnimationFrame(() => pickGroupFromRail(groupId))
+    },
     draftHref: () => window.location.href,
   }
 
@@ -4500,7 +4507,14 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
   function openAddPanel() {
     if (swapSeedItemId) handleSwapCollapse()
     setSettingsOpen(false)
+    if (phone) setSelectedGroupId(null)
+    setPhoneAddSnap('full')
     setAddPanelOpen(true)
+  }
+  // 手机「加题」面板收起（拖走、Esc、×）：焦点回到概况行的「加题」。
+  function closePhoneAdd() {
+    setAddPanelOpen(false)
+    window.requestAnimationFrame(() => document.querySelector<HTMLElement>('.draft-phone-add')?.focus({ preventScroll: true }))
   }
   const sidePanelMode: 'swap' | 'add' | 'settings' = swapSeedItem ? 'swap' : addPanelOpen ? 'add' : 'settings'
 
@@ -4538,9 +4552,19 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
     </div>
   )
 
+  // 加题：电脑上在右栏，手机上在底部面板，同一份。
+  const addPanel = (
+    <DraftAddPanel
+      questionGroups={allQuestionGroups}
+      existingGroupIds={draftGroupIds}
+      draftPaperId={draftPaper.id}
+      actions={panelAddActions}
+    />
+  )
+
   // 手机：选中一组后底部的操作面板（DraftPhoneGroupSheet）。和电脑操作带同一套动作，多一个「在卷面上看」（在结构标签时）。
   // 移除后不自动选下一组，面板收起，给「已移出 · 撤销」（方案「手机上删完收起底部操作，不自动选」）。
-  const phoneGroupSheet = phone && selectedItem && !swapSeedItem && phoneTab !== 'settings' && !phoneSheetHeld ? (() => {
+  const phoneGroupSheet = phone && selectedItem && !swapSeedItem && !addPanelOpen && phoneTab !== 'settings' && !phoneSheetHeld ? (() => {
     const item = selectedItem
     const fullIndex = draftPaper.items.findIndex((entry) => entry.id === item.id)
     const range = groupPageRange(railFaces, item.groupId)
@@ -4719,6 +4743,8 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
               <p className="draft-phone-summary" role={slowShown ? 'status' : undefined}>
                 {slowShown ? <><InlineWaitDots pending size="sm" />排版中</> : bandSummary}
               </p>
+              <Button tone="strong" size="sm" className="draft-phone-add" icon={<Plus size={16} aria-hidden="true" />}
+                aria-expanded={addPanelOpen} onClick={openAddPanel}>加题</Button>
               <span className="draft-phone-history">
                 <Button tone="subtle" size="sm" className="draft-phone-undo" disabled={!historyState.canUndo || writeUncertain}
                   aria-label={historyState.undoLabel ? `撤销：${historyState.undoLabel}` : '撤销'} onClick={() => runHistory('undo')}>撤销</Button>
@@ -5102,12 +5128,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                 onAdd={applySwapAdd}
               />
             ) : sidePanelMode === 'add' ? (
-              <DraftAddPanel
-                questionGroups={allQuestionGroups}
-                existingGroupIds={draftGroupIds}
-                draftPaperId={draftPaper.id}
-                actions={panelAddActions}
-              />
+              addPanel
             ) : settingsBody}
           </SidePanel>
           )}
@@ -5153,6 +5174,25 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
                 onReplace={applySwapReplace}
                 onAdd={applySwapAdd}
               />
+            </DockedSheet>
+          )}
+          {/* 手机加题（BUB-822）：和电脑右栏同一个找题面板，放进同一种底部面板。 */}
+          {addPanelOpen && !swapSeedItem && (
+            <DockedSheet
+              label="加题"
+              className="draft-phone-swap-sheet draft-phone-add-sheet"
+              snap={phoneAddSnap}
+              snaps={['half', 'full']}
+              hints={{ half: '', full: '' }}
+              onSnapChange={(next) => (next === 'peek' ? closePhoneAdd() : setPhoneAddSnap(next))}
+              onDismiss={closePhoneAdd}
+              peek={(
+                <div className="draft-phone-sheet-head">
+                  <p className="draft-phone-sheet-title"><span className="draft-phone-sheet-name">加题</span></p>
+                </div>
+              )}
+            >
+              {addPanel}
             </DockedSheet>
           )}
           <DraftPhoneTabs value={phoneTab} onChange={switchPhoneTab} />

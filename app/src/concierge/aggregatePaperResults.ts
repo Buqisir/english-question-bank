@@ -8,7 +8,7 @@
  * 重要事实:
  *   - QuestionGroup 仍然是最小加入单位。本聚合只改"展示分桶"。
  *   - 草稿卷 (App.basket) 仍然按 group.id 加入。
- *   - 我们绝不在前端编造一张"整卷"进入 basket。
+ *   - 我们绝不在前端编造一张"整卷"进入 basket：「整卷加入草稿卷」（BUB-326）也是把各个题组加进去。
  *
  * Bucket key:
  *   `${paperName}__${year}__${region}` —— 三段组合保证稳定。
