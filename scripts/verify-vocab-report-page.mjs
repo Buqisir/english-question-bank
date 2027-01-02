@@ -160,7 +160,7 @@ try {
   assert.doesNotMatch(await fresh.title(), /本卷/)
   arrive({ paper: { paperId: 'paper-fixture', shortTitle: '2022 新 I', title: null }, items: [], counts: {}, answersIncluded: true })
   await heading.getByText('2022 新 I').waitFor()
-  assert.equal(await fresh.title(), '2022 新 I · 本卷词汇')
+  assert.equal(await fresh.title(), '2022 新 I · 本卷词汇 · 獭石')
   // 报告先到、词表还没到：卷名用报告带来的，打印那张也是，不留骨架、不写「本卷」。
   paperName = new Promise(resolve => { arrive = resolve })
   const early = await open({ width: 1470, height: 801 }, '', { ...report, shortTitle: '2023 新 II' })

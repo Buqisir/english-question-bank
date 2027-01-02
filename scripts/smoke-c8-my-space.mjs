@@ -1031,7 +1031,8 @@ async function homeAndDraftShelf(page, origin, username, artifact) {
   const afterDelete = (await (await page.request.get(`${origin}/api/my-space/drafts`)).json()).draftPapers
   assert.equal(afterDelete.some((draft) => draft.id === 'draft-smoke-delete'), false)
   assert.equal((await page.request.delete(`${origin}/api/draft-papers/draft-smoke-delete`)).status(), 404)
-  await page.getByRole('link', { name: '个人空间', exact: true }).first().click()
+  // 页内的返回链接；顶栏也有一个同名的链接（BUB-803）。
+  await page.locator('main').getByRole('link', { name: '个人空间', exact: true }).click()
   await page.waitForURL((url) => url.searchParams.get('view') === 'my-space' && !url.searchParams.get('spaceSection'))
   // 第一版小海湾先只给 Owner 看：成员直接打开地址，出的是个人空间首页。
   await page.goto(`${origin}/?view=my-space&spaceSection=cove`)
@@ -1092,14 +1093,14 @@ async function main() {
       const topbar = page.locator('header.topbar')
       // 顶栏合并（Owner 2026-12-10 定）：顶栏个人入口只剩「个人空间」，听力题本从个人空间首页的题本板进；
       // 首页上「个人空间」是 aria-current="page"，进了题本子页是 "true"（在这一区里）。
-      const space = topbar.getByRole('button', { name: '个人空间', exact: true })
+      const space = topbar.getByRole('link', { name: '个人空间', exact: true })
       await space.waitFor()
       assert.equal(await topbar.getByRole('button', { name: '听力题本', exact: true }).count(), 0)
       await capture(page, `${index ? '390' : '1440'}-home`)
       await clickAtNaturalPosition(page, space, index === 1, false)
       await page.waitForURL(/view=my-space(?!.*spaceSection)/)
       // 全站过渡一期（BUB-499）：地址先变，旧页留到个人空间能画才换，所以等顶栏换成个人空间这一页的样子再看。
-      await topbar.locator('button[aria-current="page"]').filter({ hasText: '个人空间' }).waitFor()
+      await topbar.locator('a[aria-current="page"]').filter({ hasText: '个人空间' }).waitFor()
       assert.equal(await space.getAttribute('aria-current'), 'page')
       const listening = page.getByRole('link', { name: /^听力题本，/ }).first()
       await clickAtNaturalPosition(page, listening, index === 1)

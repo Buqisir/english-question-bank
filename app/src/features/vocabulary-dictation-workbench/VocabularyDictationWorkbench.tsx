@@ -1113,6 +1113,8 @@ export function VocabularyDictationWorkbench({
       // 先存完再走（leaveWorkbench），所以不交给顶栏的 history.back()；回的是过生词。
       backLabel="返回过生词"
       onLogout={() => { void leaveWorkbench(shellNav.onLogout) }}
+      onGoHome={shellNav.onGoHome ? () => { void leaveWorkbench(shellNav.onGoHome!) } : undefined}
+      onOpenDictionary={shellNav.onOpenDictionary ? () => { void leaveWorkbench(shellNav.onOpenDictionary!) } : undefined}
       onOpenMySpace={shellNav.onOpenMySpace
         ? () => { void leaveWorkbench(shellNav.onOpenMySpace!) }
         : undefined}

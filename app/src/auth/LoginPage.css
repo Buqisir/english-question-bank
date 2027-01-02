@@ -223,6 +223,19 @@
   transition: border-color var(--motion-fast) var(--ease-hover);
 }
 
+/* 显示 / 隐藏密码：压在输入框右端，字给它让出位置。 */
+.login-field-password {
+  position: relative;
+}
+.login-field-password input {
+  padding-right: 72px;
+}
+.login-password-toggle.eqb-button {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+}
 .login-field input::placeholder {
   color: var(--login-muted);
 }

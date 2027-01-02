@@ -32,6 +32,7 @@ import { DEFAULT_VOCABULARY_PROGRAM_ID, vocabularyReviewStudentStorageKey } from
 import { AppTopbar, type AppTopbarNav, type AppTopbarProps } from './components/AppTopbar'
 import { PageShellBoundary, PageShellPlaceholder } from './components/PageShell.tsx'
 import { clearPageNavigationStart, createPageTransitionStore, fadeInPageContent, markPageNavigationStart, PageTransitionHost, type PageTransitionStore } from './components/pageShellMotion.ts'
+import { pageTitleOf, setPageTitle } from './components/documentTitle.ts'
 import { backLabel, backOriginState, originName, readBackOrigin } from './components/backOrigin'
 import { DictionaryEntry } from './features/dictionary/DictionaryEntry'
 import { EntryOccurrences } from './features/dictionary/EntryOccurrences'
@@ -42,6 +43,7 @@ import { Surface } from './shared-ui/Surface'
 import { pageColumnProps } from './shared-ui/pageColumnProps.ts'
 import { EmptyState } from './shared-ui/EmptyState.tsx'
 import { addGroupToCurrentDraftPaper as addGroupToCurrentDraftPaperRequest, deleteDraftPaperItem, fetchCurrentDraftPaper, fetchCurrentDraftPaperSummary, fetchDraftPaper } from './services/draftPapers'
+import { BackToTop } from './shared-ui/BackToTop.tsx'
 import { Button } from './shared-ui/Button.tsx'
 import { Row, RowChevron, RowList } from './shared-ui/Row.tsx'
 import { Dialog } from './shared-ui/Dialog.tsx'
@@ -340,6 +342,8 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
   useLayoutEffect(() => discardPaperBrowseBootOutside(route.paperBrowseTarget), [route.paperBrowseTarget])
   const paperOpenUrl = route.paperBrowseTarget ? paperBrowseOpenUrl(route.paperBrowseTarget) : null
   const view = displayedAppView(route, isOwnerView)
+  // 标签名在换页这一处统一设（BUB-803）；打开具体一套卷、一篇、一个词的页自己用 usePageName 换成那样东西的名字。
+  useLayoutEffect(() => { setPageTitle(pageTitleOf(view, route.spaceSection)) }, [view, route.spaceSection])
   const [missingPage, setMissingPage] = useState(false)
   useLayoutEffect(() => {
     if (!isMissingPage(route, isOwnerView)) return
@@ -1077,6 +1081,22 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
     setViewMode('list')
   }
 
+  // 点标志回首页（BUB-803）：回到什么都没搜、没筛的首页。找题台的筛选在它自己里面，换一个 key 重新挂；
+  // 之后浏览器后退、前进，筛选和搜索词由找题台自己照地址恢复（BUB-807）。
+  const [deskVisit, setDeskVisit] = useState(0)
+  const clearedRouteParams = () => Object.fromEntries([...new URLSearchParams(window.location.search).keys()]
+    .filter((key) => key !== 'view').map((key) => [key, null]))
+  function goHome() {
+    detailRequestRef.current += 1
+    conciergeDesk.actions.reset()
+    navigate(null, clearedRouteParams())
+    setDeskVisit(visit => visit + 1)
+    setViewMode('list')
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+  const atHome = view === null && viewMode === 'list' && conciergeDesk.retrieval.state.kind === 'empty'
+    && !/[?&]f\./.test(window.location.search)
+
   useEffect(() => {
     function onPopState() {
       returnScrollPendingRef.current = false
@@ -1571,9 +1591,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
   // adminRouteActive state, not cross-view navigation.
   // 獭獭词典从顶栏进（BUB-332）：干净的地址，不带上一页的卷、题组参数。
   const openDictionary = () => {
-    const cleared = Object.fromEntries([...new URLSearchParams(window.location.search).keys()]
-      .filter((key) => key !== 'view').map((key) => [key, null]))
-    navigate('word', cleared)
+    navigate('word', clearedRouteParams())
   }
   // 试卷审核（BUB-332）：只有管理账号（Owner）顶栏上有这一项；审核页在 main.tsx 单独启动，整页跳过去。
   const canOpenOpsReview = currentUser?.role === 'owner' && currentUser.accountKind !== 'import_agent'
@@ -1581,6 +1599,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
   const shellNav: AppTopbarNav = {
     user: currentUser,
     onLogout: handleLogout,
+    onGoHome: goHome,
     onOpenMySpace: openMySpace,
     onReturnToMySpace: returnToMySpace,
     onOpenDictionary: openDictionary,
@@ -1679,6 +1698,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
           onOpenList={() => openVocabularyNotebook(null, { replace: !readBackOrigin() })}
           onOpenWordReview={openWordReview}
         />
+        <BackToTop />
       </PageShellBoundary>
     )
   }
@@ -1855,6 +1875,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
             focusParagraphId: null, questionId: null, draftPaperId: null, groupId: null, w: null, wordSense: null,
           })}
         />
+        <BackToTop />
       </PageShellBoundary>
     )
   }
@@ -1870,6 +1891,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
           onBack={() => navigate('my-space', { spaceSection: 'listening-notebooks', paperId: null, questionId: null }, { replace: true })}
           openFirst={route.paperId && route.questionId ? { paperId: route.paperId, questionId: route.questionId } : undefined}
         />
+        <BackToTop />
       </PageShellBoundary>
     )
   }
@@ -1898,6 +1920,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
           onBack={() => navigate('my-space', { spaceSection: 'listening-notebooks' }, { replace: true })}
           onBrowse={enterBrowse}
         />
+        <BackToTop />
       </PageShellBoundary>
     )
   }
@@ -1915,6 +1938,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
             paperId: null, setId: null, meaningRecallSetId: null, programId: PAPER_VOCABULARY_DICTATION_PROGRAM_ID,
           }, { state: { vocabularyDirectInput: words.join('，') } })}
         />
+        <BackToTop />
       </PageShellBoundary>
     )
   }
@@ -1977,6 +2001,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
           onDraftChanged={() => onDraftChanged()}
           onOpenDraft={draftPaperId => openDraftPaperWorkbench(draftPaperId)}
         />
+        <BackToTop />
       </Suspense>
     )
   }
@@ -1994,6 +2019,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
             }} />
           </Suspense>
         </main>
+        <BackToTop />
       </div>
     )
   }
@@ -2009,6 +2035,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
           })} />
         </main>
       </div>
+        <BackToTop />
       </PageShellBoundary>
     )
   }
@@ -2091,6 +2118,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
         variant="home"
         user={currentUser}
         onLogout={handleLogout}
+        onGoHome={atHome ? undefined : goHome}
         onOpenMySpace={openMySpace}
         onOpenDictionary={shellNav.onOpenDictionary}
         onOpenOpsReview={shellNav.onOpenOpsReview}
@@ -2131,6 +2159,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
 
           {viewMode === 'list' ? (
               <ConciergeDesk
+                key={deskVisit}
                 retrieval={conciergeDesk.retrieval}
                 actions={conciergeDesk.actions}
                 onOpenDetail={(group) => openDetail(group.id)}
@@ -2177,6 +2206,8 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
         </section>
       </main>
       )}
+
+      {!adminRouteActive && viewMode === 'list' && <BackToTop />}
 
       {!adminRouteActive && (
       // 草稿丸（清单 chip-03 / chip-04）：点了是去草稿卷，是按钮，所以用共用 Button（墨字 strong）；

@@ -495,6 +495,7 @@
   "scripts/verify-similar-v2.mjs": 0.2,
   "scripts/verify-similar-vectors.mjs": 3.1,
   "scripts/verify-similar-workbench-swap.mjs": 0,
+  "scripts/verify-site-basics.mjs": 35,
   "scripts/verify-site-transitions.mjs": 414.1,
   "scripts/verify-soft-publication-reads.mjs": 112.6,
   "scripts/verify-solid-button-hover.mjs": 0.2,

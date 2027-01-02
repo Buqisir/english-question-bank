@@ -111,7 +111,7 @@ export function ListeningTodayPage({ userId, shellNav, onBack, onBrowse }: Props
   </PracticeScreen>
 
   return <div className="notebook-page listening-today-page">
-    <AppTopbar {...shellNav} pageTitle="今日听力" onBack={onBrowse} onOpenMySpace={onBack} pageWidth="wide" />
+    <AppTopbar {...shellNav} pageTitle="今日听力" onBack={onBrowse} onOpenMySpace={onBack} mySpaceHref="/?view=my-space&spaceSection=listening-notebooks" pageWidth="wide" />
     <main {...pageColumnProps('wide', 'notebook-shell listening-today')}>
       <div className="notebook-title-block">
         {shellNav.onOpenMySpace && <MySpaceBackLink onOpenHome={shellNav.onOpenMySpace} />}

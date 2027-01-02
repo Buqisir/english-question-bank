@@ -25,6 +25,8 @@
  *        on-expand panel (carried over verbatim from similar-passages-entry
  *        E6 — App.tsx has no host fetch to piggyback on for either group).
  */
+import { inAppLinkClick } from '../../shared-ui/linkClick.ts'
+import { PageName } from '../../components/PageName.tsx'
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import { ratingLabel, useCommunityUsage } from '../community/communityUsage.ts'
 import { RateDialog, type RateTarget } from '../community/RateDialog.tsx'
@@ -50,7 +52,7 @@ import { compactGroupMeta } from './detailHelpers'
 import { VocabBandChip } from '../dictionary/VocabBandChip'
 import { paperSourceName } from '../../domain/paperSourceName'
 import { groupDisplayName, groupSlot } from '../../domain/groupDisplayName'
-import { buildPaperBrowseLectureHref } from '../../concierge/paperSurfaceHref'
+import { buildPaperBrowseLectureHref, paperBrowseHref } from '../../concierge/paperSurfaceHref'
 import { Button, ButtonLink } from '../../shared-ui/Button.tsx'
 import { Menu } from '../../shared-ui/Menu.tsx'
 import { ThanksMoment } from '../../shared-ui/ThanksMoment.tsx'
@@ -607,6 +609,7 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
 
   return (
     <div className="detail-view">
+      <PageName name={[groupSlot(selectedDetail) ? groupDisplayName(selectedDetail) : selectedDetail.title, sourceName].filter(Boolean).join(' · ')} />
       {reportTarget && <ReportProblemDialog key={`${reportTarget.paperId}:${reportTarget.groupId}`} target={reportTarget}
         onClose={() => setReportTarget(null)}
         onSubmitted={({ id, label, keepsake }) => {
@@ -700,9 +703,10 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
                 <span className="peek-unavailable-note">还在整理，暂时不能加入</span>
               )}
               {selectedDetail.canonicalPaperId && (
-                <Button tone="strong" icon={<Eye size={16} />} onClick={() => onOpenPaperBrowse(selectedDetail)}>
+                <ButtonLink tone="strong" icon={<Eye size={16} />} href={paperBrowseHref(selectedDetail.canonicalPaperId, selectedDetail.id)}
+                  onClick={inAppLinkClick(() => onOpenPaperBrowse(selectedDetail))}>
                   看整卷
-                </Button>
+                </ButtonLink>
               )}
               {selectedDetail.hasPaperSurfaceAnalysis &&
                 selectedDetail.paperSurfaceHref &&

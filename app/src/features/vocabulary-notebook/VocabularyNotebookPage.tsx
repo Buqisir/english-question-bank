@@ -1,3 +1,4 @@
+import { PageName } from '../../components/PageName.tsx'
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { missingQuotes, withMissingQuotes } from '../../../../shared/paper-dictionary/halfQuotes.mjs'
 import { useCurrentUser } from '../../auth/AuthGate.tsx'
@@ -419,6 +420,7 @@ export function VocabularyNotebookPage({
 
   return (
     <div className="notebook-page">
+      {paperId && detail?.paperId === paperId && <PageName name={`${detail.paperTitle} · 生词本`} />}
       <AppTopbar
         {...shellNav}
         pageTitle="生词本"

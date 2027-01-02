@@ -399,19 +399,20 @@ assert(
 // counting the actual button JSX.
 // 构件厂第 4 步（2026-11-13）：换成共用的 Button，图标走 icon 属性，写法是
 // <Button tone="strong" icon={<Eye size={16} />} …>看整卷；两种写法都认。
+// BUB-803（2027-01-02）：换成真链接 ButtonLink，中键和 ⌘ 点能开新标签；普通点击仍走 onOpenPaperBrowse。
 assert(
   'QuestionGroupDetailView renders exactly one 看整卷 button',
-  (detailViewSrc.match(/<button[\s\S]{0,120}?>\s*<Eye[^/]*\/>\s*看整卷|<Button\b[^>]*icon=\{<Eye[^/]*\/>\}[\s\S]{0,120}?\}>\s*看整卷/g) || []).length === 1,
+  (detailViewSrc.match(/<button[\s\S]{0,120}?>\s*<Eye[^/]*\/>\s*看整卷|<ButtonLink\b[^>]*icon=\{<Eye[^/]*\/>\}[\s\S]{0,260}?\}>\s*看整卷/g) || []).length === 1,
   'expected exactly one 看整卷 button element',
 )
 assert(
   '看整卷 button is gated on selectedDetail.canonicalPaperId',
-  /\{selectedDetail\.canonicalPaperId\s*&&\s*\(\s*<[bB]utton[\s\S]*?看整卷/.test(detailViewSrc),
+  /\{selectedDetail\.canonicalPaperId\s*&&\s*\(\s*<ButtonLink[\s\S]*?看整卷/.test(detailViewSrc),
   '看整卷 button is not gated on Screen admission',
 )
 assert(
   '看整卷 button calls onOpenPaperBrowse(selectedDetail)',
-  /onClick=\{\(\)\s*=>\s*onOpenPaperBrowse\(selectedDetail\)\}/.test(detailViewSrc),
+  /href=\{paperBrowseHref\([^}]*\)\}[\s\S]{0,160}?onClick=\{inAppLinkClick\(\(\)\s*=>\s*onOpenPaperBrowse\(selectedDetail\)\)\}/.test(detailViewSrc),
   'missing onOpenPaperBrowse(selectedDetail) click handler',
 )
 // Existing detail-page surfaces this cut must not disturb (classic-retire-2

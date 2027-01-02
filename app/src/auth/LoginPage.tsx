@@ -4,6 +4,7 @@ import { login } from './session.ts'
 import { ApiError } from '../services/httpClient.ts'
 import { connectionErrorText, SESSION_EXPIRED_TEXT } from '../features/shared/errorCopy.ts'
 import { Button } from '../shared-ui/Button.tsx'
+import { usePageName } from '../components/documentTitle.ts'
 import otterSvg from './login-otter.svg?raw'
 
 /* 08 雾海（BRAND.md §4.7）：雾是背景图，海獭内联。
@@ -48,6 +49,8 @@ function MistScene() {
 export function LoginPage({ expired = false }: { expired?: boolean }) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [passwordShown, setPasswordShown] = useState(false)
+  usePageName('登录')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
@@ -56,6 +59,8 @@ export function LoginPage({ expired = false }: { expired?: boolean }) {
     if (submitting) return
     setError(null)
     setSubmitting(true)
+    // 提交时收回成圆点：浏览器按密码框存密码，等的时候也不把密码晾在屏幕上。
+    setPasswordShown(false)
     try {
       await login(username, password)
       // Simplest correct option: full reload re-runs AuthGate's fetchMe() and
@@ -110,11 +115,13 @@ export function LoginPage({ expired = false }: { expired?: boolean }) {
                 required
               />
             </div>
-            <div className="login-field">
+            <div className="login-field login-field-password">
               <label htmlFor="login-password">密码</label>
               <input
                 id="login-password"
-                type="password"
+                type={passwordShown ? 'text' : 'password'}
+                autoCapitalize="none"
+                spellCheck={false}
                 autoComplete="current-password"
                 placeholder="密码"
                 value={password}
@@ -122,6 +129,13 @@ export function LoginPage({ expired = false }: { expired?: boolean }) {
                 disabled={submitting}
                 required
               />
+              {/* 显示 / 隐藏密码（BUB-803）。mousedown 拦掉默认：点了焦点还在输入框里，手机键盘不收。 */}
+              <Button className="login-password-toggle" tone="subtle" aria-controls="login-password" disabled={submitting}
+                aria-label={passwordShown ? '隐藏密码' : '显示密码'}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => setPasswordShown((shown) => !shown)}>
+                {passwordShown ? '隐藏' : '显示'}
+              </Button>
             </div>
             {/* 胶囊大号 Button（Owner 2026-11-15 定，DESIGN.md §5 Waiting）：样子照原来手写的登录键，
                 忙时字不换、宽度不变、字隐去换成所以点，点了不再提交、读屏念「忙」。
