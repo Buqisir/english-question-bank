@@ -38,7 +38,7 @@ Apple SpeechAnalyzer 为主引擎；需要复核的组使用既有 Whisper `smal
 
 | 参数 | 值 |
 | --- | --- |
-| 规则 / 等价表版本 | `listening-segment-rule-v11` / `listening-equivalences-v6` |
+| 规则 / 等价表版本 | `listening-segment-rule-v11` / `listening-equivalences-v7` |
 | 首尾连续锚 | 6 词，身份歧义扩为 12 词，仍歧义则复核 |
 | 可选模糊锚 | 默认关闭，保留既有保护条件 |
 | 正文阈值 | 单遍原文少于 40 词：匹配率与编辑相似度均 ≥0.95；其他均 ≥0.90 |
@@ -82,7 +82,7 @@ Apple SpeechAnalyzer 为主引擎；需要复核的组使用既有 Whisper `smal
 不再加缓冲；显式 `--replay-attempt` 才生成当前 v8 新 attempt。
 
 等价规则先于关键字门禁执行，源文与 ASR 使用同一规范化路径；全部插入、删除、替换仍检查
-规范化后的两侧数值、序数、货币、否定和时间。当前版本 `listening-equivalences-v6`
+规范化后的两侧数值、序数、货币、否定和时间。当前版本 `listening-equivalences-v7`
 保留下列 v2 规则，并追加文末列出的有限缩写规则：
 
 | 类别 | 确定等价范围 | 保守边界 |
