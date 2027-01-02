@@ -219,10 +219,25 @@ export function renderUnderlinedText(value, underlineTexts) {
   return `${html}${passageHtml(text.slice(cursor))}`
 }
 
+// Evidence may quote a clause of a sentence that another source (the passage
+// marks, a second item) quotes whole. Print that sentence once: the longer
+// quote stands where the first of the two stood.
+export function uniqueQuotes(quotes) {
+  const kept = []
+  for (const quote of array(quotes).map(nonEmptyString).filter(Boolean)) {
+    if (kept.some(other => other.includes(quote))) continue
+    const at = kept.findIndex(other => quote.includes(other))
+    if (at < 0) { kept.push(quote); continue }
+    const rest = kept.slice(at + 1).filter(other => !quote.includes(other))
+    kept.splice(at, kept.length - at, quote, ...rest)
+  }
+  return kept
+}
+
 export function renderEvidenceQuote(quotes, underlineTexts = []) {
-  const uniqueQuotes = [...new Set(array(quotes).map(nonEmptyString).filter(Boolean))]
-  if (uniqueQuotes.length === 0) return ''
-  return `<div class="evidence-quote"><span class="micro-heading">原文依据</span>${uniqueQuotes
+  const printed = uniqueQuotes(quotes)
+  if (printed.length === 0) return ''
+  return `<div class="evidence-quote"><span class="micro-heading">原文依据</span>${printed
     .map((quote) => `<p lang="en">“${renderUnderlinedText(innerQuote(quote), underlineTexts.map(innerQuote))}”</p>`)
     .join('；')}</div>`
 }

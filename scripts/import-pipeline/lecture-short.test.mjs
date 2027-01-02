@@ -196,6 +196,8 @@ test('the writer gets the production contract without the parts the short form r
     const kept = shortContract(key, full)
     assert(kept.length < full.length, key)
     assert.doesNotMatch(kept, /code-point|teachingContent|sourceTextId|\[\[paragraphId|modelAnswer/u, key)
+    // The worked examples are in the full form; a short-draft writer must not copy their shape.
+    assert.doesNotMatch(kept, /旧卷写好的例子|distractorGlosses":/u, key)
     assert.throws(() => shortContract(key, full.replace(/^#+ .*$/gmu, '')), /没有这些标题/u)
   }
   assert.match(shortContract('reading-a', contract('reading-a')), /### 定位 \(locateBy/u)
