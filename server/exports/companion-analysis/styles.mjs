@@ -640,9 +640,13 @@ h5 {
    两句」 stays in body ink, since it is what sends the reader on from the
    定位句. */
 .evidence-locate .locate-note {
+  /* One piece that moves to the next line whole; a long section head
+     (Businesses: Offer accessible …第 1 段首句) wraps inside the column
+     instead of running into the next one. */
+  display: inline-block;
+  max-width: calc(100% - 0.6em);
   margin-left: 0.6em;
   color: var(--muted);
-  white-space: nowrap;
 }
 
 /* The gloss after a 定位词 and after the passage's other words for it:

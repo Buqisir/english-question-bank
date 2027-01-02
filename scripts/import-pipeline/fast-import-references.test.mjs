@@ -115,6 +115,31 @@ test('reopen refuses production attempts and ambiguous upload history without ch
   }
 })
 
+test('reopen passes over local uploads of an OCR that was redone, and nothing newer or remote', async t => {
+  const before = '2000-01-01T00:00:00.000Z'
+  for (const [scenario, change, allowed] of [['earlier local upload', {}, true],
+    ['after the current OCR', { finishedAt: '2099-01-01T00:00:00.000Z' }, false],
+    ['production', { origin: 'https://eqbank.cc' }, false],
+    ['no revision', { revisionId: null }, false]]) {
+    await t.test(scenario, async t => {
+      const { dir, ctx } = fixture(t)
+      ctx.state.steps['local-preview'] = completed(previewResult)
+      ctx.state.steps['local-screen'] = completed({ url: 'http://127.0.0.1:51790/?reviewRevision=rev-local' })
+      ctx.state.steps['ocr-review'].result.localUploadId = 'ocr-upload'
+      json(ctx.statePath, ctx.state)
+      const { finishedAt = before, ...receipt } = change
+      const old = localUploadRow(ctx, { localUploadId: 'old-ocr-upload', revisionId: 'rev-old-ocr' })
+      const rows = [{ ...old, startedAt: before, finishedAt, localReceipt: { ...old.localReceipt, ...receipt } },
+        localUploadRow(ctx, ctx.state.steps['ocr-review'].result), localUploadRow(ctx)]
+      writeFileSync(path.join(ctx.fast, 'upload-timeline.jsonl'), rows.map(row => JSON.stringify(row)).join('\n'))
+      if (allowed) return assert((await reopenLocalPreview(ctx)).archived)
+      const sealed = snapshot(dir)
+      await assert.rejects(() => reopenLocalPreview(ctx), /未能确认归属/u)
+      assert.deepEqual(snapshot(dir), sealed)
+    })
+  }
+})
+
 for (const [scenario, allowed] of [['404', true], ['empty', true], ['local missing', false],
   ['different Candidate ID', false], ['different OCR revision ID', true], ['500', false], ['network error', false]]) {
   test(`legacy reopen checks Review status (${scenario})`, async t => {
@@ -288,6 +313,68 @@ test('a cloud review whose only word-timed window is Parakeet still gets sentenc
   const apple = { ...evidence[0], path: 'a.json', settings: { engine: 'Apple Speech' } }
   assert.equal(alignReviewedListeningSentences(document, { ...review, evidence: [...evidence, apple] },
     file => file === 'a.json' ? { startSeconds: 0, endSeconds: 10, segments: [] } : parakeet)[0].degraded, true)
+})
+
+// Two readings of a text as the engine wrote them; `starts` gives each word's time.
+const readTwice = (text, runs, whisper = null) => {
+  const document = { listening: { transcript: [{ segmentId: 's', text, instruction: '读两遍', questionNumbers: [18] }] } }
+  const window = { startSeconds: 0, endSeconds: 30, result: { segments: [{ text: '', start: 1, end: 30, runs }] } }
+  const windows = { 'p.json': window, 'w.json': { startSeconds: 0, endSeconds: 30, result: { segments: [{ text: '', start: 1, end: 30, words: whisper }] } } }
+  const evidence = [{ path: 'p.json', kind: 'asr_window', settings: { engine: 'Parakeet TDT/onnx-asr/not_exposed' } },
+    ...(whisper ? [{ path: 'w.json', kind: 'asr_window', settings: { engine: 'whisper' }, window: { startSeconds: 0, endSeconds: 30 } }] : [])]
+  return alignReviewedListeningSentences(document, { evidence, groups: [{ segmentId: 's', decision: 'usable', playback: { startSeconds: 0, endSeconds: 30 } }] }, file => windows[file])[0]
+}
+const heard = (words, start) => words.map((text, i) => ({ text, word: text, start: start + i * .4, end: start + i * .4 + .3, timing: 'tdt_token_duration' }))
+const KITES = 'Kites may date back three thousand years. The book was written by John Bate.'
+const misheard = (secondStart, swallowed = false) => {
+  const words = KITES.split(' '), first = heard([...words.slice(0, -1), 'Batees.'], 1)
+  if (swallowed) first.at(-1).end = secondStart
+  return [...first, ...heard(words.slice(1), secondStart)]
+}
+
+test('a misheard last word and an unheard first word leave the seam to the pause between two readings', () => {
+  const apart = readTwice(KITES, misheard(9))
+  assert.deepEqual(apart.sentences.map(({ passes }) => passes.length), [2, 2])
+  assert.ok(apart.sentences[1].passes[0].end < apart.sentences[0].passes[1].start)
+  // The engine wrote "Bate. ... Kites" as one word that lasts over the pause.
+  const swallowed = readTwice(KITES, misheard(10, true))
+  assert.ok(swallowed.sentences[1].passes[0].end < 9 && swallowed.sentences[0].passes[1].start > 7)
+  // No pause to tell them apart: nothing is guessed.
+  assert.deepEqual(readTwice(KITES, misheard(6.6)).reasons, ['pass boundaries unavailable'])
+})
+
+test('the pause is asked last: times another recognition already gives do not move', () => {
+  const words = KITES.split(' '), clear = [...heard(words, 1.1), ...heard(words, 9.1)]
+  const alone = readTwice(KITES, clear), both = readTwice(KITES, clear, misheard(9))
+  assert.equal(both.degraded, false)
+  assert.deepEqual(both.sentences.map(({ passes }) => passes.map(({ start }) => start)), alone.sentences.map(({ passes }) => passes.map(({ start }) => start)))
+  assert.deepEqual(both.passes.map(({ startSeconds }) => startSeconds), alone.passes.map(({ startSeconds }) => startSeconds))
+})
+
+test('a pause handed to the word after it does not let the pause before a one-word answer win', () => {
+  const text = 'Could you find the small red book for me? Yes.', words = text.split(' ')
+  const second = heard(words.slice(1), 9)
+  second[0].start = 6.4
+  const result = readTwice(text, [...heard(words.slice(0, -1), 1), ...heard(['Guess.'], 6), ...second])
+  assert.deepEqual(result.reasons, ['pass boundaries unavailable'])
+})
+
+test('a misheard overlong word after the pause keeps the seam before it, not at the pause before the answer', () => {
+  const question = 'Could you find the small red book for me?'.split(' ')
+  // "Yes, sir." heard as one word 1.5 s after the question; "Could you" as one word of 1.4 s, 3 s later.
+  const first = [...heard(question, 1), ...heard(['Zog.'], 6)], bim = { ...heard(['Bim'], 9.3)[0], end: 10.7 }
+  const result = readTwice([...question, 'Yes, sir.'].join(' '), [...first, bim, ...heard([...question.slice(2), 'Yes,', 'sir.'], 10.75)])
+  assert.ok(result.passes[0].endSeconds > 6.3, `split at ${result.passes[0]?.endSeconds}`)
+})
+
+test('a last answer drawn out over the pause is not cut into the second reading', () => {
+  // "Yes." misheard and drawn out, "Could" unheard: [pause before the answer, length of the answer, pause after it].
+  const question = 'Could you find the small red book for me?'.split(' '), asked = heard(question, 1)
+  for (const [before, length, after] of [[.8, 2, .05], [.8, 1.5, .05], [1, 1.4, .5]]) {
+    const start = asked.at(-1).end + before, answer = { ...heard(['Zog.'], start)[0], end: start + length }
+    const result = readTwice([...question, 'Yes.'].join(' '), [...asked, answer, ...heard([...question.slice(1), 'Yes.'], answer.end + after)])
+    assert.deepEqual(result.reasons, ['pass boundaries unavailable'], `${before} ${length} ${after}`)
+  }
 })
 
 for (const mode of ['preserves all other bundle bytes', 'rejects a newer revision before writing',
@@ -1153,7 +1240,8 @@ test('dead loopback binding never invokes a network client or local Review wrapp
     import { syncBuiltinESMExports } from 'node:module'
     const read = fs.readFileSync, exists = fs.existsSync
     const binding = ${JSON.stringify(binding)}
-    fs.existsSync = file => String(file) === binding || exists(file)
+    // The vectors are made on this machine by a program of their own; whether its packages are installed is not the point here.
+    fs.existsSync = file => String(file) === binding || (!String(file).includes('scripts/similar/node_modules') && exists(file))
     fs.readFileSync = (file, ...args) => String(file) === binding
       ? 'http://127.0.0.1:19023' : read(file, ...args)
     let externalCalls = 0

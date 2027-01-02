@@ -221,14 +221,23 @@ export function renderUnderlinedText(value, underlineTexts) {
 
 // Evidence may quote a clause of a sentence that another source (the passage
 // marks, a second item) quotes whole. Print that sentence once: the longer
-// quote stands where the first of the two stood.
+// quote stands where the first of the two stood. Whole words only: “$15” is not in “$150”.
+function quotesWords(longer, quote) {
+  const word = /[\p{L}\p{N}]/u
+  const joined = (left, right) => word.test(left ?? '') && word.test(right ?? '')
+  for (let at = longer.indexOf(quote); at >= 0; at = longer.indexOf(quote, at + 1)) {
+    if (!joined(longer[at - 1], quote[0]) && !joined(quote.at(-1), longer[at + quote.length])) return true
+  }
+  return false
+}
+
 export function uniqueQuotes(quotes) {
   const kept = []
   for (const quote of array(quotes).map(nonEmptyString).filter(Boolean)) {
-    if (kept.some(other => other.includes(quote))) continue
-    const at = kept.findIndex(other => quote.includes(other))
+    if (kept.some(other => quotesWords(other, quote))) continue
+    const at = kept.findIndex(other => quotesWords(quote, other))
     if (at < 0) { kept.push(quote); continue }
-    const rest = kept.slice(at + 1).filter(other => !quote.includes(other))
+    const rest = kept.slice(at + 1).filter(other => !quotesWords(quote, other))
     kept.splice(at, kept.length - at, quote, ...rest)
   }
   return kept
