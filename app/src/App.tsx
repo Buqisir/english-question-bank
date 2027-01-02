@@ -37,6 +37,7 @@ import { backLabel, backOriginState, originName, readBackOrigin } from './compon
 import { DictionaryEntry } from './features/dictionary/DictionaryEntry'
 import { EntryOccurrences } from './features/dictionary/EntryOccurrences'
 import { WordFrequencyBoard } from './features/dictionary/WordFrequencyBoard'
+import { DetailOpeningFallback } from './features/question-detail/DetailOpeningSkeleton'
 import { DictionarySearch } from './features/dictionary/DictionarySearch'
 import { Surface } from './shared-ui/Surface'
 import { pageColumnProps } from './shared-ui/pageColumnProps.ts'
@@ -543,7 +544,15 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
   }, [draftReadClock, draftRevisionRef, matchesDraftRead, readConfirmedMembership, reconcileScopedCard])
   const [isEntryOpen, setEntryOpen] = useState(false)
   const [entryInitialDetail, setEntryInitialDetail] = useState<QuestionGroupDetail | null>(null)
-  const [viewMode, setViewMode] = useState<'list' | 'detail'>('list')
+  // 直接打开题组详情的网址时第一帧就是详情，不先闪一下找题台（BUB-820）。
+  const [viewMode, setViewMode] = useState<'list' | 'detail'>(() => detailId ? 'detail' : 'list')
+  const [wordLookupStart, setWordLookupStart] = useState<{ entryId: string; startedAt: number } | null>(null)
+  // 那次查词的起点只给它打开的这一次用：离开这个词条就作废，后退再前进照常重新数 300ms。
+  useEffect(() => {
+    const entryId = route.word
+    if (view !== 'word' || !entryId) return
+    return () => setWordLookupStart(start => start?.entryId === entryId ? null : start)
+  }, [view, route.word])
   const onPaperList = (view === null || view === 'browse') && viewMode === 'list'
   useLayoutEffect(() => {
     if (onPaperList) {
@@ -1073,16 +1082,14 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
   }
 
   // 点标志回首页（BUB-803）：回到什么都没搜、没筛的首页。找题台的筛选在它自己里面，换一个 key 重新挂；
-  // 接着按浏览器后退时也重新挂一次，筛选照那一条地址恢复。
+  // 之后浏览器后退、前进，筛选和搜索词由找题台自己照地址恢复（BUB-807）。
   const [deskVisit, setDeskVisit] = useState(0)
-  const wentHomeRef = useRef(false)
   const clearedRouteParams = () => Object.fromEntries([...new URLSearchParams(window.location.search).keys()]
     .filter((key) => key !== 'view').map((key) => [key, null]))
   function goHome() {
     detailRequestRef.current += 1
     conciergeDesk.actions.reset()
     navigate(null, clearedRouteParams())
-    wentHomeRef.current = true
     setDeskVisit(visit => visit + 1)
     setViewMode('list')
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -1095,10 +1102,6 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
       returnScrollPendingRef.current = false
       setReturnScroll(null)
       setDestinationReturnState('pending')
-      if (wentHomeRef.current) {
-        wentHomeRef.current = false
-        setDeskVisit(visit => visit + 1)
-      }
       const next = parseAppRoute()
       // 浏览器后退、前进：换到另一块页面时同样走过渡（旧页留着）；同一块里照旧同步，回位逻辑紧跟在后面。
       // 后退、前进回到看过的页：直接出来，不淡入（淡入第一帧正文几乎透明，回去时像闪了一下空页；Fable 收尾逐帧截图）。
@@ -1576,7 +1579,11 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
 
   const handleLogout = useCallback(() => {
     if (draftSessionRef.current) draftSessionRef.current.active = false
-    void finishCopybookSaves().then(logout).then(() => signOutCopybooks()).finally(() => window.location.reload())
+    void finishCopybookSaves().then(logout).then(() => signOutCopybooks()).finally(() => {
+      // 搜索词在地址里（f.q）：共用电脑时别留给下一个登录的人。
+      try { window.history.replaceState(window.history.state, '', appRouteUrl(parseAppRoute().view, { 'f.q': null })) } catch { /* 改不了地址也照常重载 */ }
+      window.location.reload()
+    })
   }, [])
 
   // Shared shell navigation for the unified AppTopbar (ui-shell-unify).
@@ -1946,11 +1953,13 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
         <main {...pageColumnProps('standard', 'otter-page')}>
           {/* 每页一个 h1（BUB-332）：查到词条时词条名是 h1，还没查时给读屏一个页名。 */}
           {!route.word && <h1 className="visually-hidden">獭獭词典</h1>}
-          <DictionarySearch onFound={result => navigate('word', {
-            w: result.entryId, wordSense: null,
-            ...(route.paperId && { version: route.paperVersion, reviewRevision: route.reviewRevision }),
-          }, { state: { wordSearch: result } })} />
-          {!route.word && <RowList className="otter-home-list">
+          <DictionarySearch onFound={(result, startedAt) => {
+            setWordLookupStart({ entryId: result.entryId, startedAt })
+            navigate('word', {
+              w: result.entryId, wordSense: null,
+              ...(route.paperId && { version: route.paperVersion, reviewRevision: route.reviewRevision }),
+            }, { state: { wordSearch: result } })
+          }} idle={!route.word && <RowList className="otter-home-list">
             <Row padding="home" className="otter-home-row" action={{
               kind: 'link', label: '真题词频看板',
               href: appRouteUrl('word-frequency', { w: null, wordSense: null }).search,
@@ -1959,9 +1968,10 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
               <span>真题词频看板</span>
               <RowChevron />
             </Row>
-          </RowList>}
+          </RowList>} />
           {route.word && <Surface variant="board" padding="md">
             <DictionaryEntry key={route.word} density="full" word={route.word}
+              pendingSince={wordLookupStart?.entryId === route.word ? wordLookupStart.startedAt : undefined}
               alternatives={wordSearch?.entryId === route.word ? wordSearch.alternatives : undefined}
               surface={wordSearch?.entryId === route.word ? wordSearch.surface : undefined}
               senseId={route.paperId ? route.wordSense : undefined}
@@ -2172,7 +2182,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
             <>
             {/* 每页一个 h1，给读屏和标题导航用；详情页的看得见的标题是题组名（h3），这里只给读屏。 */}
             <h1 className="visually-hidden">题组详情</h1>
-            <Suspense fallback={<div className="detail-loading" role="status" aria-busy="true"><span className="visually-hidden">正在打开题组详情</span></div>}>
+            <Suspense fallback={<DetailOpeningFallback onBack={backToList} />}>
             <QuestionGroupDetailView
               isOwnerView={isOwnerView}
               onMakeCopybook={canMakeCopybook ? openCopybookFromSource : undefined}

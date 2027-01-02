@@ -1031,7 +1031,8 @@ async function homeAndDraftShelf(page, origin, username, artifact) {
   const afterDelete = (await (await page.request.get(`${origin}/api/my-space/drafts`)).json()).draftPapers
   assert.equal(afterDelete.some((draft) => draft.id === 'draft-smoke-delete'), false)
   assert.equal((await page.request.delete(`${origin}/api/draft-papers/draft-smoke-delete`)).status(), 404)
-  await page.getByRole('link', { name: '个人空间', exact: true }).first().click()
+  // 页内的返回链接；顶栏也有一个同名的链接（BUB-803）。
+  await page.locator('main').getByRole('link', { name: '个人空间', exact: true }).click()
   await page.waitForURL((url) => url.searchParams.get('view') === 'my-space' && !url.searchParams.get('spaceSection'))
   // 第一版小海湾先只给 Owner 看：成员直接打开地址，出的是个人空间首页。
   await page.goto(`${origin}/?view=my-space&spaceSection=cove`)

@@ -15,7 +15,7 @@
  */
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { BookOpen, QuestionBank, RotateCcw, Sliders } from '../icons'
+import { BookOpen, ChevronDown, QuestionBank, RotateCcw, Sliders } from '../icons'
 import type { QuestionGroupCard } from '../domain/questionBank.ts'
 import { aggregatePaperResults, type PaperResult } from './aggregatePaperResults.ts'
 import { ConciergePaperRow } from './ConciergePaperRow.tsx'
@@ -31,6 +31,7 @@ import { HomeContinueSection, HomeDailyPassage, HomeRecentPapers } from './Conci
 import { FluidHoverList } from '../components/FluidHoverList.tsx'
 import { Button, ButtonLink } from '../shared-ui/Button.tsx'
 import { ChipToggle } from '../shared-ui/Chip.tsx'
+import { Menu } from '../shared-ui/Menu.tsx'
 import { Notice } from '../shared-ui/Notice.tsx'
 import { EmptyState } from '../shared-ui/EmptyState.tsx'
 import { passageLocateSummary } from './passageLocateHits.ts'
@@ -49,11 +50,13 @@ import type { RecentlyOpenedEntry } from './recentlyOpened.ts'
 import {
   applyConciergeFilters,
   buildFacetedFilterOptions,
+  isUsedGroup,
   settleSeriesFilter,
   type ConciergeFilters,
   type VocabBands,
 } from './filters.ts'
 import { useGroupDifficulty } from '../services/groupDifficulty.ts'
+import { useUsedGroups } from '../services/usedGroups.ts'
 import type {
   ConciergeRetrievalActions,
   ConciergeRetrievalView,
@@ -65,6 +68,7 @@ import { ConciergeGroupCard } from './ConciergeGroupCard.tsx'
 import { homePaperOrigin } from './homePaperName.ts'
 import { SERVER_REASON } from './reason.ts'
 import { defaultResultsView, PASSAGE_PAGE_SIZE, type ResultsView } from './resultsView.ts'
+import { sortHits, type ResultsSort } from './resultsSort.ts'
 import { relaxedHintLine, unsupportedHintLine } from './serverHints.ts'
 import { errorText } from '../features/shared/errorCopy'
 
@@ -138,7 +142,7 @@ const ROTATING_PLACEHOLDERS = [
 const DEFAULT_FEED_PAGE_SIZE = 4
 
 /** UI 门面刀 F2 — muted dimension labels in front of each chip row. */
-const FILTER_DIM_LABEL: Record<'groupType' | 'year' | 'month' | 'region' | 'sourceType' | 'topicGroup' | 'vocabBand' | 'series', string> = {
+const FILTER_DIM_LABEL: Record<'groupType' | 'year' | 'month' | 'region' | 'sourceType' | 'topicGroup' | 'vocabBand' | 'series' | 'unused', string> = {
   groupType: '题型',
   year: '年份',
   month: '月份',
@@ -147,7 +151,13 @@ const FILTER_DIM_LABEL: Record<'groupType' | 'year' | 'month' | 'region' | 'sour
   topicGroup: '主题',
   vocabBand: '词汇难度',
   series: '特色分类',
+  unused: '用过的',
 }
+
+/** 「不看用过的」（BUB-807）是开关，没有「哪一项」，名字就是它自己；别的是「题型：阅读理解」。 */
+const UNUSED_LABEL = '不看用过的'
+const filterEntryText = (entry: { key: keyof typeof FILTER_DIM_LABEL, text: string }) =>
+  entry.key === 'unused' ? UNUSED_LABEL : `${FILTER_DIM_LABEL[entry.key]}：${entry.text}`
 
 /**
  * Chip-wall progressive disclosure — 题型/年份/主题 (I16d PO 拍板: 主题默认露)
@@ -221,8 +231,51 @@ function groupFeedByYear(papers: PaperResult[]): FeedYearGroup[] {
   return groups
 }
 
+const RESULTS_SORT_LABEL: Record<ResultsSort, string> = { relevance: '按相关度', newest: '按最新' }
+
 /** 浏览页那排胶囊自己就显示着的筛选（见 summaryFilterEntries）。 */
-const BROWSE_CHIP_FILTERS: ReadonlySet<string> = new Set(['sourceType', 'year', 'yearBefore', 'month', 'series'])
+const BROWSE_CHIP_FILTERS: ReadonlySet<string> = new Set(['sourceType', 'year', 'yearBefore', 'month', 'series', 'unused'])
+
+const MAX_URL_QUERY = 200
+
+/** 地址里的筛选、排序和搜索词（`f.*`）。太长的词（贴来找原卷的整段英文）不进地址。 */
+function readDeskUrl(): { filters: ConciergeFilters; sort: ResultsSort; query: string } {
+  if (typeof window === 'undefined') return { filters: {}, sort: 'relevance', query: '' }
+  const params = new URLSearchParams(window.location.search)
+  const next: ConciergeFilters = {}
+  const groupType = params.get('f.groupType')
+  if (groupType) next.groupType = groupType
+  const yearRaw = params.get('f.year')
+  if (yearRaw !== null) {
+    const year = Number(yearRaw)
+    if (Number.isFinite(year)) next.year = year
+  }
+  const yearBefore = params.get('f.yearBefore')
+  if (next.year === undefined && yearBefore !== null && /^\d{4}$/.test(yearBefore)) next.yearBefore = Number(yearBefore)
+  const monthRaw = params.get('f.month')
+  if (monthRaw !== null && /^(?:[1-9]|1[0-2])$/.test(monthRaw)) next.month = Number(monthRaw)
+  const region = params.get('f.region')
+  if (region) next.region = region
+  const sourceType = params.get('f.sourceType')
+  if (sourceType) next.sourceType = sourceType
+  const series = params.get('f.series')
+  if (series && isPaperSeriesKey(series)) {
+    next.series = series
+    // 只带 f.series 的链接按「模拟」打开，第二排才看得见。
+    next.sourceType ??= 'mock_exam'
+  }
+  const topicGroup = params.get('f.topicGroup')
+  if (topicGroup) next.topicGroup = topicGroup
+  const vocabBand = params.get('f.vocabBand')
+  if (vocabBand && /^(?:easy|medium|hard)$/.test(vocabBand)) next.vocabBand = vocabBand
+  if (params.get('f.unused') === '1') next.unused = true
+  const query = (params.get('f.q') ?? '').trim()
+  return {
+    filters: settleSeriesFilter(next),
+    sort: params.get('f.sort') === 'newest' ? 'newest' : 'relevance',
+    query: query.length <= MAX_URL_QUERY ? query : '',
+  }
+}
 
 export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   const {
@@ -283,6 +336,9 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     () => groupDifficulty ? new Map([...groupDifficulty].map(([id, item]) => [id, item.band])) : null,
     [groupDifficulty],
   )
+  // 本人用过的题（BUB-807）。一道都没用过时不出「不看用过的」（点了什么也不会变）。
+  const { used, status: usedStatus, reload: reloadUsed } = useUsedGroups()
+  const hasUsedGroups = Boolean(used && (used.groupIds.size > 0 || used.paperIds.size > 0))
   const questionGroupById = useMemo(
     () => new Map(questionGroups.map((group) => [group.id, group])),
     [questionGroups],
@@ -390,35 +446,14 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   // that one dimension rather than crashing or defaulting the whole filter
   // set. Re-mounting this component (e.g. after returning from the detail
   // view) re-reads the URL, so filters survive that round-trip too.
-  const [filters, setFilters] = useState<ConciergeFilters>(() => {
-    if (typeof window === 'undefined') return {}
-    const params = new URLSearchParams(window.location.search)
-    const next: ConciergeFilters = {}
-    const groupType = params.get('f.groupType')
-    if (groupType) next.groupType = groupType
-    const yearRaw = params.get('f.year')
-    if (yearRaw !== null) {
-      const year = Number(yearRaw)
-      if (Number.isFinite(year)) next.year = year
-    }
-    const monthRaw = params.get('f.month')
-    if (monthRaw !== null && /^(?:[1-9]|1[0-2])$/.test(monthRaw)) next.month = Number(monthRaw)
-    const region = params.get('f.region')
-    if (region) next.region = region
-    const sourceType = params.get('f.sourceType')
-    if (sourceType) next.sourceType = sourceType
-    const series = params.get('f.series')
-    if (series && isPaperSeriesKey(series)) {
-      next.series = series
-      // 只带 f.series 的链接按「模拟」打开，第二排才看得见。
-      next.sourceType ??= 'mock_exam'
-    }
-    const topicGroup = params.get('f.topicGroup')
-    if (topicGroup) next.topicGroup = topicGroup
-    const vocabBand = params.get('f.vocabBand')
-    if (vocabBand && /^(?:easy|medium|hard)$/.test(vocabBand)) next.vocabBand = vocabBand
-    return settleSeriesFilter(next)
-  })
+  const [booted] = useState(readDeskUrl)
+  const [filters, setFilters] = useState<ConciergeFilters>(booted.filters)
+  const [resultsSort, setResultsSort] = useState<ResultsSort>(booted.sort)
+  // 搜索词也在地址里（`f.q`）：只留筛选的话，刷新或发给别人看到的就不是刚才那批结果。
+  const searchedQuery = state.kind === 'empty' ? '' : state.kind === 'clarification' ? state.pendingQuery : state.query
+  const urlQuery = searchedQuery.length <= MAX_URL_QUERY ? searchedQuery : ''
+  // 打开时地址里有词、手上却不是这次搜索（刷新、别人发来的链接、后退）：题库到了就照着搜一次。搜之前地址里的词先别动。
+  const queryToRestoreRef = useRef(booted.query && booted.query !== urlQuery ? booted.query : null)
 
   // C4 — write filters back to the URL on every change via replaceState (a
   // refinement, not a new navigation — no history entry). Only the `f.*`
@@ -432,20 +467,28 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
       const FILTER_PARAM_BY_DIM = {
         groupType: 'f.groupType',
         year: 'f.year',
+        yearBefore: 'f.yearBefore',
         month: 'f.month',
         region: 'f.region',
         sourceType: 'f.sourceType',
         topicGroup: 'f.topicGroup',
         vocabBand: 'f.vocabBand',
         series: 'f.series',
+        unused: 'f.unused',
       } as const
       for (const [dim, param] of Object.entries(FILTER_PARAM_BY_DIM)) {
         const value = filters[dim as keyof ConciergeFilters]
         if (value === undefined) {
           url.searchParams.delete(param)
         } else {
-          url.searchParams.set(param, String(value))
+          url.searchParams.set(param, value === true ? '1' : String(value))
         }
+      }
+      if (resultsSort === 'newest') url.searchParams.set('f.sort', 'newest')
+      else url.searchParams.delete('f.sort')
+      if (queryToRestoreRef.current === null) {
+        if (urlQuery) url.searchParams.set('f.q', urlQuery)
+        else url.searchParams.delete('f.q')
       }
       const nextSearch = url.searchParams.toString()
       const nextUrl = `${url.pathname}${nextSearch ? `?${nextSearch}` : ''}${url.hash || ''}`
@@ -453,7 +496,41 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     } catch {
       // URL rewrite is best-effort; filter state itself is unaffected.
     }
-  }, [filters])
+  }, [filters, resultsSort, urlQuery])
+  useEffect(() => {
+    const query = queryToRestoreRef.current
+    if (query === null) return
+    if (dataLoading) {
+      setIntent(query)
+      return
+    }
+    queryToRestoreRef.current = null
+    void submit(query)
+  }, [dataLoading, setIntent, submit])
+  // 首页和浏览页共用这一个组件，在两页之间后退、前进时它不重新挂载：照新地址换筛选、排序和搜索词。
+  useEffect(() => {
+    const onPopState = () => {
+      const view = new URLSearchParams(window.location.search).get('view')
+      if (view !== null && view !== 'browse') return
+      const next = readDeskUrl()
+      setFilters(next.filters)
+      setResultsSort(next.sort)
+      // 题库还没到、词还等着搜的，拿等着的词比。手上这次搜索的词太长、本来就没进地址：留着，别当成「没搜」清掉。
+      if (next.query === (queryToRestoreRef.current ?? urlQuery)) return
+      if (next.query === '') {
+        queryToRestoreRef.current = null
+        actions.reset()
+      } else if (dataLoading) {
+        queryToRestoreRef.current = next.query
+        setIntent(next.query)
+      } else {
+        queryToRestoreRef.current = null
+        void submit(next.query)
+      }
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [actions, dataLoading, setIntent, submit, urlQuery])
   // Chip counts: in search mode (a search found hits) count within those hits,
   // so a chip's number is what clicking it leaves in the results; otherwise
   // (home, browse, a search that found nothing and shows the catalog) count
@@ -465,8 +542,8 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     return Array.from(byId.values())
   }, [liveHits])
   const filterOptions = useMemo(
-    () => buildFacetedFilterOptions(questionGroups, filters, searchHitGroups ?? questionGroups, vocabBands),
-    [questionGroups, filters, searchHitGroups, vocabBands],
+    () => buildFacetedFilterOptions(questionGroups, filters, searchHitGroups ?? questionGroups, vocabBands, used),
+    [questionGroups, filters, searchHitGroups, vocabBands, used],
   )
   const hasActiveFilters =
     filters.groupType !== undefined ||
@@ -477,7 +554,8 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     filters.sourceType !== undefined ||
     filters.topicGroup !== undefined ||
     filters.vocabBand !== undefined ||
-    filters.series !== undefined
+    filters.series !== undefined ||
+    filters.unused !== undefined
   // home-blank 硬契约 — showListSurface invariant:
   //   showListSurface = browseActive || anyFilterActive || state.kind !== 'empty'
   // !showListSurface ⇔ the pure-blank static stage (no feed, no chips, no
@@ -558,6 +636,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     filters.topicGroup,
     filters.vocabBand,
     filters.series,
+    filters.unused,
   ].filter((value) => value !== undefined).length
   // Collapsed-state active chip summary — reuses the same faceted option
   // labels the open filter panel already computes, just picked out for the
@@ -574,6 +653,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
         return { key: dim, text: option?.label ?? fallback ?? String(filters[dim]) }
       })
     if (filters.series !== undefined) entries.push({ key: 'series', text: paperSeriesLabel(filters.series) })
+    if (filters.unused) entries.push({ key: 'unused', text: UNUSED_LABEL })
     return entries
   }, [filters, filterOptions])
 
@@ -679,8 +759,8 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   // paper-bucketing/sorting rules stay exactly as buildDefaultFeed already
   // defines them — this cut only narrows the input set.
   const filteredQuestionGroups = useMemo(
-    () => applyConciergeFilters(questionGroups, filters, vocabBands),
-    [questionGroups, filters, vocabBands],
+    () => applyConciergeFilters(questionGroups, filters, vocabBands, used),
+    [questionGroups, filters, vocabBands, used],
   )
   const defaultFeed = useMemo(
     () => (showFeed ? buildDefaultFeed(filteredQuestionGroups) : []),
@@ -740,27 +820,36 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
 
   // Filter the same live hits used by the unfiltered view, then regroup them
   // by paper. Clearing filters restores the full results without a search.
-  const filteredPaperResults = useMemo(() => {
-    if (!hasActiveFilters) return paperResults
-    const filteredHits = liveHits.filter(
-      (hit) => applyConciergeFilters([hit.group], filters, vocabBands).length > 0,
-    )
-    return aggregatePaperResults(filteredHits)
-  }, [paperResults, filters, hasActiveFilters, liveHits, vocabBands])
+  // 找原卷（F1）只看哪套对得上，不换排序。
+  const locating = state.kind === 'results' && state.mode === 'locate'
+  const sort = locating ? 'relevance' : resultsSort
+  const shownHits = useMemo(
+    () => sortHits(
+      hasActiveFilters ? liveHits.filter((hit) => applyConciergeFilters([hit.group], filters, vocabBands, used).length > 0) : liveHits,
+      sort,
+    ),
+    [filters, hasActiveFilters, liveHits, sort, vocabBands, used],
+  )
+  const filteredPaperResults = useMemo(
+    () => (shownHits === liveHits ? paperResults : aggregatePaperResults(shownHits)),
+    [shownHits, liveHits, paperResults],
+  )
+  // 只因为用过才没列出来的有几篇：结果栏里说一声，免得老师以为没搜到；全被它筛空时也靠这个数说清原因。
+  const usedHiddenCount = useMemo(() => {
+    if (!filters.unused || !used) return 0
+    const groups = state.kind === 'results' ? liveHits.map((hit) => hit.group) : questionGroups
+    return applyConciergeFilters(groups, { ...filters, unused: undefined }, vocabBands, used).filter((group) => isUsedGroup(group, used)).length
+  }, [filters, used, state.kind, liveHits, questionGroups, vocabBands])
 
   // 搜索结果篇章在前（BUB-523）：老师要拿走的是一篇。搜的就是某套卷时按卷排（resultsView.ts）；
   // 找原卷（F1）找的也是卷，照旧按卷。猜得不对，结果栏右边一按就换；换一次搜索又按默认来。
-  const locating = state.kind === 'results' && state.mode === 'locate'
   // 选了哪种看法、摊开多少篇放在 useConciergeDesk：加入草稿卷、进详情再回来都不变。
   const autoResultsView = useMemo(
     () => (paperResults.length ? defaultResultsView(paperResults, questionGroups) : 'passages'),
     [paperResults, questionGroups],
   )
   const resultsView: ResultsView = locating ? 'papers' : pickedView ?? autoResultsView
-  const passageHits = useMemo(
-    () => (hasActiveFilters ? liveHits.filter((hit) => applyConciergeFilters([hit.group], filters, vocabBands).length > 0) : liveHits),
-    [hasActiveFilters, liveHits, filters, vocabBands],
-  )
+  const passageHits = shownHits
   // 「再看」按下去以后焦点落到新添的第一行：最后一批时按钮会消失，不能把焦点丢掉。
   const passageListRef = useRef<HTMLDivElement>(null)
   const focusPassageRef = useRef<number | null>(null)
@@ -817,7 +906,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   const resultGroupCount = filteredPaperResults.reduce((sum, paper) => sum + paper.hitContext.hitGroupIds.length, 0)
   // 服务器只回最相关的 200 个时照实说（BUB-502 验收 F）。
   const serverTruncated = state.kind === 'results' && Boolean(state.hints?.truncated)
-  const resultsSummaryText =
+  const resultsCountText =
     state.kind !== 'results' || filteredPaperResults.length === 0
       ? ''
       : state.mode === 'locate'
@@ -829,6 +918,8 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
         : resultsView === 'passages'
           ? `找到 ${resultGroupCount} 个篇章${serverTruncated ? '（只看最相关的 200 个）' : ''}`
         : `找到 ${filteredPaperResults.length} 套卷里的 ${resultGroupCount} 个篇章${serverTruncated ? '（只看最相关的 200 个）' : ''}`
+  const usedHiddenText = resultsCountText && usedHiddenCount > 0 ? `用过的 ${usedHiddenCount} 篇没列` : ''
+  const resultsSummaryText = usedHiddenText ? `${resultsCountText}，${usedHiddenText}` : resultsCountText
   // 命中摘要里加底色的词：只标老师原样打进去的整词（按空格分开的每一段），不标拆出来的二字碎片，
   // 免得「说明文」里的「说明」把摘要里不相干的「说明」也标出来。
   // 命中的全是同一种非阅读题型（比如都是完形）时，每行写一遍「完形填空」是噪音，篇章名省掉。
@@ -844,8 +935,9 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
     () => (state.kind === 'results' && state.mode !== 'locate' ? (state.hints?.parsed.text ?? state.query).split(/\s+/).filter((part) => part.length >= 2) : []),
     [state],
   )
+  // 去掉「不看用过的」就有结果时，先让老师去掉它。
   const zeroLineEntry =
-    activeFilterEntries.find((entry) => entry.key === lastPickedFilter) ?? activeFilterEntries.at(-1)
+    activeFilterEntries.find((entry) => entry.key === (usedHiddenCount > 0 ? 'unused' : lastPickedFilter)) ?? activeFilterEntries.at(-1)
   // 数据到了，真行从上到下依次淡入（DESIGN §5；shared-ui/useRowReveal.ts）。
   const resultsRef = useRef<HTMLDivElement>(null)
   useRowReveal(resultsRef, '.concierge-paper-list > li', searchResultsShown && filteredPaperResults.length > 0)
@@ -978,6 +1070,14 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                     模拟
                   </ChipToggle>
                 )}
+                {(hasUsedGroups || filters.unused) && (
+                  <>
+                    <span className="concierge-browse-chip-divider" aria-hidden="true" />
+                    <ChipToggle className="concierge-browse-chip" pressed={filters.unused === true} onClick={() => toggleFilter('unused', true)}>
+                      {UNUSED_LABEL}
+                    </ChipToggle>
+                  </>
+                )}
                 {/* 来源和年份是两组：中间一道细竖线隔开（首页找题第二轮）。 */}
                 <span className="concierge-browse-chip-divider" aria-hidden="true" />
                 {browseYears.map((year) => (
@@ -1068,8 +1168,23 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
           {state.kind === 'results' && !dataLoading && (paperResults.length > 0 || hasActiveFilters) && (
             <div className="concierge-results-bar">
               <p className="concierge-results-summary" aria-hidden="true">
-                {resultsSummaryText}
+                {resultsCountText}
+                {usedHiddenText && <>，<span className="concierge-results-summary-part">{usedHiddenText}</span></>}
               </p>
+              {!locating && filteredPaperResults.length > 0 && (
+                <Menu
+                  label="排序"
+                  triggerClassName="concierge-results-sort"
+                  triggerText={RESULTS_SORT_LABEL[resultsSort]}
+                  triggerIcon={<ChevronDown size={16} aria-hidden="true" />}
+                  items={(['relevance', 'newest'] as const).map((key) => ({
+                    key,
+                    label: RESULTS_SORT_LABEL[key],
+                    checked: resultsSort === key,
+                    onSelect: () => setResultsSort(key),
+                  }))}
+                />
+              )}
               {!locating && filteredPaperResults.length > 0 && (
                 <Button
                   className="concierge-results-view"
@@ -1118,16 +1233,22 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
                   tone="strong"
                   size="sm"
                   className="concierge-active-filter-chip"
-                  aria-label={`${FILTER_DIM_LABEL[entry.key]}：${entry.text}，移除这个筛选`}
+                  aria-label={`${filterEntryText(entry)}，移除这个筛选`}
                   onClick={() => removeFilter(entry.key)}
                 >
-                  {FILTER_DIM_LABEL[entry.key]}：{entry.text}
+                  {filterEntryText(entry)}
                   <span aria-hidden="true"> ×</span>
                 </Button>
               </li>
             ))}
           </ul>
         )}
+
+      {filters.unused && usedStatus === 'error' && !dataLoading && (state.kind === 'empty' || state.kind === 'results') && (
+        <Notice kind="error" className="concierge-notice" action={{ label: '重试', icon: <RotateCcw size={16} aria-hidden="true" />, onClick: reloadUsed }}>
+          没取到你用过哪些题，下面列的是全部
+        </Notice>
+      )}
 
       {/* 语法单空题库入口一（规格「语法单空题库与两个入口」）：题型筛到语法填空时，给一条去「语法考点」视图的直达；题库没开放时不出（useGrammarBankOpen）。 */}
       {!dataLoading && grammarBankOpen && (state.kind === 'empty' || state.kind === 'results') && (
@@ -1200,6 +1321,18 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
               </FluidHoverList>
             </div>
           ))}
+          {(hasUsedGroups || filters.unused) && (
+            <div className="concierge-filter-dim-row">
+              <span className="concierge-filter-dim-label">{FILTER_DIM_LABEL.unused}</span>
+              <FluidHoverList className="concierge-starter-chips" axis="xy" itemSelector=".concierge-starter-chip" gapClick={false} aria-label={FILTER_DIM_LABEL.unused}>
+                <li>
+                  <ChipToggle pressed={filters.unused === true} className="concierge-starter-chip" onClick={() => toggleFilter('unused', true)}>
+                    {UNUSED_LABEL}
+                  </ChipToggle>
+                </li>
+              </FluidHoverList>
+            </div>
+          )}
           {(canToggleFilters || hasActiveFilters) && (
             <div className="concierge-filter-actions">
               {/* Owner 2026-11-14 决定 #1：这一排的两个纯文字键换成淡墨小号（quiet sm），负边距见 ConciergeDesk.css
@@ -1323,10 +1456,12 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
         {filtersEmptiedResults && (
           // 「更早」(yearBefore) has no named entry; then only the generic line + 清除筛选.
           <p className="concierge-empty">
-            {activeFilterCount > 1
+            {usedHiddenCount > 0
+              ? activeFilterCount > 1 ? '这次搜到又符合筛选的题，你都用过了。' : '这次搜到的题，你都用过了。'
+              : activeFilterCount > 1
               ? '这次搜到的题里没有同时符合这些筛选的。'
               : zeroLineEntry
-                ? `这次搜到的题里没有「${FILTER_DIM_LABEL[zeroLineEntry.key]}：${zeroLineEntry.text}」的。`
+                ? `这次搜到的题里没有「${filterEntryText(zeroLineEntry)}」的。`
                 : '这次搜到的题里没有符合筛选的。'}
             {zeroLineEntry && (
               <button
@@ -1336,7 +1471,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
               >
                 {activeFilterCount === 1
                   ? '去掉这个筛选'
-                  : `去掉「${FILTER_DIM_LABEL[zeroLineEntry.key]}：${zeroLineEntry.text}」`}
+                  : `去掉「${filterEntryText(zeroLineEntry)}」`}
               </button>
             )}
             {(activeFilterCount > 1 || !zeroLineEntry) && (
@@ -1423,10 +1558,17 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
             <EmptyState className="concierge-feed-empty-corpus" illustration="question-bank">题库还没有题目。先导入一套卷，这里就能按卷浏览。</EmptyState>
           ) : hasActiveFilters && feedPaperCount === 0 ? (
             <p className="concierge-empty">
-              筛选条件太严格，题库里没有匹配的卷。
-              <button type="button" className="concierge-filter-clear-inline" onClick={clearFilters}>
+              {usedHiddenCount > 0
+                ? activeFilterCount > 1 ? '符合筛选的题，你都用过了。' : '题库里的题，你都用过了。'
+                : '筛选条件太严格，题库里没有匹配的卷。'}
+              {usedHiddenCount > 0 && (
+                <button type="button" className="concierge-filter-clear-inline" onClick={() => removeFilter('unused')}>
+                  {`去掉「${UNUSED_LABEL}」`}
+                </button>
+              )}
+              {(usedHiddenCount === 0 || activeFilterCount > 1) && <button type="button" className="concierge-filter-clear-inline" onClick={clearFilters}>
                 清除筛选
-              </button>
+              </button>}
             </p>
           ) : feedShowsCatalog ? (
             <div className="concierge-feed-groups">

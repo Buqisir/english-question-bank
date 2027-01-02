@@ -61,6 +61,8 @@ export type AppTopbarNav = {
   /* 顶栏的个人入口只有「个人空间」一个（个人空间方案一期，Owner 2026-12-10 定「顶栏合并」）：
      生词本、过生词、听力题本从个人空间首页进，不再各占顶栏一格。 */
   onOpenMySpace?: () => void
+  /** onOpenMySpace 去的不是个人空间首页时给它的地址：中键开的和普通点击去的是同一处。 */
+  mySpaceHref?: string
   /* 返回键没有站内来处时退到个人空间用的：replace，不推新记录（不传就退回 onOpenMySpace）。 */
   onReturnToMySpace?: () => void
   /* 獭獭词典（BUB-332，Owner 2026-12-03 定进顶栏）。 */
@@ -359,7 +361,7 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
           {(props.onOpenMySpace || inMySpace) && (
             <ButtonLink
               size={navSize}
-              href="/?view=my-space"
+              href={props.mySpaceHref ?? '/?view=my-space'}
               icon={<Armchair size={16} variant={inMySpace ? 'fill' : 'line'} />}
               selected={inMySpace}
               onClick={inAppLinkClick(props.onOpenMySpace)}

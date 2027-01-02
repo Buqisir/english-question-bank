@@ -1,4 +1,5 @@
 import { recordCommunityUsageSafely } from '../community/usageStore.mjs'
+import { recordExportedGroupsSafely } from '../used-groups/usedGroups.mjs'
 import { createPublicationReader, groupHidden, matchesReadablePublication, paperHidden, publicationNotFound, requestPublicationReader, requireReadablePublication, withBankPublicationSnapshot } from '../paper-canonical/visibility.mjs'
 // draft-desk-b step4 (SW-5 retirement, plan.md "步4"): the Vivliostyle CLI
 // export line that used to live in exportDraftPaperPdf below (execFileSync +
@@ -2286,6 +2287,8 @@ export function createDraftPaperStore({
     const userDb = openUserDatabase({ readOnly: false })
     try {
       userDb.prepare('UPDATE draft_papers SET last_printed_at = datetime(\'now\'), updated_at = datetime(\'now\') WHERE id = ? AND user_id = ?').run(draftPaperId, userId)
+      // 找题「不看用过的」（BUB-807）：导出过才算用过。
+      recordExportedGroupsSafely(userDb, { userId, groupIds: (draftPaper.items || []).map(item => item.groupId) })
     } finally {
       userDb.close()
     }

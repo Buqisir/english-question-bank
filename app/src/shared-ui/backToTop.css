@@ -3,7 +3,8 @@
 .eqb-button.eqb-back-to-top[data-size] {
   position: fixed;
   right: var(--eqb-space-5);
-  bottom: var(--eqb-space-5);
+  /* 页面有吸底操作条时抬到条的上方，和 Toast 一样（StickyActionBar 写的高度）。 */
+  bottom: calc(var(--eqb-space-5) + var(--eqb-sticky-bar-height, 0px));
   z-index: 22;
   border: 1px solid transparent;
   background: var(--eqb-color-paper);
@@ -12,8 +13,8 @@
 }
 
 /* 草稿丸浮着时叠在它上面，隔 8（草稿丸高 36）。 */
-:root:has(.basket-chip) .eqb-button.eqb-back-to-top[data-size] {
-  bottom: calc(var(--eqb-space-5) + 36px + var(--eqb-space-2));
+:root:has(.basket-chip):not(:has(.home-sections)) .eqb-button.eqb-back-to-top[data-size] {
+  bottom: calc(var(--eqb-space-5) + var(--eqb-sticky-bar-height, 0px) + 36px + var(--eqb-space-2));
 }
 
 @keyframes eqb-back-to-top-in {

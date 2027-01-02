@@ -439,7 +439,7 @@ export function VocabularyNotebookPage({
               <EmptyState scene="offline" role="alert" action={retryFor && retryFor === error ? { label: '重试', onClick: () => { setError(''); reloadActiveView.current?.() } } : undefined}>{error}</EmptyState>
             ) : null}
             {detail?.paperId === paperId ? (
-              <PaperFontGate>
+              <PaperFontGate waiting={<NotebookSheetSkeleton />}>
                 <NotebookSheet key={paperId} detail={detail} userId={userId}
                   pendingRemovals={pendingRemovals} readDetail={readDetail}
                   notifyChanged={(refreshActiveView) => {

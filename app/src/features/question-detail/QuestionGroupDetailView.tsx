@@ -59,7 +59,7 @@ import { ThanksMoment } from '../../shared-ui/ThanksMoment.tsx'
 import { ReportProblemDialog, type ReportTarget } from '../member-reports/ReportProblemDialog.tsx'
 import { reportPaperTitle } from '../member-reports/memberReportsApi.ts'
 import { EmptyState } from '../../shared-ui/EmptyState.tsx'
-import { PaperGroupSkeleton, Skeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
+import { PaperGroupSkeleton, SkeletonGate } from '../../shared-ui/Skeleton.tsx'
 import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
 import { fetchSimilarPassages } from '../../services/similarQuestions.ts'
 import {
@@ -68,6 +68,7 @@ import {
   type SimilarPassagesRequestState,
 } from '../similar-passages/SimilarPassagesPanel'
 import { PaperSurface } from '../../shared-ui/papersurface/PaperSurface'
+import { ensurePaperFonts, PaperFontError } from '../../shared-ui/papersurface/paperFontLoader'
 import { paperSurfaceTokens } from '../../../../shared/papersurface/tokens.mjs'
 import { WritingPaperPage } from '../paper-intelligence/WritingPaperPage'
 import {
@@ -86,6 +87,8 @@ import {
 import type { GrammarFillScreenRuling } from '../../../../shared/papersurface/blankRuling.mjs'
 import { errorText } from '../shared/errorCopy'
 import { usePaperSelectionTranslation } from '../paper-browse/selection/usePaperSelectionTranslation'
+import { DetailOpeningSkeleton } from './DetailOpeningSkeleton'
+import { detailOpening } from './detailOpening.ts'
 import './QuestionGroupDetailView.css'
 import { displayGroupSummary } from '../../../../shared/groupSummaryPlaceholder.mjs'
 import { useIsOwnerView } from '../../auth/AuthGate'
@@ -309,40 +312,6 @@ const psTokenStyle: CSSProperties & Record<`--${string}`, string | number> = {
   '--ps-page-margin-top': paperSurfaceTokens.pageMarginTop,
 }
 
-/**
- * 整页在等题组详情时的灰块（等待第五轮，2026-11-15；原来是「返回找题」下面一行「正在读取题组详情」）。
- * 用真页面同一套 class 排：速览头（题型一行、标题、摘要一行、一排键），下面一张纸露一角（同卷面在等时的灰块）。
- * 字的位置放灰块，行高由真规则的字号、行高给。showSkeleton 是外面接成一段的门槛（读详情 → 读卷面）。
- * 等待第七轮（2026-11-15，Owner 同意协调人的建议）：摘要从两行改成一行、小签不画。原来按两行摘要加一排小签画，
- * 没摘要、没小签的题组数据到了纸往上挪约 76px；现在有一行摘要的几乎不动，没摘要的往上挪约 31px（实量见
- * design/components-2026-11-13/migrate-waiting-7/README.md）。
- */
-function DetailOpeningSkeleton({ showSkeleton }: { showSkeleton: boolean }) {
-  return (
-    <section className="peek-root detail-opening-skeleton" role="status" aria-busy="true">
-      <span className="visually-hidden">正在读取题组详情</span>
-      {showSkeleton && <>
-        <aside className="peek-rail" aria-hidden="true">
-          <div className="peek-hero">
-            <h3 className="peek-title"><Skeleton width={160} height={20} /></h3>
-            <dl className="peek-props">
-              {[140, 100, 80, 180].map((width, index) => (
-                <div className="peek-prop" key={index}><dt><Skeleton width={28} height={10} /></dt><dd><Skeleton width={width} height={10} /></dd></div>
-              ))}
-            </dl>
-            <div className="peek-actions">
-              <Skeleton width="100%" height={40} />
-            </div>
-          </div>
-        </aside>
-        <div className="peek-paper" aria-hidden="true">
-          <div className="peek-paper-skeleton"><PaperGroupSkeleton /></div>
-        </div>
-      </>}
-    </section>
-  )
-}
-
 export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
   const {
     isOwnerView,
@@ -370,7 +339,8 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
   const paperId = selectedDetail?.canonicalPaperId
   const [load, setLoad] = useState<LoadState>({ status: 'loading' })
   // 等待第五轮（2026-11-15）：读题组详情、读卷面两段接成一段等，走一个门槛：整页灰块换成真速览头时，纸上的灰块不断、不重新数 300ms。
-  const paperPhase = useDelayedBusy(selectedDetail ? load.status === 'loading' : detailStatus === 'loading')
+  // 页面代码还没到的那一段（DetailOpeningFallback）也接在一起（BUB-820）。
+  const paperPhase = useDelayedBusy(selectedDetail ? load.status === 'loading' : detailStatus === 'loading', { pendingSince: detailOpening.since })
   useEffect(() => {
     if (!selectedDetail) return
     const detail = selectedDetail
@@ -387,6 +357,8 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
     }
     const resolvedPaperId = paperId
     let cancelled = false
+    // 每张卷都用的几款字体和卷面数据一起取；失败由下面那次说。
+    void ensurePaperFonts('').catch(() => undefined)
     async function loadModel(): Promise<void> {
       try {
         const canonicalConsumption = await loadScreenConsumption(resolvedPaperId)
@@ -513,9 +485,12 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
         } else {
           throw new Error('这类题型暂不支持卷面预览。', { cause: familyContractId })
         }
+        // 这组题用到的字体也算在同一段等里（BUB-820）：原来数据一到就撤灰块，PaperFontGate 再顶一行「正在加载试卷字体…」，
+        // 首次打开有几秒。等齐了才换上真卷面，换上就是最终的字，不再换字体跳一次。
+        await ensurePaperFonts(model)
         if (!cancelled) setLoad({ status: 'ready', model, consumption: canonicalConsumption })
       } catch (e) {
-        if (!cancelled) setLoad({ status: 'error', message: `卷面没打开：${errorText(e, { subject: '这份卷' })}` })
+        if (!cancelled) setLoad({ status: 'error', message: e instanceof PaperFontError ? e.message : `卷面没打开：${errorText(e, { subject: '这份卷' })}` })
       }
     }
     setLoad({ status: 'loading' })
@@ -616,7 +591,7 @@ export function QuestionGroupDetailView(props: QuestionGroupDetailViewProps) {
   // 卷面整块在等：照一组卷面（文章 + 题）画灰块，走门槛；读屏念「卷面加载中」（DESIGN.md §5 Waiting，2026-11-15 第二轮，
   // 原来是居中一行「卷面加载中…」）。真卷面作为 children 传进去，灰块没留够 500ms 时先不换上。
   const paperBody: ReactNode = load.status === 'error'
-    ? <div className="peek-paper-placeholder">{load.message}</div>
+    ? <div className="peek-paper-placeholder" role="alert">{load.message}</div>
     : (
       <SkeletonGate pending={load.status === 'loading'} phase={paperPhase} label="卷面加载中" className="peek-paper-skeleton" skeleton={<PaperGroupSkeleton />}>
         {load.status === 'ready' ? <QuestionGroupPaperSurface entry={load.model} /> : null}

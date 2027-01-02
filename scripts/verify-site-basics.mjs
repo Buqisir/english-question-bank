@@ -114,7 +114,7 @@ const PAPERS = 60
 const groups = Array.from({ length: PAPERS }, (_, index) => ({
   id: `g${index}`, canonicalPaperId: `paper-${index}`, canonicalPublishedAt: new Date(Date.UTC(2026, 10, 1) - index * 3600_000).toISOString(),
   paperName: `检查用试卷 ${index}`, title: `检查用篇章 ${index}`, passageTitle: `Passage ${index}`, source: 'check', sourceType: 'mock',
-  year: 2026, month: 11, region: '福建', section: '阅读', summary: '', groupType: 'reading', questionCount: 4, difficulty: 'medium',
+  year: index % 2 ? 2025 : 2026, month: 11, region: '福建', section: '阅读', summary: '', groupType: 'reading', questionCount: 4, difficulty: 'medium',
   tags: [], topicLabels: [], hit: '', answerPreview: '', defaultScore: 10, currentDraftPaperId: null, canAddToDraftPaper: true,
   draftPaperButtonState: 'add', printUnavailableReason: null,
 }))
@@ -177,6 +177,37 @@ const checks = {
     assert.equal(await logo(page).count(), 0)
     assert.equal(new URL(page.url()).pathname + new URL(page.url()).search, '/')
     assert.ok(await sameDocument(page), '整页刷新了')
+    await context.close()
+  },
+  '筛选着点标志回到干净的首页，再后退、前进，画面跟着地址走': async () => {
+    const { page, context } = await open('/?view=browse&f.year=2025')
+    const year = page.locator('.concierge-browse-chip', { hasText: '2025' }).first()
+    await year.waitFor()
+    const filtered = () => page.waitForFunction(() => location.search.includes('f.year=2025')
+      && [...document.querySelectorAll('.concierge-browse-chip[aria-pressed="true"]')].some(chip => chip.textContent.includes('2025')))
+    const clean = async () => {
+      await page.locator('.home-sections').waitFor()
+      assert.equal(new URL(page.url()).search, '')
+      assert.equal(await logo(page).count(), 0)
+      assert.equal(await page.locator('.concierge-browse-chip').count(), 0)
+    }
+    await filtered()
+    await logo(page).click()
+    await clean()
+    await page.goBack()
+    await filtered()
+    await page.goForward()
+    await clean()
+    await context.close()
+  },
+  '个人空间入口：换了去处的页，中键开的也是那一处': async () => {
+    const { page, context } = await open('/?view=listening-today')
+    const space = nav(page).getByRole('link', { name: '个人空间' })
+    await space.waitFor()
+    const middle = await newTab(context, () => space.click({ button: 'middle' }))
+    await space.click()
+    await page.waitForURL(url => url.searchParams.get('view') === 'my-space')
+    assert.equal(new URL(page.url()).search, middle.search)
     await context.close()
   },
   '从子页点标志回首页：不整页刷新，标签名跟着换': async () => {
@@ -258,6 +289,15 @@ const checks = {
       await toTop.waitFor()
       const [a, b] = [await toTop.boundingBox(), await page.locator('.basket-chip').boundingBox()]
       assert.ok(a.y + a.height <= b.y || a.x + a.width <= b.x, `压住了草稿卷键 ${JSON.stringify([a, b])}`)
+      // 有吸底操作条的页（本卷词汇、语法考点，手机上）：条把自己的高度写在根元素上，这个键抬到条的上方。
+      const lifted = await page.evaluate(() => {
+        const key = document.querySelector('.eqb-back-to-top'), before = key.getBoundingClientRect().bottom
+        document.documentElement.style.setProperty('--eqb-sticky-bar-height', '60px')
+        const after = key.getBoundingClientRect().bottom
+        document.documentElement.style.removeProperty('--eqb-sticky-bar-height')
+        return before - after
+      })
+      assert.equal(Math.round(lifted), 60, '没给吸底操作条让位')
       await toTop.click()
       await page.waitForFunction(() => scrollY === 0)
       await toTop.waitFor({ state: 'detached' })

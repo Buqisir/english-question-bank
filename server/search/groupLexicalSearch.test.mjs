@@ -95,6 +95,11 @@ test('查询拆解：题型、体裁、年份、篇位、口头语、别名、�
     family: 'seven-choices', genre: null, year: null, sectionLetters: [], unsupported: null, text: '青少年如何管理时间',
   })
   assert.equal(parseGroupSearchQuery('阅读习惯').family, null)
+  // 老师常把「完形」打成「完型」（BUB-800，真实搜索记录里就有）。
+  for (const query of ['饮食 完型', '饮食 完型填空', '饮食 完形']) {
+    assert.equal(parseGroupSearchQuery(query).family, 'cloze')
+    assert.equal(parseGroupSearchQuery(query).text, '饮食')
+  }
   assert.equal(parseGroupSearchQuery('演讲稿').text, '演讲稿')
   assert.equal(parseGroupSearchQuery('有没有讲塑料污染的说明文').genre, '说明')
   assert.deepEqual(parseGroupSearchQuery('Reading C 2023').sectionLetters, ['C'])

@@ -6,10 +6,12 @@
  * 只拆意思能从字面推出来的词；拆法不可信或意思看不出来的只给释义（数据侧已经筛过，这里有什么显示什么）。
  * 查词框、词条页、点词卡（卷面和听力原文）共用；quick 是点词卡里的紧凑版。
  */
-import { Fragment, useEffect, useState, type ReactNode } from 'react'
+import { Fragment, useContext, useEffect, useState, type ReactNode } from 'react'
 import { Chip } from '../../shared-ui/Chip'
-import { Skeleton, SkeletonGate } from '../../shared-ui/Skeleton'
+import { useDelayedBusy } from '../../shared-ui/useDelayedBusy.ts'
 import { fetchWordBreakdown, type OtterEntryLink, type WordBreakdown as Breakdown } from '../../services/paperDictionary'
+import { EntryBodySkeleton } from './EntrySkeleton'
+import { LookupStartContext } from './lookupStart'
 
 const wordHref = (entryId: string) => `?${new URLSearchParams({ view: 'word', w: entryId })}`
 const partLabel = ({ text, kind }: { text: string; kind: string }) => kind === 'prefix' ? `${text}-` : kind === 'suffix' ? `-${text}` : text
@@ -51,6 +53,8 @@ export function WordBreakdown({ word, density, notFound, context = '', markConte
   notFound: ReactNode
 }) {
   const [state, setState] = useState<{ word: string; result: Breakdown | null } | null>(null)
+  // 接着查词条那一段等：灰块不断、不重新数 300ms。
+  const phase = useDelayedBusy(state?.word !== word, { pendingSince: useContext(LookupStartContext).current })
   useEffect(() => {
     const controller = new AbortController()
     fetchWordBreakdown(word, controller.signal, context)
@@ -60,8 +64,9 @@ export function WordBreakdown({ word, density, notFound, context = '', markConte
     return () => controller.abort()
   }, [word, context])
 
-  if (state?.word !== word) {
-    return <SkeletonGate pending label="正在查词典" skeleton={<><Skeleton height={12} /><Skeleton width="68%" height={12} /></>} />
+  // 整页的灰块出了就留满 500ms；小卡等完就换（DESIGN.md §5 Waiting）。
+  if (state?.word !== word || (density === 'full' && phase === 'waiting')) {
+    return <EntryBodySkeleton density={density} reserved={phase !== 'waiting'} />
   }
   const { result } = state
   if (!result) return <>{notFound}</>

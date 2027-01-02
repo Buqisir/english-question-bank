@@ -622,6 +622,13 @@ p.concierge-empty {
   display: flex;
 }
 
+/* 手机上放不下时整句换行，不从「用过」中间断开。 */
+.concierge-results-summary-part { display: inline-block; }
+
+/* 排序键：小箭头放在字后面，和词典的同类菜单一样。 */
+.concierge-results-sort { flex: none; margin-inline-start: 4px; }
+.concierge-results-sort svg { order: 1; }
+
 .concierge-results-view {
   flex: 0 0 auto;
   margin-inline-start: auto;

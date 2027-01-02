@@ -19,6 +19,7 @@ import { hasPublicationRequest, groupHidden, paperHidden, publishedAssetPaths } 
 import { defineRoute } from '../router/index.mjs'
 import { backgroundTurns } from './backgroundTurns.mjs'
 import { runSliced } from './libraryScan.mjs'
+import { buildMeaningIndexSteps, sharedWordVectors } from './groupMeaningSearch.mjs'
 import { LEXICAL_SEARCH_VERSION, MAX_HITS, buildLexicalIndexSteps, searchLexicalIndex } from './groupLexicalSearch.mjs'
 
 const PAPER_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,127}$/i
@@ -96,11 +97,11 @@ export function paperSearchDocuments({ paperId, publicSearchMetadata, paragraphS
 
 /**
  * @param {{paperAssetsDir: string, searchPhraseStore?: {getSnapshot: Function}|null, runWithReader?: Function|null,
- *   warn?: Function, buildSliceMs?: number, rewarmQuietMs?: number, now?: Function}} options
+ *   warn?: Function, loadWords?: Function, buildSliceMs?: number, rewarmQuietMs?: number, now?: Function}} options
  */
 export function createGroupSearchIndexStore({
   paperAssetsDir, searchPhraseStore = null, runWithReader = null, warn = console.warn,
-  buildSliceMs = GROUP_SEARCH_BUILD_SLICE_MS, rewarmQuietMs = 30_000, now = () => performance.now(),
+  loadWords = sharedWordVectors, buildSliceMs = GROUP_SEARCH_BUILD_SLICE_MS, rewarmQuietMs = 30_000, now = () => performance.now(),
 }) {
   let cache = null
   // rewarm 之后旧快照照常答，新快照建好再换（BUB-502 验收 E）：可见性每次请求现查，旧索引不会多给。
@@ -114,7 +115,7 @@ export function createGroupSearchIndexStore({
 
   // 每一步 yield 一个名字（刚做完的是哪段），最长一步记进建好日志，loop-stall 好对上。
   function* buildSteps() {
-    const stats = { papers: 0, groups: 0, papersWithoutMetadata: 0, groupsWithPhrases: 0, groupsWithPassage: 0, invalidPapers: 0 }
+    const stats = { papers: 0, groups: 0, papersWithoutMetadata: 0, groupsWithPhrases: 0, groupsWithPassage: 0, groupsWithMeaning: 0, invalidPapers: 0 }
     // 搜法快照自己会在没有读者时不缓存；这里总在读者上下文里调。冷建要读全库，所以逐卷分步建（生产冷建一整片 419 ms）。
     const phraseSnapshot = !searchPhraseStore ? null
       : searchPhraseStore.snapshotSteps ? yield* searchPhraseStore.snapshotSteps() : searchPhraseStore.getSnapshot()
@@ -130,6 +131,13 @@ export function createGroupSearchIndexStore({
     }
     stats.groups = documents.length
     const index = yield* buildLexicalIndexSteps(documents)
+    // 意思向量（BUB-800）出错时只少这一项，词面检索照常。
+    try {
+      index.meaning = yield* buildMeaningIndexSteps(documents, loadWords)
+      stats.groupsWithMeaning = index.meaning.ends.reduce((count, end, docIndex) => count + (end > index.meaning.starts[docIndex] ? 1 : 0), 0)
+    } catch (error) {
+      warn(`[group-search] 意思向量没建成，只用词面：${error?.message || error}`)
+    }
     return { version: LEXICAL_SEARCH_VERSION, index, stats }
   }
 
@@ -185,7 +193,7 @@ export function createGroupSearchIndexStore({
         cache = snapshot
         stale = false
         staleRetries = 0
-        warn(`[group-search] 已建索引：${snapshot.stats.papers} 卷 ${snapshot.stats.groups} 组，搜法 ${snapshot.stats.groupsWithPhrases} 组，`
+        warn(`[group-search] 已建索引：${snapshot.stats.papers} 卷 ${snapshot.stats.groups} 组，搜法 ${snapshot.stats.groupsWithPhrases} 组，意思向量 ${snapshot.stats.groupsWithMeaning} 组，`
           + `用时 ${lastBuild?.ms} ms，最长一片 ${lastBuild?.longestSliceMs} ms（最长一步 ${lastBuild?.longestStepMs} ms：${lastBuild?.longestStepLabel}）`)
         return cache
       }

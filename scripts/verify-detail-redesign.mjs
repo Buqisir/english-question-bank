@@ -175,6 +175,25 @@ for (const [full, short] of [
   assert(`paperSourceName: ${full} → ${short}`, actual === short, `got ${actual}`)
 }
 
+// ------------------------------------------------------------------ BUB-820：等待时用灰块，不闪一行字
+
+{
+  const view = stripComments(detailView)
+  assert('题组详情等字体到齐才撤灰块（换上真卷面就是最终的字）',
+    /await ensurePaperFonts\(model\)\s*\n\s*if \(!cancelled\) setLoad\(\{ status: 'ready'/.test(view))
+  const appTsx = stripComments(read('app/src/App.tsx'))
+  assert('题组详情的页面代码没到时画灰块，不留空白', /fallback=\{<DetailOpeningFallback\b/.test(appTsx))
+  const dictionary = ['DictionarySearch', 'DictionaryEntry', 'WordBreakdown', 'EntrySkeleton']
+    .map(name => [name, stripComments(read(`app/src/features/dictionary/${name}.tsx`))])
+  const visible = dictionary.filter(([, source]) => source.split('\n').some(line =>
+    /正在查词/.test(line) && !/visually-hidden|label(=| = )/.test(line))).map(([name]) => name)
+  assert('词典里「正在查词」只给读屏，画面上是灰块', visible.length === 0, visible.join(', '))
+  const [search, , breakdown] = dictionary.map(([, source]) => source)
+  assert('查不到时灰块也留满 500ms：那句话等灰块撤了再出', /message && !covering && <Notice/.test(search) && /\{covering \? <EntryBoardSkeleton/.test(search))
+  assert('整页拆词卡的灰块出了就留满 500ms', /density === 'full' && phase === 'waiting'/.test(breakdown))
+  assert('查词的起点只用一次，后退再前进重新数 300ms', /return \(\) => setWordLookupStart\(start => start\?\.entryId === entryId \? null : start\)\s*\}, \[view, route\.word\]\)/.test(appTsx))
+}
+
 // ------------------------------------------------------------------
 
 console.log(`\ndetail-page-redesign verify: ${passed} passed, ${failed} failed`)

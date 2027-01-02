@@ -13,7 +13,8 @@ const PAGE_TITLES: Record<string, string> = {
   detail: '题组详情',
   deck: '做课件',
   'paper-browse': '整卷',
-  'paper-vocabulary': '本卷词汇',
+  // 卷名没到之前不写「本卷」，到了由页面换成「卷名 · 本卷词汇」。
+  'paper-vocabulary': '词汇',
   'draft-paper': '草稿卷',
   'my-space': '个人空间',
   mistakes: '我的错题',

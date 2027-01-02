@@ -8,6 +8,7 @@ import { ensureMySpaceDatabaseShape } from '../my-space/mySpace.mjs'
 import { ensureCommunityRatingsShape } from '../community/ratings.mjs'
 import { ensureCreateRequestsShape } from './createRequests.mjs'
 import { ensureCommunityUsageShape } from '../community/usageStore.mjs'
+import { ensureExportedGroupsShape } from './exportedGroupsSchema.mjs'
 import { ensureListeningNotebookDatabaseShape } from '../listening-notebook/store.mjs'
 import { ensureListeningDictationShape } from './listeningDictationStore.mjs'
 import { ensureListeningAttemptsShape } from '../listening-rec/attempts.mjs'
@@ -121,6 +122,7 @@ export function ensureUserDatabaseShape(db) {
   ensureSentenceWishesShape(db)
   ensureKeepsakesShape(db)
   ensureCommunityUsageShape(db)
+  ensureExportedGroupsShape(db)
   ensureWorkshopDocumentsShape(db)
   ensureCommunityRatingsShape(db)
   ensureCreateRequestsShape(db)

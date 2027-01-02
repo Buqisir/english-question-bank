@@ -832,7 +832,7 @@ console.log('\nTest 16: paperResults aggregation (找类似/triggerSimilar retir
     'Paper results, filtered results and chip counts consume the same live-mapped hits',
     /state\.hits\.map/.test(hook) && /latestGroupById\.get\(hit\.group\.id\)/.test(hook)
       && /aggregatePaperResults\(liveHits\)/.test(hook)
-      && /const filteredHits = liveHits\.filter/.test(desk)
+      && /hasActiveFilters \? liveHits\.filter\(/.test(desk) && /aggregatePaperResults\(shownHits\)/.test(desk)
       && /for \(const hit of liveHits\) byId\.set/.test(desk),
     '',
   )
@@ -952,7 +952,7 @@ console.log('\nTest 23: C4 筛选进 URL — Desk reads f.* on mount, writes bac
     /params\.get\(['"]f\.year['"]\)/.test(deskSource) && /Number\.isFinite\(year\)/.test(deskSource),
     '',
   )
-  for (const dim of ['f.region', 'f.sourceType', 'f.topicGroup']) {
+  for (const dim of ['f.region', 'f.sourceType', 'f.topicGroup', 'f.unused']) {
     assert(`filters initializer reads ${dim} from URL`, deskSource.includes(`params.get('${dim}')`), '')
   }
   assert(
@@ -967,7 +967,9 @@ console.log('\nTest 23: C4 筛选进 URL — Desk reads f.* on mount, writes bac
     ),
     '',
   )
-  assert('URL-write effect depends on filters', /\},\s*\[filters\]\)/.test(deskSource), '')
+  assert('URL-write effect depends on filters, the results sort and the searched query', /\},\s*\[filters, resultsSort, urlQuery\]\)/.test(deskSource), '')
+  assert('the searched query is written to the URL as f.q', /searchParams\.set\('f\.q', urlQuery\)/.test(deskSource), '')
+  assert('a query found in the URL is searched once the bank has loaded', /queryToRestoreRef\.current = null\s*void submit\(query\)/.test(deskSource), '')
 }
 
 // ------------------------------------------------------------------ Test 21

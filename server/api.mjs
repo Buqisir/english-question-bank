@@ -69,6 +69,8 @@ import { createListeningNotebookRoutes } from './listening-notebook/routes.mjs'
 import { createCommunityRoutes } from './community/communityRoutes.mjs'
 import { createCommunityRatingRoutes } from './community/ratingRoutes.mjs'
 import { backfillCommunityUsage } from './community/usageStore.mjs'
+import { backfillExportedGroups } from './user-data/exportedGroupsSchema.mjs'
+import { createUsedGroupRoutes } from './used-groups/usedGroupRoutes.mjs'
 import { publicListeningNotebookRoutes } from './listening-notebook/sharing.mjs'
 import { createListeningDictationRoutes, listeningDictationEnabled, publicListeningDictationRoutes } from './listening-dictation/routes.mjs'
 import { createMemberReportRoutes } from './community/reportRoutes.mjs'
@@ -491,6 +493,7 @@ export const serverRoutes = [
   ...createListeningDictationRoutes({ enabled: listeningDictationEnabled(), cacheDir: listeningDictationCacheDir }),
   ...createCommunityRoutes({ openUserDatabase }),
   ...createCommunityRatingRoutes(),
+  ...createUsedGroupRoutes(),
   ...createListeningRecRoutes(),
   ...createLearnerResumeRoutes(),
   ...createListeningTodayRoutes(),
@@ -1126,6 +1129,19 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     }
   } catch (error) {
     console.warn(`[community] usage backfill failed: ${error instanceof Error ? error.message : String(error)}`)
+  }
+
+  // 找题「不看用过的」（BUB-807）：补上线前导出过的草稿卷。失败只记警告，下次启动再补。
+  try {
+    const userDb = openUserDatabase()
+    try {
+      const inserted = backfillExportedGroups(userDb)
+      if (inserted) console.log(`[used-groups] backfill inserted ${inserted} rows`)
+    } finally {
+      userDb.close()
+    }
+  } catch (error) {
+    console.warn(`[used-groups] backfill failed: ${error instanceof Error ? error.message : String(error)}`)
   }
 
   server.listen(port, '127.0.0.1', () => {
