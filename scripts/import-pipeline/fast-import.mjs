@@ -89,7 +89,7 @@ import { repeatedPageTops } from '../../shared/paper-qa/dataText.mjs'
 import { missingUnderlines } from './lib-source-marks.mjs'
 import { strayUnderlines } from './lib-stray-underline.mjs'
 import { PAPER_QA_DECISIONS, PAPER_QA_REPORT, readPaperQaDecisions, runPaperQa, summarizePaperQa, writePaperQaReport, withDataQa, withListeningChecks, writingGivensStop } from './lib-paper-qa.mjs'
-import { blindSolveSources, blindSolveStop, blindSolveSummary, blindSolveUnreadableStop, blindSolveWorker, heldFlagsFile, runBlindSolve, summaryProof, summaryUnreadableAsk, summaryUnreadableProblems } from './lib-blind-solve-import.mjs'
+import { blindSolveSources, blindSolveStop, blindSolveSummary, blindSolveUnreadableStop, blindSolveWorker, heldFlagsFile, runBlindSolve, runBlindSolveBesideSeal, summaryProof, summaryUnreadableAsk, summaryUnreadableProblems } from './lib-blind-solve-import.mjs'
 import { listeningEdgeSubject, readListeningEdgeResult, runListeningEdgeCheck } from './lib-listening-edge-gate.mjs'
 import { RECORDING_TRANSCRIPT_ID } from '../../server/paper-import/nck1DocxMaterializationProducer.mjs'
 import { recordingCheckIssues } from './lib-listening-recording-check.mjs'
@@ -114,7 +114,7 @@ import { LISTENING_LECTURE_GROUP, advanceListeningLectureReview, listeningDraftD
 import { overwrittenLines } from './lib-line-restore.mjs'
 import { carryGoState, goEnvironment } from './lecture-go.mjs'
 import { askedLectureWriter, changeLines, doublePriceNow, draftChanges } from './lib-lecture-go.mjs'
-import { wideMarks } from './lib-lecture-wide-marks.mjs'
+import { wideGroups } from './lib-lecture-wide-marks.mjs'
 import { askedShortLectures, lectureSource, putShortDraftsAside, refreshDraft, writeShortBrief } from './lecture-short.mjs'
 import { againstDrafts, answersFile, askedDualAnswers, dualAnswersProblem, leftoverProblems, leftoverWorker, prepareDualAnswers, settleDualAnswers } from './dual-answers.mjs'
 
@@ -1128,7 +1128,7 @@ async function afterProofread(ctx, args) {
     })
   }
   const prompts = round2Prompts(ctx)
-  const solver = ctx.state.data.blindSolve ? blindSolveWorker(runBlindSolve(ctx).need) : null
+  const solver = ctx.state.data.blindSolve ? blindSolveWorker(runBlindSolveBesideSeal(ctx).need) : null
   writeJson(path.join(ctx.fast, 'round2.json'), prompts)
   say(`\n第二轮：并行派发 ${prompts.length + (solver ? 1 : 0)} 个 worker（tier 见 next.json）。全部完成后运行 finish。`)
   for (const { label, prompt, outputs, kind } of prompts) {
@@ -2648,7 +2648,7 @@ export async function finish(ctx, args, { referenceStages = {}, readStatus } = {
   if (ctx.state.data.blindSolve) {
     const problems = summaryUnreadableProblems(ctx, blindSolveSources(ctx.paperDir).materialization)
     if (problems.length) fail(`摘要里的 unreadable 不合格，交回写该分片的 worker 只改这个数组：\n${problems.join('\n')}`)
-    const stop = blindSolveUnreadableStop(ctx, runBlindSolve(ctx), `node scripts/import-pipeline/fast-import.mjs finish ${ctx.paperId}`)
+    const stop = blindSolveUnreadableStop(ctx, runBlindSolveBesideSeal(ctx), `node scripts/import-pipeline/fast-import.mjs finish ${ctx.paperId}`)
     if (stop) throw new Stop(stop.message, stop.details)
   }
   await step(ctx, 'summaries', () => installSummaries(ctx))
@@ -2752,7 +2752,7 @@ export async function finish(ctx, args, { referenceStages = {}, readStatus } = {
       writeTo: 'shared/paper-series/paper-series-v1.json' })
   }
   // Likewise the solver still owed: usually the second pass over the groups the first disputed.
-  const solver = ctx.state.data.blindSolve ? blindSolveWorker(runBlindSolve(ctx).need) : null
+  const solver = ctx.state.data.blindSolve ? blindSolveWorker(runBlindSolveBesideSeal(ctx).need) : null
   if (solver) enqueue(nextFeed, solver)
   // And the readers of the listening explanation (BUB-680), on the draft installed above.
   if (hasListening(ctx)) {
@@ -3213,7 +3213,7 @@ async function lecture(ctx, args = []) {
   const mergedDrafts = path.join(ready, 'draft-digests.json')
   const drafts = Object.fromEntries(groups.map(({ key, draft }) => [key, sha256(readFileSync(draft))]))
   if (!existsSync(mergedDrafts) || digestJson(readJson(mergedDrafts)) !== digestJson(drafts)) {
-    const wide = groups.map(group => ({ group, marks: wideMarks(readJson(group.request), readJson(group.draft)) })).filter(({ marks }) => marks.length)
+    const wide = wideGroups(groups)
     if (wide.length) {
       throw new Stop(`讲评标注把整段都划进去了，学生看不出依据是哪一句。改草稿里这几处的 quote（起止位置跟着改），再运行 ${resume}\n${wide.map(({ group, marks }) =>
         `【${group.key}】\n${marks.map(({ text }) => `- ${text}`).join('\n')}`).join('\n')}`, { resume, drafts: wide.map(({ group }) => source(group)) })
