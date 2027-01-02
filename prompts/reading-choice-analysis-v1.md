@@ -179,7 +179,7 @@ word and what it means in the passage. The validator flags a label at the end of
 the sentence.
 
 `questionFocus` is one concise, concrete Chinese sentence about the work this
-question asks the student to do. It may name the familiar exam question type,
+question asks the student to do, about 20 Chinese characters. It may name the familiar exam question type,
 but it must not expose internal enum names or repeat the full answer analysis.
 
 ### How the answer note reads on the page
@@ -359,7 +359,14 @@ For each reading group:
   and every `relatedQuestionIds` value must belong to this group. Explain the
   sentence as a teacher would: find the main trunk first, then attach clauses,
   non-finite phrases, comparisons, or logical relations. Do not just name grammar.
-- Give every selected sentence a stable `sentenceId`. Complete `teachingContent`
+  `analysisZh` runs 85–125 Chinese characters in three or four plain sentences: the
+  main trunk in Chinese with its English words, then what each remaining part
+  attaches to and what it says; spell out what an omitted or reordered part stands for.
+  Choose 2 sentences unless the passage has no second one worth teaching.
+- `discourseStructure` is a map the student scans, not a retelling: `summary` about 50
+  Chinese characters, each paragraph's `summary` about 20, each `function` about 10.
+- Give every selected sentence a stable `sentenceId`, short and local to the group
+  (`sentence-reading-a-1`), never with the paper id in front. Complete `teachingContent`
   as the closed group-local annotation annex: translation paragraphs are exact
   Unicode-code-point slices of the single `fullTranslationZh` value (never a
   second translation copy), each explicitly linked to existing source paragraph
@@ -551,7 +558,11 @@ Rules:
 
 ### Correct Option Evidence
 
-1-3 evidence items. First must have `role: "primary"`:
+1-3 evidence items. First must have `role: "primary"`. Give a second,
+`role: "supporting"` item whenever the answer rests on two places: an inference that joins
+two facts, a comparison, a main idea or title, a purpose question (the example and the view
+it serves). One item is right only when a single sentence settles the answer. Quote the
+deciding clause, usually 8–20 words, not a whole long sentence:
 
 ```json
 "evidence": [
@@ -614,6 +625,12 @@ unrelated sentence on the question. Name the picture instead (「见图」):
 
 Rules:
 - `primaryType` required
+- Look for the anchor before choosing `unsupportedClaim`. A wrong option is usually built
+  from something in the passage: a word it copies, a thing it swaps, a claim it stretches
+  or reverses. When you can quote the place, use that type and its `trapEvidence`, and say
+  what the passage really says there. Use `unsupportedClaim` only when no place can be
+  quoted; about one wrong option in four, rarely more than one per question.
+- A trap quote is the few words the option plays on, usually 5–14 words.
 - `secondaryType` optional, must not equal `primaryType`
 
 ### sourceLexicalTrap
@@ -1190,3 +1207,13 @@ Output must:
 - The first sentence of each answer note says how the correct option meets the passage (same word, other words with both named, a summary, two places, one step of inference), without a type label
 - Wrong options share an identical sentence only when every clause of it is true of each of them
 - If source information is sufficient, output immediately without unrelated deliberation text
+
+## 旧卷写好的例子
+
+下面摘自别的卷子，只看讲解怎么写、写多细，不抄里面的内容；字段以上面的合同为准。
+
+```json
+{"questionFocus": "弄清作者举珊瑚裸尾鼠这个例子，是要说明哪个观点。", "locateFindZh": "往前一句找它要说明的观点", "optionAnalysis": [{"label": "A", "optionTranslationZh": "为了证明物种灭绝是自然的。", "status": "wrong", "trap": {"primaryType": "sourceLexicalTrap", "sourceText": "natural", "optionText": "natural", "matchType": "exact", "relationNote": "“自然过程”（natural）说的是人类出现之前的灭绝；But 之后话题转到今天，这个例子跟在转折后面，说明的是今天的情况。"}, "trapEvidence": [{"paragraphId": "…", "quote": "By that definition, it’s a natural process.", "anchor": "人类出现前的灭绝是自然过程"}]}, {"label": "B", "optionTranslationZh": "为了说明气候变化有多严重。", "status": "wrong", "trap": {"primaryType": "sourceLexicalTrap", "sourceText": "climate change", "optionText": "climate change", "matchType": "exact", "relationNote": "气候变化（climate change）在这里只是这种动物灭绝的原因，作者没有接着讲气候变化严重到什么程度，谈的一直是物种灭绝。"}, "trapEvidence": [{"paragraphId": "…", "quote": "it became the first mammal to be wiped out due to climate change", "anchor": "因气候变化灭绝"}]}, {"label": "C", "optionTranslationZh": "为了支持人类导致物种灭绝的观点。", "status": "correct", "evidence": [{"role": "primary", "paragraphId": "…", "quote": "extinctions are increasing rapidly and are very often being linked to human activities", "anchor": "灭绝常与人类活动有关"}, {"role": "supporting", "paragraphId": "…", "quote": "it became the first mammal to be wiped out due to climate change", "anchor": "例子的具体内容"}]}, {"label": "D", "optionTranslationZh": "为了敦促人们采取行动保护野生动物。", "status": "wrong", "trap": {"primaryType": "unsupportedClaim", "claim": "To urge people to take action to conserve wildlife.", "explanation": "例子后面写的是有人哀悼（mourned）、有人质疑（questioned），引出两种态度，没有号召读者去做什么。"}}], "locationParaphrases": [{"sourceRole": "stem", "relationType": "locationCue", "targetParagraphId": "…", "sourceText": "Bramble melomys", "targetText": "Take the Bramble melomys for example, a tiny animal on a remote island.", "answerText": "extinctions are increasing rapidly and are very often being linked to human activities", "bridgeZh": "for example 表明它是例子，为刚提出的观点服务", "note": "题干的 Bramble melomys 原词出现在原文。"}, {"sourceText": "human-caused extinction", "sourceRole": "correctOption", "targetText": "linked to human activities", "targetParagraphId": "…", "relationType": "paraphrase", "note": "选项的“人类导致的灭绝”（human-caused extinction）对应原文的“与人类活动有关”（linked to human activities）。作者刚说完如今的灭绝常与人类有关，就拿这种动物作例子，让这个观点有了具体的支撑，选 C。"}]}
+{"sourceText": "While killer asteroids have hit before, such as the one that finished off the dinosaurs 66 million years ago, Nugent says a similar situation is not expected to occur in the future.", "analysisZh": "主干在后半句：Nugent 说类似的情况预计不会发生（Nugent says a similar situation is not expected to occur）。句首 While 意思是“虽然”，先承认以前撞过，再转到她真正要说的判断。中间 such as 举例，the one 指那颗小行星，that finished off the dinosaurs 说明是让恐龙灭绝的那一颗。says 后面省去了 that，be expected to do 是“预计会做”。"}
+{"summary": "先提出公众难以理解撞击概率的问题，再介绍 Nugent 的看法、模拟方法和估算结果，借图比较，最后强调研究的意义。", "paragraphs": [{"paragraphId": "…", "summary": "小行星撞击后果不一，人们难以理解其概率，研究团队为此作了计算和比较。", "function": "引出话题和研究。"}, {"paragraphId": "…", "summary": "Nugent 认为类似恐龙灭绝的撞击今后预计不会发生，并把撞击看作可预防的事件。", "function": "交代研究者的看法和比较思路。"}, {"paragraphId": "…", "summary": "团队用程序模拟小行星，判断它们是否会与地球相遇。", "function": "说明研究方法。"}, {"paragraphId": "…", "summary": "模拟结果显示，直径超过 140 米的小行星约每 11,000 年撞击地球一次。", "function": "给出估算结果。"}, {"paragraphId": "…", "summary": "为让数字好懂，Nugent 把撞击与其他事件作比较。", "function": "承上启下，引出题图。"}, {"paragraphId": "…", "summary": "DART 试验表明撞击或许可以避免，因此定位小行星的研究很重要。", "function": "纠正误解，强调研究意义。"}]}
+```
