@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
@@ -206,7 +206,10 @@ test('a redo keeps the drafts of unchanged groups only', t => {
   write(path.join(previous, 'drafts/grammar-rev-old.json'), { kept: false })
   write(path.join(previous, 'drafts/reading-rev-old.json'), { kept: false })
   const work = make('new', 'rev-new', { cloze: 'A', grammar: 'gone', reading: 'B' }, picture('c'))
+  mkdirSync(path.join(previous, 'review/round-1-reviewer-1.json.tmp'), { recursive: true })
+  write(path.join(previous, 'review/decisions.json'), [])
   assert.deepEqual(carryLectureDrafts({ previous, work }), ['cloze'])
+  assert.deepEqual(readdirSync(path.join(work, 'review')), ['decisions.json'])
   assert.deepEqual(read(path.join(work, 'drafts/cloze-rev-new.json')), { kept: true })
   assert.equal(existsSync(path.join(work, 'drafts/grammar-rev-new.json')), false)
 })
