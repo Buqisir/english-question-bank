@@ -16,7 +16,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { LISTENING_EDGE, LISTENING_EDGE_RULES_VERSION, judgeListeningEdges, measureHeadSpill,
-  transcriptSentences } from '../../shared/paper-qa/listeningEdges.mjs'
+  quietCuts, transcriptSentences } from '../../shared/paper-qa/listeningEdges.mjs'
 import { LISTENING_RULE_EVIDENCE_VERSION } from '../../shared/paper-canonical/listeningRuleEvidence.mjs'
 import { soundAfterVoice, soundBeforeVoice } from '../../server/listening-edges/rule.mjs'
 import { projectListeningSpokenText } from './lib-listening-segment-rule.mjs'
@@ -120,7 +120,7 @@ export function judgeSegmentEdges(segment, engineWords, samples, tailSamples = n
   const spill = samples ? measureHeadSpill(samples, 16000, lead, lead + Math.max(0, gap - 0.1)) : null
   const intrusion = intrusionOf({ samples, start: segment.startSeconds, starts, sentences: segment.sentences })
   const trailing = trailingOfCut({ samples: tailSamples, end: segment.endSeconds, ends: Object.values(first.tailEnd).filter((value) => value !== null) })
-  const judged = judgeListeningEdges({ sentences: segment.sentences, engines: words, spill, intrusion, trailing })
+  const judged = judgeListeningEdges({ sentences: segment.sentences, engines: words, spill, intrusion, trailing, quiet: quietCuts({ head: samples, tail: tailSamples }) })
   return { ...judged, findings: playedLater(judged.findings, segment, intrusion) }
 }
 

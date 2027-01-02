@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { judgeListeningEdges, measureHeadSpill, transcriptSentences } from './listeningEdges.mjs'
+import { judgeListeningEdges, measureHeadSpill, quietCuts, transcriptSentences } from './listeningEdges.mjs'
 
 const rate = 16000
 function tone(seconds, hz, amplitude = 0.3) {
@@ -103,4 +103,25 @@ test('a Chinese prompt heard by one engine fails on its own', () => {
   // A Chinese word that ended before the cut start belongs to the previous segment.
   const before = { ...clean, head: words([['回答', 0.2, 0.9], ...clean.head.map((w) => [w.text, w.start, w.end])]) }
   assert.deepEqual(judgeListeningEdges({ sentences, engines: { P: clean, W: before }, spill: null }).findings, [])
+})
+
+test('a word stretched over silence at the cut is not a cut word (BUB-825)', () => {
+  const sentences = ['Do you like it?', 'Yes, very much.']
+  const sound = (seconds, spans, amplitude = 0.3) => Float32Array.from({ length: seconds * rate }, (_, i) => spans.some(([from, to]) => i >= from * rate && i < to * rate) ? amplitude * Math.sin(i * 0.12) : 0)
+  const clean = { head: words([['Do', 1.3, 1.5], ['you', 1.5, 1.7]]), tail: words([['very', 3.3, 3.6], ['much.', 3.6, 3.9]]) }
+  const long = { head: words([['Do', 0.6, 1.5], ['you', 1.5, 1.7]]), tail: words([['very', 3.3, 3.6], ['much.', 3.6, 4.3]]) }
+  const rules = (engines, head, tail) => judgeListeningEdges({ sentences, engines, spill: null, quiet: quietCuts({ head, tail }) }).findings.map(finding => finding.ruleId)
+  const [head, tail] = [sound(9, [[1.3, 4]]), sound(5, [[2, 4.01]])]
+  const both = ['L2.start-inside-word', 'L3.tail-clipped']
+  assert.deepEqual(rules({ P: clean, W: long }, head, tail), [])
+  // Both engines hear the last word run past the cut: silence there does not excuse it.
+  assert.deepEqual(rules({ P: long, W: long }, head, tail), ['L3.tail-clipped'])
+  assert.deepEqual(rules({ P: clean, W: long }, sound(9, [[0.9, 4]]), sound(5, [[2, 4.2]])), both)
+  assert.deepEqual(rules({ P: clean, W: long }), both)
+  // The cut falls in the pause after the first word, or before the last one: that word is gone.
+  assert.deepEqual(rules({ P: clean, W: long }, sound(9, [[0.6, 0.88], [1.5, 4]]), sound(5, [[2, 3.6], [4.25, 4.6]])), both)
+  const later = { ...long, tail: words([['very', 3.3, 4.1], ['much.', 4.35, 4.7]]) }
+  assert.deepEqual(rules({ P: { ...clean, tail: words([['very', 3.3, 3.6], ['much.', 4.35, 4.7]]) }, W: later }, head, sound(5, [[2, 3.6], [4.35, 4.7]])), ['L3.tail-clipped'])
+  // A recording that is quiet all through.
+  assert.deepEqual(rules({ P: clean, W: long }, sound(9, [[0.6, 4]], 0.006), sound(5, [[2, 4.3]], 0.006)), both)
 })
