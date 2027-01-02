@@ -57,6 +57,13 @@ export type VocabBands = ReadonlyMap<string, VocabBand> | null
 const VOCAB_BAND_ORDER: VocabBand[] = ['easy', 'medium', 'hard']
 export const vocabBandLabel: Record<VocabBand, string> = { easy: '易', medium: '中', hard: '难' }
 
+/** 本人用过的题（BUB-807）：题组编号，加上整卷下载过的卷编号。还没取到是 null，这时「不看用过的」不起作用。 */
+export type UsedGroups = { groupIds: ReadonlySet<string>; paperIds: ReadonlySet<string> } | null
+
+export function isUsedGroup(group: QuestionGroupCard, used: UsedGroups): boolean {
+  return Boolean(used && (used.groupIds.has(group.id) || (group.canonicalPaperId && used.paperIds.has(group.canonicalPaperId))))
+}
+
 /** All five dimensions optional; a missing field means "do not filter on this". */
 export type ConciergeFilters = {
   groupType?: string
@@ -77,6 +84,8 @@ export type ConciergeFilters = {
   vocabBand?: string
   /** 模拟卷的特色分类（BUB-570）：shared/paper-series 的键，如 bashu、city、city.wenzhou。 */
   series?: string
+  /** 不看用过的（BUB-807）：只有开和不设两种。 */
+  unused?: true
 }
 
 /** Business-fixed display order for 题型 (plan.md C1). Anything else sorts after. */
@@ -223,6 +232,7 @@ export function buildFacetedFilterOptions(
    */
   countGroups: QuestionGroupCard[] = groups,
   bands: VocabBands = null,
+  used: UsedGroups = null,
 ): ConciergeFilterOptions {
   const fullOptions = buildFilterOptions(groups, bands)
   const dimensions = ['groupType', 'year', 'month', 'region', 'sourceType', 'topicGroup', 'vocabBand'] as const
@@ -231,7 +241,7 @@ export function buildFacetedFilterOptions(
   for (const dimension of dimensions) {
     const otherFilters: ConciergeFilters = { ...filters }
     delete otherFilters[dimension]
-    const facetGroups = applyConciergeFilters(countGroups, otherFilters, bands)
+    const facetGroups = applyConciergeFilters(countGroups, otherFilters, bands, used)
     const facetCounts = new Map(
       buildFilterOptions(facetGroups, bands)[dimension].map((option) => [option.value, option.count]),
     )
@@ -256,10 +266,12 @@ export function applyConciergeFilters(
   groups: QuestionGroupCard[],
   filters: ConciergeFilters,
   bands: VocabBands = null,
+  used: UsedGroups = null,
 ): QuestionGroupCard[] {
   const { groupType, year, month, yearBefore, region, sourceType, topicGroup } = filters
   // 没有难度数据（接口没好或出错）时词汇这一维不起作用，不把结果筛空。
   const vocabBand = bands ? filters.vocabBand : undefined
+  const hideUsed = Boolean(used && filters.unused)
   if (
     groupType === undefined &&
     year === undefined &&
@@ -269,7 +281,8 @@ export function applyConciergeFilters(
     sourceType === undefined &&
     topicGroup === undefined &&
     vocabBand === undefined &&
-    filters.series === undefined
+    filters.series === undefined &&
+    !hideUsed
   ) {
     return groups.slice()
   }
@@ -284,6 +297,7 @@ export function applyConciergeFilters(
       return false
     }
     if (filters.series !== undefined && !paperInSeries(group.canonicalPaperId, filters.series)) return false
+    if (hideUsed && isUsedGroup(group, used)) return false
     if (vocabBand !== undefined && bands?.get(group.id) !== vocabBand) return false
     return true
   })

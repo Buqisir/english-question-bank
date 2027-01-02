@@ -25,6 +25,7 @@ import {
 import { buildDefaultFeed } from '../app/src/concierge/defaultFeed.ts'
 import { paperHeadline } from '../app/src/concierge/paperHeadline.ts'
 import { aggregatePaperResults } from '../app/src/concierge/aggregatePaperResults.ts'
+import { sortHits } from '../app/src/concierge/resultsSort.ts'
 import { rankByKeywords } from '../app/src/concierge/conciergeSearch.ts'
 import { displayPaperRegion, isImportNote } from '../shared/paperRegion.mjs'
 import { readFileSync } from 'node:fs'
@@ -376,6 +377,35 @@ console.log('\n-- region: import notes never display --')
   const faceted = buildFacetedFilterOptions(vg, { groupType: 'reading' }, vg, bands).vocabBand
   assert('vocabBand counts narrow by the other active dimensions',
     JSON.stringify(faceted.map((o) => [o.value, o.count])) === JSON.stringify([['easy', 1], ['hard', 1]]), JSON.stringify(faceted))
+}
+
+{
+  // 「不看用过的」（BUB-807）：按题组判断，整卷下载过的卷整卷算用过；一套卷全用过才整行消失。
+  const ug = [
+    makeGroup({ id: 'a1', canonicalPaperId: 'paper-a', paperName: '甲卷' }), makeGroup({ id: 'a2', canonicalPaperId: 'paper-a', paperName: '甲卷', groupType: 'cloze' }),
+    makeGroup({ id: 'b1', canonicalPaperId: 'paper-b', paperName: '乙卷' }), makeGroup({ id: 'b2', canonicalPaperId: 'paper-b', paperName: '乙卷' }),
+  ]
+  const ids = (groups) => groups.map((g) => g.id).join()
+  const used = { groupIds: new Set(['a1']), paperIds: new Set(['paper-b']) }
+  const left = applyConciergeFilters(ug, { unused: true }, null, used)
+  assert('unused drops exported groups and every group of a downloaded paper', ids(left) === 'a2', ids(left))
+  const rows = buildDefaultFeed(left)
+  assert('a partly used paper keeps its row with the unused groups, a fully used one loses it',
+    rows.length === 1 && rows[0].paperName === '甲卷' && rows[0].hitCount === 1)
+  assert('unused ANDs with other dimensions', applyConciergeFilters(ug, { unused: true, groupType: 'reading' }, null, used).length === 0)
+  assert('used groups stay without the filter, and an unknown record never empties the list',
+    applyConciergeFilters(ug, {}, null, used).length === 4 && applyConciergeFilters(ug, { unused: true }, null, null).length === 4)
+  assert('chip counts leave used groups out when the filter is on',
+    buildFacetedFilterOptions(ug, { unused: true }, ug, null, used).groupType.map((o) => `${o.value}:${o.count}`).join() === 'reading:0,cloze:1')
+
+  // 搜索结果「按最新」：考试年月从新到旧，同月保持相关度先后，没年份的最后；默认不动。
+  const hits = [
+    makeGroup({ id: 'old', year: 2023, month: 6 }), makeGroup({ id: 'no-month', year: 2026, month: null }), makeGroup({ id: 'no-year', year: Number.NaN }),
+    makeGroup({ id: 'new-1', year: 2026, month: 3, importedAt: '2020-01-01' }), makeGroup({ id: 'new-2', year: 2026, month: 3, importedAt: '2026-12-01' }),
+  ].map((group) => ({ group, reason: '' }))
+  assert('newest sorts by exam month and keeps relevance order inside a month',
+    sortHits(hits, 'newest').map((h) => h.group.id).join() === 'new-1,new-2,no-month,old,no-year', sortHits(hits, 'newest').map((h) => h.group.id).join())
+  assert('relevance leaves the order alone', sortHits(hits, 'relevance') === hits)
 }
 
 console.log(`\n=== Results: ${passed} passed, ${failed} failed ===`)
