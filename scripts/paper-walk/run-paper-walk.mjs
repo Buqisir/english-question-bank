@@ -25,7 +25,7 @@ import path from 'node:path'
 import { checkGrammarAnswerCase } from '../../shared/paper-qa/answerKey.mjs'
 import { checkGoldenText, checkParagraphSplits, checkStrayQuestionNumbers, unbalancedQuotes } from '../../shared/paper-qa/goldenText.mjs'
 import { storedListeningAudio } from '../../server/listening-edges/rule.mjs'
-import { judgeListeningEdges, measureHeadSpill, transcriptSentences } from '../../shared/paper-qa/listeningEdges.mjs'
+import { judgeListeningEdges, measureHeadSpill, quietCuts, transcriptSentences } from '../../shared/paper-qa/listeningEdges.mjs'
 import { checkPdfLayout, parseBboxLayout } from '../../shared/paper-qa/pdfLayout.mjs'
 import { PAPER_PDF_EDITIONS } from '../../shared/paperPdfProducts.mjs'
 import { NO_LISTENING_EDITIONS } from '../../server/paper-import/pdfProductSet.mjs'
@@ -231,8 +231,9 @@ function judgeListening({ audio, dir, clips, materials }) {
     const samples = wavSamples(path.join(clips, `${id}__head.wav`))
     const spill = measureHeadSpill(samples, 16000, 1.0, 1.0 + Math.max(0, gap - 0.1))
     const intrusion = intrusionOf({ samples, start: segment.startSeconds, starts, sentences })
-    const trailing = trailingOfCut({ samples: wavSamples(path.join(clips, `${id}__tail.wav`)), end: segment.endSeconds, ends: Object.values(first.tailEnd).filter((value) => value !== null) })
-    for (const finding of judgeListeningEdges({ sentences, engines: words, spill, intrusion, trailing }).findings) if (!playedLater(id, finding.ruleId)) add('听力', { ...finding, excerpt: `${id}：${finding.message}`,
+    const tail = wavSamples(path.join(clips, `${id}__tail.wav`))
+    const trailing = trailingOfCut({ samples: tail, end: segment.endSeconds, ends: Object.values(first.tailEnd).filter((value) => value !== null) })
+    for (const finding of judgeListeningEdges({ sentences, engines: words, spill, intrusion, trailing, quiet: quietCuts({ head: samples, tail }) }).findings) if (!playedLater(id, finding.ruleId)) add('听力', { ...finding, excerpt: `${id}：${finding.message}`,
       // Where repair moves the cut: the segment and its current start/end on the playback track.
       detail: { segmentId: id, startSeconds: segment.startSeconds, endSeconds: segment.endSeconds, ...(finding.detail ? { measured: finding.detail } : {}) } })
   }
