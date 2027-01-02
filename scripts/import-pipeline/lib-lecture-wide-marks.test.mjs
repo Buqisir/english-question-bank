@@ -52,14 +52,15 @@ test('sentences are counted in both languages', () => {
   assert.equal(sentenceCount(P1), 3)
   assert.equal(sentenceCount('Mr. Smith paid 3.5 dollars to J. Cline.'), 1)
   assert.equal(sentenceCount('“Is it?” he asked.'), 1)
-  assert.equal(sentenceCount('It opens at 9 a.m. Monday, e.g. This one.'), 1)
+  assert.equal(sentenceCount('It opens at 9 a.m. Monday and 9 P.M. Tuesday, e.g. This one.'), 1)
   assert.equal(sentenceCount('He left. “Why?” she asked.'), 2)
 })
 
 test('which questions rest on a whole paragraph', () => {
   for (const stem of ['What can we learn about John from the first two paragraphs?', 'What does the author imply in the last paragraph?', 'How does the author present the issue in the first paragraph?',
-    'How does the author develop paragraph 2?', 'Paragraph 2 serves to ______.', '第二段的作用是什么', 'What is the text?', 'Where is the text probably taken from?', 'What is the best title for the text?']) assert.equal(asksWhole(stem), true, stem)
-  for (const stem of ['What is a feature of AI by Design according to the text?', 'Who is mentioned in the passage?', 'Why is the May event mentioned in paragraph 4?', 'What does the underlined word “simulating” mean in paragraph 2?',
+    'How does the author develop paragraph 2?', 'Paragraph 2 serves to ______.', '第二段的作用是什么', 'What is the text?', 'Where is the text probably taken from?', 'What is the best title for the text?',
+    'What message does the author seem to convey in the text?', 'It can be inferred from the passage that ___.', 'What can we learn from the text?']) assert.equal(asksWhole(stem), true, stem)
+  for (const stem of ['What is a feature of AI by Design according to the text?', 'Which is closest in meaning to “a dab hand” in paragraph 1?', 'Which best explains the phrase “take it up a notch” in Paragraph 3?', '第二段中的 wanderlust 一词意为', 'Why is the May event mentioned in paragraph 4?', 'What does the underlined word “simulating” mean in paragraph 2?',
     'What does “it” in paragraph 3 refer to?', 'Why did they walk downriver?', '第三段画线词是什么意思']) assert.equal(asksWhole(stem), false, stem)
 })
 
