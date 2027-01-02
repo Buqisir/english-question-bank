@@ -71,7 +71,7 @@ Server Derives").
 
 `mechanismSignals[].relation` should explain what the highlighted words connect,
 not simply announce that they belong to the same topic field. One sentence, 12–20
-Chinese characters. Two to four signals a blank, only those that settle it.
+Chinese characters. Usually three or four signals a blank, only those that settle it.
 
 ## 讲法（七选五心法，详见 docs/product/seven-choices-methods.md）
 
@@ -274,7 +274,7 @@ marker. `displayText` must be the deterministic answer-completed form.
 `relatedQuestionIds` must cite questions in this group. In `analysisZh`, identify
 the main trunk first and then explain how clauses, non-finite phrases, or logical
 relations attach.
-`analysisZh` runs 85–125 Chinese characters in three or four plain sentences: the
+`analysisZh` runs 85–125 characters (an English word counts as one) in three or four plain sentences: the
 main trunk in Chinese with its English words, then what each remaining part
 attaches to and what it says; spell out what an omitted or reordered part stands for.
 A `sentenceId` is short and local to the group (`sentence-seven-1`), never with the
@@ -421,7 +421,7 @@ mechanism, and its compact matched signals belong in `mechanismSignals`.
 
 - `supportingMechanismFacets` is optional and may contain at most 2 items.
 - `mechanismSignals` is required for every blank.
-- Each blank must have 2-5 `mechanismSignals`.
+- Each blank must have 2-5 `mechanismSignals`, usually 3-4.
 - Each blank must include at least one option-side signal and at least one
   context-side signal (`context-before` or `context-after`).
 - A logical-connector blank must include the logical connector and at least one
