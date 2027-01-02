@@ -142,6 +142,9 @@ function reviewTarget() {
   return { local: false, origin: new URL(origin).origin, username: process.env.QUESTION_BANK_IMPORT_OPS_AGENT_USERNAME || 'droid-import' }
 }
 const target = reviewTarget()
+// The cloud environment names production. A paper bound to the local Review must not read that name in
+// this process either; its children get the local origin from local-review.mjs.
+if (target.local) delete process.env.QUESTION_BANK_IMPORT_OPS_ORIGIN
 const reviewEnv = target.local ? env : {
   ...env,
   QUESTION_BANK_IMPORT_OPS_ORIGIN: target.origin,
@@ -4038,6 +4041,12 @@ async function assertLocalPreviewOnly(ctx, readLegacyStatuses) {
         && Date.parse(finishedAt) <= Date.parse(step.finishedAt))
       if (unmatchedLegacySteps.delete(legacyStep)) continue
     }
+    // Redoing the OCR uploads it to the local Review again: the uploads before the current one stay in
+    // the timeline, and the state no longer names them.
+    if (isLocalReviewOrigin(localReceipt?.origin) && localReceipt?.uploadId && localReceipt.revisionId
+      && !uploadSteps.some(({ result }) => result?.localUploadId === localReceipt.uploadId || result?.revisionId === localReceipt.revisionId)
+      && Date.parse(startedAt) <= Date.parse(finishedAt)
+      && Date.parse(finishedAt) <= Date.parse(steps['ocr-review']?.startedAt)) continue
     if (!isLocalReviewOrigin(localReceipt?.origin)
       || !localReceipt?.revisionId || receipts.get(localReceipt.uploadId) !== localReceipt.revisionId) reject()
     receipts.delete(localReceipt.uploadId)

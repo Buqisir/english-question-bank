@@ -115,6 +115,31 @@ test('reopen refuses production attempts and ambiguous upload history without ch
   }
 })
 
+test('reopen passes over local uploads of an OCR that was redone, and nothing newer or remote', async t => {
+  const before = '2000-01-01T00:00:00.000Z'
+  for (const [scenario, change, allowed] of [['earlier local upload', {}, true],
+    ['after the current OCR', { finishedAt: '2099-01-01T00:00:00.000Z' }, false],
+    ['production', { origin: 'https://eqbank.cc' }, false],
+    ['no revision', { revisionId: null }, false]]) {
+    await t.test(scenario, async t => {
+      const { dir, ctx } = fixture(t)
+      ctx.state.steps['local-preview'] = completed(previewResult)
+      ctx.state.steps['local-screen'] = completed({ url: 'http://127.0.0.1:51790/?reviewRevision=rev-local' })
+      ctx.state.steps['ocr-review'].result.localUploadId = 'ocr-upload'
+      json(ctx.statePath, ctx.state)
+      const { finishedAt = before, ...receipt } = change
+      const old = localUploadRow(ctx, { localUploadId: 'old-ocr-upload', revisionId: 'rev-old-ocr' })
+      const rows = [{ ...old, startedAt: before, finishedAt, localReceipt: { ...old.localReceipt, ...receipt } },
+        localUploadRow(ctx, ctx.state.steps['ocr-review'].result), localUploadRow(ctx)]
+      writeFileSync(path.join(ctx.fast, 'upload-timeline.jsonl'), rows.map(row => JSON.stringify(row)).join('\n'))
+      if (allowed) return assert((await reopenLocalPreview(ctx)).archived)
+      const sealed = snapshot(dir)
+      await assert.rejects(() => reopenLocalPreview(ctx), /未能确认归属/u)
+      assert.deepEqual(snapshot(dir), sealed)
+    })
+  }
+})
+
 for (const [scenario, allowed] of [['404', true], ['empty', true], ['local missing', false],
   ['different Candidate ID', false], ['different OCR revision ID', true], ['500', false], ['network error', false]]) {
   test(`legacy reopen checks Review status (${scenario})`, async t => {
