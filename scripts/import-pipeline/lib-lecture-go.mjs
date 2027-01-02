@@ -2,6 +2,7 @@
 // changes put into the draft, offsets counted again from the quotes, and the checks a draft must pass.
 // The model changes single fields instead of writing the draft again: 16–75 s against minutes (2027-01-01).
 import { validateNck1StagedAnalysis } from '../../server/import-review/nck1AnalysisProjection.mjs'
+import { PARAGRAPH_TOKEN } from '../../shared/analysis/readingProse.mjs'
 import { lectureItems } from '../../shared/paper-qa/lecturePanel.mjs'
 import { paragraphNumberFindings } from '../../shared/paper-qa/paragraphNumbers.mjs'
 import { completeStagedDraft } from './lecture-redo.mjs'
@@ -119,10 +120,12 @@ export function alignQuotes(request, draft) {
   return next
 }
 
-// An id copied into the Chinese is printed for students: 「你的看法；〔来源：block:paper-…:2〕」 (BUB-834). In [[…]] it is a reference.
-function printedIds(value) {
-  if (typeof value === 'string') return /\p{Script=Han}/u.test(value) && /(?:block|question|group):paper-/u.test(value.replace(/\[\[.*?\]\]/gsu, '')) ? [value] : []
-  return value && typeof value === 'object' ? Object.values(value).flatMap(printedIds) : []
+// An id copied into the words is printed for students: 「你的看法；〔来源：block:paper-…:2〕」 (BUB-834). Only the reading
+// page turns [[paragraphId]] into 「第 N 段」; anywhere else the brackets are printed with the id in them.
+const PRINTED_ID = /(?:block|blank|question|group|cell|media|visual|option)\s*[:：]\s*paper-/u
+function printedIds(value, reading) {
+  if (typeof value === 'string') return /[\p{Script=Han}\s]/u.test(value.trim()) && PRINTED_ID.test(reading ? value.replace(PARAGRAPH_TOKEN, '') : value) ? [value] : []
+  return value && typeof value === 'object' ? Object.values(value).flatMap(item => printedIds(item, reading)) : []
 }
 
 /**
@@ -131,13 +134,13 @@ function printedIds(value) {
  */
 export function draftProblem(request, draft) {
   const key = request.group
+  const ids = printedIds(draft, key.startsWith('reading'))
+  if (ids.length) return `内部编号写进了给学生看的话，删掉编号和「来源」：\n${ids.map(text => `- ${text}`).join('\n')}`
   let full
   try {
     full = completeStagedDraft(key, draft, request) ?? draft
     validateNck1StagedAnalysis(request, full)
   } catch (error) { return String(error.message).slice(0, 2500) }
-  const ids = printedIds(full)
-  if (ids.length) return `内部编号写进了给学生看的话，删掉编号和「来源」：\n${ids.map(text => `- ${text.slice(0, 160)}`).join('\n')}`
   if (WRITING.includes(key)) return null
   const wide = wideMarks(request, full).map(({ text }) => text)
   const paper = draftPaper(request, full)
