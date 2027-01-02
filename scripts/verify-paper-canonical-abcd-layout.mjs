@@ -402,6 +402,22 @@ assert.deepEqual(
   },
   'Cloze fixed tracks fail closed on an overwide unbreakable token',
 )
+// A hyphenated word breaks after its hyphens, as the browser does (Kangde 2025-04 Q45, BUB-846); a piece
+// that is itself too wide still fails closed, and a word that fits keeps its whole width in the plan.
+const hyphenated = layoutFixedFourColumnClozeOptionSet(
+  optionSet('cloze-hyphenated', ['out-of-control', 'over-the-top', 'with-strong-responsibility', 'in-high-spirits']),
+)
+assert.equal(hyphenated.status, 'selected', 'An overwide hyphenated option wraps inside its own track')
+assert.equal(hyphenated.placements[2].renderedText, 'C. with-strong-responsibility')
+assert.equal(hyphenated.placements[0].unbreakableAdvanceTwip,
+  layoutAbcdOptionSet(optionSet('whole', ['out-of-control', 'a', 'b', 'c'])).placements[0].unbreakableAdvanceTwip)
+assert.equal(
+  layoutFixedFourColumnClozeOptionSet(
+    optionSet('cloze-hyphen-overwide', ['short', 'short', 'short', 'semi-counterrevolutionaryism']),
+  ).status,
+  'needs_review',
+  'A piece wider than its track fails closed even beside a hyphen',
+)
 // Regression: an unbreakable D token wider than the renderer's D text cell but
 // narrower than the legacy Reading-derived residual (the (87.08, 125.2] pt
 // admission band) must fail closed. ad29d17b shrank the renderer's D track to
