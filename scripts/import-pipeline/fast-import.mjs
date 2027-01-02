@@ -115,6 +115,7 @@ import { overwrittenLines } from './lib-line-restore.mjs'
 import { carryGoState, goEnvironment } from './lecture-go.mjs'
 import { askedLectureWriter, changeLines, doublePriceNow, draftChanges } from './lib-lecture-go.mjs'
 import { wideGroups } from './lib-lecture-wide-marks.mjs'
+import { strayGroups } from './lib-lecture-mark-quotes.mjs'
 import { askedShortLectures, lectureSource, putShortDraftsAside, refreshDraft, writeShortBrief } from './lecture-short.mjs'
 import { againstDrafts, answersFile, askedDualAnswers, dualAnswersProblem, leftoverProblems, leftoverWorker, prepareDualAnswers, settleDualAnswers } from './dual-answers.mjs'
 
@@ -3217,6 +3218,11 @@ async function lecture(ctx, args = []) {
     if (wide.length) {
       throw new Stop(`讲评标注把整段都划进去了，学生看不出依据是哪一句。改草稿里这几处的 quote（起止位置跟着改），再运行 ${resume}\n${wide.map(({ group, marks }) =>
         `【${group.key}】\n${marks.map(({ text }) => `- ${text}`).join('\n')}`).join('\n')}`, { resume, drafts: wide.map(({ group }) => source(group)) })
+    }
+    const stray = strayGroups(groups)
+    if (stray.length) {
+      throw new Stop(`原文里标的词和解析引用的对不上。改草稿里这几处，再运行 ${resume}\n${stray.map(({ group, marks }) =>
+        `【${group.key}】\n${marks.map(({ text }) => `- ${text}`).join('\n')}`).join('\n')}`, { resume, drafts: stray.map(({ group }) => source(group)) })
     }
     for (const directory of [ready, qa]) if (existsSync(directory)) renameSync(directory, `${directory}-${Date.now()}`)
     try {
