@@ -256,7 +256,7 @@ export function ListeningReplayPage({ userId, notebookId, shellNav, onBack, onBr
   const scope = state && 'title' in state ? state.title : ''
 
   return <div className="notebook-page listening-replay-page">
-    <AppTopbar {...shellNav} pageTitle="连着听" onBack={onBrowse} onOpenMySpace={onBack} pageWidth="wide" />
+    <AppTopbar {...shellNav} pageTitle="连着听" onBack={onBrowse} onOpenMySpace={onBack} mySpaceHref="/?view=my-space&spaceSection=listening-notebooks" pageWidth="wide" />
     <main {...pageColumnProps('wide', 'notebook-shell listening-replay')}>
       <div className="notebook-title-block">
         {shellNav.onOpenMySpace && <MySpaceBackLink onOpenHome={shellNav.onOpenMySpace} />}

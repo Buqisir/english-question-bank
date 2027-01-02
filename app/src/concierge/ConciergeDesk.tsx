@@ -39,6 +39,7 @@ import { SearchField } from '../shared-ui/SearchField.tsx'
 import { RowList } from '../shared-ui/Row.tsx'
 import { Skeleton } from '../shared-ui/Skeleton.tsx'
 import { useDelayedBusy, useSlowWait } from '../shared-ui/useDelayedBusy.ts'
+import { useSlashToSearch } from './useSlashToSearch.ts'
 import { useRowReveal } from '../shared-ui/useRowReveal.ts'
 import { useScrollFade } from '../shared-ui/useScrollFade.ts'
 
@@ -732,6 +733,7 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
   const handleInputKeyDown = (event: { key: string }) => {
     if (event.key === 'Escape') actions.reset()
   }
+  useSlashToSearch(inputRef)
   const handleInputFocus = () => setInputFocused(true)
   const handleInputBlur = () => setInputFocused(false)
 

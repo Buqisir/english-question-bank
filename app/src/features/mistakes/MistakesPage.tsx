@@ -33,7 +33,7 @@ export function MistakesPage({ userId, shellNav, onBack, onReturnContentReady, o
   return <div className={task ? 'notebook-task' : 'notebook-page'}>
     {task ? <AppTopbar {...shellNav} pageWidth="wide" task={{ exitLabel: '退出', onExit: task, title: progress ? '今天重练' : '我的错题', progress }} />
       : <AppTopbar {...shellNav} pageTitle="我的错题" onBack={close ?? onBack} backLabel={close ? '返回错题列表' : undefined}
-      onOpenMySpace={onBack} onReturnToMySpace={onBack} pageWidth="wide" />}
+      onOpenMySpace={onBack} mySpaceHref="/?view=my-space&spaceSection=listening-notebooks" onReturnToMySpace={onBack} pageWidth="wide" />}
     <main {...(task ? {} : pageColumnProps('wide', 'notebook-shell'))}>
       <div className="notebook-title-block" hidden={Boolean(task)}>
         {/* 点开一道时只有「回到错题列表」一个去处。 */}

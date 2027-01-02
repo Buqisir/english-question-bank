@@ -1,5 +1,6 @@
 // 课件台（规格第 1 节第 3–8 条）：左边页面缩略图，中间清华编辑器，顶栏撤销、重做、答案、放映、导出。
 // 本文件由 DeckPage 按需加载；编辑器代码块只在这里进来（窄屏和首页、题组详情页都不下载）。
+import { PageName } from '../../components/PageName.tsx'
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar.tsx'
 import { Copy, Download, Eye, Plus, Presentation, RefreshCw, RotateCcw, Trash, ArrowUp, ArrowDown } from '../../icons'
@@ -267,6 +268,7 @@ export default function DeckWorkbench({ source, initialRecipe, saveFresh, storeK
 
   return (
     <div className="app-shell deck-page deck-workbench-shell">
+      <PageName name={title} />
       <AppTopbar
         {...shellNav}
         variant="sub"

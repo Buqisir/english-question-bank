@@ -1,3 +1,4 @@
+import { PageName } from '../../components/PageName.tsx'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { Armchair, ChevronDown, Copy, FolderPlus, PaperCheck, PaperStudent, Plus, RotateCcw, Save, X } from '../../icons'
 import { SidePanel } from '../../shared-ui/SidePanel.tsx'
@@ -4581,6 +4582,7 @@ export function DraftPaperWorkbench(props: DraftPaperWorkbenchProps): ReactNode 
 
   return (
     <>
+    <PageName name={titleDraft || draftPaper.title} />
     <AppTopbar
       {...props.shellNav}
       pageTitle={titleDraft || draftPaper.title}

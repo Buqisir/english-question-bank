@@ -50,7 +50,9 @@ import { representativeTopics } from './representativeTopics.ts'
 import type { PaperResult, PaperResultGroup } from './aggregatePaperResults.ts'
 import { ConciergeGroupCard } from './ConciergeGroupCard.tsx'
 import { FluidHoverList } from '../components/FluidHoverList.tsx'
-import { Button } from '../shared-ui/Button.tsx'
+import { ButtonLink } from '../shared-ui/Button.tsx'
+import { inAppLinkClick } from '../shared-ui/linkClick.ts'
+import { paperBrowseHref } from './paperSurfaceHref.ts'
 import { Row } from '../shared-ui/Row.tsx'
 import { Fold } from '../shared-ui/Fold.tsx'
 import { HighlightText } from '../shared-ui/HighlightText.tsx'
@@ -338,14 +340,15 @@ function ConciergePaperRowView(props: ConciergePaperRowProps): ReactNode {
           <span className="concierge-paper-hitcount">{paper.hitCount} 篇章</span>
         )}
         {!rowPaperId && <span className="concierge-paper-hitcount">整卷未上线</span>}
-        {/* Owner 2026-11-14 决定 #4：「看整卷」换成 shared-ui/Button。它嵌在行头里（行头才是滑块列表的项），
+        {/* Owner 2026-11-14 决定 #4：「看整卷」换成 shared-ui/Button；BUB-803 起是真链接（ButtonLink），能中键开新标签。它嵌在行头里（行头才是滑块列表的项），
             滑块停在这一行时它悬停会自己垫一块底（button.css 嵌在行里的键）。 */}
         {rowPaperId && (
-          <Button
+          <ButtonLink
             tone="strong"
             size="sm"
             className="concierge-open-paper"
             icon={<Eye size={14} aria-hidden="true" />}
+            href={paperBrowseHref(rowPaperId)}
             data-open-paper-id={rowPaperId}
             onPointerEnter={event => {
               if (event.pointerType !== 'touch') onPaperBrowseIntent?.(rowPaperId, intentOwner + '/pointer', true)
@@ -355,10 +358,10 @@ function ConciergePaperRowView(props: ConciergePaperRowProps): ReactNode {
               if (event.currentTarget.matches(':focus-visible')) onPaperBrowseIntent?.(rowPaperId, intentOwner + '/focus', true)
             }}
             onBlur={() => onPaperBrowseIntent?.(rowPaperId, intentOwner + '/focus', false)}
-            onClick={() => onOpenPaperBrowse?.(rowPaperId)}
+            onClick={inAppLinkClick(() => onOpenPaperBrowse?.(rowPaperId))}
           >
             看整卷
-          </Button>
+          </ButtonLink>
         )}
         <span className="concierge-row-chevron" aria-hidden="true">
           <ChevronDown size={14} />

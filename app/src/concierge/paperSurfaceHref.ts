@@ -19,6 +19,13 @@ export function parsePaperIdFromHref(href: string | null | undefined): string | 
   }
 }
 
+/** 「看整卷」的地址（BUB-803）：和 App 里点了以后到的那一页同一个地址。 */
+export function paperBrowseHref(paperId: string, focusGroupId?: string | null): string {
+  const params = new URLSearchParams({ view: 'paper-browse', paperId })
+  if (focusGroupId) params.set('focusGroupId', focusGroupId)
+  return `?${params}`
+}
+
 /**
  * buildPaperBrowseLectureHref — flow-panel 刀 3 入口带态换算.
  *

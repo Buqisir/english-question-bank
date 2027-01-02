@@ -11,6 +11,7 @@
  * 不照搬的：悬停小词典（手机没有悬停）、按个人记录算已学（第一版按教材进度）、常驻左侧大纲栏（手机占地）。
  * 只用现有共享组件：Surface、Row、ChipToggle、Chip、FrequencyBadge、SourceLine、Button、TextField、EmptyState。
  */
+import { PageName } from '../../components/PageName.tsx'
 import { useEffect, useId, useMemo, useState, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Pause, Play, RotateCcw } from '../../icons'
 import { Button, ButtonLink } from '../../shared-ui/Button'
@@ -161,6 +162,7 @@ function UnitView({ unitKey, catalog, onNavigate, onDraftChanged, onOpenDraft }:
 
   return (
     <div className="textbook-units">
+      <PageName name={pack?.unit.title} />
       <header className="textbook-unit-head">
         <a className="textbook-unit-crumb" href={unitHref(null)} onClick={linkClick(() => onNavigate(null))}>
           {pack ? `${pack.unit.book} · ${pack.unit.unit}` : '教材单元'}

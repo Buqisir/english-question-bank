@@ -356,7 +356,7 @@
   }
 
   /* 长标题时品牌只留头像（「獭石」读屏照读），标题单行省略，「已保存」不折行。 */
-  .copybook-page .topbar-identity > .topbar-brand-title {
+  .copybook-page .topbar-identity .topbar-brand-title {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -365,7 +365,7 @@
     white-space: nowrap;
   }
 
-  .copybook-page .topbar-identity > .topbar-brand-title + .topbar-page-sep {
+  .copybook-page .topbar-identity > .topbar-page-sep {
     display: none;
   }
 

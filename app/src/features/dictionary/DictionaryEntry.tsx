@@ -1,3 +1,4 @@
+import { PageName } from '../../components/PageName.tsx'
 import { formSenseOf, verbFormOnly, verbSensesFirst } from '../../../../shared/paper-dictionary/formSense.mjs'
 import { pronunciationsFor } from '../../../../shared/paper-dictionary/pronunciations.mjs'
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
@@ -320,6 +321,7 @@ export function DictionaryEntry(props: EntryProps) {
         else window.location.replace(returnHref)
       }
     } : undefined}>
+      {word && <PageName name={title} />}
       {returnHref && <ButtonLink size="sm" href={returnHref} onClick={event => {
         if (!returnInHistory || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
         event.preventDefault()

@@ -928,7 +928,7 @@ try {
       for (const name of ['Batch first', 'Batch second']) await page.locator('.similar-rcard').filter({ hasText: name }).getByRole('checkbox').check()
       await page.locator('.similar-rail').getByRole('button', { name: '加入草稿卷', exact: true }).click()
       await within(setup.firstStarted.promise, 'first batch POST')
-      await page.getByRole('button', { name: '个人空间', exact: true }).press('Enter')
+      await page.locator('header.topbar').getByRole('link', { name: '个人空间', exact: true }).press('Enter')
       await within(setup.chunkStarted.promise, 'first lazy chunk')
       // 全站过渡（BUB-499）：新页的代码没到之前旧页留着，不再露出整页的等待画面。
       await tick(page)

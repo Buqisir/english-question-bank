@@ -96,7 +96,7 @@ export function OpsReviewPage() {
       这个账号不能进入导题审核。请使用 Owner 账号登录。
     </EmptyState></main>
   }
-  return <OpsReviewWorkspace shellNav={{ user, onLogout: () => { void logout().then(() => signOutCopybooks(user.id)).finally(() => window.location.reload()) } }} />
+  return <OpsReviewWorkspace shellNav={{ user, onGoHome: goHome, onLogout: () => { void logout().then(() => signOutCopybooks(user.id)).finally(() => window.location.reload()) } }} />
 }
 
 function OpsReviewWorkspace({ shellNav }: { shellNav: AppTopbarNav }) {
