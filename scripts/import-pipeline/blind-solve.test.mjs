@@ -147,6 +147,7 @@ test('reported print errors need a verbatim quote, and only the solver check ask
 
 test('one acceptable answer matches a key that lists several', () => {
   for (const [key, given, expected] of [['which/that', 'That', true], ['which 或 that', 'which', true], ['wealth(y)', 'wealthy', true],
+    ['model(l)ing', 'modeling', true], ['model(l)ing', 'modelling', true], ['model(l)ing', 'model', false],
     ['which##that', 'that', false], ['a', 'featuring', false], ['are resigned', 'are redesigned', false]]) {
     assert.equal(answerKeyAccepts(key, given), expected, `${key} ${given}`)
   }
