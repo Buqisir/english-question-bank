@@ -134,6 +134,7 @@ cat imports/ocr-proofread/<id>/fast/next.json
 `next` 依次是 `after-proofread` → `finish` → `preview-local` → `report --local-only …` → `lecture` → `cards`。
 report 后本卷已 `local_ready`。每张卷都要讲评（Owner 2026-12-10：没有讲评，题组大意会显示成 `cloze`、`reading.a` 这类占位）。
 `lecture` 每次做下一段：准备请求并派写稿 → 合稿 → 派复核 → 逐条定采纳或不采纳 → 目检解析 PDF → 传本机 Review → 装回本卷。
+合稿前先看标注宽窄：一小段原文配了两句以上的译文、或证据把整段英文都划进去（主旨题除外），就停下列出是哪几处；DeepSeek 写的稿在交稿前已经照这条退回重改过。
 合稿没过时把报错交回写该组的子代理改它的草稿，再运行 `lecture`。复核意见写进停单指的 `decisions.json`，每条都要理由；
 采纳的由写稿子代理改草稿，再在该条 `changed` 写明改了哪句、改成什么（缺了不放行），不用再送复核，别的改动会自动重新派复核。`status: done` 即讲评已装回，可以送生产。
 送生产只出一版（Owner 2026-12-23，BUB-625；起因：以前先发没讲评的一版，再补讲评发第二版）：`submit` 发现缺任何一组讲评，
