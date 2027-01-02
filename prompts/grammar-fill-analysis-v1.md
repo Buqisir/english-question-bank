@@ -284,8 +284,10 @@ Every `blanks[questionId]` MUST include:
   `{ "route": "controlled-value", "features": ["controlled-value"] }`; choose
   the route that states **why this answer form is required**, and use only the
   applicable controlled features below (`[]` when none apply)
-- `reason` — 中文 1–3 句，开头直接说明空格职责，随后推出答案；有相邻
-  并列、成对空格或回指关系时，用它作必要验证。
+- `reason` — 中文 2–4 个短句，一般 60–80 字，按学生做题的步骤一步一句：先说空格职责，
+  再说原句哪几个词决定要这种形式，然后说答案怎样变来或为什么是这个词（词形变化写出怎么变），
+  最后落到答案本身。一句只讲一步，不把几步压成「二者是被动关系，所以用……」这样的半句话；
+  有相邻并列、成对空格或回指关系时，用它作必要验证。冠词、固定搭配这类简单空可以短些。
 - `evidence` — array with ≥1 item
 
 Do NOT output `tense`/`voice`/`agreementSensitive` (finite verb), or `form`/
@@ -481,7 +483,7 @@ optional refinements and must be `[]` when none applies.
   Chinese meaning is absorbed, annotate the governing phrase or clause rather
   than inventing a one-character translation. Add no grammar explanation or
   vocabulary notes.
-- `selectedLongSentences` — required; 1–2 sentences with genuine sentence-level
+- `selectedLongSentences` — required; 2 sentences (1 only when no second one deserves it) with genuine sentence-level
   teaching value, each with a stable `sentenceId`, preferably one that connects several gaps or carries the
   passage's central meaning. Do not select a sentence merely because it is long.
   `paragraphId` and `sourceText` must locate the stored source exactly and retain
@@ -489,6 +491,11 @@ optional refinements and must be `[]` when none applies.
   completed with authoritative answers. `relatedQuestionIds` must belong to this
   group. `analysisZh` finds the main trunk first, then explains how coordination,
   clauses, and modifiers attach; do not repeat the per-gap grammar analysis.
+  `analysisZh` runs 85–125 Chinese characters in three or four plain sentences: the
+  main trunk in Chinese with its English words, then what each remaining part
+  attaches to and what it says; spell out what an omitted or reordered part stands for.
+  A `sentenceId` is short and local to the group (`sentence-grammar-1`), never with the
+  paper id in front, and is written the same way everywhere it is used.
   `underlineRanges` locates decisive structure using Unicode code-point offsets
   in `displayText`, start inclusive/end exclusive, with the exact `quote`. Do not
   trim or normalize before counting. Usually 1–3 short ranges suffice; repeated
@@ -614,7 +621,10 @@ Each evidence item:
 
 Rules:
 
-- **At least one** evidence item per blank.
+- Usually two evidence items per blank: the word that settles the grammatical job and the
+  word that settles the exact form (e.g. the modified noun and the finite verb already in
+  the sentence). One item only when one place really settles everything; never pad.
+- `relation` 一句话，12–20 字，只说这处原文起什么作用，不把 `reason` 再讲一遍。
 - `signalText` MUST be an **exact substring** of the grammar-fill passage text.
 - `signalText` MUST NOT include a blank marker (`  56  ` token or `(wear)` hint-token) — quote the surrounding trigger words, not the gap or hint parentheses.
 - `signalSide` is always `passage` for grammar fill (no options exist).
@@ -641,3 +651,14 @@ Do NOT guess or invent. Write the exact form you determined from your syntactic 
 - Do NOT overwrite or contradict the authoritative answer key.
 - Do NOT omit `evidence`.
 - Do NOT report `meta.model`, `meta.reviewedBy`, or `meta.reviewedAt` — the server stamps these.
+
+## 旧卷写好的例子
+
+下面摘自别的卷子，只看讲解怎么写、写多细，不抄里面的内容；字段以上面的合同为准。
+
+```json
+{"answer": "debating", "reason": "空格作状语，补充说明年轻人怎样投入地去了解传统。句子已有谓语 are engaged，逗号后又没有连词，不能再放一个谓语动词，要用非谓语。讨论的人就是主语 They，动作是主动的，所以用 debating。", "evidence": [{"type": "subject", "signalText": "They", "signalSide": "passage", "relation": "They 是主动讨论的人，所以用现在分词。"}, {"type": "governing-word", "signalText": "are also deeply engaged", "signalSide": "passage", "relation": "句子已有谓语，空格处只能用非谓语。"}]}
+{"answer": "has stood", "reason": "空格是主句的谓语，主语是「星巴克」（Starbucks）。「多年来」（For years）说明这个状态从过去一直延续到现在，用现在完成时；星巴克是一个品牌，按单数处理，所以填 has stood。逗号后的 having 只是补充说明，不是谓语。", "evidence": [{"type": "time-marker", "signalText": "For years", "signalSide": "passage", "relation": "多年来，表示从过去持续到现在，用现在完成时。"}, {"type": "subject", "signalText": "Starbucks", "signalSide": "passage", "relation": "主语是单个品牌，助动词用 has。"}]}
+{"answer": "What", "reason": "空格引导主语从句，并在从句里作 matters 的主语，整个从句再作后面 is 的主语。它前面没有被修饰的名词，意思是“……的事情”，所以用 what；位于句首，首字母大写，填 What。", "evidence": [{"type": "clause-frame", "signalText": "matters most is", "signalSide": "passage", "relation": "matters 缺主语，is 前面的整个从句又作全句的主语。"}]}
+{"sourceText": "While diamonds symbolize status and jade whispers of ancient heritage, it is the crystals from a small county in China __56__ are now shining for fans worldwide.", "analysisZh": "逗号后是主句，用 it is ... that 强调主语。还原成普通语序就是 the crystals ... are now shining：水晶如今正在闪耀，from a small county in China 说明水晶来自哪里。逗号前是 While 引导的从句，里面有两个并列的小句：钻石象征地位，玉石诉说传承。While 在这里表示对比，用大家熟悉的钻石和玉石衬托水晶。"}
+```
