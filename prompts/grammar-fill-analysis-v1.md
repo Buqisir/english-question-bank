@@ -494,6 +494,10 @@ optional refinements and must be `[]` when none applies.
   `analysisZh` runs 85–125 characters (an English word counts as one) in three or four plain sentences: the
   main trunk in Chinese with its English words, then what each remaining part
   attaches to and what it says; spell out what an omitted or reordered part stands for.
+  After see / hear / find / keep / leave / have + somebody or something, a following doing or
+  done is the object complement (宾补): say what the object is doing or what state it is in, never
+  「修饰」 that noun as an attribute. When you say what he / it / this / they stands for, the
+  referent normally comes earlier in the passage; do not name one that first appears later.
   A `sentenceId` is short and local to the group (`sentence-grammar-1`), never with the
   paper id in front, and is written the same way everywhere it is used.
   `underlineRanges` locates decisive structure using Unicode code-point offsets

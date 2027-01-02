@@ -167,6 +167,8 @@ claim fails when returned to the passage. Do not stop after naming the trap.
 `原文未提及` is valid only when no source anchor exists; when possible, add what
 the passage actually discusses so the student can see the boundary. Never turn
 “not mentioned” into “does not exist in reality.”
+Read the sentence back: the passage words you cite must be about the same person or thing
+as the option and must by themselves make the option fail.
 
 How the wrong-option sentence prints: 「**B 项**（译文）错在：<your sentence>」.
 The reader already sees 错在, so say only what the option claims and what the
@@ -362,6 +364,10 @@ For each reading group:
   `analysisZh` runs 85–125 characters (an English word counts as one) in three or four plain sentences: the
   main trunk in Chinese with its English words, then what each remaining part
   attaches to and what it says; spell out what an omitted or reordered part stands for.
+  After see / hear / find / keep / leave / have + somebody or something, a following doing or
+  done is the object complement (宾补): say what the object is doing or what state it is in, never
+  「修饰」 that noun as an attribute. When you say what he / it / this / they stands for, the
+  referent normally comes earlier in the passage; do not name one that first appears later.
   Choose 2 sentences unless the passage has no second one worth teaching.
 - `discourseStructure` is a map the student scans, not a retelling: `summary` about 50
   Chinese characters, each paragraph's `summary` about 20–30, each `function` about 10.
