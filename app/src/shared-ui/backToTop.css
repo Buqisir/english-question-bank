@@ -1,0 +1,21 @@
+/* 回到顶部（BackToTop.tsx，BUB-803）：和草稿丸（components/basketChip.css）同一种浮件：白底、e2、透明边、圆角 8。
+ * 覆盖：[data-size] 多一档特指度，盖过 button.css 的透明底和 0 边，不靠两份 css 谁后加载。 */
+.eqb-button.eqb-back-to-top[data-size] {
+  position: fixed;
+  right: var(--eqb-space-5);
+  bottom: var(--eqb-space-5);
+  z-index: 22;
+  border: 1px solid transparent;
+  background: var(--eqb-color-paper);
+  box-shadow: var(--elev-2);
+  animation: eqb-back-to-top-in var(--motion-state);
+}
+
+/* 草稿丸浮着时叠在它上面，隔 8（草稿丸高 36）。 */
+:root:has(.basket-chip) .eqb-button.eqb-back-to-top[data-size] {
+  bottom: calc(var(--eqb-space-5) + 36px + var(--eqb-space-2));
+}
+
+@keyframes eqb-back-to-top-in {
+  from { opacity: 0; }
+}

@@ -126,17 +126,20 @@ type ButtonLinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'children'>
   tone?: ButtonTone
   size?: ButtonSize
   icon?: ReactNode
+  /** 同 Button 的 selected：顶栏导航这种带图标、停在这一项的链接。 */
+  selected?: boolean
   children: ReactNode
   ref?: Ref<HTMLAnchorElement>
 }
 
-export function ButtonLink({ tone = 'quiet', size = 'md', icon, children, className, ref, ...rest }: ButtonLinkProps) {
+export function ButtonLink({ tone = 'quiet', size = 'md', icon, selected, children, className, ref, ...rest }: ButtonLinkProps) {
   return (
     <a
       ref={ref}
       className={className ? `eqb-button ${className}` : 'eqb-button'}
       data-tone={tone}
       data-size={size}
+      data-selected={selected}
       {...rest}
     >
       {icon}

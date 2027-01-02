@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Armchair, ArrowLeft, OtterDictionary, PaperCheck, LogOut, Pencil, Settings } from '../icons'
-import { Button } from '../shared-ui/Button.tsx'
+import { Button, ButtonLink } from '../shared-ui/Button.tsx'
+import { inAppLinkClick } from '../shared-ui/linkClick.ts'
+import { programmaticFocusTarget } from '../shared-ui/focusAfterRemoval.ts'
 import { Menu, type MenuEntry } from '../shared-ui/Menu.tsx'
 import { FluidHoverList } from './FluidHoverList.tsx'
 import { backLabel, readBackOrigin } from './backOrigin.ts'
@@ -25,6 +27,23 @@ function BrandWordmark(): ReactNode {
   return <span className="topbar-brand-wordmark" role="img" aria-label="獭石" />
 }
 
+/** 标志和「獭石」合成一个回首页的真链接（BUB-803）；已经在首页（没传 onGoHome）时只是标志，不能点。 */
+function BrandHome({ onGoHome, children }: { onGoHome?: () => void; children: ReactNode }): ReactNode {
+  if (!onGoHome) return children
+  return <a className="topbar-home" href="/" aria-label="獭石，回首页" onClick={inAppLinkClick(onGoHome)}>{children}</a>
+}
+
+/** 键盘第一站「跳到正文」（BUB-803）：平时看不见，Tab 到它才浮在左上角；按下去焦点进这一页的 main，跳过整条顶栏。 */
+function SkipToMain(): ReactNode {
+  return (
+    <a className="topbar-skip" href="#main" onClick={inAppLinkClick(() => {
+      programmaticFocusTarget(document.querySelector<HTMLElement>('main, [role="main"]'))?.focus()
+    })}>
+      跳到正文
+    </a>
+  )
+}
+
 /* ui-shell-unify CR MF-1 disposition: the topbar deliberately does NOT
    carry page workspace tools. Tool-heavy pages (draft workbench) keep
    their own sticky tool card below the shell bar so tools stay near the
@@ -37,6 +56,8 @@ function BrandWordmark(): ReactNode {
 export type AppTopbarNav = {
   user: { username: string } | null
   onLogout: () => void
+  /* 点标志回首页（BUB-803）。首页自己不传：已经在首页时标志不做成链接。 */
+  onGoHome?: () => void
   /* 顶栏的个人入口只有「个人空间」一个（个人空间方案一期，Owner 2026-12-10 定「顶栏合并」）：
      生词本、过生词、听力题本从个人空间首页进，不再各占顶栏一格。 */
   onOpenMySpace?: () => void
@@ -190,6 +211,7 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
     const taskClass = 'topbar topbar-sub topbar-task'
     return (
       <header {...(props.pageWidth ? pageColumnProps(TOPBAR_COLUMN, taskClass) : { className: taskClass })}>
+        <SkipToMain />
         <div className="topbar-brand">
           <Button className="topbar-task-exit" tone="subtle" size="sm" icon={<ArrowLeft size={16} />}
             onClick={task.onExit} disabled={task.exitDisabled}>
@@ -227,6 +249,7 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
       data-phone-labels={phoneLabels || undefined}
       // 标题和亮着的导航同名（獭獭词典）：手机上只留导航那一个。
       data-phone-title-repeats={(phoneLabels && props.currentNav === 'dictionary' && props.pageTitle === '獭獭词典') || undefined}>
+      <SkipToMain />
       <div className="topbar-brand">
         {props.onBack && variant === 'sub' && (
           <Button className="topbar-back" tone="subtle" size="sm" icon={<ArrowLeft size={16} />} onClick={back.onClick}>
@@ -236,14 +259,18 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
         {variant === 'home' ? (
           !props.hideBrand && (
             <div className="topbar-identity">
-              <BrandMark />
-              <BrandWordmark />
+              <BrandHome onGoHome={props.onGoHome}>
+                <BrandMark />
+                <BrandWordmark />
+              </BrandHome>
             </div>
           )
         ) : (
           <div className="topbar-identity">
-            <BrandMark />
-            <span className="topbar-brand-title">獭石</span>
+            <BrandHome onGoHome={props.onGoHome}>
+              <BrandMark />
+              <span className="topbar-brand-title">獭石</span>
+            </BrandHome>
             {props.pageTitleEditable ? (
               editingTitle ? (
                 <>
@@ -312,46 +339,51 @@ export function AppTopbar(props: AppTopbarProps): ReactNode {
             <span aria-hidden="true" className="topbar-actions-divider" />
           </>
         )}
-        {/* 「管理」只在首页出现，放在导航最左（全站过渡一期 BUB-499）：离开首页它消失时，右边的键不跟着横移。 */}
-        {props.showAdmin && props.onToggleAdmin && (
-          <Button
-            className="topbar-desk-only"
-            size={navSize}
-            icon={<Settings size={16} variant={props.adminActive ? 'fill' : 'line'} />}
-            selected={Boolean(props.adminActive)}
-            onClick={props.onToggleAdmin}
-            aria-pressed={props.adminActive}
-          >
-            {props.adminActive ? '退出管理' : '管理'}
-          </Button>
-        )}
-        {(props.onOpenMySpace || inMySpace) && (
-          <Button
-            size={navSize}
-            icon={<Armchair size={16} variant={inMySpace ? 'fill' : 'line'} />}
-            selected={inMySpace}
-            onClick={props.onOpenMySpace}
-            aria-current={props.currentNav === 'my-space' ? 'page' : inMySpace ? 'true' : undefined}
-          >
-            个人空间
-          </Button>
-        )}
-        {(props.onOpenDictionary || props.currentNav === 'dictionary') && (
-          <Button
-            size={navSize}
-            icon={<OtterDictionary size={16} variant={props.currentNav === 'dictionary' ? 'fill' : 'line'} />}
-            selected={props.currentNav === 'dictionary'}
-            onClick={props.onOpenDictionary}
-            aria-current={props.currentNav === 'dictionary' ? 'page' : undefined}
-          >
-            獭獭词典
-          </Button>
-        )}
-        {props.onOpenOpsReview && (
-          <Button className="topbar-desk-only" size={navSize} icon={<PaperCheck size={16} />} onClick={props.onOpenOpsReview}>
-            试卷审核
-          </Button>
-        )}
+        {/* 去别的页的几项是真链接（BUB-803）：中键、⌘ 点开新标签，普通点击照旧走站内过渡。 */}
+        <nav className="topbar-nav" aria-label="主导航">
+          {/* 「管理」只在首页出现，放在导航最左（全站过渡一期 BUB-499）：离开首页它消失时，右边的键不跟着横移。 */}
+          {props.showAdmin && props.onToggleAdmin && (
+            <Button
+              className="topbar-desk-only"
+              size={navSize}
+              icon={<Settings size={16} variant={props.adminActive ? 'fill' : 'line'} />}
+              selected={Boolean(props.adminActive)}
+              onClick={props.onToggleAdmin}
+              aria-pressed={props.adminActive}
+            >
+              {props.adminActive ? '退出管理' : '管理'}
+            </Button>
+          )}
+          {(props.onOpenMySpace || inMySpace) && (
+            <ButtonLink
+              size={navSize}
+              href="/?view=my-space"
+              icon={<Armchair size={16} variant={inMySpace ? 'fill' : 'line'} />}
+              selected={inMySpace}
+              onClick={inAppLinkClick(props.onOpenMySpace)}
+              aria-current={props.currentNav === 'my-space' ? 'page' : inMySpace ? 'true' : undefined}
+            >
+              个人空间
+            </ButtonLink>
+          )}
+          {(props.onOpenDictionary || props.currentNav === 'dictionary') && (
+            <ButtonLink
+              size={navSize}
+              href="/?view=word"
+              icon={<OtterDictionary size={16} variant={props.currentNav === 'dictionary' ? 'fill' : 'line'} />}
+              selected={props.currentNav === 'dictionary'}
+              onClick={inAppLinkClick(props.onOpenDictionary)}
+              aria-current={props.currentNav === 'dictionary' ? 'page' : undefined}
+            >
+              獭獭词典
+            </ButtonLink>
+          )}
+          {props.onOpenOpsReview && (
+            <ButtonLink className="topbar-desk-only" size={navSize} href="/?view=ops-review" icon={<PaperCheck size={16} />} onClick={inAppLinkClick(props.onOpenOpsReview)}>
+              试卷审核
+            </ButtonLink>
+          )}
+        </nav>
         {props.user && (
           <span className="topbar-user-group">
             {/* BRAND.md §7 第 105 条：默认头像是獭獭，不再用深薄荷底的首字母。 */}
