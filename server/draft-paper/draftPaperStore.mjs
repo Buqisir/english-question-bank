@@ -29,7 +29,8 @@ import {
 } from './draftPaperBlocks.mjs'
 import { canonicalSourceConsumptionForGroup, isActiveCanonicalItem } from '../paper-canonical/consumerRuntime.mjs'
 import { projectCanonicalConsumerGroup, selectedFamilyContractIdForGroup } from '../../shared/paper-canonical/consumerProjection.mjs'
-import { readSourceReferencePublication } from '../paper-import/sourceReferencePublication.mjs'
+import { planSourceReferencePublication } from '../paper-import/sourceReferencePublication.mjs'
+import { loadAnswerSource } from '../paper-import/runAnswerSourceWorker.mjs'
 import { frozenProductInventory, frozenProductLabel } from '../paper-import/pdfProductSet.mjs'
 import { pdfBehindInventory, pdfsCaughtUp } from '../paper-import/pdfBehind.mjs'
 import { pdfBehindState } from '../import-review/pdfFollow.mjs'
@@ -2337,7 +2338,9 @@ export function createDraftPaperStore({
     requireUserId(userId)
     requireDraftPaperProduct(product)
     // One render, shared with the workbench preview through the render cache.
-    const pagination = await getDraftPaperProduct(userId, draftPaperId, product)
+    // The PDF alone: the standalone HTML (about 32 MB of embedded fonts) is not built for it.
+    const { render, ...pagination } = await renderDraftProduct(prepareDraftProductInput(userId, draftPaperId, product), product, userId)
+    const pdfBytes = await render.pdf
     const draftPaper = pagination.draftPaper
     const safeTitle = String(draftPaper.title || '英语草稿卷').replace(/[\\/:*?"<>|]/g, '-')
     const fileName = `${safeTitle}-${DRAFT_PAPER_PRODUCTS[product]}.pdf`
@@ -2353,7 +2356,7 @@ export function createDraftPaperStore({
     } finally {
       userDb.close()
     }
-    return { body: pagination.pdfBytes, fileName, outputPath: '', draftPaper, reusedRecent: pagination.reused === true,
+    return { body: pdfBytes, fileName, outputPath: '', draftPaper, reusedRecent: pagination.reused === true,
       sourcePublications: pagination.sourcePublications, pageCount: pagination.pageCount }
   }
 
@@ -2383,8 +2386,8 @@ export function createDraftPaperStore({
     return input
   }
 
-  // Exports, print HTML and My Space: standalone HTML (fonts embedded) and the
-  // PDF from the same render. The preview path skips both (BUB-325).
+  // Print HTML: standalone HTML (fonts embedded) and the PDF from the same render.
+  // The preview and the PDF export skip the HTML (BUB-325, BUB-554).
   const embeddedHtmlByRender = new WeakMap()
   async function getDraftPaperProduct(userId, draftPaperId, product) {
     const { render, ...result } = await renderDraftProduct(prepareDraftProductInput(userId, draftPaperId, product), product, userId)
@@ -2529,12 +2532,12 @@ export function createDraftPaperStore({
         throw Object.assign(new Error('选中的题组已缺失，不能生成不完整产品'), { code: 'PRODUCT_GROUP_MISSING' })
       }
       if (!draftPaper.items.length) {
-        return { canonicalConsumption: null, selected: [], exportItems: [], sourceByPaper: new Map(), contentBlocks }
+        return { canonicalConsumption: null, selected: [], exportItems: [], answerPlans: new Map(), contentBlocks }
       }
       const allExportItems = resolveDraftExportItems(buildDraftPaperExportInput(draftPaper))
       const canonicalConsumption = exactConsumption || resolveDraftCanonicalConsumption(draftPaper, allExportItems)
       if (!canonicalConsumption) throw Object.assign(new Error('选中的题组没有完整 Canonical 来源'), { code: 'PRODUCT_NO_CANONICAL' })
-      const sourceByPaper = new Map()
+      const answerPlans = new Map()
       const exportItems = allExportItems.filter(({ detail }) => draftStudent || edition === 'answerOnly'
         || edition === 'largeComplete' || detail.groupType !== 'listening')
       if (!exportItems.length) throw Object.assign(new Error('此产品没有可导出的题组'), { code: 'PRODUCT_ONLY_LISTENING' })
@@ -2542,8 +2545,8 @@ export function createDraftPaperStore({
       if (edition === 'answerOnly') {
         for (const item of exportItems) {
           const source = canonicalSourceConsumptionForGroup(canonicalConsumption, item.detail.id)
-          if (!sourceByPaper.has(source.paperId)) sourceByPaper.set(source.paperId,
-            readSourceReferencePublication({ db: bankDb, paperAssetsDir, consumption: source }))
+          if (!answerPlans.has(source.paperId)) answerPlans.set(source.paperId,
+            planSourceReferencePublication({ db: bankDb, consumption: source }))
         }
       } else if (!draftStudent) {
         const listening = exportItems.filter(({ detail }) => detail.groupType === 'listening')
@@ -2553,7 +2556,18 @@ export function createDraftPaperStore({
           throw Object.assign(new Error('大字完整版需要同一源卷完整的两个听力题组'), { code: 'LISTENING_PAIR_SAME_SOURCE' })
         }
       }
-      return { canonicalConsumption, selected, exportItems, sourceByPaper, contentBlocks }
+      return { canonicalConsumption, selected, exportItems, answerPlans, contentBlocks }
+  }
+
+  // BUB-554: reading and checking one paper's sealed answers hashes its whole stored
+  // source (1.5 to 7 s in production), so a worker does it, one paper at a time and only
+  // when a booklet is really built: a cached render was built from the same commitment.
+  async function readAnswerSources({ answerPlans }) {
+    const started = performance.now()
+    const sourceByPaper = new Map()
+    for (const [paperId, plan] of answerPlans) sourceByPaper.set(paperId, plan && await loadAnswerSource({ paperAssetsDir, plan }))
+    recordServerPhase('answer-source', performance.now() - started)
+    return sourceByPaper
   }
 
   // answerOnly's HTML is string assembly (no Chromium), and its per-group answer
@@ -2561,8 +2575,9 @@ export function createDraftPaperStore({
   // DP2-SPEC-3: a teacher draft (`teacherDraft`) never takes the whole-paper
   // source-number booklet; it always counts from 1 in draft order, the same
   // as its 学生卷. Standard papers and assembly editions keep the branch.
-  function buildAnswerOnlyProductHtml(draftPaper, { canonicalConsumption, selected, exportItems, sourceByPaper, contentBlocks = [] },
-    { teacherDraft = false } = {}) {
+  async function buildAnswerOnlyProductHtml(draftPaper, prepared, { teacherDraft = false } = {}) {
+        const { canonicalConsumption, selected, exportItems, contentBlocks = [] } = prepared
+        const sourceByPaper = await readAnswerSources(prepared)
         const paperName = draftPaper.title || '未命名英语练习卷'
         const fullSource = sourceByPaper.size === 1 ? [...sourceByPaper.values()][0] : null
         const sourceGroupCount = fullSource ? fullSource.materialization.groups.length
@@ -2607,11 +2622,11 @@ export function createDraftPaperStore({
   }
 
   async function renderPaperProduct({ draftPaper, prepared, sourcePublications }, edition, { cache = true } = {}) {
-      const { canonicalConsumption, selected, exportItems, sourceByPaper } = prepared
+      const { canonicalConsumption, selected, exportItems, answerPlans } = prepared
       const signature = draftPaperPaginationSignature(draftPaper, edition, JSON.stringify({
         canonical: consumptionSignature(canonicalConsumption),
         sourcePublications,
-        references: [...sourceByPaper].map(([paperId, source]) => [paperId, source?.commitment]),
+        references: [...answerPlans].map(([paperId, plan]) => [paperId, plan?.commitment]),
       }))
       const cacheKey = draftPaginationCacheKey(draftPaper.id, edition)
       const cached = cache ? draftPaginationCacheGet(cacheKey) : null
@@ -2620,7 +2635,7 @@ export function createDraftPaperStore({
         pageBreakSuggestions: edition === 'answerOnly' ? [] : derivePageBreakSuggestions(cached.paginatedHtml, { itemsByGroupId, printForm: draftPaper.printForm }) }
       let rendered
       if (edition === 'answerOnly') {
-        rendered = await renderPaginatedPaper(buildAnswerOnlyProductHtml(draftPaper, prepared))
+        rendered = await renderPaginatedPaper(await buildAnswerOnlyProductHtml(draftPaper, prepared))
       } else {
         const html = buildDraftPaginationPrintHtml(draftPaper, { versionType: 'student',
           includeListening: edition === 'largeComplete', canonicalConsumption, exportItems, sourcePageBreakHints: true })
@@ -2663,11 +2678,11 @@ export function createDraftPaperStore({
     'pagedMs', 'checkMs', 'serializeMs', 'pdfMs']
 
   function draftProductSignature({ draftPaper, prepared, sourcePublications }, product) {
-    const { canonicalConsumption, sourceByPaper, contentBlocks = [] } = prepared
+    const { canonicalConsumption, answerPlans, contentBlocks = [] } = prepared
     return draftPaperPaginationSignature(draftPaper, `draft:${product}`, JSON.stringify({
       canonical: consumptionSignature(canonicalConsumption),
       sourcePublications,
-      references: [...sourceByPaper].map(([paperId, source]) => [paperId, source?.commitment]),
+      references: [...answerPlans].map(([paperId, plan]) => [paperId, plan?.commitment]),
       // 内容块现取的题面和答案也进签名：题下线、改了题面或答案，都要重排。
       ...(contentBlocks.length ? { contentBlocks: createHash('sha256').update(JSON.stringify(contentBlocks)).digest('hex') } : {}),
     }))
@@ -2705,22 +2720,23 @@ export function createDraftPaperStore({
     // BUB-325: swap the ~32 MB embedded fonts for render-origin URLs before
     // any string work (the layout pass, DOM contract and page spans each
     // scanned or copied it). The renderer loads either form identically.
-    const html = withRendererPaperFonts(product === 'answerOnly'
-      ? buildAnswerOnlyProductHtml(draftPaper, prepared, { teacherDraft: true })
-      : buildDraftPaginationPrintHtml(draftPaper, { versionType: 'student',
-        includeListening: true, canonicalConsumption, exportItems, sequentialQuestionNumbers: true }))
-    const productHtml = product === 'answerOnly' ? html : applyDraftStudentLayout(html)
-    const groupIds = product === 'answerOnly' ? null : draftAnchorGroupIds(selected, contentBlocks)
     const timing = {}
-    // The paginated HTML is ready before page.pdf() runs on the same page: the
-    // preview answers then, exports await render.pdf (BUB-325, ~150 ms).
-    let serialized
-    const serializedReady = new Promise((resolve) => { serialized = resolve })
-    // Joined requests await this same render, so the first caller's
-    // disconnect must not withdraw its queued ticket (signal: null).
-    const full = renderPaginatedPaper(productHtml, {
-      timing, embedFonts: false, onSerialized: serialized, resident: true, signal: null })
-    const render = Promise.race([serializedReady, full]).then(rendered => {
+    const startRender = async () => {
+      const html = withRendererPaperFonts(product === 'answerOnly'
+        ? await buildAnswerOnlyProductHtml(draftPaper, prepared, { teacherDraft: true })
+        : buildDraftPaginationPrintHtml(draftPaper, { versionType: 'student',
+          includeListening: true, canonicalConsumption, exportItems, sequentialQuestionNumbers: true }))
+      const productHtml = product === 'answerOnly' ? html : applyDraftStudentLayout(html)
+      const groupIds = product === 'answerOnly' ? null : draftAnchorGroupIds(selected, contentBlocks)
+      // The paginated HTML is ready before page.pdf() runs on the same page: the
+      // preview answers then, exports await render.pdf (BUB-325, ~150 ms).
+      let serialized
+      const serializedReady = new Promise((resolve) => { serialized = resolve })
+      // Joined requests await this same render, so the first caller's
+      // disconnect must not withdraw its queued ticket (signal: null).
+      const full = renderPaginatedPaper(productHtml, {
+        timing, embedFonts: false, onSerialized: serialized, resident: true, signal: null })
+      const rendered = await Promise.race([serializedReady, full])
       const renderHtml = applyPaginationDomContract(rendered.paginatedHtml, { groupIds, pageCount: rendered.pageCount })
       const pdf = full.then(done => done.pdfBytes)
       const result = { renderHtml, pdf, pageCount: rendered.pageCount, signature, product, sourcePublications }
@@ -2730,7 +2746,9 @@ export function createDraftPaperStore({
         if (draftPaginationCache.get(cacheKey) === result) draftPaginationCache.delete(cacheKey)
       })
       return result
-    })
+    }
+    // In flight from the first step, so a second request joins while the answers are still being checked.
+    const render = startRender()
     inFlightDraftProductRenders.set(inFlightKey, render)
     try {
       const result = await render

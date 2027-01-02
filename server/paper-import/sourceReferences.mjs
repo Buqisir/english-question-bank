@@ -369,6 +369,12 @@ export function validateSourceReferences({
   const writingGroups = materialization.groups.filter(group => group.writingTask)
   const owners = new Map(writingGroups.map(group => [group.groupId, group]))
   const actualSources = sourceDocuments && new Map(sourceDocuments.map(document => [document.documentId, document.bytes]))
+  // Every reference names its source document; hash each document once, not once a reference (BUB-554: seconds for a 29 MB paper).
+  const sourceDigests = new Map()
+  const actualDigest = documentId => {
+    if (!sourceDigests.has(documentId)) sourceDigests.set(documentId, sha256(actualSources.get(documentId)))
+    return sourceDigests.get(documentId)
+  }
   const sourceParagraphs = new Map()
   const sourceTables = new Map()
   const seenGroups = new Set()
@@ -387,7 +393,7 @@ export function validateSourceReferences({
       return
     }
     if (actualSources && (!actualSources.has(document.documentId)
-      || sha256(actualSources.get(document.documentId)) !== document.sha256)) {
+      || actualDigest(document.documentId) !== document.sha256)) {
       issue('SOURCE_REFERENCES_SOURCE_BYTES_CHANGED', path, 'Reference source bytes changed or are unavailable')
       return
     }
@@ -395,7 +401,7 @@ export function validateSourceReferences({
       try {
         if (!sourceInput || document.mediaType !== 'application/json') throw new Error('Not a package JSON member')
         const bytes = actualSources?.get(document.documentId)
-        if (!bytes || sha256(bytes) !== document.sha256) throw new Error('Missing member bytes')
+        if (!bytes || actualDigest(document.documentId) !== document.sha256) throw new Error('Missing member bytes')
         let value = parseStrictPackageJson(bytes)
         if (locator.pointer !== '') {
           if (!locator.pointer.startsWith('/') || /~(?![01])/u.test(locator.pointer)) throw new Error('Invalid pointer')
@@ -554,7 +560,7 @@ export function validateSourceReferences({
             }
             const document = documents.get(documentId)
             const bytes = actualSources?.get(documentId)
-            if (document?.mediaType.includes('wordprocessingml') && bytes && sha256(bytes) === document.sha256) {
+            if (document?.mediaType.includes('wordprocessingml') && bytes && actualDigest(documentId) === document.sha256) {
               if (!sourceTables.has(documentId)) sourceTables.set(documentId, extractDocxDocumentStructure(bytes).tables)
               const matches = sourceTables.get(documentId).filter(table => !table.nestedTableCount
                 && table.rows.length === block.rows.length && table.rows.every((row, r) =>

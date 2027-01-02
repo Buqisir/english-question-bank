@@ -12,6 +12,7 @@ import { FolderPlus, RotateCcw } from '../icons'
 import type { QuestionGroupCard } from '../domain/questionBank'
 import { compactPassageTitle } from '../concierge/passageText.ts'
 import { describeError } from '../features/shared/errorCopy'
+import { usePrepareDraftPaper } from '../services/draftPaperPrepare.ts'
 import { Button, type ButtonSize, type ButtonTone } from './Button.tsx'
 import { Toast, type ToastKind } from './Toast.tsx'
 import { WholePaperDraftContext, type DraftAddPaperActions, type DraftAddPaperReceipt, type WholePaperDraft } from './draftAddContext.ts'
@@ -105,6 +106,18 @@ export function WholePaperDraftProvider({ actions, children }: { actions: DraftA
   )
 }
 
+/** 眼前这套卷还有能加的，就先请服务器备着（draftPaperPrepare.ts）。 */
+function useWholePaperPrepared(paperId: string, groups: readonly QuestionGroupCard[]): void {
+  const draft = useContext(WholePaperDraftContext)
+  usePrepareDraftPaper(draft && groups.some(group => group.draftPaperButtonState === 'add') ? paperId : null)
+}
+
+/** 键收进「⋯」菜单、没画出来的地方（窄屏整卷页）放这个，照样先备好。什么都不画。 */
+export function WholePaperDraftPrepare({ paperId, groups }: { paperId: string; groups: readonly QuestionGroupCard[] }): ReactNode {
+  useWholePaperPrepared(paperId, groups)
+  return null
+}
+
 export type WholePaperDraftButtonProps = {
   paperId: string
   /** 整套卷的题组，按卷面先后。 */
@@ -116,6 +129,7 @@ export type WholePaperDraftButtonProps = {
 
 export function WholePaperDraftButton({ paperId, groups, tone = 'strong', size = 'sm', className }: WholePaperDraftButtonProps): ReactNode {
   const draft = useContext(WholePaperDraftContext)
+  useWholePaperPrepared(paperId, groups)
   if (!draft || !groups.length) return null
   return (
     <Button

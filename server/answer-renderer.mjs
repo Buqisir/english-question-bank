@@ -1,9 +1,8 @@
-import { authorityAdmitsMultipleWritingNotices, resolveCanonicalAuthority } from '../shared/paper-canonical/authority.mjs'
+import { resolveCanonicalAuthority } from '../shared/paper-canonical/authority.mjs'
 import { embeddedPaperFontCss } from './paper-fonts.mjs'
 import { paperSurfaceTokens } from '../shared/papersurface/tokens.mjs'
-import { validateNck1SourceMaterialization } from '../shared/paper-canonical/nck1SourceMaterialization.mjs'
-import { assertSourceReferences, sourceReferenceBlocks, sourceReferenceSourceView, withReviewedEssays } from './paper-import/sourceReferences.mjs'
-import { deriveNck1AnalyzedPackageBundle } from './paper-canonical/nck1AnalyzedPackageAdapter.mjs'
+import { sourceReferenceBlocks, sourceReferenceSourceView, withReviewedEssays } from './paper-import/sourceReferences.mjs'
+import { assertAnswerSource } from './paper-import/verifiedAnswerSource.mjs'
 import { digestJson } from '../shared/paper-canonical/stable.mjs'
 import { goldenSectionHeadingText } from '../shared/paper-canonical/sectionHeadingText.mjs'
 import { sourceReferenceFigurePresentation, sourceReferenceFigureItemPresentation } from './paper-import/sourceReferencePresentation.mjs'
@@ -13,18 +12,6 @@ import { continuationEssayDisplayText } from '../shared/writing/continuationAnal
 export const unofficialListeningLabel = '听力答案（非官方，据录音整理）'
 const unofficialTranscriptLabel = '听力稿（非官方，据录音整理）'
 const hasUnofficialListening = materialization => materialization.listening.answers?.some(answer => answer.provenance === 'unofficial')
-
-function assertAnswerSource(materialization, sourceInput, authorityRef) {
-  if (materialization.documents) {
-    const issues = validateNck1SourceMaterialization(materialization, { allowMultipleApplicationNotices: authorityAdmitsMultipleWritingNotices(authorityRef) })
-    if (issues.length) throw new Error(`Answer source is invalid: ${issues[0].code}`)
-  } else {
-    const derived = deriveNck1AnalyzedPackageBundle(sourceInput)
-    if (derived.issues.length || digestJson(derived.materialization) !== digestJson(materialization)) {
-      throw new Error('Answer source differs from the exact sealed analyzed package')
-    }
-  }
-}
 
 function escapeHtml(value) {
   return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
@@ -213,8 +200,7 @@ export function buildAnswerOnlyHtml({
   canonicalPlan = null, onWarning = null, skippedScoringFigures = null, answerCorrections,
 }) {
   if (typeof paperName !== 'string' || !paperName.trim()) throw new Error('Owner-provided paper name is required')
-  assertAnswerSource(materialization, sourceInput, authorityRef)
-  assertSourceReferences({ sidecar: sourceReferences, materialization, sourceDigest, candidateDigest, sourceDocuments, sourceInput, onWarning })
+  assertAnswerSource({ materialization, sourceReferences, sourceDigest, candidateDigest, authorityRef, sourceDocuments, sourceInput, onWarning })
   materialization = projectEffectiveAnswers(materialization, answerCorrections)
   // The sidecar keeps the essays as captured; the booklet prints them as corrected, like the site and the lecture PDFs (BUB-597).
   sourceReferences = withReviewedEssays(sourceReferences, reviewedEssays)
@@ -301,8 +287,7 @@ export function buildAssembledAnswerOnlyHtml({ paperName, items, questionNumberS
     const { materialization, sourceReferences } = source
     if (detail.paperId !== materialization.paperId) throw new Error('选中的题组与答案源不属于同一卷')
     if (!validated.has(source)) {
-      assertAnswerSource(materialization, source.sourceInput, source.authorityRef)
-      assertSourceReferences({ ...source, sidecar: sourceReferences })
+      assertAnswerSource(source)
       validated.add(source)
     }
     const group = materialization.groups.find(group => group.groupId === detail.id)

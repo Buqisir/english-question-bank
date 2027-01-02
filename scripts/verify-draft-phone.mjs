@@ -68,6 +68,8 @@ const item = (n) => ({ id: `A-${n}`, draftPaperId: 'A', groupId: `group-A-${n}`,
   printReady: true, groupMissing: false,
   questionGroup: { id: `group-A-${n}`, title: `Group A ${n}`, groupType: TYPES[n], questionCount: 4 } })
 
+/** 展开一套卷时请服务器先备好的卷号（BUB-326）。 */
+const prepared = []
 let passed = 0
 let failed = 0
 function check(name, condition, details = '') {
@@ -116,6 +118,10 @@ await page.route('**/api/**', async route => {
     writes.push({ method, pathname, body })
     draft.items = draft.items.map(i => i.id === pathname.split('/').at(-1) ? { ...i, ...body } : i)
     return json({ draftPaper: structuredClone(draft) })
+  }
+  if (pathname === '/api/draft-papers/prepare-paper') {
+    prepared.push(request.postDataJSON().paperId)
+    return route.fulfill({ status: 202, json: { status: 'started' } })
   }
   if (pathname === '/api/draft-papers/current/items/batch') {
     const body = request.postDataJSON()
@@ -386,6 +392,8 @@ try {
   await openOnline()
   check('home describes the same papers the same way as 加题', JSON.stringify(await offlineMarks(page)) === panelMarks, JSON.stringify(await offlineMarks(page)))
   check('the whole-paper button is 44 tall on a phone', (await box(whole)).height >= 44)
+  await page.waitForTimeout(600)
+  check('opening a paper on home asks the server to prepare that paper, once', prepared.length === 1 && prepared[0] === BANK.find(g => g.id === 'bank-A').canonicalPaperId, JSON.stringify(prepared))
   const sent = () => writes.slice(homeWrites).map(w => `${w.pathname.split('/').slice(3).join('/')} ${(w.body.groupIds ?? w.body.itemIds).join(',')}`)
   const homeWrites = writes.length
   failBatch = true

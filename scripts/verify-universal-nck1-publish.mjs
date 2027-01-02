@@ -460,7 +460,7 @@ export function makeReviewRoot(
   parentDir,
   fixturePaperId = paperId,
   questionSourceLabel = 'deterministic NCK1 question source',
-  { listening = false, sourceType = '自编题', historicalSource = false, openingListeningText } = {},
+  { listening = false, sourceType = '自编题', historicalSource = false, openingListeningText, ownIds = false } = {},
 ) {
   const reviewRoot = path.join(parentDir, 'review')
   const { questionBytes, answerBytes, evidence: sourceEvidence, confirmation: sourceConfirmation } =
@@ -472,7 +472,10 @@ export function makeReviewRoot(
           answerBytes: syntheticReviewAnswerPdf(),
         }
       : makeCurrentReviewSource({ paperId: fixturePaperId, questionSourceLabel, listening })
-  const materialization = makeFixture({ listening })
+  // `ownIds` names groups and questions after the paper, so one bank can hold several.
+  const materialization = ownIds
+    ? JSON.parse(JSON.stringify(makeFixture({ listening })).replaceAll(/"(group|question):/g, `"$1:${fixturePaperId}:`))
+    : makeFixture({ listening })
   materialization.paperId = fixturePaperId
   if (!historicalSource) locateCurrentReviewQuestions(materialization)
   if (listening) {

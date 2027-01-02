@@ -126,7 +126,7 @@ import {
 } from '../../../../shared/paper-canonical/grammarFillPublicGeometryFixtures.mjs'
 import { AppTopbar, type AppTopbarNav } from '../../components/AppTopbar'
 import { DraftAddButton } from '../../shared-ui/DraftAddButton.tsx'
-import { WholePaperDraftButton } from '../../shared-ui/WholePaperDraftButton.tsx'
+import { WholePaperDraftButton, WholePaperDraftPrepare } from '../../shared-ui/WholePaperDraftButton.tsx'
 import { WholePaperDraftContext } from '../../shared-ui/draftAddContext.ts'
 import { useWide } from '../../shared-ui/useSidePanelDocked.ts'
 import { WritingPaperPage } from '../paper-intelligence/WritingPaperPage'
@@ -3610,7 +3610,8 @@ export function PaperBrowsePage(props: PaperBrowsePageProps): ReactNode {
     <>
       {/* 讲评从跟随卡片开；卷里没有题组、没有卡片时键还在这里。 */}
       {!activeDockGroup && lectureToggle}
-      {wholePaperInTopbar && <WholePaperDraftButton paperId={paperId} groups={wholePaperCards} />}
+      {wholePaperInTopbar ? <WholePaperDraftButton paperId={paperId} groups={wholePaperCards} />
+        : <WholePaperDraftPrepare paperId={paperId} groups={wholePaperCards} />}
       <ButtonLink className="paper-browse-vocabulary-link" size="sm" icon={<BookOpen size={16} aria-hidden="true" />} href={vocabularyHref}>本卷词汇</ButtonLink>
       <PaperPdfPanel papers={pdfItems} answerSheets={answerSheetItems} pending={pdfProductsPending} busyKey={pdfBusyKey} slow={pdfSlow} behindText={pdfBehindText} onOpen={recheckPdfProducts} />
       {moreMenu}

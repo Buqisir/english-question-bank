@@ -20,7 +20,7 @@ const NO_NAME = {
     'server/import-review/importReviewStore.mjs', 'server/import-review/reviewBuildIdentity.mjs',
     'server/import-review/runChangeSheetWorker.mjs', 'server/import-review/runFinalizeWorker.mjs', 'server/import-review/runReviewDetailWorker.mjs', 'server/import-review/runReviewListWorker.mjs',
     'server/listening-dictation/audio.mjs', 'server/listening-notebook/shareAudio.mjs', 'server/paper-browse/paperBrowseOpen.mjs',
-    'server/paper-canonical/runCanonicalValidationWorker.mjs', 'server/paper-fonts.mjs', 'server/paper-import/blobStore.mjs', 'server/paper-import/pdfUpgradePackChild.mjs',
+    'server/paper-canonical/runCanonicalValidationWorker.mjs', 'server/paper-fonts.mjs', 'server/paper-import/blobStore.mjs', 'server/paper-import/pdfUpgradePackChild.mjs', 'server/paper-import/runAnswerSourceWorker.mjs',
     'server/paper-translation/scheduler.mjs', 'server/search/libraryScan.mjs', 'server/workshop/copybookPdf.mjs',
     'server/paper-dictionary/otterInsightsClient.mjs'],
   'its own thread or process': ['server/import-review/promotionSupervisor.mjs', 'server/paper-dictionary/otterWriter.mjs', 'server/search/passageLocateWriter.mjs'],
