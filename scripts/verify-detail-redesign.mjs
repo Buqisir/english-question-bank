@@ -191,7 +191,7 @@ for (const [full, short] of [
   const [search, , breakdown] = dictionary.map(([, source]) => source)
   assert('查不到时灰块也留满 500ms：那句话等灰块撤了再出', /message && !covering && <Notice/.test(search) && /\{covering \? <EntryBoardSkeleton/.test(search))
   assert('整页拆词卡的灰块出了就留满 500ms', /density === 'full' && phase === 'waiting'/.test(breakdown))
-  assert('查词的起点只用一次，后退再前进重新数 300ms', /return \(\) => setWordLookupStart\(start => start\?\.entryId === entryId \? null : start\)/.test(appTsx))
+  assert('查词的起点只用一次，后退再前进重新数 300ms', /return \(\) => setWordLookupStart\(start => start\?\.entryId === entryId \? null : start\)\s*\}, \[view, route\.word\]\)/.test(appTsx))
 }
 
 // ------------------------------------------------------------------

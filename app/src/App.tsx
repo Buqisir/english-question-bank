@@ -546,9 +546,9 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
   // 那次查词的起点只给它打开的这一次用：离开这个词条就作废，后退再前进照常重新数 300ms。
   useEffect(() => {
     const entryId = route.word
-    if (!entryId) return
+    if (view !== 'word' || !entryId) return
     return () => setWordLookupStart(start => start?.entryId === entryId ? null : start)
-  }, [route.word])
+  }, [view, route.word])
   const onPaperList = (view === null || view === 'browse') && viewMode === 'list'
   useLayoutEffect(() => {
     if (onPaperList) {

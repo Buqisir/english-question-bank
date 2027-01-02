@@ -371,7 +371,7 @@ export function DictionaryEntry(props: EntryProps) {
         {quick.fallback}
         {quick.phrases}
         {/* 「加入生词本」等的时候就能点；「完整词条」的位置先占着，词条来了它不挪。 */}
-        {quick.actions && <div className="otter-actions">
+        {(pending || quick.actions) && <div className="otter-actions">
           {pending && <SkeletonOver className="otter-skeleton-fit"><Button size="sm" tone="strong">完整词条</Button></SkeletonOver>}
           {quick.actions}
         </div>}
