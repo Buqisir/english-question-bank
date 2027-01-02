@@ -291,7 +291,10 @@ sentence needs `sentence-structure`. Range shape is
 and overlaps require explicit offsets; never first-match, trim, normalize,
 mutate original blanks, or interpret hand-written `[36]` as annotation data.
 An insertion range must locate that blank's actual replacement, not another
-occurrence of the same answer. All text identities are distinct. Non-key difficult
+occurrence of the same answer. `translationRanges` cover only the Chinese for the
+words in `sourceRanges`: the matching clause for `answer-evidence`, the inserted
+sentence for `answer-insertion`, that sentence for `sentence-structure`. Never the
+whole paragraph. All text identities are distinct. Non-key difficult
 sentences use empty `relatedQuestionIds` and sentence-structure `questionIds`.
 
 Do NOT copy paper-asset fields into `groups[groupId]`. In particular, do not
