@@ -62,7 +62,7 @@ inventing a grammar rule or a missing event to justify the answer.
 
 ### 题组开头
 
-**主题意义** `mainLine.theme`：一句话，这篇文章最后想让读者明白什么，不超过 40 字。依据是原文点题的地方（常在末段，有时在首段），在 `quote` 里原样抄一处，并让它原样出现在 `text` 里。只写原文推得出的意思，不写原文没有的道理。
+**主题意义** `mainLine.theme`：一句话，这篇文章最后想让读者明白什么，写到 25–35 字，最多 40 字（一个英文词算 1 字）。依据是原文点题的地方（常在末段，有时在首段），在 `quote` 里原样抄一处，并让它原样出现在 `text` 里。只写原文推得出的意思，不写原文没有的道理。
 
 **主线** `mainLine.paragraphs`：每段一句，写这一段把主线推到哪里：发生了什么，人物的处境或态度怎么变。不超过 30 字。按输入的段落顺序一段一项，`paragraphId` 一一对应；卷面说明、标题这类不是正文的段落，写一句「卷面说明，不属正文。」之类即可。
 
@@ -98,7 +98,15 @@ inventing a grammar rule or a missing event to justify the answer.
 | `contextual-meaning` | 看语境义 |
 | `logic` | 看逻辑 |
 
-`find.text` 写「怎么做」：往哪里找、原文哪几个词（英文原样抄）、这几个词怎么锁定答案。不超过 55 字。不以考点名开头：页面会按 `pos` 和 `find.check` 自动印成「名词看复现：……」。`find.quotes` 列出你在 `find.text` 里引的原文，页面会把它们加粗。
+选考点时按这个次序查，前面的对上了就用前面的：
+
+1. `collocation`：看同一句里谁做什么、对谁做、什么修饰什么，就能定下答案。大多数动词空停在这里；旧卷一篇 15 个空里约有 6 个。
+2. `echo`：前后文另有一个具体的词或短语，和答案是原词、同义、反义、上下义或概括的关系，指得出是哪个词对哪个词。只是后面的情节和答案说得通，不算复现。旧卷一篇约 4 个。要往后看到文末，不只看本句和前一句；末段点题的话呼应这一空时，引那几个词。
+3. `affect`：靠正负或态度定下来的形容词、副词、名词和表态度的动词。
+4. `action-sequence`、`direction`、`topic`：靠动作先后、长期变化或程度、文章领域定下来的。
+5. `contextual-meaning`：词组空和熟词僻义用它。其他词性的空，只有前四条都对不上才用，一篇通常不超过 1 个。次数是旧卷的样子，不用凑。引得出同义、反义的词，或说得出正负，就不是看语境义。
+
+`find.text` 写「怎么做」：往哪里找、原文哪几个词（英文原样抄）、这几个词怎么锁定答案。一般 30–45 字，不超过 55 字。英文引文放在中文意思后面的括号里，如「后一句说结果更好（the better the results）」。不以考点名开头：页面会按 `pos` 和 `find.check` 自动印成「名词看复现：……」。`find.quotes` 列出你在 `find.text` 里引的原文，页面会把它们加粗。
 
 从词性入手。下面是各词性的常见情况，帮你想到该看哪里，不是每个空都要对上一条：
 
@@ -122,7 +130,7 @@ inventing a grammar rule or a missing event to justify the answer.
 
 例：exercise 只写词典义「锻炼」；inspiration 写词典义「鼓舞人心的人或事」、语境义「激励别人的榜样」，印成「inspiration 鼓舞人心的人或事；此处指激励别人的榜样」。只写「榜样」不行：基础弱的学生会把 inspiration 记成「榜样」。
 
-**错项** `distractorGlosses`：三个错项都写，每项一句，不超过 45 字。写 what the word or phrase would mean here（这个词放进这句是什么意思），再写原文哪个词让它不成立，也就是放回当前语境为何不成立。`meaning` 先写词义，用「；」接上排除的理由，开头不重复选项词本身（页面会印）。好的空放进去语法都对，错项靠意思排除；只说「原文没有这回事」不算排除，要说出原文写的是什么。有的错项放进这一句也说得通，但会让主线断掉，这时就用主线排除，说出放进去以后前后哪件事对不上。`quote` 是你在 `meaning` 里引的那处原文。
+**错项** `distractorGlosses`：三个错项都写，每项一句，不超过 45 字。写 what the word or phrase would mean here（这个词放进这句是什么意思），再写原文哪个词让它不成立，也就是放回当前语境为何不成立。`meaning` 先写词义，用「；」接上排除的理由，开头不重复选项词本身（页面会印）。好的空放进去语法都对，错项靠意思排除；只说「原文没有这回事」不算排除，要说出原文写的是什么。有的错项放进这一句也说得通，但会让主线断掉，这时就用主线排除，说出放进去以后前后哪件事对不上。一般写到 25–35 字。`quote` 是你在 `meaning` 里引的那处原文，两处一字不差：先在 `meaning` 里写出引文，再把它抄进 `quote`。
 
 先排除与正确项最像的干扰项。理由写出与上下文的具体冲突，例如动作对象、情绪方向、前后事件或因果关系，不用「说不通」「讲不通」代替。
 
@@ -320,7 +328,8 @@ write `thread`.
   copies it from `mainLine.emotion`.
 - The Embedding vector itself is generated and versioned by the indexer, never
   by this analysis response.
-- `selectedLongSentences` — required; 1–2 sentences with real teaching value,
+- `selectedLongSentences` — required; 2 sentences with real teaching value (1 only when
+  no second one deserves it),
   each with a stable `sentenceId`.
   Prefer a difficult sentence that carries the story's key meaning or connects
   several blanks; do not select it merely for length. `paragraphId` and
@@ -328,7 +337,13 @@ write `thread`.
   markers. `displayText` must be the deterministic form completed with the
   authoritative option texts. `relatedQuestionIds` must belong to this group.
   `analysisZh` first restores the main trunk, then attaches modifiers and logical
-  relations instead of listing grammar labels. `underlineRanges` locates the
+  relations instead of listing grammar labels.
+  `analysisZh` runs 85–125 Chinese characters in three or four plain sentences: the
+  main trunk in Chinese with its English words, then what each remaining part
+  attaches to and what it says; spell out what an omitted or reordered part stands for.
+  A `sentenceId` is short and local to the group (`sentence-cloze-1`), never with the
+  paper id in front, and is written the same way everywhere it is used.
+  `underlineRanges` locates the
   decisive structure using Unicode code-point offsets in `displayText`, start
   inclusive/end exclusive, with the exact `quote`. Do not trim or normalize
   before counting. Usually 1–3 short ranges suffice; repeated phrases and overlaps
@@ -417,3 +432,14 @@ Do NOT pad evidence. Add an item only when it genuinely helps.
 - Do NOT overwrite or contradict the authoritative answer key.
 - Do NOT omit the ≥1 `collocation-partner` evidence per blank.
 - Do NOT create fields named `contextClues`, `上下文线索`, `answer`, `correctAnswer`, `analysisZh`, or `questionSide`.
+
+## 旧卷写好的例子
+
+下面摘自别的卷子，只看讲解怎么写、写多细，不抄里面的内容；字段以上面的合同为准。
+
+```json
+{"pos": "noun", "role": "main", "context": "概括父亲在卖房这件事上的选择：不卖，继续低价出租。", "find": {"check": "echo", "text": "海伦提议卖房（if you sold the），父亲说明不卖的理由；这里用一个名词概括他的选择，海伦觉得可以理解（understandable）。", "quotes": ["if you sold the", "understandable"]}, "correctFit": {"optionLabel": "D", "dictMeaning": "决定", "meaning": "不卖房的决定"}, "distractorGlosses": [{"optionLabel": "A", "optionText": "expectation", "meaning": "期望；租户不必（needn’t）另找公寓，是父亲已经选择不卖房的结果，不是他在盼什么。", "quote": "needn’t"}, {"optionLabel": "B", "optionText": "demand", "meaning": "要求；父亲没有要谁做什么，只是用反问（what if we）说明为什么不卖房。", "quote": "what if we"}, {"optionLabel": "C", "optionText": "promise", "meaning": "承诺；父亲对女儿说的是顾虑（what if we），没有答应过谁什么事。", "quote": "what if we"}], "evidence": [{"type": "collocation-partner", "signalText": "was becoming understandable", "signalSide": "context-after", "targetText": "decision was becoming understandable", "relation": "变得可以理解的，是父亲不卖房的决定。"}, {"type": "repetition-echo", "signalText": "if you sold the", "signalSide": "context-before", "relation": "卖不卖房，正是父亲要决定的事。"}]}
+{"pos": "adjective", "role": "main", "context": "作者这一方的态度：不看好天气，觉得多半看不成。", "find": {"check": "affect", "text": "并列的 convinced 后面说我们会成为受害者（victims of the randomness），对天气只能是往坏处想。", "quotes": ["convinced", "victims of the randomness"]}, "correctFit": {"optionLabel": "C", "dictMeaning": "悲观的"}, "distractorGlosses": [{"optionLabel": "A", "optionText": "optimistic", "meaning": "乐观的；作者认定会成为随机性的受害者（victims of the randomness），乐观的是妈妈。", "quote": "victims of the randomness"}, {"optionLabel": "B", "optionText": "confused", "meaning": "困惑的；作者心里已有定论（convinced），不是弄不明白。", "quote": "convinced"}, {"optionLabel": "D", "optionText": "curious", "meaning": "好奇的；作者已经认定会倒霉（victims of the randomness），是担心天气，不是想打听天气。", "quote": "victims of the randomness"}], "evidence": [{"type": "affective-cue", "signalText": "victims of the randomness", "signalSide": "context-after", "relation": "把自己想成受害者，说明作者往坏处想。"}, {"type": "collocation-partner", "signalText": "about the weather", "signalSide": "context-after", "targetText": "pessimistic about the weather", "relation": "说明是对天气感到悲观。"}]}
+{"pos": "verb", "role": "detail", "context": "老师在学年末出这份测试，是想看看大家学得怎么样。", "find": {"check": "collocation", "text": "宾语是我们的知识（our knowledge），后面的做法是发一份标准化测试（standardized test），测试用来检验掌握得怎样。", "quotes": ["our knowledge", "standardized test"]}, "correctFit": {"optionLabel": "C", "dictMeaning": "评估"}, "distractorGlosses": [{"optionLabel": "A", "optionText": "expand", "meaning": "扩大；老师发的是一份判断题（true/false）测试，检查已经学过的内容，没有教新知识。", "quote": "true/false"}, {"optionLabel": "B", "optionText": "further", "meaning": "增进；老师的做法是发标准化测试（standardized test），先要弄清学了多少，不是往下多教。", "quote": "standardized test"}, {"optionLabel": "D", "optionText": "witness", "meaning": "目睹；知识（our knowledge）不是能用眼睛看到的场面，要靠测试才知道掌握得怎样。", "quote": "our knowledge"}], "evidence": [{"type": "collocation-partner", "signalText": "our knowledge", "signalSide": "context-after", "relation": "被评估的是学生掌握的知识。"}, {"type": "collocation-partner", "signalText": "gave us a 25-question true/false nationally standardized test", "signalSide": "context-after", "relation": "发测试是评估知识的办法。"}]}
+{"sourceText": "I’d be __43__ about the weather and convinced we’d be victims of the randomness that governs the world while my mom would have strong faith that order would __44__ and the skies would let us glimpse an eclipse like this for the first time in our lives.", "analysisZh": "全句由 while 分成两半，对比“我”和妈妈。前半句主干是 I’d be pessimistic and convinced，convinced 后面省略了 that，接“认定”的内容；that governs the world 修饰 randomness。后半句主干是 my mom would have strong faith，faith 后面的 that 从句说明信心的内容，里面有两件并列的事：order would win 和 the skies would let us glimpse an eclipse。"}
+```
