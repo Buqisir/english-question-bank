@@ -1202,7 +1202,8 @@ test('dead loopback binding never invokes a network client or local Review wrapp
     import { syncBuiltinESMExports } from 'node:module'
     const read = fs.readFileSync, exists = fs.existsSync
     const binding = ${JSON.stringify(binding)}
-    fs.existsSync = file => String(file) === binding || exists(file)
+    // The vectors are made on this machine by a program of their own; whether its packages are installed is not the point here.
+    fs.existsSync = file => String(file) === binding || (!String(file).includes('scripts/similar/node_modules') && exists(file))
     fs.readFileSync = (file, ...args) => String(file) === binding
       ? 'http://127.0.0.1:19023' : read(file, ...args)
     let externalCalls = 0
