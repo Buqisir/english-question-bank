@@ -70,7 +70,8 @@ The Chinese teaching lines are `find`, `explain`, `distractors` and the group's
 Server Derives").
 
 `mechanismSignals[].relation` should explain what the highlighted words connect,
-not simply announce that they belong to the same topic field.
+not simply announce that they belong to the same topic field. One sentence, 12–20
+Chinese characters. Two to four signals a blank, only those that settle it.
 
 ## 讲法（七选五心法，详见 docs/product/seven-choices-methods.md）
 
@@ -106,7 +107,7 @@ not simply announce that they belong to the same topic field.
 - `kind`：`shadow`（影子项，与某个正确选项相似）、`context`（语境项，复现某空前后的原文词）、`topic`（话题项，只和全文话题沾边）。判断顺序：先拿它和五个正确答案逐个比，共用一个核心词（单复数、大小写、词形不同也算，如 plant 和 plants、This 和 this）、采用同一种开头（This、They、But、Both）、或是同一句话换成问句或反过来说，就是影子项，哪怕它同时也借了空前后的原文词；都不是，再看语境项、话题项。
 - `shadowOf`：影子项写与它相似的正确选项的字母，其余写 `null`。
 - `shared`：影子项写两边共同的英文词，取两边都有的那一段字母（plant 和 plants 写 "plant"，This 和 this 写 "this"，不分大小写）；其余写空数组。
-- `text`（100 字以内）：依次说**像在哪**（多余选项和空前后原文共享哪个词，或哪两个词意思相近）；**断在哪**（优先找空后，指出哪个词或事实把它排除，例如代词没有先行词、连接词方向相反、后文的例子不支持它或对象换了）。影子项也只讲选项和原文，不写「它是照答案 G 改的」。有次目标就说它为什么在那个位置也有迷惑性。话题项写它与全文共享的词或话题，再用最接近的位置说明为什么仍接不上；没有共用原词时按实际意思写。
+- `text`（100 字以内，一般写到 70–100 字，像在哪和断在哪都讲完整）：依次说**像在哪**（多余选项和空前后原文共享哪个词，或哪两个词意思相近）；**断在哪**（优先找空后，指出哪个词或事实把它排除，例如代词没有先行词、连接词方向相反、后文的例子不支持它或对象换了）。影子项也只讲选项和原文，不写「它是照答案 G 改的」。有次目标就说它为什么在那个位置也有迷惑性。话题项写它与全文共享的词或话题，再用最接近的位置说明为什么仍接不上；没有共用原词时按实际意思写。
 - `quotes`：`text` 里引的英文，原样抄。
 
 导出在 `target` 指定的题后印「多余项」，并标明 `secondary`；`target` 为 `null` 时印在题组末尾。`text` 里用题号（如「第 38 题」）或明确的段落位置（如「第 3 段第 2 空」）指代，避免「这一空」「那一空」。
@@ -264,7 +265,7 @@ Preserve paragraph breaks. Do not hand-write `[36]`-style markers: insertion
 identity comes only from `teachingContent` relationships. Do not add option letters, analysis,
 vocabulary notes, or source text that is not present in this group.
 
-`selectedLongSentences` contains 1–2 sentences with real teaching value; each has
+`selectedLongSentences` contains 2 sentences with real teaching value (1 only when no second one deserves it); each has
 a stable `sentenceId`. Prefer
 a difficult sentence that carries the passage's central meaning or materially
 supports one of the five gaps; do not select it merely for length. `paragraphId`
@@ -272,7 +273,13 @@ and `sourceText` must locate the stored source exactly, retaining any `__36__`
 marker. `displayText` must be the deterministic answer-completed form.
 `relatedQuestionIds` must cite questions in this group. In `analysisZh`, identify
 the main trunk first and then explain how clauses, non-finite phrases, or logical
-relations attach. `underlineRanges` locates decisive structure in `displayText`:
+relations attach.
+`analysisZh` runs 85–125 Chinese characters in three or four plain sentences: the
+main trunk in Chinese with its English words, then what each remaining part
+attaches to and what it says; spell out what an omitted or reordered part stands for.
+A `sentenceId` is short and local to the group (`sentence-seven-1`), never with the
+paper id in front, and is written the same way everywhere it is used.
+`underlineRanges` locates decisive structure in `displayText`:
 Unicode code-point offsets, start inclusive/end exclusive, with the exact `quote`.
 Do not trim or normalize before counting. Usually 1–3 short ranges suffice;
 repeated phrases and overlaps are valid when explicitly located. The example
@@ -598,3 +605,13 @@ still fails this check. Do not return until every literal search succeeds.
 - Do NOT use `reading-choice-analysis-v1` fields or schemaVersion.
 - Do NOT create fields named `answer`, `correctAnswer`, `explanationZh`,
   `analysisZh`, `questionSide`, or `sourceSide`.
+
+## 旧卷写好的例子
+
+下面摘自别的卷子，只看讲解怎么写、写多细，不抄里面的内容；字段以上面的合同为准。
+
+```json
+{"mechanismSignals": [{"mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment", "signalText": "what my life was like", "signalSide": "context-before", "targetText": "running around stressed", "relation": "空前说要讲讲当时的生活，选项给出这种生活的样子。"}, {"mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment", "signalText": "stressed", "signalSide": "option", "targetText": "Homework assignments, projects and tests", "relation": "压力大，来自空后列举的作业、项目和考试。"}, {"mechanismFacet": "seven-choices.cohesion.lexical.topic-field-alignment", "signalText": "competed for my attention and time", "signalSide": "context-after", "targetText": "running around", "relation": "几件事争抢时间和精力，所以整天忙得团团转。"}], "lock": ["what my life was like", "running around stressed", "competed for my attention and time"], "find": {"text": "空前要讲大四生活什么样（“what my life was like”），空后列出作业、项目、考试来抢时间（“competed for my attention and time”），能概括这种忙的是 “running around stressed”。", "quotes": ["what my life was like", "competed for my attention and time", "running around stressed"]}, "explain": "作者先说读者得了解自己大四的日子，这句给出总的回答：整天在压力下奔忙。后面再用几样功课说明忙在哪里，也解释了为什么多洗几个碗都会心烦。", "distractors": []}
+{"E": {"target": 36, "secondary": null, "kind": "context", "shadowOf": null, "shared": [], "text": "选项复现第 36 题那一段的话题词洗碗机（dishwasher），说不考虑买新的，似乎也能引出手洗。但后文写新洗碗机最后到了（the new dishwasher arrived eventually），可见家里买了，只是到得晚；空前刚说旧的要换掉（replaced），也与不考虑买新的相反。", "quotes": ["dishwasher", "the new dishwasher arrived eventually", "replaced"]}, "F": {"target": 38, "secondary": 40, "kind": "context", "shadowOf": null, "shared": [], "text": "选项的代词（them）能指第 38 题空前没完没了的任务（tasks），像在自责不够努力。但空后写让时间慢下来（slow down time），与更加拼命相反。第 40 题空前也有复数的期限（deadlines）可指，可作者刚说自己学会了放松（more relaxed），不会又嫌努力不够。", "quotes": ["them", "tasks", "slow down time", "deadlines", "more relaxed"]}}
+{"sourceText": "As my mind, eyes and hands focused on a simple task that would always result in success, I found peace.", "analysisZh": "主干很短，就是句尾的 I found peace。前面 As 引导时间状语从句，表示「当……的时候」：主语是并列的 my mind, eyes and hands，谓语是 focused on。task 后面的 that would always result in success 是定语从句，修饰 a simple task，说明这是一件怎么做都能做成的事。先说专注，再说专注带来平静。"}
+```
