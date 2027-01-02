@@ -153,11 +153,12 @@ export function ReadingCardView({ card, sound, onSound, anchor, narrow, projecto
         <span className="reading-card-category">{card.category}</span>
         <Button tone="subtle" size="sm" className="reading-card-close" icon={<X size={16} />} label="关闭小卡" onClick={close} />
       </div>
-      <p className="reading-card-title" lang="en">{card.title}</p>
+      {sound
+        ? <div className="reading-card-heading"><p className="reading-card-title" lang="en">{card.title}</p><SoundKey sound={sound} onSound={onSound} /></div>
+        : <p className="reading-card-title" lang="en">{card.title}</p>}
       {explained && card.picture && <Picture picture={card.picture} />}
       {explained && card.concept && <p className="reading-card-text">{card.concept}</p>}
       {explained && card.here && <p className="reading-card-text">{card.leafKind === TRANSCRIPT_LEAF && <span className="reading-card-question-no">什么时候说</span>}{card.here}</p>}
-      {sound && <SoundKey sound={sound} onSound={onSound} />}
       <QuestionLine card={card} answers={answers} onOpenLecture={onOpenLecture} />
     </div>
   )
