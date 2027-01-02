@@ -210,17 +210,24 @@ function wordsIn(words, { startSeconds, endSeconds }) {
 
 // The last word of one reading misheard and the first word of the next unheard ("... John Batees. | may date back ...")
 // fit on either side of the seam at the same cost. Only then the pause tells: two readings stand apart, two words do not.
-// An engine may even write both as one word that lasts over the pause; no word is that long (LONGEST_WORD_SECONDS).
+// An engine may write both as one word that lasts over the pause, or hand the pause to the word after it; no word is that long.
+// Still a guess: a reading that pauses longer before its last answer than before the next reading is cut wrong.
 const READINGS_APART_SECONDS = 1
+const NO_BOUNDS = 'pass boundaries unavailable'
 const wordEnd = ({ startSeconds, endSeconds }) => Math.min(endSeconds, startSeconds + LONGEST_WORD_SECONDS)
-function seamAt(seams, words) {
+const wordStart = ({ startSeconds, endSeconds }) => Math.max(startSeconds, endSeconds - LONGEST_FIRST_WORD_SECONDS)
+function seamAt(seams, words, pause) {
   if (seams.length < 2) return seams[0] ?? null
-  const [widest, next] = seams.filter(seam => words[seam - 1] && words[seam])
-    .map(seam => ({ seam, gap: words[seam].startSeconds - wordEnd(words[seam - 1]) })).sort((left, right) => right.gap - left.gap)
+  if (!pause) return null
+  const gaps = seams.filter(seam => words[seam - 1] && words[seam]).sort((left, right) => left - right)
+    .map(seam => ({ seam, gap: wordStart(words[seam]) - wordEnd(words[seam - 1]) }))
+    // Both sides of one overlong word are the same pause, the one inside it: keep the later side.
+    .filter(({ seam }, i, all) => all[i + 1]?.seam !== seam + 1 || wordEnd(words[seam]) === words[seam].endSeconds)
+  const [widest, next] = gaps.sort((left, right) => right.gap - left.gap)
   return widest?.gap >= READINGS_APART_SECONDS && !(next?.gap > widest.gap / 2) ? widest.seam : null
 }
 
-function passBounds(group, count, source, sentenceStarts, words) {
+function passBounds(group, count, source, sentenceStarts, words, pause) {
   const playback = group?.playback
   if (!playback || !Number.isFinite(playback.startSeconds) || !Number.isFinite(playback.endSeconds)
     || playback.startSeconds >= playback.endSeconds || !Number.isInteger(count) || count < 1) return []
@@ -234,11 +241,11 @@ function passBounds(group, count, source, sentenceStarts, words) {
   const repeatedStarts = new Set([...sentenceStarts, ...[...sentenceStarts].map(start => start + source.length)])
   const observed = wordsIn(words, playback)
   const { seams } = align([...source, ...source], observed, repeatedStarts, source.length)
-  const seamIndex = seamAt(seams, observed)
+  const seamIndex = seamAt(seams, observed, pause)
   if (seamIndex === null) return []
   const tail = observed[seamIndex - 1], head = observed[seamIndex]
   if (!tail || !head || tail.endSeconds > head.startSeconds) return []
-  const seam = ((seams.length > 1 ? wordEnd(tail) : tail.endSeconds) + head.startSeconds) / 2
+  const seam = seams.length > 1 ? (wordEnd(tail) + wordStart(head)) / 2 : (tail.endSeconds + head.startSeconds) / 2
   return [{ ...playback, endSeconds: seam }, { ...playback, startSeconds: seam }]
 }
 
@@ -586,7 +593,7 @@ export function listeningSentenceTargets(document) {
   }))
 }
 
-function alignMaterial({ material, sentences }, review, instructions, asr, gaps, words = asr.hybrid, { borrow = false, reach = false, clip = false } = {}) {
+function alignMaterial({ material, sentences }, review, instructions, asr, gaps, words = asr.hybrid, { borrow = false, reach = false, clip = false, pause = false } = {}) {
   const { segmentId, materialId = material.id ?? segmentId } = material
   const source = []
   const sentenceStarts = new Set()
@@ -605,12 +612,12 @@ function alignMaterial({ material, sentences }, review, instructions, asr, gaps,
     const observed = group.reason?.match(/^listening-segment-rule-v(?:8|9|10|11)：原文为准，观察遍数 ([12])，/u)?.[1]
     if (observed) passCount = Number(observed)
   }
-  const bounds = passBounds(group, passCount, source, sentenceStarts, words)
+  const bounds = passBounds(group, passCount, source, sentenceStarts, words, pause)
   const reasons = new Set()
   if (!words.length || (group?.playback && !wordsIn(words, group.playback).length)) {
     reasons.add('word-level ASR unavailable')
   }
-  else if (!bounds.length) reasons.add('pass boundaries unavailable')
+  else if (!bounds.length) reasons.add(NO_BOUNDS)
   const nextSegment = Math.min(...review.groups.flatMap(({ playback }) =>
     playback && group?.playback && playback.startSeconds > group.playback.startSeconds ? [playback.startSeconds] : []))
   const passes = bounds.map((edges, i) => {
@@ -687,13 +694,13 @@ function supersede(now, older) {
     { ...older.passes[n], times: older.sentences.map(({ passes }) => [passes[n].start, passes[n].end]) })) }
 }
 
-export function alignListeningSentences({ document, review, apple, whisper = [], collectGaps = false, clip = false }) {
+export function alignListeningSentences({ document, review, apple, whisper = [], collectGaps = false, clip = false, pause = false }) {
   const asr = readAsr(apple, whisper)
   const instructions = document.sourcePresentation?.instructions ?? document.sourceInstructions
   const candidates = collectGaps ? [] : null
   const segments = listeningSentenceTargets(document).map(target => {
     const time = (gaps, options) => {
-      const how = { ...options, clip }
+      const how = { ...options, clip, pause }
       const mixed = alignMaterial(target, review, instructions, asr, gaps, asr.hybrid, how)
       if (!mixed.degraded || !asr.apple.length || !asr.whisper.length) return mixed
       const fallback = alignMaterial(target, review, instructions, asr, null, asr.apple, how)
@@ -737,12 +744,16 @@ export function alignReviewedListeningSentences(document, review, readWindow) {
   // Last, and only for what has no times at all, so no time already sealed moves.
   if (!found.some(({ degraded }) => degraded)) return found
   const clipped = alignListeningSentences({ ...read, clip: true }).segments
-  return found.map((segment, i) => {
+  const settled = found.map((segment, i) => {
     if (!segment.degraded) return segment
     if (!clipped[i].degraded) return clipped[i].passes.some(pass => pass.clippedSeconds) ? clipped[i] : segment
     const listed = clipped[i].reasons.filter(reason => reason.includes(CLIPPED))
     return listed.length ? { ...segment, reasons: [...segment.reasons, ...listed] } : segment
   })
+  const seamless = ({ degraded, reasons }) => degraded && reasons.includes(NO_BOUNDS)
+  if (!settled.some(seamless)) return settled
+  const paused = alignListeningSentences({ ...read, pause: true }).segments
+  return settled.map((segment, i) => seamless(segment) && !paused[i].degraded ? paused[i] : segment)
 }
 
 // The segments whose first or last word was cut to the clip's edge, and by how many seconds each reading's word was over.
