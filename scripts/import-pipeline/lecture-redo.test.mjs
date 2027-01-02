@@ -10,7 +10,7 @@ import { analyzeReadingImportCandidate } from '../../server/paper-import-ai/anal
 import { PRODUCT_MANIFEST, productInputDigest } from '../../server/paper-import/frozenProducts.mjs'
 import { freezeReviewFixture } from '../lib/reviewPublicationFixture.mjs'
 import { makeFixture } from '../verify-nck1-source-materialization.mjs'
-import { buildLectureGroupRequest, completeStagedDraft, draftsForMerge, fixListeningTranslation, givenWentToPrompt, pushPreparedCandidate, underlinedParts, withoutPrintedEssay, withPrintedEssay, writingGivenLines } from './lecture-redo.mjs'
+import { buildLectureGroupRequest, completeStagedDraft, draftsForMerge, fixListeningTranslation, givenWentToPrompt, withOwnAnnotationIds, pushPreparedCandidate, underlinedParts, withoutPrintedEssay, withPrintedEssay, writingGivenLines } from './lecture-redo.mjs'
 import { reviewManifest } from './review.mjs'
 
 const base = { id: 'rev-12345678-abcd', paperId: 'paper-fixture' }
@@ -289,4 +289,15 @@ test('the request says which words the page underlines', () => {
   deepStrictEqual(underlinedParts(candidate, 'c'), [
     { paragraphId: 'c:1', text: 'A lot of stories' }, { paragraphId: 'c:2', text: 'It ' }, { paragraphId: 'c:3:1', text: 'yield' }])
   deepStrictEqual(underlinedParts(candidate, 'missing'), [])
+})
+
+test('a mark labelled with a paper id of no place in this group loses it, the rest stay (BUB-825)', () => {
+  const paper = 'paper-mock-x-2025-05'
+  const request = { sourceGroup: { material: { group: { questions: [{ id: `question:${paper}:40` }] } } } }
+  const draft = ids => ({ groups: { g: { teachingContent: { annotations: ids.map(annotationId => ({ annotationId })) } } } })
+  const ids = value => value.groups.g.teachingContent.annotations.map(({ annotationId }) => annotationId)
+  equal(withOwnAnnotationIds(draft([`annotation:evidence:question:${paper}:40`, 'ev-56']), request), null)
+  const given = draft([`annotation:evidence:${paper}:40`, `structure:${paper}:p5-s1`, 'structure:p5-s1'])
+  deepStrictEqual(ids(withOwnAnnotationIds(given, request)), [`annotation:evidence:${paper}:40`, 'structure:p5-s1-2', 'structure:p5-s1'])
+  equal(ids(given)[1], `structure:${paper}:p5-s1`)
 })
