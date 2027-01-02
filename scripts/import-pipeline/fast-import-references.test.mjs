@@ -320,8 +320,9 @@ test('a misheard last word and an unheard first word leave the seam to the pause
   const document = { listening: { transcript: [{ segmentId: 's', text, instruction: '读两遍', questionNumbers: [18] }] } }
   const spoken = text.split(' ')
   const run = (word, start) => ({ text: word, start, end: start + .3, timing: 'tdt_token_duration' })
-  const align = secondStart => {
+  const align = (secondStart, swallowed = false) => {
     const first = [...spoken.slice(0, -1), 'Batees.'].map((word, i) => run(word, 1 + i * .4))
+    if (swallowed) first.at(-1).end = secondStart
     const second = spoken.slice(1).map((word, i) => run(word, secondStart + i * .4))
     const window = { startSeconds: 0, endSeconds: 20, result: { segments: [{ text: '', start: 1, end: 20, runs: [...first, ...second] }] } }
     const evidence = [{ path: 'p.json', kind: 'asr_window', settings: { engine: 'Parakeet TDT/onnx-asr/not_exposed' } }]
@@ -330,6 +331,10 @@ test('a misheard last word and an unheard first word leave the seam to the pause
   const apart = align(9)
   assert.deepEqual(apart.sentences.map(({ passes }) => passes.length), [2, 2])
   assert.ok(apart.sentences[1].passes[0].end < apart.sentences[0].passes[1].start)
+  // The engine wrote "Bate. ... Kites" as one word that lasts over the pause.
+  const swallowed = align(10, true)
+  assert.deepEqual(swallowed.sentences.map(({ passes }) => passes.length), [2, 2])
+  assert.ok(swallowed.sentences[1].passes[0].end < 9 && swallowed.sentences[0].passes[1].start > 7)
   // No pause to tell them apart: nothing is guessed.
   assert.deepEqual(align(6.6).reasons, ['pass boundaries unavailable'])
 })
