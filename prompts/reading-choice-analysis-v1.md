@@ -378,6 +378,10 @@ For each reading group:
   underline offsets are local to `displayText`. Repeated text must use the intended occurrence's offsets;
   many questions and overlapping ranges are valid. Source answer evidence must
   reference original passage text. Do not derive offsets by first substring.
+  Mark only the sentence or clause that decides the answer; a whole paragraph is
+  evidence only when the question asks about that paragraph or the whole text.
+  `translationRanges` cover only the Chinese for the words in `sourceRanges`,
+  never the rest of that paragraph.
   Native table cells are included in the source text address space: their
   existing `cellId` is supplied as `paragraphId`. Use that exact ID in evidence,
   trapEvidence, locationParaphrases.targetParagraphId, and teachingContent
