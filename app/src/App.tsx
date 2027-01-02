@@ -1561,7 +1561,7 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
     if (draftSessionRef.current) draftSessionRef.current.active = false
     void finishCopybookSaves().then(logout).then(() => signOutCopybooks()).finally(() => {
       // 搜索词在地址里（f.q）：共用电脑时别留给下一个登录的人。
-      window.history.replaceState(window.history.state, '', appRouteUrl(parseAppRoute().view, { 'f.q': null }))
+      try { window.history.replaceState(window.history.state, '', appRouteUrl(parseAppRoute().view, { 'f.q': null })) } catch { /* 改不了地址也照常重载 */ }
       window.location.reload()
     })
   }, [])

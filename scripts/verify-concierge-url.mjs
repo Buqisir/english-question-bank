@@ -82,6 +82,24 @@ try {
     await page.goForward()
     await see('前进：搜索结果回来', results)
   })
+  await open({}, '/', async ({ api, page, see, search }) => {
+    await page.locator('.concierge-browse-entry').click()
+    await page.locator('.concierge-browse-chips').first().waitFor()
+    await search('乙')
+    await page.waitForFunction(() => location.search.includes('f.q'))
+    api.bankDown = true
+    await page.reload()
+    const retry = page.getByRole('button', { name: '重试' }).first()
+    await retry.waitFor()
+    await page.goBack()
+    await see('题库没连上时后退：等着搜的词不带到首页', { search: '', query: '', summary: '无结果栏' })
+    api.bankDown = false
+    api.searches.length = 0
+    await retry.click()
+    await page.locator('.concierge-browse-entry').waitFor()
+    await see('题库连上后首页还是首页', { search: '', query: '', summary: '无结果栏' })
+    assert.deepEqual(api.searches, [])
+  })
   await open({ bankDown: true }, `/?f.q=${encodeURIComponent('甲')}`, async ({ api, page, see }) => {
     const retry = page.getByRole('button', { name: '重试' }).first()
     await retry.waitFor()

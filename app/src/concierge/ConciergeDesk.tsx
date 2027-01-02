@@ -514,8 +514,8 @@ export function ConciergeDesk(props: ConciergeDeskProps): ReactNode {
       const next = readDeskUrl()
       setFilters(next.filters)
       setResultsSort(next.sort)
-      // 手上这次搜索的词太长、本来就没进地址：留着，别当成「没搜」清掉。
-      if (next.query === urlQuery) return
+      // 题库还没到、词还等着搜的，拿等着的词比。手上这次搜索的词太长、本来就没进地址：留着，别当成「没搜」清掉。
+      if (next.query === (queryToRestoreRef.current ?? urlQuery)) return
       if (next.query === '') {
         queryToRestoreRef.current = null
         actions.reset()
