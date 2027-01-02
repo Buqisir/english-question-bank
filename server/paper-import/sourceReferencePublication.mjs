@@ -36,13 +36,28 @@ export function readPublishedAnswerCorrections({ db, consumption }) {
 // SQLite is the commitment authority, not a self-declared filesystem report.
 // The caller supplies a successfully validated, exact Canonical consumption.
 export function readSourceReferencePublication({ db, paperAssetsDir, consumption, expected = null }) {
-  const { paperId, publicationDigest } = consumption
+  const plan = planSourceReferencePublication({ db, consumption, expected })
+  return plan && loadSourceReferencePublication({ paperAssetsDir, plan, expected })
+}
+
+// The database half: what SQLite committed for this exact version, as plain data.
+// null: the version has no reviewed source answers.
+export function planSourceReferencePublication({ db, consumption, expected = null }) {
   const { versionName, report } = readPublishedImportReport(db, consumption, reject)
   const commitment = report?.sourceReferencePublication
   if (!commitment) {
     if (expected) reject('此版本没有已审源参考答案承诺')
     return null
   }
+  return { paperId: consumption.paperId, publicationDigest: consumption.publicationDigest,
+    authorityRef: consumption.authorityRef, versionName, commitment, answerCorrections: report.answerCorrections ?? null }
+}
+
+// The file half: reads and checks the sealed version directory against the plan. It hashes
+// every stored source document (seconds for a large paper), so a request runs it in a worker
+// (answerSourceWorker.mjs, BUB-554), never on the serving thread.
+export function loadSourceReferencePublication({ paperAssetsDir, plan, expected = null }) {
+  const { paperId, publicationDigest, authorityRef, versionName, commitment } = plan
   if (commitment.schemaVersion !== 'source-reference-publication-v1') reject('发布承诺格式不一致')
   if (!commitment.approvalId || !commitment.revisionId || typeof commitment.paperName !== 'string' || !commitment.paperName.trim()
     || ['bundleDigest', 'sourceDigest', 'candidateDigest', 'materializationDigest', 'sourceReferencesDigest']
@@ -55,7 +70,7 @@ export function readSourceReferencePublication({ db, paperAssetsDir, consumption
   }
   const referenceBytes = read(SOURCE_REFERENCES_FILE)
   if (!referenceBytes || sha256(referenceBytes) !== commitment.sourceReferencesDigest) reject('源参考答案字节缺失或已改变')
-  const manifestVersion = consumption.authorityRef?.manifestVersion
+  const manifestVersion = authorityRef?.manifestVersion
   const manifestBytes = read(`canonical/canonical-paper-publication-v${manifestVersion}.json`)
   if (!manifestBytes) reject('封存 Canonical manifest 缺失')
   const manifest = JSON.parse(manifestBytes.toString('utf8'))
@@ -117,13 +132,13 @@ export function readSourceReferencePublication({ db, paperAssetsDir, consumption
       /^source-references\/figures\/[a-f0-9]{64}\.png$/u.test(figureRelative) ? read(figureRelative) : null))
     sourceReferences = hydrateSourceReferenceFigures(storedReferences, figureFileReader(sourceReferenceFigureFiles))
   } catch { reject('源参考答案配图缺失或已改变') }
-  const correction = correctionFromReport(report, consumption)
+  const correction = correctionFromReport({ answerCorrections: plan.answerCorrections, sourceReferencePublication: commitment }, plan)
   const answerCorrections = correction ? validateAnswerCorrections(correction,
     materialization, sha256(sourceBytes)) : null
-  const onWarning = message => console.warn(`${consumption.paperId}: ${message}`)
+  const onWarning = message => console.warn(`${paperId}: ${message}`)
   assertSourceReferences({ sidecar: sourceReferences, materialization,
     sourceDigest: commitment.sourceDigest, candidateDigest: commitment.candidateDigest, sourceDocuments, sourceInput, onWarning })
-  return { canonicalPlan: validated.plan, authorityRef: consumption.authorityRef, paperName: commitment.paperName, materialization, sourceReferences, sourceReferencesBytes: referenceBytes,
+  return { canonicalPlan: validated.plan, authorityRef, paperName: commitment.paperName, materialization, sourceReferences, sourceReferencesBytes: referenceBytes,
     ...(overlays.length ? { reviewedEssays: reviewedEssays({ sourceReferences, materialization: JSON.parse(sourceBytes.toString('utf8')), spellingReview: JSON.parse(decoded(overlays[0]).toString('utf8')) }) } : {}),
     ...(Object.keys(sourceReferenceFigureFiles).length ? { sourceReferenceFigureFiles } : {}), sourceDocuments,
     sourceDigest: commitment.sourceDigest, candidateDigest: commitment.candidateDigest, commitment, answerCorrections, onWarning, ...(sourceInput ? { sourceInput } : {}) }

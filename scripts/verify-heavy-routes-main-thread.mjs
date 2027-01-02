@@ -22,6 +22,8 @@
 // The two review probes (BUB-681) each open a revision with 7 MB of stored evidence (5 MB is the largest in
 // production, 8 MB the limit). Checking it on the main thread stalls 100 ms and more here, so they fail from there on.
 // review-pagination passes the gates a PDF build starts with.
+// draft-answer-pdf prints the 答案 booklet of a paper with 14 MB of stored source (production: 1 to 29 MB).
+// Checking those bytes on the main thread stalls it about 700 ms here.
 //
 // Usage: node scripts/verify-heavy-routes-main-thread.mjs [--only answer-sheet,consumption] [--json OUT]
 //   --save DIR keeps each probe's response body as DIR/<probe>.<pdf|json|bin>.
@@ -35,6 +37,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createImportReviewStore } from '../server/import-review/importReviewStore.mjs'
+import { publishAnswerBookletPapers } from './lib/answerBookletFixture.mjs'
 import { seedConfirmedCanonicalDraftFixture } from './lib/canonicalDraftE2eFixture.mjs'
 import { checkDataRoots } from './lib/checkDataRoots.mjs'
 import { enlargeReviewEvidence, reviewEvidenceFixture } from './lib/reviewEvidenceFixture.mjs'
@@ -90,6 +93,8 @@ if (Object.values(PAPERS).includes(WARMUP_PAPER)) throw new Error(`${WARMUP_PAPE
 for (const paperId of new Set([...Object.values(PAPERS), WARMUP_PAPER])) {
   seedConfirmedCanonicalDraftFixture({ repositoryRoot: ROOT, bankDbPath: db, paperAssetsDir: assets, paperId })
 }
+const answerPapers = !ONLY || ONLY.includes('draft-answer-pdf')
+  ? await publishAnswerBookletPapers({ directory: work, bankDbPath: db, paperAssetsDir: assets, paperIds: ['paper-heavy-answers'], sourceMegabytes: 14 }) : []
 const created = spawnSync(process.execPath, ['scripts/create-user.mjs', '--username', OWNER.username, '--password', OWNER.password, '--role', 'owner'],
   { cwd: ROOT, env: { ...process.env, USER_DATA_DB: udb }, encoding: 'utf8' })
 if (created.status !== 0) throw new Error(`create-user failed: ${created.stderr}`)
@@ -206,6 +211,16 @@ for (const groupId of groupIds.slice(0, 4)) {
 }
 const draftId = (await call('GET', '/api/draft-papers/current')).json?.draftPaper?.id
 if (!draftId) throw new Error('no current draft after adding groups')
+// A second draft, now the current one, holds the paper with reviewed answers.
+let answerDraftId = null
+if (answerPapers.length) {
+  const draft = await call('POST', '/api/draft-papers', { title: '答案' })
+  answerDraftId = draft.json?.draftPaper?.id
+  for (const groupId of answerPapers[0].groupIds) {
+    const added = await call('POST', '/api/draft-papers/current/items', { groupId })
+    if (added.status !== 201 || added.json?.draftPaper?.id !== answerDraftId) throw new Error(`adding ${groupId} to the answer draft failed: ${added.status}`)
+  }
+}
 await setup.stop()
 
 // ---- 2. cold: a fresh process and an empty validated cache ----
@@ -214,6 +229,7 @@ const PROBES = [
   { id: 'consumption', method: 'GET', path: `/api/paper-canonical/consumption?paperId=${PAPERS.consumption}` },
   { id: 'draft-pagination', method: 'GET', path: `/api/draft-papers/${draftId}/pagination?product=student`, render: true },
   { id: 'draft-print-pdf', method: 'POST', path: `/api/draft-papers/${draftId}/print-pdf`, body: { product: 'student' }, render: true },
+  { id: 'draft-answer-pdf', method: 'POST', path: `/api/draft-papers/${answerDraftId}/print-pdf`, body: { product: 'answerOnly' }, render: true },
   { id: 'paper-browse-open', method: 'GET', path: `/api/paper-browse/open?paperId=${PAPERS.open}` },
   // Nothing warms the grammar bank while it is off (the default): its QC queue is always the first reader.
   { id: 'grammar-qc-queue', method: 'GET', path: '/api/grammar-single-blank/qc-queue?limit=2000&all=1' },
