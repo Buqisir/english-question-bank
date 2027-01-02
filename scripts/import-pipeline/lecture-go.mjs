@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Lets DeepSeek, through the OpenCode Go plan, write or change lecture drafts (BUB-798). fast-import `lecture`
 // runs it when the paper was given `--lecture-writer go`; the drafts are the same files a worker would write.
-//   lecture-go.mjs write <lecture work dir> <tasks.json>    [{ key, missed }]
+//   lecture-go.mjs write <lecture work dir> <tasks.json>    [{ key, missed, earlier }]; earlier: what reviewers corrected in the last draft
 //   lecture-go.mjs change <lecture work dir> <tasks.json>   [{ key, feedback }]
 // One line per group on stdout, and last a JSON document { groups: [{ key, status, … }] }:
 //   done      the draft passed the checks and is in its place
@@ -131,8 +131,8 @@ async function settle({ work, key, request, options, draft, first }) {
   return { status: 'done', draft, changes, rejected }
 }
 
-async function write(work, { key, missed }, request) {
-  const options = { images: pictures(request), missed }
+async function write(work, { key, missed, earlier }, request) {
+  const options = { images: pictures(request), missed, earlier }
   let draft = null, why = ''
   for (let attempt = 0; attempt < 2 && !draft; attempt += 1) {
     const { text, finish } = await ask(work, key, 'write', writeMessages(request, options))
