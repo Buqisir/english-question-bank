@@ -973,6 +973,7 @@ console.log('Companion analysis grammar-fill sentence lines, no reprinted passag
   assert.deepEqual(uniqueQuotes(['offers discounts', 'Buy early.', 'The show offers discounts.', 'Buy early.']),
     ['The show offers discounts.', 'Buy early.'], 'a clause and its whole sentence print once')
   assert.deepEqual(uniqueQuotes(['The show offers discounts.', 'offers discounts']), ['The show offers discounts.'])
+  assert.deepEqual(uniqueQuotes(['Adults: $15', 'Family of four, Adults: $150 in all']), ['Adults: $15', 'Family of four, Adults: $150 in all'])
   const runs = renderAnswerRuns(Array.from({ length: 12 }, (_, index) => ({ questionId: `q${index}`, number: index + 1, value: 'A' })))
   assert.equal((runs.match(/<div class="answer-run">/gu) || []).length, 3, 'answers come five to a block')
   const { companionAnalysisStyles } = await import('../server/exports/companion-analysis/styles.mjs')
