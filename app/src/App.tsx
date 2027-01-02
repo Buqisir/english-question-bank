@@ -1094,8 +1094,9 @@ function App({ pageTransition }: { pageTransition: PageTransitionStore<AppRoute>
     setViewMode('list')
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
+  // 搜索词和排序（f.q、f.sort）不看地址：清掉搜索的那一次重画时地址还没改完，搜没搜看 state.kind。
   const atHome = view === null && viewMode === 'list' && conciergeDesk.retrieval.state.kind === 'empty'
-    && !/[?&]f\./.test(window.location.search)
+    && !/[?&]f\.(?!q=|sort=)/.test(window.location.search)
 
   useEffect(() => {
     function onPopState() {
