@@ -5,6 +5,7 @@ import { validateNck1StagedAnalysis } from '../../server/import-review/nck1Analy
 import { lectureItems } from '../../shared/paper-qa/lecturePanel.mjs'
 import { paragraphNumberFindings } from '../../shared/paper-qa/paragraphNumbers.mjs'
 import { completeStagedDraft } from './lecture-redo.mjs'
+import { wideMarks } from './lib-lecture-wide-marks.mjs'
 
 const WRITERS = ['claude', 'go', 'go-check']
 /** `--lecture-writer claude|go|go-check`; null without the flag. */
@@ -130,11 +131,12 @@ export function draftProblem(request, draft) {
     validateNck1StagedAnalysis(request, full)
   } catch (error) { return String(error.message).slice(0, 2500) }
   if (WRITING.includes(key)) return null
+  const wide = wideMarks(request, full).map(({ text }) => text)
   const { group } = request.sourceGroup.material
   const [stem, groupType] = FAMILY[key] ?? ['reading-choice', 'reading']
   const paper = { analyses: { [stem]: full }, groups: { [group.groupId]: { ...group, groupType, questionIds: group.questions.map(({ id }) => id), passage: { paragraphs: group.paragraphs.map(({ id, ...rest }) => ({ ...rest, paragraphId: id })) } } },
     questions: Object.fromEntries(group.questions.map(question => [question.id, { ...question, options: Object.values(question.options ?? {}).map(text => ({ text })) }])) }
-  return [...lectureItems(paper).items.filter(({ absentQuotes }) => absentQuotes?.length).map(({ no, absentQuotes }) => `第 ${no} 题引用了卷面上没有的话：${absentQuotes.map(quote => `「${quote.slice(0, 80)}」`).join('、')}，要改成卷面原句`),
+  return [...wide, ...lectureItems(paper).items.filter(({ absentQuotes }) => absentQuotes?.length).map(({ no, absentQuotes }) => `第 ${no} 题引用了卷面上没有的话：${absentQuotes.map(quote => `「${quote.slice(0, 80)}」`).join('、')}，要改成卷面原句`),
     ...paragraphNumberFindings(paper).filter(({ level }) => level === 'fail').map(({ no, message, excerpt }) => `${no ? `第 ${no} 题` : '题组开头'}的${message}：${String(excerpt ?? '').slice(0, 80)}`)].join('\n') || null
 }
 
