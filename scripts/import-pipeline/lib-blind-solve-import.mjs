@@ -63,8 +63,12 @@ const textReview = ({ paperDir }) => {
   return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null
 }
 
-/** The same for `finish`. Once the local preview has sealed the paper its own record stays as it was sealed, because `reopen` checks it. */
-export const runBlindSolveInFinish = ctx => runBlindSolve(ctx, ctx.state.steps['local-preview'] ? { resultFile: path.join(ctx.fast, 'blind-solve/sealed.json') } : {})
+/**
+ * The same for the steps before the local preview. Once that has sealed the paper, its own record stays as it was sealed,
+ * because `reopen` checks it; only a new preview or submit, which seal again, write it.
+ */
+export const runBlindSolveBesideSeal = (ctx, options) => runBlindSolve(ctx, { ...options,
+  ...(ctx.state?.steps['local-preview'] ? { resultFile: path.join(ctx.fast, 'blind-solve/sealed.json') } : {}) })
 
 /** Spelling and grammar the proofreaders flagged, set aside by the text review for the list. */
 export const heldFlagsFile = ctx => path.join(ctx.fast, 'held-flags.json')
@@ -86,7 +90,7 @@ function writeReviewFlags(ctx, unreadable) {
 /** Reads the verdicts against the text as it is now, then tells which finished summaries still stand on it. */
 export function summaryProof(ctx) {
   const source = blindSolveSources(ctx.paperDir)
-  return summaryTextProof(source.materialization, runBlindSolve(ctx, { source }).unreadable ?? [])
+  return summaryTextProof(source.materialization, runBlindSolveBesideSeal(ctx, { source }).unreadable ?? [])
 }
 
 // The queue item for the solver still owed, or null. Its prompt never says which round it is.
