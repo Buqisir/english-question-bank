@@ -113,6 +113,11 @@ export function anchorOf({ now, fixed, marksOnly, ownerRef }, { materialization,
   let after = printed.lead + words.after + printed.tail
   if (/’/u.test(text.before) || !/'/u.test(text.before)) after = after.replace(/(?<=\p{L})'/gu, '’')
   if (/[“”]/u.test(text.before)) after = after.replace(/(^|[\s(（—–-])"/gu, '$1“').replace(/"/gu, '”')
+  // A closing mark put at the front closes up on what stands before it, a blank included: no space stays between them.
+  if (marksOnly && /^[.,;:!?]/u.test(after) && !/^[.,;:!?]/u.test(printed.before) && !/\s[.,;:!?]/u.test(fixed)) {
+    const space = text.before.slice(0, printed.start).match(/\s+$/u)?.[0] ?? ''
+    Object.assign(printed, { start: printed.start - space.length, before: space + printed.before })
+  }
   if (after === printed.before) return { fault: '原卷印的就是 fixed 的样子，别处的改动把它变了：查校对记的标点' }
   const category = marksOnly && isSourceMarkCorrection(printed.before, after) ? 'source_mark' : isOwnerEdit(printed.before, after) ? 'owner_edit' : null
   if (/^\/listening\/transcript\//u.test(piece.pointer) && touchesListeningSpeakerBoundary(text.before, { start: printed.start, before: printed.before })) return { fault: '碰到了说话人标记：改录音定稿' }
