@@ -108,6 +108,14 @@ function measureOption(option) {
   }
 }
 
+// A browser may break a line after a hyphen between two letters; what is left is the widest piece
+// that really cannot break. Only asked when a whole word is too wide, so plans already in use keep
+// their bytes ("with-strong-responsibility", Kangde 2025-04 Q45, BUB-846).
+function breakAtHyphens(measured) {
+  const pieces = measured.renderedText.split(/\s+|(?<=\p{L}[-‐])(?=\p{L})/u).filter(Boolean)
+  return { ...measured, unbreakableAdvanceTwip: Math.max(0, ...pieces.map(advanceTwip)) }
+}
+
 function capacities(rules = RULES, secondTabTwip = rules.twoColumnSecondTabTwip,
   fourColumnStartsTwip = READING_FOUR_COLUMN_STARTS_TWIP) {
   return {
@@ -311,14 +319,16 @@ export function layoutFixedFourColumnClozeOptionSet(optionSet) {
       option?.label !== LABELS[index] || typeof option.optionId !== 'string')
   ) return notApplicable()
 
-  const measured = optionSet.options.map(measureOption)
-  if (measured.some((value) => value === null)) {
+  const whole = optionSet.options.map(measureOption)
+  if (whole.some((value) => value === null)) {
     return {
       status: 'needs_review',
       reason: 'fixed_four_column_contains_unrenderable_content',
     }
   }
   const cap = clozeFourColumnCapacities()
+  const measured = whole.map((value, index) =>
+    value.unbreakableAdvanceTwip > cap[index] ? breakAtHyphens(value) : value)
   if (
     measured.some(
       ({ hardBreaks, unbreakableAdvanceTwip }, index) =>
