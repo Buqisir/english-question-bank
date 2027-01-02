@@ -6,7 +6,7 @@ import test from 'node:test'
 import { digestJson } from '../../shared/paper-canonical/stable.mjs'
 import { answerKeyAccepts } from './lib-answer-key-comparison.mjs'
 import { BLIND_SOLVE_FILE, advanceBlindSolve, assertBlind, blindSolveGroups, readBlindSolve, solveProblems, solvePrompt, solveRequest, summaryTextProof } from './lib-blind-solve.mjs'
-import { blindSolveSentence, blindSolveStop, blindSolveSummary, blindSolveWorker, runBlindSolve, runBlindSolveInFinish } from './lib-blind-solve-import.mjs'
+import { blindSolveSentence, blindSolveStop, blindSolveSummary, blindSolveWorker, runBlindSolve, runBlindSolveBesideSeal } from './lib-blind-solve-import.mjs'
 import { onlyMarks, unreadableStop } from './lib-unreadable.mjs'
 
 const paper = 'paper-mock-blind'
@@ -551,9 +551,9 @@ test('a sealed Review workspace is solved, held and reported from its own files'
   // A later `finish` leaves the sealed record alone, or `reopen` refuses the paper.
   const record = path.join(reviewRoot, 'signals/blind-solve.json')
   writeFileSync(record, 'sealed')
-  assert.equal(runBlindSolveInFinish({ ...ctx, state: { steps: { 'local-preview': {} } } }).need, null)
+  assert.equal(runBlindSolveBesideSeal({ ...ctx, state: { steps: { 'local-preview': {} } } }).need, null)
   assert.equal(readFileSync(record, 'utf8'), 'sealed')
-  assert.equal(runBlindSolveInFinish({ ...ctx, state: { steps: {} } }).need, null)
+  assert.equal(runBlindSolveBesideSeal({ ...ctx, state: { steps: {} } }).need, null)
   assert.notEqual(readFileSync(record, 'utf8'), 'sealed')
   assert.match(blindSolveSummary(ctx), new RegExp(`独立做题 ${document.questions.length} 题.*第一遍与答案一致 ${document.questions.length} 题`, 'u'))
 })
