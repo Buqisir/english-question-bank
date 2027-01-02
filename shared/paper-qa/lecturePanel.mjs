@@ -135,6 +135,13 @@ export function railShows(item, now, before) {
   return now.questionId === item.questionId
 }
 
+/** True when words are marked and none of them touches one of `quotes` (as lectureItems gives them). Also asked of a draft, before it is merged. */
+export function marksElsewhere(quotes, marked) {
+  const marks = (marked || []).map(plain).filter(Boolean)
+  const holds = (text, part) => ` ${text} `.includes(` ${part} `)
+  return marks.length > 0 && !marks.some((mark) => quotes.some((quote) => holds(quote, mark) || holds(mark, quote)))
+}
+
 /** One click → which rule it breaks, or null. */
 export function judgeLectureClick(item, seen) {
   if (seen.gap) return 'gap'
@@ -145,10 +152,7 @@ export function judgeLectureClick(item, seen) {
   if (!item.needsMark) return null
   // Words the paper does not have cannot be marked; that is 'absent', reported on its own.
   if (!seen.marked) return item.absentQuotes?.length ? null : 'unmarked'
-  const marks = (seen.marks || []).map(plain).filter(Boolean)
-  if (!marks.length) return null
-  const holds = (text, part) => ` ${text} `.includes(` ${part} `)
-  return marks.some((mark) => item.quotes.some((quote) => holds(quote, mark) || holds(mark, quote))) ? null : 'elsewhere'
+  return marksElsewhere(item.quotes, seen.marks) ? 'elsewhere' : null
 }
 
 function ranges(numbers) {
