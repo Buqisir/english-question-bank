@@ -101,7 +101,7 @@ function repeatStart(words, source) {
   }
   const start = find(0)
   if (start >= 0) return start
-  for (let skip = 1; skip <= 4; skip++) {
+  for (let skip = 1; skip <= 6; skip++) {
     const found = find(skip)
     if (found < 0) continue
     const pause = index => words[index].startSeconds - words[index - 1].endSeconds
