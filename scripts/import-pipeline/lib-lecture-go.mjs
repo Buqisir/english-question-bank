@@ -25,10 +25,12 @@ function material(request) {
   return `${outputContract}\n\n# 本次请求\n${instructions ?? ''}\n${JSON.stringify(rest)}`
 }
 
-/** @param images data URLs of the group's pictures; @param missed what both blind solvers chose wrongly, in words */
-export function writeMessages(request, { images = [], missed = '' } = {}) {
+/** @param images data URLs of the group's pictures; @param missed what both blind solvers chose wrongly, in words;
+ *  @param earlier what reviewers corrected in this group's last draft, in words: writing anew must not bring it back */
+export function writeMessages(request, { images = [], missed = '', earlier = '' } = {}) {
   const text = [material(request),
     ...(missed ? [`两位独立做题的人都没选官方答案、核对后官方没错的题，学生也容易错。这些题要讲清为什么不选那个答案：${missed}。`] : []),
+    ...(earlier ? [`这一组以前写过一稿，下面是复核时改掉的错。这次重写不要再犯，对照原文确认后再写：\n${earlier}`] : []),
     ...(images.length ? ['本组题图见附图。'] : []), '只输出一个 JSON 对象，不要代码围栏。'].join('\n\n')
   return [{ role: 'user', content: images.length ? [{ type: 'text', text }, ...images.map(url => ({ type: 'image_url', image_url: { url } }))] : text }]
 }
