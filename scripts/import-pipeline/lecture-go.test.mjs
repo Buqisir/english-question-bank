@@ -116,13 +116,16 @@ test('a typed paragraph number that is wrong is sent back', () => {
 test('an internal id in the words is sent back; only in reading is [[paragraphId]] a reference', () => {
   const draft = good()
   const question = Object.values(group(draft).questions ?? draft.questions)[0]
-  const before = question.analysisZh ?? ''
-  for (const id of ['block:paper-mock-x:2', 'blank:paper-mock-x:41', 'cell:paper-mock-x:t1:1:2', 'media:paper-mock-x:ocr-1', 'block：paper-mock-x:2']) {
-    question.analysisZh = `${before}你的看法；〔来源：${id}〕`
+  const before = question.note ?? ''
+  for (const id of ['block:paper-mock-x:2', 'blank:paper-mock-x:41', 'cell:paper-mock-x:t1:1:2', 'media:paper-mock-x:ocr-1', 'block：paper-mock-x:2', 'row:paper-mock-x:t1:1', 'Block:paper-mock-x:2', 'paper-mock-x-2024:reading-a:3', 'block:reading-a:3']) {
+    question.note = `${before}你的看法；〔来源：${id}〕`
     assert.match(draftProblem(request(), draft) ?? '', /内部编号/u, id)
   }
-  question.analysisZh = `${before}见 [[block:paper-mock-x:2]] 和 [[block:paper-mock-x:3|a word]]`
+  question.note = `${before}见 [[block:paper-mock-x:2]] 和 [[cell:paper-mock-x:3|a word]]，paper-thin: very thin，a cup: paper-thin`
   assert.doesNotMatch(draftProblem(request(), draft) ?? '', /内部编号/u)
+  question.note = before
+  group(draft).selectedLongSentences[0].analysisZh += '见 [[block:paper-mock-x:2]]'
+  assert.match(draftProblem(request(), draft) ?? '', /内部编号/u, '长难句的 PDF 不换成第几段')
   const long = `${'说明看法。'.repeat(60)}见 [[block:paper-mock-x:writing-application:2]]`
   const letter = point => ({ taskType: 'application', modelAnswer: 'Dear Sir,', applicationAnalysis: { points: [{ point, sourceId: 'block:paper-mock-x:writing-application:2' }] } })
   assert.ok(draftProblem({ group: 'application' }, letter(long)).includes(long), '整段都给')

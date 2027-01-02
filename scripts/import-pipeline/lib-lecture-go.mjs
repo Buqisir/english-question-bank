@@ -120,12 +120,13 @@ export function alignQuotes(request, draft) {
   return next
 }
 
-// An id copied into the words is printed for students: 「你的看法；〔来源：block:paper-…:2〕」 (BUB-834). Only the reading
-// page turns [[paragraphId]] into 「第 N 段」; anywhere else the brackets are printed with the id in them.
-const PRINTED_ID = /(?:block|blank|question|group|cell|media|visual|option)\s*[:：]\s*paper-/u
+// An id copied into the words is printed for students: 「你的看法；〔来源：block:paper-…:2〕」 (BUB-834). Only reading turns
+// [[paragraphId]] into 「第 N 段」, and its PDF does not in PLAIN; anywhere else the brackets are printed with the id in them.
+const PRINTED_ID = /[a-z]\s*[:：]\s*paper-[a-z0-9-]+\s*[:：]|\bpaper-[a-z-]*\d|\b(?:block|blank|question|group):[a-z-]+:\d/iu
+const PLAIN = new Set(['analysisZh', 'translationZh', 'stemTranslationZh'])
 function printedIds(value, reading) {
   if (typeof value === 'string') return /[\p{Script=Han}\s]/u.test(value.trim()) && PRINTED_ID.test(reading ? value.replace(PARAGRAPH_TOKEN, '') : value) ? [value] : []
-  return value && typeof value === 'object' ? Object.values(value).flatMap(item => printedIds(item, reading)) : []
+  return value && typeof value === 'object' ? Object.entries(value).flatMap(([name, item]) => printedIds(item, reading && !PLAIN.has(name))) : []
 }
 
 /**
