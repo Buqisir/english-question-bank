@@ -231,7 +231,10 @@ export function carryLectureDrafts({ previous, work }) {
   const review = path.join(previous, 'review')
   if (carried.length && existsSync(review)) {
     mkdirSync(path.join(work, 'review'), { recursive: true })
-    for (const file of readdirSync(review)) copyFileSync(path.join(review, file), path.join(work, 'review', file))
+    // A reviewer may leave a folder of its own notes here; only the files belong to the review.
+    for (const entry of readdirSync(review, { withFileTypes: true })) {
+      if (entry.isFile()) copyFileSync(path.join(review, entry.name), path.join(work, 'review', entry.name))
+    }
   }
   return carried
 }
