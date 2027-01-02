@@ -93,7 +93,7 @@ if (Object.values(PAPERS).includes(WARMUP_PAPER)) throw new Error(`${WARMUP_PAPE
 for (const paperId of new Set([...Object.values(PAPERS), WARMUP_PAPER])) {
   seedConfirmedCanonicalDraftFixture({ repositoryRoot: ROOT, bankDbPath: db, paperAssetsDir: assets, paperId })
 }
-const answerPapers = !ONLY || ONLY.includes('draft-answer-pdf')
+const answerPapers = !ONLY || ONLY.some(id => id.startsWith('draft-answer-pdf'))
   ? await publishAnswerBookletPapers({ directory: work, bankDbPath: db, paperAssetsDir: assets, paperIds: ['paper-heavy-answers'], sourceMegabytes: 14 }) : []
 const created = spawnSync(process.execPath, ['scripts/create-user.mjs', '--username', OWNER.username, '--password', OWNER.password, '--role', 'owner'],
   { cwd: ROOT, env: { ...process.env, USER_DATA_DB: udb }, encoding: 'utf8' })
@@ -229,7 +229,9 @@ const PROBES = [
   { id: 'consumption', method: 'GET', path: `/api/paper-canonical/consumption?paperId=${PAPERS.consumption}` },
   { id: 'draft-pagination', method: 'GET', path: `/api/draft-papers/${draftId}/pagination?product=student`, render: true },
   { id: 'draft-print-pdf', method: 'POST', path: `/api/draft-papers/${draftId}/print-pdf`, body: { product: 'student' }, render: true },
-  { id: 'draft-answer-pdf', method: 'POST', path: `/api/draft-papers/${answerDraftId}/print-pdf`, body: { product: 'answerOnly' }, render: true },
+  { id: 'draft-answer-pdf', method: 'POST', path: `/api/draft-papers/${answerDraftId}/print-pdf`, body: { product: 'answerOnly' }, render: true, twice: true },
+  // The same booklet again: the cached render, without reading the sealed answers a second time.
+  { id: 'draft-answer-pdf-again', method: 'POST', path: `/api/draft-papers/${answerDraftId}/print-pdf`, body: { product: 'answerOnly' }, cached: true },
   { id: 'paper-browse-open', method: 'GET', path: `/api/paper-browse/open?paperId=${PAPERS.open}` },
   // Nothing warms the grammar bank while it is off (the default): its QC queue is always the first reader.
   { id: 'grammar-qc-queue', method: 'GET', path: '/api/grammar-single-blank/qc-queue?limit=2000&all=1' },
@@ -258,7 +260,8 @@ let failures = 0
 for (const probe of PROBES) {
   const from = cold.events.length
   const started = performance.now()
-  const response = await call(probe.method, probe.path, probe.body)
+  // `twice`: two requests at once must share one render.
+  const [response, second] = await Promise.all(Array.from({ length: probe.twice ? 2 : 1 }, () => call(probe.method, probe.path, probe.body)))
   const wallMs = Math.round(performance.now() - started)
   // Stall lines are written on the next turn after the stall: give them a moment.
   await new Promise(resolve => setTimeout(resolve, 600))
@@ -270,6 +273,11 @@ for (const probe of PROBES) {
   const maxStall = Math.max(0, ...events.filter(event => event.ev === 'loop-stall').map(event => event.ms))
   const canonicalOnMain = Boolean(request?.phases && Object.hasOwn(request.phases, 'canonical_miss'))
   const problems = []
+  const renders = events.filter(event => event.ev === 'chromium-task').length
+  if (second && (second.status !== response.status || !second.body.equals(response.body) || renders !== 1)) problems.push(`two requests at once: status ${second.status}, ${renders} renders`)
+  const sourceReads = events.filter(event => event.ev === 'req' && event.phases?.['answer-source'] !== undefined).length
+  if (probe.twice && sourceReads !== 1) problems.push(`the sealed answers were read by ${sourceReads} requests, not 1`)
+  if (probe.cached && (renders || sourceReads)) problems.push(`not served from the cached render (${renders} renders, phases ${JSON.stringify(request?.phases)})`)
   if (response.status < 200 || response.status >= 300) problems.push(`status ${response.status} ${JSON.stringify(response.json)?.slice(0, 200)}`)
   for (const entry of syncCold) problems.push(`canonical-sync-cold ${entry.paperId}/${entry.consumerId} ${entry.ms} ms on the main thread`)
   for (const entry of events.filter(event => event.ev === 'library-scan-sync')) problems.push(`library-scan-sync ${entry.index} ${entry.ms} ms on the main thread`)
