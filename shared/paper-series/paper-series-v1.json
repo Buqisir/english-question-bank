@@ -44,6 +44,7 @@
           "id": "guangzhou",
           "label": "广州",
           "paperIds": [
+            "paper-mock-guangdong-guangzhou-2024-12-survey",
             "paper-mock-guangdong-guangzhou-2025-08-stage-training",
             "paper-mock-guangdong-guangzhou-2025-12-survey",
             "paper-mock-guangdong-guangzhou-2026-03-first",
