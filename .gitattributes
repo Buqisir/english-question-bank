@@ -5,3 +5,6 @@ app/public/vocabulary-assets/**/*.svg whitespace=-blank-at-eof
 
 # Frozen loose-leaf sample (BUB-759): the bytes are the point; never convert or tidy them.
 test-fixtures/loose-leaf/frozen-*/** binary
+
+# 找题检索的词片向量表（BUB-800）
+server/search/meaning-vectors/vectors.bin binary

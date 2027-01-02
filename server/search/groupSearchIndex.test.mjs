@@ -333,3 +333,17 @@ test('a rebuild that throws also stops after 3 tries', async () => {
     f.cleanup()
   }
 })
+
+test('意思向量表读不出来时，词面检索照常（BUB-800）', async () => {
+  const rig = fixture()
+  const warnings = []
+  try {
+    const store = createGroupSearchIndexStore({
+      paperAssetsDir: rig.assets, runWithReader: rig.staffReader, warn: line => warnings.push(line),
+      loadWords: () => { throw new Error('坏文件') },
+    })
+    await store.buildInBackground()
+    assert.equal(store.isWarm(), true)
+    assert.ok(warnings.some(line => line.includes('只用词面')))
+  } finally { rig.cleanup() }
+})

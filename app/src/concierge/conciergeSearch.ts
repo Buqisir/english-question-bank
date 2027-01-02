@@ -436,7 +436,7 @@ const REGION_PATTERNS: RegExp[] = [
 // 题型 phrase -> GroupType. Matched as a plain substring against the raw
 // query (order matters only where phrases could overlap; none do here).
 const GROUP_TYPE_PATTERNS: Array<{ pattern: RegExp; groupType: GroupType }> = [
-  { pattern: /完形填空|完形/, groupType: 'cloze' },
+  { pattern: /完[形型]填空|完[形型]/, groupType: 'cloze' },
   { pattern: /七选五/, groupType: 'seven_choices' },
   { pattern: /语法填空/, groupType: 'grammar_cloze' },
   { pattern: /读后续写|续写/, groupType: 'continuation' },
@@ -1093,7 +1093,7 @@ const STRUCTURE_FACET_WORDS =
   /\d+\s*(?:词|字|个?空|道?小题)|词数|字数|长阅读|短阅读|长一点|短一点|近[一二三四五两\d]年|去年|今年|前年|\d{4}\s*(?:年)?\s*(?:以后|以前|之后|之前|到|至|-)/
 // 题型、体裁和口头语：剩下的连续汉字才拿去和卷名比。
 const PAPER_LOOKUP_NOISE =
-  /完形填空|完形|七选五|语法填空|读后续写|续写|应用文写作|应用文|阅读理解|阅读|说明文|记叙文|议论文|新闻报道|有没有|想找|一篇|一道|找|篇|题|的|讲|关于|文章/g
+  /完[形型]填空|完[形型]|七选五|语法填空|读后续写|续写|应用文写作|应用文|阅读理解|阅读|说明文|记叙文|议论文|新闻报道|有没有|想找|一篇|一道|找|篇|题|的|讲|关于|文章/g
 
 type PaperFieldStats = { paperText: string[]; contentText: string[] }
 const paperFieldStatsCache = new WeakMap<QuestionGroupCard[], PaperFieldStats>()

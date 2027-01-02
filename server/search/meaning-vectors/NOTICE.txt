@@ -1,0 +1,3 @@
+pieces.txt 和 vectors.bin 取自 minishlab/potion-multilingual-128M（MIT License，
+https://huggingface.co/minishlab/potion-multilingual-128M ），只留全是汉字的词片，向量压成 int8。
+生成脚本：scripts/similar/build-meaning-vectors.py（BUB-800）。

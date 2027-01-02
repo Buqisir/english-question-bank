@@ -12,6 +12,10 @@
 // 中文不分词，切二字片段（Elasticsearch cjk_bigram 的做法，单字连段保留单字）；英文按词，
 // 去常见虚词，做很轻的词尾归并。题型、体裁、年份由 parseGroupSearchQuery 从查询里拆出来当硬条件，
 // 剩下的词才进打分。
+// 第二期（BUB-800）：索引带着 meaning（groupMeaningSearch.mjs 算的向量）时，把「意思像不像」合进排序。
+import {
+  MEANING_ONLY_FLOOR, MEANING_TOP, MEANING_WEIGHT, embedText, hasMeaningVector, rankByMeaning,
+} from './groupMeaningSearch.mjs'
 
 export const LEXICAL_SEARCH_VERSION = 'group-lexical-v1'
 
@@ -129,7 +133,7 @@ export function lexicalTokens(text, { minEnglishLength = 2 } = {}) {
 // 查询拆解：题型 / 体裁 / 年份 / 阅读篇位是硬条件，口头禅和结构词去掉，剩下的才打分。
 
 const FAMILY_PATTERNS = [
-  [/完形填空|完形/g, 'cloze'],
+  [/完[形型]填空|完[形型]/g, 'cloze'],
   [/七选五/g, 'seven-choices'],
   [/语法填空/g, 'grammar-fill'],
   [/读后续写|续写/g, 'continuation-writing'],
@@ -422,17 +426,21 @@ export function searchLexicalIndex(index, query, { limit = MAX_HITS, visible = (
   }
   const active = { ...conditions }
   const relaxed = []
-  let rows = rowsFor(active)
+  const queryVector = hasText && index.meaning ? embedText(index.meaning.words, parsed.text) : null
+  const rankedRows = () => {
+    const lexical = rowsFor(active)
+    if (!hasText) return lexical
+    const floor = lexical.length ? lexical[0][1] * RELATIVE_SCORE_FLOOR : 0
+    const kept = lexical.filter(([, score]) => score >= floor)
+    return queryVector ? mergeMeaning(index, kept, queryVector, active, visible) : kept
+  }
+  let rows = rankedRows()
   if (hasText) {
     for (const key of present) {
       if (rows.length) break
       active[key] = key === 'section' ? [] : null
       relaxed.push(key)
-      rows = rowsFor(active)
-    }
-    if (rows.length) {
-      const floor = rows[0][1] * RELATIVE_SCORE_FLOOR
-      rows = rows.filter(([, score]) => score >= floor)
+      rows = rankedRows()
     }
   }
   const hits = rows.slice(0, Math.min(limit, MAX_HITS)).map(([docIndex, score]) => {
@@ -447,6 +455,31 @@ export function searchLexicalIndex(index, query, { limit = MAX_HITS, visible = (
     }
   })
   return { parsed, relaxed, hits }
+}
+
+/**
+ * 词面分除以最高分，加上按本次前 MEANING_TOP 名归一的意思分。应用文没有向量，当它的意思分等于词面分。
+ * 一个字都没对上的，余弦过 MEANING_ONLY_FLOOR 才进结果。
+ */
+function mergeMeaning(index, lexicalRows, queryVector, active, visible) {
+  const candidates = []
+  index.documents.forEach((document, docIndex) => { if (documentMatches(document, active)) candidates.push(docIndex) })
+  const ranked = rankByMeaning(index.meaning, queryVector, candidates, docIndex => visible(index.documents[docIndex]))
+  if (!ranked.length) return lexicalRows
+  const high = ranked[0][1]
+  const low = ranked.length < MEANING_TOP ? Math.min(0, ranked.at(-1)[1]) : ranked.at(-1)[1]
+  const meaningOf = new Map(ranked.map(([docIndex, cosine]) => [docIndex, high > low ? (cosine - low) / (high - low) : 1]))
+  const top = lexicalRows[0]?.[1] || 1
+  const rows = lexicalRows.map(([docIndex, score]) => {
+    const lexical = score / top
+    const meaning = hasMeaningVector(index.meaning, docIndex) ? meaningOf.get(docIndex) || 0 : lexical
+    return [docIndex, lexical + MEANING_WEIGHT * meaning]
+  })
+  const seen = new Set(lexicalRows.map(([docIndex]) => docIndex))
+  for (const [docIndex, cosine] of ranked) {
+    if (!seen.has(docIndex) && cosine >= MEANING_ONLY_FLOOR) rows.push([docIndex, MEANING_WEIGHT * meaningOf.get(docIndex)])
+  }
+  return rows.sort((a, b) => b[1] - a[1] || order(index.documents[a[0]], index.documents[b[0]]) || a[0] - b[0])
 }
 
 function order(a, b) {

@@ -262,6 +262,7 @@ const lateRegisteredChecks = [
   'server/paper-import/sourceReferenceAlternateAnswerScope.test.mjs',
   'server/improvement-log/improvementLog.test.mjs',
   'server/search/groupLexicalSearch.test.mjs',
+  'server/search/groupMeaningSearch.test.mjs',
   'server/search/groupSearchIndex.test.mjs',
   'server/search/searchQueryLog.test.mjs',
   'server/search/searchSidecars.test.mjs',

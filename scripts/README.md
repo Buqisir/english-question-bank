@@ -936,6 +936,7 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `nck1ErrorCorrectionAnswers.test.mjs` | 捕获短文改错的无标签答案没按编号拆开，或在别的标题下误收 |
 | `sourceReferenceAlternateAnswerScope.test.mjs` | 捕获备用答案区段缺 OCR 字节仍接纳，或把后面的写作和评分标准重新打开 |
 | `groupLexicalSearch.test.mjs` | BUB-502：捕获找题词面检索的词尾归并、单字查询、条件放宽顺序退化 |
+| `groupMeaningSearch.test.mjs` | BUB-800：捕获换说法检索失效（没对上字的搜不到）、应用文被挤下去、越过条件或可见范围 |
 | `groupSearchIndex.test.mjs` | BUB-502：捕获题目、选项、答案的词进了检索索引或接口返回，或不同读者看到不该看的卷 |
 | `improvementLog.test.mjs` | 改进日志（查词、删篇、页面报错）写进账号、地址、分享码或题目原文，没登录的上报不限量，写满或写不进去时影响页面 |
 | `verify-improvement-log-browser.mjs` | 真页面上报错、断网、查词、删篇没记进改进日志，或上报失败、总开关关掉时影响页面 |
