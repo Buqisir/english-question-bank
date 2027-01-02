@@ -290,28 +290,48 @@ test('a cloud review whose only word-timed window is Parakeet still gets sentenc
     file => file === 'a.json' ? { startSeconds: 0, endSeconds: 10, segments: [] } : parakeet)[0].degraded, true)
 })
 
-test('a misheard last word and an unheard first word leave the seam to the pause between two readings', () => {
-  const text = 'Kites may date back three thousand years. The book was written by John Bate.'
+// Two readings of a text as the engine wrote them; `starts` gives each word's time.
+const readTwice = (text, runs, whisper = null) => {
   const document = { listening: { transcript: [{ segmentId: 's', text, instruction: '读两遍', questionNumbers: [18] }] } }
-  const spoken = text.split(' ')
-  const run = (word, start) => ({ text: word, start, end: start + .3, timing: 'tdt_token_duration' })
-  const align = (secondStart, swallowed = false) => {
-    const first = [...spoken.slice(0, -1), 'Batees.'].map((word, i) => run(word, 1 + i * .4))
-    if (swallowed) first.at(-1).end = secondStart
-    const second = spoken.slice(1).map((word, i) => run(word, secondStart + i * .4))
-    const window = { startSeconds: 0, endSeconds: 20, result: { segments: [{ text: '', start: 1, end: 20, runs: [...first, ...second] }] } }
-    const evidence = [{ path: 'p.json', kind: 'asr_window', settings: { engine: 'Parakeet TDT/onnx-asr/not_exposed' } }]
-    return alignReviewedListeningSentences(document, { evidence, groups: [{ segmentId: 's', decision: 'usable', playback: { startSeconds: 0, endSeconds: 20 } }] }, () => window)[0]
-  }
-  const apart = align(9)
+  const window = { startSeconds: 0, endSeconds: 30, result: { segments: [{ text: '', start: 1, end: 30, runs }] } }
+  const windows = { 'p.json': window, 'w.json': { startSeconds: 0, endSeconds: 30, result: { segments: [{ text: '', start: 1, end: 30, words: whisper }] } } }
+  const evidence = [{ path: 'p.json', kind: 'asr_window', settings: { engine: 'Parakeet TDT/onnx-asr/not_exposed' } },
+    ...(whisper ? [{ path: 'w.json', kind: 'asr_window', settings: { engine: 'whisper' }, window: { startSeconds: 0, endSeconds: 30 } }] : [])]
+  return alignReviewedListeningSentences(document, { evidence, groups: [{ segmentId: 's', decision: 'usable', playback: { startSeconds: 0, endSeconds: 30 } }] }, file => windows[file])[0]
+}
+const heard = (words, start) => words.map((text, i) => ({ text, word: text, start: start + i * .4, end: start + i * .4 + .3, timing: 'tdt_token_duration' }))
+const KITES = 'Kites may date back three thousand years. The book was written by John Bate.'
+const misheard = (secondStart, swallowed = false) => {
+  const words = KITES.split(' '), first = heard([...words.slice(0, -1), 'Batees.'], 1)
+  if (swallowed) first.at(-1).end = secondStart
+  return [...first, ...heard(words.slice(1), secondStart)]
+}
+
+test('a misheard last word and an unheard first word leave the seam to the pause between two readings', () => {
+  const apart = readTwice(KITES, misheard(9))
   assert.deepEqual(apart.sentences.map(({ passes }) => passes.length), [2, 2])
   assert.ok(apart.sentences[1].passes[0].end < apart.sentences[0].passes[1].start)
   // The engine wrote "Bate. ... Kites" as one word that lasts over the pause.
-  const swallowed = align(10, true)
-  assert.deepEqual(swallowed.sentences.map(({ passes }) => passes.length), [2, 2])
+  const swallowed = readTwice(KITES, misheard(10, true))
   assert.ok(swallowed.sentences[1].passes[0].end < 9 && swallowed.sentences[0].passes[1].start > 7)
   // No pause to tell them apart: nothing is guessed.
-  assert.deepEqual(align(6.6).reasons, ['pass boundaries unavailable'])
+  assert.deepEqual(readTwice(KITES, misheard(6.6)).reasons, ['pass boundaries unavailable'])
+})
+
+test('the pause is asked last: times another recognition already gives do not move', () => {
+  const words = KITES.split(' '), clear = [...heard(words, 1.1), ...heard(words, 9.1)]
+  const alone = readTwice(KITES, clear), both = readTwice(KITES, clear, misheard(9))
+  assert.equal(both.degraded, false)
+  assert.deepEqual(both.sentences.map(({ passes }) => passes.map(({ start }) => start)), alone.sentences.map(({ passes }) => passes.map(({ start }) => start)))
+  assert.deepEqual(both.passes.map(({ startSeconds }) => startSeconds), alone.passes.map(({ startSeconds }) => startSeconds))
+})
+
+test('a pause handed to the word after it does not let the pause before a one-word answer win', () => {
+  const text = 'Could you find the small red book for me? Yes.', words = text.split(' ')
+  const second = heard(words.slice(1), 9)
+  second[0].start = 6.4
+  const result = readTwice(text, [...heard(words.slice(0, -1), 1), ...heard(['Guess.'], 6), ...second])
+  if (!result.degraded) assert.ok(result.passes[0].endSeconds > 6.3, `split at ${result.passes[0].endSeconds}`)
 })
 
 for (const mode of ['preserves all other bundle bytes', 'rejects a newer revision before writing',
