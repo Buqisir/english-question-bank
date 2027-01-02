@@ -396,7 +396,7 @@ test('BUB-553: the API charges its own memory to main from start-up; memory.low 
   assert.deepEqual(start({ env: { EQB_MAIN_MEMORY_LOW_MB: '1000' } }),
     { result: { enabled: true, lowMb: 1000 }, writes: [on, ['main/memory.low', String(1000 * 2 ** 20)]] })
   // Over the unit's limit with a full leaf, or not a number: accounting stays, no memory.low.
-  for (const low of ['1100', 'lots']) {
+  for (const low of ['1300', 'lots']) {
     const { result, writes } = start({ env: { EQB_MAIN_MEMORY_LOW_MB: low } })
     assert.deepEqual([result.enabled, result.lowMb, writes], [true, 0, [on]])
     assert.match(result.error, /EQB_MAIN_MEMORY_LOW_MB/)
@@ -416,21 +416,21 @@ test('BUB-553 C: a build gets its own pdf-pack leaf beside main; no delegation o
     '/cg/system.slice/eqb.service/pdf-pack/memory.events': 'oom 0\noom_kill 0\n' }
   const read = file => { if (!(file in files)) throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' }); return files[file] }
   const writes = []
-  const leaf = prepareUpgradePackCgroup({ limits: { highMb: 1280, maxMb: 1536 }, root: '/cg', read,
+  const leaf = prepareUpgradePackCgroup({ limits: { highMb: 1280, maxMb: 1408 }, root: '/cg', read,
     write: (file, text) => writes.push([file, text]), mkdir: () => {} })
   assert.equal(leaf.dir, '/cg/system.slice/eqb.service/pdf-pack')
   assert.deepEqual(writes.map(([file, text]) => [file.replace('/cg/system.slice/eqb.service/', ''), text]), [
-    ['cgroup.subtree_control', '+memory'], ['pdf-pack/memory.max', String(1536 * 2 ** 20)],
+    ['cgroup.subtree_control', '+memory'], ['pdf-pack/memory.max', String(1408 * 2 ** 20)],
     ['pdf-pack/memory.high', String(1280 * 2 ** 20)], ['pdf-pack/memory.swap.max', '0'], ['pdf-pack/memory.oom.group', '1']])
   assert.equal(leaf.oomKills(), 0)
   // Not delegated (the API in the unit's own cgroup): no leaf.
   files['/proc/self/cgroup'] = '0::/system.slice/eqb.service\n'
-  assert.equal(prepareUpgradePackCgroup({ limits: { highMb: 1280, maxMb: 1536 }, root: '/cg', read, write: () => {}, mkdir: () => {} }), null)
+  assert.equal(prepareUpgradePackCgroup({ limits: { highMb: 1280, maxMb: 1408 }, root: '/cg', read, write: () => {}, mkdir: () => {} }), null)
   assert.equal(upgradePackCgroupLimits({ EQB_PDF_PACK_CGROUP: 'off' }), null)
-  assert.deepEqual(upgradePackCgroupLimits({}), { highMb: 1280, maxMb: 1536 })
+  assert.deepEqual(upgradePackCgroupLimits({}), { highMb: 1280, maxMb: 1408 })
   // API anon + a full leaf must fit under the unit: the start reserve is never below the leaf's max.
-  assert.equal(upgradePackReserveMb({}), 1536)
-  assert.equal(upgradePackReserveMb({ EQB_PDF_PACK_MEMORY_RESERVE_MB: '1400' }), 1536)
+  assert.equal(upgradePackReserveMb({}), 1408)
+  assert.equal(upgradePackReserveMb({ EQB_PDF_PACK_MEMORY_RESERVE_MB: '1400' }), 1408)
   assert.equal(upgradePackReserveMb({ EQB_PDF_PACK_MEMORY_RESERVE_MB: '1700' }), 1700)
   assert.equal(upgradePackReserveMb({ EQB_PDF_PACK_CGROUP_HIGH_MB: '1500', EQB_PDF_PACK_CGROUP_MAX_MB: '1800' }), 1800)
   assert.equal(upgradePackReserveMb({ EQB_PDF_PACK_CGROUP: 'off' }), 1400)
@@ -442,7 +442,7 @@ test('BUB-553 C: a build gets its own pdf-pack leaf beside main; no delegation o
     error => /canonical A4 print geometry/.test(error.message))
   // Killed by the leaf's OOM: reported as such.
   let kills = 0
-  await assert.rejects(runUpgradePackChild({ ...html, cgroup: () => ({ limits: { maxMb: 1536 }, oomKills: () => kills,
+  await assert.rejects(runUpgradePackChild({ ...html, cgroup: () => ({ limits: { maxMb: 1408 }, oomKills: () => kills,
     enter: pid => { kills += 1; process.kill(pid, 'SIGKILL') } }) }),
   error => error.code === 'PDF_UPGRADE_PACK_CHILD_FAILED' && error.status === 500 && error.reason === 'cgroup-oom' && /cgroup oom/.test(error.message))
 })

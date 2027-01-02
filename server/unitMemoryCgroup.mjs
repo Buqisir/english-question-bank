@@ -17,10 +17,13 @@ export function budget(env, name, fallback, min, max) {
 
 // Defaults (production, 2026-12-22, 3 large papers): one build peaked at 0.80–0.85 GB
 // anon (node 0.65, Chromium 0.22), about 0.95 GB with page cache; high is that x 1.2 and more.
+// max is also what a build waits to have free, so spare room here keeps builds waiting: 1536
+// left the API 1,075 MB and builds were refused at 1,105-1,112 (2027-01-02). The largest leaf
+// peak recorded is 1,193 MB with page cache, and high was never reached, so 1408 still covers it.
 export function upgradePackCgroupLimits(env = process.env) {
   if (String(env.EQB_PDF_PACK_CGROUP ?? 'on').trim() === 'off') return null
   const highMb = budget(env, 'EQB_PDF_PACK_CGROUP_HIGH_MB', 1280, 256, 8192)
-  const maxMb = budget(env, 'EQB_PDF_PACK_CGROUP_MAX_MB', 1536, 256, 8192)
+  const maxMb = budget(env, 'EQB_PDF_PACK_CGROUP_MAX_MB', 1408, 256, 8192)
   if (highMb >= maxMb) throw new Error('Invalid EQB_PDF_PACK_CGROUP_HIGH_MB: must be below EQB_PDF_PACK_CGROUP_MAX_MB')
   return Object.freeze({ highMb, maxMb })
 }
