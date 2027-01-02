@@ -113,6 +113,15 @@ test('a typed paragraph number that is wrong is sent back', () => {
   assert.match(draftProblem(request(), draft) ?? '', /段/u)
 })
 
+test('a mark whose translation is most of the paragraph is sent back', () => {
+  const draft = good()
+  const { translation, annotations } = group(draft).teachingContent
+  const mark = annotations.find(({ kind }) => kind === 'answer-evidence').translationRanges[0]
+  const whole = translation.paragraphs.find(({ paragraphId }) => paragraphId === mark.paragraphId).quote
+  Object.assign(mark, { start: 0, end: whole.length, quote: whole })
+  assert.match(draftProblem(request(), draft) ?? '', /第 24 题的证据标注（.+，译文）划得太宽/u)
+})
+
 test('words the paper does not print are sent back', () => {
   const draft = JSON.parse(JSON.stringify(good()))
   const [first] = Object.values(draft.questions)
