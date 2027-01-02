@@ -155,6 +155,7 @@ import {
   loadCanonicalConsumption, withPreparedCanonicalConsumption, prepareCanonicalPapers, prepareCanonicalTargets,
   loadPlaybackBinding, withReadablePaperGroupWorkset, resolveCanonicalConsumption,
 } from './paper-canonical/consumptionAccess.mjs'
+import { canonicalValidationWorkerState } from './paper-canonical/runCanonicalValidationWorker.mjs'
 import { draftPaperStore } from './draft-paper/currentDraftStore.mjs'
 import {
   questionGroupListCache, listQuestionGroups, scheduleQuestionGroupListPrewarm,
@@ -327,6 +328,7 @@ const serverContext = {
   withPreparedCanonicalConsumption,
   prepareCanonicalPapers,
   prepareCanonicalTargets,
+  canonicalPreparationBusy: () => canonicalValidationWorkerState().inflight > 0,
   withQuestionGroupWorkset,
   withReadablePaperGroupWorkset,
   getPrintReadyByGroupId,

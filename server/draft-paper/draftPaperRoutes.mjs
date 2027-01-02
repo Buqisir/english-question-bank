@@ -322,6 +322,26 @@ function draftPaperRouteList() {
       }
     }),
 
+    // 先备好一套卷（BUB-326）：程序更新后每套卷第一次加进草稿卷要重新核对约 3 秒。首页展开一套卷、
+    // 打开整卷页时前端先叫一声，等真点「加入」就不用等。只是抢跑，什么都不写；核对线程正忙（不管谁的活）
+    // 就不排队，回 busy，由前端过一会儿再问，所以连着展开很多套也最多占一个位置。
+    defineRoute('POST', /^\/api\/draft-papers\/prepare-paper$/, async ({ request, response, context }) => {
+      context.resolveDataUserId(context)
+      const input = await context.readJsonBody(request, { maxBytes: 2_000 })
+      const paperId = typeof input?.paperId === 'string' ? input.paperId : ''
+      if (!paperId || paperId.length > 128) {
+        context.sendJson(response, 400, { error: 'paperId is required' })
+        return
+      }
+      if (context.canonicalPreparationBusy?.()) {
+        context.sendJson(response, 200, { status: 'busy' })
+        return
+      }
+      // 不等它备完就回：前端不用挂着一个几秒的请求。
+      void prepareDraftSources(context, () => [paperId])
+      context.sendJson(response, 202, { status: 'started' })
+    }),
+
     // 草稿卷内容块（draftPaperBlocks.mjs）：加到当前草稿卷（没有就新建）。
     defineRoute('POST', /^\/api\/draft-papers\/current\/blocks$/, async ({ request, response, context }) => {
       const userId = context.resolveDataUserId(context)

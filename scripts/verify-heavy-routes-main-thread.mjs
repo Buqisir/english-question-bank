@@ -301,7 +301,17 @@ for (const probe of PROBES) {
     console.log(`PASS ${probe.id}: ${response.status}, ${wallMs} ms, max main-thread stall ${maxStall} ms`)
   }
 }
+// BUB-326: preparing a paper ahead of an add never queues: while one runs, the next ask is told busy.
+// The fakes in draftCanonicalPrepare.test.mjs cannot see whether the server wires the real worker state.
+let prepareFailed = false
+if (!ONLY || ONLY.includes('prepare-paper')) {
+  const ask = () => call('POST', '/api/draft-papers/prepare-paper', { paperId: PAPERS.open })
+  const answers = (await Promise.all([ask(), ask()])).map(answer => answer.json?.status).sort().join()
+  prepareFailed = answers !== 'busy,started'
+  if (prepareFailed) console.error(`FAIL prepare-paper: two asks at once answered ${answers}, not busy,started`)
+  else console.log('PASS prepare-paper: one ask starts, the one beside it is told busy')
+}
 await cold.stop()
 if (JSON_OUT) writeFileSync(JSON_OUT, `${JSON.stringify(results, null, 2)}\n`)
 console.log(`[heavy-routes] ${PROBES.length - failures}/${PROBES.length} probes kept the main thread free (fail: stall > ${STALL_WARN_MS} ms with cpu >= ${STALL_FAIL_CPU_MS} ms, or a cold synchronous canonical load)`)
-process.exit(failures ? 1 : 0)
+process.exit(failures || prepareFailed ? 1 : 0)

@@ -212,3 +212,25 @@ test('a failing prepare never stops the edit', async () => {
   assert.deepEqual(context.events.map(event => event[0]), ['list', 'edit', 'send'])
   assert.equal(context.events.at(-1)[1], 200)
 })
+
+// BUB-326: the page asks for a paper to be prepared before its groups are added.
+test('prepare-paper answers without waiting, and never queues behind other work', async () => {
+  const ask = async (body, { busy = false, prepare } = {}) => {
+    const context = contextFor()
+    context.readJsonBody = async () => body
+    context.canonicalPreparationBusy = () => busy
+    if (prepare) context.prepareCanonicalPapers = prepare(context)
+    const { found, match } = route('POST', '/api/draft-papers/prepare-paper')
+    await found.handle({ request: {}, response: {}, match, context })
+    return context.events
+  }
+  const never = context => paperIds => { context.events.push(['prepare', paperIds]); return new Promise(() => {}) }
+  assert.deepEqual(await ask({ paperId: 'paper-a' }, { prepare: never }), [['prepare', ['paper-a']], ['send', 202, { status: 'started' }]])
+  assert.deepEqual(await ask({ paperId: 'paper-a' }, { busy: true }), [['send', 200, { status: 'busy' }]])
+  for (const body of [null, {}, { paperId: 7 }, { paperId: 'x'.repeat(129) }]) {
+    const events = await ask(body)
+    assert.deepEqual(events.map(event => event.slice(0, 2)), [['send', 400]], JSON.stringify(body))
+  }
+  const failing = () => async () => { throw new Error('worker gone') }
+  assert.deepEqual(await ask({ paperId: 'paper-a' }, { prepare: failing }), [['send', 202, { status: 'started' }]])
+})
