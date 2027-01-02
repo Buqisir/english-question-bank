@@ -114,6 +114,7 @@ import { LISTENING_LECTURE_GROUP, advanceListeningLectureReview, listeningDraftD
 import { overwrittenLines } from './lib-line-restore.mjs'
 import { carryGoState, goEnvironment } from './lecture-go.mjs'
 import { askedLectureWriter, changeLines, doublePriceNow, draftChanges } from './lib-lecture-go.mjs'
+import { strayGroups } from './lib-lecture-mark-quotes.mjs'
 import { wideGroups } from './lib-lecture-wide-marks.mjs'
 import { askedShortLectures, lectureSource, putShortDraftsAside, refreshDraft, writeShortBrief } from './lecture-short.mjs'
 import { againstDrafts, answersFile, askedDualAnswers, dualAnswersProblem, leftoverProblems, leftoverWorker, prepareDualAnswers, settleDualAnswers } from './dual-answers.mjs'
@@ -142,6 +143,9 @@ function reviewTarget() {
   return { local: false, origin: new URL(origin).origin, username: process.env.QUESTION_BANK_IMPORT_OPS_AGENT_USERNAME || 'droid-import' }
 }
 const target = reviewTarget()
+// The cloud environment names production. A paper bound to the local Review must not read that name in
+// this process either. Children that reach the Review get the local origin from local-review.mjs.
+if (target.local) delete process.env.QUESTION_BANK_IMPORT_OPS_ORIGIN
 const reviewEnv = target.local ? env : {
   ...env,
   QUESTION_BANK_IMPORT_OPS_ORIGIN: target.origin,
@@ -3218,6 +3222,11 @@ async function lecture(ctx, args = []) {
       throw new Stop(`讲评标注把整段都划进去了，学生看不出依据是哪一句。改草稿里这几处的 quote（起止位置跟着改），再运行 ${resume}\n${wide.map(({ group, marks }) =>
         `【${group.key}】\n${marks.map(({ text }) => `- ${text}`).join('\n')}`).join('\n')}`, { resume, drafts: wide.map(({ group }) => source(group)) })
     }
+    const stray = strayGroups(groups)
+    if (stray.length) {
+      throw new Stop(`原文里标的词和解析引用的对不上。改草稿里这几处，再运行 ${resume}\n${stray.map(({ group, marks }) =>
+        `【${group.key}】\n${marks.map(({ text }) => `- ${text}`).join('\n')}`).join('\n')}`, { resume, drafts: stray.map(({ group }) => source(group)) })
+    }
     for (const directory of [ready, qa]) if (existsSync(directory)) renameSync(directory, `${directory}-${Date.now()}`)
     try {
       await run(ctx, 'lecture-merge', cli('lecture-redo.mjs', 'merge', '--work', work, '--only', groups.map(({ key }) => key).join(',')), { review: true })
@@ -4038,6 +4047,12 @@ async function assertLocalPreviewOnly(ctx, readLegacyStatuses) {
         && Date.parse(finishedAt) <= Date.parse(step.finishedAt))
       if (unmatchedLegacySteps.delete(legacyStep)) continue
     }
+    // Redoing the OCR uploads it to the local Review again: the uploads before the current one stay in
+    // the timeline, and the state no longer names them.
+    if (isLocalReviewOrigin(localReceipt?.origin) && localReceipt?.uploadId && localReceipt.revisionId
+      && !uploadSteps.some(({ result }) => result?.localUploadId === localReceipt.uploadId || result?.revisionId === localReceipt.revisionId)
+      && Date.parse(startedAt) <= Date.parse(finishedAt)
+      && Date.parse(finishedAt) <= Date.parse(steps['ocr-review']?.startedAt)) continue
     if (!isLocalReviewOrigin(localReceipt?.origin)
       || !localReceipt?.revisionId || receipts.get(localReceipt.uploadId) !== localReceipt.revisionId) reject()
     receipts.delete(localReceipt.uploadId)
