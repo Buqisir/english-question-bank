@@ -14,10 +14,13 @@
 // the cut end is the next announcement or a cue: it fails when it is a cue, Chinese, or both engines hear
 // words; a sound without words (a door, laughter) stays a candidate.
 //
+// v5 (BUB-825): recognition stretches the first or last word over the silence beside it, so 起点切在词中间 and a
+// 末词截字 heard by one engine only are not reported when all that the recognition gives that word beside the cut is silent (quietCuts).
+//
 // Times: a head window starts HEAD_LEAD seconds before the cut start; a tail window starts
 // TAIL_LEAD seconds before the cut end. Engine words are { text, start, end } relative to their window.
 
-export const LISTENING_EDGE_RULES_VERSION = 'listening-edge-rules-v4'
+export const LISTENING_EDGE_RULES_VERSION = 'listening-edge-rules-v5'
 export const LISTENING_EDGE = Object.freeze({
   headLeadSeconds: 1, tailLeadSeconds: 4,
   frameSeconds: 0.025, loudDb: -45, minLoudSeconds: 0.15,
@@ -27,6 +30,8 @@ export const LISTENING_EDGE = Object.freeze({
   boundaryTolerance: 0.05,
   // At the tail: a pause this long after the last transcript word, and a word starting this far before the cut end.
   trailingPause: 0.25, trailingInside: 0.15,
+  // The least that must be silent on both sides of the start and after the end, and how far below the speech that is.
+  quietStart: 0.1, quietEnd: 0.15, belowSpeechDb: 25,
 })
 
 const norm = (text) => String(text ?? '').toLowerCase().replace(/’/gu, "'").replace(/[^a-z0-9]/gu, '')
@@ -37,6 +42,36 @@ export function transcriptSentences(material) {
   if (Array.isArray(material?.sentences)) return material.sentences.map((sentence) => sentence.en).filter(Boolean)
   return String(material?.transcript ?? '').split('\n').map((line) => line.replace(/^\s*[A-Z][a-z]?\s*:\s*/u, '').trim())
     .filter(Boolean)
+}
+
+const frameDb = (samples, at, frame) => {
+  let sum = 0
+  for (let i = at; i < at + frame; i += 1) sum += samples[i] * samples[i]
+  return 10 * Math.log10(sum / frame + 1e-12)
+}
+
+/**
+ * Asks the recording whether nothing is said around a cut. `head`, `tail`: the two windows. Returns
+ * { start(from), end(to) } in window seconds: silent from `from` to just after the start, and from the end to `to`.
+ * Silent is measured against the speech in the same window, so a quiet recording is not taken for silence.
+ */
+export function quietCuts({ head, tail }, rate = 16000) {
+  const { frameSeconds, loudDb, belowSpeechDb, headLeadSeconds, tailLeadSeconds, quietStart, quietEnd } = LISTENING_EDGE
+  const frame = Math.round(frameSeconds * rate)
+  const measure = samples => {
+    const levels = []
+    for (let at = 0; at + frame <= (samples?.length ?? 0); at += frame) levels.push(frameDb(samples, at, frame))
+    const speech = [...levels].sort((a, b) => a - b)[Math.floor(levels.length * 0.9)]
+    const silent = Math.min(loudDb, speech - belowSpeechDb)
+    return (from, to) => {
+      const span = levels.slice(Math.max(0, Math.round(from / frameSeconds)), Math.round(to / frameSeconds))
+      return span.length > 0 && to / frameSeconds <= levels.length && span.every(level => level < silent)
+    }
+  }
+  const [before, after] = [measure(head), measure(tail)]
+  return { start: from => before(Math.min(from, headLeadSeconds - quietStart), headLeadSeconds + quietStart),
+    // The sound may still be dying away in the first frame.
+    end: to => after(tailLeadSeconds + frameSeconds, Math.max(to, tailLeadSeconds + quietEnd)) }
 }
 
 // samples: mono PCM in [-1, 1] at `rate`; the span [from, to] seconds is the stretch between the
@@ -143,8 +178,8 @@ function trailingOf(words, tailEnd) {
 }
 
 // engines: { [name]: { head: words[], tail: words[] } }; spill: measureHeadSpill() result or null;
-// intrusion, trailing: soundBeforeVoice(), soundAfterVoice() results (server/listening-edges/rule.mjs) or null.
-export function judgeListeningEdges({ sentences, engines, spill, intrusion = null, trailing = null }) {
+// quiet: quietCuts() result. intrusion, trailing: soundBeforeVoice(), soundAfterVoice() results (server/listening-edges/rule.mjs) or null.
+export function judgeListeningEdges({ sentences, engines, spill, intrusion = null, trailing = null, quiet = null }) {
   const first = tokens(sentences[0]).slice(0, LISTENING_EDGE.firstWordsLooked)
   const last = tokens(sentences.at(-1)).slice(-3)
   const names = Object.keys(engines)
@@ -185,10 +220,13 @@ export function judgeListeningEdges({ sentences, engines, spill, intrusion = nul
   if (bySome(missing)) add('L2.first-words-missing', byAll(missing), '原文稿首句前几个词不在起点后 3 秒内，疑似开头少切',
     Object.fromEntries(names.map((name) => [name, per[name].head?.firstStart ?? null])))
   const straddle = (entry) => entry.head?.straddle.length > 0
-  if (bySome(straddle)) findings.push({ ruleId: 'L2.start-inside-word', level: 'candidate', message: '起点切在词中间',
+  const stretched = names.flatMap((name) => per[name].head?.straddle ?? [])
+  if (bySome(straddle) && !quiet?.start(Math.min(...stretched.map((word) => word.start)))) findings.push({ ruleId: 'L2.start-inside-word', level: 'candidate', message: '起点切在词中间',
     detail: Object.fromEntries(names.map((name) => [name, texts(per[name].head?.straddle)])) })
   const clipped = (entry) => entry.tailEnd !== null && entry.tailEnd > 0
-  if (bySome(clipped)) add('L3.tail-clipped', byAll(clipped), '末词结束晚于切点终点，疑似截字',
+  // Every closing word any engine hears, so one that is said after the cut is not taken for silence.
+  const closing = names.flatMap((name) => (engines[name].tail || []).filter((word) => last.includes(norm(word.text))).map((word) => word.end))
+  if (bySome(clipped) && (byAll(clipped) || !quiet?.end(Math.max(...closing)))) add('L3.tail-clipped', byAll(clipped), '末词结束晚于切点终点，疑似截字',
     Object.fromEntries(names.map((name) => [name, per[name].tailEnd])))
   const later = Object.fromEntries(names.map((name) => [name, trailingOf(engines[name].tail || [], per[name].tailEnd)]))
   const heardAfter = names.filter((name) => later[name].length)

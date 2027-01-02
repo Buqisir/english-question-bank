@@ -118,6 +118,33 @@ export function completeStagedDraft(key, draft, request) {
   return analysis
 }
 
+/**
+ * A mark's annotationId is only a label. DeepSeek sometimes writes one like a paper id of another place
+ * (`…:<paper>:p5-s1`), and the paper then cannot be stored by 题组 (BUB-825). Such a label loses the paper id;
+ * one that names something in this request stays. Null when nothing changed.
+ */
+export function withOwnAnnotationIds(draft, request) {
+  const known = JSON.stringify(request)
+  const copy = structuredClone(draft)
+  let changed = false
+  for (const group of Object.values(copy?.groups ?? {})) {
+    const marks = group?.teachingContent?.annotations
+    if (!Array.isArray(marks)) continue
+    const used = new Set(marks.map(mark => mark?.annotationId))
+    for (const mark of marks) {
+      if (typeof mark?.annotationId !== 'string') continue
+      const short = mark.annotationId.replace(/paper-[a-z0-9-]+:((?:(?!paper-)[A-Za-z0-9._:-])*)/gu, (token, rest) => known.includes(`${token}"`) ? token : rest) || 'mark'
+      if (short === mark.annotationId) continue
+      let name = short
+      for (let count = 2; used.has(name); count += 1) name = `${short}-${count}`
+      used.add(name)
+      mark.annotationId = name
+      changed = true
+    }
+  }
+  return changed ? copy : null
+}
+
 // The page shows the official essay a writing lecture carries: the printed essay paragraphs, not the
 // raw answer field, which can hold scoring rules or the next section of the answer sheet (BUB-655).
 export function withPrintedEssay(draft, request, printed = {}) {
@@ -363,7 +390,8 @@ function merge(work, only, resolves, { translationFix, labels } = {}) {
     const bundle = path.join(staging, 'bundle')
     cpSync(path.join(work, 'bundle'), bundle, { recursive: true })
     for (const { key, output, request, bytes, draft: supplied } of drafts) {
-      const draft = withoutPrintedEssay(supplied, request, before.printedOfficialEssays)
+      const own = withOwnAnnotationIds(supplied, request)
+      const draft = withoutPrintedEssay(own ?? supplied, request, before.printedOfficialEssays)
       const isListening = key === NCK1_LISTENING_STAGED_ANALYSIS.key
       const { completed, warnings } = judgeDraft(key, () => {
         const completed = isListening
@@ -372,7 +400,7 @@ function merge(work, only, resolves, { translationFix, labels } = {}) {
         return { completed, ...validateNck1StagedAnalysis(request, completed ?? draft) }
       })
       for (const warning of warnings) console.warn('WARNING', JSON.stringify(warning))
-      const stored = completed ?? withPrintedEssay(draft, request, before.printedOfficialEssays)
+      const stored = completed ?? withPrintedEssay(draft, request, before.printedOfficialEssays) ?? own
       writeFileSync(path.join(bundle, output), stored ? `${JSON.stringify(stored, null, 2)}\n` : bytes)
     }
     const merged = drafts.map(({ output }) => output)
