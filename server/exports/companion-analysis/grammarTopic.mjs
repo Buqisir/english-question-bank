@@ -63,9 +63,13 @@ const FORMAL_IT = /\bit\s+(?:(?:is|was|'s)|(?:can|could|may|might|must|should|wi
 // (see them conduct a check) is the infinitive without to. Verbs whose participle looks the
 // same (put, cut) stay done.
 const SAME_PARTICIPLE = /^(?:become|bet|broadcast|burst|cast|come|cost|cut|forecast|hit|hurt|let|overcome|put|quit|read|rid|run|set|shut|split|spread|upset)$/u
+// A verb made from an adjective or noun (stable → help stabilize) differs from its hint:
+// -ize / -ify is never a participle.
+const DERIVED_VERB = /(?:i[sz]e|ify)$/u
 function nonFiniteForm(blank) {
   const [answer, hint] = [blank.answer, blank.hint].map(value => String(value || '').trim().toLowerCase())
   if (answer && answer === hint && !SAME_PARTICIPLE.test(answer)) return 'do'
+  if (/^[a-z]+$/u.test(answer) && DERIVED_VERB.test(answer)) return 'do'
   return NON_FINITE_FORM_LABELS[blank.similarityForm] || NON_FINITE_FORM_LABELS[blank.form]
 }
 const nonFiniteDetails = (blank, role, lead = '') => [

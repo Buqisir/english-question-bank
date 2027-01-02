@@ -632,6 +632,7 @@ for (const file of readdirSync(new URL('../server/exports/companion-analysis/', 
   assert.equal(grammarTopic({ ...adjective, similarityProfile: { route: 'suffix-derivation' } }), '词形转换（形容词加后缀）')
   // "see them conduct a check": the verb as given is do; put and cut stay done (BUB-655).
   const complement = { facetKey: 'grammar-fill.given.verb.non-finite', role: 'object-complement', form: 'done', similarityForm: 'done' }
+  assert.equal(grammarTopic({ ...complement, role: 'object', hint: 'stable', answer: 'stabilize' }), '非谓语动词（作宾语，do）')
   assert.equal(grammarTopic({ ...complement, hint: 'conduct', answer: 'conduct' }), '非谓语动词（作宾补，do）')
   assert.equal(grammarTopic({ ...complement, hint: 'cut', answer: 'cut' }), '非谓语动词（作宾补，done）')
   assert.equal(grammarTopic({ ...complement, hint: 'leave', answer: 'left' }), '非谓语动词（作宾补，done）')
