@@ -220,14 +220,18 @@ const wordStart = ({ startSeconds, endSeconds }) => Math.max(startSeconds, endSe
 function seamAt(seams, words, pause) {
   if (seams.length < 2) return seams[0] ?? null
   if (!pause) return null
+  const gapAt = seam => wordStart(words[seam]) - wordEnd(words[seam - 1])
   const gaps = seams.filter(seam => words[seam - 1] && words[seam]).sort((left, right) => left - right)
-    .map(seam => ({ seam, gap: wordStart(words[seam]) - wordEnd(words[seam - 1]) }))
+    .map(seam => ({ seam, gap: gapAt(seam), heard: words[seam].startSeconds - wordEnd(words[seam - 1]) }))
     // Both sides of one overlong word are the same pause, the one inside it: keep the later side, unless the earlier is
     // over twice as wide. Any other pause that then wins is at least as wide as both.
     .filter(({ seam, gap }, i, all) => !(all[i + 1]?.seam === seam + 1 && isOverlong(words[seam]) && all[i + 1].gap * 2 >= gap)
       && !(all[i - 1]?.seam === seam - 1 && isOverlong(words[seam - 1]) && all[i - 1].gap > gap * 2))
+    // An earlier side that is that wide only because the word was cut short may be a last answer drawn out: no telling.
+    .map(({ seam, gap, heard }) => ({ seam, gap, doubtful: isOverlong(words[seam]) && seams.includes(seam + 1) && words[seam + 1]
+      && !(heard >= READINGS_APART_SECONDS && heard > 2 * gapAt(seam + 1)) }))
   const [widest, next] = gaps.sort((left, right) => right.gap - left.gap)
-  return widest?.gap >= READINGS_APART_SECONDS && !(next?.gap > widest.gap / 2) ? widest.seam : null
+  return widest?.gap >= READINGS_APART_SECONDS && !widest.doubtful && !(next?.gap > widest.gap / 2) ? widest.seam : null
 }
 
 function passBounds(group, count, source, sentenceStarts, words, pause) {

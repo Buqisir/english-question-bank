@@ -367,6 +367,16 @@ test('a misheard overlong word after the pause keeps the seam before it, not at 
   assert.ok(result.passes[0].endSeconds > 6.3, `split at ${result.passes[0]?.endSeconds}`)
 })
 
+test('a last answer drawn out over the pause is not cut into the second reading', () => {
+  // "Yes." misheard and drawn out, "Could" unheard: [pause before the answer, length of the answer, pause after it].
+  const question = 'Could you find the small red book for me?'.split(' '), asked = heard(question, 1)
+  for (const [before, length, after] of [[.8, 2, .05], [.8, 1.5, .05], [1, 1.4, .5]]) {
+    const start = asked.at(-1).end + before, answer = { ...heard(['Zog.'], start)[0], end: start + length }
+    const result = readTwice([...question, 'Yes.'].join(' '), [...asked, answer, ...heard([...question.slice(1), 'Yes.'], answer.end + after)])
+    assert.deepEqual(result.reasons, ['pass boundaries unavailable'], `${before} ${length} ${after}`)
+  }
+})
+
 for (const mode of ['preserves all other bundle bytes', 'rejects a newer revision before writing',
   'rejects files inconsistent with the original manifest']) test(`hydrated listening-only redo ${mode}`, async t => {
   const stale = mode.includes('newer revision'), mismatch = mode.includes('original manifest')
