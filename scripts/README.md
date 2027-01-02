@@ -899,6 +899,7 @@ verifiers test historical libraries and do not require a live Orb controller.
 | `import-pipeline/ocr-proofread.test.mjs` | 捕获 OCR 校对稿拼行、粗体、释义、图注或表格处理退化，或把疑点悄悄丢掉 |
 | `import-pipeline/lecture-redo.test.mjs` | 捕获讲评返工缺稿、文件名或身份不符、答案过期仍合并，或听力卷四份 PDF 不齐 |
 | `import-pipeline/lib-lecture-install.test.mjs` | 捕获新卷缺一组讲评仍能送审、装回时题面答案或题卷 PDF 变了没停，或重做时丢掉没变的旧稿 |
+| `import-pipeline/lib-lecture-mark-quotes.test.mjs` | 捕获完形、语法、七选五点开后标亮的词和解析引文对不上却放行，或跨空格、带单引号、省略号、题图的对的标注被拦（BUB-825） | yes |
 | `import-pipeline/lib-lecture-wide-marks.test.mjs` | 捕获讲评把译文或原文的整段都标上却放行，问整段、全文的题也被拦，或草稿格式坏了让检查先崩（BUB-824） | yes |
 | `import-pipeline/lib-takes-apart.test.mjs` | 捕获不能按题组拆开存的新卷照样上传，或改已上线的卷也被这一步拦下（BUB-759） |
 | `import-pipeline/lib-done-sheet.test.mjs` | 捕获线上少一个向量、一组解析、一款新 PDF 或一段听力资料仍算导完，返修后没标过期，或查不到被当成齐了；词汇报告没判的篇没点名、挡了发布，或没查成被当成不缺 |
