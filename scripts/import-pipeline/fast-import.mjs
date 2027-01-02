@@ -142,7 +142,7 @@ function reviewTarget() {
 }
 const target = reviewTarget()
 // The cloud environment names production. A paper bound to the local Review must not read that name in
-// this process either; its children get the local origin from local-review.mjs.
+// this process either. Children that reach the Review get the local origin from local-review.mjs.
 if (target.local) delete process.env.QUESTION_BANK_IMPORT_OPS_ORIGIN
 const reviewEnv = target.local ? env : {
   ...env,
