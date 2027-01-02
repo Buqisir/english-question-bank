@@ -73,6 +73,7 @@
           "id": "nanjing",
           "label": "南京",
           "paperIds": [
+            "paper-mock-jiangsu-nanjing-2024-09-senior-three-opening-survey",
             "paper-mock-jiangsu-nanjing-2025-05-second-mock-exam",
             "paper-mock-jiangsu-nanjing-2025-09-senior-three-opening-survey",
             "paper-mock-jiangsu-nanjing-2026-05-second-mock-exam",
